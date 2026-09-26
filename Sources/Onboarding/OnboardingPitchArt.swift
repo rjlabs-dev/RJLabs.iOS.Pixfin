@@ -447,16 +447,22 @@ enum OnboardingShowcase {
 
     // MARK: Meet page
 
-    /// The meet page's creature: the companion the reader chose and named, at its first
-    /// growth stage, which is what its tank shows on day one. `nil` for a species with no
-    /// stages, which the catalog does not have.
+    /// The meet page's creature: the companion the reader chose and named, at the stage the
+    /// bar under it has grown it to - its first until the reader drags, which is what its tank
+    /// shows on day one. `nil` for a species with no stages, which the catalog does not have.
     ///
     /// **It fills its canvas**, which the page sizes to the creature (`OnboardingMeetLayout`),
-    /// so its frame is the whole of it.
+    /// so its frame is the whole of it. With the bar under it the canvas holds every stage of
+    /// its ladder (`OnboardingMeetLayout.creatureSize(forSprites:)`), and each stage fits into
+    /// it at its own size, so the creature changes form and never size as it grows.
     @MainActor
-    static func meetCreature(for species: Species) -> CreatureShowcaseView.Creature? {
-        guard let stage = species.growthStages.first else { return nil }
-        return CreatureShowcaseView.Creature(species: species, stage: stage, frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+    static func meetCreature(for species: Species, atStage index: Int = 0) -> CreatureShowcaseView.Creature? {
+        guard !species.growthStages.isEmpty else { return nil }
+        return CreatureShowcaseView.Creature(
+            species: species,
+            stage: species.growthStage(at: index),
+            frame: CGRect(x: 0, y: 0, width: 1, height: 1)
+        )
     }
 
     // MARK: Rating page

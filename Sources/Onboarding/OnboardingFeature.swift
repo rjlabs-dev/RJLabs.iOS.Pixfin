@@ -32,7 +32,8 @@ public struct OnboardingFeature {
     ///
     /// `naming` follows `companion`: the reader names the creature they chose before any
     /// price, so every later page can say its name. `meet` follows `naming`, and is the
-    /// first to say it: the named creature at its first growth stage, and the bridge into
+    /// first to say it: the named creature at its first growth stage, over the tank's steps
+    /// bar, which the reader drags to watch it grow up (`MeetGrowth`) - and the bridge into
     /// the questions.
     ///
     /// `goal` follows `meet`: the first of the tour's questions, what the reader wants from
@@ -105,6 +106,10 @@ public struct OnboardingFeature {
         /// The rating page's ask for Apple's dialog, a second after the page arrives. Leaving the
         /// page inside that second cancels it, so a reader already on their way meets no dialog.
         case reviewPrompt
+        /// The meet page's companion growing up a stage at a time behind the reader's drag
+        /// (`MeetGrowth`): the stage-up playing, and the hold before the next one. Dragging back
+        /// below a line cuts it short, and so does leaving the page.
+        case meetGrowth
     }
 
     /// Whether an Apple Watch is paired with this iPhone, which decides whether the placement
@@ -183,6 +188,10 @@ public struct OnboardingFeature {
         /// Where page one's betta is in growing up while its steps bar fills. See
         /// `ConceptGrowth`.
         var conceptGrowth: ConceptGrowth = .waiting
+        /// Where the meet page's companion is in growing up under the reader's drag, and
+        /// whether they have dragged yet. Fresh on every arrival at the page (`move(to:_:)`),
+        /// as the bar's own fill is. See `MeetGrowth`.
+        var meetGrowth = OnboardingFeature.MeetGrowth()
         var healthKitConnected: Bool
         /// True when Health access is already decided but steps still aren't readable (i.e. the
         /// Connect sheet won't show — denied, or the rare granted-but-no-data case). Drives the
@@ -445,6 +454,21 @@ public struct OnboardingFeature {
         /// its middle line, setting off again once the stage-up there has played, then
         /// full. Sent by the growth's own clock.
         case conceptGrowthAdvanced
+        /// A drag on the meet page's bar began, reported by the bar at every touch-down on
+        /// it. The first on a visit swaps the line under the bar from its invitation to the
+        /// stage's name, stops the thumb's nudge, and is counted (`onboarding_growth_dragged`).
+        case meetGrowthDragBegan
+        /// The growth segment under the reader's finger on the meet page's bar changed: the
+        /// stage the fill has now reached. Sent only when it changes - at most once a line,
+        /// never once a frame - and the companion walks toward it (`MeetGrowth`).
+        case meetGrowthSegmentReached(Int)
+        /// VoiceOver's swipe up or down on the meet page's bar, which moves the fill one stage
+        /// line and the companion with it, as a drag across that line would. Counts as a drag.
+        case meetGrowthAdjusted(MeetGrowth.Adjustment)
+        /// The meet page's stage-up has played and its hold is over: the companion takes the
+        /// next stage toward the fill, if the fill is still ahead of it. Sent by the walk's
+        /// own clock.
+        case meetGrowthStageUpFinished
         /// Forward on a page that shows something rather than asking for anything: Get
         /// started on the first, Let's go on the meet page, Continue on the how-it-helps,
         /// different and rating pages. The rating page's finishes the tour while it is the
@@ -764,6 +788,23 @@ public struct OnboardingFeature {
                     return .run { [hapticsService] _ in await hapticsService.stageAdvanced() }
                 }
 
+            case .meetGrowthDragBegan, .meetGrowthSegmentReached, .meetGrowthAdjusted, .meetGrowthStageUpFinished:
+                // Worked out on a copy by `meetGrowthChange`, which the analytics map reads too,
+                // so the two cannot disagree about when the companion grew up. Nothing off the
+                // page or without a companion: the bar is drawn only on the meet page, over one.
+                guard let change = Self.meetGrowthChange(for: action, in: state) else { return .none }
+                state.meetGrowth = change.growth
+                switch change.move {
+                case .stays:
+                    return .none
+                case .back:
+                    // At once, with no flourish and no haptic. A stage-up still playing, and
+                    // the hold after it, give way.
+                    return .cancel(id: CancelID.meetGrowth)
+                case .forward:
+                    return playMeetStageUp()
+                }
+
             case .stepAppeared:
                 // Reported for the funnel alone: the move it describes has already
                 // happened.
@@ -782,8 +823,11 @@ public struct OnboardingFeature {
                     state.advance()
                     return .none
                 case .meet:
+                    // The companion's walk stops with the page. The growth itself is left as it
+                    // was, so the page slides away looking as the reader left it; the next
+                    // arrival starts it afresh (`move(to:_:)`).
                     state.advance()
-                    return askWhetherAWatchIsPaired(&state)
+                    return .merge(.cancel(id: CancelID.meetGrowth), askWhetherAWatchIsPaired(&state))
                 case .howItHelps, .different:
                     state.advance()
                     return .none
@@ -939,8 +983,11 @@ public struct OnboardingFeature {
                 // back to draws what Health said - connected, or the way to the Health app
                 // - rather than asking again.
                 guard OnboardingFlow.showsTopChrome(on: state.step), !state.isBusy else { return .none }
+                // The meet page's companion stops growing when the reader leaves it, by this
+                // arrow as by its Let's go.
+                let leaving = state.step
                 state.goBack()
-                return .none
+                return leaving == .meet ? .cancel(id: CancelID.meetGrowth) : .none
 
             case .continueTapped:
                 switch state.step {
@@ -1562,6 +1609,37 @@ public struct OnboardingFeature {
                     .creatureStageIndex: .int(species.growthStages.firstIndex(of: adult) ?? 0),
                 ])]
 
+            case .meetGrowthDragBegan, .meetGrowthSegmentReached, .meetGrowthAdjusted, .meetGrowthStageUpFinished:
+                // The meet page's two events, each once a visit, read off the change the reducer
+                // is about to make (`meetGrowthChange`) against the growth as it stands, pre-base.
+                // `onboarding_growth_dragged` on the first touch of the bar, or VoiceOver's first
+                // swipe on it, which is a reader trying it as surely as a drag is.
+                // `onboarding_creature_grown` as the companion takes its last stage - page one's
+                // event, with this page's step - however often the reader drags it back and up
+                // again after. Read against the page's arrivals: who tried the bar, and who saw
+                // the companion grow up.
+                guard
+                    let change = Self.meetGrowthChange(for: action, in: state),
+                    let species = state.keptCompanion
+                else { return [] }
+                var commands: [AnalyticsCommand] = []
+                if change.growth.hasDragged, !state.meetGrowth.hasDragged {
+                    commands.append(Self.event(.onboardingGrowthDragged, state: state, [
+                        .step:      .string(state.step.analyticsName),
+                        .speciesId: .string(species.id),
+                    ]))
+                }
+                if change.growth.hasGrownUp, !state.meetGrowth.hasGrownUp {
+                    let stage = species.growthStage(at: change.growth.drawnStage)
+                    commands.append(Self.event(.onboardingCreatureGrown, state: state, [
+                        .step:               .string(state.step.analyticsName),
+                        .speciesId:          .string(species.id),
+                        .creatureStage:      .string(stage.id),
+                        .creatureStageIndex: .int(change.growth.drawnStage),
+                    ]))
+                }
+                return commands
+
             case .nextTapped:
                 // Guarded like the reducer: Get started waits out a restore, and a tap that
                 // moved nobody is not a funnel step. The pages that take an answer - the
@@ -1757,6 +1835,27 @@ public struct OnboardingFeature {
         }
         state.advance()
         return .none
+    }
+
+    /// The meet page's stage-up, which the move forward in `MeetGrowth` has just drawn: the
+    /// tank's own haptic for a stage-up as it starts, the one the reader will feel when a real
+    /// one lands, then the hold while the flourish plays (`ConceptGrowth.stageUpHold`, page one's
+    /// stop at its middle line), after which the companion takes its next stage if the fill is
+    /// still ahead of it.
+    ///
+    /// **A new hold replaces any still out**, and a drag back below a line or leaving the page
+    /// cancels it (`CancelID.meetGrowth`), so a stale hold never moves a companion the reader
+    /// has since dragged back, or a page they have left. The haptic is its own effect, played
+    /// as the stage-up starts whatever happens to the hold after it.
+    private func playMeetStageUp() -> Effect<Action> {
+        .merge(
+            .run { [hapticsService] _ in await hapticsService.stageAdvanced() },
+            .run { [clock] send in
+                try await clock.sleep(for: ConceptGrowth.stageUpHold)
+                await send(.meetGrowthStageUpFinished)
+            }
+            .cancellable(id: CancelID.meetGrowth, cancelInFlight: true)
+        )
     }
 
     /// Asks whether an Apple Watch is paired, which the placement page's watch row waits for.
@@ -2236,6 +2335,131 @@ extension OnboardingFeature {
             }
         }
     }
+
+    /// The meet page's companion growing up as the reader drags the tank's steps bar under
+    /// it: page one's growth, with the reader's hand on the bar instead of a clock.
+    ///
+    /// **The finger's position is the bar's, not this.** The bar reports the growth segment
+    /// under the finger only when it changes (`meetGrowthSegmentReached`), which is the stage
+    /// the fill has reached - `targetStage`. What is here is where the companion is drawn
+    /// (`drawnStage`) and the walk between the two.
+    ///
+    /// **Forward, a stage at a time.** The companion chases the fill: each stage forward plays
+    /// the tank's stage-up, holds for it (`ConceptGrowth.stageUpHold`), and only then does the
+    /// stage after it start, until the companion matches the fill. A fast swipe to the end
+    /// plays every stage in turn - the tank's own rule that its bar stops at every stage it
+    /// bought. The fill follows the finger; only the creature waits.
+    ///
+    /// **Back, at once.** Dragging back below a line draws the earlier stage straight away,
+    /// with no flourish and no haptic, and a stage-up still playing gives way.
+    ///
+    /// **One visit's worth.** Nothing here is kept - the tank the purchase starts still starts
+    /// at no steps - and every arrival at the page starts it afresh (`State.move(to:_:)`), as
+    /// the bar's fill starts afresh with the page's view.
+    ///
+    /// Public only because an action carries its `Adjustment`; everything else in it is the
+    /// module's own.
+    public struct MeetGrowth: Hashable, Sendable {
+
+        /// The stage the bar's fill has reached: the tank's stage for the steps at the fill.
+        var targetStage = 0
+        /// The stage the companion is drawn at, which chases `targetStage`.
+        var drawnStage = 0
+        /// True from a stage forward until its stage-up has played and the hold after it is
+        /// over: the next stage waits for it.
+        var isGrowing = false
+        /// Whether the bar has been dragged, or swiped under VoiceOver, on this visit. The line
+        /// under the bar invites a drag until then and names the companion's stage after, and
+        /// the thumb stops nudging.
+        var hasDragged = false
+        /// Whether the companion has taken its last stage on this visit, so its growing up is
+        /// counted once however often the reader drags it back and up again.
+        var hasGrownUp = false
+
+        /// VoiceOver's swipe on the bar: one stage line up, or one down.
+        public enum Adjustment: Hashable, Sendable {
+            case increment
+            case decrement
+
+            /// Which way the fill moves, in stages.
+            var step: Int {
+                switch self {
+                case .increment: 1
+                case .decrement: -1
+                }
+            }
+        }
+
+        /// What a change to the growth does to the companion, which the reducer answers with
+        /// an effect: nothing, a stage-up to play, or a stage-up still playing to call off.
+        enum Move: Hashable, Sendable {
+            /// It stays at the stage it is drawn at.
+            case stays
+            /// On to the next stage, with the tank's stage-up.
+            case forward
+            /// Back to the fill's stage, at once.
+            case back
+        }
+
+        /// Aims the companion at `stage`, clamped to a ladder ending at `lastStage`. Behind
+        /// the drawn stage it swaps back at once; ahead of it, it steps forward now if no
+        /// stage-up is playing, and when that one's hold ends if one is.
+        mutating func aim(at stage: Int, lastStage: Int) -> Move {
+            targetStage = min(max(0, stage), max(0, lastStage))
+            if targetStage < drawnStage {
+                drawnStage = targetStage
+                isGrowing = false
+                return .back
+            }
+            guard !isGrowing else { return .stays }
+            return stepForward(lastStage: lastStage)
+        }
+
+        /// The stage-up playing has finished and its hold is over: on to the next stage, if
+        /// the fill is still ahead.
+        mutating func finishStageUp(lastStage: Int) -> Move {
+            guard isGrowing else { return .stays }
+            isGrowing = false
+            return stepForward(lastStage: lastStage)
+        }
+
+        private mutating func stepForward(lastStage: Int) -> Move {
+            guard drawnStage < targetStage else { return .stays }
+            drawnStage += 1
+            isGrowing = true
+            if drawnStage == lastStage { hasGrownUp = true }
+            return .forward
+        }
+    }
+
+    /// What a meet-page growth action does, worked out on a copy of the growth: the growth
+    /// after it and the move it makes. `nil` for an action that changes nothing there - any
+    /// other action, one arriving off the page, or a page with no companion kept, which draws
+    /// no bar.
+    ///
+    /// **The reducer applies it and the analytics map reads it**, so the two cannot disagree
+    /// about when the reader first dragged or when the companion grew up.
+    static func meetGrowthChange(for action: Action, in state: State) -> (growth: MeetGrowth, move: MeetGrowth.Move)? {
+        guard state.step == .meet, let species = state.keptCompanion else { return nil }
+        let lastStage = species.stageCount - 1
+        var growth = state.meetGrowth
+        let move: MeetGrowth.Move
+        switch action {
+        case .meetGrowthDragBegan:
+            growth.hasDragged = true
+            move = .stays
+        case let .meetGrowthSegmentReached(segment):
+            move = growth.aim(at: segment, lastStage: lastStage)
+        case let .meetGrowthAdjusted(adjustment):
+            growth.hasDragged = true
+            move = growth.aim(at: growth.targetStage + adjustment.step, lastStage: lastStage)
+        case .meetGrowthStageUpFinished:
+            move = growth.finishStageUp(lastStage: lastStage)
+        default:
+            return nil
+        }
+        return (growth, move)
+    }
 }
 
 extension OnboardingFeature.State {
@@ -2329,8 +2553,14 @@ extension OnboardingFeature.State {
     ///
     /// Every move goes through this rather than writing `step` directly: a move that did
     /// not set the direction would slide its pages the way the last move went.
+    ///
+    /// **An arrival at the meet page starts its growth afresh**: an empty bar, the companion at
+    /// its first stage, and the line inviting a drag. The page's view is new on every arrival,
+    /// and so is its bar's fill, so the growth has to be too. It is left alone on the way out,
+    /// so the page slides away looking as the reader left it.
     mutating func move(to step: OnboardingFeature.Step, _ direction: OnboardingFeature.Direction) {
         moveDirection = direction
+        if step == .meet { meetGrowth = OnboardingFeature.MeetGrowth() }
         self.step = step
     }
 

@@ -230,13 +230,18 @@ struct OnboardingScreenContent: View {
             )
         case .meet:
             // The companion and its name as the tour kept them, read back from the answers,
-            // which the water behind the page follows as well.
+            // which the water behind the page follows as well. The bar under it reports its
+            // drag, and the reducer walks the companion toward it a stage at a time.
             OnboardingMeetScreen(
                 companion: store.keptCompanion,
                 name: store.keptCompanionName,
+                growth: store.meetGrowth,
                 reduceMotion: reduceMotion,
                 screenHeight: screenHeight,
                 onCreatureGesture: creatureGestureHandler,
+                onGrowthDragBegan: { store.send(.meetGrowthDragBegan) },
+                onGrowthSegmentReached: { store.send(.meetGrowthSegmentReached($0)) },
+                onGrowthAdjusted: { store.send(.meetGrowthAdjusted($0)) },
                 focusedStep: $focusedStep
             )
         case .goal:

@@ -89,7 +89,8 @@ public enum AnalyticsEventId: String, Sendable {
     /// answer kept.
     case onboardingCompanionNamed          = "onboarding_companion_named"
     /// A creature on one of the pitch pages answered a tap, or on the meet page, where it is
-    /// the reader's own companion at its first growth stage. The pages' creatures float and
+    /// the reader's own companion - at its first growth stage, or whichever one the bar under
+    /// it has been dragged to, which its stage says. The pages' creatures float and
     /// react the way the tank's do, and this is what says whether anyone plays with them
     /// before they have a tank of their own - on pages most people otherwise pass in about
     /// a second.
@@ -109,7 +110,17 @@ public enum AnalyticsEventId: String, Sendable {
     /// is the page's own number - how many people were still there when the payoff
     /// came - which time on the page cannot give, since the growth starts on the
     /// scene's first frame and a cold launch moves that.
+    ///
+    /// The meet page sends it too, with `step: meet`, when the reader's own companion takes
+    /// its last stage there because they dragged the bar under it to the end: once a visit,
+    /// however often they drag it back and up again. Read against the meet page's arrivals,
+    /// it says who saw their companion grow up.
     case onboardingCreatureGrown           = "onboarding_creature_grown"
+    /// The meet page's bar was first dragged on a visit to the page - or swiped under
+    /// VoiceOver, its drag's equivalent. Carries `step` and `species_id`: the companion
+    /// being grown. Read against the meet page's arrivals, it says who tried the bar, as
+    /// `onboarding_creature_grown { step: meet }` says who saw it through.
+    case onboardingGrowthDragged           = "onboarding_growth_dragged"
     case onboardingHealthKitPrompted       = "onboarding_health_kit_prompted"
     case onboardingHealthKitResolved       = "onboarding_health_kit_resolved"
     case onboardingHealthKitFailed         = "onboarding_health_kit_failed"

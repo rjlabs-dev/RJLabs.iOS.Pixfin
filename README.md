@@ -524,7 +524,7 @@ The "coloration deepens, biological detail develops" framing from §3.7.1 is sat
 
 **Tank-completion bloom (§3.7.1 trigger sequence step 1) reuses this vocabulary at higher intensity** — longer bubble cascade (~3s), larger glow ring, broader theme-tint sweep across the full tank (not just around the creature), stronger haptic. One visual language, two intensities: the user learns "bubble + glow = something grew" and reads tank completion as the climactic version of the same event.
 
-**Onboarding's first page plays it too, and that is the first time anybody sees it** (§3.10). The flourish lives in `CreatureStageTransitionAnimation`, lifted out of `TankScene` so the tank and onboarding's `CreatureShowcaseView` run one definition, the way `CreatureReactionAnimation` already was. The page plays it at the tank's own pace - it ran at 0.45 of its length while the page gave its growth only a second - with its bar stopped at the line until it has played, as the tank's is, and blooms the ring as far as its smaller scene allows; the beats themselves are this section's. That is the point of showing it there: the reader recognises their own creature's first stage-up days later.
+**Onboarding's first page plays it too, and that is the first time anybody sees it** (§3.10). The flourish lives in `CreatureStageTransitionAnimation`, lifted out of `TankScene` so the tank and onboarding's `CreatureShowcaseView` run one definition, the way `CreatureReactionAnimation` already was. The page plays it at the tank's own pace - it ran at 0.45 of its length while the page gave its growth only a second - with its bar stopped at the line until it has played, as the tank's is, and blooms the ring as far as its smaller scene allows; the beats themselves are this section's. That is the point of showing it there: the reader recognises their own creature's first stage-up days later. The meet page plays it on the reader's own companion as they drag the bar under it, one stage-up per line crossed, each waiting for the last, and a drag back below a line swaps the earlier stage in at once, with no flourish.
 
 **The haptic follows the same one-language-two-intensities rule.** A stage advance is a single `.heavy` hit; completion is the same `.heavy` with the `.success` notification *pattern* on top - literally the milestone plus a payoff, which is the haptic form of the bloom reusing the stage flourish at higher intensity. The step that completes a tank also crosses its last stage line, so on the phone the two land one transformation apart and read as one escalating event: the milestone as the creature matures on the full bar, the payoff as the celebration takes the screen. On the **wrist** the two can never stack: the milestone is derived from a single snapshot diff, and completion supersedes an advance in that switch.
 
@@ -918,27 +918,27 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 
 **The pages** (`OnboardingFlow.pages`). The companion is chosen and named before any question, so every later page can say its name and the questions read as planning walks together.
 
-|   # | Page                | Headline                                 | What it is                                                             |
-| --: | ------------------- | ---------------------------------------- | ---------------------------------------------------------------------- |
-|   1 | `concept`           | Walk more                                | A betta grows up on the tank's own steps bar, over Still Water         |
-|   2 | `companion`         | Who will you walk with?                  | The carousel of every creature (§3.16); tapping a tank chooses it      |
-|   3 | `naming`            | Name your companion                      | The name, under §3.12's field rules                                    |
-|   4 | `meet`              | Say hi to {name}                         | The companion at its first growth stage                                |
-|   5 | `goal`              | What do you want from walking?           | Question, several answers                                              |
-|   6 | `activity`          | How active are your days?                | Question                                                               |
-|   7 | `obstacles`         | What gets in the way of walking more?    | Question, several answers                                              |
-|   8 | `how_it_helps`      | Here's how {name} helps                  | A card per obstacle, each something the app really does                |
-|   9 | `other_apps`        | Have you tried other step or habit apps? | Question                                                               |
-|  10 | `other_apps_reason` | What made you stop?                      | Question, after a yes only                                             |
-|  11 | `different`         | Pixfin works differently                 | Most step apps against Pixfin, led by the reader's reason              |
-|  12 | `source`            | Where did you hear about Pixfin?         | Question                                                               |
-|  13 | `placement`         | Where should {name} live?                | Question, several answers                                              |
-|  14 | `health_kit`        | Let {name} see your steps                | Permission: Apple's Health sheet                                       |
-|  15 | `walk_time`         | When can you usually walk?               | Question, and a time                                                   |
-|  16 | `reminders`         | {name} will remind you at 12:30          | Permission: notifications, after a time only                           |
-|  17 | `building`          | Building {name}'s plan                   | Loader, while the week's read really runs                              |
-|  18 | `plan`              | Your plan: 4,800 steps a day             | The plan, where it goes, what it buys {name}, the answers it came from |
-|  19 | `rating`            | Pixfin is made for walkers like you      | {name} grown up; Apple's rating dialog a second after it arrives       |
+|   # | Page                | Headline                                 | What it is                                                                         |
+| --: | ------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------- |
+|   1 | `concept`           | Walk more                                | A betta grows up on the tank's own steps bar, over Still Water                     |
+|   2 | `companion`         | Who will you walk with?                  | The carousel of every creature (§3.16); tapping a tank chooses it                  |
+|   3 | `naming`            | Name your companion                      | The name, under §3.12's field rules                                                |
+|   4 | `meet`              | Say hi to {name}                         | The companion at its first growth stage, with a bar the reader drags to grow it up |
+|   5 | `goal`              | What do you want from walking?           | Question, several answers                                                          |
+|   6 | `activity`          | How active are your days?                | Question                                                                           |
+|   7 | `obstacles`         | What gets in the way of walking more?    | Question, several answers                                                          |
+|   8 | `how_it_helps`      | Here's how {name} helps                  | A card per obstacle, each something the app really does                            |
+|   9 | `other_apps`        | Have you tried other step or habit apps? | Question                                                                           |
+|  10 | `other_apps_reason` | What made you stop?                      | Question, after a yes only                                                         |
+|  11 | `different`         | Pixfin works differently                 | Most step apps against Pixfin, led by the reader's reason                          |
+|  12 | `source`            | Where did you hear about Pixfin?         | Question                                                                           |
+|  13 | `placement`         | Where should {name} live?                | Question, several answers                                                          |
+|  14 | `health_kit`        | Let {name} see your steps                | Permission: Apple's Health sheet                                                   |
+|  15 | `walk_time`         | When can you usually walk?               | Question, and a time                                                               |
+|  16 | `reminders`         | {name} will remind you at 12:30          | Permission: notifications, after a time only                                       |
+|  17 | `building`          | Building {name}'s plan                   | Loader, while the week's read really runs                                          |
+|  18 | `plan`              | Your plan: 4,800 steps a day             | The plan, where it goes, what it buys {name}, the answers it came from             |
+|  19 | `rating`            | Pixfin is made for walkers like you      | {name} grown up; Apple's rating dialog a second after it arrives                   |
 
 **The shell** moves one page at a time and only on a control: a push between pages (a cross-fade under Reduce Motion), a progress bar and a back arrow along the top (on every page but `concept`, the loader, the plan and `rating`), and the page's one primary control pinned below its content. There is no swipe: the paged `TabView` before it let a swipe cross the Health page without presenting Apple's sheet. The bar fills by the reader's own path, whose conditional pages join just ahead of the reader, so it never jumps backwards. One backdrop runs under every page: Still Water until a companion is chosen, since a new reader has picked no biome, then the journey that creature's carousel tank was drawn in, which is also the tank the purchase starts.
 

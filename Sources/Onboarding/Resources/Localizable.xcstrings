@@ -5239,6 +5239,306 @@
         }
       }
     },
+    "Onboarding.Meet.Drag %@" : {
+      "comment" : "Onboarding, the meet page - the line under the steps bar under the reader's companion, before they first drag the bar: it invites them to drag it and watch the companion grow up, stage by stage. %@ is the name the reader gave it: their own text of up to 32 characters, or the species name they kept, used as a name. Use the word your platform uses for dragging something on screen (Apple's Chinese says 拖移 in both scripts, not 拖动), and the tour's word for growing up (Onboarding.Meet.Subtitle %@). The name has no grammatical gender, so nothing may agree with it: 'grow up' stays a verb. Once the reader drags, the line names the companion's growth stage instead. In Japanese and Chinese, keep a space on each side of the name. Onboarding.Meet.Drag.NoName is the same line with 'your companion' in the name's place.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieh, um %@ wachsen zu sehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to see %@ grow up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra para ver crecer a %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites glisser pour voir %@ grandir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trascina per veder crescere %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドラッグして %@ の成長を見てみよう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste para ver %@ crescer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移一下，看看 %@ 长大"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移一下，看看 %@ 長大"
+          }
+        }
+      }
+    },
+    "Onboarding.Meet.Drag.NoName" : {
+      "comment" : "Onboarding, the meet page - the line under the steps bar when no name was kept, a fallback: Onboarding.Meet.Drag %@ with 'your companion' in the name's place. Keep the two the same apart from that, and use the tour's word for the companion (Onboarding.Naming.Title).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieh, um deinen Begleiter wachsen zu sehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to see your companion grow up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra para ver crecer a tu compañero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites glisser pour voir votre compagnon grandir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trascina per veder crescere il tuo compagno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドラッグして相棒の成長を見てみよう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste para ver seu companheiro crescer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移一下，看看你的伙伴长大"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移一下，看看你的夥伴長大"
+          }
+        }
+      }
+    },
+    "Onboarding.Meet.Growth.Label %@" : {
+      "comment" : "VoiceOver label of the meet page's steps bar, which the reader drags - or swipes up and down under VoiceOver - to watch their companion grow up. VoiceOver reads it before the bar's value (Onboarding.Meet.Growth.Value %@ %@ %@), then says the bar can be adjusted. %@ is the name the reader gave the companion: their own text of up to 32 characters. Short, like a control's name. A possessive with the name follows the paywall's line for the companion's tank (Paywall.TrialOffer.Line %@): the name has no grammatical gender, and where your language would put a preposition that changes before a vowel next to it, say it another way - French has the companion growing rather than 'de'. In Japanese and Chinese, keep a space beside the name. Onboarding.Meet.Growth.Label.NoName is the same with 'your companion' in the name's place.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachstum von %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@’s growth"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crecimiento de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ grandit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crescita di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の成長"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crescimento de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的成长"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的成長"
+          }
+        }
+      }
+    },
+    "Onboarding.Meet.Growth.Label.NoName" : {
+      "comment" : "VoiceOver label of the meet page's steps bar when no name was kept, a fallback: Onboarding.Meet.Growth.Label %@ with 'your companion' in the name's place. Keep the two alike.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachstum deines Begleiters"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your companion’s growth"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crecimiento de tu compañero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon grandit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crescita del tuo compagno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒の成長"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crescimento do seu companheiro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伙伴的成长"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夥伴的成長"
+          }
+        }
+      }
+    },
+    "Onboarding.Meet.Growth.Value %@ %@ %@" : {
+      "comment" : "VoiceOver value of the meet page's steps bar, read after its label (Onboarding.Meet.Growth.Label %@) and again after every swipe up or down on it. %1$@ is the growth stage the bar has reached, from the app's growth-stage names ('Juvenile', 'Medusa'); %2$@ the steps at the bar's fill and %3$@ the steps a first tank takes, both formatted numbers - '20,000' and '40,000'. It stands in for the bar's printed '20,000 / 40,000', which a screen reader would read with the word 'slash'. Word it as the tank reads today's walk (Tank.Walk.Today.Accessibility %@ %@).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ von %3$@ Schritten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ of %3$@ steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ de %3$@ pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ pas sur %3$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ passi su %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%3$@歩中%2$@歩"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ de %3$@ passos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@ 步，共 %3$@ 步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@ 步，共 %3$@ 步"
+          }
+        }
+      }
+    },
     "Onboarding.Meet.LetsGo" : {
       "comment" : "Onboarding, the meet page - the button in the pinned bar that leads from greeting the companion into the tour's questions. 'Let's go' as an informal invitation to start. It sits in a full-width button, so keep it to one line on a small iPhone. Page one's Get started (Onboarding.Concept.GetStarted) is a different button a few pages earlier: keep the two different where the language allows.",
       "extractionState" : "manual",

@@ -256,8 +256,11 @@ struct OnboardingFeatureSnapshotTests {
 
     /// The meet page's other states: a name as long as a name may be, over a creature whose
     /// first stage is a thin larva - the tallest copy under the flattest creature - and the
-    /// copy the page says when no name was kept. The step-by-step test draws the page as the
-    /// tour opens it, on the jellyfish's first stage.
+    /// copy the page says when no name was kept, both with the bar at rest; and the bar dragged
+    /// half way and to the end, the jellyfish drawn at the stage each reaches and named under the
+    /// bar. The step-by-step test draws the page as the tour opens it, on the jellyfish's first
+    /// stage over the empty bar. The creature is drawn at rest in every one, so each shows its
+    /// stage rather than a stage-up on its way to it.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotMeetStates(language: SnapshotLanguage) {
         for theme in language.themes {
@@ -1090,22 +1093,42 @@ private enum MeetVariant: CaseIterable, Sendable {
     case longName
     /// No name kept: the page says "your companion".
     case noName
+    /// The bar dragged to the jellyfish's middle line, its young medusa: the fill at 24,000 of
+    /// 40,000 steps, the creature caught up with it, and the line under the bar naming the stage.
+    case halfway
+    /// The bar dragged to the end: a full bar, and the jellyfish grown up, a medusa.
+    case grownUp
 
     static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
     static let clownfish = CreatureCarouselRoster.species(id: "clownfish")!
 
     var companion: Species {
         switch self {
-        case .opening, .noName: Self.jellyfish
-        case .longName:         Self.clownfish
+        case .opening, .noName, .halfway, .grownUp: Self.jellyfish
+        case .longName:                             Self.clownfish
         }
     }
 
     var name: String? {
         switch self {
-        case .opening:  "Pip"
-        case .longName: "Sir Reginald Bubblesworth Junior"
-        case .noName:   nil
+        case .opening, .halfway, .grownUp: "Pip"
+        case .longName:                    "Sir Reginald Bubblesworth Junior"
+        case .noName:                      nil
+        }
+    }
+
+    /// Where the bar has been dragged to, and the companion grown to with it: nowhere before a
+    /// drag. The stage-up to it has played, so the creature is drawn at the stage the fill has
+    /// reached, and the bar opens its fill at that stage's line.
+    var growth: OnboardingFeature.MeetGrowth {
+        let last = companion.stageCount - 1
+        switch self {
+        case .opening, .longName, .noName:
+            return OnboardingFeature.MeetGrowth()
+        case .halfway:
+            return OnboardingFeature.MeetGrowth(targetStage: 3, drawnStage: 3, hasDragged: true)
+        case .grownUp:
+            return OnboardingFeature.MeetGrowth(targetStage: last, drawnStage: last, hasDragged: true, hasGrownUp: true)
         }
     }
 
@@ -1120,6 +1143,7 @@ private enum MeetVariant: CaseIterable, Sendable {
         ))
         state.companion = companion
         state.companionName = name ?? ""
+        state.meetGrowth = growth
     }
 
     var label: String {
@@ -1127,6 +1151,8 @@ private enum MeetVariant: CaseIterable, Sendable {
         case .opening:  return "meet"
         case .longName: return "meet-long-name"
         case .noName:   return "meet-no-name"
+        case .halfway:  return "meet-halfway"
+        case .grownUp:  return "meet-grown-up"
         }
     }
 }

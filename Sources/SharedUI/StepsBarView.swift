@@ -14,18 +14,33 @@ import SwiftUI
 /// drawing of one - the rule the widget tile and the watch on the next page follow.
 /// The tank sets its accessibility identifier at its own call site for the same
 /// reason: onboarding's copy is not the tank's.
+///
+/// **Onboarding's meet page drags it**, with a thumb on its track, so the bar says
+/// where its track is (`StepsBarTrackAnchorKey`) and can leave more room above it
+/// (`trackSpacing`). The tank uses neither.
 public struct StepsBarView: View {
 
     let stepDelta: Int
     let stepBudget: Int
     let segmentsPerBar: Int
     let backdropIsBright: Bool
+    let trackSpacing: CGFloat
 
-    public init(stepDelta: Int, stepBudget: Int, segmentsPerBar: Int, backdropIsBright: Bool) {
+    /// - Parameter trackSpacing: The space between the label row and the segmented
+    ///   track. The tank's 4 pt unless a caller draws something taller than the
+    ///   track on it, which needs the room to clear the label row.
+    public init(
+        stepDelta: Int,
+        stepBudget: Int,
+        segmentsPerBar: Int,
+        backdropIsBright: Bool,
+        trackSpacing: CGFloat = 4
+    ) {
         self.stepDelta = stepDelta
         self.stepBudget = stepBudget
         self.segmentsPerBar = segmentsPerBar
         self.backdropIsBright = backdropIsBright
+        self.trackSpacing = trackSpacing
     }
 
     public var body: some View {
@@ -35,7 +50,7 @@ public struct StepsBarView: View {
                 .foregroundStyle(Color.green)
                 .symbolRenderingMode(.hierarchical)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: trackSpacing) {
                 HStack {
                     Text("StepsBar.Label", bundle: .module)
                         .font(.subheadline.weight(.bold))
@@ -53,9 +68,29 @@ public struct StepsBarView: View {
                     tint: .green,
                     backdropIsBright: backdropIsBright
                 )
+                .anchorPreference(key: StepsBarTrackAnchorKey.self, value: .bounds) { $0 }
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Where a steps bar's segmented track is, for a caller that draws over it:
+/// onboarding's meet page puts a thumb on the track and maps a drag along it to
+/// steps. Read it with `overlayPreferenceValue` and resolve it in a
+/// `GeometryReader`. `nil` until the bar has laid out.
+///
+/// **The track's own frame rather than the bar's**, because the bar leads with its
+/// icon, whose width follows the text size, so the track does not start at a fixed
+/// distance from the bar's edge.
+public struct StepsBarTrackAnchorKey: PreferenceKey {
+
+    /// Computed rather than stored, so the key needs no `Sendable` storage.
+    public static var defaultValue: Anchor<CGRect>? { nil }
+
+    /// A bar has one track, so the first one reported is the one.
+    public static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
     }
 }
 
@@ -176,6 +211,7 @@ public struct AnimatedStepsBarView: View, Animatable {
     let stepBudget: Int
     let segmentsPerBar: Int
     let backdropIsBright: Bool
+    let trackSpacing: CGFloat
 
     /// `nonisolated` because `Animatable` is not main-actor-bound and this view is.
     /// It only reads and writes a `Double`.
@@ -184,11 +220,20 @@ public struct AnimatedStepsBarView: View, Animatable {
         set { steps = newValue }
     }
 
-    public init(steps: Double, stepBudget: Int, segmentsPerBar: Int, backdropIsBright: Bool) {
+    /// `trackSpacing` is `StepsBarView`'s: the tank's 4 pt unless something drawn on
+    /// the track needs more room above it.
+    public init(
+        steps: Double,
+        stepBudget: Int,
+        segmentsPerBar: Int,
+        backdropIsBright: Bool,
+        trackSpacing: CGFloat = 4
+    ) {
         self.steps = steps
         self.stepBudget = stepBudget
         self.segmentsPerBar = segmentsPerBar
         self.backdropIsBright = backdropIsBright
+        self.trackSpacing = trackSpacing
     }
 
     public var body: some View {
@@ -196,7 +241,8 @@ public struct AnimatedStepsBarView: View, Animatable {
             stepDelta: Int(steps.rounded()),
             stepBudget: stepBudget,
             segmentsPerBar: segmentsPerBar,
-            backdropIsBright: backdropIsBright
+            backdropIsBright: backdropIsBright,
+            trackSpacing: trackSpacing
         )
     }
 }

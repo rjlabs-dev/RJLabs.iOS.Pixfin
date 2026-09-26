@@ -1,0 +1,351 @@
+import Models
+import Progression
+import SharedUI
+import SwiftUI
+
+/// The meet page's bar: the tank's own steps bar for the reader's first tank of their companion,
+/// with a thumb to drag, and the line under it. Dragging it grows the companion above it through
+/// its stages, the way walking will (`OnboardingFeature.MeetGrowth`).
+///
+/// **The tank's bar, not a slider drawn to look like one**: `AnimatedStepsBarView`, as page one
+/// draws it, over a first tank's budget (`ProgressionBudgets.stepsBudget(forTankOrdinal: 1)`)
+/// with one segment per stage transition, the tank's `growthSegmentsPerBar`. It opens empty, and
+/// its count reads the steps at the fill ("20,000 / 40,000") as the fill follows the finger.
+///
+/// **The finger's position is the bar's own.** The fill is state here, and the reducer hears
+/// only when a drag begins and when the fill crosses a line - at most once a line, never once
+/// a frame. The creature above waits a stage-up at every line it is carried across; the fill
+/// never waits. A touch anywhere on the bar puts the fill under the finger.
+///
+/// **The thumb is the companion's face**, as the reference app's is its mascot's: its hero art
+/// in a 36 pt disc on the tour's clear glass, at the fill's leading edge. Until the first drag
+/// it nudges forward and back every few seconds; under Reduce Motion it stays still, and the
+/// line under the bar does the inviting.
+///
+/// **The line under it** invites a drag until the first one, then names the stage the creature
+/// is drawn at, in the growth-stage names the tank's day line uses. Every line it can show is
+/// laid out in the same place at once, all but one hidden, so the bar is as tall as the tallest
+/// of them from the start and the page never moves under the finger.
+///
+/// **One adjustable element to VoiceOver**, the thumb and the line part of it: labelled with
+/// whose growth it is, valued with the stage the fill has reached and the steps at it, and moved
+/// a stage at a time by a swipe up or down, which plays the stage-up as a drag across that line
+/// would.
+struct OnboardingMeetGrowthBar: View {
+
+    let species: Species
+    /// The companion's name, or `nil` for the no-name copy.
+    let name: String?
+    /// The reducer's side: the stage the fill has reached, the stage the creature is drawn at,
+    /// and whether the reader has dragged yet.
+    let growth: OnboardingFeature.MeetGrowth
+    let reduceMotion: Bool
+    let onDragBegan: () -> Void
+    let onSegmentReached: (Int) -> Void
+    let onAdjusted: (OnboardingFeature.MeetGrowth.Adjustment) -> Void
+
+    /// The steps at the fill, where the finger or VoiceOver's last swipe put it. Seeded from the
+    /// reducer's target, which is the empty bar on arrival, so a bar built again mid-visit opens
+    /// where the creature is headed.
+    @State private var fillSteps: Double
+    /// From a drag's first touch until it ends, so each drag says it began once.
+    @State private var isDragging = false
+
+    /// The same flag the headline's colour follows, so the bar's empty track goes dark over
+    /// water that is bright in Light mode, as page one's does.
+    @Environment(\.sceneOverlayBackdropIsBrightInLight) private var backdropIsBright
+
+    /// Spelled out for the seeded fill, and because the private state above would otherwise make
+    /// the memberwise initializer private, out of reach of the page.
+    init(
+        species: Species,
+        name: String?,
+        growth: OnboardingFeature.MeetGrowth,
+        reduceMotion: Bool,
+        onDragBegan: @escaping () -> Void,
+        onSegmentReached: @escaping (Int) -> Void,
+        onAdjusted: @escaping (OnboardingFeature.MeetGrowth.Adjustment) -> Void
+    ) {
+        self.species = species
+        self.name = name
+        self.growth = growth
+        self.reduceMotion = reduceMotion
+        self.onDragBegan = onDragBegan
+        self.onSegmentReached = onSegmentReached
+        self.onAdjusted = onAdjusted
+        _fillSteps = State(initialValue: Ladder(species: species).steps(atLine: growth.targetStage))
+    }
+
+    enum Metrics {
+        /// The thumb's diameter.
+        static let thumbDiameter: CGFloat = 36
+        /// How far the companion's art keeps in from the thumb's rim.
+        static let thumbArtInset: CGFloat = 5
+        /// The space between the bar's label row and its track. The thumb reaches 11 pt above
+        /// and below the 14 pt track, so 14 pt keeps it 3 pt clear of the count over the track's
+        /// end, where the thumb sits at a full bar.
+        static let trackSpacing: CGFloat = 14
+        /// Between the track and the line under it, for the same 3 pt below the thumb.
+        static let captionSpacing: CGFloat = 14
+    }
+
+    /// The thumb's invitation before the first drag: a long rest, then a nudge forward and back.
+    struct Nudge {
+        var offset: CGFloat = 0
+
+        /// How long the thumb rests between two nudges, the first included, so the page has
+        /// landed and been read before anything moves.
+        static let restSeconds: Double = 2.4
+        /// How far forward it goes, and how long it takes to go and come back.
+        static let distance: CGFloat = 8
+        static let outSeconds: Double = 0.35
+        static let backSeconds: Double = 0.45
+    }
+
+    /// How the fill travels to a line after VoiceOver's swipe: quick, so the count and the fill
+    /// arrive together without the stage-up having to wait for them.
+    private static let followAnimation: Animation = .easeInOut(duration: 0.3)
+
+    private var ladder: Ladder { Ladder(species: species) }
+
+    var body: some View {
+        VStack(spacing: Metrics.captionSpacing) {
+            AnimatedStepsBarView(
+                steps: fillSteps,
+                stepBudget: ladder.budget,
+                segmentsPerBar: ladder.segments,
+                backdropIsBright: backdropIsBright,
+                trackSpacing: Metrics.trackSpacing
+            )
+            caption
+        }
+        // The thumb, on the track wherever the bar laid it out, and over the whole bar the one
+        // surface that takes the drag: a touch on the count or the line moves the fill too.
+        .overlayPreferenceValue(StepsBarTrackAnchorKey.self) { anchor in
+            GeometryReader { proxy in
+                if let anchor {
+                    let track = proxy[anchor]
+                    nudgingThumb
+                        .position(x: ladder.thumbCentre(atSteps: fillSteps, on: track), y: track.midY)
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .gesture(drag(on: track))
+                }
+            }
+        }
+        .onChange(of: growth.targetStage) { _, target in
+            follow(target)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: onAdjusted(.increment)
+            case .decrement: onAdjusted(.decrement)
+            @unknown default: break
+            }
+        }
+        .accessibilityIdentifier(AccessibilityID.Onboarding.meetGrowthBar)
+    }
+
+    // MARK: The drag
+
+    /// The fill under the finger, from the first touch, telling the reducer when a drag begins
+    /// and when the fill crosses a line.
+    private func drag(on track: CGRect) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                if !isDragging {
+                    isDragging = true
+                    onDragBegan()
+                }
+                moveFill(to: ladder.steps(atThumbCentre: value.location.x, on: track))
+            }
+            .onEnded { _ in
+                isDragging = false
+            }
+    }
+
+    /// Puts the fill at `steps`, and tells the reducer the segment it has reached when that
+    /// changed.
+    private func moveFill(to steps: Double) {
+        let before = ladder.segment(atSteps: fillSteps)
+        fillSteps = steps
+        let after = ladder.segment(atSteps: steps)
+        if after != before {
+            onSegmentReached(after)
+        }
+    }
+
+    /// Takes the fill to the line of the stage the reducer is aiming at, when the fill is not at
+    /// that stage already: after VoiceOver's swipe, which moves the reducer's target rather than
+    /// the fill. A drag never needs it - the target it moves is the stage under the finger.
+    private func follow(_ target: Int) {
+        guard ladder.segment(atSteps: fillSteps) != target else { return }
+        let steps = ladder.steps(atLine: target)
+        if reduceMotion {
+            fillSteps = steps
+        } else {
+            withAnimation(Self.followAnimation) { fillSteps = steps }
+        }
+    }
+
+    // MARK: The thumb
+
+    /// The companion's hero in a disc of the tour's clear glass: a small circle takes the hero,
+    /// which is drawn to read at that size where a stage sprite in profile would be a thin band.
+    /// It takes no touch of its own; the bar under it takes the drag.
+    private var thumb: some View {
+        Group {
+            if let hero = species.image(.hero) {
+                hero
+                    .resizable()
+                    .scaledToFit()
+            } else {
+                Image(systemName: species.symbolPlaceholder)
+                    .font(.system(size: 15, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .sceneOverlayForegroundStyle(secondary: true)
+            }
+        }
+        .padding(Metrics.thumbArtInset)
+        .frame(width: Metrics.thumbDiameter, height: Metrics.thumbDiameter)
+        .glassSurface(in: Circle(), clear: true)
+        .overlay {
+            Circle().strokeBorder(Color.secondary.opacity(0.2), lineWidth: 0.5)
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// The thumb, nudging until the first drag and then still for good. Still throughout under
+    /// Reduce Motion, where the line under the bar is the invitation. Keyframes, as the rating
+    /// page's star glints, so the rest is a real stretch of the timeline.
+    @ViewBuilder
+    private var nudgingThumb: some View {
+        if reduceMotion || growth.hasDragged {
+            thumb
+        } else {
+            thumb.keyframeAnimator(initialValue: Nudge(), repeating: true) { content, nudge in
+                content.offset(x: nudge.offset)
+            } keyframes: { _ in
+                KeyframeTrack(\.offset) {
+                    LinearKeyframe(0, duration: Nudge.restSeconds)
+                    CubicKeyframe(Nudge.distance, duration: Nudge.outSeconds)
+                    CubicKeyframe(0, duration: Nudge.backSeconds)
+                }
+            }
+        }
+    }
+
+    // MARK: The line
+
+    /// The invitation until the first drag, then the name of the stage the creature is drawn at.
+    /// Every line is laid out in the same place, all but one hidden, so the bar is as tall as the
+    /// tallest of them throughout. Part of the bar's element, whose value says the same.
+    private var caption: some View {
+        ZStack {
+            invitation
+                .font(.subheadline)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .opacity(growth.hasDragged ? 0 : 1)
+            ForEach(Array(species.growthStages.enumerated()), id: \.offset) { index, stage in
+                Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI)
+                    .font(.subheadline.weight(.semibold))
+                    .sceneOverlayForegroundStyle()
+                    .opacity(growth.hasDragged && index == growth.drawnStage ? 1 : 0)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: growth.drawnStage)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: growth.hasDragged)
+    }
+
+    /// "Drag to see Pip grow up", or "your companion" with no name. The name is the reader's own
+    /// text, so it goes in as an argument, never as part of a key.
+    private var invitation: Text {
+        guard let name else { return Text("Onboarding.Meet.Drag.NoName", bundle: .module) }
+        return Text("Onboarding.Meet.Drag \(name)", bundle: .module)
+    }
+
+    // MARK: VoiceOver
+
+    /// "Pip's growth", or "Your companion's growth".
+    private var label: Text {
+        guard let name else { return Text("Onboarding.Meet.Growth.Label.NoName", bundle: .module) }
+        return Text("Onboarding.Meet.Growth.Label \(name)", bundle: .module)
+    }
+
+    /// "Juvenile, 20,000 of 40,000 steps": the stage the fill has reached and the steps at it,
+    /// which are the bar's position. The creature may still be growing toward that stage; the
+    /// bar says where it is headed.
+    private var value: Text {
+        let stage = species.growthStage(at: ladder.segment(atSteps: fillSteps))
+        let stageName = Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI)
+        let steps = Int(fillSteps.rounded())
+        return Text(
+            "Onboarding.Meet.Growth.Value \(stageName) \(steps, format: .number) \(ladder.budget, format: .number)",
+            bundle: .module
+        )
+    }
+}
+
+extension OnboardingMeetGrowthBar {
+
+    /// The bar's arithmetic, for one companion: a first tank's budget over one segment per stage
+    /// transition, the tank's own bar for it, and where on the track the thumb sits.
+    struct Ladder: Equatable {
+
+        /// A first tank's budget, which is what the tank will ask of the person dragging this.
+        let budget: Int
+        /// One per stage transition, as the tank's bar has for this creature. The last line is
+        /// its last stage.
+        let segments: Int
+
+        init(species: Species) {
+            budget = ProgressionBudgets.stepsBudget(forTankOrdinal: 1)
+            segments = max(1, species.stageCount - 1)
+        }
+
+        /// The segment the fill has reached at `steps`: the stage the tank draws the creature at
+        /// there. Read off the count the bar prints, so the two cannot disagree at a line.
+        func segment(atSteps steps: Double) -> Int {
+            ProgressionBudgets.stepsSegment(
+                stepDelta: Int(steps.rounded()),
+                tankOrdinal: 1,
+                segmentsPerBar: segments
+            )
+        }
+
+        /// The fewest steps that reach line `index`, rounded up so the fill is never a step short
+        /// of it: nothing at line 0, the whole budget at the last.
+        func steps(atLine index: Int) -> Double {
+            let line = min(max(0, index), segments)
+            return Double((budget * line + segments - 1) / segments)
+        }
+
+        /// The steps under a thumb whose centre is at `x`, on a track whose frame is `track`.
+        ///
+        /// **The thumb's centre travels between points half its width in from each end**, so it
+        /// never hangs past the track - over the bar's icon at one end, past its count at the
+        /// other - and the fill's leading edge is under the thumb all the way.
+        func steps(atThumbCentre x: CGFloat, on track: CGRect) -> Double {
+            let radius = OnboardingMeetGrowthBar.Metrics.thumbDiameter / 2
+            let travel = track.width - 2 * radius
+            guard travel > 0 else { return 0 }
+            let fraction = min(1, max(0, (x - track.minX - radius) / travel))
+            return Double(fraction) * Double(budget)
+        }
+
+        /// Where the thumb's centre sits on `track` with the fill at `steps`: the inverse of
+        /// `steps(atThumbCentre:on:)`.
+        func thumbCentre(atSteps steps: Double, on track: CGRect) -> CGFloat {
+            let radius = OnboardingMeetGrowthBar.Metrics.thumbDiameter / 2
+            let travel = max(0, track.width - 2 * radius)
+            let fraction = budget > 0 ? min(1, max(0, steps / Double(budget))) : 0
+            return track.minX + radius + CGFloat(fraction) * travel
+        }
+    }
+}

@@ -138,6 +138,46 @@ final class OnboardingUITests: PixfinUITestCase {
                       "Let's go should lead on to the questions, which open on the goal page")
     }
 
+    /// The bar under the companion grows it as it is dragged: pressed at its start and drawn to
+    /// its end, it reads a first tank's whole budget - the steps at which the companion takes its
+    /// last stage, which the bar's value names - and Let's go still leads on into the questions,
+    /// whether or not the companion has finished its stage-ups by then.
+    ///
+    /// **Read through the bar's value, in numbers only**, so it holds in every language and for
+    /// whichever creature the carousel gave: the bar, its thumb and the line under it are one
+    /// element, whose value is the stage the fill has reached and the steps at it. The budget as
+    /// the simulator formats it, which is how the app formats it too, is in it once at rest
+    /// ("0 of 40,000") and twice at the end ("40,000 of 40,000").
+    func testMeetPageBarGrowsTheCompanion() {
+        launch(onboardingSeen: false)
+        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
+        conceptNext.tap()
+        chooseCompanion()
+        continueButton.tap()
+        nameCompanion("Pip")
+
+        XCTAssertTrue(meetPage.waitForExistence(timeout: 5), "The meet page did not appear")
+        XCTAssertTrue(meetGrowthBar.waitForExistence(timeout: 5), "The meet page should draw a bar under the companion")
+        let budget = 40_000.formatted()
+        let atRest = (meetGrowthBar.value as? String) ?? ""
+        XCTAssertEqual(atRest.components(separatedBy: budget).count - 1, 1,
+                       "The bar should open empty, out of a first tank's budget: \(atRest)")
+
+        // A touch anywhere on the bar puts the fill under the finger, so the drag need not find
+        // the thumb: from the bar's leading edge to its trailing one is empty to full.
+        let start = meetGrowthBar.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+        let end = meetGrowthBar.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5))
+        start.press(forDuration: 0.2, thenDragTo: end)
+
+        XCTAssertTrue(waitUntilValue(meetGrowthBar, containsTwice: budget, timeout: 5),
+                      "Dragged to its end, the bar should read its whole budget, where the companion takes its last stage")
+
+        // Let's go is enabled throughout, the companion's stage-ups still playing or not.
+        continueButton.tap()
+        XCTAssertTrue(goalPage.waitForExistence(timeout: 5),
+                      "Let's go should still lead on to the questions, which open on the goal page")
+    }
+
     /// The tour's first question. Nothing is ticked for the reader, so Continue waits for a
     /// goal; several may be ticked, and unticking the last takes Continue away again. The
     /// answer is kept, so the back arrow finds the page as the reader left it.
@@ -1126,6 +1166,9 @@ final class OnboardingUITests: PixfinUITestCase {
     private var namingField: XCUIElement { app.textFields[AccessibilityID.Onboarding.namingField] }
     /// The meet page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var meetPage: XCUIElement { element(AccessibilityID.Onboarding.page("meet")) }
+    /// The meet page's bar. Type-agnostic: it is one adjustable element, its thumb and the line
+    /// under it part of it.
+    private var meetGrowthBar: XCUIElement { element(AccessibilityID.Onboarding.meetGrowthBar) }
     /// The goal page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var goalPage: XCUIElement { element(AccessibilityID.Onboarding.page("goal")) }
 
@@ -1644,6 +1687,16 @@ final class OnboardingUITests: PixfinUITestCase {
     /// Waits until `element`'s accessibility value is `expected`.
     private func waitUntilValue(_ element: XCUIElement, is expected: String, timeout: TimeInterval) -> Bool {
         let predicate = NSPredicate(format: "value == %@", expected)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// Waits until `element`'s accessibility value holds `text` at least twice. A regular
+    /// expression rather than a count, so the predicate stays a format string the element is
+    /// read through, as every other wait here is.
+    private func waitUntilValue(_ element: XCUIElement, containsTwice text: String, timeout: TimeInterval) -> Bool {
+        let once = NSRegularExpression.escapedPattern(for: text)
+        let predicate = NSPredicate(format: "value MATCHES %@", "(?s).*\(once).*\(once).*")
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }

@@ -108,6 +108,14 @@ public enum AccessibilityID {
         public static let namingField = "onboarding.naming.field"
         public static let namingCounter = "onboarding.naming.counter"
 
+        /// The meet page's steps bar, which the reader drags to grow the companion above it.
+        /// One adjustable element - the bar, its thumb and the line under it together - whose
+        /// value names the stage the fill has reached and the steps at it; VoiceOver swipes up
+        /// and down a stage at a time. A UI test drags along it with
+        /// `press(forDuration:thenDragTo:)`: a touch anywhere on it puts the fill under the
+        /// finger. Drawn only with a creature, so not at accessibility text sizes.
+        public static let meetGrowthBar = "onboarding.meet.growth-bar"
+
         /// HealthKit permission screen. `healthKitContinue` is the forward button shown
         /// instead of Connect when Health access is already granted (a replayed tour);
         /// `healthKitOpenHealth` replaces Connect when access was already decided and the

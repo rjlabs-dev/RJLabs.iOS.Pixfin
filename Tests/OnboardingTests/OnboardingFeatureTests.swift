@@ -3080,6 +3080,369 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    // MARK: - The meet page's bar
+
+    /// The first drag on the bar, as the meet page reports it: the page and the companion being
+    /// grown.
+    fileprivate static func growthDragged(_ species: Species) -> AnalyticsCommand {
+        .track(.init(id: .onboardingGrowthDragged, properties: [
+            .step: .string("meet"),
+            .speciesId: .string(species.id),
+            .isReplay: .bool(false),
+        ]))
+    }
+
+    /// The companion takes its last stage on the meet page: page one's event, with this page's step.
+    fileprivate static func creatureGrown(_ species: Species) -> AnalyticsCommand {
+        let last = species.stageCount - 1
+        return .track(.init(id: .onboardingCreatureGrown, properties: [
+            .step: .string("meet"),
+            .speciesId: .string(species.id),
+            .creatureStage: .string(species.growthStage(at: last).id),
+            .creatureStageIndex: .int(last),
+            .isReplay: .bool(false),
+        ]))
+    }
+
+    /// The companion chases the fill a stage at a time: a drag straight to the third line steps it
+    /// to its second stage at once, plays the stage-up there, holds for it, and only then takes
+    /// the next - the tank's rule that its bar stops at every stage it bought. Each stage-up gives
+    /// the tank's own haptic for one. The first touch on the bar is counted, once.
+    @Test("a drag across three lines walks the companion up a stage per stage-up, with a haptic each; the first drag is counted once")
+    func meetGrowthWalksAStageAtATime() async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let clock = TestClock()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = haptics
+            $0.continuousClock = clock
+        }
+        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+
+        await store.send(.meetGrowthDragBegan) { $0.meetGrowth.hasDragged = true }
+        // A second touch on the bar is the same reader trying it: not counted again.
+        await store.send(.meetGrowthDragBegan)
+
+        await store.send(.meetGrowthSegmentReached(3)) {
+            $0.meetGrowth.targetStage = 3
+            $0.meetGrowth.drawnStage = 1
+            $0.meetGrowth.isGrowing = true
+        }
+        // Held for the whole stage-up: a moment short of it, the companion has not moved on.
+        // The store is exhaustive, so this send fails if the hold has already ended.
+        await clock.advance(by: hold - .milliseconds(1))
+        await store.send(.meetGrowthDragBegan)
+        await clock.advance(by: .milliseconds(1))
+        await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.drawnStage = 2 }
+        await clock.advance(by: hold)
+        await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.drawnStage = 3 }
+        // Caught up with the fill: the last hold ends and nothing follows it.
+        await clock.advance(by: hold)
+        await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.isGrowing = false }
+
+        await store.finish()
+        #expect(await haptics.calls == [.stageAdvanced, .stageAdvanced, .stageAdvanced])
+        #expect(await recorder.commands == [Self.growthDragged(Self.jellyfish)])
+    }
+
+    /// Going back is not an event: dragging below a line draws the earlier stage straight away,
+    /// with no stage-up and no haptic, and the stage-up playing - with the hold that would have
+    /// stepped the companion on - is called off.
+    @Test("a drag back below a line draws the earlier stage at once, and calls off the stage-up playing")
+    func meetGrowthGoesBackAtOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let clock = TestClock()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = haptics
+            $0.continuousClock = clock
+        }
+        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+
+        await store.send(.meetGrowthDragBegan) { $0.meetGrowth.hasDragged = true }
+        await store.send(.meetGrowthSegmentReached(2)) {
+            $0.meetGrowth.targetStage = 2
+            $0.meetGrowth.drawnStage = 1
+            $0.meetGrowth.isGrowing = true
+        }
+        await clock.advance(by: hold)
+        await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.drawnStage = 2 }
+
+        // Back to the empty bar while the stage-up to the second stage still plays.
+        await store.send(.meetGrowthSegmentReached(0)) {
+            $0.meetGrowth.targetStage = 0
+            $0.meetGrowth.drawnStage = 0
+            $0.meetGrowth.isGrowing = false
+        }
+        // Its hold is gone: nothing arrives, however long the page is left.
+        await clock.advance(by: hold * 3)
+
+        await store.finish()
+        #expect(await haptics.calls == [.stageAdvanced, .stageAdvanced])
+        #expect(await recorder.commands == [Self.growthDragged(Self.jellyfish)])
+    }
+
+    /// The companion growing up is counted as it takes its last stage, the moment page one's
+    /// betta is: once a visit, however often the reader drags it back and up again.
+    @Test("the companion taking its last stage reports onboarding_creature_grown once, not again after a drag back and up")
+    func meetGrowthReportsGrowingUpOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let clock = TestClock()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = haptics
+            $0.continuousClock = clock
+        }
+        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+        let last = Self.jellyfish.stageCount - 1
+
+        await store.send(.meetGrowthDragBegan) { $0.meetGrowth.hasDragged = true }
+        // A fast swipe to the end plays every stage in turn.
+        await store.send(.meetGrowthSegmentReached(last)) {
+            $0.meetGrowth.targetStage = last
+            $0.meetGrowth.drawnStage = 1
+            $0.meetGrowth.isGrowing = true
+        }
+        for stage in 2..<last {
+            await clock.advance(by: hold)
+            await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.drawnStage = stage }
+        }
+        await clock.advance(by: hold)
+        await store.receive(\.meetGrowthStageUpFinished) {
+            $0.meetGrowth.drawnStage = last
+            $0.meetGrowth.hasGrownUp = true
+        }
+        await clock.advance(by: hold)
+        await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.isGrowing = false }
+
+        // Back a stage and up again: the stage-up plays, and nothing more is counted.
+        await store.send(.meetGrowthSegmentReached(last - 1)) {
+            $0.meetGrowth.targetStage = last - 1
+            $0.meetGrowth.drawnStage = last - 1
+        }
+        await store.send(.meetGrowthSegmentReached(last)) {
+            $0.meetGrowth.targetStage = last
+            $0.meetGrowth.drawnStage = last
+            $0.meetGrowth.isGrowing = true
+        }
+        await clock.advance(by: hold)
+        await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.isGrowing = false }
+
+        await store.finish()
+        #expect(await haptics.calls == Array(repeating: RecordingHapticsService.Call.stageAdvanced, count: last + 1))
+        #expect(await recorder.commands == [
+            Self.growthDragged(Self.jellyfish),
+            Self.creatureGrown(Self.jellyfish),
+        ])
+    }
+
+    /// Every arrival at the meet page starts its growth afresh, as its bar's fill starts afresh
+    /// with the page: back from the goal page, the bar is empty again, the companion at its first
+    /// stage, and a drag counts as the first of a new visit.
+    @Test("each visit to the meet page starts the growth afresh, and counts its own first drag")
+    func meetGrowthStartsAfreshEachVisit() async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let clock = TestClock()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = haptics
+            $0.continuousClock = clock
+        }
+        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+
+        await store.send(.meetGrowthDragBegan) { $0.meetGrowth.hasDragged = true }
+        await store.send(.meetGrowthSegmentReached(1)) {
+            $0.meetGrowth.targetStage = 1
+            $0.meetGrowth.drawnStage = 1
+            $0.meetGrowth.isGrowing = true
+        }
+        await clock.advance(by: hold)
+        await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.isGrowing = false }
+
+        // On to the goal page: the growth is left as it was, so the page slides away as the reader
+        // left it.
+        await store.send(.nextTapped) {
+            $0.step = .goal
+            $0.watchPairing = .asking
+        }
+        await store.receive(\.watchPairingResolved) { $0.watchPairing = .notPaired }
+
+        // And back: a new visit.
+        await store.send(.backTapped) {
+            $0.step = .meet
+            $0.moveDirection = .back
+            $0.meetGrowth = OnboardingFeature.MeetGrowth()
+        }
+        await store.send(.meetGrowthDragBegan) { $0.meetGrowth.hasDragged = true }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            Self.growthDragged(Self.jellyfish),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("meet"), .isReplay: .bool(false)])),
+            Self.growthDragged(Self.jellyfish),
+        ])
+    }
+
+    /// VoiceOver moves the bar with a swipe up or down, a stage line at a time, and the companion
+    /// follows as it would a drag across that line: a stage-up forward, a swap back. A swipe is a
+    /// reader trying the bar, so the first one is counted as a drag.
+    @Test("VoiceOver's swipe moves the fill a stage at a time, the companion following; the first one counts as a drag")
+    func meetGrowthAdjustsAStageAtATime() async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let clock = TestClock()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = haptics
+            $0.continuousClock = clock
+        }
+        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+
+        await store.send(.meetGrowthAdjusted(.increment)) {
+            $0.meetGrowth.hasDragged = true
+            $0.meetGrowth.targetStage = 1
+            $0.meetGrowth.drawnStage = 1
+            $0.meetGrowth.isGrowing = true
+        }
+        // A second swipe during the stage-up moves the fill on, and the companion waits for it.
+        await store.send(.meetGrowthAdjusted(.increment)) { $0.meetGrowth.targetStage = 2 }
+        // And one back to where the companion is: nothing to swap.
+        await store.send(.meetGrowthAdjusted(.decrement)) { $0.meetGrowth.targetStage = 1 }
+        await clock.advance(by: hold)
+        await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.isGrowing = false }
+
+        await store.send(.meetGrowthAdjusted(.decrement)) {
+            $0.meetGrowth.targetStage = 0
+            $0.meetGrowth.drawnStage = 0
+        }
+        // The empty bar is as low as it goes.
+        await store.send(.meetGrowthAdjusted(.decrement))
+
+        await store.finish()
+        #expect(await haptics.calls == [.stageAdvanced])
+        #expect(await recorder.commands == [Self.growthDragged(Self.jellyfish)])
+    }
+
+    /// A swipe up at the full bar has nowhere to go: the companion is grown up already.
+    @Test("a swipe up at the full bar changes nothing")
+    func meetGrowthAdjustStopsAtTheLastStage() async {
+        let last = Self.jellyfish.stageCount - 1
+        var state = Self.meetPage(Self.jellyfish, name: "Pip")
+        state.meetGrowth = OnboardingFeature.MeetGrowth(
+            targetStage: last,
+            drawnStage: last,
+            isGrowing: false,
+            hasDragged: true,
+            hasGrownUp: true
+        )
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: state) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = UnimplementedHapticsService()
+        }
+
+        await store.send(.meetGrowthAdjusted(.increment))
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// The walk stops with the page, whichever way the reader leaves it: a stage-up's hold ending
+    /// after the page has gone moves nothing, and gives no haptic.
+    @Test("leaving the meet page mid-walk calls the walk off, by Let's go or by the back arrow", arguments: [true, false])
+    func leavingTheMeetPageStopsTheWalk(byLetsGo: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let clock = TestClock()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = haptics
+            $0.continuousClock = clock
+        }
+        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+
+        await store.send(.meetGrowthSegmentReached(4)) {
+            $0.meetGrowth.targetStage = 4
+            $0.meetGrowth.drawnStage = 1
+            $0.meetGrowth.isGrowing = true
+        }
+        if byLetsGo {
+            await store.send(.nextTapped) {
+                $0.step = .goal
+                $0.watchPairing = .asking
+            }
+            await store.receive(\.watchPairingResolved) { $0.watchPairing = .notPaired }
+        } else {
+            await store.send(.backTapped) {
+                $0.step = .naming
+                $0.moveDirection = .back
+            }
+        }
+        // Nothing arrives: the store is exhaustive, so a stage-up finishing off the page fails here.
+        await clock.advance(by: hold * 4)
+
+        await store.finish()
+        #expect(await haptics.calls == [.stageAdvanced])
+        // Let's go reports itself as ever; the back arrow's arrival is the view's to report.
+        let leaving: [AnalyticsCommand] = byLetsGo
+            ? [.track(.init(id: .onboardingNextTapped, properties: [.step: .string("meet"), .isReplay: .bool(false)]))]
+            : []
+        #expect(await recorder.commands == leaving)
+    }
+
+    /// The bar is drawn only on the meet page, over a companion, so a growth action arriving
+    /// anywhere else - one landing as the page slid away - or on a page with no companion kept
+    /// is stale, and changes nothing.
+    @Test("growth actions off the meet page, or with no companion kept, change nothing and report nothing")
+    func meetGrowthIgnoresStaleActions() async {
+        let recorder = RecordingAnalyticsProvider()
+        var goal = Self.meetPage(Self.jellyfish, name: "Pip")
+        goal.step = .goal
+        let offThePage = TestStore(initialState: goal) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = UnimplementedHapticsService()
+        }
+        await offThePage.send(.meetGrowthDragBegan)
+        await offThePage.send(.meetGrowthSegmentReached(2))
+        await offThePage.send(.meetGrowthAdjusted(.increment))
+        await offThePage.send(.meetGrowthStageUpFinished)
+        await offThePage.finish()
+
+        var noCompanion = OnboardingFeature.State(startingOn: .meet)
+        noCompanion.$profile = Shared(value: OnboardingProfile())
+        let withoutACompanion = TestStore(initialState: noCompanion) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = UnimplementedHapticsService()
+        }
+        await withoutACompanion.send(.meetGrowthDragBegan)
+        await withoutACompanion.send(.meetGrowthSegmentReached(2))
+        await withoutACompanion.finish()
+
+        #expect(await recorder.commands == [])
+    }
+
     // MARK: - The goal page
 
     /// The goal page as the meet page's Let's go leaves it: the companion and its name kept in

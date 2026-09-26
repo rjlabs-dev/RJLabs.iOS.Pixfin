@@ -93,6 +93,34 @@ struct CreatureStageTransitionAnimationTests {
         #expect(changes.count == 1)
         #expect(changes.first?.index == 0)
         #expect(changes.first?.stage == after[0].stage)
+        #expect(changes.first?.step == .forward)
+    }
+
+    /// Onboarding's meet page draws its companion at the stage its bar has reached, and the
+    /// reader can drag the bar back: an earlier stage swaps at once rather than playing a
+    /// stage-up, since growing down is not an event.
+    @Test("an earlier stage of the same creature is a swap back, not a stage-up")
+    func stageMovedBackIsASwap() throws {
+        let before = [try creature("jellyfish", stage: 4)]
+        let after = [try creature("jellyfish", stage: 1)]
+        let changes = try #require(CreatureShowcaseScene.stageChanges(from: before, to: after))
+        #expect(changes.count == 1)
+        #expect(changes.first?.stage == after[0].stage)
+        #expect(changes.first?.step == .back)
+    }
+
+    /// Forward was the only way a stage moved before the scene could go back, so a stage the
+    /// ladder does not hold keeps reading as one.
+    @Test("a stage the creature's ladder does not hold reads as a stage-up")
+    func unknownStageReadsForward() throws {
+        let betta = try creature("betta", stage: 3)
+        let stray = CreatureShowcaseView.Creature(
+            species: betta.species,
+            stage: GrowthStage(id: "not-a-stage", nameKey: "GrowthStage.NotAStage"),
+            frame: betta.frame
+        )
+        let changes = try #require(CreatureShowcaseScene.stageChanges(from: [betta], to: [stray]))
+        #expect(changes.first?.step == .forward)
     }
 
     @Test("identical creatures change nothing")

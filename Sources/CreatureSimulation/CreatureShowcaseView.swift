@@ -32,6 +32,11 @@ import UIKit
 /// the beats for a surface that cannot wait the tank's second. Anything else changing
 /// rebuilds the scene, and a creature built at a stage simply appears at it.
 ///
+/// **Handed an earlier stage, it swaps at once**, with no ring, no bubbles and no fade:
+/// growing down is not an event. Onboarding's meet page is where that happens, as the
+/// reader drags its bar back. A stage-up still playing gives way, so its later stage
+/// never lands after the earlier one.
+///
 /// **It can be handed a reaction as well as tapped for one.** A `Cue` plays its reaction
 /// once on every creature each time its id changes, through the same
 /// `CreatureReactionAnimation` a tap runs, and reports no gesture: nobody touched it. It
@@ -346,6 +351,9 @@ final class CreatureShowcaseScene: SKScene {
         var reactionEndsAt: TimeInterval = 0
         /// When the stage-up playing on the node ends; in the past when none is.
         var growthEndsAt: TimeInterval = 0
+        /// The last stage-up's glow ring, so a swap back to an earlier stage can fade it
+        /// rather than leave it blooming around a creature that did not grow.
+        var stageUpGlow: SKShapeNode?
         var wasFrozen = false
         var residual = TankScene.SwimPose(position: .zero, rotation: 0, scale: 0)
 
@@ -373,6 +381,18 @@ final class CreatureShowcaseScene: SKScene {
     /// How far each creature starts into its swim cycle relative to the one before it.
     private static let phaseStep: TimeInterval = 0.9
 
+    /// How quickly a stage-up's ring fades when a swap back cuts it short: quick, so it
+    /// reads as the flourish being called off rather than as a second one.
+    private static let cutShortGlowFade: TimeInterval = 0.15
+
+    /// Which way a creature's stage moved from one configuration to the next.
+    enum StageStep: Equatable, Sendable {
+        /// On to a later stage, which plays the tank's stage-up.
+        case forward
+        /// Back to an earlier stage, which swaps at once.
+        case back
+    }
+
     func configure(
         creatures: [CreatureShowcaseView.Creature],
         contentInsets: EdgeInsets,
@@ -398,15 +418,19 @@ final class CreatureShowcaseScene: SKScene {
         else { return }
 
         // Only stages changed, on creatures already on screen: grow them in place, as
-        // the tank does. A creature that has not been built yet is simply built at
-        // its new stage - nobody saw the old one to watch it change.
+        // the tank does, or swap one back to an earlier stage at once. A creature that
+        // has not been built yet is simply built at its new stage - nobody saw the old
+        // one to watch it change.
         if !needsRebuild,
            contentInsets == self.contentInsets,
            reduceMotion == self.reduceMotion,
            let changes = Self.stageChanges(from: self.creatures, to: creatures) {
             self.creatures = creatures
             for change in changes {
-                grow(creatureAt: change.index, to: change.stage)
+                switch change.step {
+                case .forward: grow(creatureAt: change.index, to: change.stage)
+                case .back: swapBack(creatureAt: change.index, to: change.stage)
+                }
             }
             return
         }
@@ -432,20 +456,32 @@ final class CreatureShowcaseScene: SKScene {
         return cue
     }
 
-    /// The creatures whose stage moved between `old` and `new`, or nil when anything
-    /// else moved - a creature added, removed, reordered, swapped for another species
-    /// or given another frame - which the scene answers by rebuilding. An empty list
-    /// means nothing changed at all.
+    /// The creatures whose stage moved between `old` and `new`, and which way, or nil
+    /// when anything else moved - a creature added, removed, reordered, swapped for
+    /// another species or given another frame - which the scene answers by rebuilding.
+    /// An empty list means nothing changed at all.
+    ///
+    /// **Back is an earlier place in the species' own ladder.** A stage the ladder does
+    /// not hold is read as forward, the one way the scene knew before it could go back.
     static func stageChanges(
         from old: [CreatureShowcaseView.Creature],
         to new: [CreatureShowcaseView.Creature]
-    ) -> [(index: Int, stage: GrowthStage)]? {
+    ) -> [(index: Int, stage: GrowthStage, step: StageStep)]? {
         guard old.count == new.count else { return nil }
-        var changes: [(index: Int, stage: GrowthStage)] = []
+        var changes: [(index: Int, stage: GrowthStage, step: StageStep)] = []
         for (index, (before, after)) in zip(old, new).enumerated() {
             guard before.species.id == after.species.id, before.frame == after.frame else { return nil }
             if before.stage != after.stage {
-                changes.append((index, after.stage))
+                let ladder = after.species.growthStages
+                let step: StageStep
+                if let from = ladder.firstIndex(of: before.stage),
+                   let to = ladder.firstIndex(of: after.stage),
+                   to < from {
+                    step = .back
+                } else {
+                    step = .forward
+                }
+                changes.append((index, after.stage, step))
             }
         }
         return changes
@@ -680,7 +716,7 @@ final class CreatureShowcaseScene: SKScene {
         let radius = CreatureStageTransitionAnimation.ringRadius(for: restingSize)
         // The scene is centre-anchored.
         let bounds = CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height)
-        CreatureStageTransitionAnimation.play(
+        let (glow, _) = CreatureStageTransitionAnimation.play(
             on: node,
             in: self,
             ringRadius: radius,
@@ -693,8 +729,45 @@ final class CreatureShowcaseScene: SKScene {
             ),
             swap: swap
         )
+        swimmer.stageUpGlow = glow
         swimmer.growthEndsAt = sceneClock
             + CreatureStageTransitionAnimation.duration(timeScale: stageTransitionTimeScale)
+    }
+
+    /// Draws the creature at `index` at an earlier `stage` straight away: no glow ring,
+    /// no bubbles and no fade, because growing down is not an event. It is still the one
+    /// creature at a constant size, in its own slot.
+    ///
+    /// **A stage-up still playing gives way**, its pending swap included, so the later
+    /// stage can never land after this one. Its ring fades out quickly rather than
+    /// blooming on around a creature that has not grown; its bubbles are water, and
+    /// keep rising. The swim takes the creature back, gliding it out of whatever the
+    /// cut-short flourish left its scale at.
+    private func swapBack(creatureAt index: Int, to stage: GrowthStage) {
+        guard
+            creatures.indices.contains(index),
+            let swimmer = swimmers.first(where: { $0.index == index })
+        else { return }
+        let species = creatures[index].species
+        guard let sprite = CreatureSpriteAtlas.spriteImage(for: species, stage: stage) else { return }
+
+        swimmer.node.removeAction(forKey: CreatureStageTransitionAnimation.actionKey)
+        swimmer.node.alpha = 1
+        if let glow = swimmer.stageUpGlow, glow.parent != nil {
+            glow.removeAllActions()
+            glow.run(.sequence([.fadeOut(withDuration: Self.cutShortGlowFade), .removeFromParent()]))
+        }
+        swimmer.stageUpGlow = nil
+        swimmer.growthEndsAt = min(swimmer.growthEndsAt, sceneClock)
+
+        swimmer.imageSize = sprite.size
+        swimmer.vent = TankScene.fartVent(species: species, stage: stage)
+        let texture = SKTexture(image: sprite)
+        texture.filteringMode = .linear
+        swimmer.node.texture = texture
+        let content = CreatureShowcaseLayout.contentRect(in: size, insets: contentInsets)
+        let slot = CreatureShowcaseLayout.slot(for: swimmer.frame, in: content)
+        swimmer.node.size = CreatureShowcaseLayout.restingSize(for: sprite.size, in: slot.size)
     }
 
     // MARK: Touch
