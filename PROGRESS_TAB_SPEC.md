@@ -1,0 +1,418 @@
+# Progress tab
+
+**Temporary working spec.** The Stats pill and its sheet are being replaced by a Progress tab, built from this file one part per conversation, and the file is deleted when the work is done (the last section says how). README §3.19 describes what is built today and points here; where this file or the code disagrees with it, this file and the code win.
+
+**How to use it.** Start a conversation with *"Build part N from PROGRESS_TAB_SPEC.md"*. Read §0, then that part's section, and build only that part. Every part has a **Status**: *Planned* is what to build, and *Built* is the code as it is, with an *As built* note at the end of its section. When every part is built, one more conversation, *"Finish PROGRESS_TAB_SPEC.md"*, does the last section.
+
+**The reference app** is the AI calorie tracker whose onboarding README §3.10's tour follows. Its Progress tab was captured on 2026-09-25 as eight screenshots in `~/Desktop/Progress/`, while that folder exists. Each part names the screenshot it borrows from.
+
+| Screenshot               | What it shows                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------ |
+| `IMG_0522`               | The top of the tab: *Day Streak*, *Badges Earned*, *Current Weight* and *Weight Progress*  |
+| `IMG_0523`               | *Weight Changes*, *Progress Photos*, and *Daily Average Calories* begins                   |
+| `IMG_0524`               | *Daily Average Calories* by macro, with a picker of four weeks; *Weekly Energy*            |
+| `IMG_0525`               | *Weekly Energy*'s chart; *Expenditure Changes*                                             |
+| `IMG_0526`               | *Your BMI*: the number, a label, a four-colour scale with a marker, and a legend           |
+| `IMG_0527` to `IMG_0529` | *Milestones*: the streak, *"0/36 badges"* and a grid of badges, reached from the top cards |
+
+## 0. Read first
+
+### Why a Progress tab
+
+- **The plan has nowhere to live after the tour.** Onboarding's plan page (README §3.10) promises *"Your plan: 4,800 steps a day"*, *"8,000 steps a day by Sunday, November 8, if you walk your plan"* and *"Pip grows up in about 8 days"*. Nothing in the app comes back to it: today's walk on the tank (README §3.7.3) is about today, and the Stats sheet knows nothing of a plan. The reference app's Progress tab is its onboarding goal kept alive: *"Start: 94 kg"*, *"Goal: 80 kg"*, *"At your goal by Apr 9, 2027"*, *"0% of goal"*, and the chart under them.
+- **The way in is an unlabelled circle.** Over the 60 days to 2026-09-26, with App Review, the developer's own city, TestFlight and simulators left out, 24 of the 79 people who opened a tank ever opened Stats from its pill, 44 times in all. (Tank views make a poor denominator for those taps: before 2.2.0 they include background launches nobody saw.) README §3.15 has found three times already that an unlabelled control is one nobody uses. A tab carries its name and is on every screen.
+- **3.0.0 has not shipped** (the App Store is on 2.3.0), so the tab goes out with the plan it tracks.
+
+### Decided
+
+Settled before this file was written. A part's conversation does not reopen them.
+
+- **A fourth tab, second in the bar:** Tank · Progress · Gallery · Settings. The Stats pill and the Stats sheet go.
+- **No streaks, anywhere.** The tour promises *"No streaks. Miss a day and lose nothing."* (`Onboarding.Different.Streak.Pixfin`) and *"No streak to lose"* (`Onboarding.HowItHelps.Motivation.Line`). The tab counts goals met, which only goes up, and Personal bests loses its streak rows.
+- **No milestones or badges.**
+- **Activity level** stands in for the reference's BMI card, with gentler band names on neutral colours, and leads with where the plan takes the reader rather than where they are (part 7).
+- **The plan's start is stored as a date, never as a number** (part 2).
+- **One Health read feeds every card** (part 2).
+- **No locks.** Under the hard paywall everyone who can open the tab has premium (README §3.16), so every card draws for everyone.
+- **A plain background**, not a water scene: charts need a steady ground, and Settings has none either (README Stack §3.1.1).
+- **No range selector on the plan chart** (part 3). Its line starts where the plan did, so for months every range would draw the same line. Revisit once plans are that old.
+- **The Monthly average card goes** (part 6). Changes and the plan chart say what it said, in terms of the plan.
+
+### Rules every part follows
+
+- **Only honest numbers.** Every number is arithmetic the app already does (`DailyWalkGoal`, `StepPace`, `WalkPlanProjection`, `ProgressionBudgets`) or names its source on screen, as the plan page cites the study behind 8,000.
+- **Never punish** (README §5 principle 1). Nothing counts down, nothing is marked missed, and no card uses red. A day short of its goal shows how far it got. A drop is stated plainly, in secondary ink.
+- **One plan.** The goal on any day is worked out in one place, in `Progression`, for the plan page, the paywall, the tank and this tab alike. A sentence two screens both say is one string in `SharedUI`: the rule `StepPace` already keeps between the plan page and the paywall's prices.
+- **Health numbers never leave the device.** No step count, average, goal, percentage, band or number of goals met rides an analytics event, not even bucketed (README Stack §11). A share card is the reader's own choice to post, as today.
+- **Strings in all nine languages**, written straight into the catalogs, with a separate review pass (README Stack §3.3).
+  - No em dash in any of them; the Chinese and Japanese double dash and German's spaced dash are the only carve-outs.
+  - A count sits inside its sentence as `%lld`, never in a caption under a big number (README §3.9, *Both captions agree with the number above them*).
+  - Nothing after the creature's name agrees with it, and nothing agrees with the reader's gender (README §3.10).
+- **Accessibility** (Conventions §6.8, §6.9): card titles are headers; a chart is one element whose label says in words what it shows; decorative art is hidden; Reduce Motion stills every chart animation; text wraps before it scales.
+- **Tests with every part** (Conventions §13): reducer tests for every branch, tests for every pure function, the snapshot test code (baselines are recorded by hand, so no `__Snapshots__` file is created, moved or deleted), and the UI tests wherever a path changes.
+- **New files.** A Swift file in an SPM target needs nothing else. A file in `PixfinUITests`, an Xcode target, is a project change the user makes in Xcode, so extend the UI-test files that exist.
+
+### The finished tab
+
+Top to bottom, with the part that builds each card:
+
+|   # | Card              | Borrowed from                                                   | Part |
+| --: | ----------------- | --------------------------------------------------------------- | ---: |
+|   1 | Goals met         | `IMG_0522`, *Day Streak*                                        |    4 |
+|   2 | Your plan         | `IMG_0522`, *Current Weight*                                    |    3 |
+|   3 | Plan progress     | `IMG_0522`, *Weight Progress*                                   |    3 |
+|   4 | Your companion    | `IMG_0523`, *Progress Photos*                                   |    5 |
+|   5 | Your steps        | `IMG_0524`, *Daily Average Calories* and *Weekly Energy*        |    6 |
+|   6 | Changes           | `IMG_0523`, *Weight Changes*; `IMG_0525`, *Expenditure Changes* |    6 |
+|   7 | Activity level    | `IMG_0526`, *Your BMI*                                          |    7 |
+|   8 | Activity calendar | today's Stats card                                              |    1 |
+|   9 | Personal bests    | today's Stats card, without its streak                          |    1 |
+|  10 | Tank records      | today's Stats card                                              |    1 |
+
+Share stays in the navigation bar; part 8 changes what it posts.
+
+### Build order
+
+| Part | What                                                             | Needs   | Status  |
+| ---: | ---------------------------------------------------------------- | ------- | ------- |
+|    1 | The tab: Stats becomes Progress, and the pill goes               | nothing | Planned |
+|    2 | The plan's history: its start, the goal on any day, and one read | 1       | Planned |
+|    3 | Your plan and Plan progress                                      | 2       | Planned |
+|    4 | Goals met                                                        | 2       | Planned |
+|    5 | Your companion                                                   | 1       | Planned |
+|    6 | Your steps and Changes                                           | 2       | Planned |
+|    7 | Activity level                                                   | 2       | Planned |
+|    8 | The share card                                                   | 3, 4, 6 | Planned |
+|    9 | Screenshots and the listing                                      | 3 to 8  | Planned |
+
+One conversation per part, in this order. The tab ships whole after every part: part 1 moves today's cards into it, and each later part adds a card or replaces one.
+
+### Building a part
+
+1. Build only that part.
+2. Write its strings in all nine languages and give it its accessibility ids.
+3. Write its tests (*Rules*, above).
+4. Set its Status here to *Built* and add an *As built* note: where things live, and the decisions its section left open.
+5. Fix the README sentences under its *README to fix*, a sentence each. README §3.19 is rewritten once, at the end.
+
+### Where things live today
+
+- **The Stats screen:** `Sources/Stats/StatsFeature.swift` holds the reducer (its four Health reads, the connect prompt's impression count, the share and the analytics) and the views: `StatsView` → `StatsContent` (the `NavigationStack` and toolbar) → `StatsScreenContent` (the card stack, and the snapshot unit), with `StatChartSection`, `ConnectAppleHealthPrompt`, `LockedStatCard` and `statCardSurface()`. Beside it are `ActivityCalendarView.swift`, `PersonalBestsView.swift`, `TankRecordsView.swift` and `Resources/Localizable.xcstrings` (`Stats.*`). Tests: `Tests/StatsTests/` and `PixfinUITests/StatsUITests.swift`.
+- **The tabs:** `Sources/AppRoot/AppFeature.swift`: `Tab`, `loadedTabs`, `tabAppeared` (a switch in the reducer and another in the analytics closure), `reprobePermissions()`, `scenePhaseChanged`, the `cloudSync(.delegate(.launchRestoreFinished))` case, and `AppView`'s `TabView`. Tab labels are `AppRoot.Tab.*` in `Sources/AppRoot/Resources/Localizable.xcstrings`. The CloudKit restore is `Sources/AppRoot/CloudSyncFeature.swift`.
+- **The pill:** in `TankFeature`, `State.stats`, `Action.stats`, `statsPillTapped` with its analytics (`tankPillStatsTapped`), the sheet in the view, the foreground forward to `refreshStepsAccess` (`statsRefresh`), `stats == nil` in `isStepsConnectPromptInFront` and `isTankUncovered`, and `onStatsTap` on both tank screens; `onStatsTap` in `Sources/Tank/Views/QuickStatPillsView.swift`; the `Tank.Pill.Stats` string.
+- **The plan:** `Sources/Progression/`: `StepPace.swift`, `DailyWalk.swift` (`DailyWalkGoal`, `DailyWalk`, `DailyWalkProjection`), `WalkPlanProjection.swift` and `ProgressionBudgets.swift`. The plan page is `Sources/Onboarding/OnboardingPlanScreen.swift`, with `OnboardingPlanChart`, `arrivalDay(_:locale:calendar:)`, `targetLine`, `howWeSetIt` and the `Onboarding.Plan.*` strings. Today's walk on the tank is `Sources/Tank/Views/DailyWalkView.swift`, with `DailyWalkRing` and the status text.
+- **Shared pieces:** in `Sources/SharedUI/`, `BarChartView.swift`; `AccessibilityID.swift` (`Tab`, `Stats`, `Tank.daysPill`); `SharingService.swift` and `StatsSummaryCard.swift` (`.statsSummary`); `UITestLaunchArgument.swift` (`screenshotStats`).
+- **Health:** `Sources/AppDependencies/HealthKitService.swift`: `dailySteps(from:to:)`, `monthlyAverageSteps(from:to:)`, and the DEBUG mock with its curated history (`statsStepsSeries`). Its stubs are in `Sources/AppTesting/InertServices.swift` and `UnimplementedServices.swift`, and a few test files stub it themselves.
+- **Persisted slices:** `Sources/AppDependencies/SharedKeys.swift`. The UI-test reset (`resetPersistedSharedState()`) and the screenshot seeds are in `Sources/Root/AppLaunch.swift`.
+- **Analytics:** `Sources/Analytics/AnalyticsModels.swift`.
+- **UI tests:** `PixfinUITests/`: `PixfinUITestCase.openTab` (tabs by position when the label is not found), `StatsUITests.swift`, `ScreenshotUITests.swift`.
+
+### Analytics
+
+| Event                                 | Part | Properties           | When                                            |
+| ------------------------------------- | ---: | -------------------- | ----------------------------------------------- |
+| `$screen: progress`                   |    1 | the SDK's            | The tab loads, and every return to it           |
+| `progress_viewed`                     |    1 | `is_premium`         | Beside every `$screen: progress`                |
+| `progress_share_tapped`               |    1 | `is_premium`         | Share in the navigation bar                     |
+| `progress_connect_health_viewed`      |    1 | `is_premium`         | The connect prompt is on screen, once per visit |
+| `progress_connect_health_tapped`      |    1 | `is_premium`         | The connect prompt's Open Health                |
+| `progress_steps_week_changed`         |    6 | `weeks_ago` (0 to 3) | Your steps' week picker                         |
+| `progress_activity_level_info_opened` |    7 | none                 | Activity level's info button                    |
+
+- **Retired, and never reused:** `stats_viewed`, `stats_share_tapped`, `stats_connect_health_viewed`, `stats_connect_health_tapped`, `tank_pill_days_tapped` (the Swift case `tankPillStatsTapped`) and the `stats` screen. List them where `AnalyticsModels.swift` lists the other retired ids.
+- **New ids rather than renamed ones.** README keeps a wire id when what it counts is unchanged (the walk reminders kept `water_reminders_*`). This is not that: a tab is visited far more often than a sheet behind a pill, so the two histories must not be read as one.
+- **None goes on the background allowlist** (`AnalyticsEventId.isDeliverableInBackground`). Each records something done on screen.
+- **How to read it:** the share of people with a `tank_viewed` who also have a `progress_viewed` is the tab's reach, against the pill's 24 of 79 in the 60 days before it (*Why a Progress tab*). `progress_viewed` per active day (a day with a `tank_viewed`) is how often they come back to it.
+
+### Not copied from the reference
+
+- **The day streak** (`IMG_0522`) and every streak badge. Goals met counts instead (part 4).
+- **Badges and the Milestones screen** (`IMG_0527` to `IMG_0529`).
+- **Progress photos** (`IMG_0523`), which ask the reader to upload a picture. The companion's growth record takes its own (part 5): the tour's *"Nothing to log"*, kept.
+- **Weight, BMI, calories, macros, burned against consumed, and "Next weigh-in".** Pixfin reads steps and nothing else. Activity level (part 7) keeps the BMI card's place on a scale, with gentler names.
+- **The 90D · 6M · 1Y · ALL selector** on the goal chart (*Decided*).
+- **Changes coloured as verdicts.** A drop is stated in secondary ink, never red.
+- **The floating "+" button**, the reference's way to log a meal. There is nothing to log.
+
+## 1. The tab: Stats becomes Progress
+
+- **Status:** Planned.
+- **Reference:** `IMG_0522`'s tab bar: Home · Progress · Groups · Profile.
+- **Job:** move today's Stats screen into a Progress tab, second in the tab bar, and take the Stats pill off the tank. The cards stay as they are today, minus the locks and the streak; later parts replace them.
+
+**The target**
+
+- Rename `Stats` to `Progress`: `Sources/Progress/`, its library product, and the test target `ProgressTests` in `Tests/ProgressTests/`, with its entry in `Tests/AllTests.xctestplan` (Conventions §13.4). Move the test sources across and leave `Tests/StatsTests/__Snapshots__/` where it is: the renamed suites record fresh baselines by hand, and the old folder is the user's to delete.
+- `StatsFeature` becomes `ProgressFeature`, `StatsView` becomes `ProgressTabView`, and `StatsContent` and `StatsScreenContent` become `ProgressContent` and `ProgressScreenContent`.
+- **No type may be called `ProgressView`.** The cards' loading overlays call SwiftUI's `ProgressView()`, and a type of that name in the module would shadow it.
+- Rename the catalog's keys from `Stats.*` to `Progress.*` with a script that moves each entry whole, translations included. `Progress.Title` gets new text in all nine languages.
+- In `Package.swift`, `Tank` stops depending on the target, and `AppRoot` and its tests start. `Progress` gains `Progression`, which part 2 needs.
+
+**The tab**
+
+- `AppFeature.Tab.progress`, after `.tank`; `State.progress: ProgressFeature.State`, scoped like `settings`; and a fourth `tabItem` in `AppView`: `AppRoot.Tab.Progress`, the `chart.bar` symbol (the retiring pill's glyph, which the tab bar fills as it does `fish` and `gearshape`), and `AccessibilityID.Tab.progress`.
+- **Announcing.** A first visit is announced by the tab's own `.onLoad` (`$screen: progress` and `progress_viewed`), and `loadedTabs` keeps `tabAppeared` quiet for it, as it does for Gallery and Settings. On every later visit `AppFeature`'s analytics closure announces `$screen: progress`, and the reducer sends `.progress(.tabReappeared)`, which reports `progress_viewed` and nothing else: Settings' pattern (`SettingsFeature.tabReappeared`). Both `tabAppeared` switches gain `.progress`. Stats' `screenReappeared` goes, since nothing is presented over the tab any more.
+- **Reloading.** A tab's `.onLoad` runs once per process, so `tabReappeared` reloads. It redraws in place: the loading states are for the first load, and a return keeps what is drawn until the new numbers land.
+- **The connect prompt** is counted once per visit rather than once per presentation of the sheet: `connectPromptReported` resets on every `tabReappeared`.
+- **The foreground.** `AppFeature.reprobePermissions()` sends `.progress(.refreshStepsAccess)` beside HealthSync and Settings, so a return from the Health app and the onboarding replay closing both reach the tab; until now only a presented sheet was reached, through `TankFeature`'s foreground handler. A return also reloads the tab when steps are readable, since the reader has probably walked while away.
+- **Chrome.** A `NavigationStack` with a large *"Progress"* title and Share in the navigation bar. The close button, `closeTapped` and `Delegate.dismissed` go (Conventions §6.7: a tab root has no close).
+- **iPad.** The card column is capped at about 720 pt and centred: the sheet was a form sheet, and a tab root spans the whole display.
+- **The card stack stays as it is, with two changes:**
+  - **No locks.** `LockedStatCard`, `unlocksPremium` and the `premiumGrace` slice it reads go from the feature, so every card draws. `entitlement` stays, for `is_premium`.
+  - **No streak.** Personal bests loses its longest-streak and current-run rows and their footnote: `StreakRecord`, `streak(_:threshold:now:)`, `stepsStreakThreshold`, `MetricBests.streak` and the `Stats.PersonalBests.Streak*` strings. Best day, week and month stay.
+- **The Days active header stays** until part 4 replaces it.
+
+**The Tank**
+
+- Delete `State.stats`, `Action.stats`, `statsPillTapped` and `tankPillStatsTapped`, the `.ifLet` and the sheet, `statsRefresh` in the foreground handler, `stats == nil` in `isStepsConnectPromptInFront` and `isTankUncovered`, `onStatsTap` on both screens, the `Tank.Pill.Stats` string and `AccessibilityID.Tank.daysPill`.
+- The pill rows become Reminders · Sound · Share on a running tank and Sound · Share on a completed one. At 148 pt, or 134 with no reminder on, the running row fits inside the 168 pt half-row of the narrowest phone, so the single-row header comes back on every phone at the default text size (README §3.15's arithmetic). The two-row grid stays as the floor for large Dynamic Type.
+
+**Tests**
+
+- `AppFeature`: a first visit to the tab is quiet in `tabAppeared`; a later one announces `$screen: progress` and sends `tabReappeared`; `reprobePermissions` reaches the tab.
+- `ProgressFeature`: the renamed suites; `progress_viewed` on load and on a return; a return reloading in place; the connect prompt counted once per visit; the share. The streak's tests go.
+- `TankFeature`: the pill's tests go.
+- UI tests. `PixfinUITestCase.openTab`'s positions move up one: Progress is 1, Gallery 2 and Settings 3. Change the calls that pass them (the 05_Gallery frame in `ScreenshotUITests`, `GalleryUITests`, `WhatsNewUITests`) and the order in `openTab`'s doc comment. Rewrite `StatsUITests.swift` in place (renaming the file is an Xcode change the user makes) so it opens the tab and checks that Share is there, that the days-active figure carries a digit, and that the connect prompt shows with Health denied; `testPremiumCardsAreNotLocked` goes with the locks. `ScreenshotUITests.testScreenshot06Stats` opens the tab instead of the pill; its name and frame change in part 9.
+
+**Ids and strings**
+
+- `AccessibilityID.Tab.progress` (`tab.progress`). `AccessibilityID.Stats` becomes `AccessibilityID.Progress`, with `progress.*` values; `close` and the four `*Unlock` ids go.
+- `AppRoot.Tab.Progress` and `Progress.Title`. Look at the tab bar in German and Italian: Italian's three labels are already the widest in the catalogs (README Stack §3.3), and a fourth narrows every slot.
+
+**README to fix**
+
+- §3.0: the tab table, the paragraph's *3-tab bottom bar*, and *Why 3 tabs and not 4*, which this reverses.
+- §3.15: the pill rows, the Stats pill bullet, the widths and the completed screen's row.
+- §3.3: the Stats re-probe now goes through `AppFeature.reprobePermissions`.
+- §3.7.3: *That is the difference from the Stats screen's streak card* (there is no streak card now).
+- §3.19: the surface (a tab, not a sheet), the subscription gating, and card 4's streak.
+- Stack §2.2 (the feature tree), §4.1 and §4.4 (the target), and §11 (the retired ids, and the Stats connect prompt's paragraph).
+
+## 2. The plan's history
+
+- **Status:** Planned.
+- **Reference:** none.
+- **Job:** give the tab what it needs to talk about the plan over time, drawing nothing new: the day the plan started, the goal on any day, and one Health read that every card slices.
+
+**The day the plan started**
+
+- `@Shared(.planStartedOn) var planStartedOn: DayKey?` in `SharedKeys.swift`: `.fileStorage` in DEBUG and `.cloudKitMirroredFileStorage(recordName: "planStartedOn")` in RELEASE, like `lifetimeTanksStarted`. `nil` until set.
+- **Set once.** `AppFeature`, on `cloudSync(.delegate(.launchRestoreFinished))`, seats today's `DayKey` if the slice is still `nil`, and nothing ever overwrites it. Waiting for the restore is what gives a reinstall its old start back instead of today, and the Settings replay never touches it.
+  - A new reader: the tour ends, the app screen mounts, the restore answers, and the day they saw their plan is seated.
+  - An existing reader: seated on the first launch of 3.0.0, the day they first had a plan.
+- `CloudSyncFeature` restores it like the other single-value slices: fetched when empty, before `launchRestoreFinished`, whose doc lists the slices.
+- `resetPersistedSharedState()` resets it (Conventions §13.5.2).
+- **A date, never the number.** README §3.10 says the plan's numbers are read, shown and dropped. The start's goal is worked out again from Health for that day, by the arithmetic that set it. The cost: steps a Watch syncs late can move it a little.
+
+**The goal on any day** (in `Progression`, pure)
+
+- A type built from a daily series (oldest first, one entry per day) and the reader's `activity` answer, for example `WalkPlanHistory`:
+  - `goal(on:)`: `DailyWalkGoal.steps(history:activity:)` over the seven days before that day. That is exactly how the tank sets today's goal (`DailyWalk.init(dailyCounts:today:calendar:activity:)`), so the tank and the tab can never show two goals for today.
+  - `steps(on:)`, and `isGoalMet(on:)`: steps at or over that day's goal. Today counts from the moment it is met.
+  - `goalsMet(from:through:)`, which part 4 draws.
+  - An average over a window in `StepPace.averageSteps`'s reading (days with steps, at least three, rounded to the nearest hundred), for parts 6 and 7.
+- `activity` comes from `@Shared(.onboardingProfile)`, read-only here.
+
+**One read**
+
+- Stats' four reads become one `dailySteps(from:to:)` over the ten years `allTimeWindow` already covers, kept in state, and every card slices it:
+  - Weekly activity: the last seven days, as today.
+  - Monthly average: worked out from the series under `monthlyAverageSteps`'s contract (a month's total over its days elapsed in the window). `monthlyAverageSteps` then has no caller, so it comes out of `HealthKitService`, the DEBUG mock, the `AppTesting` stubs and the test files that stub it.
+  - Activity calendar: a month sliced from the series, so moving between months loads nothing (`calendarEffect` and `isLoadingCalendar` go).
+  - Personal bests: from the series, as today.
+- **Fresh without reading ten years again.** The first load reads everything. A return to the tab or to the foreground reads the last eight days again (the week today's goal is set from, and today) and merges them in, because only recent days change (a Watch syncing late). So does a step delivery (`healthSync(.delegate(.stepsUpdated))`) while the tab is selected and the app is in front. A reload that finds the day has changed reads everything again.
+- **Nothing on screen changes in this part.** The snapshot test code changes with the state; the pictures should not.
+
+**Tests**
+
+- The history type: the goal on a day matches `DailyWalk`'s for the same data; the starter goal while fewer than three days have steps; goals met across a range, today included once met; the average.
+- The merge, and the first load, a return, a step delivery and a new day; the monthly averages from the series against `monthlyAverageSteps`'s old answers for the same data.
+- `AppFeature` seats the start after the restore, never before it and never twice; `CloudSyncFeature` restores it when empty and leaves it alone when not.
+
+**README to fix**
+
+- Stack §2.3 and §5.2.1: the `planStartedOn` slice, mirrored.
+- §3.10, *HealthKit numbers ... stay on the device*: the day the plan started is stored, never its number.
+- §3.19's data sources: one read.
+- Conventions §13.5.2: the reset list.
+
+## 3. Your plan and Plan progress
+
+- **Status:** Planned.
+- **Reference:** `IMG_0522`'s *Current Weight* and *Weight Progress*.
+- **Job:** the plan page's promise, kept: where the plan started, where it is today, where it goes and when it gets there.
+
+**Your plan**
+
+```
+Your plan                                 ( about 25 min left )
+5,300 steps a day
+[===========-------------------------------------------------]
+Start: 4,800                                      Target: 8,000
+8,000 steps a day by Sunday, November 22, if you walk your plan.
+(i) How we set it
+```
+
+- **The number** is today's goal (`goal(on: today)`), the one under the tank's steps bar.
+- **The pill** is today's walk in the tank's words: *"about 25 min left"* until the goal is met, then *"Goal met"* with the check. Lift the status text and its strings out of `DailyWalkView` into `SharedUI`, so the tank and the card say it one way.
+- **The bar** runs from the goal on the plan's first day to 8,000 (`WalkPlanProjection.targetSteps`), filled to today's goal, and never below the start.
+- **The sentence** is the plan page's, counted from today: `WalkPlanProjection.daysToTarget(fromGoal:)` for today's goal. It moves as the reader walks, which is what the reference's *"At your goal by"* does. Lift `arrivalDay(_:locale:calendar:)` and the `Onboarding.Plan.Where.Date` and `Onboarding.Plan.Where.Reached` strings into `SharedUI`, so the plan page and the card share one formatter and one string. At 8,000 or more, it is the plan page's *"Your plan already reaches 8,000 steps a day. Keep it there."*
+- **How we set it** is the plan page's disclosure, lifted with its strings (`Onboarding.Plan.HowWeSetIt*`).
+- **Until the plan's start is known** (the first seconds of a first launch, before the restore answers), the bar waits; the number and the sentence don't need it.
+- **Without steps** the card shows `ConnectAppleHealthPrompt` in place of its numbers, as every steps card does today.
+
+**Plan progress**
+
+- **Title** *"Plan progress"*, with the reference's pill: a flag and *"35% of the way"*.
+- **The line:** the goal on each day from the plan's first day to today, solid; from today, the plan page's dashed rise (`WalkPlanProjection.curve(startingAt:)` for today's goal) to the day it reaches 8,000, and none once it has. The 8,000 rule is dashed and labelled. The start and today are points, the start labelled with its number.
+- **The dashed rise always starts from today**, never from what the tour first promised, so the chart never draws a gap for being behind. It only shows where walking the plan from here leads.
+- **Quiet axes**, like the plan page's chart: the numbers on the line itself, and dates only at the start, today and the arrival.
+- **The percentage** is how far today's goal has come from the start's goal toward 8,000: (today − start) ÷ (8,000 − start), in whole percent, never below 0% or above 100%. No pill when the plan started at 8,000 or more.
+- **Day one** is a single point, the dashed rise and *"0% of the way"*: the reference's own day one (`IMG_0522`: flat at 94 kg, *"0% of goal"*).
+- **VoiceOver** reads the card as one element: the percentage, then the plan's sentence.
+
+**Ids, strings, analytics**
+
+- `progress.plan`, `progress.plan.today`, `progress.plan.how-we-set-it` and `progress.plan-progress`.
+- The cards' own strings under `Progress.Plan.*` and `Progress.PlanProgress.*`; the lifted ones in `SharedUI`, carrying every translation.
+- No new events.
+
+**Tests**
+
+- The percentage: day one, mid-plan, at 8,000, a start already past it, and a goal that fell below its start (0%).
+- The cards' numbers from a seeded series and start, and the snapshot code for mid-plan, day one, at 8,000 and without steps.
+- The plan page draws the same sentence and disclosure after the lift.
+
+**README to fix**
+
+- §3.10's plan page: its *Where it goes* sentence and its disclosure are shared with the tab.
+- §3.7.3, *It is the plan onboarding and the paywall already showed*: the Progress tab keeps it.
+- §3.19: the two cards.
+
+## 4. Goals met
+
+- **Status:** Planned.
+- **Reference:** `IMG_0522`'s *Day Streak*: the flame, the count and the week's dots.
+- **Job:** count every day the reader walked their plan and show this week, with nothing to lose.
+
+- **At the top of the tab**, full width, in place of the Days active header. Days active stays on the Gallery's header (README §3.9).
+- **The count:** *"12 goals met"*, the number inside a plural string (`Progress.GoalsMet %lld`), from `goalsMet(from: planStartedOn, through: today)`. Before the first one it reads *"Walk your plan today and it counts here."* rather than a zero.
+- **The line under it:** *"Every day you walk your plan counts, and none are ever lost."*, the tour's promise said once more.
+- **This week:** seven columns in the locale's week, each a weekday initial over a ring. The ring is the tank's today's-walk ring (`DailyWalkRing`, lifted into `SharedUI`): partial for a day short of its goal, the check for a met one, today as far as it has got, and an empty track for the days to come and for days before the plan started. No red, no cross, and nothing called missed.
+- **The Activity calendar** marks the days a goal was met, from the plan's first day on.
+- **VoiceOver:** the count, then each day in words: *"Monday, goal met"*, *"Tuesday, 60 percent of the goal"*, *"Friday, still to come"*.
+- **Ids:** `progress.goals-met`; the days-active id goes.
+- **Tests:** the count over a week and over months; today counting once met; days before the start; a week that starts on Monday and one that starts on Sunday; the snapshot code. `StatsUITests.swift`'s days-active test asserts the goals-met card instead.
+- **README to fix:** §3.19's card 0; §3.9's mention of *the Stats screen's copy of the days-active count*.
+
+## 5. Your companion
+
+- **Status:** Planned.
+- **Reference:** `IMG_0523`'s *Progress Photos*: *"Want to add a photo to track your progress?"*
+- **Job:** show what the walking bought: the running tank's creature at every stage it has reached, and the day it got there.
+
+- **The card:** the creature's name, with its species and today's stage under it, then its ladder as a row of stage sprites. A reached stage is in colour with its day under it (*"Sep 20"*); today's stage is marked; the next one is faded, with *"by Thursday"* under it when `DailyWalkProjection` names a day; later stages are faded with nothing under them. A ladder too long for the width scrolls sideways (the snowflake moray and the giant salamander have seven stages). The sprites wear the creature's colour morph (`Species.uiImage(_:variant:)` with `.stage`).
+- **The days** are a pure function in `Progression`. Stage one is the tank's first day. Each later stage is the first day on which the tank's steps since `startedAt` reached that stage's line, taking the lines the bar crosses (`ProgressionBudgets` and `growthSegmentsPerBar`).
+- **The read:** add `dailySteps(since:to:)` to `HealthKitService` (live, the DEBUG mock and the `AppTesting` stubs): buckets are calendar days, anchored at the start of the tank's first day, but only samples from `startedAt` on are counted, so the first day holds only what the tank saw. The tab reads it again whenever it reloads, and reads `@Shared(.currentTank)` and `@Shared(.currentLifetimeSteps)` for the projection.
+- **A completed tank**, waiting for *"Start a new tank"*: every stage dated, and *"{name} grew up in 6 days"*, the completed screen's own number of days.
+- **No tank** (the Home tab is on the theme step): no card.
+- **Not tappable.** The tank is one tab away, and this card is a record.
+- **The name is the reader's own text,** so nothing after it may agree with it (§0), which rules out anything like *"is all grown up"* in the gendered languages.
+- **Ids:** `progress.companion`.
+- **Tests:** the stage days (a line crossed mid-day, two stages on one day, a count that came back down, a completed tank); the read's partial first day in the mock; the snapshot code for a running tank, a completed one and a creature wearing a morph.
+- **README to fix:** §3.19; §6's backlog item 11, the *Growth-record timeline*, which this ships.
+
+## 6. Your steps and Changes
+
+- **Status:** Planned.
+- **Reference:** `IMG_0524`'s *Daily Average Calories* and *Weekly Energy*; `IMG_0523`'s *Weight Changes* and `IMG_0525`'s *Expenditure Changes*.
+- **Job:** replace Weekly activity and Monthly average with the week's walking against its goals, and with how the reader's walking has changed.
+
+**Your steps**
+
+- **The number:** the week's daily average, in `StepPace`'s reading: the week's days with steps, leaving out today while it is still going. On the week's first day it is today's steps so far, and says so.
+- **The bars:** the week in the locale's order, each day's steps with that day's goal as a short tick, from the plan's first day on. A met day takes the green of the tank's ring, and the others a neutral tint.
+- **The week picker:** *This week* · *Last week* · *2 weeks ago* · *3 weeks ago*, the reference's segmented control.
+- `BarChartView` gains an optional goal per item and a met style; the Gallery's per-tank breakdown passes neither.
+- The *Total ÷ 7 days = Avg* line goes.
+
+**Changes**
+
+- **Rows:** 7 days · 30 days · 90 days · Since your plan started. Each row has a small decorative line of the period, the average a day over those whole days against the same number of days before them, the difference (*"+640 a day"*), and an arrow with *Up*, *Down* or *No change*.
+- **The averages** are `StepPace`'s (days with steps, rounded to the nearest hundred). A period with fewer than three days with steps hides its row, and the card hides when no row is left.
+- **Since your plan started:** the last seven whole days against the seven days before the plan's first day, which is the week the plan was set from. Shown once the plan is seven days old.
+- **Colour:** *Up* in the ring's green; *Down* and *No change* in secondary ink.
+
+**What goes**
+
+- The Monthly average card, its `Progress.Monthly.*` strings (`Stats.Monthly.*` before part 1's rename), and part 2's monthly working.
+- The Weekly activity card and its strings.
+
+**Ids and analytics**
+
+- `progress.steps`, `progress.steps.week-picker` and `progress.changes`.
+- `progress_steps_week_changed { weeks_ago }`.
+
+**Tests**
+
+- The week in both week orders; the averages, with today left out; each change row, a hidden row, and the since-start row appearing on day seven; the week picker's analytics; the snapshot code.
+
+**README to fix**
+
+- §3.19: the two cards take the place of Weekly activity and Monthly average, and *Rendering* gains `BarChartView`'s goal tick.
+- §4's premium list: *monthly averages* is no longer one of the advanced stats.
+
+## 7. Activity level
+
+- **Status:** Planned.
+- **Reference:** `IMG_0526`, *Your BMI*: the number, *"Your weight is Overweight"*, a four-colour scale with a marker, and a legend.
+- **Job:** place the reader's walking on a scale people know, leading with where the plan takes them rather than where they are.
+
+- **The bands** are Tudor-Locke and Bassett's (*How many steps/day are enough?*, Sports Medicine, 2004): under 5,000 · 5,000 to 7,499 · 7,500 to 9,999 · 10,000 to 12,499 · 12,500 and over.
+- **The names are Pixfin's**, gentler than the paper's *sedentary*, *low active*, *somewhat active*, *active* and *highly active*: *Getting started* · *Light activity* · *Moderate activity* · *High activity* · *Very high activity*.
+  - **Each name describes the activity, not the reader.** The reader's gender is unknown, and an adjective about them would have to agree with it (§0): *moderate activity* translates without agreeing with anyone, and *moderately active* does not.
+- **The reader's number** is the last 30 whole days' average, in `StepPace`'s reading. With fewer than three days with steps, no card.
+- **The headline leads with the plan:** *"Your plan takes you to moderate activity"* when the plan's band is higher than the reader's, and *"Your plan keeps you at high activity"* when it is not. The plan's band is 8,000's, or today's goal's when that is higher.
+- **The second line is where they are:** *"Your last 30 days: 5,200 steps a day, light activity."*
+- **The scale:** five equal segments in one hue that deepens from left to right, from five new colorsets (`Progress.Band.1` to `Progress.Band.5`, with Light and Dark variants, in an asset catalog in the target's `Resources`; no colour literal in code), with a *You* marker and a *Your plan* marker. A legend names each band and its range.
+- **The info button** (`info.circle`) opens a short sheet: the bands and their ranges, the source, and that the names are Pixfin's.
+- **Never on an event.** The band is a Health-derived measurement of the reader.
+- **Ids and analytics:** `progress.activity-level` and `progress.activity-level.info`; `progress_activity_level_info_opened`.
+- **Tests:** every band's edges (4,999 and 5,000, 7,499 and 7,500, and so on); both headlines; a plan goal over 8,000; too few days; the snapshot code in both appearances.
+- **README to fix:** §3.19.
+
+## 8. The share card
+
+- **Status:** Planned.
+- **Reference:** none; it replaces the Stats card.
+- **Job:** make Share post the plan's progress.
+
+- `ShareContent.statsSummary` becomes `.progressSummary(ProgressShareData)`, and `StatsSummaryCard` becomes `ProgressSummaryCard`, drawn at 1080 × 1350 like the other cards (README §3.9). Every number on it is passed in from what the tab draws, so the card cannot drift from the screen.
+- **The card:** *"My plan: 5,300 steps a day"*; *"+1,200 steps a day since I started"* when Changes has a since-start row and it is up (no line otherwise: a card someone posts never states a drop); the plan's bar from start to 8,000; *"12 goals met"* with this week's rings; the companion at today's stage when a tank is running; and the wordmark.
+- **The caption** names the plan and carries `#Pixfin`, as the other captions do; `Share.Caption.Stats` retires.
+- **The tier split goes.** Everyone has premium, so the old all-time records section is not carried over.
+- **Analytics:** `progress_share_tapped`, from part 1.
+- **Tests:** the payload in reducer tests; the card's snapshot code in both appearances, with and without the since-start line and a companion.
+- **README to fix:** §3.19's share bullet.
+
+## 9. Screenshots and the listing
+
+- **Status:** Planned.
+- **Reference:** none.
+- **Job:** the App Store frame, the store copy and the landing pages follow the tab.
+
+- **The frame:** `06_Stats` becomes `06_Progress`. `testScreenshot06Progress` opens the tab (`openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1)`) and captures `06_Progress`.
+- **Its caption:** the `06_Stats` key in `marketing/screenshots/src/captions.json` becomes `06_Progress`, with new copy about the plan in all nine locales (today's reads *"your week at a glance 📊"* over *"Your habits,\nvisualized"*).
+- **The landing pages:** rename the frame's `id` and `img` in the web repo's `tools/pixfin/content.json`, rebuild the pages with `node tools/pixfin/build-pages.mjs`, and commit that before `fastlane web_screenshots` runs (README Part IV §1).
+- **The seed:** `UITestLaunchArgument.screenshotStats` becomes `screenshotProgress` (`uitest-screenshot-progress`), along with the mock's raw key in `MockHealthKitService.usesCuratedHistory` and the onboarding UI tests that use it for readable steps. It also seeds `planStartedOn` six weeks back.
+- **The curated history** (`statsStepsSeries`) is reshaped for the tab: walking that rises over those six weeks, so the plan started near 4,800 and today's goal sits near 6,400, about halfway; this week mostly met; and a companion partway up its ladder, with dated stages. Its twelve-day streak goes. The hero frames read the same history, so check that today's walk still reads as met in `01_Hero` and `04_FloodedForest` (README Part IV §1).
+- **Store copy:** the description's *"Advanced stats - monthly trends, activity calendar, personal bests and more"* names the Progress tab instead, in all nine locales. The rest of the listing still describes 2.3.0 (water logging, *"FREE FOREVER - NO CATCH"*, a subtitle that sips water); rewriting it for 3.0.0 is a job of its own, not this part's.
+- **In-app What's New:** the 3.0.0 release (README §3.22) needs a Progress tab entry when it is written; `Changelog.swift` has no 3.0.0 release yet.
+- **README to fix:** Part IV §1: the frame's name, what it shows, and its seed.
+
+## When the work is done
+
+1. Check that every part's *README to fix* was done.
+2. Sweep README for the Stats screen, sheet and pill that the parts' own fixes did not reach (§3.3, §3.7, §3.7.1, §3.9, §4 and §6, and Stack §3.1.1, §6, §8 and §11), and name the Progress tab instead, a phrase at a time.
+3. Rewrite README §3.19 as *Progress tab*, briefly: the cards in order; the rules that must survive (no streaks, only honest numbers, nothing red, the plan's start stored as a date and never a number, one read, Health numbers never on an event); and what was not copied. Keep only what the code cannot show.
+4. Remove the pointer to this file from README §3.19, and delete this file.

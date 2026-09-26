@@ -1236,6 +1236,8 @@ ABOUT
 
 ### 3.19 — Stats screen
 
+> **Being rebuilt** as a Progress tab, one part per conversation, to the temporary spec in [PROGRESS_TAB_SPEC.md](PROGRESS_TAB_SPEC.md). Where that file or the code disagrees with this section, they win.
+
 - **Source / inspiration:** the steps-garden precedent's weekly stats card - a 7-day bar chart with the period average above. Pixfin leads with that as a **free** card (steps, with its chart + average) and stacks a set of **premium** cards beneath it - the advanced-insights layer originally specced for v2 (§6 backlog item 6), pulled into v1.0 as a paid lever.
 - **Surface:** `StatsFeature` lives in `Sources/Stats/` as its own SPM target. **Presented as a sheet** from `TankFeature` when the user taps the §3.15 Stats pill; dismissed via a `Button(role: .close)` in the toolbar (the sheet wraps content in a `NavigationStack`). `.large` detent only - no draggable medium variant. The scrollable card stack is `StatsScreenContent`; the surrounding `NavigationStack` + toolbar + paywall sheet is `StatsContent`. They're split so full-height snapshot tests render the body directly - the screen is a `ScrollView` that `.image(on:)` would otherwise clip to the viewport (per Conventions §13.2.1).
 - **Card stack (top → bottom):**
