@@ -912,6 +912,8 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 
 ### 3.10 - Onboarding (a question tour)
 
+> **Being extended**, one page per conversation, to the temporary spec in [ONBOARDING_ADDITIONS_SPEC.md](ONBOARDING_ADDITIONS_SPEC.md): a rating page and a hold-to-fill page after the plan, a bar on the meet page to drag the companion's growth, and the companion on the question pages. Where that file or the code disagrees with this section, they win.
+
 **The tour asks before it sells.** It follows the shape of an AI calorie tracker's onboarding, captured on 2026-09-24 and called *the reference app* in the code's comments: questions whose answers are promised to the reader's plan and handed back on a results page, a loader that makes the plan look worked out, and two pages that make the free trial feel safe before the price. The picture tour it replaced in 3.0.0 was skimmed (a median of 1.3 to 1.7 seconds per pitch page), a third of its finishers (22 of 60) reached the price with no readable steps and nothing personal to show them, and nobody named a creature until after the price. **Length is not what converts; investment is.** A question cannot be skimmed, an answer that comes back later is the reader's own, and a creature the reader has named is one they do not want to leave behind. Pixfin can do this more honestly than the reference: its plan comes from the reader's real week (§3.7.3), its reminders are real, and it has a creature to name.
 
 **The pages** (`OnboardingFlow.pages`). The companion is chosen and named before any question, so every later page can say its name and the questions read as planning walks together.
@@ -1121,6 +1123,8 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 - Each pill is **tappable** to its detail surface: **Reminders** → the walk-reminders sheet, **Stats** → `StatsFeature` (the Stats screen, see §3.19), **Sound** → toggles the soundscape in place, and **Share** → the system share sheet (the day-N progress card on the active screen, the creature portrait on the completed one). The count-bearing Reminders pill opens the screen its number came from; the circles are actions.
 - *(A further subscriber-only pill showing "Days remaining in this seasonal pack" was considered alongside seasonal drops - both deferred to v2 backlog per §6. A decor-unlock pill returns if §3.13 ships.)*
 ### 3.16 - Paywall presentation
+
+> **Being extended** with real App Store reviews on the prices page once there are some: [ONBOARDING_ADDITIONS_SPEC.md](ONBOARDING_ADDITIONS_SPEC.md), page 5. Where that file or the code disagrees with this section, they win.
 
 **The paywall is the door, and the tour's last pages are its first.** Premium is not a set of gates scattered across the app: anyone without a subscription meets the paywall, and nothing inside the app opens one (§4). Its structure comes from the steps-garden precedent's paywall (an explainer, a gallery, a highlighted plan), and its two trial pages and the yearly card's trial strip from the reference app the tour follows (§3.10). `PaywallFeature` draws two presentations: **guided**, the paged flow every gate opens, and **standard**, a single scrolling sheet no entry point opens any more, kept because `PaywallView` still draws it and freemium-era rows report it.
 
