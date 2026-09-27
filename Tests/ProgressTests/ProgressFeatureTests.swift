@@ -40,6 +40,8 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            // The first visit, which the cards report against.
+            $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
@@ -139,6 +141,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
@@ -185,6 +188,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
@@ -221,6 +225,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
@@ -260,6 +265,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
@@ -301,7 +307,9 @@ struct ProgressFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.tabReappeared)
+        await store.send(.tabReappeared) {
+            $0.isInFront = true
+        }
 
         await store.finish()
         // The view event alone: the app root announces the screen for a tab coming back.
@@ -339,8 +347,11 @@ struct ProgressFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        // No loading state and no move of the calendar: nothing in state changes on the way in.
-        await store.send(.tabReappeared)
+        // No loading state and no move of the calendar: nothing changes on the way in but the tab
+        // being in front again.
+        await store.send(.tabReappeared) {
+            $0.isInFront = true
+        }
         await store.receive(\.stepsAuthChecked, .readable)
         await store.receive(\.recentStepsLoaded.success) {
             $0.stepHistory = Array(history.prefix(4)) + recent
@@ -379,6 +390,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.tabReappeared) {
+            $0.isInFront = true
             $0.today = Self.expectedToday
         }
         // Until the read lands, the week holds a today the history does not reach yet, read as
@@ -415,8 +427,11 @@ struct ProgressFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        // Cleared for the new visit and set again by its impression, so no net change.
-        await store.send(.tabReappeared)
+        // The prompt's count is cleared for the new visit and set again by its impression, so no
+        // net change there.
+        await store.send(.tabReappeared) {
+            $0.isInFront = true
+        }
         await store.receive(\.connectPromptAppeared)
         await store.receive(\.stepsAccessRefreshed, .notReadable)
 
@@ -450,7 +465,9 @@ struct ProgressFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.tabReappeared)
+        await store.send(.tabReappeared) {
+            $0.isInFront = true
+        }
         await store.receive(\.reload) {
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
@@ -1236,6 +1253,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
@@ -1655,6 +1673,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
@@ -1733,7 +1752,9 @@ struct ProgressFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.tabReappeared)
+        await store.send(.tabReappeared) {
+            $0.isInFront = true
+        }
         await store.receive(\.stepsAuthChecked, .readable)
         #expect(store.state.companionCards == .plan)
         await store.receive(\.recentStepsLoaded.success) {
@@ -1818,6 +1839,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
@@ -1862,6 +1884,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
@@ -2142,6 +2165,324 @@ struct ProgressFeatureTests {
     func tankRecordsEmpty() {
         #expect(ProgressFeature.tankRecords(from: []) == .empty)
     }
+
+    // MARK: - How far down the tab
+
+    /// The ids are what PostHog groups by, so they are frozen, and the order is the tab's, which a
+    /// card's position is read from.
+    @Test("the cards' ids are the wire ids, in the order the tab draws them")
+    func cardIdsAreTheWireIds() {
+        #expect(ProgressCard.allCases.map(\.rawValue) == [
+            "goals_met", "your_plan", "plan_progress", "your_companion", "your_steps",
+            "changes", "activity_level", "activity_calendar", "personal_bests", "tank_records",
+        ])
+    }
+
+    /// A card's position counts among the cards drawn, and three are drawn only sometimes: Your
+    /// companion with a tank, Changes and Activity level over the plan and with something to say.
+    @Test("the cards drawn, with and without the ones drawn only sometimes")
+    func drawnCardsFollowTheConditions() {
+        let all = ProgressCard.allCases
+        // A plan two weeks old: a week to compare, and a band to place.
+        #expect(Self.depthState(withTank: true).drawnCards == all)
+        #expect(Self.depthState(withTank: false).drawnCards == all.filter { $0 != .yourCompanion })
+
+        // The history on its way: the plan's cards wait, and neither of its two extra ones is drawn.
+        var loading = Self.depthState(withTank: true)
+        loading.isLoadingSteps = true
+        #expect(loading.drawnCards == [
+            .goalsMet, .yourPlan, .planProgress, .yourCompanion, .yourSteps,
+            .activityCalendar, .personalBests, .tankRecords,
+        ])
+
+        // The Connect prompt in place of the plan's numbers, and no tank.
+        var prompt = Self.depthState(withTank: false)
+        prompt.stepsAccess = .denied
+        #expect(prompt.drawnCards == [
+            .goalsMet, .yourPlan, .planProgress, .yourSteps,
+            .activityCalendar, .personalBests, .tankRecords,
+        ])
+
+        // Four days walked: no week before them to compare, but a band to place from.
+        var short = Self.planState([6_000, 6_000, 6_000, 6_000, 1_000], startedOn: nil)
+        short.$currentTank = SharedReader(value: nil)
+        #expect(short.drawnCards == [
+            .goalsMet, .yourPlan, .planProgress, .yourSteps,
+            .activityLevel, .activityCalendar, .personalBests, .tankRecords,
+        ])
+    }
+
+    /// Half on screen counts, once a visit: the scroll view says both ways, and a card that goes
+    /// off and comes back on in the same visit was reached once. Its position is its place among
+    /// the cards drawn - Changes is fifth with no tank above it.
+    @Test("a card reports the first time it is half on screen in a visit, and not again")
+    func aCardReportsOncePerVisit() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.depthState(withTank: false)
+        // A visit under way.
+        initial.isInFront = true
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.cardVisibilityChanged(.goalsMet, isVisible: true)) {
+            $0.visibleCards = [.goalsMet]
+            $0.reportedCards = [.goalsMet]
+        }
+        await store.send(.cardVisibilityChanged(.changes, isVisible: true)) {
+            $0.visibleCards = [.goalsMet, .changes]
+            $0.reportedCards = [.goalsMet, .changes]
+        }
+        // Scrolled off, and back.
+        await store.send(.cardVisibilityChanged(.goalsMet, isVisible: false)) {
+            $0.visibleCards = [.changes]
+        }
+        await store.send(.cardVisibilityChanged(.goalsMet, isVisible: true)) {
+            $0.visibleCards = [.goalsMet, .changes]
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            Self.cardViewed(.goalsMet, position: 1),
+            Self.cardViewed(.changes, position: 5),
+        ])
+    }
+
+    /// The first load is `.task`-backed, so the cards at the top can say they are on screen before
+    /// it arrives. They count for the first visit, after it.
+    @Test("the cards on screen before the first load arrives count for the first visit")
+    func theFirstLoadCountsTheCardsAlreadyOnScreen() async {
+        let recorder = RecordingAnalyticsProvider()
+        let history = Self.series(Self.twoWeekPlan, endingOn: Self.expectedToday)
+        var initial = ProgressFeature.State()
+        initial.$entitlement = Shared(value: .notSubscribed)
+        initial.$currentTank = SharedReader(value: nil)
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 10_000, dailyStepsResult: .success(history))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // Before the tab is in front, nothing reports: the cards wait.
+        await store.send(.cardVisibilityChanged(.goalsMet, isVisible: true)) {
+            $0.visibleCards = [.goalsMet]
+        }
+        await store.send(.cardVisibilityChanged(.yourPlan, isVisible: true)) {
+            $0.visibleCards = [.goalsMet, .yourPlan]
+        }
+        await store.send(.onLoad) {
+            $0.isInFront = true
+            $0.reportedCards = [.goalsMet, .yourPlan]
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
+            $0.isLoadingSteps = true
+        }
+        await store.receive(\.stepsAuthChecked, .readable) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.historyLoaded.success) {
+            $0.isLoadingSteps = false
+            $0.stepHistory = history
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .screen(.progress),
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+            Self.cardViewed(.goalsMet, position: 1),
+            Self.cardViewed(.yourPlan, position: 2),
+        ])
+    }
+
+    /// A return is a new visit, and the cards on screen when the reader left are on screen when they
+    /// come back: they count for it at once, whether or not the scroll view says so again - and
+    /// when it does, nothing reports twice. Every card is drawn here, so Changes is sixth.
+    @Test("a return reports the cards on screen again, as a new visit")
+    func aReturnReportsTheCardsOnScreenAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.depthState(withTank: true)
+        // Left in the middle of the tab, where the last visit counted these two.
+        initial.visibleCards = [.changes, .activityLevel]
+        initial.reportedCards = [.changes, .activityLevel]
+        initial.companionSteps = .init(tankID: Self.companionTankID, days: Self.depthCompanionDays)
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = Self.depthHealth
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.tabReappeared) {
+            $0.isInFront = true
+        }
+        // The recent days read again, and the tank's, as every return reads them: the same days.
+        await store.receive(\.stepsAuthChecked, .readable)
+        await store.receive(\.recentStepsLoaded.success)
+        await store.receive(\.companionStepsLoaded)
+
+        // The scroll view saying so again reports nothing more; a card further down still counts.
+        await store.send(.cardVisibilityChanged(.changes, isVisible: true))
+        await store.send(.cardVisibilityChanged(.activityCalendar, isVisible: true)) {
+            $0.visibleCards = [.changes, .activityLevel, .activityCalendar]
+            $0.reportedCards = [.changes, .activityLevel, .activityCalendar]
+        }
+
+        await store.finish()
+        // The visit, then the cards it starts with in the order they are drawn.
+        #expect(await recorder.commands == [
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+            Self.cardViewed(.changes, position: 6),
+            Self.cardViewed(.activityLevel, position: 7),
+            Self.cardViewed(.activityCalendar, position: 8),
+        ])
+    }
+
+    /// `onScrollVisibilityChange` measures against the scroll view, not the screen, so cards move
+    /// with nobody looking when a read lands while another tab is up. What turns visible then waits
+    /// for the next visit, and reports with it - after its `progress_viewed`, never before.
+    @Test("a card that turns visible while the tab is away reports on the next visit, and not before")
+    func aCardTurningVisibleWhileAwayWaitsForTheNextVisit() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.depthState(withTank: false)
+        // A visit under way at the top of the tab.
+        initial.isInFront = true
+        initial.visibleCards = [.goalsMet, .yourPlan]
+        initial.reportedCards = [.goalsMet, .yourPlan]
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = Self.depthHealth
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.tabDisappeared) {
+            $0.isInFront = false
+        }
+        // Away: Your plan pushed off, and Plan progress brought on.
+        await store.send(.cardVisibilityChanged(.yourPlan, isVisible: false)) {
+            $0.visibleCards = [.goalsMet]
+        }
+        await store.send(.cardVisibilityChanged(.planProgress, isVisible: true)) {
+            $0.visibleCards = [.goalsMet, .planProgress]
+        }
+
+        await store.send(.tabReappeared) {
+            $0.isInFront = true
+            $0.reportedCards = [.goalsMet, .planProgress]
+        }
+        await store.receive(\.stepsAuthChecked, .readable)
+        await store.receive(\.recentStepsLoaded.success)
+
+        await store.finish()
+        // Asserted by the order of the whole list rather than by reading the recorder while away,
+        // which would race the analytics effect and pass for the wrong reason.
+        #expect(await recorder.commands == [
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+            Self.cardViewed(.goalsMet, position: 1),
+            Self.cardViewed(.planProgress, position: 3),
+        ])
+    }
+
+    /// A card that stopped being drawn while the tab was away - the tank gone, so no Your companion -
+    /// is not on screen, whatever the scroll view last said: a card says nothing on its way out. The
+    /// return leaves it out and forgets it, and the card after it takes its place.
+    @Test("a return leaves out a card no longer drawn")
+    func aReturnLeavesOutACardNoLongerDrawn() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.depthState(withTank: false)
+        initial.visibleCards = [.yourCompanion, .yourSteps]
+        initial.reportedCards = [.yourCompanion, .yourSteps]
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = Self.depthHealth
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.tabReappeared) {
+            $0.isInFront = true
+            $0.visibleCards = [.yourSteps]
+            $0.reportedCards = [.yourSteps]
+        }
+        await store.receive(\.stepsAuthChecked, .readable)
+        await store.receive(\.recentStepsLoaded.success)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+            Self.cardViewed(.yourSteps, position: 4),
+        ])
+    }
+
+    /// A reload reads the whole history again inside the visit it happens in, so it starts none: a
+    /// return to the foreground that finds a locked load behind it reloads with the reader on
+    /// another tab, and reports nothing for the cards.
+    @Test("a reload is not a visit: the tab stays away and no card reports")
+    func aReloadStartsNoVisit() async {
+        let recorder = RecordingAnalyticsProvider()
+        let history = Self.series(Self.twoWeekPlan, endingOn: Self.expectedToday)
+        var initial = ProgressFeature.State()
+        initial.$entitlement = Shared(value: .notSubscribed)
+        initial.$currentTank = SharedReader(value: nil)
+        // What a load on a locked store left behind, with the reader since gone to another tab.
+        initial.stepsAccess = .unavailable
+        initial.isLoadingSteps = true
+        initial.visibleCards = [.goalsMet]
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 10_000, dailyStepsResult: .success(history))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshStepsAccess)
+        await store.receive(\.reload) {
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
+        }
+        await store.receive(\.stepsAuthChecked, .readable) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.historyLoaded.success) {
+            $0.isLoadingSteps = false
+            $0.stepHistory = history
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// The event says which card was reached, where it sat and the standing tier, and nothing the
+    /// card says: every number on the tab is a Health measurement of the reader. Checked for every
+    /// card of a tab full of them, in both tiers.
+    @Test("the depth event names the card, its place and the tier, and nothing from Health", arguments: [false, true])
+    func theDepthEventCarriesNothingFromHealth(isPremium: Bool) {
+        var state = Self.depthState(withTank: true)
+        // Value-backed, since the cases of a parameterized test share one dependency cache.
+        state.$entitlement = Shared(value: isPremium ? .lifetime : .notSubscribed)
+        for (index, card) in state.drawnCards.enumerated() {
+            let command = ProgressFeature.cardViewedCommand(card, position: index + 1, state: state)
+            guard case let .track(event) = command else {
+                Issue.record("\(card.rawValue) is not a tracked event")
+                continue
+            }
+            #expect(event.id == .progressCardViewed)
+            #expect(event.properties == [
+                .progressCard: .string(card.rawValue),
+                .position: .int(index + 1),
+                .isPremium: .bool(isPremium),
+            ])
+        }
+    }
 }
 
 // MARK: - Fixtures
@@ -2269,6 +2610,45 @@ extension ProgressFeatureTests {
         4_800, 5_100, 4_900, 5_300, 0, 5_600, 5_400,
         5_800, 6_100, 5_900, 6_400, 6_200, 6_300, 3_200,
     ]
+
+    /// A tab that has read `twoWeekPlan`, on the free tier: a plan two weeks old, which gives Changes
+    /// a week to compare and Activity level a band, so every card is drawn - ten with a tank running
+    /// for Your companion, nine without one. Not in front: a tab the reader has left.
+    fileprivate static func depthState(withTank: Bool) -> ProgressFeature.State {
+        var state = planState(twoWeekPlan, startedOn: day(-13))
+        state.$entitlement = Shared(value: .notSubscribed)
+        state.$currentTank = SharedReader(value: withTank ? companionTank(startedOn: -2) : nil)
+        state.$lifetimeSteps = SharedReader(value: withTank ? 10_700 : 0)
+        state.$galleryRecords = Shared(value: [])
+        return state
+    }
+
+    /// The days of `depthState`'s tank, from the morning it started.
+    fileprivate static var depthCompanionDays: [DayCount] {
+        series([2_500, 5_000, 3_200], endingOn: expectedToday)
+    }
+
+    /// What a return reads on `depthState`'s tab: its history's last eight days, and its tank's days,
+    /// both as the tab already holds them - so the reads run and change nothing.
+    fileprivate static var depthHealth: StubHealthKitService {
+        StubHealthKitService(
+            lifetimeSteps: 10_700,
+            dailyStepsResult: .success(Array(series(twoWeekPlan, endingOn: expectedToday).suffix(8))),
+            companionStepsResult: .success(depthCompanionDays)
+        )
+    }
+
+    /// `progress_card_viewed` for `card` at `position`, on the free tier.
+    fileprivate static func cardViewed(_ card: ProgressCard, position: Int) -> AnalyticsCommand {
+        .track(.init(
+            id: .progressCardViewed,
+            properties: [
+                .progressCard: .string(card.rawValue),
+                .position: .int(position),
+                .isPremium: .bool(false),
+            ]
+        ))
+    }
 
     /// Eleven days to today for Goals met, oldest first: a week at 4,300 a day, which sets a goal of
     /// 4,800; 6,000 against it three days back; 5,000 against 5,000 two days back; 3,060 against

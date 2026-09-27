@@ -127,6 +127,30 @@ public struct ProgressFeature {
         /// ever opened, so a visit is the unit that keeps the count readable against
         /// `progress_viewed`.
         var connectPromptReported: Bool
+        /// The cards the scroll view last said were half on screen: each card's latest word, both
+        /// ways (`cardVisibilityChanged`).
+        ///
+        /// Kept while the tab is away, since the scroll view need not say anything again when it
+        /// comes back: what was on screen when the reader left is what is on screen when they
+        /// return, and a card that turned visible while they were away is waiting here for it.
+        var visibleCards: Set<ProgressCard>
+        /// The cards this visit has reported (`progress_card_viewed`), each at most once, so a
+        /// card's reports over `progress_viewed` is the share of visits that reached it.
+        ///
+        /// A visit is what `progress_viewed` counts: the first load, then each return to the tab.
+        /// Each starts with the cards already on screen reported (`cardsOnScreen`), whether or not
+        /// the scroll view says so again, and a card that turns visible after that reports once,
+        /// the first time.
+        var reportedCards: Set<ProgressCard>
+        /// Whether the tab is the one on screen: from its load, or a return to it, until it leaves
+        /// for another tab (`tabDisappeared`). Not whether the app is in front.
+        ///
+        /// A card reports only while this holds. `onScrollVisibilityChange` measures against the
+        /// scroll view's own bounds rather than the screen, and a read that lands while another tab
+        /// is up changes the cards with nobody looking - the paywall found the same with its pages
+        /// laid out off-screen. A card that turns visible while the tab is away waits in
+        /// `visibleCards` for the next visit, and reports then.
+        var isInFront: Bool
 
         public init() {
             // Seed with Date() - every load puts `today` at @Dependency(\.date.now), so
@@ -141,6 +165,9 @@ public struct ProgressFeature {
             self.reduceMotion = false
             self.calendarMonthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
             self.connectPromptReported = false
+            self.visibleCards = []
+            self.reportedCards = []
+            self.isInFront = false
             self.showsHowWeSetIt = false
             self.showsActivityLevelInfo = false
             self.stepsWeeksAgo = 0
@@ -228,6 +255,22 @@ public struct ProgressFeature {
             ProgressActivityLevel(history: history, today: today)
         }
 
+        /// "Changes" when the tab draws it: only over the plan, and only with something to say. A
+        /// period short of three days with steps is not compared, and a card of no rows says
+        /// nothing.
+        func drawnChanges(from history: WalkPlanHistory) -> ProgressChanges? {
+            guard planCards == .plan else { return nil }
+            let drawn = changes(from: history)
+            return drawn.rows.isEmpty ? nil : drawn
+        }
+
+        /// "Activity level" when the tab draws it: only over the plan, and only with a band to
+        /// place, which fewer than three of the last thirty days with steps cannot give.
+        func drawnActivityLevel(from history: WalkPlanHistory) -> ProgressActivityLevel? {
+            guard planCards == .plan else { return nil }
+            return activityLevel(from: history)
+        }
+
         /// "Your companion" - the running tank's creature, today's stage and its ladder, each stage
         /// it has reached dated from the tank's own days. `nil` with no tank, when the card is not
         /// drawn.
@@ -270,6 +313,55 @@ public struct ProgressFeature {
             guard planCards == .plan else { return planCards }
             guard let tank = currentTank, companionSteps?.tankID == tank.id else { return .waiting }
             return .plan
+        }
+
+        // MARK: Cards on screen
+
+        /// The cards the tab draws, in the order it draws them: what a card's `position` on
+        /// `progress_card_viewed` counts among.
+        var drawnCards: [ProgressCard] { drawnCards(from: planHistory) }
+
+        /// The same from a history built once. Your companion needs a tank and nothing else
+        /// (`companion(from:)`); Changes and Activity level are the tab's own two conditions
+        /// (`drawnChanges(from:)`, `drawnActivityLevel(from:)`), which `ProgressScreenContent`
+        /// draws them by.
+        func drawnCards(from history: WalkPlanHistory) -> [ProgressCard] {
+            ProgressCard.allCases.filter { card in
+                switch card {
+                case .yourCompanion:
+                    currentTank != nil
+                case .changes:
+                    drawnChanges(from: history) != nil
+                case .activityLevel:
+                    drawnActivityLevel(from: history) != nil
+                case .goalsMet, .yourPlan, .planProgress, .yourSteps,
+                     .activityCalendar, .personalBests, .tankRecords:
+                    true
+                }
+            }
+        }
+
+        /// The cards the scroll view last said were half on screen, among the cards drawn now,
+        /// each with its place among them and in the order they are drawn: what a visit starting
+        /// now reports at once.
+        ///
+        /// A card no longer drawn is left out, whatever the scroll view last said: it was removed,
+        /// and a card says nothing on its way out.
+        var cardsOnScreen: [(card: ProgressCard, position: Int)] {
+            guard !visibleCards.isEmpty else { return [] }
+            return drawnCards.enumerated().compactMap { index, card in
+                visibleCards.contains(card) ? (card: card, position: index + 1) : nil
+            }
+        }
+
+        /// Where `card`, turning half visible, reports from: its place among the cards drawn,
+        /// 1-based. `nil` when it does not report: the tab is away, the card has already reported
+        /// this visit, or it is not drawn.
+        func positionToReport(_ card: ProgressCard) -> Int? {
+            guard isInFront, !reportedCards.contains(card),
+                  let index = drawnCards.firstIndex(of: card)
+            else { return nil }
+            return index + 1
         }
     }
 
@@ -349,10 +441,17 @@ public struct ProgressFeature {
         /// Its view event re-fires alongside the `$screen` the app root announces, so the two
         /// count the same visits rather than one counting visits and the other app launches:
         /// `.onLoad` is `@State`-backed and a tab view is never torn down. It also starts a new
-        /// visit for the connect prompt's count, and reads the recent days again in place - the
-        /// reader has probably walked since they last looked, and nothing else would tell the
-        /// tab.
+        /// visit for the connect prompt's count and for the cards' (`State.reportedCards`), and
+        /// reads the recent days again in place - the reader has probably walked since they last
+        /// looked, and nothing else would tell the tab.
         case tabReappeared
+        /// The tab left the screen for another tab. Sent by its view's `.onDisappear`, so cards
+        /// that turn visible while it is away wait for the next visit (`State.isInFront`).
+        case tabDisappeared
+        /// A card crossed half on screen, one way or the other. Sent by every card's
+        /// `onScrollVisibilityChange` on both transitions: the depth event
+        /// (`progress_card_viewed`) is reported from it, once per card per visit.
+        case cardVisibilityChanged(ProgressCard, isVisible: Bool)
         /// Re-read steps access after the app returns to the foreground or the onboarding
         /// replay closes - the two moments a permission can change under a running process.
         /// Sent by the app root beside HealthSync's and Settings' own re-reads, whichever tab
@@ -365,10 +464,10 @@ public struct ProgressFeature {
         /// the background is usually a return from a walk. A tab never opened does nothing.
         case refreshStepsAccess
         case stepsAccessRefreshed(StepsReadAccess)
-        /// The first load again, loading states and all, without the screen announcement.
-        /// Reached from a denied → readable flip, and from a return to a tab whose load found
-        /// Health's store locked: either way the tab holds no history worth keeping, so the
-        /// whole of it is read again.
+        /// The first load again, loading states and all, without the screen announcement, and
+        /// inside the visit it happens in rather than starting one. Reached from a denied →
+        /// readable flip, and from a return to a tab whose load found Health's store locked:
+        /// either way the tab holds no history worth keeping, so the whole of it is read again.
         case reload
         case stepsAuthChecked(StepsReadAccess)
         /// A read of the whole history landed.
@@ -452,6 +551,38 @@ public struct ProgressFeature {
         .track(.init(id: id, properties: [.isPremium: .bool(state.entitlement.isPremium)]))
     }
 
+    /// A card half on screen for the first time in a visit: which card, its place among the cards
+    /// drawn, and the standing tier, so the depth splits the way `progress_viewed`, its
+    /// denominator, does. Nothing about what the card says: its numbers are Health measurements
+    /// of the reader.
+    static func cardViewedCommand(_ card: ProgressCard, position: Int, state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .progressCardViewed,
+            properties: [
+                .progressCard: .string(card.rawValue),
+                .position: .int(position),
+                .isPremium: .bool(state.entitlement.isPremium),
+            ]
+        ))
+    }
+
+    /// The cards a visit starting now reports at once, in the order they are drawn.
+    static func cardsOnScreenCommands(state: State) -> [AnalyticsCommand] {
+        state.cardsOnScreen.map { cardViewedCommand($0.card, position: $0.position, state: state) }
+    }
+
+    /// A visit starts - the tab's first load, or a return to it: the tab is in front, and the
+    /// cards on screen count for this visit at once (`State.cardsOnScreen`), whether or not the
+    /// scroll view says so again. The analytics closure reports them from the same derivation,
+    /// reading the state before this runs, so the two cannot disagree about which were reported.
+    private static func beginVisit(_ state: inout State) {
+        let onScreen = Set(state.cardsOnScreen.map { $0.card })
+        // A card no longer drawn is not on screen, whatever the scroll view last said.
+        state.visibleCards = onScreen
+        state.reportedCards = onScreen
+        state.isInFront = true
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
 
@@ -461,17 +592,46 @@ public struct ProgressFeature {
             case .binding:
                 return .none
 
-            case .onLoad, .reload:
+            case .onLoad:
+                // The first visit. Its load is `.task`-backed, so the scroll view can report the
+                // cards at the top before it arrives; they count for this visit here.
+                Self.beginVisit(&state)
+                return load(&state, inPlace: false)
+
+            case .reload:
+                // The same visit, read again: no card reports because of it.
                 return load(&state, inPlace: false)
 
             case .tabReappeared:
                 // A new visit, so the prompt's count starts over - and a prompt that is already
                 // up is in front of someone again the moment the tab is, which is when it counts.
-                // Sequenced rather than inlined into the merge: both take `&state`.
+                // The cards start over too, the ones on screen counted at once. The visit begins
+                // before anything else here moves the state, which is the state the analytics
+                // closure reported the cards from. Sequenced rather than inlined into the merge:
+                // both take `&state`.
+                Self.beginVisit(&state)
                 state.connectPromptReported = false
                 let impression = Self.connectPromptImpression(&state)
                 let refresh = refreshOnReturn(&state)
                 return .merge(impression, refresh)
+
+            case .tabDisappeared:
+                // What turns visible from here on waits in `visibleCards` for the next visit.
+                state.isInFront = false
+                return .none
+
+            case let .cardVisibilityChanged(card, isVisible):
+                guard isVisible else {
+                    state.visibleCards.remove(card)
+                    return .none
+                }
+                // Read from the derivation the analytics closure reports from, so the two never
+                // disagree about which cards were reported.
+                if state.positionToReport(card) != nil {
+                    state.reportedCards.insert(card)
+                }
+                state.visibleCards.insert(card)
+                return .none
 
             case .refreshStepsAccess:
                 return refreshOnReturn(&state)
@@ -597,15 +757,27 @@ public struct ProgressFeature {
         }
         .analytics { state, action in
             switch action {
+            // The visit, then the cards already on screen for it, in the order they are drawn: a
+            // depth profile read against the visits has to find them after the visit they count
+            // for.
             case .onLoad:
                 return [.screen(.progress), Self.viewedCommand(state: state)]
+                    + Self.cardsOnScreenCommands(state: state)
 
             // The track without the screen: the app root announces `$screen: progress` for a tab
-            // that comes back, and this re-reports what is on it - Settings' pattern. The
-            // connect prompt's impression deliberately does not pair with it: it counts once per
-            // visit, and the reducer sends it after this when the return owes it.
+            // that comes back, and this re-reports what is on it - Settings' pattern - with the
+            // cards on screen after it, as the first load reports them. The connect prompt's
+            // impression deliberately does not pair with it: it counts once per visit, and the
+            // reducer sends it after this when the return owes it.
             case .tabReappeared:
-                return [Self.viewedCommand(state: state)]
+                return [Self.viewedCommand(state: state)] + Self.cardsOnScreenCommands(state: state)
+
+            // Guarded on the state before the reducer marks the card, so the reducer's own
+            // bookkeeping is what makes this once per card per visit, and the view sends every
+            // transition without deduplicating anything itself - the paywall's benefit rows.
+            case let .cardVisibilityChanged(card, isVisible):
+                guard isVisible, let position = state.positionToReport(card) else { return [] }
+                return [Self.cardViewedCommand(card, position: position, state: state)]
 
             // The connect prompt's impression, once per visit (see
             // `progress_connect_health_viewed`). The reducer decides when, and sends this,
@@ -1019,6 +1191,9 @@ public struct ProgressTabView: View {
     public var body: some View {
         ProgressContent(store: store)
             .onLoad { store.send(.onLoad) }
+            // Leaving for another tab takes this view off screen without tearing it down, so
+            // `.onLoad` never fires again: the return is `tabReappeared`, sent by the app root.
+            .onDisappear { store.send(.tabDisappeared) }
             .onChange(of: reduceMotion, initial: true) { _, new in
                 store.send(.reduceMotionChanged(new))
             }
@@ -1073,6 +1248,10 @@ struct ProgressContent: View {
 /// `.image(layout: .sizeThatFits)` at full height rather than the
 /// viewport-clipped `ScrollView`. `internal` so `@testable import Progress`
 /// exposes it.
+///
+/// Every card tells the store when it is half on screen of the `ScrollView` around it
+/// (`reportsVisibility`), for the depth event. What that records changes nothing drawn, so the
+/// snapshots, which render this without the scroll view, are unaffected.
 struct ProgressScreenContent: View {
 
     /// The widest the card column grows. The sheet this tab replaced was page-sized on iPad,
@@ -1089,6 +1268,8 @@ struct ProgressScreenContent: View {
         let history = state.planHistory
         let plan = state.plan(from: history)
         let planCards = state.planCards
+        // The cards in `ProgressCard`'s order, which a card's `position` is read from: a card moved
+        // here moves there too.
         VStack(alignment: .leading, spacing: 24) {
             GoalsMetCard(
                 goalsMet: state.goalsMet(from: history),
@@ -1096,13 +1277,16 @@ struct ProgressScreenContent: View {
                 today: state.today,
                 onConnectHealth: openAppleHealth
             )
+            .reportsVisibility(of: .goalsMet, to: store)
             YourPlanCard(
                 plan: plan,
                 content: planCards,
                 showsHowWeSetIt: $store.showsHowWeSetIt,
                 onConnectHealth: openAppleHealth
             )
+            .reportsVisibility(of: .yourPlan, to: store)
             PlanProgressCard(plan: plan, content: planCards, onConnectHealth: openAppleHealth)
+                .reportsVisibility(of: .planProgress, to: store)
             // No card with no tank: the Home tab is on the theme step, and there is no creature.
             if let companion = state.companion(from: history) {
                 CompanionCard(
@@ -1110,6 +1294,7 @@ struct ProgressScreenContent: View {
                     content: state.companionCards,
                     onConnectHealth: openAppleHealth
                 )
+                .reportsVisibility(of: .yourCompanion, to: store)
             }
             YourStepsCard(
                 steps: state.steps(from: history),
@@ -1118,23 +1303,25 @@ struct ProgressScreenContent: View {
                 reduceMotion: state.reduceMotion,
                 onConnectHealth: openAppleHealth
             )
-            // Only over the plan, and only with something to say: a period short of three days with
-            // steps is not compared, and a card of no rows says nothing; nor is a band placed from
-            // fewer than three of the last thirty days.
-            if planCards == .plan {
-                let changes = state.changes(from: history)
-                if !changes.rows.isEmpty {
-                    ChangesCard(changes: changes)
+            .reportsVisibility(of: .yourSteps, to: store)
+            // Only over the plan, and only with something to say - the conditions the depth event
+            // counts positions by (`State.drawnCards`).
+            if let changes = state.drawnChanges(from: history) {
+                ChangesCard(changes: changes)
+                    .reportsVisibility(of: .changes, to: store)
+            }
+            if let level = state.drawnActivityLevel(from: history) {
+                ActivityLevelCard(level: level) {
+                    store.send(.activityLevelInfoTapped)
                 }
-                if let level = state.activityLevel(from: history) {
-                    ActivityLevelCard(level: level) {
-                        store.send(.activityLevelInfoTapped)
-                    }
-                }
+                .reportsVisibility(of: .activityLevel, to: store)
             }
             calendarCard(goalsMet: state.calendarGoalsMet(from: history))
+                .reportsVisibility(of: .activityCalendar, to: store)
             personalBestsCard
+                .reportsVisibility(of: .personalBests, to: store)
             tankRecordsCard
+                .reportsVisibility(of: .tankRecords, to: store)
         }
         .frame(maxWidth: Self.maxColumnWidth)
         .padding(16)
@@ -1269,6 +1456,25 @@ struct ConnectAppleHealthPrompt: View {
 }
 
 extension View {
+    /// Tells the tab each time `card` crosses half on screen, both ways, for the depth event
+    /// (`progress_card_viewed`).
+    ///
+    /// **Visibility rather than `.onAppear`**, as the paywall's benefit rows do it: the cards sit
+    /// in a plain `VStack`, built on the first layout pass whether or not anyone scrolls, so every
+    /// card would "appear" at once. Half on screen counts as seen, the paywall's threshold: lower
+    /// would count a card peeking over the fold. **Both ways**, because the tab has to know what is
+    /// on screen when somebody comes back to it, not only what has been; the reducer's bookkeeping
+    /// is what makes a card report once a visit.
+    @MainActor
+    fileprivate func reportsVisibility(
+        of card: ProgressCard,
+        to store: StoreOf<ProgressFeature>
+    ) -> some View {
+        onScrollVisibilityChange(threshold: 0.5) { isVisible in
+            store.send(.cardVisibilityChanged(card, isVisible: isVisible))
+        }
+    }
+
     /// The shared card panel: padded content on a rounded `.regularMaterial` surface.
     /// Used by every card on the tab so they read alike.
     func statCardSurface() -> some View {

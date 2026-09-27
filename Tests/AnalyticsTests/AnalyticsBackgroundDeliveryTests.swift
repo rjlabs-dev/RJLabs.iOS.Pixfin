@@ -64,6 +64,8 @@ struct AnalyticsBackgroundDeliveryTests {
             .widgetActive,
             .galleryViewed,
             .paywallViewed,
+            // A card on screen, which a process nobody opened has none of.
+            .progressCardViewed,
         ]
     )
     func ambientEventsAreNotDeliverable(id: AnalyticsEventId) {

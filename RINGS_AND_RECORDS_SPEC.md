@@ -72,7 +72,7 @@ Settled before this file was written. A part's conversation does not reopen them
 |    4 | The watch glance                   | 1       | Built   |
 |    5 | The App Store frames               | 2, 3, 4 | Built   |
 |    6 | New personal bests                 | nothing | Built   |
-|    7 | How far down the Progress tab      | nothing | Planned |
+|    7 | How far down the Progress tab      | nothing | Built   |
 
 One conversation per part, in this order; 6 and 7 can go at any point. The app ships whole after every part: part 1 changes nothing on screen, and each later part changes one set of surfaces.
 
@@ -339,7 +339,7 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 
 ## 7. How far down the Progress tab
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Job:** record which cards each visit reaches, so the S-curve question is answered with numbers before anything is cut.
 
 - **The ids:** `ProgressCard`, whose raw values are the wire ids: `goals_met`, `your_plan`, `plan_progress`, `your_companion`, `your_steps`, `changes`, `activity_level`, `activity_calendar`, `personal_bests`, `tank_records`.
@@ -357,6 +357,18 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 
 - Stack §11: the new event and why its property is not `card`.
 - Features §3.19: the tab's analytics.
+
+**As built**
+
+- **Where it lives.** `Sources/Progress/ProgressCard.swift`: the ten ids, declared in the order the tab draws them. `ProgressFeature.State`: `visibleCards`, `reportedCards`, `isInFront`; `drawnCards` and `drawnCards(from:)`, built on `drawnChanges(from:)` and `drawnActivityLevel(from:)`, which are now what `ProgressScreenContent` draws Changes and Activity level by, so the view and the positions share one rule; `cardsOnScreen`; and `positionToReport(_:)`, which the reducer and the analytics closure both read, so they cannot disagree about what was reported. Actions `cardVisibilityChanged(_:isVisible:)` and `tabDisappeared`; `beginVisit`, run by `.onLoad` and `.tabReappeared`; `cardViewedCommand`. The view side is `reportsVisibility(of:to:)`, a fileprivate `View` helper on every card, and `.onDisappear` on `ProgressTabView`. Analytics: `progressCardViewed` and `progressCard`.
+- **The first load starts a visit too**, where the section named only `tabReappeared`. `.onLoad` is `.task`-backed, so the cards at the top can say they are on screen before it arrives: they wait in `visibleCards`, and the load reports them after `progress_viewed`, as a return does. `.reload` shared `.onLoad`'s case; it has its own now, since a reload is not a visit.
+- **A visit starting forgets a card no longer drawn**, whatever the scroll view last said: a card taken out of the stack says nothing on its way out, so Your companion, gone with its tank while the reader was on the Tank tab, would otherwise have counted on the return. Not covered: a card taken out while on screen and drawn again off screen before the tab is left reads as on screen at the next return.
+- **Position is where the card stood when it reported.** The first load's cards wait on the history, so Changes and Activity level are drawn only once it lands, and a calendar reached while it loads is fifth, where after it is eighth.
+- **In front means the tab, not the app**, as a visit does: coming back to the foreground is not a new one. A card that moves on screen with the app in the background and this tab selected reports at once, and the delivery gate drops it (README Stack §11), so it goes unreported for the rest of that visit. A background step delivery changing Your companion's height is the one way that could happen.
+- **Half of a card taller than twice the visible area never fits on screen.** No card is that tall at the default text sizes; at the largest accessibility sizes the longest may never report.
+- **Left to check on a device**, as the section asked: that a tab switch fires `.onDisappear` (`TabView` keeps the tab alive). If it does not, `isInFront` stays set while the tab is away, and a card moved by a read that lands on another tab reports with nobody looking, which is what the flag is for.
+- **Tests.** `ProgressFeatureTests`, under *How far down the tab*: the ids and their order; the cards drawn with a tank, without one, while the history loads, under the Connect prompt, and with Activity level but no Changes; a card reporting once a visit; the cards on screen before the first load counting for it; a return reporting the cards on screen, and the scroll view saying so again reporting nothing more; a card turning visible while away reporting on the next visit, after its `progress_viewed`; a return leaving out a card no longer drawn; a reload starting no visit; the payload in both tiers, and nothing else in it. The existing exhaustive `.onLoad` and `.tabReappeared` sends now assert `isInFront`. `AnalyticsBackgroundDeliveryTests` lists the event among the gated ones.
+- **Strings:** none. **Baselines:** none change. The visibility reports draw nothing, and Changes and Activity level are drawn under the conditions they were.
 
 ## When the work is done
 

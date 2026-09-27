@@ -783,6 +783,19 @@ public enum AnalyticsEventId: String, Sendable {
     /// from Health, so neither rides it, and nothing else about the tap is worth splitting by.
     /// Opens over the tab's visits (`progress_viewed`) say whether anyone wonders what the bands are.
     case progressActivityLevelInfoOpened   = "progress_activity_level_info_opened"
+    /// A card on the tab was half on screen for the first time in a visit, carrying
+    /// `progress_card`, the card, `position`, its place among the cards drawn then, and
+    /// `is_premium`. How far down the tab a visit reaches, so whether ten cards are too many is
+    /// answered with numbers before any of them moves.
+    ///
+    /// **Once per card per visit**, the visits `progress_viewed` counts: a card's reports over
+    /// `progress_viewed` in the same period is the share of visits that reached it. A return to the
+    /// tab reports the cards already on screen at once, whether or not the scroll view says so
+    /// again. Read it by `progress_card`, never by raw `position` across releases: three cards are
+    /// drawn only sometimes, so positions move.
+    ///
+    /// Nothing about what the card says: its numbers are Health measurements of the reader.
+    case progressCardViewed                = "progress_card_viewed"
 
     // MARK: Notifications
     /// A notification was TAPPED - the half of the re-engagement loop that
@@ -1104,6 +1117,13 @@ public enum AnalyticsParameterId: String, Sendable {
     /// Which week the Progress tab's Your steps landed on, counted back from this one: `0` this
     /// week, `1` last week, up to `3`. On `progress_steps_week_changed`.
     case weeksAgo              = "weeks_ago"
+    /// Which of the Progress tab's cards an event is about, by its stable id (`goals_met`,
+    /// `your_plan`, `plan_progress`, `your_companion`, `your_steps`, `changes`, `activity_level`,
+    /// `activity_calendar`, `personal_bests`, `tank_records`). On `progress_card_viewed`.
+    ///
+    /// Not `card`, which named the Stats cards on the retired `stats_unlock_tapped`: property
+    /// names are global, and one reused for another vocabulary mixes the two in one breakdown.
+    case progressCard          = "progress_card"
     case freeCapApplies        = "free_cap_applies"
     case daysToComplete        = "days_to_complete"
     case family                = "family"
