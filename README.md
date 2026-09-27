@@ -542,6 +542,8 @@ The "coloration deepens, biological detail develops" framing from §3.7.1 is sat
 
 ### 3.7.3 - Today's walk
 
+> **Being extended**, one part per conversation, to the temporary spec in [RINGS_AND_RECORDS_SPEC.md](RINGS_AND_RECORDS_SPEC.md): today's walk onto the widget, the lock screen, the watch face and the watch glance, a *New* tag on personal bests, and a Progress card-depth event. Where that file or the code disagrees with this section, they win.
+
 The one thing on the tank that asks for **more** steps. A line under the steps bar, inside the same glass panel:
 
 ```
