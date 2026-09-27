@@ -401,6 +401,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     // singleton.
     private static let steps = Mutex<Int>(0)
     private static let stepsRamp = Mutex<StepsRamp?>(nil)
+    private static let curatedHistoryRequested = Mutex<Bool>(false)
 
     /// A climb of the step count on a fixed schedule, armed by a marketing-video seed so the steps
     /// bar fills on camera. Scheduled against the clock rather than started by a stream, so an
@@ -427,6 +428,14 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// `cumulativeSteps` / `stepUpdates` reflects it.
     public static func setSteps(_ count: Int) {
         steps.withLock { $0 = count }
+    }
+
+    /// Dev seed - reads the curated history for the rest of the process (`usesCuratedHistory`),
+    /// for a capture whose flag this target cannot read: the hand-captured home-screen widget's
+    /// `-uitest-screenshot-widget`, typed as a lone token that `UserDefaults` has no value to parse.
+    /// `AppLaunch` reads that flag in every spelling and calls this.
+    public static func useCuratedHistory() {
+        curatedHistoryRequested.withLock { $0 = true }
     }
 
     /// Delivers `count` as a SINGLE update `delay` from now - the way a walk taken while the app
@@ -583,10 +592,18 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// Progress frame draws, and today's walk reads as a real day of a real week.
     ///
     /// Raw keys mirror `UITestLaunchArgument` and `UITestLaunchValue`; this target can't
-    /// import `SharedUI`, so keep the strings in sync.
+    /// import `SharedUI`, so keep the strings in sync. The hand-captured widget frame is the one
+    /// capture without a key here: its flag is set by hand as a lone token, which `UserDefaults`
+    /// reads as false, so `AppLaunch` asks for the history instead (`useCuratedHistory()`).
     static var usesCuratedHistory: Bool {
-        let defaults = UserDefaults.standard
-        return defaults.bool(forKey: "uitest-screenshot-progress")
+        usesCuratedHistory(requested: curatedHistoryRequested.withLock { $0 }, defaults: .standard)
+    }
+
+    /// The rule behind `usesCuratedHistory`, split out so it can be tested against a defaults suite
+    /// of its own rather than the process's, and without asking for the history process-wide.
+    static func usesCuratedHistory(requested: Bool, defaults: UserDefaults) -> Bool {
+        requested
+            || defaults.bool(forKey: "uitest-screenshot-progress")
             || defaults.bool(forKey: "uitest-screenshot-home")
             || defaults.bool(forKey: "uitest-screenshot-flooded-forest")
             || defaults.string(forKey: "uitest-video-shot") != nil

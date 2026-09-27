@@ -714,9 +714,15 @@ public enum AppLaunch {
     /// widget extension is spawned by the OS, so it can't be seeded directly; instead this seeds
     /// the "Sunny" clownfish hero `currentTank` state (same as `screenshotHome`/01_Hero) on the app, and
     /// `WatchSyncFeature` then writes the matching snapshot on launch — so a widget placed on the
-    /// home screen renders Goldie rather than the `.empty` placeholder. Seeding `currentTank` (vs.
+    /// home screen renders Sunny rather than the `.empty` placeholder. Seeding `currentTank` (vs.
     /// writing the widget file directly) is deliberate: it's what stops `WatchSyncFeature`'s launch
     /// push from immediately overwriting a hand-written file with the real tank's state.
+    ///
+    /// The widget draws today's walk under the tank's bar, and the tank reads that walk from the
+    /// DEBUG HealthKit mock, whose one cumulative count sits on today - so without a week behind it
+    /// the frame would say "Today 48,000 / 5,000". It reads the curated history 01_Hero reads
+    /// instead, which makes today just under 7,000 steps against a 6,400 goal: met, as the hero's
+    /// is.
     ///
     /// Keep the species and theme in step with `screenshotHome` — the widget frame sits beside the
     /// hero frame in the listing, so a mismatch reads as two different tanks.
@@ -755,6 +761,9 @@ public enum AppLaunch {
         // rather than overwriting it toward 0 (which would empty the widget's steps bar).
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 48_000 }
         MockHealthKitService.setSteps(48_000)
+        // Today's walk from the curated week rather than the mock's whole count on today. The mock
+        // can't read this flag itself: it is typed by hand as a lone token.
+        MockHealthKitService.useCuratedHistory()
     }
 
     /// A fresh, active (un-completed) tank for the `seedActiveTank` UI-test hook —

@@ -236,8 +236,10 @@ public enum UITestLaunchArgument: String {
     /// Manual widget-screenshot capture (08_Widget). The home-screen widget renders a static
     /// snapshot from the App Group file `widget-snapshot.json`, which the *app* writes from
     /// `currentTank` (`WatchSyncFeature`) — the widget extension is spawned by the OS and can't be
-    /// seeded directly. So this seeds the Goldie hero `currentTank` state on the *app* (Pixfin)
+    /// seeded directly. So this seeds the Sunny hero `currentTank` state on the *app* (Pixfin)
     /// scheme; `WatchSyncFeature` then writes the matching snapshot and a placed widget renders it.
+    /// Today's walk under its bar comes from the curated week the hero frames read, which the seed
+    /// asks the HealthKit mock for.
     /// Like `screenshotWatch`, it's set by hand and read as a single-token presence flag — add one
     /// Run-argument row `-uitest-screenshot-widget`. (It writes `currentTank` locally, so run it on
     /// a throwaway screenshot sim.)

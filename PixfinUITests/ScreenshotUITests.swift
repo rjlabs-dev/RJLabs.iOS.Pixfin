@@ -290,15 +290,16 @@ final class ScreenshotUITests: PixfinUITestCase {
 
     /// 07_WidgetAndWatch - the two glance surfaces on one frame: a home-screen widget above an
     /// Apple Watch, both starring the same **guppy on Freshwater**, a sub-adult one walk from
-    /// maturing, over the Still Water scene. The widget takes the family the capture device
-    /// actually offers - medium on the 6.9" phone, extra-large on the 13" iPad.
+    /// maturing, with today's walk three quarters of the way round its ring, over the Still Water
+    /// scene. The widget takes the family the capture device actually offers - medium on the 6.9"
+    /// phone, extra-large on the 13" iPad.
     ///
     /// This is the deck's answer to the benchmark rival's loudest user complaint — it paywalls the
-    /// widget and the watch app, which Pixfin ships free — so the frame's whole job is to put both
-    /// surfaces in one image. It is also the only frame in the suite that isn't an app screen:
-    /// `screenshotGlances` swaps the root for `GlanceShowcaseView`, so there is nothing to seed and
-    /// nowhere to navigate. Both device surfaces are the *real* views (not replicas), which is what
-    /// stops a listing image from outliving the UI it depicts.
+    /// widget and the watch app, which Pixfin's subscription includes — so the frame's whole job is
+    /// to put both surfaces in one image. It is also the only frame in the suite that isn't an app
+    /// screen: `screenshotGlances` swaps the root for `GlanceShowcaseView`, so there is nothing to
+    /// seed and nowhere to navigate. Both device surfaces are the *real* views (not replicas), which
+    /// is what stops a listing image from outliving the UI it depicts.
     ///
     /// No `premiumEntitlement`: Freshwater is the free theme and neither surface gates on
     /// entitlement, so the frame renders identically on either tier — which is the point.
@@ -312,14 +313,15 @@ final class ScreenshotUITests: PixfinUITestCase {
     // MARK: - Watch deck
 
     /// 08_WatchGlance - the watch deck's only frame: the tank glance, starring the same **guppy
-    /// "Pip" on Freshwater** that 07_WidgetAndWatch's watch shows, so the two watch surfaces in
-    /// the listing agree.
+    /// "Pip" on Freshwater** that 07_WidgetAndWatch's watch shows, with the same open ring for
+    /// today's walk, so the two watch surfaces in the listing agree.
     ///
     /// The glance is the whole watch app, which is also why the showcase draws no page dots.
     ///
     /// No `premiumEntitlement`: Freshwater is the free theme and the watch page doesn't gate on
     /// entitlement, so the frame renders identically on either tier - which is the point, since
-    /// the watch app being free is the wedge this deck exists to state.
+    /// the watch app coming with the subscription, not on top of it, is the wedge this deck exists
+    /// to state.
     func testScreenshot08WatchGlance() {
         launchScreenshot(value: (.screenshotWatchPage, WatchPage.glance))
         XCTAssertTrue(element(AccessibilityID.WatchShowcase.root).waitForExistence(timeout: 15),

@@ -68,15 +68,15 @@
       "zh-Hant": { "label": "為你量身打造的計畫 📈", "headline": "每週\n多走一點" }
     },
     "07_WidgetAndWatch": {
-      "en-US": { "label": "widget + watch ⌚️", "headline": "Always\na glance away" },
-      "de-DE": { "label": "Widget + Watch ⌚️", "headline": "Immer\nim Blick" },
-      "es-ES": { "label": "widget + reloj ⌚️", "headline": "Siempre\na un vistazo" },
-      "fr-FR": { "label": "widget + montre ⌚️", "headline": "Toujours\nsous les yeux" },
-      "it":    { "label": "widget + orologio ⌚️", "headline": "Sempre\nsott’occhio" },
-      "pt-BR": { "label": "widget + relógio ⌚️", "headline": "Sempre\nà vista" },
-      "ja":    { "label": "ウィジェット + Watch ⌚️", "headline": "いつでも\nひと目で" },
-      "zh-Hans": { "label": "小组件 + 手表 ⌚️", "headline": "随时\n一眼可见" },
-      "zh-Hant": { "label": "小工具 + 手錶 ⌚️", "headline": "隨時\n一眼可見" }
+      "en-US": { "label": "widget + watch ⌚️", "headline": "A ring you can\nclose today" },
+      "de-DE": { "label": "Widget + Watch ⌚️", "headline": "Ein Ring, den du\nheute schließt" },
+      "es-ES": { "label": "widget + reloj ⌚️", "headline": "Un anillo que\npuedes cerrar hoy" },
+      "fr-FR": { "label": "widget + montre ⌚️", "headline": "Un anneau à votre\nportée aujourd’hui" },
+      "it":    { "label": "widget + orologio ⌚️", "headline": "Un anello che\npuoi chiudere oggi" },
+      "pt-BR": { "label": "widget + relógio ⌚️", "headline": "Um círculo que dá\npara completar hoje" },
+      "ja":    { "label": "ウィジェット + Watch ⌚️", "headline": "今日のうちに\n完成できるリング" },
+      "zh-Hans": { "label": "小组件 + 手表 ⌚️", "headline": "今天就能\n合上的圆环" },
+      "zh-Hant": { "label": "小工具 + 手錶 ⌚️", "headline": "今天就能\n完成的圓圈" }
     }
   }
 }

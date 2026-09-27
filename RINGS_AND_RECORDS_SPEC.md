@@ -70,7 +70,7 @@ Settled before this file was written. A part's conversation does not reopen them
 |    2 | The home-screen widget             | 1       | Built   |
 |    3 | The lock screen and the watch face | 1       | Built   |
 |    4 | The watch glance                   | 1       | Built   |
-|    5 | The App Store frames               | 2, 3, 4 | Planned |
+|    5 | The App Store frames               | 2, 3, 4 | Built   |
 |    6 | New personal bests                 | nothing | Planned |
 |    7 | How far down the Progress tab      | nothing | Planned |
 
@@ -282,13 +282,25 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 
 ## 5. The App Store frames
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Job:** the frames that draw the widget and the watch show today's ring.
 
 - `07_WidgetAndWatch` and the watch deck (`08_WatchGlance`) draw `GlanceShowcaseFixture`, which part 2 gave a walk. Check the fixture reads as an open ring at listing-thumbnail size, and that the German and Italian rows fit the medium and extra-large tiles.
 - **Capturing is the user's run:** `fastlane screenshots test:07,08`, then `fastlane store_screenshots frame:07` (the watch frame is copied through), and `fastlane web_screenshots` for the landing pages. No frame is renamed, so the web repo's `tools/pixfin/content.json` does not change.
 - **The caption:** `07_WidgetAndWatch` reads *"widget + watch ⌚️"* over *"Always\na glance away"* in `marketing/screenshots/src/captions.json`. Propose a line about closing today's ring; if the user takes it, write it in all nine locales.
 - **README to fix:** Part IV §1: what `07_WidgetAndWatch` and the watch deck show.
+
+**As built**
+
+- **Nothing in the frames' code changed.** 07 and the watch deck draw `GlanceShowcaseFixture`, which carries part 2's walk (`TankWidgetShowcase.illustrativeWalk`, 4,800 of 6,400 steps on the day it is drawn), and the watch in both is part 4's glance.
+- **The open ring, checked** against the last composed 07 frame, whose watch ring is the same gauge at the same size (it drew the tank's steps at 80% then). Scaled to a product-page thumbnail about 250 pt wide, the watch's ring is about 30 pt across and its open quarter reads plainly. The widget's 14 pt ring is about 5 pt there, a detail: the watch carries the ring at that size.
+- **German and Italian fit both tiles at full size**, measured with CoreText (the Mac's system font) in the tiles' columns less WidgetKit's 16 pt margin: 164 pt on the phone's medium tile, 346 pt on the iPad's extra-large one. On the medium tile the time left goes under today's count: German needs 142 pt for the ring and *"Heute 4.800 / 6.400"*, and 119 for *"noch etwa 20 Min."* under it; Italian 127 and 126 (*"Oggi 4800 / 6400"*: Italian and Spanish group no four-digit number). On the extra-large tile both keep one row: German 338 of 346 (a device whose text runs a little wider puts the time left under the count, which has room), Italian 326. French is the only language that shrinks: its count needs 0.96 on the medium tile. Also seen, and unchanged by this work: German's bar label is *"48.000/60.000"*, since German has no compact form for thousands, which leaves the medium tile's bar 56 pt, the shortest of the nine.
+- **The caption** is *"A ring you can\nclose today"*, chosen from three proposals, under the unchanged label, and it echoes 01_Hero's *"A fish that grows\nwhen you do"*: *"Ein Ring, den du\nheute schließt"*, *"Un anillo que\npuedes cerrar hoy"*, *"Un anneau à votre\nportée aujourd’hui"*, *"Un anello che\npuoi chiudere oggi"*, *"Um círculo que dá\npara completar hoje"*, *"今日のうちに\n完成できるリング"*, *"今天就能\n合上的圆环"* and *"今天就能\n完成的圓圈"*. **Each follows the words Apple's own Activity pages use in that country**, which the review pass checked there: Brazil says *completar os círculos* where Portugal says *fechar os anéis*, France *compléter* its *anneaux*, and Taiwan *完成* its *圓圈* where China *合上* its *圆环*, so zh-Hant differs from zh-Hans on purpose and an s2twp re-derivation would bring *合上* back. The first drafts of French, Italian and Portuguese (*"à fermer aujourd’hui"*, *"da chiudere oggi"*, *"para fechar hoje"*) read as a to-do due today, the pressure the app never puts on anyone; French keeps *today* and says the ring is within reach rather than use *compléter*, which does not fit the line. Every line was measured against compose.mjs's caption box: Portuguese is the widest, at about 97% of the iPhone width, two percentage points past any headline shipped before it and still inside the box.
+- **The hand-captured widget frame (08_Widget) drew the DEBUG mock's whole count as today.** Part 2 put today's walk on the widget, the tank reads it from `MockHealthKitService`, whose one cumulative count sits on today, and that capture was the one drawing a running tank without the curated week, so it read *"Today 48,000 / 5,000"*. `AppLaunch`'s widget seed now calls the new `MockHealthKitService.useCuratedHistory()`, since the mock cannot read that flag (typed by hand as a lone token): today reads just under 7,000 against 6,400, met, as 01_Hero's does. The switch's rule is split out as `usesCuratedHistory(requested:defaults:)` and tested in `CuratedHistorySwitchTests`; the seed itself is checked by running the capture.
+- **Also fixed:** the README's *mature guppy* (a sub-adult since water went, as the fixture's comment already said) and its *"ships both free"*, which under the hard paywall is *included in the subscription* (Features §4), and the same claim in the two screenshot tests' comments; the widget seed's stale *Goldie*.
+- **Capturing, corrected.** `fastlane store_screenshots frame:07` does not copy the watch frame, because compose.mjs matches the watch deck by its own name, `01_Glance`: `frame:07,01_Glance` does both (README Part IV §1 now says so). And this machine's raw deck dates from 2026-09-14, before water went: water-era frames, a `06_Stats` where the deck now wants `06_Progress`, and a `02_LogWater`. So the whole deck is recaptured before anything is uploaded or goes to the landing pages (`fastlane screenshots`, then `store_screenshots` and `web_screenshots`); `web_screenshots` stops before committing anyway while the pages point at a `06_progress.webp` no capture has made.
+- **Left, in the web repo:** the landing pages' 07 card (`tools/pixfin/content.json`) is titled *"Always a glance away"*, the old caption, and says *"Both free, forever."*, which the hard paywall made untrue. Not touched: another repo, and a push there deploys the site.
+- **Baselines:** none. This part changes no view; the frames are the capture.
 
 ## 6. New personal bests
 
