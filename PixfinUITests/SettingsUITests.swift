@@ -1,21 +1,22 @@
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the **Settings tab** — the subscription/restore rows, the ambient-sound
-/// toggle, the help sheets (widget guide, replay onboarding, feedback), and the pushed legal
-/// screens. Every row is a `Button` tagged via `AccessibilityID.Settings.*`, so the suite drives
-/// each without matching localized titles.
+/// End-to-end tests for the **Settings tab** — the permission rows, the ambient-sound toggle,
+/// the help sheets (widget guide, replay onboarding, feedback), and the pushed legal screens.
+/// Every row is a `Button` tagged via `AccessibilityID.Settings.*`, so the suite drives each
+/// without matching localized titles.
+///
+/// There is no subscription block to test: Settings carries no Premium card, Restore purchases
+/// or Redeem a code. The hard paywall is the one place the app sells or restores, and a
+/// subscription is managed in Apple's own settings.
 final class SettingsUITests: PixfinUITestCase {
 
     /// The Settings tab renders its key rows across sections (eager `VStack`, so off-screen rows
     /// still exist in the tree).
     func testSettingsShowsKeyRows() {
         openSettings()
-        // Type-agnostic: the premium card is only a Button while there is an Apple
-        // subscription to manage. A Lifetime owner's - and, since the hard paywall,
-        // a free user's - is an informational card.
-        XCTAssertTrue(element(AccessibilityID.Settings.subscriptionRow).waitForExistence(timeout: 5),
-                      "Subscription row missing")
+        XCTAssertTrue(app.buttons[AccessibilityID.Settings.healthKitRow].waitForExistence(timeout: 5),
+                      "Apple Health row missing")
         // The sound row embeds a Toggle, so it surfaces as a switch (not a plain button) — match
         // it type-agnostically.
         XCTAssertTrue(element(AccessibilityID.Settings.soundToggle).exists, "Sound toggle missing")
@@ -26,18 +27,6 @@ final class SettingsUITests: PixfinUITestCase {
         // driven deterministically on the simulator.
         XCTAssertTrue(app.buttons[AccessibilityID.Settings.writeReviewRow].exists, "Write a Review row missing")
     }
-
-    /// Free tier: the premium card walks the guided pages; closing returns to Settings.
-
-    // The two premium-card cases are gone with Settings' paywall. The row used to
-    // be the app's one deliberate, user-initiated route to it; the hard paywall
-    // makes onboarding the only entry, so for a free user the card is now a
-    // statement of which plan they are on and opens nothing.
-    //
-    // The consequence is worth knowing when reading this suite: a user inside
-    // their grace has no in-app route to subscribe. Restore Purchases and Redeem
-    // a code are still here, and the gate puts the paywall in front of them at
-    // their next launch.
 
     /// The ambient-sound row turns the soundscape on — its switch flips off → on (it starts off
     /// after the launch reset). The whole row is the tap target; the switch is a read-only mirror.
@@ -213,46 +202,6 @@ final class SettingsUITests: PixfinUITestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "Back did not return to Settings")
     }
 
-    /// Restore Purchases: the in-process mock recovers premium, so the row shows a result message.
-    func testRestorePurchasesShowsResult() {
-        openSettings(restorePremium: true)
-        tapButton(AccessibilityID.Settings.restoreRow)
-        XCTAssertTrue(element(AccessibilityID.Settings.restoreMessage).waitForExistence(timeout: 5),
-                      "Restore did not show a result message")
-        XCTAssertTrue(element(AccessibilityID.Settings.subscriptionRow).exists,
-                      "Lifetime access should remain visible after restoring")
-        XCTAssertFalse(app.buttons[AccessibilityID.Settings.subscriptionRow].exists,
-                       "Lifetime access should be informational, without a purchase button")
-    }
-
-    /// "Redeem a code" sits under Restore for a free user. Presence only - tapping opens
-    /// Apple's redemption sheet, which can't be driven deterministically on the simulator.
-    ///
-    /// A free user needs a running tank to reach this screen at all: the hard gate
-    /// covers the app otherwise, and grace is what lets an existing user see their
-    /// tank out. That is also the cohort this row most matters to - they have no
-    /// other in-app route to premium.
-    func testRedeemCodeRowIsOffered() {
-        openSettings(premium: false, seedActiveTank: true)
-        let redeem = app.buttons[AccessibilityID.Settings.redeemCodeRow]
-        XCTAssertTrue(redeem.waitForExistence(timeout: 5), "Settings has no redeem row")
-        XCTAssertTrue(redeem.isEnabled)
-    }
-
-    /// Anyone already premium has nothing a code could add, so the row is not drawn. Run as
-    /// a Lifetime owner, the only premium state the launch hooks seed; the reducer tests
-    /// cover a trial and a subscription.
-    func testRedeemCodeRowIsHiddenForPremium() {
-        launch(onboardingSeen: true, premium: true)
-        openTab(AccessibilityID.Tab.settings, label: "Settings")
-        XCTAssertTrue(element(AccessibilityID.Settings.root).waitForExistence(timeout: 5),
-                      "Settings tab did not appear")
-        // The premium card has rendered, so the section the row would sit in is on screen.
-        XCTAssertTrue(element(AccessibilityID.Settings.subscriptionRow).waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons[AccessibilityID.Settings.redeemCodeRow].exists,
-                       "A premium user should not be offered a code")
-    }
-
     /// "Send feedback" opens the feedback sheet; its close button dismisses it.
     func testFeedbackOpensAndCloses() {
         openSettings()
@@ -310,18 +259,13 @@ final class SettingsUITests: PixfinUITestCase {
     }
 
     /// Launches past onboarding, switches to the Settings tab, and asserts it appeared.
-    /// `restorePremium` swaps in the mock whose "Restore Purchases" recovers a premium entitlement;
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized.
     @discardableResult
-    private func openSettings(premium: Bool? = nil, restorePremium: Bool = false,
-                              seedActiveTank: Bool = false, denyPermissions: Bool = false,
+    private func openSettings(denyPermissions: Bool = false,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        // `premium` defaults through to `launch`, which is a subscription unless a
-        // purchase mock is named: the app is premium-only, so a test about Settings
-        // has to get past the gate to reach it. `premium: false` forces the free
-        // tier, and then a running tank is what opens the door (`PremiumGate`).
-        launch(onboardingSeen: true, premium: premium, restorePremium: restorePremium,
-               seedActiveTank: seedActiveTank, denyPermissions: denyPermissions)
+        // `launch` defaults to a subscription: the app is premium-only, so a test
+        // about Settings has to get past the gate to reach it.
+        launch(onboardingSeen: true, denyPermissions: denyPermissions)
         openTab(AccessibilityID.Tab.settings, label: "Settings", file: file, line: line)
         let settings = element(AccessibilityID.Settings.root)
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "Settings tab did not appear", file: file, line: line)

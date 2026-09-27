@@ -53,59 +53,27 @@ struct SettingsFeatureSnapshotTests {
 
     private static let snapshotDefaults = UserDefaults(suiteName: "SettingsFeatureSnapshotTests.\(UUID().uuidString)")!
 
+    /// Nothing on the screen reads the entitlement any more - it opened on a Pixfin Premium
+    /// card with Restore purchases and Redeem a code until those went - so the variants
+    /// differ only in what the two permission rows say.
     enum Variant: String, CaseIterable, Sendable {
-        case freeNoPermissions
-        case freeAllPermissions
-        case lifetimeAllPermissions
-        case trialActive
-        /// An active auto-renewing subscription.
-        ///
-        /// Covers the localized status and management action wrapping below
-        /// the premium card title.
-        case subscribed
-        case checking
+        case noPermissions
+        case allPermissions
         /// Steps access not known yet - the probe found Health's store locked - so the
         /// Apple Health row reads "Checking…" and carries no guidance footnote: that
         /// advice only makes sense once something is known to be off.
-        case freeHealthChecking
+        case healthChecking
 
         var state: SettingsFeature.State {
             var state = SettingsFeature.State()
-            // Default: the launch reconcile has resolved, so the row shows the real
-            // plan. The `.checking` variant flips this to exercise the placeholder.
-            state.$entitlementResolved.withLock { $0 = true }
             switch self {
-            case .freeNoPermissions:
-                state.$entitlement.withLock { $0 = .notSubscribed }
+            case .noPermissions:
                 state.stepsAccessible = false
                 state.notificationsAuthorized = false
-            case .freeAllPermissions:
-                state.$entitlement.withLock { $0 = .notSubscribed }
+            case .allPermissions:
                 state.stepsAccessible = true
                 state.notificationsAuthorized = true
-            case .lifetimeAllPermissions:
-                state.$entitlement.withLock { $0 = .lifetime }
-                state.stepsAccessible = true
-                state.notificationsAuthorized = true
-            case .trialActive:
-                state.$entitlement.withLock { $0 = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 0))) }
-                state.stepsAccessible = true
-                state.notificationsAuthorized = true
-            case .subscribed:
-                // Fixed renewal date, like `.trialActive` above: the card renders
-                // the status and never the date, but a live `Date()` would
-                // still make the state non-deterministic.
-                state.$entitlement.withLock { $0 = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 0))) }
-                state.stepsAccessible = true
-                state.notificationsAuthorized = true
-            case .checking:
-                // Fresh install, StoreKit hasn't synced yet — unresolved + not premium.
-                state.$entitlement.withLock { $0 = .notSubscribed }
-                state.$entitlementResolved.withLock { $0 = false }
-                state.stepsAccessible = true
-                state.notificationsAuthorized = true
-            case .freeHealthChecking:
-                state.$entitlement.withLock { $0 = .notSubscribed }
+            case .healthChecking:
                 state.stepsAccessible = nil
                 state.notificationsAuthorized = true
             }

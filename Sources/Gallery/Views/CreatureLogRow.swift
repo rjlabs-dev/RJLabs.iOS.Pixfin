@@ -38,7 +38,6 @@ struct CreatureLogRow: View {
 
     let record: GalleryRecord
     let journey: Journey?
-    let isLocked: Bool
     let onTap: () -> Void
     let onShare: () -> Void
 
@@ -93,31 +92,21 @@ struct CreatureLogRow: View {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(Color(uiColor: .secondarySystemBackground))
             }
-            // The dim is deliberately light: a locked creature is still one the
-            // user raised and named, so it stays legible. Hiding it would take
-            // back something they earned rather than gating something new.
-            .opacity(isLocked ? 0.55 : 1)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
         .contextMenu {
-            if !isLocked {
-                Button(action: onShare) {
-                    Label {
-                        Text("Gallery.Cell.ContextMenu.Share", bundle: .module)
-                    } icon: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
+            Button(action: onShare) {
+                Label {
+                    Text("Gallery.Cell.ContextMenu.Share", bundle: .module)
+                } icon: {
+                    Image(systemName: "square.and.arrow.up")
                 }
             }
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier(
-            isLocked
-                ? AccessibilityID.SpeciesRoster.lockedRow
-                : AccessibilityID.SpeciesRoster.row
-        )
+        .accessibilityIdentifier(AccessibilityID.SpeciesRoster.row)
     }
 
     /// The creature as it was raised: its terminal-stage sprite in the morph it
@@ -148,9 +137,7 @@ struct CreatureLogRow: View {
 
     @ViewBuilder
     private var caption: some View {
-        if isLocked {
-            Text("Gallery.FreeCap.Subscribe.Title", bundle: .module)
-        } else if let journey {
+        if let journey {
             // Two keys rather than one: the day count's plural then has a single
             // argument to agree with, and this format only joins the halves.
             let journeyName = Text(LocalizedStringKey(journey.displayNameKey), bundle: .sharedUI)
@@ -164,32 +151,24 @@ struct CreatureLogRow: View {
         Text("Gallery.Roster.Row.Days \(record.daysToComplete)", bundle: .module)
     }
 
-    @ViewBuilder
     private var trailing: some View {
-        if isLocked {
-            Image(systemName: "lock.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.tint)
-                .accessibilityHidden(true)
-        } else {
-            // The year is always shown, not only when it differs from this one.
-            // A roster is meant to be read years after the fact - that is the
-            // whole reason it exists - so "28 Apr" beside "20 Apr 2025" would
-            // leave the reader working out which of the two is recent. Showing
-            // it conditionally would also make the row depend on the current
-            // date, which a store-less view has no clock for and no snapshot
-            // could pin.
-            //
-            // `Text(_:format:)` resolves through the environment locale, unlike
-            // `Date.formatted()`, which reads the process locale.
-            Text(record.completedAt, format: .dateTime.day().month(.abbreviated).year())
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-                .lineLimit(1)
-                // Takes its intrinsic width first so a long journey name wraps
-                // the caption instead of truncating the date to "28 Apr 20…".
-                .layoutPriority(1)
-        }
+        // The year is always shown, not only when it differs from this one.
+        // A roster is meant to be read years after the fact - that is the
+        // whole reason it exists - so "28 Apr" beside "20 Apr 2025" would
+        // leave the reader working out which of the two is recent. Showing
+        // it conditionally would also make the row depend on the current
+        // date, which a store-less view has no clock for and no snapshot
+        // could pin.
+        //
+        // `Text(_:format:)` resolves through the environment locale, unlike
+        // `Date.formatted()`, which reads the process locale.
+        Text(record.completedAt, format: .dateTime.day().month(.abbreviated).year())
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+            .lineLimit(1)
+            // Takes its intrinsic width first so a long journey name wraps
+            // the caption instead of truncating the date to "28 Apr 20…".
+            .layoutPriority(1)
     }
 }

@@ -154,23 +154,6 @@ struct EncyclopediaContentTests {
         try expectResolves(keys, in: Self.localizations)
     }
 
-    /// The locked cell is what a free user sees in place of a premium theme's
-    /// roster, so it is the paywall's first surface inside the educational
-    /// layer. A premium theme without one renders two raw keys to exactly the
-    /// audience being asked to subscribe.
-    @Test("every premium theme has a localized locked cell in every localization")
-    func everyPremiumThemeHasALockedCell() throws {
-        let premium = SpeciesTheme.allCases.filter(\.isPremium)
-        #expect(!premium.isEmpty, "no premium themes: this guard would pass vacuously")
-
-        let keys = premium.flatMap { theme in
-            ["Title", "Subtitle"].map {
-                "Encyclopedia.Locked.\(Self.pascal(theme.rawValue)).\($0)"
-            }
-        }
-        try expectResolves(keys, in: Self.localizations)
-    }
-
     /// Conservation status is a real IUCN assessment rather than decoration, and
     /// it scales with the enum rather than with the catalog. Every case needs a
     /// label whether or not a species currently carries it, because the case

@@ -542,7 +542,7 @@
       }
     },
     "Paywall.Benefit.Themes.Title": {
-      "comment": "Benefit row title - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It carries on from the 'Your walking companion' row two above it (the widget-and-watch row sits between them): who comes with you, then the worlds you explore together; the body lists the biomes themselves. Say worlds rather than biomes, and never name a premium set - nothing in the app is free any more, so a premium title would imply a free set that does not exist. Use the verb the language already uses for exploring a biome (`Encyclopedia.Locked.<Biome>.Title`).",
+      "comment": "Benefit row title - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It carries on from the 'Your walking companion' row two above it (the widget-and-watch row sits between them): who comes with you, then the worlds you explore together; the body lists the biomes themselves. Say worlds rather than biomes, and never name a premium set - nothing in the app is free any more, so a premium title would imply a free set that does not exist. Use the language's everyday verb for exploring a place.",
       "extractionState": "manual",
       "localizations": {
         "de": {

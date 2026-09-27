@@ -152,7 +152,7 @@ struct SpeciesCollectionTests {
             records: [Self.record("goldfish", .freshwater, completedDaysAfterEpoch: 1)]
         )
 
-        #expect(collection.closestSection(unlockedOnly: false)?.theme == .freshwater)
+        #expect(collection.closestSection()?.theme == .freshwater)
     }
 
     @Test("closestSection ties resolve to the earliest biome, so the nudge doesn't flicker")
@@ -166,7 +166,7 @@ struct SpeciesCollectionTests {
         let deepSea = collection.sections[2]
 
         #expect(freshwater.remaining == deepSea.remaining)
-        #expect(collection.closestSection(unlockedOnly: false)?.theme == .freshwater)
+        #expect(collection.closestSection()?.theme == .freshwater)
     }
 
     @Test("closestSection skips completed biomes")
@@ -181,12 +181,15 @@ struct SpeciesCollectionTests {
         )
 
         // Freshwater is done and deepSea is done, leaving only the reef.
-        #expect(collection.closestSection(unlockedOnly: false)?.theme == .tropicalReef)
+        #expect(collection.closestSection()?.theme == .tropicalReef)
     }
 
-    @Test("unlockedOnly hides premium biomes, so a free user is never nudged toward a locked set")
-    func closestSectionRespectsUnlockedOnly() {
-        // Freshwater complete; only premium biomes remain.
+    /// It used to skip the paid biomes for a free user. Under the hard paywall
+    /// anyone who can see the Gallery can start any biome, so once Freshwater is
+    /// done the nudge must move on to one of the others rather than disappear.
+    @Test("every biome is a nudge candidate - none is held back as locked")
+    func closestSectionConsidersEveryBiome() {
+        // Freshwater complete; the reef needs two more, the deep sea one.
         let collection = SpeciesCollection.make(
             catalog: Self.catalog,
             records: [
@@ -195,8 +198,7 @@ struct SpeciesCollectionTests {
             ]
         )
 
-        #expect(collection.closestSection(unlockedOnly: false)?.theme == .deepSea)
-        #expect(collection.closestSection(unlockedOnly: true) == nil)
+        #expect(collection.closestSection()?.theme == .deepSea)
     }
 
     @Test("closestSection is nil when the whole catalog is collected")
@@ -210,6 +212,6 @@ struct SpeciesCollectionTests {
 
         #expect(collection.speciesCollected == 5)
         #expect(collection.biomesComplete == 3)
-        #expect(collection.closestSection(unlockedOnly: false) == nil)
+        #expect(collection.closestSection() == nil)
     }
 }

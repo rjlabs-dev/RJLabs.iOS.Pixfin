@@ -4,17 +4,9 @@ import SwiftUI
 
 /// One biome's block in the Gallery grid: its name, its completion count, and
 /// its species cells.
-///
-/// A locked biome still draws every cell rather than collapsing into a single
-/// "subscribe" row the way the Encyclopedia's locked sections do. The two
-/// screens want opposite things from the same gate: the Encyclopedia is
-/// withholding *prose*, which is the thing being sold, while this grid is
-/// selling the roster itself - so hiding the roster would be hiding the pitch.
-/// Every cell here routes to the paywall instead of a species screen.
 struct GallerySectionView: View {
 
     let section: SpeciesCollection.Section
-    let isUnlocked: Bool
     let onSpeciesTap: (Species) -> Void
 
     /// Three columns on a phone, filling out to eight on an iPad. A collection
@@ -51,11 +43,7 @@ struct GallerySectionView: View {
     }
 
     private func presentation(for entry: SpeciesCollection.Entry) -> GalleryCell.Presentation {
-        guard isUnlocked else { return .locked }
-        // A collected species stays collected whatever the free cap says. The
-        // cap is on creatures, and it surfaces on the header banner and inside
-        // the species roster - never by taking a filled cell back.
-        return entry.isCollected
+        entry.isCollected
             ? .collected(raisedCount: entry.raisedCount, variantID: entry.latestVariantID)
             : .undiscovered
     }
@@ -77,10 +65,6 @@ struct GallerySectionView: View {
                 .accessibilityHidden(true)
 
             Spacer(minLength: 0)
-
-            if !isUnlocked {
-                premiumBadge
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -88,24 +72,6 @@ struct GallerySectionView: View {
         .accessibilityValue(
             Text("Gallery.Section.Collected \(section.collected) \(section.total)", bundle: .module)
         )
-    }
-
-    private var premiumBadge: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "lock.fill")
-                .font(.caption2.weight(.semibold))
-            Text("Gallery.Section.Premium", bundle: .module)
-                .font(.caption.weight(.semibold))
-        }
-        .foregroundStyle(.tint)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .overlay {
-            Capsule().strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 1)
-        }
-        // The section label already says "locked"; the badge is the visual half
-        // of the same statement.
-        .accessibilityHidden(true)
     }
 }
 

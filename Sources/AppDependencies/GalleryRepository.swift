@@ -719,11 +719,10 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             // each with its own disc - so a species carrying as many varieties
             // as the goldfish wants as many rows as the archive can spare.
             //
-            // Dated behind Marigold rather than at the head of the roster, and
-            // that is load-bearing: the free cap keeps the newest three
-            // reachable creatures, so a betta any newer than 16 days would
-            // take a kept slot off the goldfish and turn its roster from two
-            // live rows into one. `GalleryUITests` asserts that 2/3 split.
+            // Dated behind Marigold rather than at the head of the roster. That
+            // was load-bearing while a free gallery cap kept the newest three
+            // creatures, which nothing does any more; it still leaves Cinder
+            // as the betta's newest raising, the one its grid cell draws.
             name: "Blaze",
             speciesID: "betta",
             theme: .freshwater,
@@ -743,11 +742,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             // with its own disc, and a species holding one record can only
             // ever show one variety of the five it offers.
             //
-            // Both are dated well behind Marigold, which is load-bearing for
-            // the same reason Blaze above is: the free cap keeps the newest
-            // three *reachable* creatures, so anything newer than 16 days
-            // would take a kept slot off the goldfish and turn the 2 live / 3
-            // locked split `GalleryUITests` asserts into 1 / 4.
+            // Both are dated well behind Marigold, as Blaze above is.
             //
             // Ruby is the newest of the three, so this is the morph the grid
             // cell draws - red on white being the one that survives the ~40pt
@@ -786,14 +781,10 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // `cambodian` and guppy `tuxedo` and `albino`, so every variety the
         // catalog sells is now readable on a species roster without buying one.
         //
-        // **All four are dated older than Marigold's 16 days, and that is the
-        // one constraint on them.** The free cap keeps the newest three
-        // reachable creatures, which on this seed are Cinder (6), Nugget (8)
-        // and Marigold (16); anything newer would take a kept slot off the
-        // goldfish and turn the 2 live / 3 locked split
-        // `GalleryUITests.testCappedRosterRowOpensPaywall` asserts into 1 / 4.
-        // It also leaves each species' newest raising untouched, so no grid
-        // cell changes the morph it draws.
+        // **All four are dated older than Marigold's 16 days.** That kept them
+        // out of the free gallery cap's three kept slots while the cap existed;
+        // what still depends on it is that each species' newest raising is
+        // untouched, so no grid cell changes the morph it draws.
         //
         // Journeys follow the Onyx rule. The guppy comes out alternating
         // outright - drift, pond, drift, pond, drift - because its two fixed
@@ -883,8 +874,8 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // the plain fish the first-ever tank, but ordinal 1 is already Goldie
         // and is already spoken for as the roster's one real purchase, so these
         // sit between the newer morphs and the oldest records instead - old
-        // enough to stay clear of both the free cap's three kept slots and each
-        // species' newest raising, which is what decides the grid cell's art.
+        // enough to stay clear of each species' newest raising, which is what
+        // decides the grid cell's art.
         record(
             id: "6a000000-0000-0000-0000-000000000052",
             tankID: "6b000000-0000-0000-0000-000000000052",

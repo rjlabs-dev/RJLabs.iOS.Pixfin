@@ -78,8 +78,8 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     ///
     /// Read by every surface that draws this one creature - the gallery cell
     /// for the species' most recent raising, the roster row, the entry, the
-    /// share cards. It buys no extra slot: a morph creature counts toward the
-    /// free-tier gallery cap like any other.
+    /// share cards. It changes what a creature looks like, never what it
+    /// counts as.
     public let variantID: String?
 
     public init(

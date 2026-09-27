@@ -37,14 +37,15 @@ import Foundation
 /// free by comparison - `Codable` reads the raw value and never the position.
 public enum SpeciesTheme: String, Hashable, Codable, Sendable, CaseIterable {
 
-    /// The free tier's whole roster, and the only theme that is not premium.
+    /// The classic home aquarium: goldfish, betta and guppy.
     ///
-    /// It leads on merchandising grounds rather than on mechanical ones now.
-    /// `TankNavigationStackFeature` used to seed the picker with
-    /// `allCases.first { !$0.isPremium }`, which made leading also mean
+    /// It leads on merchandising grounds rather than on mechanical ones now. It
+    /// was the free tier's whole roster, and `TankNavigationStackFeature` used to
+    /// seed the picker with the first free theme, which made leading also mean
     /// "pre-picked" - the free biome chosen on the user's behalf, with its water
     /// already painted behind the cards, on the screen selling four paid ones.
-    /// Nothing is preselected any more, so position is only position.
+    /// Nothing is preselected any more, and with the hard paywall no theme is
+    /// free or locked, so position is only position.
     case freshwater
 
     /// The flooded forest, the blackwater channel and the storm-fed main stem -
@@ -67,15 +68,6 @@ public enum SpeciesTheme: String, Hashable, Codable, Sendable, CaseIterable {
     case satoyama
 
     case deepSea
-
-    public var isPremium: Bool {
-        switch self {
-        case .freshwater:
-            return false
-        case .tropicalReef, .deepSea, .satoyama, .amazon:
-            return true
-        }
-    }
 
     /// Stable kebab-case identifier used as the `theme` parameter on analytics
     /// events (matches the `Journey.id` / `Species.id` kebab convention). Kept

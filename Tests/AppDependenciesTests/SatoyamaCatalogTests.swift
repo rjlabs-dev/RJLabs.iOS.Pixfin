@@ -152,11 +152,10 @@ struct SatoyamaCatalogTests {
         #expect(ids == ["dragon-gate", "firefly-dusk", "maple-fall", "petal-raft", "snow-viewing"])
     }
 
-    @Test("dragon-gate is the theme default, and every Satoyama journey is premium")
-    func defaultAndGating() {
+    @Test("dragon-gate is the theme default, and every Satoyama journey has five segments")
+    func defaultAndSegments() {
         #expect(journeys.defaultJourney(for: .satoyama).id == BundledJourneyRepository.JourneyID.dragonGate)
         for journey in journeys.journeys(in: .satoyama) {
-            #expect(journey.isPremium, "\(journey.id) should be premium")
             #expect(journey.segmentsPerBar == 5)
             #expect(journey.keyframes.count == 6, "\(journey.id): segmentsPerBar + 1 keyframes")
         }

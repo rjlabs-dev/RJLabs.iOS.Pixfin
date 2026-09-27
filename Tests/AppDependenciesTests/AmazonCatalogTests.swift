@@ -186,12 +186,11 @@ struct AmazonCatalogTests {
         #expect(ids == ["blackwater-night", "flooded-forest", "night-lilies", "river-storm"])
     }
 
-    @Test("flooded-forest is the theme default, and every Amazon journey is premium")
-    func defaultAndGating() {
+    @Test("flooded-forest is the theme default, and every Amazon journey has five segments")
+    func defaultAndSegments() {
         #expect(journeys.defaultJourney(for: .amazon).id
                     == BundledJourneyRepository.JourneyID.floodedForest)
         for journey in journeys.journeys(in: .amazon) {
-            #expect(journey.isPremium, "\(journey.id) should be premium")
             #expect(journey.segmentsPerBar == 5)
             #expect(journey.keyframes.count == 6, "\(journey.id): segmentsPerBar + 1 keyframes")
         }

@@ -98,19 +98,20 @@ public struct SpeciesCollection: Hashable, Sendable {
     }
 
     /// The header's nudge target: the incomplete biome needing the fewest
-    /// further species. `unlockedOnly` drops the premium biomes for a free
-    /// user, who would otherwise be nudged toward a set they cannot start.
+    /// further species.
+    ///
+    /// Every biome is a candidate. It used to skip the premium biomes for a
+    /// free user, who would otherwise have been nudged toward a set they could
+    /// not start; under the hard paywall anyone who can see the Gallery can
+    /// start any of them.
     ///
     /// Ties resolve to the earliest biome, because `sections` is already in
     /// `SpeciesTheme.allCases` order and `min(by:)` keeps the first of equal
     /// minima. That matters for stability: two biomes tied at "2 to go" must
     /// not swap places between renders.
-    public func closestSection(unlockedOnly: Bool) -> Section? {
+    public func closestSection() -> Section? {
         sections
-            .filter { section in
-                guard !section.isComplete, section.total > 0 else { return false }
-                return unlockedOnly ? !section.theme.isPremium : true
-            }
+            .filter { !$0.isComplete && $0.total > 0 }
             .min { $0.remaining < $1.remaining }
     }
 

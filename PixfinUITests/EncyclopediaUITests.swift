@@ -13,7 +13,7 @@ import XCTest
 /// independent of the gallery, so an empty roster doesn't affect it.
 final class EncyclopediaUITests: PixfinUITestCase {
 
-    /// The free-tier Freshwater section renders its species rows.
+    /// The Freshwater section renders its species rows.
     func testEncyclopediaShowsFreshwaterSpecies() {
         openEncyclopedia()
         XCTAssertTrue(
@@ -35,32 +35,25 @@ final class EncyclopediaUITests: PixfinUITestCase {
         XCTAssertTrue(encyclopedia.waitForExistence(timeout: 5), "Back did not return to the encyclopedia")
     }
 
-    // The two free-tier cases are gone with the hard paywall: a locked section
-    // opening the paywall, and buying from one. Neither is reachable - a free
-    // user with no running tank never gets past the gate to browse, and one
-    // inside their grace reads every section (`PremiumGate`). The locked cell is
-    // still drawn, because it is what the seconds on a fresh install before
-    // StoreKit answers look like; it is simply no longer a button.
+    // The free-tier cases are gone: a locked section opening the paywall, and
+    // buying from one. Nothing in the catalog is locked any more, for anybody -
+    // the hard paywall is the only paywall - so there is no locked cell left to
+    // look for. What stays is that a species from a biome that used to be paid
+    // for is a row like any other, and opens.
 
-    /// Premium unlocks every section: no locked cells, and a premium-theme species row opens its
-    /// detail just like a free one.
-    func testPremiumUnlocksPremiumSections() {
+    /// A Tropical Reef species - a biome that used to sit behind a locked section - renders as an
+    /// ordinary row and opens its detail just like a Freshwater one.
+    func testTropicalReefSpeciesOpensItsDetail() {
         openEncyclopedia()
 
-        // Assert the catalog loaded before asserting "no locked cells", so the absence isn't just
-        // an un-rendered screen.
         XCTAssertTrue(
             app.buttons[AccessibilityID.Encyclopedia.speciesCell(Fixtures.freshwaterSpecies)].waitForExistence(timeout: 5),
             "Encyclopedia catalog did not render"
         )
-        XCTAssertFalse(app.buttons[AccessibilityID.Encyclopedia.lockedSection(.tropicalReef)].exists,
-                       "Premium user should see no locked Tropical Reef section")
-        XCTAssertFalse(app.buttons[AccessibilityID.Encyclopedia.lockedSection(.deepSea)].exists,
-                       "Premium user should see no locked Deep Sea section")
 
         tapButton(AccessibilityID.Encyclopedia.speciesCell(Fixtures.tropicalReefSpecies))
         XCTAssertTrue(element(AccessibilityID.Encyclopedia.speciesDetail).waitForExistence(timeout: 5),
-                      "A premium-section species did not open its detail")
+                      "A Tropical Reef species did not open its detail")
     }
 
     // MARK: - The Varieties list
@@ -156,13 +149,13 @@ final class EncyclopediaUITests: PixfinUITestCase {
     }
 }
 
-/// Frozen `Species.id` fixtures (kebab-case, permanent post-ship like analytics ids). One per
-/// gating tier so the suite can drive a free row and a premium row. Named `Fixtures`, not
-/// `Species`, to avoid shadowing `Models.Species`.
+/// Frozen `Species.id` fixtures (kebab-case, permanent post-ship like analytics ids). One from
+/// Freshwater and one from Tropical Reef, so the suite drives rows from two biomes. Named
+/// `Fixtures`, not `Species`, to avoid shadowing `Models.Species`.
 private enum Fixtures {
-    /// A Freshwater (free-tier) species.
+    /// A Freshwater species.
     static let freshwaterSpecies = "goldfish"
-    /// A Tropical Reef (premium) species.
+    /// A Tropical Reef species.
     static let tropicalReefSpecies = "clownfish"
     /// A colour morph of `freshwaterSpecies`. Frozen post-ship like the species
     /// ids, for the same two reasons: it is the sprite-asset infix and the

@@ -101,18 +101,19 @@ struct MorphDisplayNameTests {
         }
     }
 
-    /// v1 sells morphs only for the free species, and that is a cost decision
-    /// as much as a product one: a morph is roughly 620KB per growth stage, so
-    /// the whole 32-species catalog would be another `CreatureArt` and an
-    /// on-demand-resources project rather than a bundle feature.
-    @Test("the v1 morph roster stays on the free species")
-    func rosterIsFreeSpeciesOnly() {
+    /// v1 carries morphs only for the three Freshwater species - the ones that
+    /// were the free tier's - and that is a cost decision as much as a product
+    /// one: a morph is roughly 620KB per growth stage, so the whole 32-species
+    /// catalog would be another `CreatureArt` and an on-demand-resources project
+    /// rather than a bundle feature.
+    @Test("the v1 morph roster stays on the Freshwater species")
+    func rosterIsFreshwaterOnly() {
         let species = BundledSpeciesRepository()
         for variant in BundledVariantRepository().allVariants() {
             guard let owner = species.species(id: variant.speciesID) else { continue }
             #expect(
-                !owner.theme.isPremium,
-                "\(variant.id) is on premium species \(owner.id); the v1 roster is free-species only."
+                owner.theme == .freshwater,
+                "\(variant.id) is on \(owner.id), outside Freshwater; the v1 roster is Freshwater only."
             )
         }
     }

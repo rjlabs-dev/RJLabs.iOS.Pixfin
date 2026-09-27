@@ -13,37 +13,41 @@ import Foundation
 /// or does not see the app, and the two questions that follow from that are the
 /// only ones this type answers:
 ///
-/// - **`unlocksPremium`** - is premium content available right now?
+/// - **`hasRunningTank`** - is there a run the user must be let past to finish?
 /// - **`allowsNewTank`** - may a tank begin?
 ///
 /// Whether the paywall is actually *up* is not here, and deliberately: that
 /// decision has a third answer this type cannot express - **hold**, for the
-/// seconds on a fresh install before StoreKit has answered for the account - and
-/// it has to write the grace flag as it goes. It lives in one place,
-/// `TankNavigationStackFeature.State.evaluateHardGate`, which is the gate.
+/// seconds on a fresh install before StoreKit has answered for the account. It
+/// lives in one place, `TankNavigationStackFeature.State.evaluateHardGate`,
+/// which is the gate.
 ///
-/// What this type pins is the invariant the gate maintains: **anyone who can see
-/// the app has everything.** A user who is not premium either sits behind the
-/// paywall or is inside their grace, and grace unlocks the lot - so no surface
-/// the app draws ever needs to render a lock. The scattered per-surface gates
-/// that used to decide this individually (a locked theme card, a dimmed Gallery
-/// cell, a `LockedStatCard`) are gone; what is left reads `unlocksPremium` so the
-/// invariant holds by construction rather than by everyone remembering it.
+/// **Nothing past the door is locked.** Anyone who can see the app has
+/// everything: a user who is not paying either sits behind the paywall or is
+/// seeing out a tank they already had running. So no surface draws a lock, a
+/// premium badge or a route to a paywall - not even in the seconds before
+/// StoreKit answers, when the gate is held and the app is drawn as it will be
+/// once the answer lands. The per-surface gates that used to decide this one
+/// screen at a time (a locked theme or journey card, a locked Gallery biome, the
+/// free gallery cap, a locked Encyclopedia section) are gone, and so are the
+/// premium flags on themes and journeys that drove them. The one place that
+/// still asks about the subscription is starting a tank, below.
 ///
 /// ## Grace
 ///
 /// The one thing the door does not do is slam on a user mid-run. Pixfin has
 /// forbidden mid-tank abandonment since v1 - *the run you are on is the run you
 /// finish* - and a hard paywall that repossessed a creature somebody was four
-/// days into raising would be exactly the punishment §5 principle 1 rules out.
+/// days into raising would be exactly the punishment the app's first rule -
+/// never punish the user - forbids.
 /// So an existing user with an unfinished tank is let past, with **full**
 /// access, until that tank is done with.
 ///
-/// Grace is a *session* fact rather than a persisted one, which is what gives
+/// The gate is not asked again when that tank completes, which is what gives
 /// the completion its moment: a tank that matures while the user is watching
 /// does not blink into a paywall over its own celebration. The block arrives at
 /// the next launch, or the moment they ask for another tank - whichever comes
-/// first. See the `premiumGrace` shared key.
+/// first.
 ///
 /// ## Why a new user can never award themselves grace
 ///
@@ -57,21 +61,11 @@ public enum PremiumGate {
     /// Whether an unfinished tank is on the go - the fact that grants grace.
     ///
     /// A *completed* tank does not: it has been archived to the gallery and the
-    /// run is over. What carries the user through the celebration is the session
-    /// flag, not this.
+    /// run is over. What carries the user through the celebration is that the
+    /// gate is not asked again until the next launch or the next tank.
     public static func hasRunningTank(_ currentTank: Tank?) -> Bool {
         guard let currentTank else { return false }
         return !currentTank.isCompleted
-    }
-
-    /// Whether premium content is unlocked right now.
-    ///
-    /// Read by every surface that used to gate on `entitlement.isPremium`
-    /// directly. **Gating sites only** - analytics keeps reading the raw
-    /// entitlement, because `is_premium` on an event means the standing tier and
-    /// must not quietly start meaning "was let in".
-    public static func unlocksPremium(entitlement: Entitlement, graceGranted: Bool) -> Bool {
-        entitlement.isPremium || graceGranted
     }
 
     /// Whether a new tank may begin - the model rule plus the door.

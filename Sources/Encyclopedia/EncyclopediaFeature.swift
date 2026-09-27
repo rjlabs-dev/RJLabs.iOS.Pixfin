@@ -18,22 +18,10 @@ public struct EncyclopediaFeature {
         var sectionsByTheme: [SpeciesTheme: [Species]]
         /// App-wide premium entitlement — written only by
         /// `SubscriptionService` implementations (purchase / restore /
-        /// launch reconcile / renewal updates). Read for analytics, where
-        /// `is_premium` means the standing tier, and with the grace flag below
-        /// for whether a biome's section is readable.
+        /// launch reconcile / renewal updates). Read for analytics only, where
+        /// `is_premium` means the standing tier: every biome's section reads
+        /// for anyone who can open this screen.
         @Shared(.iapEntitlements) var entitlement: Entitlement
-        /// Whether this session was let past the hard paywall without paying -
-        /// an existing user seeing out the tank they had running. See
-        /// `PremiumGate`.
-        @Shared(.premiumGrace) var premiumGrace: Bool
-
-        /// Whether every biome's section is readable. See `PremiumGate` - true
-        /// for anyone who can see this screen at all, so the locked sections
-        /// below are what the catalog draws during the seconds on a fresh
-        /// install before StoreKit has answered, and nothing more.
-        var unlocksPremium: Bool {
-            PremiumGate.unlocksPremium(entitlement: entitlement, graceGranted: premiumGrace)
-        }
 
         public init() {
             self.sectionsByTheme = [:]
@@ -45,7 +33,6 @@ public struct EncyclopediaFeature {
         public func hash(into hasher: inout Hasher) {
             hasher.combine(sectionsByTheme)
             hasher.combine(entitlement)
-            hasher.combine(premiumGrace)
         }
     }
 
@@ -89,9 +76,8 @@ public struct EncyclopediaFeature {
             switch action {
 
             case .onLoad:
-                // Catalog lookup is synchronous (pure read-only repository);
-                // entitlement gating reads the app-wide @Shared slice, so
-                // there's nothing async left to resolve.
+                // Catalog lookup is synchronous (pure read-only repository),
+                // so there's nothing async left to resolve.
                 state.sectionsByTheme = Dictionary(
                     grouping: speciesRepository.allSpecies(),
                     by: \.theme
@@ -228,28 +214,20 @@ struct EncyclopediaScreenContent: View {
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            if isUnlocked(theme) {
-                let species = store.sectionsByTheme[theme] ?? []
-                ForEach(species) { item in
-                    Button {
-                        store.send(.speciesTapped(item))
-                    } label: {
-                        SpeciesCell(species: item)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesCell(item.id))
+            // Every section reads. The four paid biomes used to collapse into a
+            // single locked "Subscribe to explore" cell; the hard paywall is the
+            // only paywall now, and anyone who can open this screen has them all.
+            let species = store.sectionsByTheme[theme] ?? []
+            ForEach(species) { item in
+                Button {
+                    store.send(.speciesTapped(item))
+                } label: {
+                    SpeciesCell(species: item)
                 }
-            } else {
-                // No longer tappable: it opened the paywall while Pixfin was
-                // freemium, and nothing inside the app opens one now.
-                LockedSectionCell(theme: theme)
-                    .accessibilityIdentifier(AccessibilityID.Encyclopedia.lockedSection(theme))
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesCell(item.id))
             }
         }
-    }
-
-    private func isUnlocked(_ theme: SpeciesTheme) -> Bool {
-        !theme.isPremium || store.state.unlocksPremium
     }
 
     private func themeHeaderKey(for theme: SpeciesTheme) -> LocalizedStringKey {
@@ -367,79 +345,6 @@ private struct SpeciesCell: View {
                 .font(.system(size: 36, weight: .light))
                 .foregroundStyle(.secondary)
                 .symbolRenderingMode(.hierarchical)
-        }
-    }
-}
-
-// MARK: - Locked-section cell
-
-private struct LockedSectionCell: View {
-
-    let theme: SpeciesTheme
-
-    var body: some View {
-        HStack(spacing: 16) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 28, weight: .regular))
-                .foregroundStyle(.tint)
-                .frame(width: 56, height: 56)
-                .background {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(.tertiary)
-                }
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(titleKey, bundle: .module)
-                    .font(.headline)
-                    .sceneOverlayForegroundStyle()
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(subtitleKey, bundle: .module)
-                    .font(.subheadline)
-                    .sceneOverlayForegroundStyle(secondary: true)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tint)
-                .accessibilityHidden(true)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // Same translucent clear glass as the species cells, with the accent hairline
-        // preserved as the "premium" cue. `.contentShape` restores the full-card hit
-        // region the render-only glass fill doesn't provide.
-        .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true, clear: true)
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 1)
-        }
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    // Freshwater is free, so `isUnlocked` is unconditionally true for it and this
-    // cell is never built for that theme (the reducer guards the tap the same way).
-    // The case returns an empty key rather than naming copy that doesn't exist, so
-    // the unreachable state would render blank instead of a raw key string.
-    private var titleKey: LocalizedStringKey {
-        switch theme {
-        case .freshwater:   return ""
-        case .tropicalReef: return "Encyclopedia.Locked.TropicalReef.Title"
-        case .deepSea:      return "Encyclopedia.Locked.DeepSea.Title"
-        case .satoyama:     return "Encyclopedia.Locked.Satoyama.Title"
-        case .amazon:       return "Encyclopedia.Locked.Amazon.Title"
-        }
-    }
-
-    private var subtitleKey: LocalizedStringKey {
-        switch theme {
-        case .freshwater:   return ""
-        case .tropicalReef: return "Encyclopedia.Locked.TropicalReef.Subtitle"
-        case .deepSea:      return "Encyclopedia.Locked.DeepSea.Subtitle"
-        case .satoyama:     return "Encyclopedia.Locked.Satoyama.Subtitle"
-        case .amazon:       return "Encyclopedia.Locked.Amazon.Subtitle"
         }
     }
 }

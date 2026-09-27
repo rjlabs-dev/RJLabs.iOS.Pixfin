@@ -263,6 +263,19 @@ public enum AnalyticsEventId: String, Sendable {
     // people who opened a tank reached the sheet in the 60 days before the tab - so
     // the two histories must not be read as one series.
 
+    // Three more ids retired with the last locks inside the app (3.0.0), on the same
+    // never-to-be-reused rule:
+    //
+    //   theme_picker_locked
+    //   theme_picker_journey_locked
+    //   gallery_locked_biome_tapped
+    //
+    // Each was a tap on a paid theme, scene or Gallery biome that a free user could not
+    // open. After the hard paywall those locks drew only in the seconds on a fresh
+    // install before StoreKit answered; they are gone rather than kept for that window,
+    // so every card and cell opens for anyone who can see it. `free_cap_applies`, the
+    // free gallery cap's flag on `gallery_viewed`, retired with them.
+
     // MARK: Encyclopedia
     case encyclopediaCatalogViewed         = "encyclopedia_catalog_viewed"
     case encyclopediaSpeciesTapped         = "encyclopedia_species_tapped"
@@ -390,20 +403,25 @@ public enum AnalyticsEventId: String, Sendable {
 
     // MARK: Settings
     case settingsViewed                    = "settings_viewed"
-    /// The Pixfin Premium card in Settings. Carries `is_premium`, because the one row
-    /// opens two different things: the guided paywall for a free user, and Apple's
-    /// manage-subscription sheet for a subscriber or trialist, which reports nothing of
-    /// its own. The second half is the app's only cancel-intent signal. A lifetime owner's
-    /// card is read-only, so their tap is not recorded at all.
-    case settingsSubscriptionTapped        = "settings_subscription_tapped"
-    case settingsRestoreTapped             = "settings_restore_tapped"
-    case settingsRestoreSucceeded          = "settings_restore_succeeded"
-    case settingsRestoreEmpty              = "settings_restore_empty"
-    case settingsRestoreCancelled          = "settings_restore_cancelled"
-    case settingsRestoreFailed             = "settings_restore_failed"
-    /// "Redeem a code" under Restore. No properties: only a free user has the row, so
-    /// `is_premium` could only ever read `false`.
-    case settingsRedeemCodeTapped          = "settings_redeem_code_tapped"
+
+    // Seven ids retired with Settings' subscription block (3.0.0), on the same
+    // never-to-be-reused rule:
+    //
+    //   settings_subscription_tapped
+    //   settings_restore_tapped
+    //   settings_restore_succeeded
+    //   settings_restore_empty
+    //   settings_restore_cancelled
+    //   settings_restore_failed
+    //   settings_redeem_code_tapped
+    //
+    // Settings opened on a Pixfin Premium card, with Restore purchases and Redeem a
+    // code under it. The hard paywall is now the one place the app sells or restores,
+    // and a subscription is managed in Apple's own settings, so the block went whole.
+    // `settings_subscription_tapped` was the app's only cancel-intent signal: a
+    // subscriber opening Apple's manage sheet from the card. Nothing replaces it, since
+    // nothing in the app can see that sheet opened from iOS Settings.
+
     case settingsHealthKitTapped           = "settings_health_kit_tapped"
     case settingsNotificationsTapped       = "settings_notifications_tapped"
     case settingsWidgetGuideTapped         = "settings_widget_guide_tapped"
@@ -430,19 +448,16 @@ public enum AnalyticsEventId: String, Sendable {
     // MARK: ThemePicker
     case themePickerViewed                 = "theme_picker_viewed"
     case themePickerSelected               = "theme_picker_selected"
-    case themePickerLocked                 = "theme_picker_locked"
     case themePickerContinued              = "theme_picker_continued"
     /// Continue tapped on the theme step with nothing chosen.
     ///
     /// The price of dropping the preselection, made countable. The step used to open on
     /// the first non-premium theme so Continue was reachable in one tap; it now demands a
     /// choice, and this is the only thing that says what that costs. Read it against
-    /// `theme_picker_viewed`, per tier - a free user meeting four locked biomes is the one
-    /// most likely to tap Continue hoping it means "the free one".
+    /// `theme_picker_viewed`.
     case themePickerContinueBlocked        = "theme_picker_continue_blocked"
     case themePickerJourneyViewed          = "theme_picker_journey_viewed"
     case themePickerJourneySelected        = "theme_picker_journey_selected"
-    case themePickerJourneyLocked          = "theme_picker_journey_locked"
     case themePickerJourneyContinued       = "theme_picker_journey_continued"
     /// Continue tapped on the scene step with nothing chosen. The theme step's own blocked
     /// event has the reasoning; this one also carries `theme`, because that is the one thing
@@ -705,8 +720,6 @@ public enum AnalyticsEventId: String, Sendable {
     /// been raised, so the grid's two halves - filled slots and empty ones -
     /// can be told apart without joining against the roster.
     case gallerySpeciesTapped              = "gallery_species_tapped"
-    /// A species cell in a biome the user has not subscribed to.
-    case galleryLockedBiomeTapped          = "gallery_locked_biome_tapped"
     /// The per-species roster, opened from any collected species cell - a species
     /// raised once included, which used to skip straight to the creature's entry.
     case gallerySpeciesRosterViewed        = "gallery_species_roster_viewed"
@@ -803,8 +816,8 @@ public enum AnalyticsEventId: String, Sendable {
     ///
     /// Pixfin schedules two kinds, so `push_kind` reads `walk_reminder` or
     /// `trial_reminder` (or `other`) on every new row: the walk reminders the user
-    /// sets, which open the tank, and the one reminder a free week's purchase
-    /// queues for two days before the charge, which opens Settings. `water_reminder`
+    /// sets, and the one reminder a free week's purchase queues for two days before
+    /// the charge. Both open the tank. `water_reminder`
     /// is a water reminder - every row before 3.0.0, and afterwards only one already
     /// delivered before the update and tapped later. Rows carrying `milestone` are
     /// from before the tank-completion push was removed and still mean what they
@@ -979,16 +992,11 @@ public enum AnalyticsParameterId: String, Sendable {
     /// returning subscriber - since the tour did not touch the permission then, the reason
     /// `notifications_granted` was retired.
     case remindersGranted      = "reminders_granted"
-    /// A tank theme, kebab-case (`SpeciesTheme.analyticsName`). It means two
-    /// related things depending on the event, and the event id is what says
-    /// which: on `tank_created` / `tank_archived_to_gallery` it is the biome the
-    /// tank IS, and on every locked-tap event (`theme_picker_locked`,
-    /// `gallery_locked_biome_tapped`) plus the whole `paywall_*` funnel it is the
-    /// paid biome that GATED the user. Never both on one event, so no breakdown
-    /// mixes the two.
-    ///
-    /// On the paywall it is a refinement of `entry_point` and is present only on
-    /// the four themed entry points; the rest leave it absent rather than blank.
+    /// A tank theme, kebab-case (`SpeciesTheme.analyticsName`). On `tank_created` /
+    /// `tank_archived_to_gallery` it is the biome the tank IS, and on the new-tank flow's
+    /// and the Gallery's taps the biome tapped. Rows recorded before the hard paywall
+    /// also carry it on the retired locked-tap events and the `paywall_*` funnel, where it
+    /// named the paid biome that GATED the user.
     case theme                 = "theme"
     case speciesId             = "species_id"
     /// The creature a reader chose, on the tour's companion page or the guided
@@ -1013,14 +1021,13 @@ public enum AnalyticsParameterId: String, Sendable {
     /// `answer`, which `onboarding_question_answered` uses for every question.
     case acquisitionSource     = "acquisition_source"
     case journeyId             = "journey_id"
-    /// Which surface presented the paywall - one of the thirteen `PaywallEntryPoint`
-    /// cases. Seven are a tap on something gated (a locked theme, journey, biome,
-    /// encyclopedia section or Stats card, and the free cap's two surfaces), two are
-    /// the crown pill, gated by nothing at all, one is the Settings premium card, one
-    /// is the colour-morph sheet's upsell line, and two are placements the app opens
-    /// itself: after onboarding completes, and at certain tank completions. Naming a
-    /// creature never opens it. Without this the conversion funnel can't be attributed
-    /// to the trigger, the one thing that says where the CTAs should live.
+    /// Why the hard paywall is up - one of the three `PaywallEntryPoint` cases, each the
+    /// moment the door closed: `onboarding_completed`, `launch_gate` or `new_tank_gate`.
+    /// Nothing inside the app opens a paywall, so there is no surface left to name.
+    ///
+    /// Rows recorded before the hard paywall carry the thirteen freemium entry points
+    /// instead, most of them a tap on something locked (a theme, a journey, a Gallery
+    /// biome, an Encyclopedia section, a Stats card, the free gallery cap).
     case entryPoint            = "entry_point"
     /// Correlation key stitching one tank's whole life together — created →
     /// logged → advanced → completed → archived → shared. `tank_ordinal` is
@@ -1124,7 +1131,6 @@ public enum AnalyticsParameterId: String, Sendable {
     /// Not `card`, which named the Stats cards on the retired `stats_unlock_tapped`: property
     /// names are global, and one reused for another vocabulary mixes the two in one breakdown.
     case progressCard          = "progress_card"
-    case freeCapApplies        = "free_cap_applies"
     case daysToComplete        = "days_to_complete"
     case family                = "family"
     case widgetCount           = "widget_count"

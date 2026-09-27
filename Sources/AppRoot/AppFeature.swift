@@ -119,8 +119,8 @@ public struct AppFeature {
             hasBeenActive && !backgroundedSinceActive
         }
 
-        /// Decides whether the hard paywall covers the app, and grants or
-        /// revokes grace with it. The policy lives in `PremiumGate` and is
+        /// Decides whether the hard paywall covers the app, letting an unfinished
+        /// tank past without one. The policy lives in `PremiumGate` and is
         /// applied in exactly one place - see
         /// `TankNavigationStackFeature.State.evaluateHardGate(_:)`.
         public mutating func evaluateHardGate(_ reason: PaywallEntryPoint) {
@@ -563,22 +563,20 @@ public struct AppFeature {
                 guard let family = WidgetDeepLink.family(from: url) else { return .none }
                 return .send(.widgetOpened(family))
 
-            // A tapped walk reminder lands on the tank - it is the one habit prompt the
-            // app sends, and the Home tab is where the day's walk is drawn. Surfacing it
-            // mirrors the widget tap-through; `.analytics` records `push_opened`.
+            // Every tapped notification lands on the tank. A walk reminder is the one habit
+            // prompt the app sends, and the Home tab is where the day's walk is drawn.
+            // Surfacing it mirrors the widget tap-through; `.analytics` records
+            // `push_opened`.
             //
-            // The trial reminder lands on Settings instead: it says the free week ends in
-            // two days and where to cancel, and the premium card at the top of Settings is
-            // what manages the subscription.
-            case let .notificationOpened(kind):
-                let tab: Tab = kind == .trialReminder ? .settings : .tank
-                let switched = state.selectedTab != tab
-                state.selectedTab = tab
+            // The trial reminder goes there too. The subscription it mentions is managed in
+            // Apple's own settings, which its copy names, and no screen in the app manages
+            // it; the tank is where the other half of its choice - keep walking - is made.
+            case .notificationOpened:
+                let switched = state.selectedTab != .tank
+                state.selectedTab = .tank
                 // Guarded: a cold launch from the tap already starts on Tank and the freshly
                 // loaded view announces itself, so an unguarded send would double-count it.
-                // A first visit to Settings is silent there too (`tabAppeared`): its own view
-                // announces itself as it loads.
-                return switched ? .send(.tabAppeared(tab)) : .none
+                return switched ? .send(.tabAppeared(.tank)) : .none
 
             case .widgetOpened:
                 let switched = state.selectedTab != .tank
@@ -685,9 +683,10 @@ public struct AppFeature {
                 // The gate is re-decided against the restored tank. The launch
                 // evaluation ran before this landed, so a reinstalling user whose
                 // tank is still running was behind the paywall until now -
-                // `evaluateHardGate` grants grace and takes it back down. Ordered
-                // ahead of the progression re-sync only because it is state-only
-                // and cannot be interleaved with the effects below.
+                // `evaluateHardGate` lets the running tank past and takes the
+                // paywall back down. Ordered ahead of the progression re-sync only
+                // because it is state-only and cannot be interleaved with the
+                // effects below.
                 state.evaluateHardGate(.launchGate)
                 return .concatenate(
                     .send(.tank(.tank(.progression(.restoredFromCloud)))),

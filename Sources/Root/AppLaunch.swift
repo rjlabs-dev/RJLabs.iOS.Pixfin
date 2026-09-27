@@ -195,9 +195,9 @@ public enum AppLaunch {
                 // reach it. Any transaction left there — a purchase made by hand in a dev run, or
                 // one seeded through Xcode's StoreKit configuration — survives every relaunch and
                 // reinstall, and the launch reconcile would publish it over the `.notSubscribed`
-                // the reset just wrote. That is what made Settings read "Trial active" on a
-                // free-tier test and route the subscription row to Apple's manage-subscriptions
-                // sheet instead of the paywall. No e2e test wants the real StoreKit environment —
+                // the reset just wrote. That is what once made Settings' subscription row read
+                // "Trial active" on a free-tier test and open Apple's manage-subscriptions sheet
+                // instead of the paywall. No e2e test wants the real StoreKit environment —
                 // the flagged branches above all mock it — so the unflagged default mocks it too,
                 // and the suite is isolated from whatever the simulator remembers.
                 $0.subscriptionService = MockSubscriptionServiceFreeTier()
@@ -370,9 +370,9 @@ public enum AppLaunch {
         }
 
         // 04_FloodedForest - Premium variety: an **angelfish in the Amazon**, swimming over
-        // `flooded-forest`'s igapó green. The test pairs this with `premiumEntitlement` (the theme
-        // stays unlocked through the StoreKit reconcile) and `screenshotPose` (the fish is frozen
-        // centered for a clean hero frame).
+        // `flooded-forest`'s igapó green. The test pairs this with `premiumEntitlement` (so the
+        // hard paywall stays down through the StoreKit reconcile) and `screenshotPose` (the fish is
+        // frozen centered for a clean hero frame).
         //
         // `makeTank` takes the theme's default journey, and Amazon's is `flooded-forest` - so the
         // scene comes from passing `.amazon` rather than from anything named here, and changing
@@ -547,8 +547,7 @@ public enum AppLaunch {
               let shot = VideoShot(rawValue: raw) else { return }
 
         // Premium for EVERY video shot. Without it the take would open on the hard paywall - the
-        // launch gate shuts on anybody who is not paying - and, behind it, the Gallery would show
-        // the free 3-creature cap and the Encyclopedia would lock its Reef + Deep Sea sections.
+        // launch gate shuts on anybody who is not paying.
         //
         // This write alone is NOT enough, and that is the trap: the launch reconcile
         // calls the subscription service, and the real one re-derives the simulator's empty
@@ -679,11 +678,6 @@ public enum AppLaunch {
         Shared<DailyWalk?>(wrappedValue: nil, .dailyWalk).withLock { $0 = nil }
         Shared(wrappedValue: 0, .dailyWalkGoal).withLock { $0 = 0 }
         Shared(wrappedValue: 0, .dailyWalkCheeredDay).withLock { $0 = 0 }
-        // In-memory, so a device relaunch clears it on its own - but a UI test
-        // runs many launches inside one process, and the hard paywall's whole
-        // behaviour turns on this flag, so a leaked `true` would silently let a
-        // run past a gate it was written to meet.
-        Shared(wrappedValue: false, .premiumGrace).withLock { $0 = false }
         // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
         // `WalkRemindersFeature` as `.fileStorage(URL.walkReminders)`, which still points at
         // the water-reminders file it inherited. Keep this path in sync.

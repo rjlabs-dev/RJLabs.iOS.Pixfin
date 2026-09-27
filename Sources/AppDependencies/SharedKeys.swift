@@ -348,7 +348,9 @@ extension SharedReaderKey where Self == FileStorageKey<Entitlement>.Default {
 
     /// The app-wide premium entitlement, written ONLY by `SubscriptionService`
     /// implementations (purchase / restore / refresh / renewal updates).
-    /// Features read it to gate premium surfaces; none of them write it.
+    /// Features read it - the hard paywall's gate and the `is_premium`
+    /// analytics property; none of them write it, and nothing past the gate
+    /// locks on it.
     /// File-backed (not appStorage) because `Entitlement` is a Codable struct,
     /// in the App Group container to match the other slices.
     public static var iapEntitlements: Self {
@@ -373,29 +375,5 @@ extension SharedReaderKey where Self == FileStorageKey<Bool>.Default {
             .fileStorage(AppGroup.containerURL.appending(path: "entitlementResolved.json")),
             default: false
         ]
-    }
-}
-
-
-// The hard paywall's grace flag - see `PremiumGate`. Deliberately **in-memory
-// in both configurations**, and that is the whole mechanism rather than a
-// shortcut: grace is meant to last exactly one session, so "does not survive a
-// relaunch" is the feature. It is what makes a tank that matures while the user
-// is watching keep its celebration, and the paywall arrive on the next open
-// (requirement 1.1) - a persisted flag would have to be expired by hand, and a
-// CloudKit-mirrored one would hand a second device a grace it never earned.
-//
-// Written only by `TankNavigationStackFeature.State.evaluateHardGate`, which is
-// the gate: one place moves it at the two moments it can move (the gate letting
-// somebody past at launch; the "start a new tank" tap closing the door), so the
-// flag and the paywall it suppresses can never disagree - they are set in the
-// same few lines. Every other feature reads it, through
-// `PremiumGate.unlocksPremium`.
-extension SharedReaderKey where Self == InMemoryKey<Bool>.Default {
-
-    /// Whether this session has been let past the hard paywall without a
-    /// subscription - an existing user seeing out the tank they had running.
-    public static var premiumGrace: Self {
-        Self[.inMemory("premiumGrace"), default: false]
     }
 }

@@ -6,7 +6,6 @@ import Foundation
 import Models
 import Onboarding
 import SharedUI
-import StoreKit
 import SwiftUI
 import WhatsNew
 #if canImport(UIKit)
@@ -22,15 +21,13 @@ public struct SettingsFeature {
     public struct State: Equatable {
         /// App-wide premium entitlement — written only by
         /// `SubscriptionService` implementations (purchase / restore /
-        /// launch reconcile / renewal updates); Settings reads it for the
-        /// plan row and the subscription-tap routing.
+        /// launch reconcile / renewal updates). Read for analytics only, where
+        /// `is_premium` means the standing tier: nothing on this screen shows
+        /// or manages the subscription. The Premium card, Restore purchases and
+        /// Redeem a code used to open it; the hard paywall is the one place the
+        /// app sells or restores, and Apple's own subscription settings are
+        /// where it is managed.
         @Shared(.iapEntitlements) var entitlement: Entitlement
-        /// Whether the launch entitlement reconcile has produced a definitive
-        /// answer this install (written by `SubscriptionService.reconcileAtLaunch`).
-        /// While `false` and the user isn't premium, the subscription row shows a
-        /// neutral "Checking…" rather than asserting "Free" — a fresh-install
-        /// lifetime owner shouldn't be labelled Free during StoreKit's sync lag.
-        @Shared(.entitlementResolved) var entitlementResolved: Bool
         /// Whether Pixfin can read steps from Health — the one thing it asks Health
         /// for — resolved via `stepsReadAccess()`, since Apple hides read-auth status
         /// for a read-only type. Drives the row's "Connected / Not connected".
@@ -54,30 +51,10 @@ public struct SettingsFeature {
         /// the `.appearanceMode` key so the write here reaches `RootFeature`,
         /// which applies it via `.preferredColorScheme` at the window root.
         @Shared var appearanceMode: AppearanceMode
-        var isRestoring: Bool
-        var restoreMessage: RestoreMessage?
         @Presents var onboarding: OnboardingFeature.State?
         /// The feedback sheet (bug report / idea → support email), or `nil`.
         @Presents var feedback: FeedbackFeature.State?
         var widgetGuidePresented: Bool
-        /// Reducer-side intent flag for Apple's
-        /// `.manageSubscriptionsSheet(isPresented:)`. Routed here for active
-        /// Monthly/Yearly (and trial) subscribers tapping the subscription
-        /// row, instead of the in-app paywall (paywall is for prospects,
-        /// the system sheet is for managing what they already own).
-        ///
-        /// The view does NOT bind this directly to the StoreKit modifier —
-        /// that modifier reads its `isPresented:` binding from a background
-        /// task, which trips Perception's main-thread assertion when it
-        /// touches the TCA store. Instead the view mirrors this flag into a
-        /// local `@State` via `.onChange`, and signals dismissal back via
-        /// `.manageSubscriptionsDismissed`.
-        var isPresentingManageSubscriptions: Bool
-        /// Apple's offer-code sheet has been asked for and has not closed yet. The same
-        /// kind of intent flag as `isPresentingManageSubscriptions`, bridged into local
-        /// view state by `offerCodeRedemptionSheet` for the same reason, and cleared by
-        /// `redeemCodeDismissed`.
-        var isPresentingRedeemCode: Bool
         /// The legal screen currently pushed on the Settings stack, or `nil`.
         /// Privacy Policy / Terms of Service render in an in-app `WebView`
         /// loading the unlisted rjlabs.app/pixfin pages. Set by `.privacyTapped`
@@ -126,13 +103,9 @@ public struct SettingsFeature {
             self._appearanceMode = appearanceMode
             self.stepsAccessible = nil
             self.notificationsAuthorized = false
-            self.isRestoring = false
-            self.restoreMessage = nil
             self.onboarding = nil
             self.feedback = nil
             self.widgetGuidePresented = false
-            self.isPresentingManageSubscriptions = false
-            self.isPresentingRedeemCode = false
             self.legalDocument = nil
             self.websitePresented = false
             self.whatsNewPresented = false
@@ -160,25 +133,6 @@ public struct SettingsFeature {
         }
     }
 
-    /// Outcome of a restore-purchases attempt, as a case rather than resolved
-    /// copy. Keeping user-facing text out of `State` is what lets the view
-    /// localize it through the environment — a `String` set here would be
-    /// resolved in the process language at the moment the reducer ran. Tests
-    /// also assert on the outcome rather than on English copy.
-    public enum RestoreMessage: Equatable, Sendable {
-        case restored
-        case nothingToRestore
-        case failed
-
-        var textKey: LocalizedStringKey {
-            switch self {
-            case .restored:         return "Settings.Subscription.Restore.Success"
-            case .nothingToRestore: return "Settings.Subscription.Restore.Empty"
-            case .failed:           return "Settings.Subscription.Restore.Failed"
-            }
-        }
-    }
-
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
@@ -197,16 +151,6 @@ public struct SettingsFeature {
         /// see `Delegate.onboardingReplayClosed`. Untracked - nothing new is on screen.
         case refreshStatus
         case statusResolved(stepsAccess: StepsReadAccess, notifications: Bool)
-
-        case subscriptionRowTapped
-        case manageSubscriptionsDismissed
-        case restoreTapped
-        case restoreComplete(Result<Entitlement, Error>)
-        /// "Redeem a code" under Restore.
-        case redeemCodeTapped
-        /// Apple's offer-code sheet closed, whether or not a code went through. Sent by
-        /// the view's bridge, the only thing that sees the sheet go.
-        case redeemCodeDismissed
 
         case healthKitRowTapped
         case notificationsRowTapped
@@ -266,7 +210,6 @@ public struct SettingsFeature {
         case onboardingReplayClosed
     }
 
-    @Dependency(\.subscriptionService)  var subscriptionService
     @Dependency(\.healthKitService)     var healthKitService
     @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.openURL)              var openURL
@@ -293,26 +236,6 @@ public struct SettingsFeature {
             case .binding:
                 return .none
 
-            case .manageSubscriptionsDismissed:
-                // Apple's manage sheet dismissed — clear our intent flag
-                // and re-read StoreKit so a cancellation or plan switch
-                // immediately reflects in the row's status text, instead of
-                // staying stale until the next view re-load. The view fires
-                // this when its local `@State` flag flips false (see the
-                // `.onChange` bridge in `SettingsView`).
-                state.isPresentingManageSubscriptions = false
-                return .run { [subscriptionService, healthKitService, notificationsService] send in
-                    // A cancellation / plan switch in Apple's sheet changes
-                    // the auto-renew preference without emitting a
-                    // transaction, so re-derive + publish the shared
-                    // entitlement explicitly; the slice updates this row in
-                    // place. Permission rows re-read alongside.
-                    _ = await subscriptionService.currentEntitlement()
-                    async let steps = healthKitService.stepsReadAccess()
-                    async let notifications = notificationsService.isAuthorized()
-                    await send(.statusResolved(stepsAccess: steps, notifications: notifications))
-                }
-
             case .onLoad, .refreshStatus:
                 return .run { [healthKitService, notificationsService] send in
                     async let steps = healthKitService.stepsReadAccess()
@@ -333,96 +256,6 @@ public struct SettingsFeature {
                 }
                 state.notificationsAuthorized = notifications
                 return .none
-
-            case .subscriptionRowTapped:
-                // Tap routing by entitlement:
-                //   - `.subscribed` / `.trialActive`: Apple's system sheet to
-                //     cancel/renew/switch plans. The HIG-canonical flow; keeps
-                //     subscription management at the StoreKit layer instead of
-                //     duplicating it in-app.
-                //   - `.lifetime`: nothing to manage or upgrade.
-                //   - `.notSubscribed`: **nothing**, and that is the change the
-                //     hard paywall makes here. This row used to be the one
-                //     deliberate, user-initiated route to the paywall; onboarding
-                //     is now the only entry, so for a free user the card is a
-                //     statement of which plan they are on and not a door. The
-                //     view layer draws it non-interactive in all three of these
-                //     states; the branches are defence in depth.
-                //
-                // The consequence is worth stating plainly: a user inside their
-                // grace period has no in-app route to subscribe. Restore
-                // Purchases and Redeem a code are still here, and the gate puts
-                // the paywall in front of them the moment the grace ends - at
-                // their next launch, or when they ask for another tank.
-                switch state.entitlement.status {
-                case .lifetime, .notSubscribed:
-                    return .none
-                case .subscribed, .trialActive:
-                    state.isPresentingManageSubscriptions = true
-                    return .none
-                }
-
-            case .restoreTapped:
-                guard !state.isRestoring else { return .none }
-                state.isRestoring = true
-                state.restoreMessage = nil
-                return .run { [subscriptionService] send in
-                    await send(.restoreComplete(Result {
-                        try await subscriptionService.restorePurchases()
-                    }))
-                }
-
-            case let .restoreComplete(.success(entitlement)):
-                // The service already published the entitlement to the shared
-                // slice; the payload only decides which inline message to show.
-                // A premium result gets a positive confirmation — without it, a
-                // restore that succeeds while the user is already premium (e.g.
-                // after a reinstall where the launch reconcile already restored
-                // them) shows no change and reads as "the button did nothing".
-                state.isRestoring = false
-                state.restoreMessage = entitlement.isPremium ? .restored : .nothingToRestore
-                return .none
-
-            case let .restoreComplete(.failure(error)):
-                state.isRestoring = false
-                // A cancel is not a failure. `.failed` reads "Couldn't reach the
-                // App Store. Please try again." - a cause that didn't happen,
-                // told to someone who dismissed the sign-in sheet themselves and
-                // asked to retry the thing they just declined. Say nothing
-                // instead; they know what they did.
-                guard (error as? SubscriptionError) != .cancelled else {
-                    state.restoreMessage = nil
-                    return .none
-                }
-                // User-facing copy stays generic; the underlying error is tracked
-                // in analytics (settings_restore_failed.error_code) instead.
-                state.restoreMessage = .failed
-                return .none
-
-            case .redeemCodeTapped:
-                // Anyone already premium - on a trial, a subscription or Lifetime - is not
-                // offered a code: the ones Pixfin hands out unlock what they already have,
-                // and a subscription code redeemed over Lifetime would start a subscription
-                // they then pay for. The row is hidden for them; this is the reducer's half
-                // of the same gate.
-                guard !state.entitlement.isPremium else { return .none }
-                // Not over a restore in flight: that one can have Apple's sign-in sheet up.
-                guard !state.isRestoring, !state.isPresentingRedeemCode else { return .none }
-                state.isPresentingRedeemCode = true
-                // A restore result left on screen would describe the wrong action.
-                state.restoreMessage = nil
-                return .none
-
-            case .redeemCodeDismissed:
-                guard state.isPresentingRedeemCode else { return .none }
-                state.isPresentingRedeemCode = false
-                // The card reads the shared entitlement, which the service's transaction
-                // listener publishes when a code goes through, so it would update on its
-                // own. Re-read anyway, as the manage sheet's dismissal does: it costs one
-                // read and does not depend on the listener having got there first.
-                return .run { [subscriptionService] _ in
-                    _ = await subscriptionService.currentEntitlement()
-                }
 
             case .healthKitRowTapped:
                 // Opens the Health app — the only sanctioned destination that
@@ -584,63 +417,6 @@ public struct SettingsFeature {
                     id: .settingsViewed,
                     properties: [.isPremium: .bool(state.entitlement.isPremium)]
                 ))]
-
-            case .subscriptionRowTapped:
-                // Mirror the reducer's guards - the row is non-interactive in
-                // every state that leads nowhere, so those taps shouldn't exist
-                // in analytics either. What is left is the manage-subscriptions
-                // route, which is the app's only cancel-intent signal.
-                //
-                // `is_premium` used to split this row's two doors; now only one
-                // door is left, so it is constant true. Kept anyway: the series
-                // runs back through the freemium builds, and dropping the
-                // property would silently change what an old row means when
-                // compared to a new one.
-                switch state.entitlement.status {
-                case .lifetime, .notSubscribed: return []
-                case .subscribed, .trialActive: break
-                }
-                return [.track(.init(
-                    id: .settingsSubscriptionTapped,
-                    properties: [.isPremium: .bool(state.entitlement.isPremium)]
-                ))]
-
-            case .restoreTapped:
-                guard !state.isRestoring else { return [] }
-                return [.track(.init(id: .settingsRestoreTapped))]
-
-            case let .restoreComplete(.success(entitlement)):
-                return [.track(.init(
-                    id: entitlement.isPremium ? .settingsRestoreSucceeded : .settingsRestoreEmpty
-                ))]
-
-            case let .restoreComplete(.failure(error)):
-                // Mirrors the paywall's restore split: a dismissed App Store
-                // sign-in sheet is a cancellation, and counting it as a failure
-                // is what made this metric read 100% failure on six events that
-                // were all cancels. `error_code` rides only the real failures.
-                guard (error as? SubscriptionError) != .cancelled else {
-                    return [.track(.init(id: .settingsRestoreCancelled))]
-                }
-                return [.track(.init(
-                    id: .settingsRestoreFailed,
-                    properties: [.errorCode: .string(SubscriptionError.analyticsCode(for: error))]
-                ))]
-
-            // Mirrors the reducer's gates, so a tap that opens nothing is not counted.
-            // Whether a code then went through is `offer_code_redeemed`'s to say: it is
-            // reported from the transaction, and Settings reads the result off the shared
-            // entitlement without an action of its own to hang a success event on.
-            //
-            // No `is_premium`: only a free user has the row, so it could only ever say
-            // `false`, and a property that never varies segments nothing.
-            case .redeemCodeTapped:
-                guard
-                    !state.entitlement.isPremium,
-                    !state.isRestoring,
-                    !state.isPresentingRedeemCode
-                else { return [] }
-                return [.track(.init(id: .settingsRedeemCodeTapped))]
 
             case .healthKitRowTapped:
                 // `granted` reports steps access - the one thing Pixfin asks Health
@@ -822,18 +598,6 @@ public struct SettingsView: View {
 
     @Bindable var store: StoreOf<SettingsFeature>
 
-    /// Local presentation flag for Apple's `.manageSubscriptionsSheet`.
-    /// We can't bind the modifier to `$store.isPresentingManageSubscriptions`
-    /// directly — StoreKit reads its `isPresented:` binding from a
-    /// background task and that triggers Perception's main-thread assertion
-    /// when the binding reaches into the TCA store (crashes in
-    /// `ScopedCore.state.getter` with EXC_BREAKPOINT). The local `@State` is
-    /// safe because SwiftUI handles its own state's thread safety.
-    /// `.onChange` bridges the two directions: reducer-driven open is
-    /// mirrored in, user-driven dismissal is signalled back out via
-    /// `.manageSubscriptionsDismissed`.
-    @State private var showingManageSubscriptions = false
-
     public init(store: StoreOf<SettingsFeature>) {
         self.store = store
     }
@@ -899,40 +663,19 @@ public struct SettingsView: View {
         .sheet(item: $store.scope(\.feedback, action: \.feedback)) { childStore in
             FeedbackView(store: childStore)
         }
-        .manageSubscriptionsSheet(isPresented: $showingManageSubscriptions)
-        // Reducer → local: when the store wants the sheet open, mirror that
-        // into local `@State`. Triggered by `.subscriptionRowTapped` for
-        // subscribed/trial entitlement.
-        .onChange(of: store.isPresentingManageSubscriptions) { _, newValue in
-            showingManageSubscriptions = newValue
-        }
-        // Local → reducer: when SwiftUI tears the sheet down (user
-        // dismissal), tell the reducer so it can clear its intent flag and
-        // re-read the entitlement. The `&& store.isPresenting...` guard
-        // prevents an echo when this onChange itself fires from the
-        // reducer-driven open (no-op for the open transition).
-        .onChange(of: showingManageSubscriptions) { _, newValue in
-            if !newValue, store.isPresentingManageSubscriptions {
-                store.send(.manageSubscriptionsDismissed)
-            }
-        }
-        // Apple's offer-code sheet. The same two-way bridge as the manage sheet above,
-        // for the same reason, kept inside the modifier.
-        .offerCodeRedemptionSheet(isRequested: store.isPresentingRedeemCode) {
-            store.send(.redeemCodeDismissed)
-        }
     }
 }
 
 struct SettingsScreenContent: View {
 
     let store: StoreOf<SettingsFeature>
-    @Environment(\.colorScheme) private var colorScheme
-    @ScaledMetric(relativeTo: .title3) private var subscriptionIconSize = 50
 
     var body: some View {
+        // No subscription block. The screen used to open on a Pixfin Premium
+        // card with Restore purchases and Redeem a code beneath it; the hard
+        // paywall is the one place the app sells or restores, and a
+        // subscription is managed in Apple's own settings.
         VStack(spacing: 24) {
-            subscriptionSection
             permissionsSection
             appearanceSection
             soundSection
@@ -941,184 +684,6 @@ struct SettingsScreenContent: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
-    }
-
-    // MARK: Subscription
-
-    private var subscriptionSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            subscriptionCard
-
-            Button {
-                store.send(.restoreTapped)
-            } label: {
-                HStack(spacing: 8) {
-                    Text("Settings.Subscription.Restore.Title", bundle: .module)
-                        .font(.subheadline)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if store.isRestoring {
-                        ProgressView()
-                            .controlSize(.small)
-                    }
-                }
-                .foregroundStyle(.tint)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .frame(minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(store.isRestoring)
-            .accessibilityIdentifier(AccessibilityID.Settings.restoreRow)
-
-            if let restoreMessage = store.restoreMessage {
-                Text(restoreMessage.textKey, bundle: .module)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier(AccessibilityID.Settings.restoreMessage)
-            }
-
-            // Only for a free user. Anyone already premium - on a trial, a subscription or
-            // Lifetime - has nothing a code could add, and a subscription code redeemed
-            // over Lifetime would start a subscription they then pay for. The one case it
-            // leaves out, a subscriber sent a Lifetime code, redeems it through the code's
-            // link instead.
-            if !store.entitlement.isPremium {
-                Button {
-                    store.send(.redeemCodeTapped)
-                } label: {
-                    Text("Settings.Subscription.RedeemCode.Title", bundle: .module)
-                        .font(.subheadline)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .foregroundStyle(.tint)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .frame(minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(store.isRestoring)
-                .accessibilityIdentifier(AccessibilityID.Settings.redeemCodeRow)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var subscriptionCard: some View {
-        Group {
-            // Informational in every state but an active subscription, so keep
-            // full contrast and expose static content rather than a disabled
-            // button. A free user's card is informational too now - the hard
-            // paywall makes onboarding the only entry, so this row states the
-            // plan and opens nothing.
-            if isManageable {
-                Button {
-                    store.send(.subscriptionRowTapped)
-                } label: {
-                    subscriptionCardContent
-                }
-                .buttonStyle(.plain)
-            } else {
-                subscriptionCardContent
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(AccessibilityID.Settings.subscriptionRow)
-    }
-
-    private var subscriptionCardContent: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "crown.fill")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(.tint)
-                .frame(width: subscriptionIconSize, height: subscriptionIconSize)
-                .background(.blue.opacity(colorScheme == .dark ? 0.22 : 0.12),
-                            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 5) {
-                Text("Settings.Subscription.Row.Title", bundle: .module)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.primary)
-                HStack(spacing: 6) {
-                    if isChecking {
-                        ProgressView()
-                            .controlSize(.small)
-                    }
-                    Text(subscriptionSubtitleKey, bundle: .module)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            if isManageable {
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 20)
-        .background {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(LinearGradient(
-                    colors: [
-                        .blue.opacity(colorScheme == .dark ? 0.22 : 0.13),
-                        .cyan.opacity(colorScheme == .dark ? 0.12 : 0.07),
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ))
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(.blue.opacity(colorScheme == .dark ? 0.45 : 0.28), lineWidth: 1)
-        }
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
-
-    private var subscriptionSubtitleKey: LocalizedStringKey {
-        // Until the launch reconcile confirms a definitive answer, a non-premium
-        // slice might just be StoreKit's pre-sync empty read on a fresh install —
-        // show a neutral "Checking…" rather than asserting "Free" to a possible
-        // lifetime owner.
-        if isChecking { return "Settings.Subscription.Status.Checking" }
-        switch store.entitlement.status {
-        case .notSubscribed:    return "Settings.Subscription.Card.Benefits"
-        case .trialActive:      return "Settings.Subscription.Card.Trial"
-        case .subscribed:       return "Settings.Subscription.Card.Subscribed"
-        case .lifetime:         return "Settings.Subscription.Card.Lifetime"
-        }
-    }
-
-    /// The launch reconcile hasn't confirmed the entitlement yet and the user
-    /// isn't (yet) premium — the window where a fresh-install lifetime owner
-    /// would otherwise be mislabelled Free. Premium short-circuits it, so a
-    /// resolved (or already-premium) user never sees "Checking…".
-    private var isChecking: Bool {
-        !store.entitlementResolved && !store.entitlement.isPremium
-    }
-
-    /// Whether the subscription card leads anywhere - i.e. whether Apple has a
-    /// management sheet to show for this entitlement.
-    ///
-    /// True for an active subscription or trial and nothing else. Lifetime is a
-    /// non-consumable with nothing to cancel, renew or switch; a free user's
-    /// card used to open the paywall and no longer does (onboarding is the only
-    /// entry); and "Checking…" has no answer to act on yet.
-    private var isManageable: Bool {
-        guard !isChecking else { return false }
-        switch store.entitlement.status {
-        case .subscribed, .trialActive: return true
-        case .lifetime, .notSubscribed: return false
-        }
     }
 
     // MARK: Permissions
@@ -1142,8 +707,7 @@ struct SettingsScreenContent: View {
                     }
                 } else {
                     // Steps access isn't known - Health's data couldn't be read when
-                    // last asked. Neither answer is true yet, so say neither, the way
-                    // the subscription row does while StoreKit catches up.
+                    // last asked. Neither answer is true yet, so say neither.
                     Text("Settings.Permissions.HealthKit.Checking", bundle: .module)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -1379,12 +943,12 @@ private extension View {
     ///
     /// It is a layout problem rather than a copy one, which is worth stating
     /// because the obvious fix is to shorten the offending string. Measured
-    /// against the ~202pt of text space a row has on an iPhone: of the
-    /// subscription row's five titles only German's "Pixfin-Abo" fits beside
-    /// its own longest status, and on the Spanish row *no* sensible title
-    /// survives "Suscripción activa" — not even "Plan Pixfin". Shortening the
-    /// copy would have to be repeated per language and would still break on
-    /// whichever status is longest.
+    /// against the ~202pt of text space a row has on an iPhone, on the
+    /// subscription row this screen used to carry: of its five titles only
+    /// German's "Pixfin-Abo" fit beside its own longest status, and on the
+    /// Spanish row *no* sensible title survived "Suscripción activa" — not even
+    /// "Plan Pixfin". Shortening the copy would have to be repeated per
+    /// language and would still break on whichever status is longest.
     ///
     /// Wrapping costs row height in the long locales and loses no text.
     func settingsRowTitleWraps() -> some View {
@@ -1397,8 +961,8 @@ struct SettingsRow<Trailing: View>: View {
     let icon: String
     let titleKey: LocalizedStringKey
     /// When `false`, the row drops its chevron and blocks taps so the
-    /// content reads as a read-only status row (used for the Lifetime
-    /// subscription state where there's nothing to manage). Same visual
+    /// content reads as a read-only status row, for a state with nothing to
+    /// act on. Same visual
     /// weight otherwise — no greyed-out treatment, since the row isn't
     /// "disabled" in the user's mental model, just informational.
     let isInteractive: Bool

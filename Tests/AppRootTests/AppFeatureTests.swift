@@ -517,9 +517,11 @@ struct AppFeatureTests {
 
     // MARK: - Notification tap-through
 
+    /// Every kind, the trial reminder included: the subscription it mentions is managed in
+    /// Apple's own settings, so there is no screen in the app to send it to instead.
     @Test(
         "a notification tap surfaces the tank tab and tracks push_opened with its kind",
-        arguments: [PushNotificationKind.walkReminder, .waterReminder, .other]
+        arguments: PushNotificationKind.allCases
     )
     func notificationOpenedSelectsTankAndTracks(_ kind: PushNotificationKind) async throws {
         let recorder = RecordingAnalyticsProvider()
@@ -551,56 +553,6 @@ struct AppFeatureTests {
         #expect(recorded[1] == .screen(.tank))
         if case let .track(event) = recorded[2] { #expect(event.id == .tankViewed) }
         else { Issue.record("expected tank_viewed after the screen") }
-    }
-
-    /// The trial reminder says the free week ends in two days and where to cancel, so its tap
-    /// opens Settings, whose premium card manages the subscription, rather than the tank. The
-    /// event is the one every tap reports, creature context included: a free week's reader has
-    /// a tank running, and how far into it they are is part of what the reminder interrupted.
-    @Test("a trial reminder tap surfaces Settings and tracks push_opened as a trial reminder")
-    func trialReminderOpensSettings() async throws {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(recorder: recorder) { state in
-            // Settings has been open before, so its root does not announce itself again and
-            // the switch has to.
-            state.loadedTabs = [.tank, .settings]
-            Self.seedActiveTank(&state)
-        }
-
-        await store.send(.notificationOpened(.trialReminder)) {
-            $0.selectedTab = .settings
-        }
-        await store.finish()
-
-        var expected = Self.expectedCreatureContext
-        expected[.pushKind] = .string("trial_reminder")
-        let recorded = await recorder.commands
-        // `try #require` for the reason the tank tap's test gives: a short list would trap on
-        // `recorded[2]` and take the serialized suite down with it.
-        try #require(recorded.count == 3)
-        #expect(recorded.first == .track(.init(id: .pushOpened, properties: expected)))
-        #expect(recorded[1] == .screen(.settings))
-        if case let .track(event) = recorded[2] { #expect(event.id == .settingsViewed) }
-        else { Issue.record("expected settings_viewed after the screen") }
-    }
-
-    /// A first visit to Settings is announced by its own root as it loads, as it is for any
-    /// tab switch, so the tap reports itself and nothing more.
-    @Test("a trial reminder tap onto a Settings tab never opened leaves the announcing to it")
-    func trialReminderOntoAFirstVisitToSettings() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(recorder: recorder) { state in
-            Self.seedActiveTank(&state)
-        }
-
-        await store.send(.notificationOpened(.trialReminder)) {
-            $0.selectedTab = .settings
-        }
-        await store.finish()
-
-        var expected = Self.expectedCreatureContext
-        expected[.pushKind] = .string("trial_reminder")
-        #expect(await recorder.commands == [.track(.init(id: .pushOpened, properties: expected))])
     }
 
     @Test("a tapped notification is classified by the prefix its scheduler stamped on it")
@@ -1447,7 +1399,6 @@ struct AppFeatureTests {
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
             state.tank.$entitlementResolved.withLock { $0 = false }
-            state.tank.$premiumGrace.withLock { $0 = false }
             state.evaluateHardGate(.launchGate)
             state.selectedTab = tab
         }
@@ -1469,14 +1420,14 @@ struct AppFeatureTests {
     }
 
     /// The other half: an unfinished tank is what opens the door without paying,
-    /// so the same held gate resolves to grace rather than to a paywall.
+    /// so the same held gate resolves to grace rather than to a paywall - and grace
+    /// is simply the app with nothing locked, so there is nothing else to check.
     @Test("a held gate settles into grace when a tank is still running")
     func entitlementReconciledSettlesIntoGrace() async {
         let store = Self.makeStore(configure: { state in
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = Self.restoredTank() }
             state.tank.$entitlementResolved.withLock { $0 = false }
-            state.tank.$premiumGrace.withLock { $0 = false }
             state.evaluateHardGate(.launchGate)
         })
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -1486,7 +1437,7 @@ struct AppFeatureTests {
         await store.send(.entitlementReconciled)
 
         #expect(store.state.tank.tank.paywall == nil, "a running tank is seen out, not repossessed")
-        #expect(store.state.tank.premiumGrace, "and everything premium is unlocked while it runs")
+        #expect(store.state.tank.pendingHardGate == nil)
         await store.finish()
     }
 
@@ -1499,7 +1450,6 @@ struct AppFeatureTests {
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
             state.tank.$entitlementResolved.withLock { $0 = true }
-            state.tank.$premiumGrace.withLock { $0 = false }
             state.evaluateHardGate(.launchGate)
         })
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -1509,7 +1459,6 @@ struct AppFeatureTests {
         await store.send(.cloudSync(.restoredCurrentTank(Self.restoredTank())))
 
         #expect(store.state.tank.tank.paywall == nil, "the restored tank takes the gate down")
-        #expect(store.state.tank.premiumGrace)
         await store.finish()
     }
 
@@ -1525,7 +1474,6 @@ struct AppFeatureTests {
         state.tank.tank.$entitlement.withLock { $0 = .lifetime }
         state.tank.tank.$currentTank.withLock { $0 = nil }
         state.tank.$entitlementResolved.withLock { $0 = true }
-        state.tank.$premiumGrace.withLock { $0 = false }
         seedTourCompanion(placements: placements, in: &state)
         state.evaluateHardGate(.onboardingCompleted)
     }
@@ -1581,7 +1529,6 @@ struct AppFeatureTests {
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
             state.tank.$entitlementResolved.withLock { $0 = false }
-            state.tank.$premiumGrace.withLock { $0 = false }
             Self.seedTourCompanion(in: &state)
             state.evaluateHardGate(.onboardingCompleted)
             state.launchRestoreFinished = true
@@ -1643,7 +1590,6 @@ struct AppFeatureTests {
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
             state.tank.$entitlementResolved.withLock { $0 = false }
-            state.tank.$premiumGrace.withLock { $0 = false }
             Self.seedTourCompanion(placements: [.homeScreen], in: &state)
             state.evaluateHardGate(.onboardingCompleted)
         }, dependencies: {

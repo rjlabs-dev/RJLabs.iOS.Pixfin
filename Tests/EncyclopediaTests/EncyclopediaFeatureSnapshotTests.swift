@@ -33,9 +33,9 @@ struct EncyclopediaFeatureSnapshotTests {
                     .snapshotLanguage(language)
                     .preferredColorScheme(theme.colorScheme)
                     .environment(\.colorScheme, theme.colorScheme)
-                    // The species + locked cells now use clear Liquid Glass, which
-                    // can't render offscreen — swap it for the opaque fallback so the
-                    // baseline captures layout/content, not the glass appearance.
+                    // The species cells use clear Liquid Glass, which can't render
+                    // offscreen — swap it for the opaque fallback so the baseline
+                    // captures layout/content, not the glass appearance.
                     .snapshotGlassDisabled()
 
                 assertSnapshot(
@@ -51,6 +51,11 @@ struct EncyclopediaFeatureSnapshotTests {
         }
     }
 
+    /// Both tiers render the same catalog. A free user used to see the four paid
+    /// biomes collapsed into a locked "Subscribe to explore" cell each; those locks
+    /// are gone, so `freeUser` is now the guard that a non-subscriber - somebody
+    /// inside their grace, or waiting on StoreKit's first answer - reads every
+    /// section, and its baselines match `premiumUser`'s.
     enum Variant: String, CaseIterable, Sendable {
         case freeUser
         case premiumUser

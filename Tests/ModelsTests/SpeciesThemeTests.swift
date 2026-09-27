@@ -34,14 +34,6 @@ struct SpeciesThemeTests {
         #expect(Set(names).count == names.count, "analytics names must be unique")
     }
 
-    @Test("Freshwater is the only free theme")
-    func onlyFreshwaterIsFree() {
-        #expect(SpeciesTheme.freshwater.isPremium == false)
-        for theme in SpeciesTheme.allCases where theme != .freshwater {
-            #expect(theme.isPremium, "\(theme) should be premium")
-        }
-    }
-
     /// Declaration order is what four surfaces render - the theme picker, the
     /// Encyclopedia's sections, the Gallery's collection sections and the
     /// paywall's gradient strip all iterate `allCases` - and since the reorder
@@ -57,7 +49,7 @@ struct SpeciesThemeTests {
     @Test("display order is pinned - a merchandising decision, not shipping order")
     func displayOrderIsPinned() {
         #expect(SpeciesTheme.allCases == [
-            .freshwater,     // free, and the picker's seeded default
+            .freshwater,     // the classic home aquarium
             .amazon,         // promoted off the last slot: largest roster
             .tropicalReef,
             .satoyama,

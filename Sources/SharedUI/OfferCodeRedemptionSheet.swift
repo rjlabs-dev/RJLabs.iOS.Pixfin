@@ -12,12 +12,12 @@ extension View {
     /// through.
     ///
     /// Bridged through local state rather than bound straight to a store, the way
-    /// Settings bridges Apple's manage-subscriptions sheet. That StoreKit modifier
-    /// reads its binding off the main thread, which trips Perception's main-thread
-    /// check when the binding reaches into a TCA store, and this is the same kind of
-    /// nonisolated StoreKit modifier. The reducer keeps the intent flag and is told
-    /// when the sheet has gone; the bridge costs nothing if it turns out not to be
-    /// needed.
+    /// Settings bridged Apple's manage-subscriptions sheet while it had one. That
+    /// StoreKit modifier read its binding off the main thread, which trips
+    /// Perception's main-thread check when the binding reaches into a TCA store, and
+    /// this is the same kind of nonisolated StoreKit modifier. The reducer keeps the
+    /// intent flag and is told when the sheet has gone; the bridge costs nothing if
+    /// it turns out not to be needed.
     ///
     /// The sheet reports nothing about what happened inside it. A redeemed code's
     /// transaction arrives through `Transaction.updates`, so a caller that has to

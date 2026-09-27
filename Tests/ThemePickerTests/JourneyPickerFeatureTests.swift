@@ -99,7 +99,6 @@ struct JourneyPickerFeatureTests {
         // pickable from day one — there is no staged rollout behind this.
         let satoyamaJourneys = BundledJourneyRepository().journeys(in: .satoyama)
         #expect(satoyamaJourneys.count == 5)
-        #expect(satoyamaJourneys.allSatisfy { $0.isPremium })
         #expect(satoyamaJourneys.contains { $0.id == BundledJourneyRepository.JourneyID.snowViewing })
 
         await store.send(.onLoad) {
@@ -151,47 +150,18 @@ struct JourneyPickerFeatureTests {
         ])
     }
 
-    // MARK: - journeyTapped: premium journey — locked path for free users
+    // MARK: - journeyTapped: every journey selectable
 
-    @Test("journeyTapped(tropical-reef-swim) when free → no selection, delegate(.subscribePromptTapped); tracks locked")
-    func journeyTappedTropicalReefSwimWhenFreeEmitsDelegate() async {
-        let recorder = RecordingAnalyticsProvider()
-        let swim = BundledJourneyRepository().defaultJourney(for: .tropicalReef)
-        let store = TestStore(initialState: JourneyPickerFeature.State(theme: .tropicalReef)) {
-            JourneyPickerFeature()
-        } withDependencies: {
-            $0.journeyRepository    = UnimplementedJourneyRepository()
-            $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.journeyTapped(swim))
-        await store.receive(\.delegate.subscribePromptTapped, swim)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .themePickerJourneyLocked,
-                properties: [
-                    .theme:     .string("tropical-reef"),
-                    .journeyId: .string(swim.id),
-                ]
-            )),
-        ])
-    }
-
-    /// The theme step's twin - see `ThemePickerFeatureTests`' grace case for why
-    /// an unreachable state is worth pinning. It matters more here: this is the
-    /// step designed to grow a locked card a free-theme user can meet, so the day
-    /// the locked path stops being dead code is the day this distinction starts
-    /// deciding what somebody sees.
-    @Test("a grace session picks a premium journey, and still reports the tier it actually has")
-    func journeyTappedUnderGraceSelects() async {
+    /// The scene step's locked card went with the theme step's: a journey tap used
+    /// to select nothing for a non-subscriber and report
+    /// `theme_picker_journey_locked`. Every scene selects now, and `is_premium`
+    /// still reports the tier the user has.
+    @Test("a non-subscriber selects a Tropical Reef scene; is_premium stays false")
+    func journeyTappedSelectsForANonSubscriber() async {
         let recorder = RecordingAnalyticsProvider()
         let swim = BundledJourneyRepository().defaultJourney(for: .tropicalReef)
         let initial = JourneyPickerFeature.State(theme: .tropicalReef)
         initial.$entitlement = Shared<Entitlement>(value: .notSubscribed)
-        initial.$premiumGrace = Shared(value: true)
         let store = TestStore(initialState: initial) {
             JourneyPickerFeature()
         } withDependencies: {

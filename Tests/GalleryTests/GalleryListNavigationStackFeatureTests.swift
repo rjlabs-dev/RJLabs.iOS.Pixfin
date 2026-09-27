@@ -62,58 +62,22 @@ struct GalleryListNavigationStackFeatureTests {
 
     // MARK: - Grid taps
 
-    @Test("gallery .openSpeciesRoster → pushes that species' records plus the cap the root resolved")
+    @Test("gallery .openSpeciesRoster → pushes every record of that species, newest first")
     func openSpeciesRosterAppendsRoster() async {
         var initial = GalleryListNavigationStackFeature.State()
         initial.gallery.catalog = BundledSpeciesRepository().allSpecies()
-        // Four goldfish on the free tier: the oldest is past the 3-creature cap.
+        // Four goldfish for a non-subscriber: past the three the free cap used to
+        // keep, and every one of them is pushed readable.
         let records = (0..<4).map { Self.record(species: Self.goldfish, index: $0) }
         initial.gallery.records = records
         initial.gallery.$entitlement.withLock { $0 = .notSubscribed }
 
         let store = Self.makeStore(initial)
-        let lockedIDs = store.state.gallery.lockedRecordIDs
-        #expect(lockedIDs.count == 1)
 
         await store.send(.gallery(.delegate(.openSpeciesRoster(Self.goldfish)))) {
             $0.path.append(.speciesRoster(SpeciesRosterFeature.State(
                 species: Self.goldfish,
-                records: records.sorted { $0.completedAt > $1.completedAt },
-                // The root owns the whole roster's ordering, so it is the only
-                // place the cap can be resolved; the roster renders the answer.
-                lockedRecordIDs: lockedIDs
-            )))
-        }
-    }
-
-    @Test("gallery .openSpeciesRoster → a lone capped creature is pushed veiled, not left readable")
-    func openSpeciesRosterForASingleCappedRecordCarriesTheVeil() async {
-        var initial = GalleryListNavigationStackFeature.State()
-        initial.gallery.catalog = BundledSpeciesRepository().allSpecies()
-        // The bug-report shape: one goldfish, older than three creatures of
-        // another species, so its own cell holds exactly one aged-out record.
-        // Routing that cell to the roster is only correct if the roster it lands
-        // on actually draws the lock - otherwise the fix would have handed the
-        // user a creature the cap withholds.
-        //
-        // The three newer creatures have to be Freshwater ones. Premium-biome
-        // creatures no longer spend kept slots, so filling those slots with them
-        // would leave the goldfish kept rather than capped.
-        let goldfishRecord = Self.record(species: Self.goldfish, index: 0)
-        let betta = BundledSpeciesRepository().species(id: "betta")!
-        initial.gallery.records = [goldfishRecord]
-            + (1...3).map { Self.record(species: betta, index: $0) }
-        initial.gallery.$entitlement.withLock { $0 = .notSubscribed }
-
-        let store = Self.makeStore(initial)
-        let lockedIDs = store.state.gallery.lockedRecordIDs
-        #expect(lockedIDs == [goldfishRecord.id])
-
-        await store.send(.gallery(.delegate(.openSpeciesRoster(Self.goldfish)))) {
-            $0.path.append(.speciesRoster(SpeciesRosterFeature.State(
-                species: Self.goldfish,
-                records: [goldfishRecord],
-                lockedRecordIDs: lockedIDs
+                records: records.sorted { $0.completedAt > $1.completedAt }
             )))
         }
     }
@@ -179,8 +143,7 @@ struct GalleryListNavigationStackFeatureTests {
         var initial = GalleryListNavigationStackFeature.State()
         initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
             species: Self.goldfish,
-            records: [],
-            lockedRecordIDs: []
+            records: []
         )))
         initial.path.append(.entryDetails(GalleryEntryFeature.State(record: Self.record)))
         let store = Self.makeStore(initial, recorder: recorder)
@@ -323,8 +286,7 @@ struct GalleryListNavigationStackFeatureTests {
             .entryDetails(GalleryEntryFeature.State(record: Self.record)),
             .speciesRoster(SpeciesRosterFeature.State(
                 species: Self.goldfish,
-                records: [],
-                lockedRecordIDs: []
+                records: []
             )),
             .encyclopedia(EncyclopediaFeature.State()),
             .speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)),
@@ -373,8 +335,7 @@ struct GalleryListNavigationStackFeatureTests {
         var initial = GalleryListNavigationStackFeature.State()
         initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
             species: Self.goldfish,
-            records: [],
-            lockedRecordIDs: []
+            records: []
         )))
         let store = Self.makeStore(initial, recorder: recorder)
         let id = store.state.path.ids[0]

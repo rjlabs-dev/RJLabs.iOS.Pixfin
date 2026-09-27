@@ -6,8 +6,8 @@ import SwiftUI
 ///
 /// The cell is a **species**, not a creature: it exists from the first launch
 /// whether or not the user has raised that species, because a slot you can see
-/// but have not filled is the thing that makes a collection a collection. Three
-/// states, all drawn on the same theme-tinted tile so the grid reads as one
+/// but have not filled is the thing that makes a collection a collection. Two
+/// states, both drawn on the same theme-tinted tile so the grid reads as one
 /// set rather than as two lists stacked:
 ///
 /// - `collected` - the matured sprite at full strength, plus a count badge once
@@ -15,9 +15,9 @@ import SwiftUI
 /// - `undiscovered` - the same sprite dimmed. Deliberately *not* a blanked-out
 ///   "???" tile: Pixfin lets the user pick their species outright, so nothing
 ///   here is a secret, and you cannot want a creature you have never seen.
-/// - `locked` - a premium biome on the free tier. Dimmed further and badged,
-///   and its tap opens the paywall rather than a species screen. The names and
-///   silhouettes stay visible on purpose - the paid roster *is* the pitch.
+///
+/// There used to be a third, `locked`, for a paid biome on the free tier. The
+/// hard paywall is the only paywall now, so every cell opens.
 struct GalleryCell: View {
 
     enum Presentation: Equatable {
@@ -26,7 +26,6 @@ struct GalleryCell: View {
         /// no creature to have worn a colour.
         case collected(raisedCount: Int, variantID: String?)
         case undiscovered
-        case locked
     }
 
     let species: Species
@@ -54,11 +53,7 @@ struct GalleryCell: View {
         .accessibilityValue(stateDescription)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onTap() }
-        .accessibilityIdentifier(
-            presentation == .locked
-                ? AccessibilityID.Gallery.lockedCell(species.id)
-                : AccessibilityID.Gallery.cell(species.id)
-        )
+        .accessibilityIdentifier(AccessibilityID.Gallery.cell(species.id))
     }
 
     private var isCollected: Bool {
@@ -84,17 +79,6 @@ struct GalleryCell: View {
                 .opacity(spriteOpacity)
                 .accessibilityHidden(true)
 
-            if case .locked = presentation {
-                Image(systemName: "lock.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(6)
-                    .background(.black.opacity(0.35), in: Circle())
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(6)
-                    .accessibilityHidden(true)
-            }
-
             if case let .collected(count, _) = presentation, count > 1 {
                 countBadge(count)
             }
@@ -106,15 +90,13 @@ struct GalleryCell: View {
         .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous), clear: true)
     }
 
-    /// Dimmed rather than hidden for the two un-raised states. The old
-    /// creature grid hid the sprite entirely behind its cap veil, but there the
-    /// veil carried its own copy; here the silhouette *is* the content, and a
-    /// blank tile would tell the user nothing about what they are missing.
+    /// Dimmed rather than hidden for an un-raised species. The silhouette *is*
+    /// the content, and a blank tile would tell the user nothing about what
+    /// they are missing.
     private var spriteOpacity: Double {
         switch presentation {
-        case .collected:   return 1
+        case .collected:    return 1
         case .undiscovered: return 0.3
-        case .locked:      return 0.22
         }
     }
 
@@ -123,8 +105,8 @@ struct GalleryCell: View {
     @ViewBuilder
     private var creatureSprite: some View {
         // A collected cell draws the morph of the LATEST raising; an
-        // undiscovered or locked one has no creature, so it draws the canonical
-        // sprite by construction.
+        // undiscovered one has no creature, so it draws the canonical sprite by
+        // construction.
         //
         // This reverses an earlier decision that kept the cell canonical
         // always, on the grounds that the grid is keyed by species and a bought
@@ -182,8 +164,6 @@ struct GalleryCell: View {
             return Text("Gallery.Roster.RaisedCount \(count)", bundle: .module)
         case .undiscovered:
             return Text("Gallery.Cell.NotRaised", bundle: .module)
-        case .locked:
-            return Text("Gallery.Cell.Locked", bundle: .module)
         }
     }
 }

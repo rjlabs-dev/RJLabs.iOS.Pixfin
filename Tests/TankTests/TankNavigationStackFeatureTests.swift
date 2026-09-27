@@ -158,27 +158,6 @@ struct TankNavigationStackFeatureTests {
         await store.finish()
     }
 
-    /// A locked theme cannot be tapped by anyone who reaches this step: opening
-    /// the flow at all requires premium, and premium unlocks every biome. The
-    /// delegate is kept whole on the picker, so this pins that the stack does
-    /// nothing with it rather than reaching for a paywall that no longer exists.
-    @Test("themePicker .subscribePromptTapped → does nothing, and leaves the path intact")
-    func themeSubscribePromptDoesNothing() async {
-        var initial = TankNavigationStackFeature.State()
-        initial.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .freshwater)))
-        let store = Self.makeStore(initial)
-        let id = store.state.path.ids[0]
-
-        await store.send(.path(.element(
-            id: id,
-            action: .themePicker(.delegate(.subscribePromptTapped(.tropicalReef)))
-        )))
-        #expect(store.state.tank.paywall == nil)
-        #expect(store.state.path.count == 1)
-
-        await store.finish()
-    }
-
     /// The morph sheet belongs to Tank, not to the naming step that opens it.
     ///
     /// The naming step is a path element, and confirming a tank collapses the
@@ -323,23 +302,6 @@ struct TankNavigationStackFeatureTests {
                 journey: Self.freshwaterDrift
             )))
         }
-
-        await store.finish()
-    }
-
-    /// Same as the locked theme above, and for the same reason.
-    @Test("journeyPicker .subscribePromptTapped → does nothing")
-    func journeySubscribePromptDoesNothing() async {
-        var initial = TankNavigationStackFeature.State()
-        initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .tropicalReef)))
-        let store = Self.makeStore(initial)
-        let id = store.state.path.ids[0]
-
-        await store.send(.path(.element(
-            id: id,
-            action: .journeyPicker(.delegate(.subscribePromptTapped(journey: Self.tropicalReefSwim)))
-        )))
-        #expect(store.state.tank.paywall == nil)
 
         await store.finish()
     }
@@ -625,7 +587,6 @@ struct TankNavigationStackFeatureTests {
         initial.tank.paywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.$entitlementResolved.withLock { $0 = true }
-        initial.$premiumGrace.withLock { $0 = false }
         let store = Self.makeStore(initial)
 
         await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
@@ -981,9 +942,9 @@ struct TankNavigationStackFeatureTests {
 
     /// **The grace rule.** An unfinished tank is the one thing that opens the door without
     /// paying: the run you are on is the run you finish, and a hard paywall that repossessed a
-    /// creature somebody was four days into raising is the punishment §5 principle 1 forbids.
-    /// A *completed* tank grants nothing - it has been archived, and the run is over.
-    @Test("an unfinished tank opens the door and grants grace; a finished one does not",
+    /// creature somebody was four days into raising would punish the user for walking. A
+    /// *completed* tank grants nothing - it has been archived, and the run is over.
+    @Test("an unfinished tank opens the door; a finished one does not",
           arguments: [true, false])
     func runningTankGrantsGrace(completed: Bool) {
         var state = Self.gateState(entitlement: .notSubscribed, resolved: true)
@@ -994,12 +955,8 @@ struct TankNavigationStackFeatureTests {
         state.evaluateHardGate(.launchGate)
 
         #expect(
-            state.premiumGrace == !completed,
-            "grace follows the unfinished tank (completed: \(completed))"
-        )
-        #expect(
             state.tank.paywall == (completed ? Self.launchPaywall : nil),
-            "and so does the paywall (completed: \(completed))"
+            "the paywall follows the finished tank (completed: \(completed))"
         )
     }
 
@@ -1011,15 +968,12 @@ struct TankNavigationStackFeatureTests {
     func startingANewTankShutsTheGate() async {
         let initial = Self.gateState(entitlement: .notSubscribed, resolved: true)
         initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
-        // The grace they had been running under until this tap.
-        initial.$premiumGrace = Shared(value: true)
         let store = Self.makeStore(initial)
 
         await store.send(.tank(.delegate(.openNewTankFlow)))
 
         #expect(store.state.path.isEmpty, "no flow: the gate takes the tap instead")
         #expect(store.state.tank.paywall == Self.newTankPaywall)
-        #expect(!store.state.premiumGrace, "and the grace they were running under ends here")
 
         await store.finish()
     }
@@ -1082,7 +1036,6 @@ struct TankNavigationStackFeatureTests {
             onboardingProfile: Shared(value: profile)
         )
         state.$entitlementResolved = Shared(value: resolved)
-        state.$premiumGrace = Shared(value: false)
         return state
     }
 
@@ -1163,7 +1116,6 @@ struct TankNavigationStackFeatureTests {
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = nil }
         initial.$entitlementResolved.withLock { $0 = true }
-        initial.$premiumGrace.withLock { $0 = false }
         initial.evaluateHardGate(.onboardingCompleted)
         let store = Self.makeStore(initial, recorder: recorder)
 
@@ -1197,7 +1149,6 @@ struct TankNavigationStackFeatureTests {
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = nil }
         initial.$entitlementResolved.withLock { $0 = true }
-        initial.$premiumGrace.withLock { $0 = false }
         initial.evaluateHardGate(.onboardingCompleted)
         let currentTank = initial.tank.$currentTank
         let store = Self.makeStore(initial, recorder: recorder)
@@ -1231,7 +1182,6 @@ struct TankNavigationStackFeatureTests {
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         initial.$entitlementResolved.withLock { $0 = true }
-        initial.$premiumGrace.withLock { $0 = false }
         // A finished tank grants no grace, so the launch gate shuts.
         initial.evaluateHardGate(.launchGate)
         let store = Self.makeStore(initial, recorder: recorder)

@@ -4,8 +4,8 @@ import ComposableArchitecture
 import Models
 import MorphOffer
 // For `PaywallEntryPoint` — this feature never builds a paywall itself, but it
-// is the one that knows WHICH locked card the user tapped, so it names the
-// entry point when asking Tank to present.
+// is the hard gate, so it names the moment the door closed when asking Tank to
+// present.
 import Paywall
 // For `Species.defaultCompanionName`, the name a tank started from the paywall's
 // choice is given when nobody named it, and `WidgetGuide`, the how-to that purchase
@@ -95,12 +95,6 @@ public struct TankNavigationStackFeature {
         /// door on that default would lock out somebody who has already paid.
         @Shared(.entitlementResolved) var entitlementResolved: Bool
 
-        /// Whether this session has been let past the hard paywall without a
-        /// subscription. Written here and nowhere else - `evaluateHardGate` is
-        /// the gate, so it is also the only thing that may grant or revoke grace.
-        /// Every other feature reads it. See `PremiumGate`.
-        @Shared(.premiumGrace) var premiumGrace: Bool
-
         /// A gate evaluation asked for before the launch reconcile had answered,
         /// held until it does. Carries the reason it was asked for, so the
         /// paywall it eventually seats still reports the moment that shut the
@@ -142,12 +136,13 @@ public struct TankNavigationStackFeature {
             tourHandOff?.chosenSpecies != nil && Tank.allowsNewTank(currentTank: tank.currentTank)
         }
 
-        /// Decides whether the hard paywall covers the app, and grants or revokes
-        /// grace in the same breath.
+        /// Decides whether the hard paywall covers the app.
         ///
         /// The whole policy is in `PremiumGate`; this is where it is applied, and
-        /// deliberately the *only* place, so the flag and the sheet it suppresses
-        /// can never disagree. Called from four moments:
+        /// deliberately the *only* place. Nothing past it locks: a user it lets
+        /// through without a subscription - one seeing out a running tank - has
+        /// everything, so no other feature needs to know how they got past.
+        /// Called from four moments:
         ///
         /// - **launch**, once the app screen is up (`AppFeature.onLoad`),
         /// - **the tour ending** on a fresh install (`RootFeature`),
@@ -165,12 +160,9 @@ public struct TankNavigationStackFeature {
         /// settling both arrive here with `.onboardingCompleted`, so this is the one
         /// place that sees both.
         public mutating func evaluateHardGate(_ reason: PaywallEntryPoint) {
-            // Premium is the end of it. Grace is cleared on the way past so a
-            // lapse later in the same session re-evaluates honestly rather than
-            // riding a flag granted before the purchase.
+            // Premium is the end of it.
             guard !tank.entitlement.isPremium else {
                 pendingHardGate = nil
-                $premiumGrace.withLock { $0 = false }
                 tank.paywall = nil
                 // A free reader's tour ends on the paywall, and a purchase there starts
                 // the companion the tour chose. A premium one meets no paywall, so the
@@ -208,13 +200,11 @@ public struct TankNavigationStackFeature {
             // landing a running tank take the gate back down.
             if PremiumGate.hasRunningTank(tank.currentTank) {
                 pendingHardGate = nil
-                $premiumGrace.withLock { $0 = true }
                 tank.paywall = nil
                 return
             }
 
             pendingHardGate = nil
-            $premiumGrace.withLock { $0 = false }
             guard tank.paywall == nil else { return }
             tank.presentPaywall(entryPoint: reason, presentation: .guided)
         }
@@ -608,8 +598,9 @@ public struct TankNavigationStackFeature {
             // step that actually moves the flow forward is where the door has to
             // be. In practice a non-premium user with no tank is stopped at
             // launch and never reaches this screen; the window this covers is
-            // the seconds on a fresh install before StoreKit has answered, which
-            // is the one state in which a lock renders anywhere in the app.
+            // the seconds on a fresh install before StoreKit has answered. The
+            // step draws nothing locked in that window either - every theme is
+            // tappable - so this guard is what keeps it from starting a tank.
             case let .newTankRoot(.delegate(.themeSelected(theme))):
                 // **A held gate swallows this tap, and that is accepted rather
                 // than unnoticed.** `evaluateHardGate` presents nothing while
@@ -632,17 +623,7 @@ public struct TankNavigationStackFeature {
                 state.pushJourneyStep(theme: theme)
                 return .none
 
-            // A locked theme tapped on the root mount reports itself and goes
-            // nowhere, exactly as it does on the pushed one - there is no
-            // in-app paywall left to hand off to.
             case .newTankRoot:
-                return .none
-
-            // A locked theme cannot be tapped by anyone who reaches this step:
-            // opening the flow at all requires premium, and premium unlocks
-            // every biome. Kept as a no-op rather than deleted so the picker's
-            // own delegate stays whole.
-            case .path(.element(_, action: .themePicker(.delegate(.subscribePromptTapped)))):
                 return .none
 
             // Journey step Continue → push the species step. Theme and
@@ -660,10 +641,6 @@ public struct TankNavigationStackFeature {
                 )))
                 return .none
 
-            // Same as the locked theme above, and for the same reason.
-            case .path(.element(_, action: .journeyPicker(.delegate(.subscribePromptTapped)))):
-                return .none
-
             // Species step Continue → push the naming step.
             case let .path(.element(_, action: .speciesPicker(.delegate(.speciesSelected(theme, journey, species))))):
                 state.path.append(.creatureNaming(CreatureNamingFeature.State(
@@ -676,11 +653,10 @@ public struct TankNavigationStackFeature {
             // Naming step Confirm → collapse the entire flow off the path and
             // hand the values to Tank for commit.
             // Morph offer tap → present the sheet on Tank, without popping the
-            // naming step. Same shape as the locked-theme case above, and for a
-            // sharper reason: the sheet spends money, and confirming a tank
-            // collapses this whole path, which cancels the in-flight effects of
-            // every element removed. A purchase owned by the naming step could
-            // therefore be cancelled after StoreKit had already charged.
+            // naming step. Hosted there rather than on the step because
+            // confirming a tank collapses this whole path, which cancels the
+            // in-flight effects of every element removed - and choosing a morph
+            // at this step is itself what confirms the tank.
             case let .path(.element(_, action: .creatureNaming(.delegate(.morphOfferRequested(species, variants))))):
                 state.tank.presentMorphOffer(species: species, variants: variants)
                 return .none

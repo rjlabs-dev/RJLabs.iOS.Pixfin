@@ -88,11 +88,7 @@ public struct GalleryListNavigationStackFeature {
                 let entry = state.gallery.collection.entry(forSpeciesID: species.id)
                 state.path.append(.speciesRoster(SpeciesRosterFeature.State(
                     species: species,
-                    records: entry?.records ?? [],
-                    // The gallery root owns the whole roster's ordering, so it
-                    // is the only place the free cap can be resolved; the
-                    // species screen just renders the answer.
-                    lockedRecordIDs: state.gallery.lockedRecordIDs
+                    records: entry?.records ?? []
                 )))
                 return .none
 

@@ -64,7 +64,7 @@ struct ThemePickerFeatureTests {
         ])
     }
 
-    // MARK: - themeTapped: free theme always selectable
+    // MARK: - themeTapped: every theme selectable
 
     @Test("themeTapped(.freshwater) selects regardless of entitlement; tracks selected with isPremium=false")
     func themeTappedFreshwaterAsFreeUserSelects() async {
@@ -91,114 +91,46 @@ struct ThemePickerFeatureTests {
         ])
     }
 
-    // MARK: - themeTapped: premium theme — locked path for free users
-
-    @Test("themeTapped(.tropicalReef) when free → no selection, delegate(.subscribePromptTapped); tracks locked")
-    func themeTappedTropicalReefWhenFreeEmitsDelegate() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: ThemePickerFeature.State()) {
-            ThemePickerFeature()
-        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.themeTapped(.tropicalReef))
-        await store.receive(\.delegate.subscribePromptTapped, .tropicalReef)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .themePickerLocked,
-                properties: [.theme: .string("tropical-reef")]
-            )),
-        ])
-    }
-
-    @Test("themeTapped(.deepSea) when free → no selection, delegate(.subscribePromptTapped); tracks locked")
-    func themeTappedDeepSeaWhenFreeEmitsDelegate() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: ThemePickerFeature.State()) {
-            ThemePickerFeature()
-        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.themeTapped(.deepSea))
-        await store.receive(\.delegate.subscribePromptTapped, .deepSea)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .themePickerLocked,
-                properties: [.theme: .string("deep-sea")]
-            )),
-        ])
-    }
-
-    @Test("themeTapped(.satoyama) when free → no selection, delegate(.subscribePromptTapped); tracks locked")
-    func themeTappedSatoyamaWhenFreeEmitsDelegate() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: ThemePickerFeature.State()) {
-            ThemePickerFeature()
-        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.themeTapped(.satoyama))
-        await store.receive(\.delegate.subscribePromptTapped, .satoyama)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        // The analytics value is the frozen kebab-case `analyticsName`, not the
-        // raw value — a funnel comparing themes breaks if these ever diverge.
-        #expect(recorded == [
-            .track(.init(
-                id: .themePickerLocked,
-                properties: [.theme: .string("satoyama")]
-            )),
-        ])
-    }
-
-    /// **The gate, not the tier.** A user inside their grace is not premium and is
-    /// still owed everything - that is what grace is - so the card opens. Nothing
-    /// reaches this step without premium today (`PremiumGate.allowsNewTank`), which
-    /// is exactly why it is pinned here: the invariant has to survive that rule
-    /// being relaxed, and a state nobody can currently reach is a state nobody
-    /// currently checks.
+    /// Four of the five themes used to be locked for a non-subscriber: the tap
+    /// selected nothing and reported `theme_picker_locked`. The hard paywall is the
+    /// only paywall now - starting a tank is what needs a subscription, and the gate
+    /// decides that when the flow moves forward - so every card selects for anyone
+    /// who can see the step, and `is_premium` still reports the tier they have.
     ///
-    /// Both slices are value-backed rather than written through, so neither this
-    /// case nor the free ones above can be decided by whatever another test left in
-    /// the shared slices.
-    @Test("a grace session picks a premium theme, and still reports the tier it actually has")
-    func themeTappedTropicalReefUnderGraceSelects() async {
+    /// The entitlement is value-backed rather than written through, so the case
+    /// cannot be decided by whatever another test left in the shared slice.
+    @Test("a non-subscriber selects every theme that used to be locked; is_premium stays false")
+    func everyThemeSelectsForANonSubscriber() async {
         let recorder = RecordingAnalyticsProvider()
         let initial = ThemePickerFeature.State()
         initial.$entitlement = Shared<Entitlement>(value: .notSubscribed)
-        initial.$premiumGrace = Shared(value: true)
         let store = TestStore(initialState: initial) {
             ThemePickerFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.themeTapped(.tropicalReef)) {
-            $0.selectedTheme = .tropicalReef
+        let themes: [SpeciesTheme] = [.amazon, .tropicalReef, .satoyama, .deepSea]
+        for theme in themes {
+            await store.send(.themeTapped(theme)) {
+                $0.selectedTheme = theme
+            }
         }
 
         await store.finish()
         let recorded = await recorder.commands
-        // Selected, not locked - and `is_premium` false against it. The two
-        // answer different questions, and collapsing them onto the gate would
-        // make every event recorded before this unreadable against every event
-        // recorded after.
-        #expect(recorded == [
+        // The analytics value is the frozen kebab-case `analyticsName`, not the
+        // raw value — a funnel comparing themes breaks if these ever diverge.
+        #expect(recorded == themes.map { theme -> AnalyticsCommand in
             .track(.init(
                 id: .themePickerSelected,
                 properties: [
-                    .theme:     .string("tropical-reef"),
+                    .theme:     .string(theme.analyticsName),
                     .isPremium: .bool(false),
                 ]
-            )),
-        ])
+            ))
+        })
+        #expect(themes.map(\.analyticsName) == ["amazon", "tropical-reef", "satoyama", "deep-sea"])
     }
 
     // MARK: - themeTapped: premium theme — unlocked for premium users
@@ -409,8 +341,7 @@ struct ThemePickerFeatureTests {
         ])
     }
 
-    /// The message answers the thing it was raised about, so choosing clears it
-    /// - and nothing else does, including a refused tap on a locked theme.
+    /// The message answers the thing it was raised about, so choosing clears it.
     @Test("choosing a theme clears the validation line")
     func choosingAThemeClearsTheValidationLine() async {
         let recorder = RecordingAnalyticsProvider()
@@ -426,30 +357,6 @@ struct ThemePickerFeatureTests {
             $0.selectedTheme = .freshwater
             $0.selectionMissing = false
         }
-
-        await store.finish()
-    }
-
-    /// A locked tap selects nothing, so it leaves the line standing: the user
-    /// still has not chosen anything Continue could act on, and taking the line
-    /// away would be answering a question they did not ask.
-    @Test("a refused tap on a locked theme leaves the validation line up")
-    func lockedTapLeavesTheValidationLineUp() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = ThemePickerFeature.State()
-        initial.selectionMissing = true
-        initial.$entitlement.withLock { $0 = .notSubscribed }
-        let store = TestStore(initialState: initial) {
-            ThemePickerFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.themeTapped(.deepSea))
-        await store.receive(\.delegate.subscribePromptTapped)
-
-        #expect(store.state.selectionMissing)
-        #expect(store.state.selectedTheme == nil)
 
         await store.finish()
     }

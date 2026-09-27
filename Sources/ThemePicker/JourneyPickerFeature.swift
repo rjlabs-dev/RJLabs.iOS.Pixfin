@@ -15,14 +15,10 @@ import SwiftUI
 /// so the parent can construct the next step (`SpeciesPickerFeature`)
 /// without walking the path back to find them.
 ///
-/// The locked-card UX is dead code today and kept deliberately, so v1.1+ can
-/// introduce premium journeys under a free theme without re-wiring the feature.
-/// Two things make it unreachable: opening the flow at all requires premium
-/// (`PremiumGate.allowsNewTank`), and premium unlocks every journey. It mirrors
-/// `ThemePickerFeature`'s `.subscribePromptTapped` flow exactly - including
-/// where that delegate now goes, which is nowhere: the navigation stack handles
-/// both as explicit no-ops, since there is no longer a paywall inside the app to
-/// hand off to.
+/// **Every scene is pickable.** A locked-card state lived here for premium
+/// journeys, and it is gone with the theme step's: the hard paywall is the only
+/// paywall, and opening the flow at all requires a subscription
+/// (`PremiumGate.allowsNewTank`).
 @Reducer
 public struct JourneyPickerFeature {
 
@@ -35,26 +31,9 @@ public struct JourneyPickerFeature {
         var selectedJourney: Journey?
         /// App-wide premium entitlement — written only by
         /// `SubscriptionService` implementations (purchase / restore /
-        /// launch reconcile / renewal updates). Reading the shared slice
-        /// means a paywall purchase unlocks this picker in place, with no
-        /// parent plumbing and no per-screen StoreKit read.
-        ///
-        /// Read for analytics, where `is_premium` means the standing tier, and
-        /// with the grace flag below for whether a journey is pickable.
+        /// launch reconcile / renewal updates). Read for analytics only, where
+        /// `is_premium` means the standing tier.
         @Shared(.iapEntitlements) var entitlement: Entitlement
-        /// Whether this session was let past the hard paywall without paying -
-        /// an existing user seeing out the tank they had running. See
-        /// `PremiumGate`.
-        @Shared(.premiumGrace) var premiumGrace: Bool
-
-        /// Whether every journey is pickable. See `ThemePickerFeature.State`'s
-        /// twin of this for why it reads the gate rather than the entitlement,
-        /// which matters more here than there: this step is the one designed to
-        /// grow a locked card that a *free-theme* user can meet, so the day it
-        /// stops being dead code is the day the distinction becomes load-bearing.
-        var unlocksPremium: Bool {
-            PremiumGate.unlocksPremium(entitlement: entitlement, graceGranted: premiumGrace)
-        }
 
         /// Set when Continue is tapped with no scene chosen, cleared by the next
         /// choice. See `ThemePickerFeature.State.selectionMissing` for why this
@@ -79,7 +58,6 @@ public struct JourneyPickerFeature {
             hasher.combine(selectedJourney)
             hasher.combine(selectionMissing)
             hasher.combine(entitlement)
-            hasher.combine(premiumGrace)
         }
     }
 
@@ -94,7 +72,6 @@ public struct JourneyPickerFeature {
     @CasePathable
     public enum Delegate: Equatable, Sendable {
         case journeySelected(theme: SpeciesTheme, journey: Journey)
-        case subscribePromptTapped(journey: Journey)
     }
 
     @Dependency(\.journeyRepository) var journeyRepository
@@ -108,19 +85,13 @@ public struct JourneyPickerFeature {
                 return .none
 
             case .onLoad:
-                // Repository lookup is synchronous (pure read-only catalog);
-                // entitlement gating reads the app-wide @Shared slice, so
-                // there's nothing async left to resolve.
+                // Repository lookup is synchronous (pure read-only catalog),
+                // so there's nothing async left to resolve.
                 state.availableJourneys = journeyRepository.journeys(in: state.theme)
                 return .none
 
             case let .journeyTapped(journey):
-                if journey.isPremium && !state.unlocksPremium {
-                    return .send(.delegate(.subscribePromptTapped(journey: journey)))
-                }
                 state.selectedJourney = journey
-                // A refused tap leaves it standing, for the reason the theme
-                // step's does: nothing Continue could act on has been chosen.
                 state.selectionMissing = false
                 return .none
 
@@ -154,18 +125,6 @@ public struct JourneyPickerFeature {
                 ]
 
             case let .journeyTapped(journey):
-                // Mirrors the reducer's gate, so a tap can never select a journey
-                // and report itself locked. `is_premium` below is a different
-                // question and stays the standing tier - see `ThemePickerFeature`.
-                if journey.isPremium && !state.unlocksPremium {
-                    return [.track(.init(
-                        id: .themePickerJourneyLocked,
-                        properties: [
-                            .theme:     .string(state.theme.analyticsName),
-                            .journeyId: .string(journey.id),
-                        ]
-                    ))]
-                }
                 return [.track(.init(
                     id: .themePickerJourneySelected,
                     properties: [
@@ -291,7 +250,6 @@ struct JourneyPickerScreenContent: View {
                 JourneyCell(
                     journey: journey,
                     isSelected: store.selectedJourney?.id == journey.id,
-                    isLocked: journey.isPremium && !store.state.unlocksPremium,
                     onTap: { store.send(.journeyTapped(journey)) }
                 )
             }
@@ -350,7 +308,6 @@ private struct JourneyCell: View {
 
     let journey: Journey
     let isSelected: Bool
-    let isLocked: Bool
     let onTap: () -> Void
 
     /// Read here rather than inherited through `sceneOverlayForegroundStyle`,
@@ -395,15 +352,9 @@ private struct JourneyCell: View {
                         .sceneOverlayForegroundStyle(secondary: true)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    if isLocked {
-                        Text("JourneyPicker.Locked.Subtitle", bundle: .module)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.tint)
-                            .padding(.top, 2)
-                    }
                 }
 
-                // Radio / lock lives in the outer HStack (not the title row) so
+                // The radio lives in the outer HStack (not the title row) so
                 // it's vertically centered against the whole card rather than
                 // pinned to the title. The description's `maxWidth: .infinity`
                 // keeps the text column filling the width, pushing this to the
@@ -417,10 +368,6 @@ private struct JourneyCell: View {
             // label on the tint and the tile does not, which is the whole reason
             // one is a wash and the other is the scene at full strength - see
             // `SpeciesTheme.underTextTintOpacity`.
-            //
-            // Deliberately NOT dimmed for a locked scene: the premium journeys
-            // are the pitch, and a picker that greys out the thing it is selling
-            // is selling it worse.
             .background {
                 TankWaterGradient(
                     palette: NewTankFlowScene.swatchPalette(keyframe),
@@ -456,17 +403,12 @@ private struct JourneyCell: View {
             // the glyph disappearing into its own swatch.
             .foregroundStyle(glyphColor)
             .symbolRenderingMode(.hierarchical)
-            .opacity(isLocked ? 0.6 : 1.0)
             .accessibilityHidden(true)
     }
 
     @ViewBuilder
     private var trailingIndicator: some View {
-        if isLocked {
-            Image(systemName: "lock.fill")
-                .font(.title3)
-                .foregroundStyle(.tint)
-        } else if isSelected {
+        if isSelected {
             Image(systemName: "circle.inset.filled")
                 .font(.title2)
                 .foregroundStyle(Color.accentColor)
@@ -499,13 +441,11 @@ private struct JourneyCell: View {
     }
 
     private var strokeColor: Color {
-        if isSelected { return .accentColor }
-        if isLocked   { return .accentColor.opacity(0.5) }
-        return .secondary.opacity(0.2)
+        isSelected ? Color.accentColor : Color.secondary.opacity(0.2)
     }
 
     private var strokeWidth: CGFloat {
-        isSelected ? 2 : (isLocked ? 1 : 0.5)
+        isSelected ? 2 : 0.5
     }
 
     /// Particle-kind hint icon — gives the journey card a quick visual cue

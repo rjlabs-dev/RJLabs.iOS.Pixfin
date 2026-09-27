@@ -73,14 +73,17 @@ struct GalleryListFeatureSnapshotTests {
         /// shipped on the Stats screen's copy of this count, where a fixed
         /// caption under a "1" read "1 / Days active".
         case firstCreature
-        /// Three creatures on the free tier: Freshwater filled, four premium
-        /// biomes locked, no cap banner yet.
+        /// Three creatures for a non-subscriber: Freshwater filled and the other
+        /// four biomes drawn as reachable silhouettes. They used to draw locked,
+        /// with a "Premium" badge on each section; nothing past the hard paywall
+        /// is locked now, so this renders exactly as `partialSubscribed` does and
+        /// is the guard that it keeps doing so.
         case partialFree
-        /// The same three creatures with a subscription, so the premium biomes
-        /// render as reachable silhouettes rather than locked ones.
+        /// The same three creatures with a subscription.
         case partialSubscribed
-        /// Past the 3-creature cap on the free tier - the only variant that
-        /// draws the cap banner.
+        /// Four creatures for a non-subscriber - past the three the free gallery
+        /// cap used to keep, which is where its banner appeared. The guard that
+        /// no banner and no veil come back.
         case cappedFree
         /// Every species collected: the "done" state, where the header's nudge
         /// line disappears because there is nothing closest left.
@@ -113,9 +116,8 @@ struct GalleryListFeatureSnapshotTests {
                 state.records = Self.freshwaterRecords(count: 3)
             case .cappedFree:
                 state.$entitlement.withLock { $0 = .notSubscribed }
-                // Four creatures across three species: the cap bites while every
-                // Freshwater slot stays filled, which is the state the banner
-                // exists to explain.
+                // Four creatures across three species, every Freshwater slot
+                // filled.
                 state.records = Self.freshwaterRecords(count: 3)
                     + [Self.record(speciesID: "goldfish", index: 3)]
             case .fullSubscribed:

@@ -2,17 +2,16 @@ import Models
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the **Gallery tab** - the species collection grid, its free-tier cap
-/// banner, the three destinations a cell can route to, and the "Browse all species" link.
+/// End-to-end tests for the **Gallery tab** - the species collection grid, the destinations a
+/// cell can route to, and the "Browse all species" link.
 ///
 /// **A cell is a species, not a creature.** The grid draws all 32 catalog species from the first
 /// launch, so "no cells" is never a valid state and positional selection is meaningless - cells
-/// are addressed by `Species.id` (`Gallery.cell(_:)` / `Gallery.lockedCell(_:)`).
+/// are addressed by `Species.id` (`Gallery.cell(_:)`).
 ///
-/// DEBUG launches seed all 32 species across 47 records, so the default launch lands on a
-/// populated, free-tier gallery: Freshwater's three cells are collected and reachable, the four
-/// premium biomes are locked, and the roster is past the 3-creature cap so the banner shows.
-/// `emptyGallery: true` leaves every cell un-raised.
+/// DEBUG launches seed every catalog species, several of them more than once, so the default
+/// launch lands on a populated gallery. Nothing on it is locked - no biome, no creature - for
+/// anybody who can open the tab. `emptyGallery: true` leaves every cell un-raised.
 ///
 /// **Every collected cell routes to the per-species roster**, however many creatures it holds,
 /// and the creature's entry is one row further in. **Eight species are raised more than once** -
@@ -41,11 +40,6 @@ final class GalleryUITests: PixfinUITestCase {
     /// cells behave differently and hid the "Raised 1 time" header. Blue-tang, because it is one
     /// of the three species the seed still raises exactly once; every Freshwater cell now holds
     /// several, the guppy included since it went to five colour morphs.
-    ///
-    /// Premium, because the seed is 47 records and a free user keeps 3: Azure the blue-tang is
-    /// 208 days back, well past the cap, and Tropical Reef is a paid biome besides - so on the
-    /// free tier that one row would arrive veiled behind both gates and this would be testing
-    /// them rather than the navigation.
     func testSingleCreatureCellOpensRosterThenEntry() {
         let gallery = openGallery()
 
@@ -74,11 +68,6 @@ final class GalleryUITests: PixfinUITestCase {
     /// A species with several creatures opens the roster first, and a row from there opens the
     /// entry - the same two hops as the single-creature case above, with a choice to make on the
     /// first one.
-    ///
-    /// Premium, so every row is live and the two-hop path is what's under test. On the free tier
-    /// the cap keeps the newest three creatures the user can open - the betta, and two of these
-    /// five goldfish - so the roster would come up part-veiled and this would be testing the cap
-    /// as much as the navigation. That path has its own case below.
     func testMultipleCreaturesOpenRosterThenEntry() {
         let gallery = openGallery()
 
@@ -98,29 +87,6 @@ final class GalleryUITests: PixfinUITestCase {
         tapBackButton()
         XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Back did not walk out to the grid")
     }
-
-    /// Free tier: a roster row past the 3-creature cap is dimmed rather than hidden - it is still
-    /// a creature the user raised and named - and tapping it opens the paywall instead of the
-    /// entry.
-    ///
-    /// The goldfish roster is deliberately **mixed**, and asserting the split is the point. The
-    /// cap's three kept slots go to the newest creatures a free user can actually open - on this
-    /// seed Cinder the betta (6 days back) and the goldfish Nugget (8) and Marigold (16) - so two
-    /// goldfish rows stay live and the four older ones (25, 35, 120 and 263 days) are veiled. The
-    /// 120 is Copper, the canonical raising the seed carries so the roster shows what the five
-    /// morphs are a departure from; it is why this count is four rather than the three it was. Until
-    /// the cap was fixed to choose the kept set from reachable records only, the slots went to the
-    /// three newest records outright - the sea pig, the blobfish and the reef shark, every one of
-    /// them in a premium biome the user could not open anyway - and the whole reachable roster
-    /// came out veiled. Asserting 2 live rows rather than the "every goldfish is capped" the old
-    /// positional rule produced is what keeps that from coming back.
-
-    // The two capped-roster cases are gone for the reason the four above are: a
-    // free user with no running tank never reaches this screen, and one inside
-    // their grace has everything. The roster's veil is still drawn - it is what
-    // the seconds on a fresh install before StoreKit answers look like - and the
-    // rule that it withholds the entry rather than opening a paywall is pinned in
-    // `SpeciesRosterFeatureTests`.
 
     /// An un-raised species opens its page rather than a dead cell - the screen that has to make
     /// the user want to go and raise it.
@@ -161,10 +127,9 @@ final class GalleryUITests: PixfinUITestCase {
     /// on the mature (last) stage; dragging to the first updates the caption.
     ///
     /// Guppy because its four-stage ladder is the shortest in the catalog, so the scrubber has
-    /// the fewest positions to travel; premium because the whole guppy roster now sits past the
-    /// free cap. It stopped being a single-record cell when the species went to five colour
-    /// morphs, which costs this test nothing - the entry is two hops in whatever the count, and
-    /// the row this taps is simply the newest of the three.
+    /// the fewest positions to travel. It stopped being a single-record cell when the species went
+    /// to five colour morphs, which costs this test nothing - the entry is two hops in whatever the
+    /// count, and the row this taps is simply the newest of the three.
     func testStageSliderScrubsStages() {
         openGallery()
         tapCell(AccessibilityID.Gallery.cell("guppy"))
@@ -187,32 +152,23 @@ final class GalleryUITests: PixfinUITestCase {
         assertLabelChanges(caption, from: matureCaption)
     }
 
-    // Four free-tier cases are gone with the hard paywall: a locked biome cell and
-    // the cap banner opening the paywall, and buying from each of them. None of the
-    // four is reachable any more - a free user with no running tank never gets past
-    // the gate to see this grid, and one inside their grace has everything unlocked
-    // (`PremiumGate`). What is left is the premium case below, which is now every
-    // case: nothing on this screen is ever locked for anybody who can open it.
+    // The free-tier cases are gone: a locked biome cell, the cap banner, and the
+    // veiled rows behind it. Nothing on this screen is locked for anybody - the
+    // hard paywall is the only paywall - so there is no lock left to look for.
 
-    /// Premium unlocks every biome: nothing is locked, the cap banner is gone, and a premium
-    /// species' cell routes like any other.
-    func testPremiumUnlocksEveryBiome() {
+    /// A biome that used to be paid for routes like any other: the octopus cell opens its roster.
+    func testTropicalReefCellOpensItsRoster() {
         openGallery()
 
         let octopus = element(AccessibilityID.Gallery.cell("octopus"))
-        // Assert the grid rendered *before* asserting "nothing is locked", so a zero count can't
-        // pass simply because the screen hadn't drawn yet.
         scrollIntoView(octopus)
-        XCTAssertTrue(octopus.waitForExistence(timeout: 5), "Premium gallery is missing the octopus cell")
-        assertCount(elements(AccessibilityID.Gallery.lockedCell("octopus")), equals: 0)
-        assertCount(elements(AccessibilityID.Gallery.capBanner), equals: 0)
+        XCTAssertTrue(octopus.waitForExistence(timeout: 5), "The gallery is missing the octopus cell")
 
         octopus.tap()
-        // "Like any other" is the whole claim, and every collected cell opens its roster - the
-        // octopus is one of the three species the seed raises exactly once, so this is also the
-        // single-record path arriving from a premium biome.
+        // Every collected cell opens its roster - the octopus is one of the three species the
+        // seed raises exactly once, so this is also the single-record path from the reef.
         XCTAssertTrue(element(AccessibilityID.SpeciesRoster.root).waitForExistence(timeout: 5),
-                      "A premium biome's collected cell did not open its roster")
+                      "A Tropical Reef cell did not open its roster")
     }
 
     /// The toolbar's encyclopedia button pushes the species reference; back returns.

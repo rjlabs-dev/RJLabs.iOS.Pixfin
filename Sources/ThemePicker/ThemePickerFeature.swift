@@ -28,33 +28,16 @@ public struct ThemePickerFeature {
         var selectedTheme: SpeciesTheme?
         /// App-wide premium entitlement — written only by
         /// `SubscriptionService` implementations (purchase / restore /
-        /// launch reconcile / renewal updates). Reading the shared slice
-        /// means a paywall purchase unlocks this picker in place, with no
-        /// parent plumbing and no per-screen StoreKit read.
+        /// launch reconcile / renewal updates). Read for analytics only, where
+        /// `is_premium` means the standing tier.
         ///
-        /// Read for analytics, where `is_premium` means the standing tier, and
-        /// with the grace flag below for whether a biome is pickable.
+        /// **Every theme is pickable, and nothing here reads this to decide
+        /// so.** Four of the five cards used to be locked behind a "Premium"
+        /// badge on the free tier. The hard paywall is the only paywall now:
+        /// starting a tank is what requires a subscription, and that is decided
+        /// by the gate when the flow moves forward (`PremiumGate.allowsNewTank`),
+        /// never by a card.
         @Shared(.iapEntitlements) var entitlement: Entitlement
-        /// Whether this session was let past the hard paywall without paying -
-        /// an existing user seeing out the tank they had running. See
-        /// `PremiumGate`.
-        @Shared(.premiumGrace) var premiumGrace: Bool
-
-        /// Whether every biome is pickable. See `PremiumGate`: **anyone who can
-        /// see this screen has everything**, so today this is true for everybody
-        /// who reaches the step at all - opening the flow requires premium, and a
-        /// user inside their grace cannot open one.
-        ///
-        /// It reads the gate rather than the entitlement anyway, and that is the
-        /// point rather than ceremony: the entitlement alone would refuse a
-        /// grace user the moment `PremiumGate.allowsNewTank` ever admits one,
-        /// which is a plausible relaxation - grace is meant to unlock the lot, so
-        /// a flow it could start must not then lock four of its five cards. The
-        /// invariant holds here by construction instead of by nobody relaxing the
-        /// other rule.
-        var unlocksPremium: Bool {
-            PremiumGate.unlocksPremium(entitlement: entitlement, graceGranted: premiumGrace)
-        }
 
         /// Set when Continue is tapped with nothing chosen, cleared by the next
         /// choice. The step opens on no selection, so this is the only thing
@@ -80,7 +63,6 @@ public struct ThemePickerFeature {
             hasher.combine(selectedTheme)
             hasher.combine(selectionMissing)
             hasher.combine(entitlement)
-            hasher.combine(premiumGrace)
         }
     }
 
@@ -95,7 +77,6 @@ public struct ThemePickerFeature {
     @CasePathable
     public enum Delegate: Equatable, Sendable {
         case themeSelected(SpeciesTheme)
-        case subscribePromptTapped(SpeciesTheme)
     }
 
     public var body: some ReducerOf<Self> {
@@ -107,18 +88,11 @@ public struct ThemePickerFeature {
                 return .none
 
             case .onLoad:
-                // Analytics hook only — entitlement gating reads the
-                // app-wide @Shared slice, no per-screen StoreKit read.
+                // Analytics hook only.
                 return .none
 
             case let .themeTapped(theme):
-                if theme.isPremium && !state.unlocksPremium {
-                    return .send(.delegate(.subscribePromptTapped(theme)))
-                }
                 state.selectedTheme = theme
-                // A refused tap leaves it standing, deliberately: the user has
-                // still not chosen anything Continue could act on, so taking the
-                // line away would be answering a question they did not ask.
                 state.selectionMissing = false
                 return .none
 
@@ -146,18 +120,6 @@ public struct ThemePickerFeature {
                 ]
 
             case let .themeTapped(theme):
-                // The branch mirrors the reducer's gate, so a tap can never
-                // select a theme and report itself locked. The `is_premium`
-                // property below is a different question and stays the standing
-                // tier: a grace user is not premium, and an event that quietly
-                // started meaning "was let in" would be unreadable against every
-                // row recorded before it.
-                if theme.isPremium && !state.unlocksPremium {
-                    return [.track(.init(
-                        id: .themePickerLocked,
-                        properties: [.theme: .string(theme.analyticsName)]
-                    ))]
-                }
                 return [.track(.init(
                     id: .themePickerSelected,
                     properties: [
@@ -172,20 +134,15 @@ public struct ThemePickerFeature {
                     // used to arrive with Freshwater already chosen so Continue
                     // was reachable in one tap; it now demands a choice, and the
                     // only way to know whether that costs starts is to count the
-                    // taps it refuses. Read it against `theme_picker_viewed`, per
-                    // tier - a free user meeting four locked biomes is exactly
-                    // who is most likely to tap Continue hoping it means "the
-                    // free one".
+                    // taps it refuses. Read it against `theme_picker_viewed`.
                     return [.track(.init(
                         id: .themePickerContinueBlocked,
                         properties: [.isPremium: .bool(state.entitlement.isPremium)]
                     ))]
                 }
                 // `is_premium` on every step, not only the view and the tap above: the flow
-                // is a funnel read per tier - does a free user who meets four locked biomes
-                // still start a tank? - and a step without the tier leaves that funnel with a
-                // split denominator and a merged numerator. `theme` cannot stand in for it,
-                // since Freshwater is picked from both tiers.
+                // is a funnel read per tier, and a step without the tier leaves that funnel
+                // with a split denominator and a merged numerator.
                 return [.track(.init(
                     id: .themePickerContinued,
                     properties: [
@@ -296,7 +253,6 @@ struct ThemePickerScreenContent: View {
                 ThemeCell(
                     theme: theme,
                     isSelected: store.selectedTheme == theme,
-                    isLocked: theme.isPremium && !store.state.unlocksPremium,
                     onTap: { store.send(.themeTapped(theme)) }
                 )
             }
@@ -396,7 +352,6 @@ private struct ThemeCell: View {
 
     let theme: SpeciesTheme
     let isSelected: Bool
-    let isLocked: Bool
     let onTap: () -> Void
 
     /// Read here rather than inherited through `sceneOverlayForegroundStyle`,
@@ -446,15 +401,9 @@ private struct ThemeCell: View {
                         .sceneOverlayForegroundStyle(secondary: true)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    if isLocked {
-                        Text("ThemePicker.Locked.Subtitle", bundle: .module)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.tint)
-                            .padding(.top, 2)
-                    }
                 }
 
-                // Radio / lock lives in the outer HStack (not the title row) so
+                // The radio lives in the outer HStack (not the title row) so
                 // it's vertically centered against the whole card rather than
                 // pinned to the title. The subtitle's `maxWidth: .infinity` keeps
                 // the text column filling the width, pushing this to the trailing
@@ -474,11 +423,6 @@ private struct ThemeCell: View {
             //
             // The same water as the tile, so the card previews the row's scene
             // rather than a second, unrelated colour.
-            //
-            // Deliberately NOT dimmed for a locked theme: four of the five cards
-            // are locked, so dimming them would leave the feature helping only
-            // Freshwater, and the paid roster is the pitch (the Gallery's locked
-            // cells keep their names and silhouettes for the same reason).
             .background {
                 TankWaterGradient(
                     palette: NewTankFlowScene.swatchPalette(keyframe),
@@ -514,17 +458,12 @@ private struct ThemeCell: View {
             // own swatch.
             .foregroundStyle(glyphColor(journeyID: journeyID))
             .symbolRenderingMode(.hierarchical)
-            .opacity(isLocked ? 0.6 : 1.0)
             .accessibilityHidden(true)
     }
 
     @ViewBuilder
     private var trailingIndicator: some View {
-        if isLocked {
-            Image(systemName: "lock.fill")
-                .font(.title3)
-                .foregroundStyle(.tint)
-        } else if isSelected {
+        if isSelected {
             Image(systemName: "circle.inset.filled")
                 .font(.title2)
                 .foregroundStyle(Color.accentColor)
@@ -556,13 +495,11 @@ private struct ThemeCell: View {
     }
 
     private var strokeColor: Color {
-        if isSelected { return .accentColor }
-        if isLocked   { return .accentColor.opacity(0.5) }
-        return .secondary.opacity(0.2)
+        isSelected ? Color.accentColor : Color.secondary.opacity(0.2)
     }
 
     private var strokeWidth: CGFloat {
-        isSelected ? 2 : (isLocked ? 1 : 0.5)
+        isSelected ? 2 : 0.5
     }
 
     private var symbolName: String {

@@ -166,8 +166,8 @@ struct EncyclopediaFeatureTests {
         ])
     }
 
-    @Test("speciesTapped works for premium species even when user is free (marketing rule); tracks species_tapped")
-    func speciesTappedWorksForLockedSpeciesWhenFree() async {
+    @Test("speciesTapped opens a Tropical Reef species for a non-subscriber too - nothing in the catalog is locked")
+    func speciesTappedOpensEveryBiomeForANonSubscriber() async {
         let recorder = RecordingAnalyticsProvider()
         let initial = EncyclopediaFeature.State()
         initial.$entitlement.withLock { $0 = .notSubscribed }

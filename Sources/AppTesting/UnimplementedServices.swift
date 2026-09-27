@@ -219,7 +219,6 @@ public struct UnimplementedJourneyRepository: JourneyRepository {
             id: "",
             theme: theme,
             keyframes: [],
-            isPremium: false,
             displayNameKey: "",
             descriptionKey: ""
         )

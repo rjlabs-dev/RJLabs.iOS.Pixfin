@@ -64,7 +64,6 @@ struct GalleryListFeatureTests {
                 properties: [
                     .recordsCount:     .int(0),
                     .speciesCollected: .int(0),
-                    .freeCapApplies:   .bool(false),
                     .isPremium:        .bool(false),
                 ]
             )),
@@ -74,10 +73,7 @@ struct GalleryListFeatureTests {
     /// The reason the report moved off `.onLoad`: that closure runs before the base reducer,
     /// so it described the roster the *previous* load left behind - zero on a cold open, for
     /// every user, whatever their gallery held. A device log caught it plainly, with
-    /// `records_count: 0, free_cap_applies: false` two events before a
-    /// `gallery_species_tapped { raised_count: 6 }`. `free_cap_applies` is a conversion
-    /// flag, so it read false for every capped free user on the impression that opens their
-    /// session.
+    /// `records_count: 0` two events before a `gallery_species_tapped { raised_count: 6 }`.
     @Test("the cold-open report describes the roster that loaded, not the one before it")
     func coldOpenReportsTheSettledRoster() async {
         let recorder = RecordingAnalyticsProvider()
@@ -110,9 +106,6 @@ struct GalleryListFeatureTests {
                 properties: [
                     .recordsCount:     .int(4),
                     .speciesCollected: .int(1),
-                    // Four archived creatures on a free tier: the cap is biting, and this is
-                    // the flag that used to say otherwise on every launch.
-                    .freeCapApplies:   .bool(true),
                     .isPremium:        .bool(false),
                 ]
             )),
@@ -149,7 +142,7 @@ struct GalleryListFeatureTests {
         // survive.
         #expect(store.state.collection.speciesCollected == Self.catalog.count)
         #expect(store.state.collection.biomesComplete == SpeciesTheme.allCases.count)
-        #expect(store.state.collection.closestSection(unlockedOnly: false) == nil)
+        #expect(store.state.collection.closestSection() == nil)
     }
 
     // MARK: - Refreshing the snapshot
@@ -250,7 +243,6 @@ struct GalleryListFeatureTests {
                 properties: [
                     .recordsCount:     .int(1),
                     .speciesCollected: .int(1),
-                    .freeCapApplies:   .bool(false),
                     .isPremium:        .bool(false),
                 ]
             )),
@@ -312,138 +304,6 @@ struct GalleryListFeatureTests {
         ])
     }
 
-    @Test("a premium user reaches a single creature past the free tier's cap normally")
-    func speciesTappedCappedSingleRecordUnlockedForPremium() async {
-        let goldfish = Self.species("goldfish")
-        let betta = Self.species("betta")
-        let bettaRecord = Self.record(species: betta, index: 0)
-        let records = (0..<4).map { Self.record(species: goldfish, index: $0 + 1) } + [bettaRecord]
-        let store = Self.makeStore(records: records, entitlement: .lifetime, recorder: nil)
-
-        await store.send(.speciesTapped(betta))
-        // The roster, with its one row unveiled - the cap does not apply to a
-        // subscriber, so the creature behind it is reachable in one more tap.
-        await store.receive(\.delegate.openSpeciesRoster, betta)
-        #expect(store.state.lockedRecordIDs.isEmpty)
-    }
-
-    // MARK: - Regression: a free-biome cell must always open a screen
-
-    @Test("speciesTapped → a collected Freshwater species past the cap opens its roster")
-    func speciesTappedCappedFreshwaterCellOpensRoster() async {
-        let recorder = RecordingAnalyticsProvider()
-        let goldfish = Self.species("goldfish")
-        let guppy = Self.species("guppy")
-        // The state from the bug report: a free user well past the 3-creature
-        // cap whose Guppy cell holds exactly one aged-out creature. Freshwater
-        // is the free theme, so the cell draws bright and carries no lock badge
-        // - indistinguishable from the Goldfish cell beside it, which opens a
-        // roster - and yet tapping it used to land on the paywall.
-        let guppyRecord = Self.record(species: guppy, index: 0)
-        let records = [guppyRecord] + (1...5).map { Self.record(species: goldfish, index: $0) }
-        let store = Self.makeStore(records: records, recorder: recorder)
-
-        // Preconditions: the cap really is biting, and it really is this record
-        // that aged out. Without them the assertions below could pass for the
-        // wrong reason.
-        #expect(store.state.freeCapApplies)
-        #expect(store.state.lockedRecordIDs.contains(guppyRecord.id))
-
-        await store.send(.speciesTapped(guppy))
-        // The roster, not the entry: the cap stays enforced (the row arrives
-        // veiled) and stays visible, while the cell behaves like every other
-        // collected cell in an unlocked biome.
-        await store.receive(\.delegate.openSpeciesRoster, guppy)
-
-        await store.finish()
-        // And it reports as a species tap, because it reached a species screen.
-        #expect(await recorder.commands == [
-            .track(.init(
-                id: .gallerySpeciesTapped,
-                properties: [
-                    .speciesId:   .string("guppy"),
-                    .theme:       .string("freshwater"),
-                    .isCollected: .bool(true),
-                    .raisedCount: .int(1),
-                ]
-            )),
-        ])
-    }
-
-    @Test("no collected species in an unlocked biome fails to route a cell tap to a screen")
-    func noCollectedCellInAnUnlockedBiomeFailsToRoute() {
-        var state = GalleryListFeature.State()
-        state.catalog = Self.catalog
-        state.$entitlement.withLock { $0 = .notSubscribed }
-
-        // Three goldfish take every kept slot, leaving the Betta and Guppy cells
-        // holding exactly one aged-out record each - the shape the bug report is
-        // a single frame of. All three species stay collected, so all three must
-        // open a screen.
-        let betta = Self.species("betta")
-        let guppy = Self.species("guppy")
-        let goldfish = Self.species("goldfish")
-        let capped = [Self.record(species: betta, index: 0), Self.record(species: guppy, index: 1)]
-        state.records = capped + (2...4).map { Self.record(species: goldfish, index: $0) }
-
-        #expect(state.lockedRecordIDs == Set(capped.map(\.id)))
-
-        for species in [goldfish, betta, guppy] {
-            #expect(
-                state.route(for: species) == .roster,
-                "\(species.id) is collected in an unlocked biome and must open a screen"
-            )
-        }
-    }
-
-    @Test("the cap keeps three creatures the user can open, not three it has already locked by biome")
-    func capKeepsReachableCreaturesRatherThanStackingWithTheBiomeGate() {
-        var state = GalleryListFeature.State()
-        state.catalog = Self.catalog
-        state.$entitlement.withLock { $0 = .notSubscribed }
-
-        // The dev roster's shape, and any lapsed subscriber's: the three newest
-        // creatures are all in premium biomes. Taking the newest three of the
-        // whole roster spent every kept slot on creatures the biome gate was
-        // already withholding, so the banner promised three kept while every
-        // reachable row came out veiled - nothing readable anywhere.
-        let goldfish = Self.species("goldfish")
-        let betta = Self.species("betta")
-        let jellyfish = Self.species("jellyfish")
-        let reachable = (0..<2).map { Self.record(species: goldfish, index: $0) }
-            + [Self.record(species: betta, index: 2)]
-        state.records = reachable + (3..<6).map { Self.record(species: jellyfish, index: $0) }
-
-        // The cap withholds on its own account only: it takes the newest three
-        // creatures the user can actually open, so it never doubles up with a
-        // gate that has already withheld one.
-        #expect(state.lockedRecordIDs.isDisjoint(with: Set(reachable.map(\.id))))
-        #expect(state.capStatus == GalleryCapStatus(kept: 3, total: 6))
-        // And the free tier really can read them: Betta holds one unlocked
-        // record, Goldfish two - both reached through their roster, and neither
-        // veiled once there.
-        #expect(state.route(for: betta) == .roster)
-        #expect(state.route(for: goldfish) == .roster)
-        // The premium biome is still gated - by its own gate, which is correct.
-        #expect(state.route(for: jellyfish) == .lockedBiome)
-    }
-
-    @Test("capStatus reports what it actually kept when fewer than three creatures are reachable")
-    func capStatusCountsKeptRatherThanAssumingTheLimit() {
-        var state = GalleryListFeature.State()
-        state.catalog = Self.catalog
-        state.$entitlement.withLock { $0 = .notSubscribed }
-
-        // One Freshwater creature behind five premium-biome ones: the roster
-        // keeps one, so a banner claiming three would overstate it.
-        let goldfish = Self.species("goldfish")
-        let jellyfish = Self.species("jellyfish")
-        state.records = [Self.record(species: goldfish, index: 0)]
-            + (1..<6).map { Self.record(species: jellyfish, index: $0) }
-
-        #expect(state.capStatus == GalleryCapStatus(kept: 1, total: 6))
-    }
-
     @Test("speciesTapped → two or more creatures: opens the species roster")
     func speciesTappedMultipleRecordsOpensRoster() async {
         let goldfish = Self.species("goldfish")
@@ -454,31 +314,31 @@ struct GalleryListFeatureTests {
         await store.receive(\.delegate.openSpeciesRoster, goldfish)
     }
 
-    /// A locked biome is only reachable in the seconds on a fresh install before
-    /// StoreKit has answered - `PremiumGate` unlocks every biome for anybody who
-    /// can see the grid at all. The tap therefore goes nowhere, which is the
-    /// honest answer to a cell whose lock resolves itself: it used to open the
-    /// paywall, and there is no longer a paywall inside the app to open. It still
-    /// reports itself, so the case stays measurable if it ever stops being rare.
-    @Test("speciesTapped → locked biome: goes nowhere, and still reports itself")
-    func speciesTappedLockedBiomeGoesNowhere() async {
+    // MARK: - Nothing is locked
+
+    /// The grid used to lock the four paid biomes for a free user and cap their
+    /// roster at three creatures. The hard paywall is the only paywall now, so a
+    /// non-subscriber who can see this tab - somebody inside their grace, or on a
+    /// fresh install before StoreKit has answered - reaches everything a
+    /// subscriber does. These pin that, so a lock cannot quietly come back.
+    @Test("speciesTapped → a paid biome's species opens normally for a non-subscriber")
+    func speciesTappedPaidBiomeOpensForANonSubscriber() async {
         let recorder = RecordingAnalyticsProvider()
         let octopus = Self.species("octopus")
         let store = Self.makeStore(records: [], entitlement: .notSubscribed, recorder: recorder)
 
         await store.send(.speciesTapped(octopus))
+        await store.receive(\.delegate.openSpeciesPreview, octopus)
 
         await store.finish()
-        let recorded = await recorder.commands
-        // A locked tap reports itself as a locked tap: folding it into
-        // `gallery_species_tapped` would make the browse funnel count taps that
-        // never reached a species.
-        #expect(recorded == [
+        #expect(await recorder.commands == [
             .track(.init(
-                id: .galleryLockedBiomeTapped,
+                id: .gallerySpeciesTapped,
                 properties: [
-                    .theme:     .string("tropical-reef"),
-                    .speciesId: .string("octopus"),
+                    .speciesId:   .string("octopus"),
+                    .theme:       .string("tropical-reef"),
+                    .isCollected: .bool(false),
+                    .raisedCount: .int(0),
                 ]
             )),
         ])
@@ -491,6 +351,41 @@ struct GalleryListFeatureTests {
 
         await store.send(.speciesTapped(octopus))
         await store.receive(\.delegate.openSpeciesPreview, octopus)
+    }
+
+    /// The shape of the old cap: a non-subscriber past three creatures, whose
+    /// Guppy cell holds one creature the cap used to veil. It opens its roster
+    /// like every other collected cell, and nothing on the way is withheld.
+    @Test("speciesTapped → a non-subscriber past three creatures still opens every collected species")
+    func speciesTappedPastThreeCreaturesOpensRoster() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = Self.species("goldfish")
+        let guppy = Self.species("guppy")
+        let jellyfish = Self.species("jellyfish")
+        let records = [Self.record(species: guppy, index: 0)]
+            + (1...5).map { Self.record(species: goldfish, index: $0) }
+            + [Self.record(species: jellyfish, index: 6)]
+        let store = Self.makeStore(records: records, entitlement: .notSubscribed, recorder: recorder)
+
+        for species in [goldfish, guppy, jellyfish] {
+            #expect(store.state.route(for: species) == .roster, "\(species.id) must open its roster")
+        }
+
+        await store.send(.speciesTapped(guppy))
+        await store.receive(\.delegate.openSpeciesRoster, guppy)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .gallerySpeciesTapped,
+                properties: [
+                    .speciesId:   .string("guppy"),
+                    .theme:       .string("freshwater"),
+                    .isCollected: .bool(true),
+                    .raisedCount: .int(1),
+                ]
+            )),
+        ])
     }
 
     @Test("browseSpeciesTapped opens the encyclopedia and tracks it")
@@ -530,11 +425,11 @@ struct GalleryListFeatureTests {
         }
     }
 
-    @Test("shareRosterTapped → free tier shares exactly the three kept creatures")
-    func shareRosterFreeSharesThree() async {
+    /// A free user's card used to draw only the three creatures the cap kept.
+    /// Nothing is capped now, so a non-subscriber shares the whole roster too.
+    @Test("shareRosterTapped → a non-subscriber shares every creature as well")
+    func shareRosterNonSubscriberSharesAll() async {
         let sharing = RecordingSharingService()
-        // Freshwater, so all five are reachable and the cap is the only thing
-        // deciding which three the card draws.
         let goldfish = Self.species("goldfish")
         let store = Self.makeStore(
             records: (0..<5).map { Self.record(species: goldfish, index: $0) },
@@ -547,10 +442,8 @@ struct GalleryListFeatureTests {
 
         let shared = await sharing.shared
         if case let .creatureRoster(creatures, total) = shared.first {
-            // A creature the app has locked must not leak into a shared image
-            // either, so the card's own total is the visible count.
-            #expect(creatures.count == 3)
-            #expect(total == 3)
+            #expect(creatures.count == 5)
+            #expect(total == 5)
         } else {
             Issue.record("expected a creatureRoster share")
         }
@@ -569,70 +462,10 @@ struct GalleryListFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    // MARK: - Colour morphs and the free cap
-
-    /// A creature wearing a colour morph counts toward the three like any other,
-    /// and the kept set is simply the newest three. A morph used to be preferred
-    /// within those three, so that nothing somebody had paid $0.99 to commission
-    /// was veiled before a canonical creature was - but every morph is free now,
-    /// so a creature wearing one is not one anybody paid for, and the preference
-    /// would be picking a winner on nothing.
-    ///
-    /// The visible consequence, asserted below, is that the newest three are kept
-    /// whatever they are wearing, so a morph on the oldest record is veiled like
-    /// any other old creature - and it still keeps three, never a fourth.
-    @Test("a creature wearing a morph counts toward the three like any other")
-    func morphCountsTowardTheCapLikeAnyOther() {
-        var state = GalleryListFeature.State()
-        let goldfish = Self.species("goldfish")
-        var roster = (0..<5).map { Self.record(species: goldfish, index: $0) }
-        // The oldest record: the one the preference used to keep, at the
-        // third-newest's expense.
-        roster[0] = Self.wearing(roster[0], variantID: "shubunkin")
-        state.records = roster
-        state.$entitlement.withLock { $0 = .notSubscribed }
-
-        #expect(state.lockedRecordIDs == [roster[0].id, roster[1].id])
-        #expect(state.capStatus == GalleryCapStatus(kept: 3, total: 5))
-    }
-
-    @Test("a lapsed subscriber under the limit still sees no cap banner")
-    func capBannerHiddenWhenOnlyTheBiomeGateWithholds() {
-        var state = GalleryListFeature.State()
-        state.catalog = BundledSpeciesRepository().allSpecies()
-        state.records = [
-            Self.record(species: Self.species("jellyfish"), index: 0),
-            Self.record(species: Self.species("octopus"), index: 1),
-        ]
-        state.$entitlement.withLock { $0 = .notSubscribed }
-
-        #expect(state.lockedRecordIDs.count == 2, "both are premium-biome creatures")
-        #expect(!state.freeCapApplies, "two creatures is under the cap; the biome gate did this")
-    }
-
-    /// A morph exempts a creature from nothing, the **biome gate** included: a
-    /// premium-biome creature stays locked on the free tier whatever it is
-    /// wearing. No premium-biome species has a morph today, so this is the guard
-    /// for the day one does.
-    @Test("a creature wearing a morph in a locked biome stays locked")
-    func morphStillObeysTheBiomeGate() {
-        var state = GalleryListFeature.State()
-        state.catalog = BundledSpeciesRepository().allSpecies()
-        let premium = Self.wearing(
-            Self.record(species: Self.species("jellyfish"), index: 0),
-            variantID: "shubunkin"
-        )
-        state.records = [premium]
-        state.$entitlement.withLock { $0 = .notSubscribed }
-
-        #expect(state.lockedRecordIDs.contains(premium.id))
-    }
-
-    /// The roster share card draws the kept set, in the colours each creature was
-    /// raised in: a kept morph is posted as that morph, and a veiled one is not
-    /// posted at all, whatever it is wearing.
-    @Test("the shareable roster draws a kept creature's morph, and never a veiled one")
-    func shareableRosterDrawsKeptMorphs() {
+    /// The roster card draws each creature in the colours it was raised in,
+    /// newest first - the oldest included, which the cap used to leave off.
+    @Test("the shareable roster draws every creature in its own morph, newest first")
+    func shareableRosterDrawsEveryMorph() {
         var state = GalleryListFeature.State()
         let goldfish = Self.species("goldfish")
         var roster = (0..<5).map { Self.record(species: goldfish, index: $0) }
@@ -642,80 +475,9 @@ struct GalleryListFeatureTests {
         state.$entitlement.withLock { $0 = .notSubscribed }
 
         let shared = state.shareableRoster
-        #expect(shared.first { $0.id == roster[4].id }?.variantID == "sarasa")
-        #expect(!shared.contains { $0.id == roster[0].id })
-    }
-
-    // MARK: - State helpers
-
-    @Test("lockedRecordIDs: free tier locks everything past the newest three")
-    func lockedRecordIDsFreeTier() {
-        var state = GalleryListFeature.State()
-        state.records = Self.roster(count: 5)
-        state.$entitlement.withLock { $0 = .notSubscribed }
-        // `catalog` is deliberately left empty: with no theme information the
-        // reachability filter stands down and the cap takes the newest three of
-        // the whole roster, which is the plain rule this asserts.
-
-        let kept = state.sortedRecords.prefix(3).map(\.id)
-        let locked = state.sortedRecords.dropFirst(3).map(\.id)
-
-        #expect(state.lockedRecordIDs == Set(locked))
-        #expect(kept.allSatisfy { !state.lockedRecordIDs.contains($0) })
-        #expect(state.freeCapApplies)
-        #expect(state.capStatus == GalleryCapStatus(kept: 3, total: 5))
-    }
-
-    @Test("lockedRecordIDs: premium locks nothing and shows no cap banner")
-    func lockedRecordIDsPremium() {
-        var state = GalleryListFeature.State()
-        state.records = Self.roster(count: 12)
-        state.$entitlement.withLock { $0 = .lifetime }
-
-        #expect(state.lockedRecordIDs.isEmpty)
-        #expect(state.freeCapApplies == false)
-        #expect(state.capStatus == nil)
-    }
-
-    @Test("capStatus is nil at or below the cap, so the banner never appears early")
-    func capStatusNilAtOrBelowLimit() {
-        var state = GalleryListFeature.State()
-        state.$entitlement.withLock { $0 = .notSubscribed }
-        for count in 0...3 {
-            state.records = Self.roster(count: count)
-            #expect(state.capStatus == nil)
-            #expect(state.lockedRecordIDs.isEmpty)
-        }
-    }
-
-    @Test("isUnlocked: only Freshwater is reachable on the free tier; all biomes on premium")
-    func isUnlockedPerTheme() {
-        let state = GalleryListFeature.State()
-        state.$entitlement.withLock { $0 = .notSubscribed }
-        #expect(state.isUnlocked(.freshwater))
-        #expect(state.isUnlocked(.tropicalReef) == false)
-        #expect(state.isUnlocked(.amazon) == false)
-
-        state.$entitlement.withLock { $0 = .lifetime }
-        #expect(SpeciesTheme.allCases.allSatisfy { state.isUnlocked($0) })
-    }
-
-    @Test("a collected species stays collected once the cap bites")
-    func cappedRecordsStillFillTheirCell() {
-        var state = GalleryListFeature.State()
-        state.catalog = Self.catalog
-        state.$entitlement.withLock { $0 = .notSubscribed }
-        // Four goldfish: the oldest is past the cap.
-        let goldfish = Self.species("goldfish")
-        state.records = (0..<4).map { Self.record(species: goldfish, index: $0) }
-
-        #expect(state.lockedRecordIDs.count == 1)
-        // The cap is on creatures, never on slots - taking a filled cell back
-        // would undo something the user had already earned.
-        let entry = state.collection.entry(forSpeciesID: "goldfish")
-        #expect(entry?.isCollected == true)
-        #expect(entry?.raisedCount == 4)
-        #expect(state.collection.speciesCollected == 1)
+        #expect(shared.map(\.id) == roster.reversed().map(\.id))
+        #expect(shared.first?.variantID == "sarasa")
+        #expect(shared.last?.variantID == "shubunkin")
     }
 
     // MARK: - Helpers

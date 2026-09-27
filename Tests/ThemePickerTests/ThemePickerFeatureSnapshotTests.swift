@@ -56,6 +56,10 @@ struct ThemePickerFeatureSnapshotTests {
         }
     }
 
+    /// The `free*` variants used to draw four of the five cards locked, each with
+    /// a "Premium" line and a lock in place of its radio. Nothing past the hard
+    /// paywall is locked now, so they render as the premium ones do and stand as
+    /// the guard that a non-subscriber meets no lock here.
     enum Variant: String, CaseIterable, Sendable {
         case freeNoSelection
         case freeWithFreshwaterSelected

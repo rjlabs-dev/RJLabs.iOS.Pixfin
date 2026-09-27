@@ -102,8 +102,8 @@ public enum UITestLaunchArgument: String {
     /// put it on the Pixfin scheme's Run arguments.
     case seedUnseenChangelog = "uitest-seed-unseen-changelog"
 
-    /// Seed a premium entitlement (`.lifetime`) so premium themes/journeys are unlocked
-    /// without a real purchase.
+    /// Seed a premium entitlement (`.lifetime`) so the hard paywall lets the run in without a
+    /// real purchase.
     case premiumEntitlement = "uitest-premium-entitlement"
 
     /// Start on the free tier with the in-process subscription mock, so the paywall purchase

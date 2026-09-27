@@ -7,7 +7,7 @@ import Foundation
 /// journey is a separate, swappable visual + narrative track that drives the
 /// per-segment scene shift as the steps bar fills. The same theme can host
 /// many journeys: the bundled `freshwater-drift` is a quiet pond, but a future
-/// `koi-pond` or `reed-marsh` premium journey would also be `.freshwater`.
+/// `koi-pond` or `reed-marsh` journey would also be `.freshwater`.
 ///
 /// **Why journey ≠ theme.** The original v1 design pegged each tank's visual
 /// progression to a single property (theme), with hue rotation as the only
@@ -15,9 +15,9 @@ import Foundation
 /// scale to richer ideas like "fish navigates the wreck of the Titanic" where
 /// the user needs to see distinct scenery sweep past at each segment. By
 /// separating journey from theme we can:
-///   1. Keep the existing free freshwater visual exactly (it's just
+///   1. Keep the existing freshwater visual exactly (it's just
 ///      `freshwater-drift`, the default journey for that theme).
-///   2. Sell additional journeys per theme as premium content (e.g.
+///   2. Ship additional journeys per theme as new subscriber content (e.g.
 ///      `reef-dive` for tropical reef, `titanic-descent` for deep sea).
 ///   3. Let a single keyframe carry distinct gradients, scenery, particle
 ///      layers, and lighting at each segment — not just a hue shift.
@@ -27,8 +27,8 @@ import Foundation
 /// bundle forever, even if we discontinue selling it. Existing tanks
 /// (in-progress and archived) reference journeys by id; a missing journey
 /// would break the scene rendering of every tank that referenced it. To
-/// retire a journey without breaking history, flip its `isPremium` to `true`
-/// (or make it un-selectable in the picker) but keep the entry in the bundle.
+/// retire a journey without breaking history, make it un-selectable in the
+/// picker but keep the entry in the bundle.
 ///
 /// **Codable schema is additive-only.** All non-essential keyframe fields
 /// are optional or default-empty so that a `Tank` archived in an older app
@@ -72,14 +72,6 @@ public struct Journey: Identifiable, Hashable, Codable, Sendable {
     /// `tankOrdinal`.
     public let segmentsPerBar: Int
 
-    /// Premium gating for the journey. Independent of theme premium-ness:
-    /// a free-theme journey can still be premium (e.g. a special-event koi
-    /// pond), and a premium-theme journey can in theory be free (e.g. an
-    /// introductory deep-sea sample). Soft-revoke semantics — flipping this
-    /// to `true` after release does NOT take the journey away from existing
-    /// tanks; it only restricts new tanks from picking it.
-    public let isPremium: Bool
-
     /// Localization key (resolved against the SharedUI bundle's `Localizable.xcstrings`)
     /// for the user-visible journey name shown in the picker, on completion
     /// receipts, and on a gallery species roster's rows. Stored as a key (not a
@@ -103,7 +95,6 @@ public struct Journey: Identifiable, Hashable, Codable, Sendable {
         theme: SpeciesTheme,
         keyframes: [Keyframe],
         segmentsPerBar: Int = 5,
-        isPremium: Bool,
         displayNameKey: String,
         descriptionKey: String
     ) {
@@ -111,7 +102,6 @@ public struct Journey: Identifiable, Hashable, Codable, Sendable {
         self.theme = theme
         self.keyframes = keyframes
         self.segmentsPerBar = max(1, segmentsPerBar)
-        self.isPremium = isPremium
         self.displayNameKey = displayNameKey
         self.descriptionKey = descriptionKey
     }
@@ -121,8 +111,12 @@ public struct Journey: Identifiable, Hashable, Codable, Sendable {
     /// Backwards-compatible decoder so a `Journey` payload from a build
     /// that pre-dates `segmentsPerBar` decodes (defaults to 5). Same
     /// rationale as `Tank.init(from:)` — schema must stay additive.
+    ///
+    /// A payload from before the hard paywall also carries `isPremium`, which
+    /// gated the journey on the picker. Nothing is locked any more, so the key
+    /// is no longer read, and an unknown key is ignored rather than refused.
     private enum CodingKeys: String, CodingKey {
-        case id, theme, keyframes, segmentsPerBar, isPremium, displayNameKey, descriptionKey
+        case id, theme, keyframes, segmentsPerBar, displayNameKey, descriptionKey
     }
 
     public init(from decoder: Decoder) throws {
@@ -131,7 +125,6 @@ public struct Journey: Identifiable, Hashable, Codable, Sendable {
         self.theme = try c.decode(SpeciesTheme.self, forKey: .theme)
         self.keyframes = try c.decode([Keyframe].self, forKey: .keyframes)
         self.segmentsPerBar = try c.decodeIfPresent(Int.self, forKey: .segmentsPerBar) ?? 5
-        self.isPremium = try c.decode(Bool.self, forKey: .isPremium)
         self.displayNameKey = try c.decode(String.self, forKey: .displayNameKey)
         self.descriptionKey = try c.decode(String.self, forKey: .descriptionKey)
     }

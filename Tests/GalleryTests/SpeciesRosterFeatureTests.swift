@@ -9,10 +9,9 @@ import Testing
 
 @testable import Gallery
 
-/// Covers the per-species roster - the screen reached when one grid cell holds
-/// two or more creatures. Its whole reason to exist is that every row is the
-/// same species, so the tests here are about which row goes where and which
-/// rows the free cap has taken away, not about rendering.
+/// Covers the per-species roster - the screen every collected grid cell opens.
+/// Its whole reason to exist is that every row is the same species, so the tests
+/// here are about which row goes where, not about rendering.
 @MainActor
 struct SpeciesRosterFeatureTests {
 
@@ -45,7 +44,6 @@ struct SpeciesRosterFeatureTests {
 
     private static func makeStore(
         records: [GalleryRecord],
-        lockedRecordIDs: Set<UUID> = [],
         journeyRepository: any JourneyRepository & Sendable = UnimplementedJourneyRepository(),
         sharingService: any SharingService & Sendable = InertSharingService(),
         recorder: RecordingAnalyticsProvider? = nil
@@ -53,8 +51,7 @@ struct SpeciesRosterFeatureTests {
         TestStore(
             initialState: SpeciesRosterFeature.State(
                 species: species("goldfish"),
-                records: records,
-                lockedRecordIDs: lockedRecordIDs
+                records: records
             )
         ) {
             SpeciesRosterFeature()
@@ -104,9 +101,8 @@ struct SpeciesRosterFeatureTests {
         ])
     }
 
-    /// Popping an archived entry above the roster, or dismissing a paywall opened from a
-    /// capped row, reveals the roster again - and the view event has to follow the screen,
-    /// or the two stop counting the same thing for this destination.
+    /// Popping an archived entry above the roster reveals it again - and the view event has
+    /// to follow the screen, or the two stop counting the same thing for this destination.
     ///
     /// The track WITHOUT a screen is the assertion. The hosting stack announces that, being
     /// the only thing that can see what a pop revealed; announcing it here too would double
@@ -177,27 +173,35 @@ struct SpeciesRosterFeatureTests {
         ])
     }
 
-    /// A veiled row goes nowhere. It used to open the paywall; under the hard
-    /// gate the veil only appears in the seconds on a fresh install before
-    /// StoreKit has answered, and there is no longer a paywall inside the app to
-    /// open. What must not happen is the entry opening anyway, which is what this
-    /// pins - including through an accessibility activation, which is how a stale
-    /// view slips past a view-layer guard.
-    @Test("a capped row's tap opens nothing, even via VoiceOver")
-    func lockedRecordTappedOpensNothing() async {
+    /// A free user's creatures past the third used to be veiled here, their rows
+    /// opening nothing. The hard paywall is the only paywall now, so the oldest of
+    /// five - the row the cap veiled first - opens its entry like any other.
+    @Test("the oldest of five creatures opens its entry - nothing past the third is veiled")
+    func oldestRecordOpensEntry() async {
         let recorder = RecordingAnalyticsProvider()
-        let record = Self.record(species: Self.species("goldfish"), index: 0)
-        let store = Self.makeStore(
-            records: [record],
-            lockedRecordIDs: [record.id],
-            recorder: recorder
-        )
+        let goldfish = Self.species("goldfish")
+        let records = (0..<5).map { Self.record(species: goldfish, index: $0) }
+        let oldest = records[0]
+        // Newest-matured first, as the gallery hands them down.
+        let store = Self.makeStore(records: Array(records.reversed()), recorder: recorder)
 
-        await store.send(.recordTapped(record))
+        await store.send(.recordTapped(oldest))
+        await store.receive(\.delegate.openEntry, oldest)
 
         await store.finish()
-        // A locked row was never a record view, so it must not report one.
-        #expect(await recorder.commands == [])
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .galleryRecordTapped,
+                properties: [
+                    .tankId:         .string(oldest.tankID.uuidString),
+                    .speciesId:      .string("goldfish"),
+                    .theme:          .string("freshwater"),
+                    .tankOrdinal:    .int(1),
+                    .journeyId:      .string("freshwater-drift"),
+                    .daysToComplete: .int(5),
+                ]
+            )),
+        ])
     }
 
     // MARK: - Share
@@ -249,76 +253,5 @@ struct SpeciesRosterFeatureTests {
                 ]
             )),
         ])
-    }
-
-    // MARK: - State helpers
-
-    @Test("isLocked reads the ids handed down by the gallery, not a rule of its own")
-    func isLockedReadsHandedDownIDs() {
-        let goldfish = Self.species("goldfish")
-        let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
-        let state = SpeciesRosterFeature.State(
-            species: goldfish,
-            records: records,
-            lockedRecordIDs: [records[2].id]
-        )
-        state.$entitlement.withLock { $0 = .notSubscribed }
-
-        #expect(state.isLocked(records[0]) == false)
-        #expect(state.isLocked(records[1]) == false)
-        #expect(state.isLocked(records[2]))
-    }
-
-    /// The regression behind "the screen is not refreshed after the purchase".
-    ///
-    /// `lockedRecordIDs` is a snapshot taken when this screen was pushed, so a
-    /// purchase made *from* a locked row - the tap that opens the paywall in the
-    /// first place - left the rows that prompted it still veiled: the gallery
-    /// grid underneath unlocked in place off the shared slice, and the roster
-    /// the user was actually looking at did not.
-    ///
-    /// The state is deliberately left holding its stale set rather than being
-    /// rebuilt, because that is exactly the shape the bug had: nothing pushes a
-    /// fresh one down, so the entitlement has to be what decides.
-    @Test("going premium releases every locked row without the handed-down set changing")
-    func premiumReleasesLockedRowsWithoutANewSet() {
-        let goldfish = Self.species("goldfish")
-        let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
-        let state = SpeciesRosterFeature.State(
-            species: goldfish,
-            records: records,
-            lockedRecordIDs: [records[1].id, records[2].id]
-        )
-        state.$entitlement.withLock { $0 = .notSubscribed }
-        #expect(state.isLocked(records[1]))
-        #expect(state.isLocked(records[2]))
-
-        state.$entitlement.withLock { $0 = .lifetime }
-
-        #expect(state.lockedRecordIDs == [records[1].id, records[2].id],
-                "the handed-down snapshot is untouched - the entitlement is what releases the rows")
-        #expect(state.isLocked(records[0]) == false)
-        #expect(state.isLocked(records[1]) == false, "a purchase must release the row that prompted it")
-        #expect(state.isLocked(records[2]) == false)
-    }
-
-    /// A trial is premium too. The free-tier mock the paywall's own UI test buys
-    /// through returns `.trialActive` for either recurring plan, so gating on
-    /// `.lifetime` alone would pass the test above and still leave every row
-    /// veiled for the plan most people actually take.
-    @Test("a trial releases the rows exactly as a paid entitlement does")
-    func trialAlsoReleasesLockedRows() {
-        let goldfish = Self.species("goldfish")
-        let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
-        let state = SpeciesRosterFeature.State(
-            species: goldfish,
-            records: records,
-            lockedRecordIDs: [records[2].id]
-        )
-        state.$entitlement.withLock {
-            $0 = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 4_102_444_800)))
-        }
-
-        #expect(state.isLocked(records[2]) == false)
     }
 }

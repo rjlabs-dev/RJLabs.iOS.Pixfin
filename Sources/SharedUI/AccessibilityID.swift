@@ -497,23 +497,18 @@ public enum AccessibilityID {
         public static let calendarNextMonth = "progress.calendar.next-month"
     }
 
-    /// `GalleryListFeature` — the species collection grid, its progress header, the free-tier
-    /// cap banner, and the "Browse all species" link.
+    /// `GalleryListFeature` — the species collection grid, its progress header, and the
+    /// "Browse all species" link.
     public enum Gallery {
         /// Root anchor (on the list `ScrollView`); assert visible to confirm the Gallery tab is
         /// shown — a Tank test also uses it to check the creatures pill switched tabs.
         public static let root = "gallery"
-        /// A reachable species cell, keyed by the stable `Species.id`. Covers both the raised and
-        /// the not-yet-raised states: which of the two it is decides where the tap lands, and a
+        /// A species cell, keyed by the stable `Species.id`. Covers both the raised and the
+        /// not-yet-raised states: which of the two it is decides where the tap lands, and a
         /// suite that wants one specific species needs the id, not a positional `boundBy:`.
         /// (Positional selection stopped working when the grid became catalog-ordered rather than
         /// newest-first.)
         public static func cell(_ speciesID: String) -> String { "gallery.cell.\(speciesID)" }
-        /// A species cell in a biome the user has not subscribed to — its tap opens the paywall
-        /// rather than a species screen. Premium users have none.
-        public static func lockedCell(_ speciesID: String) -> String {
-            "gallery.locked-cell.\(speciesID)"
-        }
         /// One biome's block in the grid, keyed by theme. Assert its existence to confirm the
         /// whole catalog rendered, not just the collected part of it.
         public static func section(_ theme: SpeciesTheme) -> String {
@@ -525,9 +520,6 @@ public enum AccessibilityID {
             case .amazon:       "gallery.section.amazon"
             }
         }
-        /// The free-tier cap banner on the header — shown only past 3 archived creatures on the
-        /// free tier, and routes to the paywall.
-        public static let capBanner = "gallery.cap-banner"
         /// The toolbar button that pushes the encyclopedia. It sat beneath the grid until the
         /// collection rework put 32 cells and five section headers above it; a browse destination
         /// you have to scroll past everything to reach is one nobody reaches.
@@ -546,12 +538,9 @@ public enum AccessibilityID {
     public enum SpeciesRoster {
         /// Root anchor (on the roster `ScrollView`); assert visible to confirm the push landed.
         public static let root = "species-roster"
-        /// One raising. Every reachable row carries this id, so a suite counts them or taps one
-        /// via `boundBy:`.
+        /// One raising. Every row carries this id, so a suite counts them or taps one via
+        /// `boundBy:`.
         public static let row = "species-roster.row"
-        /// A row past the free-tier 3-creature cap — tapping it opens the paywall instead of the
-        /// entry detail. Premium users have none.
-        public static let lockedRow = "species-roster.locked-row"
     }
 
     /// `GalleryEntryFeature` — the archived-creature detail pushed when a gallery cell is tapped.
@@ -569,24 +558,13 @@ public enum AccessibilityID {
     }
 
     /// `EncyclopediaFeature` — the browsable species reference, pushed from Gallery's
-    /// "Browse all species" row. Themed sections; premium sections are locked on the free tier.
+    /// "Browse all species" button. One themed section per biome, every one of them readable.
     public enum Encyclopedia {
         /// Root anchor (on the list `ScrollView`); assert visible to confirm the push landed.
         public static let root = "encyclopedia"
-        /// A species row in an unlocked section — tapping it pushes the species detail onto the
-        /// navigation stack. Keyed by the stable `Species.id` (kebab-case, frozen post-ship).
+        /// A species row — tapping it pushes the species detail onto the navigation stack.
+        /// Keyed by the stable `Species.id` (kebab-case, frozen post-ship).
         public static func speciesCell(_ id: String) -> String { "encyclopedia.species.\(id)" }
-        /// The locked-section cell a free user sees for a premium theme — tapping it opens the
-        /// paywall. Keyed by theme.
-        public static func lockedSection(_ theme: SpeciesTheme) -> String {
-            switch theme {
-            case .freshwater:   "encyclopedia.locked.freshwater"
-            case .tropicalReef: "encyclopedia.locked.tropical-reef"
-            case .deepSea:      "encyclopedia.locked.deep-sea"
-            case .satoyama:     "encyclopedia.locked.satoyama"
-            case .amazon:       "encyclopedia.locked.amazon"
-            }
-        }
         /// The pushed species detail screen (root anchor on its `ScrollView`). Dismissed via the
         /// system back chevron, so there's no dedicated close-button id.
         public static let speciesDetail = "encyclopedia.species-detail"
@@ -651,14 +629,6 @@ public enum AccessibilityID {
     public enum Settings {
         /// Root anchor (on the list `ScrollView`); assert visible to confirm the Settings tab.
         public static let root = "settings"
-        /// "Current Plan" row — opens the paywall on the free tier (manage sheet for subscribers).
-        public static let subscriptionRow = "settings.subscription"
-        /// "Restore Purchases" row, and the inline result message it shows afterwards.
-        public static let restoreRow = "settings.restore"
-        public static let restoreMessage = "settings.restore-message"
-        /// "Redeem a code" row under Restore - opens Apple's offer-code sheet. Only a free
-        /// user has it; anyone already premium has nothing a code could add.
-        public static let redeemCodeRow = "settings.redeem-code"
         /// Permissions-section rows showing connection status. Each is a `Button` whose accessibility
         /// label combines its title with the status text ("Apple Health, Not connected" /
         /// "Notifications, Disabled") — a denied-permission test asserts that suffix. Tapping

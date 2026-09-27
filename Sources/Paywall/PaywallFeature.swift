@@ -117,9 +117,8 @@ public struct PaywallFeature {
     /// "does this convert better on someone's third tank than on their first"
     /// had no column to group by. `tank_id` is what makes it joinable to that
     /// tank's own lifecycle; `tank_ordinal` is the one that reads on its own,
-    /// because every lever the paywall has is keyed to it - the free gallery cap
-    /// bites at tank four, and the guided placements fire at completions 1, 3,
-    /// 6, 9.
+    /// because it says how far into Pixfin somebody was when the door closed -
+    /// on a completed first tank, or on their tenth.
     ///
     /// **On every event, because that question is a rate.** It rode
     /// `paywall_viewed` alone at first, which answered "how many views per
@@ -350,7 +349,7 @@ public struct PaywallFeature {
         /// Which surface opened this paywall. Set once at presentation and
         /// never mutated; every conversion event reads it.
         public let entryPoint: PaywallEntryPoint
-        /// See `Presentation`. Settings, onboarding and recurring tank prompts use `.guided`.
+        /// See `Presentation`. Every gate seats `.guided`; nothing constructs `.standard` now.
         public let presentation: Presentation
 
         /// Whether this presentation's guided flow opens on the carousel: every one but
@@ -840,8 +839,8 @@ public struct PaywallFeature {
         return name.isEmpty ? nil : name
     }
 
-    /// Purchase / restore failure as a case rather than resolved copy — see the
-    /// note on `SettingsFeature.RestoreMessage`. A `String` assigned here would
+    /// Purchase / restore failure as a case rather than resolved copy, so the view
+    /// can localize it through the environment. A `String` assigned here would
     /// be resolved in the process language when the reducer ran, so it couldn't
     /// follow the environment locale at render.
     public enum ErrorMessage: Equatable, Sendable {
@@ -1609,9 +1608,10 @@ public struct PaywallFeature {
             // subscriber reads, per surface, as an impression followed by a dismissal, which
             // is indistinguishable from an abandonment.
             //
-            // Note this family is the paywall's alone: Settings' own Restore Purchases row
-            // fires `settings_restore_*`, so these rows never mix two surfaces and the entry
-            // point is separating paywall presentations from each other.
+            // Note this family is the paywall's alone: the tour's first page reports its
+            // restore as `onboarding_restore_*` (and Settings' Restore Purchases row, while
+            // it existed, as `settings_restore_*`), so these rows never mix two surfaces and
+            // the entry point is separating paywall presentations from each other.
             case .restoreTapped:
                 guard !state.isLoading, !state.isRestoring else { return [] }
                 return [.track(.init(

@@ -23,18 +23,9 @@ struct GalleryHeaderView: View {
     let collection: SpeciesCollection
     let creaturesRaised: Int
     let daysActive: Int
-    /// Drops premium biomes from the nudge: pointing a free user at a set they
-    /// cannot start is an advert, not a nudge, and the locked cells are already
-    /// making that pitch.
-    let isPremium: Bool
-    /// Non-nil only while the free cap is biting - which, under the hard
-    /// paywall, is only the seconds on a fresh install before StoreKit has
-    /// answered. It is no longer tappable: the banner used to open the paywall,
-    /// and there is no longer a paywall to open from inside the app.
-    let capStatus: GalleryCapStatus?
 
     private var closest: SpeciesCollection.Section? {
-        collection.closestSection(unlockedOnly: !isPremium)
+        collection.closestSection()
     }
 
     var body: some View {
@@ -52,10 +43,6 @@ struct GalleryHeaderView: View {
                     singularKey: "Gallery.Stats.DaysActive.One",
                     pluralKey: "Gallery.Stats.DaysActive.Other"
                 )
-            }
-
-            if let capStatus {
-                GalleryCapBanner(status: capStatus)
             }
         }
     }

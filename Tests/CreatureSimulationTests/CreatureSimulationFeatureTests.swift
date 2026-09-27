@@ -1203,7 +1203,6 @@ extension CreatureSimulationFeatureTests {
             )
         },
         segmentsPerBar: 5,
-        isPremium: false,
         displayNameKey: "Journey.FreshwaterDrift.Name",
         descriptionKey: "Journey.FreshwaterDrift.Description"
     )

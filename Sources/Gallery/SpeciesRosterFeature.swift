@@ -10,8 +10,11 @@ import SwiftUI
 ///
 /// Reached from **every collected species cell**, a raising of one included:
 /// the grid is predictable only if identical-looking cells land on the same kind
-/// of screen, and a list of one still carries the header's "Raised 1 time" and
-/// the free cap's lock veil - which is drawn on a row, and nowhere else.
+/// of screen, and a list of one still carries the header's "Raised 1 time".
+///
+/// **Every row opens.** A free user's creatures past the third used to be veiled
+/// here, with the row withholding its entry; the hard paywall is the only
+/// paywall now, and anyone who can reach this screen keeps every creature.
 ///
 /// The design problem this screen solves: every creature here is the same
 /// species, so the sprite, the scientific name and the growth ladder are
@@ -31,76 +34,19 @@ public struct SpeciesRosterFeature {
         public let species: Species
         /// Newest-matured first, as everywhere else records are listed.
         public let records: [GalleryRecord]
-        /// The records a free user has aged out of past the 3-creature cap.
-        /// Computed once by the gallery list (which is the only place that
-        /// knows the whole roster's ordering) and handed down, so this screen
-        /// never re-derives a rule it can only see part of.
-        ///
-        /// It is a **snapshot**, taken when this screen was pushed, which is why
-        /// `isLocked` reads the entitlement below rather than this set alone.
-        public let lockedRecordIDs: Set<UUID>
-
-        /// App-wide premium entitlement, read live off the same slice every
-        /// other premium surface reads.
-        ///
-        /// **This screen used to gate on the snapshot alone, and a purchase made
-        /// from it did not release the rows that prompted it.** A locked row
-        /// opens the paywall, the paywall publishes the new entitlement to this
-        /// slice, the grid underneath unlocks in place - and the roster the user
-        /// was actually looking at stayed veiled, because its set was captured
-        /// on push and nothing was pushing a new one down.
-        ///
-        /// Reading the entitlement here is not re-deriving the cap. The cap
-        /// itself still belongs to the list; what this applies is the premium
-        /// short-circuit the list's own computation starts with, and that is a
-        /// rule this screen can see in full. Doing it here rather than fanning a
-        /// fresh set down from the stack on `.subscribed` also covers every
-        /// other way premium can arrive while this screen is up - a restore from
-        /// Settings, a launch reconcile, a renewal landing - none of which pass
-        /// through that one delegate.
-        @Shared(.iapEntitlements) var entitlement: Entitlement
-        /// Whether this session was let past the hard paywall without paying.
-        /// See `PremiumGate`.
-        @Shared(.premiumGrace) var premiumGrace: Bool
 
         /// Journeys resolved by id, for the row captions.
         /// Populated synchronously on `.onLoad`; a journey id that no longer
         /// resolves simply drops its caption rather than blocking the row.
         var journeysByID: [String: Journey] = [:]
 
-        public init(
-            species: Species,
-            records: [GalleryRecord],
-            lockedRecordIDs: Set<UUID> = []
-        ) {
+        public init(species: Species, records: [GalleryRecord]) {
             self.species = species
             self.records = records
-            self.lockedRecordIDs = lockedRecordIDs
-        }
-
-        func isLocked(_ record: GalleryRecord) -> Bool {
-            let unlocked = PremiumGate.unlocksPremium(
-                entitlement: entitlement,
-                graceGranted: premiumGrace
-            )
-            guard !unlocked else { return false }
-            return lockedRecordIDs.contains(record.id)
         }
 
         func journey(for record: GalleryRecord) -> Journey? {
             journeysByID[record.journeyID]
-        }
-
-        // `@Shared` isn't `Hashable`, so the compiler can't synthesize
-        // `Hashable` through the wrapper. Hash the wrapped entitlement value
-        // (what the synthesized `==` already compares) with the rest.
-        public func hash(into hasher: inout Hasher) {
-            hasher.combine(species)
-            hasher.combine(records)
-            hasher.combine(lockedRecordIDs)
-            hasher.combine(journeysByID)
-            hasher.combine(entitlement)
-            hasher.combine(premiumGrace)
         }
     }
 
@@ -158,11 +104,6 @@ public struct SpeciesRosterFeature {
                 return .none
 
             case let .recordTapped(record):
-                // The veil used to open the paywall. Under the hard gate a
-                // veiled row means StoreKit has not answered for this account
-                // yet, which resolves itself in seconds - so the tap goes
-                // nowhere rather than to a sheet that no longer exists.
-                guard !state.isLocked(record) else { return .none }
                 return .send(.delegate(.openEntry(record)))
 
             case let .shareTapped(record):
@@ -195,7 +136,6 @@ public struct SpeciesRosterFeature {
                 return [Self.viewedCommand(state: state)]
 
             case let .recordTapped(record):
-                guard !state.isLocked(record) else { return [] }
                 // Journey rides along because every row here is the same
                 // species, so the scene is one of the few things that separates
                 // two of them. An event about which row was tapped that can't
@@ -277,7 +217,6 @@ struct SpeciesRosterContent: View {
                     CreatureLogRow(
                         record: record,
                         journey: store.state.journey(for: record),
-                        isLocked: store.state.isLocked(record),
                         onTap: { store.send(.recordTapped(record)) },
                         onShare: { store.send(.shareTapped(record)) }
                     )

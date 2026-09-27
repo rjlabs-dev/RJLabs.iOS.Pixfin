@@ -147,7 +147,6 @@ extension BundledJourneyRepository {
                 hueRamp: { Double($0) * 8.0 },           // 0/8/16/24/32/40
                 particle: .bubbles
             ),
-            isPremium: false,
             displayNameKey: "Journey.FreshwaterDrift.Name",
             descriptionKey: "Journey.FreshwaterDrift.Description"
         ),
@@ -168,7 +167,6 @@ extension BundledJourneyRepository {
                 // removed when `.salpChain` took that journey as well.
                 particle: .duckweed
             ),
-            isPremium: false,
             displayNameKey: "Journey.QuietPond.Name",
             descriptionKey: "Journey.QuietPond.Description"
         ),
@@ -193,7 +191,6 @@ extension BundledJourneyRepository {
                 // instead of "in front of the backdrop".
                 particle: .baitfish
             ),
-            isPremium: true,
             displayNameKey: "Journey.TropicalReefSwim.Name",
             descriptionKey: "Journey.TropicalReefSwim.Description"
         ),
@@ -212,7 +209,6 @@ extension BundledJourneyRepository {
                 // a warm golden band, and a gold particle disappears into it.
                 particle: .salpChain
             ),
-            isPremium: true,
             displayNameKey: "Journey.SunsetReef.Name",
             descriptionKey: "Journey.SunsetReef.Description"
         ),
@@ -233,7 +229,6 @@ extension BundledJourneyRepository {
                 particle: .moonlight,                    // silvery moonlight glints, not the abyssal cyan glow
                 lightRays: .moonlight                     // silver moonlight shafts slanting in from the upper-left
             ),
-            isPremium: true,
             displayNameKey: "Journey.MoonlitReef.Name",
             descriptionKey: "Journey.MoonlitReef.Description"
         ),
@@ -267,7 +262,6 @@ extension BundledJourneyRepository {
                 // thinner scene than this one wants to be.
                 particle: .combJelly
             ),
-            isPremium: true,
             displayNameKey: "Journey.DeepSeaDescent.Name",
             descriptionKey: "Journey.DeepSeaDescent.Description"
         ),
@@ -279,7 +273,6 @@ extension BundledJourneyRepository {
                 hueRamp: { Double($0) * -10.0 },         // 0/-10/-20/-30/-40/-50
                 particle: .bioluminescence
             ),
-            isPremium: true,
             displayNameKey: "Journey.BioluminescentDrift.Name",
             descriptionKey: "Journey.BioluminescentDrift.Description"
         ),
@@ -296,7 +289,6 @@ extension BundledJourneyRepository {
                 hueRamp: { Double($0) * -2.0 },          // 0/-2/-4/-6/-8/-10 — barely-there cool deepening
                 particle: .marineSnow                   // cool-white detritus, a real downward snowfall
             ),
-            isPremium: true,
             displayNameKey: "Journey.MarineSnow.Name",
             descriptionKey: "Journey.MarineSnow.Description"
         ),
@@ -336,7 +328,6 @@ extension BundledJourneyRepository {
                 particle: .whitewater,
                 lightRays: .twilight
             ),
-            isPremium: true,
             displayNameKey: "Journey.DragonGate.Name",
             descriptionKey: "Journey.DragonGate.Description"
         ),
@@ -353,7 +344,6 @@ extension BundledJourneyRepository {
                 // that ramp and firefly-dusk is the journey that loses most.
                 lightRays: .moonlight
             ),
-            isPremium: true,
             displayNameKey: "Journey.FireflyDusk.Name",
             descriptionKey: "Journey.FireflyDusk.Description"
         ),
@@ -367,7 +357,6 @@ extension BundledJourneyRepository {
                 // No light rays: 花筏 is a surface phenomenon, and shafts from
                 // above would fight the petals for the eye.
             ),
-            isPremium: true,
             displayNameKey: "Journey.PetalRaft.Name",
             descriptionKey: "Journey.PetalRaft.Description"
         ),
@@ -380,7 +369,6 @@ extension BundledJourneyRepository {
                 particle: .leaves,
                 lightRays: .twilight
             ),
-            isPremium: true,
             displayNameKey: "Journey.MapleFall.Name",
             descriptionKey: "Journey.MapleFall.Description"
         ),
@@ -396,7 +384,6 @@ extension BundledJourneyRepository {
                 particle: .snow
                 // No light rays: an overcast winter sky has no shafts in it.
             ),
-            isPremium: true,
             displayNameKey: "Journey.SnowViewing.Name",
             descriptionKey: "Journey.SnowViewing.Description"
         ),
@@ -423,7 +410,6 @@ extension BundledJourneyRepository {
                 particle: .seedfall,
                 lightRays: .canopy
             ),
-            isPremium: true,
             displayNameKey: "Journey.FloodedForest.Name",
             descriptionKey: "Journey.FloodedForest.Description"
         ),
@@ -463,7 +449,6 @@ extension BundledJourneyRepository {
                 // screen. Coverage's own answer is the right one here.
                 motion: .fallingBand(travelFraction: 1.0 / 3.0, rampProgress: 1.0)
             ),
-            isPremium: true,
             displayNameKey: "Journey.RiverStorm.Name",
             descriptionKey: "Journey.RiverStorm.Description"
         ),
@@ -492,7 +477,6 @@ extension BundledJourneyRepository {
                 density: 0.81,
                 lightRays: .moonlight
             ),
-            isPremium: true,
             displayNameKey: "Journey.BlackwaterNight.Name",
             descriptionKey: "Journey.BlackwaterNight.Description"
         ),
@@ -504,7 +488,6 @@ extension BundledJourneyRepository {
                 hueRamp: { Double($0) * -1.0 },           // 0/−1/−2/−3/−4/−5 — magenta easing toward violet
                 particle: .lilypetal
             ),
-            isPremium: true,
             displayNameKey: "Journey.NightLilies.Name",
             descriptionKey: "Journey.NightLilies.Description"
         ),

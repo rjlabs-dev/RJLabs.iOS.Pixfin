@@ -14,8 +14,11 @@ import UIKit
 
 /// The logbook screen: one species' header stated once, then a row per raising.
 /// The variants exist to pin the thing the layout is for - that rows of the same
-/// species stay tellable apart - plus the capped state, which is the only place
-/// the free-tier lock now appears.
+/// species stay tellable apart.
+///
+/// There was a third, `cappedFree`, for a free user's row veiled past the
+/// three-creature cap. The cap is gone and this screen no longer reads the tier,
+/// so it had nothing left to show.
 @MainActor
 @Suite(.serialized, .snapshots(record: .missing))
 struct SpeciesRosterSnapshotTests {
@@ -59,15 +62,11 @@ struct SpeciesRosterSnapshotTests {
         /// Three raisings across two journeys - the case the whole layout exists
         /// for, where only the name, the scene and the dates separate the rows.
         case several
-        /// A free user past the 3-creature cap: the aged-out row is dimmed and
-        /// locked rather than hidden, because it is still a creature they raised.
-        case cappedFree
 
         var state: SpeciesRosterFeature.State {
             let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
             let journeys = BundledJourneyRepository()
             let records: [GalleryRecord]
-            var locked: Set<UUID> = []
 
             switch self {
             case .single:
@@ -90,20 +89,9 @@ struct SpeciesRosterSnapshotTests {
                     ),
                     Self.record(species: goldfish, index: 0, journeyID: "quiet-pond"),
                 ]
-            case .cappedFree:
-                records = [
-                    Self.record(species: goldfish, index: 2, journeyID: "quiet-pond"),
-                    Self.record(species: goldfish, index: 1, journeyID: "freshwater-drift"),
-                    Self.record(species: goldfish, index: 0, journeyID: "quiet-pond"),
-                ]
-                locked = [records[2].id]
             }
 
-            var state = SpeciesRosterFeature.State(
-                species: goldfish,
-                records: records,
-                lockedRecordIDs: locked
-            )
+            var state = SpeciesRosterFeature.State(species: goldfish, records: records)
             // `.onLoad` resolves these; the fixture seeds them so the captions
             // render without running the reducer.
             state.journeysByID = Dictionary(

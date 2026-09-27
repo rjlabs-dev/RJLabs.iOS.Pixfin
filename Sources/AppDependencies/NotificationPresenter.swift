@@ -91,8 +91,8 @@ public enum PushNotificationKind: String, Sendable, Hashable, CaseIterable {
     /// as `other`. Older rows carry this value and mean exactly this.
     case waterReminder = "water_reminder"
     /// The reminder a free week's purchase queues for two days before the charge.
-    /// A tap on it opens the Settings tab, whose premium card manages the
-    /// subscription, rather than the tank a walk reminder opens.
+    /// A tap on it opens the tank, like a walk reminder's: the subscription it
+    /// mentions is managed in Apple's own settings, not on any screen in the app.
     case trialReminder = "trial_reminder"
     /// Something scheduled outside the known prefixes. Should not occur today;
     /// exists so an unrecognised identifier is visible as its own bucket rather
