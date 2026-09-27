@@ -53,6 +53,76 @@ struct ProgressFeatureSnapshotTests {
         }
     }
 
+    /// Personal bests with two records set this week and one set before it: the best day, May
+    /// 16's 16,800, and the best month, May so far at 153,600, carry "New", and the best week, May
+    /// 1 to 7 at 84,700, ended twelve days ago and does not. April comes first, so every window has
+    /// 28 days with steps before it.
+    ///
+    /// One language and one theme, as the widget's longest name has, rather than a variant: none of
+    /// the variants can take a new record without their other cards changing with it (a week of
+    /// history is a new phone, and `allCardsFilled`'s records are months old), and the tag is one
+    /// short word in a row with room to spare in every language, so what there is to see is how it
+    /// sits. The rest of the tab is whatever these days draw on the plan's first day, with no tank
+    /// and no archived roster.
+    @Test("records set this week say New, and one set before it does not")
+    func newPersonalBests() {
+        let theme = Theme.light
+        let device = DeviceConfig.iPhone
+        let store = withDependencies {
+            $0.healthKitService = InertHealthKitService()
+            $0.analyticsService = InertAnalyticsService()
+        } operation: {
+            Store(
+                initialState: Self.newRecordsState,
+                reducer: { ProgressFeature() }
+            )
+        }
+        let view = ProgressScreenContent(store: store)
+            .frame(width: device.width)
+            .background(.background)
+            .snapshotLanguage(.en)
+            .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+            .environment(\.colorScheme, theme.colorScheme)
+
+        assertSnapshot(
+            of: view,
+            as: .image(
+                layout: .sizeThatFits,
+                traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+            ),
+            named: "newPersonalBests-\(theme.label)-\(device.label)",
+            language: .en
+        )
+    }
+
+    /// `newPersonalBests`' tab: April 1 to today, May 19, read, the plan starting today, and no tank.
+    private static var newRecordsState: ProgressFeature.State {
+        var state = ProgressFeature.State()
+        let today = DayKey(year: 2026, month: 5, day: 19)
+        state.today = today
+        state.calendarMonthStart = DayKey(year: 2026, month: 5, day: 1).start(in: .current)
+            ?? Date(timeIntervalSinceReferenceDate: 0)
+        // Value-backed, for the reason every variant's are (`Variant.state`).
+        state.$galleryRecords = Shared(value: [])
+        state.$planStartedOn = SharedReader(value: today)
+        state.$onboardingProfile = SharedReader(value: OnboardingProfile())
+        state.$currentTank = SharedReader(value: nil)
+        state.$lifetimeSteps = SharedReader(value: 0)
+        state.stepsAccess = .granted
+        state.stepHistory = Variant.history(newRecordsDays)
+        return state
+    }
+
+    /// Seven weeks to today: April at 4,000 to 4,600 a day, 128,295 in all; a first week of May at
+    /// 10,800 to 13,400 a day, the best week; then about 4,800 a day, but for May 16's 16,800, the
+    /// best day; and 3,100 so far today. May's 153,600 outwalks April.
+    private static let newRecordsDays: [Int] = {
+        let april = (0..<30).map { 4_000 + ($0 * 4_637) % 600 }
+        let firstWeekOfMay = [11_200, 12_600, 10_800, 13_400, 12_100, 11_700, 12_900]
+        let restOfMay = [5_100, 4_400, 5_600, 4_700, 5_300, 4_200, 5_400, 4_600, 16_800, 5_200, 4_500, 3_100]
+        return april + firstWeekOfMay + restOfMay
+    }()
+
     enum Variant: String, CaseIterable, Sendable {
         /// A week of Health, and the plan's first day: Goals met with none yet, so it reads what
         /// earns the first, over a week of days before the plan, today part of the way and days to

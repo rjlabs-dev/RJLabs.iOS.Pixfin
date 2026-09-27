@@ -71,7 +71,7 @@ Settled before this file was written. A part's conversation does not reopen them
 |    3 | The lock screen and the watch face | 1       | Built   |
 |    4 | The watch glance                   | 1       | Built   |
 |    5 | The App Store frames               | 2, 3, 4 | Built   |
-|    6 | New personal bests                 | nothing | Planned |
+|    6 | New personal bests                 | nothing | Built   |
 |    7 | How far down the Progress tab      | nothing | Planned |
 
 One conversation per part, in this order; 6 and 7 can go at any point. The app ships whole after every part: part 1 changes nothing on screen, and each later part changes one set of surfaces.
@@ -94,7 +94,7 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 - **The complications:** `Sources/WatchComplications/TankComplicationView.swift` (circular, rectangular, inline, drawn by SharedUI's `TankAccessory`) and `TankComplicationProvider.swift` (`entry(from:at:)`, the same two-entry timeline). Strings `Complication.*`; `Complication.Description` says *"Today's walk and your tank's progress."* Tests: `Tests/WatchComplicationsTests/`.
 - **The watch app:** `Sources/WatchUI/Views/TankGlancePage.swift`: the sprite, the name, `TankAccessory.Ring` (today's walk, or the tank without one), the tank's bar under it while there is a walk, and the *Day N · Stage* caption, all drawn from `store.glance` (since part 4). `Sources/WatchUI/WatchAppFeature.swift`: `glanceNow` and `glance`, the phone's snapshot carried onto the wrist's own clock; `Milestone` and `milestone(adopting:)`, and the haptics on `.watchEvent(.snapshotReceived)`. `TankGlanceShowcase.swift` mounts the page from a snapshot, and reads no clock. `Sources/AppDependencies/HapticsService.swift`: `dailyWalkMet()` plays `.success` on watchOS. Tests: `Tests/WatchUITests/WatchAppFeatureTests.swift` and `WatchPagesSnapshotTests.swift`.
 - **The showcases:** `GlanceShowcaseFixture` in `Sources/GlanceShowcase/GlanceShowcaseView.swift` feeds the `07_WidgetAndWatch` frame and, through `WatchShowcaseView.swift`, the watch deck. `OnboardingShowcase.placementSnapshot` and `PlacementTank` in `Sources/Onboarding/OnboardingPitchArt.swift` feed onboarding's placement page.
-- **Progress:** `Sources/Progress/ProgressFeature.swift`: `ProgressContent` (the `ScrollView`), `ProgressScreenContent` (the card stack, and the snapshot unit), `stepsBests` → `metricBests(from:)` → `bestDay`, `bestWeek` (a rolling seven days, dated by its first day) and `bestMonth`. `bestDay` and `bestWeek` keep the earliest of equal records, while `bestMonth` takes its maximum over a dictionary, so a tie between two months picks either. `connectPromptReported` and `tabReappeared` are the once-per-visit bookkeeping to copy. `Sources/Progress/PersonalBestsView.swift`: `PersonalBest`, `MetricBests` and the rows. Tests: `Tests/ProgressTests/`.
+- **Progress:** `Sources/Progress/ProgressFeature.swift`: `ProgressContent` (the `ScrollView`), `ProgressScreenContent` (the card stack, and the snapshot unit), `stepsBests` → `metricBests(from:today:calendar:)` → `bestDay`, `bestWeek` (a rolling seven days, dated by its first day) and `bestMonth`, each keeping the earliest of equal records, and which of them are new (part 6). `connectPromptReported` and `tabReappeared` are the once-per-visit bookkeeping to copy. `Sources/Progress/PersonalBestsView.swift`: `PersonalBest`, `MetricBests` and the rows. Tests: `Tests/ProgressTests/`.
 - **The pattern to copy for depth:** `PaywallFeature`'s `benefitViewed`: `.onScrollVisibilityChange(threshold: 0.5)` on each row, the `viewedBenefits` set, `benefitRowsAreFronted` and `deferredBenefits`, and `paywall_benefit_viewed { benefit, position }` from the analytics closure.
 - **Analytics:** `Sources/Analytics/AnalyticsModels.swift`.
 
@@ -304,7 +304,7 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 
 ## 6. New personal bests
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Job:** mark a record the reader has just set.
 
 - **The rule** (pure, in `Progress`): a record is new when its window ended within the last seven days, today included, and the history holds at least 28 days with steps before that window starts. A day's window is the day, a week's the seven days from its first, a month's the month, up to today for the current one. The 28 days keep a new phone, or somebody's first weeks on a phone with no history, from calling every record new. A tie keeps the older record, because equalling a record is not setting one: `bestDay` and `bestWeek` already keep the earliest, and `bestMonth`, which maxes over a dictionary, is made to.
@@ -322,6 +322,20 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 **README to fix**
 
 - Features §3.19's Personal bests card.
+
+**As built**
+
+- **Where it lives.** `Sources/Progress/ProgressFeature.swift`: `metricBests(from:today:calendar:)` works out the three records and which are new from the one series; the rule is `isNewRecord(window:in:today:calendar:)`, with `newRecordDays` (7) and `newRecordHistoryDays` (28); a record's days are `recordWindow(_:startingOn:calendar:)`. `State.stepsBests` passes the tab's own `today`. `Sources/Progress/PersonalBestsView.swift`: `MetricBests.newRecords`, a set of `MetricBests.Period` (`.day`, `.week`, `.month`), and `isNew(_:)`; the tag is the private `NewRecordTag`.
+- **Every window ends at today at the latest**, where the section said so only for the month. For a week that can only matter on a history shorter than seven days, which has no 28 days before it anyway. A window that starts after today (a clock set back since the read) is not new.
+- **Ties are decided by the comparison, for the day as well as the month.** `bestMonth` picks the earlier of two equal months, as the section asked, and `bestDay` now does the same rather than leaning on `max(by:)` keeping the first of equal elements, which it does but does not promise. `bestWeek`'s strict `>` over an oldest-first series already kept the earliest.
+- **The look is What's New's, and the view is not.** The tag copies `NewBadge`'s caption2 bold on a 15% wash of the accent, so the app has one look for "new", but it is its own view and its own key: Progress does not depend on `WhatsNew`, and the word differs where a record is not a release (ja 新記録 and zh 新纪录 / 新紀錄, against NEW and 新).
+- **It goes ahead of the value**, so the three values keep one trailing edge. VoiceOver skips the tag and the row says the word as its value, after the date: *"Best day, 16,800, May 16, 2026, New"*.
+- **Strings.** `Progress.PersonalBests.New`: New, Neu, Nuevo, Nouveau, Nuovo, Novo, 新記録, 新纪录, 新紀錄. A separate review pass found every value right, and its two notes are in the comment: es, fr, it and pt take the masculine, agreeing with *record*, since a feminine form on the week's row would read as a new week; ja and zh say *new record*, since a bare NEW or 新 beside a number reads as new content.
+- **Tests.** New file `Tests/ProgressTests/ProgressPersonalBestsTests.swift`, on a pinned UTC calendar: a best day today, six and seven days ago; a best week that ended today, six, seven and eight days ago; the month in progress; last month on June 3 and June 7; 27 and 28 days with steps before (behind ten empty days); a week-long history setting nothing new; ties for the day, the week and the month; the windows across a year's end, a leap February and December; a window after today. `ProgressFeatureTests`: the existing bests tests on the new signature, and `bestsAreNewAgainstTheTabsToday`. `CuratedHistoryTests`: `newRecords`, below.
+- **The snapshot is one test, English and light, `newPersonalBests`**, not a variant: a week of history is a new phone, and `allCardsFilled`, `planAtTarget` and `aheadOfThePlan` hold records set weeks back or too little history before them, so none could take a new record without its other cards changing too. It draws April 1 to May 19, 2026: the best day, May 16, and the best month, May, tagged; the best week, May 1 to 7, not. No existing variant draws a tag, so their baselines should not change.
+- **The 06_Progress App Store frame now shows a tag.** The curated history walks a little more every week, so its best week is always its last seven days, and new; `CuratedHistoryTests.newRecords` pins that from every weekday. Its best day, the outing eight weeks back, never is. Whether its best month is new depends on the day the lane runs: the month in progress once it outwalks the last, or the last month in its first days out, and on 2026-09-27 September is both the best and new.
+- **README.** Features §3.19's card, and its *Health numbers never ride an event* rule, which now says whether a record is new is not sent either, the spec's *Analytics* decision.
+- **Baselines to record:** `newPersonalBests`.
 
 ## 7. How far down the Progress tab
 

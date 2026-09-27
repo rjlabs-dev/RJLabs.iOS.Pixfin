@@ -121,10 +121,28 @@ struct CuratedHistoryTests {
     @Test("the best day is the outing eight weeks back")
     func bestDay() throws {
         let series = Self.history().dailyCounts
-        let best = try #require(ProgressFeature.metricBests(from: series).bestDay)
+        let best = try #require(ProgressFeature.metricBests(from: series, today: Self.today(), calendar: Self.calendar).bestDay)
 
         #expect(best.day == Self.today().adding(days: -58, in: Self.calendar))
         #expect(best.value > 14_000)
+    }
+
+    /// A little more every week makes the last seven days the best week in the history, so the
+    /// frame's Personal bests tags it New, from whichever day the capture runs on; the outing
+    /// eight weeks back is never new. Whether the best month is new depends on the date - this
+    /// month once it outwalks the last, or the last in the first days after it ends - so it is left
+    /// to the date.
+    @Test("the best week is the last seven days, and new; the best day is not", arguments: 0..<7)
+    func newRecords(daysLater: Int) throws {
+        let now = try #require(Self.calendar.date(byAdding: .day, value: daysLater, to: Self.now))
+        let today = DayKey(now, calendar: Self.calendar)
+        let series = Self.history(now: now).dailyCounts
+        let bests = ProgressFeature.metricBests(from: series, today: today, calendar: Self.calendar)
+
+        #expect(bests.bestWeek?.day == today.adding(days: -6, in: Self.calendar))
+        #expect(bests.isNew(.week))
+        #expect(bests.bestDay?.day == today.adding(days: -58, in: Self.calendar))
+        #expect(!bests.isNew(.day))
     }
 
     // MARK: - Your companion

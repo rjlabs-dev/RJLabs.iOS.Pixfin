@@ -13,8 +13,8 @@ public struct PersonalBest: Hashable, Sendable {
     }
 }
 
-/// One metric's personal bests - best day, week and month. A `nil` record means no
-/// activity yet (renders as "—").
+/// One metric's personal bests - best day, week and month - and which of them the reader has
+/// just set. A `nil` record means no activity yet (renders as "—").
 ///
 /// It carried a streak as well - the longest run of days at 10,000 steps or more, and
 /// the run still going - until the Progress tab took this card over. The onboarding tour
@@ -24,15 +24,34 @@ public struct MetricBests: Hashable, Sendable {
     public let bestDay: PersonalBest?
     public let bestWeek: PersonalBest?
     public let bestMonth: PersonalBest?
+    /// The records the reader has just set, which the card tags "New": worked out beside the
+    /// records, from the same read (`ProgressFeature.metricBests(from:today:calendar:)`, whose
+    /// rule is `ProgressFeature.isNewRecord`). Nothing is kept: a tag seven days old simply goes,
+    /// and a record beaten again just moves.
+    public let newRecords: Set<Period>
+
+    /// What a record is held over.
+    public enum Period: Hashable, Sendable {
+        case day
+        case week
+        case month
+    }
 
     public init(
         bestDay: PersonalBest?,
         bestWeek: PersonalBest?,
-        bestMonth: PersonalBest?
+        bestMonth: PersonalBest?,
+        newRecords: Set<Period> = []
     ) {
         self.bestDay = bestDay
         self.bestWeek = bestWeek
         self.bestMonth = bestMonth
+        self.newRecords = newRecords
+    }
+
+    /// Whether the record held over `period` is one the reader has just set.
+    public func isNew(_ period: Period) -> Bool {
+        newRecords.contains(period)
     }
 
     public static let empty = MetricBests(bestDay: nil, bestWeek: nil, bestMonth: nil)
@@ -73,29 +92,40 @@ struct PersonalBestsView: View {
         recordRow(
             title: "Progress.PersonalBests.BestDay",
             value: bests.bestDay.map { $0.value.formatted() },
-            caption: bests.bestDay.map { Self.dayCaption($0.day) }
+            caption: bests.bestDay.map { Self.dayCaption($0.day) },
+            isNew: bests.isNew(.day)
         )
         recordRow(
             title: "Progress.PersonalBests.BestWeek",
             value: bests.bestWeek.map { $0.value.formatted() },
-            caption: bests.bestWeek.map { Self.weekCaption($0.day) }
+            caption: bests.bestWeek.map { Self.weekCaption($0.day) },
+            isNew: bests.isNew(.week)
         )
         recordRow(
             title: "Progress.PersonalBests.BestMonth",
             value: bests.bestMonth.map { $0.value.formatted() },
-            caption: bests.bestMonth.map { Self.monthCaption($0.day) }
+            caption: bests.bestMonth.map { Self.monthCaption($0.day) },
+            isNew: bests.isNew(.month)
         )
     }
 
-    private func recordRow(title: LocalizedStringKey, value: String?, caption: String?) -> some View {
+    /// A record's row: its name, then its value over the day it was set. A record the reader has
+    /// just set carries the "New" tag ahead of its value, so every value keeps the trailing edge
+    /// and the column of numbers stays straight.
+    private func recordRow(title: LocalizedStringKey, value: String?, caption: String?, isNew: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title, bundle: .module)
                 .font(.subheadline)
             Spacer(minLength: 12)
             VStack(alignment: .trailing, spacing: 2) {
-                Text(value ?? "—")
-                    .font(.headline)
-                    .monospacedDigit()
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    if isNew {
+                        NewRecordTag()
+                    }
+                    Text(value ?? "—")
+                        .font(.headline)
+                        .monospacedDigit()
+                }
                 if let caption {
                     Text(caption)
                         .font(.caption)
@@ -104,6 +134,9 @@ struct PersonalBestsView: View {
             }
         }
         .accessibilityElement(children: .combine)
+        // "Best day, 12,400, May 3, 2026, new": the word comes last, after the day, so the tag is
+        // hidden where it is drawn and said as the row's value instead.
+        .accessibilityValue(isNew ? Text("Progress.PersonalBests.New", bundle: .module) : Text(verbatim: ""))
     }
 
     /// "May 3, 2026" — the day a best-day record was set (year included since
@@ -149,5 +182,29 @@ struct PersonalBestsView: View {
         // "2026-08-04". The style also supplies the locale's own range
         // separator, so the two-placeholder template isn't needed either.
         return (start..<end).formatted(.interval.month(.abbreviated).day().year())
+    }
+}
+
+/// "New", ahead of a record the reader set in the last seven days (`ProgressFeature.isNewRecord`).
+///
+/// Drawn the way What's New draws its own marker (`NewBadge`), the accent on a wash of itself, so
+/// the app has one look for "new": never red, since nothing about a record is a warning, and never
+/// white on a solid fill, which is legible only on an accent dark enough. Its own word rather than
+/// that view, since a record is not a release and some languages say the two differently.
+///
+/// Hidden from VoiceOver: the row says the word itself, after the day the record was set.
+private struct NewRecordTag: View {
+
+    var body: some View {
+        Text("Progress.PersonalBests.New", bundle: .module)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.tint)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(Color.accentColor.opacity(0.15)))
+            // One short word, kept whole: at the largest type sizes the row's other text gives way
+            // before it does.
+            .fixedSize()
+            .accessibilityHidden(true)
     }
 }

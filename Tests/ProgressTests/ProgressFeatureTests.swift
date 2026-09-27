@@ -100,7 +100,7 @@ struct ProgressFeatureTests {
 
         #expect(health.dailyStepsWindows.value.count == 1, "one read for every card")
         #expect(store.state.calendarSteps == history.filter { $0.day.month == 5 && $0.day.year == 2026 })
-        #expect(store.state.stepsBests == ProgressFeature.metricBests(from: history))
+        #expect(store.state.stepsBests == ProgressFeature.metricBests(from: history, today: Self.expectedToday, calendar: .current))
         // Your steps: this week in the calendar's own order, each day that has come read from the
         // same series.
         let steps = store.state.steps
@@ -2029,9 +2029,11 @@ struct ProgressFeatureTests {
 
     /// Best day, best seven days running and best calendar month, from the history. Eight days
     /// in May: the best day is 18,000 on the 17th, the best week the 12th to the 18th, and the
-    /// best month all of May.
+    /// best month all of May. None is new: eight days are far short of the 28 with steps a record
+    /// needs before it (`ProgressPersonalBestsTests`).
     @Test("the bests are the history's best day, week and month")
     func bestsComeFromTheHistory() {
+        let today = DayKey(year: 2026, month: 5, day: 19)
         let days = [
             DayCount(day: DayKey(year: 2026, month: 5, day: 12), count: 11_000),
             DayCount(day: DayKey(year: 2026, month: 5, day: 13), count: 12_000),
@@ -2047,11 +2049,30 @@ struct ProgressFeatureTests {
             bestWeek: PersonalBest(value: 84_000, day: DayKey(year: 2026, month: 5, day: 12)),
             bestMonth: PersonalBest(value: 94_500, day: DayKey(year: 2026, month: 5, day: 1))
         )
-        #expect(ProgressFeature.metricBests(from: days) == bests)
+        #expect(ProgressFeature.metricBests(from: days, today: today, calendar: .current) == bests)
 
         var state = ProgressFeature.State()
         state.stepHistory = days
+        state.today = today
         #expect(state.stepsBests == bests)
+    }
+
+    /// The card's tags are worked out against the tab's own today, the day its cards count from:
+    /// a best day set yesterday is new, and the same history on a today eight days after it - a
+    /// return on a new day, before its read has landed - no longer is.
+    @Test("the tab's bests are new against its own today")
+    func bestsAreNewAgainstTheTabsToday() {
+        var values = Array(repeating: 5_000, count: 40)
+        values[values.count - 2] = 12_000
+        var state = ProgressFeature.State()
+        state.stepHistory = Self.series(values, endingOn: Self.expectedToday)
+        state.today = Self.expectedToday
+
+        #expect(state.stepsBests.bestDay == PersonalBest(value: 12_000, day: Self.day(-1)))
+        #expect(state.stepsBests.isNew(.day))
+
+        state.today = Self.day(7)
+        #expect(!state.stepsBests.isNew(.day))
     }
 
     @Test("bestMonth: picks the calendar month with the highest total")
@@ -2071,12 +2092,13 @@ struct ProgressFeatureTests {
 
     @Test("metricBests of a series with no walking in it: no records at all")
     func metricBestsOfAnEmptySeries() {
-        #expect(ProgressFeature.metricBests(from: []) == .empty)
+        let today = DayKey(year: 2026, month: 5, day: 19)
+        #expect(ProgressFeature.metricBests(from: [], today: today, calendar: .current) == .empty)
         let idle = [
             DayCount(day: DayKey(year: 2026, month: 5, day: 18), count: 0),
             DayCount(day: DayKey(year: 2026, month: 5, day: 19), count: 0),
         ]
-        #expect(ProgressFeature.metricBests(from: idle) == .empty)
+        #expect(ProgressFeature.metricBests(from: idle, today: today, calendar: .current) == .empty)
     }
 
     // MARK: - Tank records

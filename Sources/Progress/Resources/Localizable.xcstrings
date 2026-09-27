@@ -4445,6 +4445,66 @@
         }
       }
     },
+    "Progress.PersonalBests.New" : {
+      "comment" : "Tiny capsule ahead of a value in the Progress tab's Personal bests card, marking a record the reader set in the last seven days; VoiceOver says it after the record's date. Keep it to one short word, since it sits beside a number. It describes the record, not the row's day, week or month, so it takes one form on every row: in Spanish, French, Italian and Portuguese the masculine, agreeing with the word for record (el récord, le record, il record, o recorde), since a feminine form on the week's row would read as a new week. Japanese and Chinese say new record (新記録, 新纪录, 新紀錄), since a bare NEW or 新 beside a number reads as new content; this is deliberately not WhatsNew.Badge.New.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新記録"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新纪录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新紀錄"
+          }
+        }
+      }
+    },
     "Progress.PersonalBests.Title" : {
       "comment" : "Section header above the Personal bests card (all-time steps records: best day, week and month)",
       "extractionState" : "manual",

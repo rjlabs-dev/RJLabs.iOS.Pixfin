@@ -154,9 +154,10 @@ public struct ProgressFeature {
             ProgressFeature.calendarDays(of: stepHistory, monthStart: calendarMonthStart)
         }
 
-        /// "Personal bests" - the all-time steps records: best day, best week, best month.
+        /// "Personal bests" - the all-time steps records: best day, best week, best month, and
+        /// which of them the reader set in the last seven days.
         var stepsBests: MetricBests {
-            ProgressFeature.metricBests(from: stepHistory)
+            ProgressFeature.metricBests(from: stepHistory, today: today, calendar: .current)
         }
 
         /// The plan over time, read from the same steps: the goal on any day, set exactly the
@@ -814,22 +815,95 @@ public struct ProgressFeature {
 
     // MARK: Personal bests
 
-    /// Derives the steps records from the all-time daily series: best single day, best
-    /// rolling 7-day total, and best calendar month.
+    /// Derives the steps records from the all-time daily series - best single day, best rolling
+    /// 7-day total, and best calendar month - and which of them are new on `today`
+    /// (`isNewRecord`), from the same series.
     ///
     /// There is no streak. It was the longest run of days at 10,000 steps or more, and the
     /// onboarding tour promises the reader there are no streaks to lose.
-    static func metricBests(from series: [DayCount]) -> MetricBests {
-        MetricBests(
-            bestDay: bestDay(series),
-            bestWeek: bestWeek(series),
-            bestMonth: bestMonth(series)
-        )
+    static func metricBests(from series: [DayCount], today: DayKey, calendar: Calendar) -> MetricBests {
+        let day = bestDay(series)
+        let week = bestWeek(series)
+        let month = bestMonth(series)
+        let records: [(MetricBests.Period, PersonalBest?)] = [(.day, day), (.week, week), (.month, month)]
+        let newRecords = records.compactMap { period, record -> MetricBests.Period? in
+            guard let record,
+                  let window = recordWindow(period, startingOn: record.day, calendar: calendar),
+                  isNewRecord(window: window, in: series, today: today, calendar: calendar)
+            else { return nil }
+            return period
+        }
+        return MetricBests(bestDay: day, bestWeek: week, bestMonth: month, newRecords: Set(newRecords))
     }
 
-    /// Highest single-day value, or nil if there was no activity.
+    /// How recently a record must have been set to be new: its window ended in the last seven
+    /// days, today included.
+    static let newRecordDays = 7
+
+    /// How many days with steps the history must hold before a record's window for the record to
+    /// be new. Without it a new phone, or somebody's first weeks on a phone with no history, would
+    /// call every record new: with nothing before them, the first days walked are all bests.
+    static let newRecordHistoryDays = 28
+
+    /// Whether a record held over `window` is one the reader has just set, on `today`: its window
+    /// ended within the last seven days, today included, and `series` holds at least 28 days with
+    /// steps before the window starts.
+    ///
+    /// A window still running ends today, which is how the month in progress counts: up to today.
+    /// A window that starts after today - a clock set back - is not new.
+    ///
+    /// The rule sees only where the record sits, never what it beat, so nothing about it is kept:
+    /// a tag seven days old simply goes, and a record beaten again just moves. A tie keeps the older
+    /// record (`bestDay`, `bestWeek`, `bestMonth`), because equalling a record is not setting one.
+    static func isNewRecord(
+        window: ClosedRange<DayKey>,
+        in series: [DayCount],
+        today: DayKey,
+        calendar: Calendar
+    ) -> Bool {
+        let end = min(window.upperBound, today)
+        guard window.lowerBound <= end,
+              let firstRecentDay = today.adding(days: 1 - newRecordDays, in: calendar),
+              end >= firstRecentDay
+        else { return false }
+        let daysWithStepsBefore = series.reduce(0) { count, entry in
+            entry.day < window.lowerBound && entry.count > 0 ? count + 1 : count
+        }
+        return daysWithStepsBefore >= newRecordHistoryDays
+    }
+
+    /// The days a record over `period` was set across, from `first`, its day: the day itself; the
+    /// seven days from a week's first; a month from its first to its last. `nil` only for a day
+    /// the calendar cannot place.
+    static func recordWindow(
+        _ period: MetricBests.Period,
+        startingOn first: DayKey,
+        calendar: Calendar
+    ) -> ClosedRange<DayKey>? {
+        let lastDay: DayKey?
+        switch period {
+        case .day:
+            lastDay = first
+        case .week:
+            lastDay = first.adding(days: 6, in: calendar)
+        case .month:
+            lastDay = first.start(in: calendar)
+                .flatMap { calendar.dateInterval(of: .month, for: $0) }
+                .flatMap { calendar.date(byAdding: .day, value: -1, to: $0.end) }
+                .map { DayKey($0, calendar: calendar) }
+        }
+        // A range whose ends are reversed would trap, and only a calendar that cannot place the
+        // day could produce one.
+        guard let last = lastDay, first <= last else { return nil }
+        return first...last
+    }
+
+    /// Highest single-day value, or nil if there was no activity. Of two equal days the earlier
+    /// holds the record.
     static func bestDay(_ series: [DayCount]) -> PersonalBest? {
-        guard let best = series.max(by: { $0.count < $1.count }), best.count > 0 else {
+        guard let best = series.max(by: { lhs, rhs in
+            lhs.count != rhs.count ? lhs.count < rhs.count : lhs.day > rhs.day
+        }), best.count > 0 else {
             return nil
         }
         return PersonalBest(value: best.count, day: best.day)
@@ -837,7 +911,8 @@ public struct ProgressFeature {
 
     /// Highest total over any 7-consecutive-day window (or the whole series if
     /// it's shorter than 7 days); the record's day is the window's first day.
-    /// nil if there was no activity.
+    /// nil if there was no activity. Of two equal windows the earlier holds the
+    /// record: the series is oldest first, and only a higher total moves it.
     static func bestWeek(_ series: [DayCount]) -> PersonalBest? {
         guard !series.isEmpty else { return nil }
         let window = min(7, series.count)
@@ -862,13 +937,20 @@ public struct ProgressFeature {
     /// first of that month. nil if there was no activity. (A raw total, not a
     /// daily average - so a partial current month simply totals less rather
     /// than needing normalization.)
+    ///
+    /// Of two equal months the earlier holds the record. The totals are a
+    /// dictionary, whose order is arbitrary, so the comparison picks the earlier
+    /// month itself: left to the order, a tie went to either, and a month that
+    /// only equalled the record could be tagged as setting it.
     static func bestMonth(_ series: [DayCount]) -> PersonalBest? {
         var totals: [DayKey: Int] = [:]
         for entry in series {
             let monthKey = DayKey(year: entry.day.year, month: entry.day.month, day: 1)
             totals[monthKey, default: 0] += entry.count
         }
-        guard let best = totals.max(by: { $0.value < $1.value }), best.value > 0 else {
+        guard let best = totals.max(by: { lhs, rhs in
+            lhs.value != rhs.value ? lhs.value < rhs.value : lhs.key > rhs.key
+        }), best.value > 0 else {
             return nil
         }
         return PersonalBest(value: best.value, day: best.key)
