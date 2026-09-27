@@ -18,7 +18,7 @@ import WidgetKit
 ///  1. Activates the `WCSession` on launch.
 ///  2. Builds a `WatchTankSnapshot` whenever **any** synced slice changes —
 ///     `currentTank` (stage advances, renames, new tanks), the gallery
-///     roster, days-active, and lifetime steps — by observing each
+///     roster, days-active, lifetime steps and today's walk - by observing each
 ///     `@Shared` value's publisher, and fans it to both glance surfaces: the
 ///     watch (over WCSession) and the iOS home-screen widget (App Group file +
 ///     WidgetKit reload — see `distribute`). `Shared.publisher` prepends the
@@ -40,11 +40,16 @@ public struct WatchSyncFeature {
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         @Shared(.daysActive) var daysActive: Set<DayKey>
         @Shared var currentLifetimeSteps: Int
+        /// Today's walk as the tank last read it. The tank is its one writer; this only
+        /// carries it to the glance surfaces, which cannot read Health themselves.
+        @Shared var dailyWalk: DailyWalk?
 
         public init(
-            currentLifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps)
+            currentLifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
+            dailyWalk: Shared<DailyWalk?> = Shared(wrappedValue: nil, .dailyWalk)
         ) {
             self._currentLifetimeSteps = currentLifetimeSteps
+            self._dailyWalk = dailyWalk
         }
     }
 
@@ -221,17 +226,23 @@ public struct WatchSyncFeature {
                         }
                     }
                     .cancellable(id: CancelID.events, cancelInFlight: true),
+                    // A step delivery distributes twice - the count, then the walk the tank
+                    // reads off it - which costs little: the WCSession context keeps only
+                    // the latest snapshot and WidgetKit coalesces the reloads, the same two
+                    // facts the launch burst in the type's note relies on.
                     .publisher { [
                         tank = state.$currentTank,
                         gallery = state.$galleryRecords,
                         days = state.$daysActive,
-                        steps = state.$currentLifetimeSteps
+                        steps = state.$currentLifetimeSteps,
+                        walk = state.$dailyWalk
                     ] in
                         Publishers.MergeMany([
                             tank.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             gallery.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             days.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             steps.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
+                            walk.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                         ])
                     }
                     .cancellable(id: CancelID.observation, cancelInFlight: true)
@@ -275,14 +286,15 @@ public struct WatchSyncFeature {
 extension WatchSyncFeature.State {
 
     /// Build the watch projection from the current synced slices. The day
-    /// counter is derived by the shared `WatchTankSnapshot.make` factory (also
-    /// used by the iOS widget) so the two surfaces never drift, and both derive
-    /// the steps bar and the creature's stage from the embedded tank and step
-    /// count through the same rules the phone uses.
+    /// counter and today's walk are projected by the shared `WatchTankSnapshot.make`
+    /// factory (also used by both glance timeline providers) so the surfaces never
+    /// drift, and all of them derive the steps bar and the creature's stage from the
+    /// embedded tank and step count through the same rules the phone uses.
     func makeSnapshot(now: Date) -> WatchTankSnapshot {
         WatchTankSnapshot.make(
             tank: currentTank,
             currentLifetimeSteps: currentLifetimeSteps,
+            dailyWalk: dailyWalk,
             creaturesRaised: galleryRecords.count,
             daysActive: daysActive.count,
             now: now

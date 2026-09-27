@@ -21,7 +21,7 @@ import Models
 public enum DailyWalkGoal {
 
     /// Added to the reader's own average: about five minutes of walking at
-    /// `stepsPerMinute`. Enough to be a goal rather than a description of what they
+    /// `DailyWalk.stepsPerMinute`. Enough to be a goal rather than a description of what they
     /// already do, small enough to be met on an ordinary day.
     public static let stretchSteps = 500
 
@@ -47,10 +47,6 @@ public enum DailyWalkGoal {
     /// that is met by walking to the kettle.
     public static let minimumSteps = 1_000
 
-    /// Steps in a minute of ordinary walking. What turns steps left into the minutes the
-    /// tank shows - people plan a walk in minutes, not in steps.
-    public static let stepsPerMinute = 100
-
     /// The goal for a reader who averages `average` steps a day.
     public static func steps(forAverage average: Int) -> Int {
         max(minimumSteps, average + stretchSteps)
@@ -66,34 +62,16 @@ public enum DailyWalkGoal {
     }
 }
 
-/// Today's walk: the steps taken since midnight against the day's goal.
+/// Today's walk, read from Health.
 ///
-/// Read from Health in one query (`window(endingAt:)`) that covers the goal's week and
-/// today together, so the two numbers the tank draws beside each other always come from
-/// the same read.
+/// The walk itself - the day, today's steps and the goal, and the readings every surface makes
+/// of them - lives in `Models`, since the widget and the watch draw it from the snapshot without
+/// reading Health. Reading it is here, beside the goal it sets (`DailyWalkGoal`) and `StepPace`,
+/// which that goal is averaged by.
 ///
-/// **Nothing about it outlives the day, and nothing happens when a day falls short.** No
-/// streak, no count of missed days, no message: tomorrow simply starts a new walk. That
-/// is the app's first design rule - never punish the user - applied to a goal that could
-/// otherwise have become a daily verdict.
-///
-/// **It never leaves the device.** Today's steps and the goal are both measurements of
-/// the user read from Health, so neither rides an analytics event.
-public struct DailyWalk: Equatable, Sendable {
-
-    /// The day these numbers describe. The tank draws them only on that day, so a walk
-    /// read yesterday is never shown as today's.
-    public let day: DayKey
-    /// Steps since midnight.
-    public let steps: Int
-    /// The day's goal (`DailyWalkGoal`).
-    public let goal: Int
-
-    public init(day: DayKey, steps: Int, goal: Int) {
-        self.day = day
-        self.steps = steps
-        self.goal = goal
-    }
+/// One query (`window(endingAt:)`) covers the goal's week and today together, so the two numbers
+/// the tank draws beside each other always come from the same read.
+extension DailyWalk {
 
     /// From one read of `window(endingAt:)`: the day matching `today` is today's steps,
     /// and every other day is the week the goal is set from. `activity` is how active the
@@ -114,30 +92,6 @@ public struct DailyWalk: Equatable, Sendable {
                 activity: activity
             )
         )
-    }
-
-    public var isMet: Bool { steps >= goal }
-
-    /// Steps still to walk today, never negative.
-    public var stepsLeft: Int { max(0, goal - steps) }
-
-    /// How much of the goal is walked, `0...1`.
-    public var fraction: Double {
-        guard goal > 0 else { return 1 }
-        return min(1, Double(steps) / Double(goal))
-    }
-
-    /// The walk still to do, in minutes at `DailyWalkGoal.stepsPerMinute`; `0` once the
-    /// goal is met.
-    ///
-    /// Rounded up, so a few steps short never reads as no minutes at all. Past ten minutes
-    /// it rounds up to a multiple of five: the tank says "about", and "about 23 min"
-    /// claims a precision that a pace of roughly a hundred steps a minute does not have.
-    public var minutesLeft: Int {
-        guard stepsLeft > 0 else { return 0 }
-        let exact = (stepsLeft + DailyWalkGoal.stepsPerMinute - 1) / DailyWalkGoal.stepsPerMinute
-        guard exact > 10 else { return exact }
-        return (exact + 4) / 5 * 5
     }
 
     /// The half-open window one read covers: `StepPace`'s week before today, and today.

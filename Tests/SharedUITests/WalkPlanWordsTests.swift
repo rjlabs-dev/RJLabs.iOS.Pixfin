@@ -6,8 +6,8 @@ import Testing
 
 /// Covers the plan's words that two surfaces say one way: the day the plan reaches its target, as
 /// onboarding's plan page and the Progress tab's Your plan card both write it, the strings they and
-/// the tank share (`WalkPlanWords`, `WalkPlanHowWeSetIt`, `DailyWalkStatusText`), and the ones the
-/// Progress tab's share card posts in the tab's own words.
+/// the tank share (`WalkPlanWords`, `WalkPlanHowWeSetIt`, `DailyWalkStatusText`, `DailyWalkWords`),
+/// and the ones the Progress tab's share card posts in the tab's own words.
 struct WalkPlanWordsTests {
 
     // MARK: - The day the plan arrives
@@ -46,10 +46,10 @@ struct WalkPlanWordsTests {
 
     /// The strings that moved into SharedUI when a second surface began saying them: the plan
     /// page's sentence and its "How we set it", and the tank's "Goal met" and time left, when the
-    /// Progress tab did; and the tab's daily goal, the ends of its bar and its goals met, when its
-    /// share card did. Every one must say itself in all nine localizations, since a missing key
-    /// draws itself on screen - and on the plan page it would do so over the water, before the
-    /// price.
+    /// Progress tab did; the tab's daily goal, the ends of its bar and its goals met, when its
+    /// share card did; and the tank's "Today 2,900 / 4,800", so the glance surfaces can say it
+    /// too. Every one must say itself in all nine localizations, since a missing key draws itself
+    /// on screen - and on the plan page it would do so over the water, before the price.
     @Test("the plan's shared words resolve in all nine localizations")
     func sharedWordsResolveEverywhere() throws {
         let keys = [
@@ -64,6 +64,8 @@ struct WalkPlanWordsTests {
             "WalkPlan.GoalsMet %lld",
             "DailyWalk.GoalMet",
             "DailyWalk.TimeLeft %@",
+            "DailyWalk.Today %@ %@",
+            "DailyWalk.Today.Accessibility %@ %@",
         ]
         for localization in Self.localizations {
             let bundle = try Self.localizedBundle(localization)

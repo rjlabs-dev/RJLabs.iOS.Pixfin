@@ -4,10 +4,11 @@ import Testing
 
 @testable import Progression
 
-/// Covers today's walk: the goal a week of history sets (`DailyWalkGoal`), the walk the
-/// tank draws under its steps bar (`DailyWalk`), and what keeping it up buys the creature
-/// (`DailyWalkProjection`). The tank's own tests cover when the walk is read and cheered;
-/// these cover the numbers it shows.
+/// Covers today's walk as read from Health: the goal a week of history sets (`DailyWalkGoal`),
+/// the walk one read makes (`DailyWalk.init(dailyCounts:today:calendar:activity:)`), and what
+/// keeping it up buys the creature (`DailyWalkProjection`). The walk's own readings - met, the
+/// ring, the minutes left, a later day - live in `Models` and are tested there; the tank's own
+/// tests cover when the walk is read and cheered.
 struct DailyWalkTests {
 
     // MARK: - Goal
@@ -89,38 +90,6 @@ struct DailyWalkTests {
         let counts = Self.days([0, 0, 0, 0, 0, 3_000, 2_800], today: 9_000)
         let walk = DailyWalk(dailyCounts: counts, today: Self.now, calendar: Self.calendar, activity: .onFeet)
         #expect(walk == DailyWalk(day: Self.today, steps: 9_000, goal: 7_500))
-    }
-
-    @Test("met at the goal, and the ring never overfills")
-    func metAndFraction() {
-        let under = DailyWalk(day: Self.today, steps: 2_400, goal: 4_800)
-        #expect(!under.isMet)
-        #expect(under.stepsLeft == 2_400)
-        #expect(under.fraction == 0.5)
-
-        let exact = DailyWalk(day: Self.today, steps: 4_800, goal: 4_800)
-        #expect(exact.isMet)
-        #expect(exact.stepsLeft == 0)
-
-        let over = DailyWalk(day: Self.today, steps: 9_600, goal: 4_800)
-        #expect(over.stepsLeft == 0)
-        #expect(over.fraction == 1)
-    }
-
-    /// Rounded up so a few steps short is never "no minutes", and past ten minutes to a
-    /// multiple of five, because the line says "about".
-    @Test(
-        "minutes left round up, and to fives past ten",
-        arguments: [
-            (4_799, 1),
-            (3_850, 10),
-            (3_750, 15),
-            (2_900, 20),
-            (4_800, 0),
-        ]
-    )
-    func minutesLeft(steps: Int, minutes: Int) {
-        #expect(DailyWalk(day: Self.today, steps: steps, goal: 4_800).minutesLeft == minutes)
     }
 
     /// The week `StepPace` reads, plus today: from a day start seven days back to the start

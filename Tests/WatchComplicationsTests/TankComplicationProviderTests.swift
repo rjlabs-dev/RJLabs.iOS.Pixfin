@@ -11,9 +11,9 @@ import Testing
 /// phone pushes on gameplay change - nothing changes at midnight. So a
 /// complication rendering the stored snapshot verbatim showed yesterday's day
 /// counter until the next step delivery, which can be most of a day. Each entry
-/// recomputes it for its own date; the per-tank step count (the bar) rides
-/// through unchanged, because the user's steps do not move while a future entry
-/// renders.
+/// recomputes it for its own date and carries today's walk onto that date; the
+/// per-tank step count (the bar) rides through unchanged, because the user's steps
+/// do not move while a future entry renders.
 ///
 /// The provider reads `WatchSnapshotStore` - a file in a shared App Group
 /// container no dependency override can reach, so a test that seeded it would be
@@ -53,12 +53,21 @@ struct TankComplicationProviderTests {
     /// 00:00 UTC on day 4 - the entry the timeline schedules at the boundary.
     private static let afterMidnight = Date(timeIntervalSince1970: 4 * 86_400)
 
+    /// Today's walk as the phone last read it, an hour before the roll: part of the way to
+    /// its goal.
+    private static let walk = DailyWalk(
+        day: DayKey(beforeMidnight, calendar: utc),
+        steps: 3_100,
+        goal: 4_800
+    )
+
     /// What the phone cached at `beforeMidnight`: day 4 of the tank, 20,000
     /// steps walked into it.
     private static var stored: WatchTankSnapshot {
         WatchTankSnapshot.make(
             tank: tank,
             currentLifetimeSteps: 20_000,
+            dailyWalk: walk,
             creaturesRaised: 1,
             daysActive: 4,
             now: beforeMidnight,
@@ -92,7 +101,25 @@ struct TankComplicationProviderTests {
         #expect(entry.snapshot.daysActive == 4)
     }
 
-    @Test("an entry on the snapshot's own day leaves the day counter alone")
+    /// Nothing has read the new day's steps by midnight - the wrist cannot read Health, and the
+    /// phone pushes on a step delivery, not on the clock - so the midnight entry starts the day
+    /// from none, against the goal the phone last read, rather than drawing yesterday's steps as
+    /// today's.
+    @Test("past midnight: today's walk starts again from no steps, against the last goal read")
+    func dayRollEmptiesTodaysWalk() {
+        let entry = TankComplicationProvider.entry(
+            from: Self.stored,
+            at: Self.afterMidnight,
+            calendar: Self.utc
+        )
+        #expect(entry.snapshot.dailyWalk == DailyWalk(
+            day: DayKey(Self.afterMidnight, calendar: Self.utc),
+            steps: 0,
+            goal: 4_800
+        ))
+    }
+
+    @Test("an entry on the snapshot's own day leaves the day counter and today's walk alone")
     func sameDayEntryIsUnchanged() {
         let entry = TankComplicationProvider.entry(
             from: Self.stored,
@@ -101,6 +128,7 @@ struct TankComplicationProviderTests {
         )
         #expect(entry.snapshot.dayNumber == 4)
         #expect(entry.snapshot.tankStepDelta == 20_000)
+        #expect(entry.snapshot.dailyWalk == Self.walk)
     }
 
     @Test("a snapshot several days stale lands on the right day, not one day on")
@@ -125,6 +153,7 @@ struct TankComplicationProviderTests {
         )
         #expect(entry.snapshot.tank == nil)
         #expect(entry.snapshot.dayNumber == 0)
+        #expect(entry.snapshot.dailyWalk == nil)
     }
 
     // MARK: - The scheduled boundary

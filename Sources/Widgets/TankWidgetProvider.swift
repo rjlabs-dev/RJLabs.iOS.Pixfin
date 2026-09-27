@@ -44,8 +44,9 @@ public struct TankWidgetEntry: TimelineEntry, Sendable {
 /// The timeline is two entries — now and the next local midnight — so the day
 /// counter rolls over without a push; the app reloads on every change, so the
 /// common case is reload-driven with the midnight entry as the only scheduled
-/// fallback. Each entry recomputes `dayNumber` for its date; the tank and its
-/// step count (the bar) are carried forward unchanged.
+/// fallback. Each entry recomputes `dayNumber` for its date and carries today's
+/// walk onto it (no steps yet against the last goal, once past midnight); the tank
+/// and its step count (the bar) are carried forward unchanged.
 public struct TankWidgetProvider: TimelineProvider {
 
     public init() {}
@@ -53,8 +54,9 @@ public struct TankWidgetProvider: TimelineProvider {
     /// The stored snapshot re-projected onto `date`.
     ///
     /// The tank and the lifetime counters are fixed across the timeline, so they
-    /// ride through; only the day counter is recomputed, so a future-dated entry
-    /// advances it at midnight.
+    /// ride through; the day counter is recomputed and today's walk carried onto the
+    /// entry's day, so a future-dated entry advances the one and empties the other at
+    /// midnight, when nothing has read the new day's steps yet.
     ///
     /// One consequence worth knowing: `make` stamps `generatedAt` with the date
     /// it is given, so a re-projected snapshot's `generatedAt` is the *entry's*
@@ -79,6 +81,7 @@ public struct TankWidgetProvider: TimelineProvider {
         WatchTankSnapshot.make(
             tank: stored.tank,
             currentLifetimeSteps: stored.currentLifetimeSteps,
+            dailyWalk: stored.dailyWalk,
             creaturesRaised: stored.creaturesRaised,
             daysActive: stored.daysActive,
             now: date,

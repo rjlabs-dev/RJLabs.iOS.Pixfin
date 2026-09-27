@@ -80,15 +80,13 @@ struct DailyWalkView: View {
 
     /// "Today 2,900 / 4,800" - formatted by the environment's locale, so the grouping
     /// separator follows the language the rest of the tank is drawn in. VoiceOver reads it
-    /// as words, since "slash" is how it would otherwise say the separator.
+    /// as words, since "slash" is how it would otherwise say the separator. The sentence lives
+    /// in SharedUI (`DailyWalkWords`), where the glance surfaces can say it the same way.
     private var todayText: some View {
-        Text("Tank.Walk.Today \(walk.steps, format: .number) \(walk.goal, format: .number)", bundle: .module)
+        DailyWalkWords.today(walk)
             .font(.footnote.weight(.semibold).monospacedDigit())
             .sceneOverlayForegroundStyle()
-            .accessibilityLabel(Text(
-                "Tank.Walk.Today.Accessibility \(walk.steps, format: .number) \(walk.goal, format: .number)",
-                bundle: .module
-            ))
+            .accessibilityLabel(DailyWalkWords.todayAccessibility(walk))
     }
 
     /// "about 20 min left", or "Goal met" in the line's own ink once it is. The words are the

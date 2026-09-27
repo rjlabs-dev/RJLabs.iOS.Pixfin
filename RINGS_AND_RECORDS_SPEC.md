@@ -66,7 +66,7 @@ Settled before this file was written. A part's conversation does not reopen them
 
 | Part | What                               | Needs   | Status  |
 | ---: | ---------------------------------- | ------- | ------- |
-|    1 | Today's walk reaches the snapshot  | nothing | Planned |
+|    1 | Today's walk reaches the snapshot  | nothing | Built   |
 |    2 | The home-screen widget             | 1       | Planned |
 |    3 | The lock screen and the watch face | 1       | Planned |
 |    4 | The watch glance                   | 1       | Planned |
@@ -86,10 +86,10 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 
 ### Where things live today
 
-- **The snapshot:** `Sources/Models/WatchTankSnapshot.swift`: `make(tank:currentLifetimeSteps:creaturesRaised:daysActive:now:calendar:)`, `tankStepDelta`, and a hand-written `Codable` whose test proves retired keys still decode. `Sources/Progression/WatchTankSnapshot+Creature.swift` has `creature` and `stageIndex`. The stores are `WidgetSnapshotStore` and `WatchSnapshotStore` in `AppDependencies`. Tests: `Tests/ModelsTests/WatchTankSnapshotTests.swift`.
-- **The fan-out:** `Sources/AppRoot/WatchSyncFeature.swift`: `beginSync` observes `currentTank`, `galleryRecords`, `daysActive` and `currentLifetimeSteps`; `State.makeSnapshot(now:)`; `distribute(_:)`, which writes the widget's file, reloads WidgetKit and pushes the snapshot over WCSession. Tests: `Tests/AppRootTests/WatchSyncFeatureTests.swift`.
-- **Today's walk:** `Sources/Progression/DailyWalk.swift` (`DailyWalkGoal`, `DailyWalk`, `DailyWalkProjection`). In `Sources/Tank/TankFeature.swift`: `State.dailyWalk`, in memory; `hasStepsAccessAnswer`; the `@Shared` `dailyWalkGoal` and `dailyWalkCheeredDay`; `readDailyWalk(state:)`, which reads for a running tank on every step delivery, foreground or not (its `phase` is the tank's, not the app's); `.dailyWalkLoaded`, which also re-queues the walk reminders when the goal moves; `State.reduce(canReadSteps:)`, where HealthSync's answers arrive; `cheerDailyWalkIfDue`; and the mount under the steps bar with its `walk.day == DayKey(now)` guard. The view is `Sources/Tank/Views/DailyWalkView.swift`, its sentence `Tank.Walk.Today %@ %@` and `Tank.Walk.Today.Accessibility %@ %@` in the Tank catalog.
-- **Shared pieces:** `Sources/SharedUI/DailyWalkRing.swift` and `DailyWalkStatusText.swift` (both `#if os(iOS)`), with `DailyWalk.GoalMet` and `DailyWalk.TimeLeft %@` in SharedUI's catalog, which ships to the watch too. Keys are in `Sources/AppDependencies/SharedKeys.swift` (`dailyWalkGoal`, `dailyWalkCheeredDay`: declared once, device-local, never mirrored). The UI-test reset is `resetPersistedSharedState()` in `Sources/Root/AppLaunch.swift`. Tests: `Tests/ProgressionTests/DailyWalkTests.swift`, `Tests/TankTests/TankFeatureTests.swift`.
+- **The snapshot:** `Sources/Models/WatchTankSnapshot.swift`: `dailyWalk`, `make(tank:currentLifetimeSteps:dailyWalk:creaturesRaised:daysActive:now:calendar:)`, `tankStepDelta`, and a hand-written `Codable` whose test proves retired keys still decode. `Sources/Progression/WatchTankSnapshot+Creature.swift` has `creature` and `stageIndex`. The stores are `WidgetSnapshotStore` and `WatchSnapshotStore` in `AppDependencies`. Tests: `Tests/ModelsTests/WatchTankSnapshotTests.swift`.
+- **The fan-out:** `Sources/AppRoot/WatchSyncFeature.swift`: `beginSync` observes `currentTank`, `galleryRecords`, `daysActive`, `currentLifetimeSteps` and `dailyWalk`; `State.makeSnapshot(now:)`; `distribute(_:)`, which writes the widget's file, reloads WidgetKit and pushes the snapshot over WCSession. Tests: `Tests/AppRootTests/WatchSyncFeatureTests.swift`.
+- **Today's walk:** `Sources/Models/DailyWalk.swift` (`DailyWalk`, its readings and `carried(to:)`) and `Sources/Progression/DailyWalk.swift` (`DailyWalkGoal`, the read from Health, `DailyWalkProjection`). In `Sources/Tank/TankFeature.swift`: `State.dailyWalk`, the `@Shared(.dailyWalk)` slice; `hasStepsAccessAnswer`; the `@Shared` `dailyWalkGoal` and `dailyWalkCheeredDay`; `readDailyWalk(state:)`, which reads for a running tank on every step delivery, foreground or not (its `phase` is the tank's, not the app's); `.dailyWalkLoaded`, which also re-queues the walk reminders when the goal moves; `State.reduce(canReadSteps:)`, where HealthSync's answers arrive; `cheerDailyWalkIfDue`; and the mount under the steps bar with its `walk.day == DayKey(now)` guard. The view is `Sources/Tank/Views/DailyWalkView.swift`, its sentence `DailyWalkWords` in SharedUI (`DailyWalk.Today %@ %@` and `DailyWalk.Today.Accessibility %@ %@`).
+- **Shared pieces:** `Sources/SharedUI/DailyWalkRing.swift` and `DailyWalkStatusText.swift` (both `#if os(iOS)`), with `DailyWalk.GoalMet` and `DailyWalk.TimeLeft %@` in SharedUI's catalog, which ships to the watch too. Keys are in `Sources/AppDependencies/SharedKeys.swift` (`dailyWalk`, `dailyWalkGoal`, `dailyWalkCheeredDay`: declared once, device-local, never mirrored). The UI-test reset is `resetPersistedSharedState()` in `Sources/Root/AppLaunch.swift`. Tests: `Tests/ProgressionTests/DailyWalkTests.swift`, `Tests/TankTests/TankFeatureTests.swift`.
 - **The widget:** `Sources/Widgets/TankWidgetView.swift`: seven families; `Metrics`; `miniBar`, `labelledBar`, `accessoryBar`; white text over `ThemeBackdrop`. `TankWidgetProvider.swift`: `snapshot(from:at:)` re-projects through `make`, and the timeline is now and the next local midnight. `TankWidgetShowcase.swift` mounts the view outside WidgetKit. Strings `Widget.*`; `Widget.Description` already promises *"Your aquarium and today's progress at a glance."* Tests: `Tests/WidgetsTests/TankWidgetProviderTests.swift` and `TankWidgetSnapshotTests.swift` (variants `empty`, `early`, `midGrowth`, `completed`, in nine languages, over the families pinned against `TankWidget.supportedFamilies`).
 - **The complications:** `Sources/WatchComplications/TankComplicationView.swift` (circular, rectangular, inline) and `TankComplicationProvider.swift` (`entry(from:at:)`, the same two-entry timeline). Strings `Complication.*`; `Complication.Description` says *"Your tank's steps progress."* Tests: `Tests/WatchComplicationsTests/`.
 - **The watch app:** `Sources/WatchUI/Views/TankGlancePage.swift`: the sprite, the name, an `.accessoryCircularCapacity` gauge of the tank, and the *Day N · Stage* caption. `Sources/WatchUI/WatchAppFeature.swift`: `Milestone`, `milestone(adopting:)`, and the haptics on `.watchEvent(.snapshotReceived)`, whose comment still says the background path is the phone's milestone notification (it was removed, README §3.6). `TankGlanceShowcase.swift` mounts the page from a snapshot. `Sources/AppDependencies/HapticsService.swift`: `dailyWalkMet()` already plays `.success` on watchOS, under a comment saying the wrist has no daily walk. Tests: `Tests/WatchUITests/WatchAppFeatureTests.swift` and `WatchPagesSnapshotTests.swift`.
@@ -121,7 +121,7 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 
 ## 1. Today's walk reaches the snapshot
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Job:** carry today's walk from the tank to every glance surface. Nothing on screen changes.
 
 **The type moves to `Models`**
@@ -163,6 +163,15 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 - Features §3.7.3, *When it reads* and *The goal is persisted*: the walk is persisted too, device-local, and a relaunch draws it at once.
 - Stack §2.3's slices, and Stack §2.5: the snapshot carries today's walk.
 - Conventions §13.5.2: the reset list.
+
+**As built**
+
+- **Where it lives.** `Sources/Models/DailyWalk.swift`: the walk, its readings, `stepsPerMinute` (moved off `DailyWalkGoal`, where only `minutesLeft` read it) and `carried(to:)`. `Sources/Progression/DailyWalk.swift` keeps its name and holds `DailyWalkGoal`, `extension DailyWalk` (the read from Health and `window(endingAt:calendar:)`) and `DailyWalkProjection`. The slice is `.dailyWalk`, a `FileStorageKey<DailyWalk?>` on `dailyWalk.json`. `TankFeature.State.dailyWalk` and `WatchSyncFeature.State.dailyWalk` are both injectable through their `init`s, which is how the tests value-back them. The sentence is `DailyWalkWords.today(_:)` and `.todayAccessibility(_:)` in `Sources/SharedUI/DailyWalkWords.swift`, taking a `DailyWalk` and not gated to iOS, so parts 3 and 4 can call it on the watch.
+- **`make`'s `dailyWalk:` is required; the memberwise `init`'s defaults to `nil`.** A caller that forgot to pass the stored walk through `make` would draw no walk, silently; fixtures built with the `init` compile unchanged. `GlanceShowcaseFixture` and `OnboardingShowcase.placementSnapshot` pass `nil` until part 2 gives them a walk.
+- **The cheer waits for HealthSync's answer** (`hasStepsAccessAnswer`, now in `cheerDailyWalkIfDue`). Before this part no walk existed until a read, and a read waited for the answer, so the guard keeps the cheer where it was: a relaunch draws the kept walk at once, and cheers it only once steps are known to be readable.
+- **Strings.** `DailyWalk.Today %@ %@`'s comment now tells translators the widget and the watch say it too, on canvases that cannot grow; its translations moved unchanged. The Onboarding meet page's comment that cited the old key cites the new one.
+- **Two distributions per step delivery**, as the section said, with no debounce.
+- **Baselines** are unchanged: the tank draws the same words from the new key.
 
 ## 2. The home-screen widget
 

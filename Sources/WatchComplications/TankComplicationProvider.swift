@@ -22,9 +22,11 @@ public struct TankComplicationEntry: TimelineEntry, Sendable {
 /// counter rolls over without a delivery; the watch app calls
 /// `WidgetCenter.reloadAllTimelines()` whenever fresh data lands, so the common
 /// case is delivery-driven with the midnight entry as the only scheduled
-/// fallback. Each entry recomputes `dayNumber` for its own date; the tank and
-/// its step count (the bar) are carried forward unchanged. Same shape as the
-/// iOS home-screen widget's provider, which re-projects for the same reason.
+/// fallback. Each entry recomputes `dayNumber` for its own date and carries
+/// today's walk onto it (no steps yet against the last goal, once past midnight);
+/// the tank and its step count (the bar) are carried forward unchanged. Same
+/// shape as the iOS home-screen widget's provider, which re-projects for the same
+/// reason.
 ///
 /// **Why the entries cannot render the stored snapshot verbatim:** `dayNumber`
 /// is baked in by the phone at push time, and the phone pushes on gameplay
@@ -40,7 +42,8 @@ public struct TankComplicationProvider: TimelineProvider {
     /// The stored snapshot re-projected onto `date`, as one timeline entry.
     ///
     /// The tank and the lifetime counters are fixed across the timeline, so they
-    /// ride through; only the day counter is recomputed.
+    /// ride through; the day counter is recomputed and today's walk carried onto the
+    /// entry's day.
     ///
     /// One consequence worth knowing: `make` stamps `generatedAt` with the date
     /// it is given, so a re-projected snapshot's `generatedAt` is the *entry's*
@@ -62,6 +65,7 @@ public struct TankComplicationProvider: TimelineProvider {
         let snapshot = WatchTankSnapshot.make(
             tank: stored.tank,
             currentLifetimeSteps: stored.currentLifetimeSteps,
+            dailyWalk: stored.dailyWalk,
             creaturesRaised: stored.creaturesRaised,
             daysActive: stored.daysActive,
             now: date,

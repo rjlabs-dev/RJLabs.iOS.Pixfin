@@ -548,6 +548,8 @@ enum OnboardingShowcase {
         return .make(
             tank: tank,
             currentLifetimeSteps: PlacementTank.lifetimeSteps(for: species),
+            // No walk: nothing on these glances draws one yet.
+            dailyWalk: nil,
             creaturesRaised: 0,
             daysActive: PlacementTank.daysActive,
             now: now

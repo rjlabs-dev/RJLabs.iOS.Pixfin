@@ -9,8 +9,8 @@ import Foundation
 /// rather than pre-flattened display values: the watch derives the steps bar,
 /// growth stage, and the creature sprite from it via `ProgressionBudgets`,
 /// reusing the *exact* phone-side logic so the two surfaces can never drift.
-/// The few values not derivable from `Tank` alone — the lifetime counters and
-/// the day number — ride along.
+/// The few values not derivable from `Tank` alone - the lifetime counters, the
+/// day number and today's walk - ride along.
 ///
 /// Not persisted to iCloud: it lives in the WatchConnectivity payload and two
 /// App Group cache files (`WatchSnapshotStore`, `WidgetSnapshotStore`), all of
@@ -25,6 +25,15 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     /// steps-bar delta as `currentLifetimeSteps - tank.tankStartStepsSnapshot`,
     /// mirroring `TankFeature` - see `tankStepDelta`.
     public var currentLifetimeSteps: Int
+
+    /// Today's walk - today's steps against the day's goal - as the phone last read
+    /// it, for the day this snapshot is projected onto (`make`). `nil` with no tank, a
+    /// completed one, or before the tank has read a walk at all: a surface with no walk
+    /// draws what it drew before there was one.
+    ///
+    /// Only as fresh as the phone's last read, like the step count above: the widget and
+    /// the watch cannot read Health themselves.
+    public var dailyWalk: DailyWalk?
 
     /// 1-based day counter for the active tank (`0` when there's no tank),
     /// computed phone-side so the watch glance needn't read the clock.
@@ -43,6 +52,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     public init(
         tank: Tank?,
         currentLifetimeSteps: Int,
+        dailyWalk: DailyWalk? = nil,
         dayNumber: Int,
         creaturesRaised: Int,
         daysActive: Int,
@@ -50,23 +60,35 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     ) {
         self.tank = tank
         self.currentLifetimeSteps = currentLifetimeSteps
+        self.dailyWalk = dailyWalk
         self.dayNumber = dayNumber
         self.creaturesRaised = creaturesRaised
         self.daysActive = daysActive
         self.generatedAt = generatedAt
     }
 
-    /// Builds a snapshot, deriving the one field that needs the clock-and-tank
-    /// together: the 1-based `dayNumber` (calendar-day math so it rolls at local
-    /// midnight, not on a 24h boundary; `0` when there's no tank). Lifetime
-    /// counters (`creaturesRaised`, `daysActive`) pass through verbatim.
+    /// Builds a snapshot, deriving the two fields that need the clock and the tank
+    /// together. Lifetime counters (`creaturesRaised`, `daysActive`) pass through
+    /// verbatim.
     ///
-    /// Shared by the phone's `WatchSyncFeature` (phone → watch push) and the
-    /// iOS home-screen widget's timeline provider, so both surfaces compute the
-    /// day counter identically.
+    /// - The 1-based `dayNumber`: calendar-day math, so it rolls at local midnight
+    ///   rather than on a 24h boundary; `0` when there's no tank.
+    /// - `dailyWalk`, projected onto the day of `now`: dropped with no tank or a
+    ///   completed one, which draw no walk, and otherwise carried to that day
+    ///   (`DailyWalk.carried(to:)`) - itself on its own day, and no steps yet against
+    ///   the same goal on any later one, so a surface starts the new day at midnight
+    ///   without waiting for the phone's next read.
+    ///
+    /// Shared by the phone's `WatchSyncFeature` (phone → watch push) and both
+    /// glance timeline providers - the iOS home-screen widget's and the watch
+    /// complication's, which re-project the stored snapshot onto every entry's date -
+    /// so every surface computes the day counter and today's walk identically.
+    /// `dailyWalk` is deliberately not defaulted: a caller that forgot to pass the
+    /// stored walk through would draw no walk at all, silently.
     public static func make(
         tank: Tank?,
         currentLifetimeSteps: Int,
+        dailyWalk: DailyWalk?,
         creaturesRaised: Int,
         daysActive: Int,
         now: Date,
@@ -80,9 +102,14 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
             ).day ?? 0
             return max(1, elapsed + 1)
         } ?? 0
+        let walk: DailyWalk? = tank.flatMap { tank in
+            guard !tank.isCompleted else { return nil }
+            return dailyWalk?.carried(to: DayKey(now, calendar: calendar))
+        }
         return WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: currentLifetimeSteps,
+            dailyWalk: walk,
             dayNumber: dayNumber,
             creaturesRaised: creaturesRaised,
             daysActive: daysActive,
@@ -117,16 +144,23 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case tank
         case currentLifetimeSteps
+        case dailyWalk
         case dayNumber
         case creaturesRaised
         case daysActive
         case generatedAt
     }
 
+    /// Today's walk is optional on the wire in both directions: a snapshot an older
+    /// build wrote has no `dailyWalk` key and reads here with no walk, and an older
+    /// watch build decoding one written now ignores a key it does not know. It is
+    /// written only when there is a walk, so a snapshot with none looks exactly like
+    /// one from before the walk existed.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.tank = try c.decodeIfPresent(Tank.self, forKey: .tank)
         self.currentLifetimeSteps = try c.decode(Int.self, forKey: .currentLifetimeSteps)
+        self.dailyWalk = try c.decodeIfPresent(DailyWalk.self, forKey: .dailyWalk)
         self.dayNumber = try c.decode(Int.self, forKey: .dayNumber)
         self.creaturesRaised = try c.decode(Int.self, forKey: .creaturesRaised)
         self.daysActive = try c.decode(Int.self, forKey: .daysActive)
@@ -137,6 +171,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encodeIfPresent(tank, forKey: .tank)
         try c.encode(currentLifetimeSteps, forKey: .currentLifetimeSteps)
+        try c.encodeIfPresent(dailyWalk, forKey: .dailyWalk)
         try c.encode(dayNumber, forKey: .dayNumber)
         try c.encode(creaturesRaised, forKey: .creaturesRaised)
         try c.encode(daysActive, forKey: .daysActive)

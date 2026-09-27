@@ -30,10 +30,15 @@ struct WatchSyncFeatureTests {
     private static func makeStore(
         currentTank: Tank? = nil,
         steps: Int = 0,
+        // Value-backed, like the step count, so no case reads a walk another left behind.
+        dailyWalk: Shared<DailyWalk?> = Shared(value: nil),
         now: Date = Date(timeIntervalSince1970: 1000),
         sync: RecordingWatchSyncService
     ) -> TestStoreOf<WatchSyncFeature> {
-        let state = WatchSyncFeature.State(currentLifetimeSteps: Shared(value: steps))
+        let state = WatchSyncFeature.State(
+            currentLifetimeSteps: Shared(value: steps),
+            dailyWalk: dailyWalk
+        )
         state.$currentTank.withLock { $0 = currentTank }
         return TestStore(initialState: state) {
             WatchSyncFeature()
@@ -71,6 +76,20 @@ struct WatchSyncFeatureTests {
             guard case let .pushSnapshot(snapshot) = call else { return nil }
             return snapshot
         }
+    }
+
+    /// Whether a push matching `isMatch` lands, yielding between looks. For the cases that run
+    /// the observation, which never completes, so the distribution it starts cannot be waited
+    /// for with `finish()`.
+    private static func awaitPush(
+        _ sync: RecordingWatchSyncService,
+        where isMatch: (WatchTankSnapshot) -> Bool
+    ) async -> Bool {
+        for _ in 0..<50 {
+            if snapshotPushes(sync).contains(where: isMatch) { return true }
+            await Task.megaYield()
+        }
+        return false
     }
 
     /// Regression: a freshly launched (or reconnected) `WCSession` must re-push
@@ -120,6 +139,60 @@ struct WatchSyncFeatureTests {
         // The tank's own start snapshot is 0, so the delta the glance draws is
         // the whole count - and that delta is what resolves the growth stage.
         #expect(pushed?.tankStepDelta == 12_000)
+    }
+
+    /// Today's walk reaches the widget and the watch only in the snapshot: neither can read
+    /// Health. So the pushed snapshot carries the walk the tank last read, projected onto the
+    /// day it is built for.
+    @Test("the pushed snapshot carries today's walk")
+    func snapshotCarriesTodaysWalk() async {
+        let now = Date(timeIntervalSince1970: 1000)
+        let walk = DailyWalk(day: DayKey(now), steps: 2_900, goal: 4_800)
+        let sync = RecordingWatchSyncService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank,
+            dailyWalk: Shared(value: walk),
+            now: now,
+            sync: sync
+        )
+
+        await store.send(.watchEvent(.reachabilityChanged(isReachable: true)))
+        await store.finish()
+
+        #expect(Self.snapshotPushes(sync).first?.dailyWalk == walk)
+    }
+
+    /// A step delivery moves today's walk after the step count, when the tank's read of it
+    /// lands, so the walk is observed like every other synced slice: a change to it alone is a
+    /// fresh snapshot for the widget and the watch.
+    ///
+    /// Through `beginSync`, whose observation never completes, so the case is non-exhaustive
+    /// and cannot `finish()`; it waits for the push instead.
+    @Test("a change to today's walk distributes a snapshot carrying it")
+    func walkChangeDistributes() async {
+        let now = Date(timeIntervalSince1970: 1000)
+        let slice = Shared<DailyWalk?>(value: nil)
+        let sync = RecordingWatchSyncService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank,
+            dailyWalk: slice,
+            now: now,
+            sync: sync
+        )
+        store.exhaustivity = .off
+
+        await store.send(.beginSync)
+        // Every observed slice announces itself once as the observation starts; none of those
+        // carries a walk, since the slice holds none yet.
+        await store.skipReceivedActions(strict: false)
+        #expect(Self.snapshotPushes(sync).allSatisfy { $0.dailyWalk == nil })
+
+        let walk = DailyWalk(day: DayKey(now), steps: 2_900, goal: 4_800)
+        slice.withLock { $0 = walk }
+        await store.receive(\.sharedStateChanged)
+
+        let pushedTheWalk = await Self.awaitPush(sync) { $0.dailyWalk == walk }
+        #expect(pushedTheWalk)
     }
 
     /// The phone sends snapshots but never consumes them, so an inbound snapshot

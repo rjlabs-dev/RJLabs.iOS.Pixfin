@@ -278,10 +278,31 @@ extension SharedReaderKey where Self == AppStorageKey<String>.Default {
 }
 
 // Identical in both configs (no DEBUG/#else split): today's walk is re-derived
-// from Health every day, so both of these are device-local bookkeeping about it
-// rather than progress. Neither is CloudKit-mirrored - a goal is read from the
-// steps of the device that shows it, and "the cheer already played today" is a
-// fact about this screen, not about the user.
+// from Health every day, so these three are device-local bookkeeping about it
+// rather than progress. None is CloudKit-mirrored - a walk and its goal are read
+// from the steps of the device that shows them, and "the cheer already played
+// today" is a fact about this screen, not about the user.
+extension SharedReaderKey where Self == FileStorageKey<DailyWalk?>.Default {
+
+    /// Today's walk as the tank last read it from Health: today's steps against the
+    /// day's goal, for the day it was read on. `nil` until the tank has read one, and
+    /// again once Health says steps cannot be read, so no surface draws a walk that
+    /// can no longer move.
+    ///
+    /// Written only by the tank, and only when a read says something new: every write
+    /// is a file save and a snapshot pushed to the widget and the watch. Persisted so a
+    /// relaunch draws the walk read earlier that day at once, and so `WatchSyncFeature`
+    /// can carry it to the glance surfaces, which cannot read Health themselves. A
+    /// file rather than app storage because it is a struct, in the App Group container
+    /// beside the other slices.
+    public static var dailyWalk: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "dailyWalk.json")),
+            default: nil
+        ]
+    }
+}
+
 extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
 
     /// The daily walking goal the tank last worked out, in steps; `0` until it has

@@ -676,6 +676,7 @@ public enum AppLaunch {
         Shared(wrappedValue: "", .lastSeenChangelogVersion).withLock { $0 = "" }
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
         Shared(wrappedValue: false, .entitlementResolved).withLock { $0 = false }
+        Shared<DailyWalk?>(wrappedValue: nil, .dailyWalk).withLock { $0 = nil }
         Shared(wrappedValue: 0, .dailyWalkGoal).withLock { $0 = 0 }
         Shared(wrappedValue: 0, .dailyWalkCheeredDay).withLock { $0 = 0 }
         // In-memory, so a device relaunch clears it on its own - but a UI test

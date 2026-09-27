@@ -435,13 +435,15 @@ extension TankFeatureSnapshotTests {
                 WalkReminder(hour: 18, minute: 0, isEnabled: false),
             ]),
             soundEnabled: Shared(value: false),
-            entitlement: Shared(value: entitlement)
+            entitlement: Shared(value: entitlement),
+            // Value-backed, like the entitlement: the walk is a persisted slice, and every
+            // case of a parameterized test would otherwise share one reference to it.
+            dailyWalk: Shared(value: dailyWalk)
         )
         state.reduceMotion = reduceMotion
         // The returned effect is the prompt's impression; a snapshot has no store to run it.
         _ = state.reduce(canReadSteps: canReadSteps)
         state.morphOffers = morphOffers
-        state.dailyWalk = dailyWalk
         return withDependencies {
             $0.date.now = fixedNow
             $0.continuousClock = ImmediateClock()

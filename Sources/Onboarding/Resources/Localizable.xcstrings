@@ -6140,7 +6140,7 @@
       }
     },
     "Onboarding.Meet.Growth.Value %@ %@ %@" : {
-      "comment" : "VoiceOver value of the meet page's steps bar, read after its label (Onboarding.Meet.Growth.Label %@) and again after every swipe up or down on it. %1$@ is the growth stage the bar has reached, from the app's growth-stage names ('Juvenile', 'Medusa'); %2$@ the steps at the bar's fill and %3$@ the steps a first tank takes, both formatted numbers - '20,000' and '40,000'. It stands in for the bar's printed '20,000 / 40,000', which a screen reader would read with the word 'slash'. Word it as the tank reads today's walk (Tank.Walk.Today.Accessibility %@ %@).",
+      "comment" : "VoiceOver value of the meet page's steps bar, read after its label (Onboarding.Meet.Growth.Label %@) and again after every swipe up or down on it. %1$@ is the growth stage the bar has reached, from the app's growth-stage names ('Juvenile', 'Medusa'); %2$@ the steps at the bar's fill and %3$@ the steps a first tank takes, both formatted numbers - '20,000' and '40,000'. It stands in for the bar's printed '20,000 / 40,000', which a screen reader would read with the word 'slash'. Word it as the tank reads today's walk (DailyWalk.Today.Accessibility %@ %@).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

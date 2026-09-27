@@ -64,13 +64,21 @@ public struct TankFeature {
         /// been opened at all.
         @Shared public var reminderSchedule: [WalkReminder]
 
-        /// Today's walk - today's steps against the day's goal - read from Health, or
-        /// `nil` before the first read. Drawn under the steps bar, and only on the day it
+        /// Today's walk - today's steps against the day's goal - as last read from Health,
+        /// or `nil` before the first read. Drawn under the steps bar, and only on the day it
         /// was read for, so a walk read yesterday never passes for today's.
         ///
         /// The tank's own goal is 40,000 to 60,000 steps over a week or two, which is too
         /// far away to answer "what should I do today?" - this is the answer.
-        var dailyWalk: DailyWalk?
+        ///
+        /// **Shared and persisted, and this feature is its only writer.** A read writes it
+        /// (`.dailyWalkLoaded`, and only when the read says something new), a denial clears
+        /// it (`reduce(canReadSteps:)`), and nothing else touches it. Persisted so a relaunch
+        /// draws the walk read earlier that day at once, and shared so `WatchSyncFeature`
+        /// can hand it to the widget and the watch, which cannot read Health. A finished
+        /// tank leaves it where it is: the snapshot drops it for a finished tank or no tank,
+        /// and the next tank's first read replaces it.
+        @Shared var dailyWalk: DailyWalk?
 
         /// Whether HealthSync's steps-access answer has reached this tank at least once.
         ///
@@ -435,6 +443,7 @@ public struct TankFeature {
             ),
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
             entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements),
+            dailyWalk: Shared<DailyWalk?> = Shared(wrappedValue: nil, .dailyWalk),
             dailyWalkGoal: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkGoal),
             dailyWalkCheeredDay: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkCheeredDay),
             onboardingProfile: Shared<OnboardingProfile> = Shared(
@@ -449,7 +458,7 @@ public struct TankFeature {
             self._daysActive = daysActive
             self._reminderSchedule = reminderSchedule
             self._soundEnabled = soundEnabled
-            self.dailyWalk = nil
+            self._dailyWalk = dailyWalk
             self.hasStepsAccessAnswer = false
             self._dailyWalkGoal = dailyWalkGoal
             self._dailyWalkCheeredDay = dailyWalkCheeredDay
@@ -1568,7 +1577,13 @@ extension TankFeature {
             return readDailyWalk(state: state)
 
         case let .dailyWalkLoaded(walk):
-            state.dailyWalk = walk
+            // Written only when the read says something new. Every write is a file save and a
+            // snapshot pushed to the widget and the watch, and most reads say nothing new: a
+            // return, a tab switch or a delivery that brought no steps today reads the same walk
+            // it already holds.
+            if walk != state.dailyWalk {
+                state.$dailyWalk.withLock { $0 = walk }
+            }
             // The reminders state the goal in their text, and that text is fixed when they
             // are queued - so a goal that moved re-queues them. Unchanged is the usual
             // answer, and costs nothing.
@@ -1675,12 +1690,17 @@ extension TankFeature {
     ///
     /// Written down before it plays, so it plays once: the persisted day is what stops the
     /// next relaunch cheering the same walk again.
+    ///
+    /// **Not before HealthSync has answered**, though a relaunch draws the walk kept from an
+    /// earlier launch before then. That walk was read while steps could be, and a cheer is a
+    /// claim they still can: the answer confirms it, or clears the walk.
     private func cheerDailyWalkIfDue(state: inout State) -> Effect<Action> {
         guard
             let walk = state.dailyWalk,
             walk.isMet,
             state.dailyWalkCheeredDay != walk.day.compactValue,
             state.phase == .active,
+            state.hasStepsAccessAnswer,
             state.canReadSteps,
             state.canAnimateScene,
             state.isTankUncovered,
@@ -3097,10 +3117,18 @@ extension TankFeature.State {
     /// A readable answer also reads today's walk, and at launch it is the first moment it
     /// can: nothing reads the walk on the optimistic default this answer replaces (see
     /// `hasStepsAccessAnswer`).
+    ///
+    /// An unreadable one clears the walk, so no surface - the tank, the widget, the watch -
+    /// goes on drawing a walk that can no longer move. It is only ever a real denial: a read
+    /// that could not open a locked store never arrives here as `false`, since HealthSync
+    /// keeps the answer it last had, so a locked phone keeps its walk.
     public mutating func reduce(canReadSteps: Bool) -> Effect<TankFeature.Action> {
         let wasShowing = showsStepsConnectPrompt
         self.canReadSteps = canReadSteps
         self.hasStepsAccessAnswer = true
+        if !canReadSteps, dailyWalk != nil {
+            $dailyWalk.withLock { $0 = nil }
+        }
         let walk: Effect<TankFeature.Action> = canReadSteps && phase == .active
             ? .send(.refreshDailyWalk)
             : .none

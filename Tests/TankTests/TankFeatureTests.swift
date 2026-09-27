@@ -2,6 +2,9 @@ import Analytics
 import AppDependencies
 import AppTesting
 import AudioServices
+// For counting writes to today's walk: its publisher is the one place a write shows, since a
+// write of the same value leaves nothing different behind.
+import Combine
 import ComposableArchitecture
 import CreatureSimulation
 import Foundation
@@ -3877,17 +3880,118 @@ extension TankFeatureTests {
     func projectionReadsTheLiveCount() {
         let walk = DailyWalk(day: Self.walkToday, steps: 2_900, goal: 4_800)
 
-        var near = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 9_000).state
-        near.dailyWalk = walk
+        let near = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 9_000, dailyWalk: walk).state
         #expect(near.dailyWalkProjection == DailyWalkProjection(milestone: .nextStage, daysFromToday: 0))
 
-        var far = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 2_000).state
-        far.dailyWalk = walk
+        let far = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 2_000, dailyWalk: walk).state
         #expect(far.dailyWalkProjection == DailyWalkProjection(milestone: .nextStage, daysFromToday: 2))
 
-        var completed = Self.makeStore(currentTank: Self.activeTank(completedAt: Self.fixedNow)).state
-        completed.dailyWalk = walk
+        let completed = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            dailyWalk: walk
+        ).state
         #expect(completed.dailyWalkProjection == nil)
+    }
+
+    // MARK: The shared slice
+
+    /// Every write to the slice is a file save and a snapshot pushed to the widget and the
+    /// watch, and most reads say nothing new - a return, a tab switch or a delivery that brought
+    /// no steps today reads the walk already held. So a read writes only when it moves the walk.
+    /// Counted off the slice's publisher, which is the one place a write shows: writing the same
+    /// value again leaves nothing different behind.
+    @Test("a read writes today's walk to the shared slice, and the same read again writes nothing")
+    func readWritesTheSliceOnlyWhenItMoves() async {
+        let slice = Shared<DailyWalk?>(value: nil)
+        let writes = LockIsolated<[DailyWalk?]>([])
+        let observation = slice.publisher.dropFirst().sink { walk in
+            writes.withValue { $0.append(walk) }
+        }
+        defer { observation.cancel() }
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            // The goal the read sets, so landing it re-queues nothing.
+            dailyWalkGoal: 4_800,
+            dailyWalkShared: slice,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 2_900)),
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        let walk = DailyWalk(day: Self.walkToday, steps: 2_900, goal: 4_800)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded, walk)
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded, walk)
+        await store.finish()
+
+        #expect(slice.wrappedValue == walk)
+        #expect(writes.value == [walk])
+    }
+
+    /// A walk that moved is written, the later one replacing the earlier.
+    @Test("a read that moves today's walk writes the new one")
+    func movedReadWritesTheNewWalk() async {
+        let earlier = DailyWalk(day: Self.walkToday, steps: 1_200, goal: 4_800)
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            dailyWalkGoal: 4_800,
+            dailyWalk: earlier,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 3_400)),
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        await store.finish()
+
+        #expect(store.state.dailyWalk == DailyWalk(day: Self.walkToday, steps: 3_400, goal: 4_800))
+    }
+
+    /// A relaunch draws the walk kept from an earlier launch at once, before HealthSync has said
+    /// steps are still readable - but cheers it only once it has: the answer either confirms the
+    /// walk or clears it. The walk here is met, uncheered and on screen, so the answer is the only
+    /// thing between it and the cheer.
+    @Test("a walk kept from an earlier launch is cheered only once HealthSync has answered", arguments: [false, true])
+    func keptWalkIsCheeredOnlyAfterTheAccessAnswer(answered: Bool) async {
+        let haptics = RecordingHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            // The goal the kept walk carries, so a read after the answer re-queues nothing.
+            dailyWalkGoal: 4_800,
+            dailyWalk: DailyWalk(day: Self.walkToday, steps: 5_200, goal: 4_800),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 5_200)),
+            hapticsService: haptics,
+            configureState: { state in
+                if answered { _ = state.reduce(canReadSteps: true) }
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.finish()
+
+        let cheeredDay = answered ? Self.walkToday.compactValue : 0
+        let buzzes: [RecordingHapticsService.Call] = answered ? [.dailyWalkMet] : []
+        #expect(store.state.dailyWalkCheeredDay == cheeredDay)
+        #expect(await haptics.calls == buzzes)
+    }
+
+    /// No surface may go on drawing a walk that can no longer move, so a denial clears it, where a
+    /// readable answer leaves it. A locked phone's read never reaches this as a denial (HealthSync
+    /// keeps the answer it last had), so it keeps its walk.
+    @Test("a denied access answer clears today's walk; a readable one keeps it")
+    func deniedAccessClearsTheWalk() {
+        let walk = DailyWalk(day: Self.walkToday, steps: 2_900, goal: 4_800)
+        var state = Self.makeStore(currentTank: Self.activeTank(), dailyWalk: walk).state
+
+        // The effects - a read, a prompt impression - are the reducer's to run; this is the state.
+        _ = state.reduce(canReadSteps: true)
+        #expect(state.dailyWalk == walk)
+
+        _ = state.reduce(canReadSteps: false)
+        #expect(state.dailyWalk == nil)
     }
 }
 
@@ -4299,6 +4403,12 @@ extension TankFeatureTests {
         // or a cheered day left behind by another run would move today's-walk assertions.
         dailyWalkGoal: Int = 0,
         dailyWalkCheeredDay: Int = 0,
+        // Value-backed as well: a persisted file, and a walk left behind by another test - or
+        // shared between the cases of a parameterized one - would move today's-walk assertions.
+        dailyWalk: DailyWalk? = nil,
+        // A box the test keeps a handle on, for the one thing a plain value cannot express:
+        // what is written to the slice, rather than what it ends up holding.
+        dailyWalkShared: Shared<DailyWalk?>? = nil,
         // Value-backed as well: a persisted file, and an answer to the tour left behind by
         // another test would move the goal a thin week starts from.
         onboardingProfile: OnboardingProfile = OnboardingProfile(),
@@ -4351,6 +4461,7 @@ extension TankFeatureTests {
             reminderSchedule: Shared(value: reminderSchedule),
             soundEnabled: Shared(value: soundEnabled),
             entitlement: Shared(value: entitlement),
+            dailyWalk: dailyWalkShared ?? Shared(value: dailyWalk),
             dailyWalkGoal: Shared(value: dailyWalkGoal),
             dailyWalkCheeredDay: Shared(value: dailyWalkCheeredDay),
             onboardingProfile: Shared(value: onboardingProfile)

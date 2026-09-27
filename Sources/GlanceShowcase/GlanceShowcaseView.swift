@@ -282,6 +282,8 @@ enum GlanceShowcaseFixture {
         return .make(
             tank: tank,
             currentLifetimeSteps: lifetimeSteps,
+            // No walk: nothing on these glances draws one yet.
+            dailyWalk: nil,
             creaturesRaised: creaturesRaised,
             daysActive: daysActive,
             now: now

@@ -16,8 +16,8 @@ import Testing
 ///
 /// `dayNumber` is baked into the cached snapshot by the app at write time, and
 /// the app writes on gameplay change rather than at midnight. So each entry
-/// recomputes it for its own date, while the per-tank step count (the bar) rides
-/// through unchanged.
+/// recomputes it for its own date and carries today's walk onto that date, while
+/// the per-tank step count (the bar) rides through unchanged.
 ///
 /// The provider reads `WidgetSnapshotStore` and `CreatureSpriteCache`, both
 /// files in a shared App Group container that no dependency override can reach,
@@ -58,12 +58,21 @@ struct TankWidgetProviderTests {
     /// 00:00 UTC on day 4 - the entry the timeline schedules at the boundary.
     private static let afterMidnight = Date(timeIntervalSince1970: 4 * 86_400)
 
+    /// Today's walk as the app last read it, an hour before the roll: part of the way to
+    /// its goal.
+    private static let walk = DailyWalk(
+        day: DayKey(beforeMidnight, calendar: utc),
+        steps: 3_100,
+        goal: 4_800
+    )
+
     /// What the app cached at `beforeMidnight`: day 4 of the tank, 20,000 steps
     /// walked into it.
     private static var stored: WatchTankSnapshot {
         WatchTankSnapshot.make(
             tank: tank,
             currentLifetimeSteps: 20_000,
+            dailyWalk: walk,
             creaturesRaised: 1,
             daysActive: 4,
             now: beforeMidnight,
@@ -100,7 +109,24 @@ struct TankWidgetProviderTests {
         #expect(snapshot.daysActive == 4)
     }
 
-    @Test("a snapshot on its own day leaves the day counter alone")
+    /// Nothing has read the new day's steps by midnight - the widget cannot read Health, and the
+    /// app need not be running to - so the midnight entry starts the day from none, against the
+    /// goal the app last read, rather than drawing yesterday's steps as today's.
+    @Test("past midnight: today's walk starts again from no steps, against the last goal read")
+    func dayRollEmptiesTodaysWalk() {
+        let snapshot = TankWidgetProvider.snapshot(
+            from: Self.stored,
+            at: Self.afterMidnight,
+            calendar: Self.utc
+        )
+        #expect(snapshot.dailyWalk == DailyWalk(
+            day: DayKey(Self.afterMidnight, calendar: Self.utc),
+            steps: 0,
+            goal: 4_800
+        ))
+    }
+
+    @Test("a snapshot on its own day leaves the day counter and today's walk alone")
     func sameDaySnapshotIsUnchanged() {
         let snapshot = TankWidgetProvider.snapshot(
             from: Self.stored,
@@ -109,6 +135,7 @@ struct TankWidgetProviderTests {
         )
         #expect(snapshot.dayNumber == 4)
         #expect(snapshot.tankStepDelta == 20_000)
+        #expect(snapshot.dailyWalk == Self.walk)
     }
 
     @Test("a snapshot several days stale lands on the right day, not one day on")
@@ -133,6 +160,7 @@ struct TankWidgetProviderTests {
         )
         #expect(snapshot.tank == nil)
         #expect(snapshot.dayNumber == 0)
+        #expect(snapshot.dailyWalk == nil)
     }
 
     // MARK: - The scheduled boundary
