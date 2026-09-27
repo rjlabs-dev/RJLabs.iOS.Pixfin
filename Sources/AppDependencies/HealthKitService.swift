@@ -500,7 +500,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         let calendar = Calendar.current
         // App Store screenshot / marketing-video mode.
         if Self.usesCuratedHistory {
-            return Self.statsStepsSeries(from: from, to: to, calendar: calendar)
+            return Self.curatedStepsSeries(from: from, to: to, calendar: calendar)
         }
         // Deny flag zeroes the series too (see `cumulativeSteps`).
         let total = UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
@@ -526,20 +526,20 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// Its one total already means "since the tank began" - it is what `cumulativeSteps(since:)`
     /// answers whatever the start - and it sits on today, so the first day needs no cutting: the
     /// honest one-day series, from the first day's midnight. The curated history is whole days, so
-    /// there the first day is cut to the part of it after `start` (`statsStepsSeries(since:to:
-    /// calendar:)`).
+    /// there the first day is cut to the part of it after `start` (`curatedStepsSeries(since:to:
+    /// calendar:now:)`).
     public func dailySteps(since start: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
         if Self.usesCuratedHistory {
-            return Self.statsStepsSeries(since: start, to: to, calendar: calendar)
+            return Self.curatedStepsSeries(since: start, to: to, calendar: calendar)
         }
         return try await dailySteps(from: calendar.startOfDay(for: start), to: to)
     }
 
     /// Yields the stored count once and finishes - unless the `steps-completion` video seed scheduled
     /// a climb that has not ended yet, in which case the stream stays open and follows it. The
-    /// stored total moves with the climb, so `cumulativeSteps` and the stats reads agree with the
-    /// bar mid-take.
+    /// stored total moves with the climb, so `cumulativeSteps` and the Progress tab's reads agree
+    /// with the bar mid-take.
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         let current = Self.steps.withLock { $0 }
         guard let ramp = Self.stepsRamp.withLock({ $0 }), ContinuousClock.now < ramp.end else {
@@ -575,51 +575,110 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// Whether a marketing capture is running, which reads the curated history below rather
     /// than the mock's honest one-day series.
     ///
-    /// The Stats frame was the only reader once. Today's walk on the tank is the second, and
-    /// it reads the same week: without this the hero frames, which seat a tank tens of
+    /// The Progress frame was the only reader once. Today's walk on the tank is the second, and
+    /// it reads the same weeks: without this the hero frames, which seat a tank tens of
     /// thousands of steps in, would put that whole count on *today* against a starter goal -
     /// "Today 48,000 / 5,000" under the listing's lead creature - and the video takes would
-    /// do the same on camera. So every capture that draws a running tank gets the week the
-    /// Stats frame already draws, and today's walk reads as a real day of a real week.
+    /// do the same on camera. So every capture that draws a running tank gets the history the
+    /// Progress frame draws, and today's walk reads as a real day of a real week.
     ///
     /// Raw keys mirror `UITestLaunchArgument` and `UITestLaunchValue`; this target can't
     /// import `SharedUI`, so keep the strings in sync.
     static var usesCuratedHistory: Bool {
         let defaults = UserDefaults.standard
-        return defaults.bool(forKey: "uitest-screenshot-stats")
+        return defaults.bool(forKey: "uitest-screenshot-progress")
             || defaults.bool(forKey: "uitest-screenshot-home")
             || defaults.bool(forKey: "uitest-screenshot-flooded-forest")
             || defaults.string(forKey: "uitest-video-shot") != nil
     }
 
-    /// Deterministic ~13-month daily step history for the stats fixtures.
-    ///
-    /// The previous version cycled one 7-value template across whatever window it was handed. That
-    /// was fine for the weekly chart, but the Progress tab reads a **ten-year** window for its
-    /// personal bests, so every record became a tie between hundreds of identical days — and `max(by:)`
-    /// keeps the first match, which put "best day" in 2016 and "best month" in 2019. The
-    /// template's ≥10k days also sat at indices 1/3/6, never adjacent, so the longest streak was
-    /// mathematically always 1 day, which read as broken software on the App Store stats
-    /// screenshot.
-    ///
-    /// So the series is now shaped deliberately:
-    /// - the trailing week is pinned to the original template, so the week's bars and the
-    ///   06_Stats capture render exactly as they always have;
-    /// - one unmistakable peak gives "best day" and "best week" a unique, recent answer;
-    /// - twelve consecutive goal-hitting days give "longest streak" something real to report;
-    /// - everything older varies deterministically, crossing the 10k goal often enough to look
-    ///   lived-in without ever rivalling the seeded streak;
-    /// - nothing at all is returned before the window. A real history is finite, and that empty
-    ///   prefix is what keeps every record inside the last year however far back the caller asks.
-    static func statsStepsSeries(from: Date, to: Date, calendar: Calendar) -> [DayCount] {
-        let todayStart = calendar.startOfDay(for: Date())
-        let historyDays = 400                                    // comfortably past Changes' 90 + 90 days
-        let recentWeek = [8_300, 11_200, 6_900, 10_400, 9_600, 7_800, 12_100]   // oldest → newest
-        let peakDaysAgo = 45
-        let peakSteps = 21_400
-        let streakDaysAgo = 30...41                              // twelve in a row, all over goal
+    /// The shape of the curated history (`curatedStepsSeries(from:to:calendar:now:)`), by days
+    /// before today: `0` is today, `1` yesterday.
+    enum CuratedHistory {
 
-        guard let historyStart = calendar.date(byAdding: .day, value: -historyDays, to: todayStart)
+        /// Days of history before today. Comfortably past Changes' 90 days against the 90 before
+        /// them, and nothing is returned before it: a real history is finite, and the empty
+        /// prefix keeps every record inside the last year and a bit however far back the caller
+        /// asks.
+        static let days = 400
+
+        /// The plan's first day, six weeks before today: where the walking starts to rise, and the
+        /// day the 06_Progress seed seats as the plan's start (`curatedPlanStart(calendar:now:)`).
+        static let planAgeDays = 42
+
+        /// Steps a day before the plan, on average. The week before its first day averages exactly
+        /// this, so the plan's first goal is this plus `DailyWalkGoal.stretchSteps`: 4,800.
+        static let startLevel = 4_300
+
+        /// How much more a day the week before today averages than the week before the plan:
+        /// 5,900, so today's goal is 6,400 - half the way from 4,800 to 8,000.
+        static let planRise = 1_600
+
+        /// Each day's steps against the level, by days before today modulo seven: five days over
+        /// the goal and two short of it in any seven in a row. Keyed on days ago rather than on
+        /// weekdays, so today is always met and the last week is always five goals met and two
+        /// days partway, whatever day a capture runs on. Sums to zero, so any seven days in a row
+        /// average the level.
+        static let weekShape = [900, 700, 1_100, -2_600, 800, 1_500, -2_400]
+
+        /// A scatter, so the weeks do not repeat: one of these on every day before today, in an
+        /// order that changes from block to block of seven days counted back from yesterday
+        /// (`scatter(daysAgo:)`). Sums to zero over each block, and the plan's first week and the
+        /// week before today are two of those blocks, so the scatter never moves either goal off
+        /// its round number.
+        static let scatterSteps = [-163, -112, -57, 0, 57, 112, 163]
+
+        /// Days out, all before the plan's first goal was set, so none of them moves the plan:
+        /// Personal bests' best day, and a few more over the year for the calendar to find.
+        static let outings: [Int: Int] = [58: 8_600, 121: 6_300, 187: 7_200, 263: 5_900, 340: 6_800]
+
+        /// Steps walked `daysAgo` days before today: none before the history begins or after
+        /// today.
+        static func steps(daysAgo: Int) -> Int {
+            guard (0...days).contains(daysAgo) else { return 0 }
+            let extra = weekShape[daysAgo % 7] + scatter(daysAgo: daysAgo) + (outings[daysAgo] ?? 0)
+            return Int((level(daysAgo: daysAgo) + Double(extra)).rounded())
+        }
+
+        /// The level walked `daysAgo` days before today: flat before the plan, then rising a little
+        /// every day from its first, so the week before today - whose middle is four days ago -
+        /// averages exactly `startLevel + planRise`.
+        static func level(daysAgo: Int) -> Double {
+            guard daysAgo < planAgeDays else { return Double(startLevel) }
+            let risen = Double(planRise) * Double(planAgeDays - daysAgo) / Double(planAgeDays - 4)
+            return Double(startLevel) + risen
+        }
+
+        /// The day's share of `scatterSteps`. Days 1 to 7 before today are one block, 8 to 14 the
+        /// next, and so on; within a block each day takes a different entry, so every block sums
+        /// to zero. Today is in no block and takes none.
+        static func scatter(daysAgo: Int) -> Int {
+            guard daysAgo > 0 else { return 0 }
+            let block = (daysAgo + 6) / 7
+            let position = (daysAgo - 1) % 7
+            // 1 to 6, each coprime with 7, so position to entry is a reordering of the block.
+            let multiplier = 1 + block % 6
+            return scatterSteps[(position * multiplier + block % 7) % 7]
+        }
+    }
+
+    /// The curated history: one entry a day from `from` up to `to`, oldest first - the thirteen
+    /// months of a reader who walked about 4,300 steps a day until they started their plan six
+    /// weeks ago, and have walked a little more every week since.
+    ///
+    /// **Shaped for the Progress tab, and every number the tab states is its own arithmetic over
+    /// these days.** Nothing on the tab is special-cased for a capture: with the plan seated six
+    /// weeks back (`curatedPlanStart(calendar:now:)`), Goals met counts 31, the plan's goal rises
+    /// from 4,800 to today's 6,400 and sits half the way to 8,000, this week is mostly met,
+    /// Changes is up over every period and 1,600 a day since the plan started, and the last 30
+    /// days are light activity on the way to moderate. Today is over its goal, which the hero
+    /// frames' today's walk needs as well. `CuratedHistory` holds the shape, and the Progress
+    /// tab's tests pin what it draws.
+    ///
+    /// There is no run of days over 10,000 any more: the tab keeps no streak for one to fill.
+    static func curatedStepsSeries(from: Date, to: Date, calendar: Calendar, now: Date = Date()) -> [DayCount] {
+        let todayStart = calendar.startOfDay(for: now)
+        guard let historyStart = calendar.date(byAdding: .day, value: -CuratedHistory.days, to: todayStart)
         else { return [] }
 
         var out: [DayCount] = []
@@ -628,19 +687,10 @@ public final class MockHealthKitService: HealthKitService, Sendable {
             let daysAgo = calendar.dateComponents(
                 [.day], from: calendar.startOfDay(for: cursor), to: todayStart
             ).day ?? 0
-
-            let steps: Int
-            if daysAgo < recentWeek.count {
-                steps = recentWeek[recentWeek.count - 1 - daysAgo]
-            } else if daysAgo == peakDaysAgo {
-                steps = peakSteps
-            } else if streakDaysAgo.contains(daysAgo) {
-                steps = 10_200 + (daysAgo % 7) * 600              // 10,200 … 13,800
-            } else {
-                steps = 5_400 + (daysAgo * 4_637) % 6_200         // ~5,400 … 11,600
-            }
-
-            out.append(DayCount(day: DayKey(cursor, calendar: calendar), count: steps))
+            out.append(DayCount(
+                day: DayKey(cursor, calendar: calendar),
+                count: CuratedHistory.steps(daysAgo: daysAgo)
+            ))
             guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
             cursor = next
         }
@@ -651,9 +701,9 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// history has no time of day, so a day's steps are taken as spread evenly across it, and a tank
     /// started at six in the evening sees a quarter of its first day. A start before the history
     /// begins cuts nothing, since its first day is not in it.
-    static func statsStepsSeries(since start: Date, to: Date, calendar: Calendar) -> [DayCount] {
+    static func curatedStepsSeries(since start: Date, to: Date, calendar: Calendar, now: Date = Date()) -> [DayCount] {
         let firstDay = calendar.startOfDay(for: start)
-        var series = statsStepsSeries(from: firstDay, to: to, calendar: calendar)
+        var series = curatedStepsSeries(from: firstDay, to: to, calendar: calendar, now: now)
         guard let first = series.first,
               first.day == DayKey(firstDay, calendar: calendar),
               let nextDay = calendar.date(byAdding: .day, value: 1, to: firstDay),
@@ -662,6 +712,28 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         let share = min(1, max(0, nextDay.timeIntervalSince(start) / nextDay.timeIntervalSince(firstDay)))
         series[0] = DayCount(day: first.day, count: Int((Double(first.count) * share).rounded()))
         return series
+    }
+
+    /// The steps the curated history holds from `start` through today, its first day cut as
+    /// `curatedStepsSeries(since:to:calendar:now:)` cuts it: what a tank started at `start` has
+    /// walked, if the curated history is its walking.
+    ///
+    /// The 06_Progress seed makes this its tank's live count, so the tank, the days Your companion
+    /// dates its stages from and the history all agree.
+    public static func curatedSteps(since start: Date, calendar: Calendar = .current, now: Date = Date()) -> Int {
+        let todayStart = calendar.startOfDay(for: now)
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: todayStart) else { return 0 }
+        return curatedStepsSeries(since: start, to: tomorrow, calendar: calendar, now: now)
+            .reduce(0) { $0 + $1.count }
+    }
+
+    /// The day the curated history's plan started, six weeks before `now`: the day its walking
+    /// starts to rise. The 06_Progress seed seats `planStartedOn` here; a plan seated on any other
+    /// day would not start from 4,800.
+    public static func curatedPlanStart(calendar: Calendar = .current, now: Date = Date()) -> DayKey {
+        let todayStart = calendar.startOfDay(for: now)
+        let day = calendar.date(byAdding: .day, value: -CuratedHistory.planAgeDays, to: todayStart) ?? todayStart
+        return DayKey(day, calendar: calendar)
     }
 }
 

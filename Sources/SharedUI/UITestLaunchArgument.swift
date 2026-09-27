@@ -202,10 +202,13 @@ public enum UITestLaunchArgument: String {
     /// creatures occupy the visible rows (see `AppLaunch`'s screenshot-roster helper).
     case screenshotGallery = "uitest-screenshot-gallery"
 
-    /// Seed an active tank for the 06_Stats screenshot, which is the Progress tab. Also read by
-    /// `MockHealthKitService.dailySteps` (via its raw key, since `AppDependencies` can't import this
-    /// enum) so it returns a varied 7-day step series and the weekly chart renders full bars.
-    case screenshotStats = "uitest-screenshot-stats"
+    /// Seed the 06_Progress screenshot, which is the Progress tab: a plan started six weeks ago and
+    /// a running tank behind it, a **goldfish** a week in, whose steps are the steps the curated
+    /// history holds since it started. Also read by `MockHealthKitService` (via its raw key, since
+    /// `AppDependencies` can't import this enum), which then reads that curated history: walking
+    /// that rose over those six weeks, so the plan's goal went from 4,800 a day to 6,400, half the
+    /// way to 8,000. Every card on the tab is a slice of it, and so is today's walk under the tank.
+    case screenshotProgress = "uitest-screenshot-progress"
 
     /// Seed the "meet your fish" naming baseline: an experienced-user lifetime baseline (340 days
     /// active) with NO active tank, so the Home tab opens on the new-tank flow's theme step and

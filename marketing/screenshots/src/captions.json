@@ -56,16 +56,16 @@
       "zh-Hans": { "label": "全部收集 🏆", "headline": "你养育过的\n每一只伙伴" },
       "zh-Hant": { "label": "全部收集 🏆", "headline": "你養育過的\n每一隻夥伴" }
     },
-    "06_Stats": {
-      "en-US": { "label": "your week at a glance 📊", "headline": "Your habits,\nvisualized" },
-      "de-DE": { "label": "deine Woche auf einen Blick 📊", "headline": "Deine Routinen,\nsichtbar gemacht" },
-      "es-ES": { "label": "tu semana de un vistazo 📊", "headline": "Tus hábitos,\nvisualizados" },
-      "fr-FR": { "label": "votre semaine en un coup d’œil 📊", "headline": "Vos habitudes,\nen images" },
-      "it":    { "label": "la tua settimana a colpo d’occhio 📊", "headline": "Le tue abitudini,\nin grafici" },
-      "pt-BR": { "label": "sua semana num relance 📊", "headline": "Seus hábitos,\nvisualizados" },
-      "ja":    { "label": "この1週間をひと目で 📊", "headline": "習慣を\n見える化" },
-      "zh-Hans": { "label": "一周概览 📊", "headline": "习惯，\n一目了然" },
-      "zh-Hant": { "label": "一週概覽 📊", "headline": "習慣，\n一目了然" }
+    "06_Progress": {
+      "en-US": { "label": "a plan made for you 📈", "headline": "A little more,\nevery week" },
+      "de-DE": { "label": "ein Plan nur für dich 📈", "headline": "Jede Woche\nein bisschen mehr" },
+      "es-ES": { "label": "un plan hecho para ti 📈", "headline": "Un poco más\ncada semana" },
+      "fr-FR": { "label": "un plan fait pour vous 📈", "headline": "Un peu plus\nchaque semaine" },
+      "it":    { "label": "un piano fatto per te 📈", "headline": "Un po’ di più\nogni settimana" },
+      "pt-BR": { "label": "um plano feito para você 📈", "headline": "Um pouco mais\na cada semana" },
+      "ja":    { "label": "あなただけのプラン 📈", "headline": "毎週、\n少しずつ前へ" },
+      "zh-Hans": { "label": "为你量身打造的计划 📈", "headline": "每周\n多走一点" },
+      "zh-Hant": { "label": "為你量身打造的計畫 📈", "headline": "每週\n多走一點" }
     },
     "07_WidgetAndWatch": {
       "en-US": { "label": "widget + watch ⌚️", "headline": "Always\na glance away" },

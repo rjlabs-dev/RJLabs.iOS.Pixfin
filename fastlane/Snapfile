@@ -18,7 +18,7 @@
 #
 # Nine ScreenshotUITests functions run per pass. Seven seed a deterministic state via a
 # `screenshot*` launch flag (see AppLaunch.seedScreenshotStateIfRequested) and call snapshot(...):
-# 01_Hero, 02_Meet, 03_Completed, 04_FloodedForest, 05_Gallery, 06_Stats, 07_WidgetAndWatch. The last of
+# 01_Hero, 02_Meet, 03_Completed, 04_FloodedForest, 05_Gallery, 06_Progress, 07_WidgetAndWatch. The last of
 # those seeds nothing - `screenshotGlances` swaps the root for GlanceShowcaseView, which composites
 # the real home-screen widget and the real watch glance over the empty tank's water, neither being
 # XCUITest-reachable in its own right.

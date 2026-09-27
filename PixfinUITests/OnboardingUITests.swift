@@ -864,11 +864,11 @@ final class OnboardingUITests: PixfinUITestCase {
     /// in its name, the reader's own text, so the same in any language - and their answers
     /// handed back, the reminder the reminders page set among them, on the screen before the
     /// paywall. "How we set it" opens to show the study the plan's target comes from, whose year
-    /// is the same in any language. `screenshotStats` gives the HealthKit mock readable steps and
-    /// a varied week, so the Health page opens already connected. The week is read on the loader,
-    /// on the way to the plan page.
+    /// is the same in any language. `screenshotProgress` gives the HealthKit mock readable steps
+    /// and a varied week, so the Health page opens already connected. The week is read on the
+    /// loader, on the way to the plan page.
     func testPlanPageShowsTheReadersWeek() {
-        launch(onboardingSeen: false, screenshotStats: true)
+        launch(onboardingSeen: false, screenshotProgress: true)
         walkPitchScreens(name: "Pip")
 
         tapButton(AccessibilityID.Onboarding.healthKitContinue)
@@ -903,10 +903,10 @@ final class OnboardingUITests: PixfinUITestCase {
     /// pace, today's goal, the reminder the reminders page set and the companion's tank - each
     /// ticking in turn. The tank row says the companion's name, the reader's own text, so the same
     /// in any language. It draws no controls, no back arrow and not the tour's progress bar, and
-    /// moves on to the plan by itself. `screenshotStats` gives the HealthKit mock readable steps
-    /// and a week, so the Health row is among the rows.
+    /// moves on to the plan by itself. `screenshotProgress` gives the HealthKit mock readable
+    /// steps and a week, so the Health row is among the rows.
     func testBuildingPageBuildsThePlanThenMovesOn() {
-        launch(onboardingSeen: false, screenshotStats: true)
+        launch(onboardingSeen: false, screenshotProgress: true)
         walkPitchScreens(name: "Pip")
         tapButton(AccessibilityID.Onboarding.healthKitContinue)
         answerWalkTime()

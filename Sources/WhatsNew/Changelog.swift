@@ -120,6 +120,8 @@ public enum Changelog {
     /// out-of-order version and a duplicate slug, so a half-finished entry does
     /// not reach the screen.
     public static let releases: [ChangelogRelease] = [
+        // 3.0.0 is not written yet. When it is, it needs an entry for the Progress tab: the plan
+        // the onboarding tour sets, kept in a tab of its own, in place of the tank's Stats pill.
         ChangelogRelease(
             version: "2.3.0",
             entries: [

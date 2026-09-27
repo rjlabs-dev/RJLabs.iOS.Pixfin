@@ -273,11 +273,17 @@ public enum AppLaunch {
         func daysActive(_ n: Int) -> Set<DayKey> {
             Set((0..<n).compactMap { cal.date(byAdding: .day, value: -$0, to: now).map { DayKey($0, calendar: cal) } })
         }
+        // `time` pins the hour the tank started, which makes its first day a fixed share of a whole
+        // one wherever a capture reads that day's steps; without it the tank started at this
+        // moment's time of day, `startedDaysAgo` days back.
         func makeTank(_ speciesID: String, _ theme: SpeciesTheme, ordinal: Int, startedDaysAgo: Int,
-                      completed: Bool, name: String) -> Tank? {
+                      at time: (hour: Int, minute: Int)? = nil, completed: Bool, name: String) -> Tank? {
             guard let species = BundledSpeciesRepository().species(id: speciesID) else { return nil }
             let journey = BundledJourneyRepository().defaultJourney(for: theme)
-            let startedAt = cal.date(byAdding: .day, value: -startedDaysAgo, to: now) ?? now
+            let day = cal.date(byAdding: .day, value: -startedDaysAgo, to: now) ?? now
+            let startedAt = time.flatMap {
+                cal.date(bySettingHour: $0.hour, minute: $0.minute, second: 0, of: day)
+            } ?? day
             return Tank(
                 startedAt: startedAt,
                 tankStartStepsSnapshot: 0,
@@ -406,14 +412,30 @@ public enum AppLaunch {
             setDays(daysActive(580))
         }
 
-        // 06_Stats - an active tank behind the Progress tab the frame opens. Every card's steps
-        // come from `MockHealthKitService`'s curated `dailySteps` history (reading the
-        // `screenshotStats` raw key), which the tab reads once and slices.
-        if UITestLaunchArgument.screenshotStats.isEnabled,
-           let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 6, completed: false, name: "Goldie") {
+        // 06_Progress - the Progress tab, over a plan six weeks old. Every card's steps come from
+        // `MockHealthKitService`'s curated history (reading the `screenshotProgress` raw key),
+        // which the tab reads once and slices: walking that rose over those weeks, so the plan's
+        // goal went from 4,800 a day to today's 6,400, half the way to 8,000, with this week
+        // mostly met and today's goal met.
+        //
+        // The plan starts on the day the history's walking starts to rise
+        // (`MockHealthKitService.curatedPlanStart`) - seated on any other day it would not start
+        // from 4,800 - and stays: the launch seats a plan's first day only while none is set.
+        //
+        // Behind it a goldfish a week into tank #15, started at half past seven six days ago, whose
+        // live count is exactly the steps the history holds since then
+        // (`MockHealthKitService.curatedSteps(since:)`). So the tank, the days Your companion dates
+        // its stages from and the history agree: a juvenile reached yesterday, the fry two days
+        // after the tank started, and the sub-adult due tomorrow. "Goldie" is the name
+        // `ProgressUITests` looks for, whichever seed seats its tank.
+        if UITestLaunchArgument.screenshotProgress.isEnabled,
+           let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 6, at: (7, 30),
+                               completed: false, name: "Goldie") {
             setTank(tank); setOrdinal(15)
-            setSteps(9_500)
+            setSteps(MockHealthKitService.curatedSteps(since: tank.startedAt))
             setDays(daysActive(340))
+            Shared<DayKey?>(wrappedValue: nil, .planStartedOn)
+                .withLock { $0 = MockHealthKitService.curatedPlanStart() }
         }
 
         // 02_Meet — Meet your fish: the CreatureNaming step of the new-tank flow. The test walks

@@ -32,7 +32,8 @@ import XCTest
 ///   04_FloodedForest - angelfish · Amazon / Flooded Forest, premium creature variety (frozen via
 ///                  `screenshotPose`)
 ///   05_Gallery   — the full 32-species roster grid + lifetime-stats header
-///   06_Stats     - the Progress tab's weekly steps chart (depth, demoted from the lead)
+///   06_Progress  - goldfish · Freshwater behind the Progress tab: the reader's plan, six weeks in
+///                  and half the way to 8,000 a day (depth, demoted from the lead)
 ///   07_WidgetAndWatch — guppy · Freshwater, on a home-screen widget above an Apple Watch, over
 ///                  the Still Water scene (the "widget + watch, both free" wedge)
 ///
@@ -262,19 +263,29 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("05_Gallery") }
     }
 
-    /// 06_Stats - the weekly steps chart at the top of the Progress tab (depth, demoted from
-    /// the lead). It was opened from the tank's Stats pill until the tab replaced the sheet;
-    /// the frame keeps its name until the listing is reworked for the tab. Nothing on the tab
-    /// is locked, so `premiumEntitlement` no longer changes what the frame shows.
-    func testScreenshot06Stats() {
-        launchScreenshot(.screenshotStats, .premiumEntitlement)
+    /// 06_Progress - the top of the Progress tab (depth, demoted from the lead): Goals met over
+    /// this week's rings, then the reader's plan and how far it has come. `screenshotProgress`
+    /// seats a plan six weeks old over the curated history shaped for it, so the frame states
+    /// real arithmetic rather than a mock-up: the goal went from 4,800 a day to 6,400, half the
+    /// way to 8,000, and today's is met. It was `06_Stats` until the tab replaced the Stats sheet,
+    /// and the lanes derive the frame list from this file, so the caption key in
+    /// `marketing/screenshots/src/captions.json` and the landing pages' `id` and `img` in the web
+    /// repo's `tools/pixfin/content.json` were renamed with it.
+    ///
+    /// Nothing on the tab is locked, so `premiumEntitlement` changes nothing the frame shows.
+    func testScreenshot06Progress() {
+        launchScreenshot(.screenshotProgress, .premiumEntitlement)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
                       "active tank scene never appeared")
         // `fallbackIndex` for the reason 05_Gallery gives: the tab's visible title is localized.
         openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1)
         XCTAssertTrue(element(AccessibilityID.Progress.root).waitForExistence(timeout: 15),
                       "progress tab never appeared")
-        MainActor.assumeIsolated { snapshot("06_Stats") }
+        // The frame is the plan, so a tab still waiting on its read - or showing the Connect
+        // prompt for want of steps - is a failure rather than a quieter capture.
+        XCTAssertTrue(element(AccessibilityID.Progress.planProgress).waitForExistence(timeout: 15),
+                      "the plan never drew")
+        MainActor.assumeIsolated { snapshot("06_Progress") }
     }
 
     /// 07_WidgetAndWatch - the two glance surfaces on one frame: a home-screen widget above an

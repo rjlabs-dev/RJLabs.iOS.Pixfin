@@ -24,8 +24,8 @@ struct DailyStepsSinceTests {
         let start = try #require(calendar.date(byAdding: .hour, value: 18, to: firstDay))
         let to = try #require(calendar.date(byAdding: .day, value: 1, to: todayStart))
 
-        let whole = MockHealthKitService.statsStepsSeries(from: firstDay, to: to, calendar: calendar)
-        let cut = MockHealthKitService.statsStepsSeries(since: start, to: to, calendar: calendar)
+        let whole = MockHealthKitService.curatedStepsSeries(from: firstDay, to: to, calendar: calendar)
+        let cut = MockHealthKitService.curatedStepsSeries(since: start, to: to, calendar: calendar)
 
         #expect(whole.count == 4)
         #expect(cut.map(\.day) == whole.map(\.day))
@@ -45,8 +45,8 @@ struct DailyStepsSinceTests {
         let to = try #require(calendar.date(byAdding: .day, value: 1, to: todayStart))
 
         #expect(
-            MockHealthKitService.statsStepsSeries(since: firstDay, to: to, calendar: calendar)
-                == MockHealthKitService.statsStepsSeries(from: firstDay, to: to, calendar: calendar)
+            MockHealthKitService.curatedStepsSeries(since: firstDay, to: to, calendar: calendar)
+                == MockHealthKitService.curatedStepsSeries(from: firstDay, to: to, calendar: calendar)
         )
     }
 

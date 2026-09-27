@@ -83,7 +83,7 @@ Share stays in the navigation bar; part 8 changes what it posts.
 |    6 | Your steps and Changes                                           | 2       | Built   |
 |    7 | Activity level                                                   | 2       | Built   |
 |    8 | The share card                                                   | 3, 4, 6 | Built   |
-|    9 | Screenshots and the listing                                      | 3 to 8  | Planned |
+|    9 | Screenshots and the listing                                      | 3 to 8  | Built   |
 
 One conversation per part, in this order. The tab ships whole after every part: part 1 moves today's cards into it, and each later part adds a card or replaces one.
 
@@ -513,7 +513,7 @@ Start: 4,800                                      Target: 8,000
 
 ## 9. Screenshots and the listing
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Reference:** none.
 - **Job:** the App Store frame, the store copy and the landing pages follow the tab.
 
@@ -525,6 +525,17 @@ Start: 4,800                                      Target: 8,000
 - **Store copy:** the description's *"Advanced stats - monthly trends, activity calendar, personal bests and more"* names the Progress tab instead, in all nine locales. The rest of the listing still describes 2.3.0 (water logging, *"FREE FOREVER - NO CATCH"*, a subtitle that sips water); rewriting it for 3.0.0 is a job of its own, not this part's.
 - **In-app What's New:** the 3.0.0 release (README §3.22) needs a Progress tab entry when it is written; `Changelog.swift` has no 3.0.0 release yet.
 - **README to fix:** Part IV §1: the frame's name, what it shows, and its seed.
+
+**As built**
+
+- **Where things live.** The flag is `UITestLaunchArgument.screenshotProgress` (`uitest-screenshot-progress`), read by raw key in `MockHealthKitService.usesCuratedHistory`; the frame is `ScreenshotUITests.testScreenshot06Progress`, which also waits for `progress.plan-progress`, so a tab still on its read or on the Connect prompt fails rather than captures. The seed is the `06_Progress` block of `AppLaunch.seedScreenshotStateIfRequested`, whose `makeTank` gained `at:` for a time of day. The history is `MockHealthKitService.CuratedHistory` and `curatedStepsSeries(from:to:calendar:now:)` / `(since:to:calendar:now:)`, renamed from `statsStepsSeries` and given a `now` for tests; `curatedSteps(since:)` and `curatedPlanStart()` are public, for the seed.
+- **The history.** 4,300 steps a day before the plan, rising from its first day so the week before today averages 5,900. Two short days in every seven (`weekShape`), keyed on days ago, so today is always met and the last week is five met and two partway (three and six days ago) whatever day the lane runs; a scatter that sums to zero over each block of seven days counted back from yesterday, which the plan's first week and the week before today both are, so the two goals land exactly on 4,800 and 6,400; and five outings, all more than seven weeks back, so none moves the plan. What the tab draws: 31 goals met of 43 days, 50% of the way with 8,000 in 23 days, a plan line flat at 4,800 for its first week and then only rising, today 6,968 against 6,400, Changes up 300, 900, 400 and 1,600 a day since the plan started, Activity level's last 30 days at 5,500 (*"Your plan takes you to moderate activity"*), and a best day of 14,163, the outing 58 days back. The twelve-day streak and the 21,400 peak are gone.
+- **The companion.** A goldfish on tank #15 started at 07:30 six days back, so its first day is a fixed share whenever the capture runs, with a live count of the history's steps since then (40,346 in UTC): hatchling six days ago, fry four, juvenile yesterday, the sub-adult *Tomorrow*. Still "Goldie", the name `ProgressUITests` looks for.
+- **The copy.** The caption is *"a plan made for you 📈"* over *"A little more,\nevery week"*: the label is the tour's own line (`Onboarding.Concept.Subtitle`) in every language, and the headline states no number. The store's premium line names the tab by its label in each language (*The Progress tab - a plan made for you, goals met, activity calendar, personal bests and more*), with Italian's *sezione* rather than a guess at Apple's word for a tab: Apple's Italian says *pannello* only for Safari's tabs, and the app's own catalog already uses *scheda* for a card. A separate review pass changed the landing card's body in eight languages - the Chinese *这一周* read as this calendar week, where the goal comes from the last seven days (*最近一周*); the Japanese now says the goal comes from the last week's steps, in the app's words (*直近1週間の歩数をもとに*); in Spanish, French, Italian and Portuguese the rising clause attached to the week rather than the goal; German lost two of its three *nach* to *Schritt für Schritt* - and put the zh-Hans store line in 「」, the quotes the rest of that description uses.
+- **The landing pages went further than `id` and `img`.** A tour card's title is its caption's headline, so it follows the new one, and its body named water, so it says what the frame shows now; the premium list's line follows the store's. The Chinese and Japanese titles have no space where the headline breaks, unlike the other cards'. The zh-hant premium list also had the converter's two known errors (*裡山*, *遊過*), which the store copy has right; they are fixed. `content.json` and the nine pages are rebuilt and **not committed**: they reference `06_progress.webp`, which does not exist until `fastlane web_screenshots` renders it and deletes `06_stats.webp`, and that lane stops if the committed pages still name the old file.
+- **What's New.** `Changelog.swift` still has no 3.0.0 release, so the Progress tab's entry waits in a comment at the top of `Changelog.releases`, where the release will be written.
+- **Tests.** `CuratedHistoryTests` in ProgressTests, new: every number above against the tab's own models, the week from every weekday in both week orders, and today's walk under a tank for the hero frames. `DailyStepsSinceTests` calls the renamed series; `UITestLaunchArgumentTests` lists the new flag; `ProgressUITests` now reads "31" on Goals met and "50" on Plan progress, so a plan the launch seated today instead of six weeks back fails there; the two onboarding tests launch with the renamed flag.
+- **Nothing to record.** No snapshot suite reads the curated history. The decks are re-captured with `fastlane screenshots` (or `test:06`), then `store_screenshots`, `web_screenshots` and `metadata`, whose stages remove the retired `06_Stats` frame. `tools/screenshots-studio`, gitignored, still carries the old caption on its 06 slides.
 
 ## When the work is done
 

@@ -30,24 +30,23 @@ final class ProgressUITests: PixfinUITestCase {
     ///
     /// A count, not just a container: the days-active figure this card replaced shipped for one
     /// commit rendered on no surface at all, and asserting the element alone would pass against an
-    /// empty card. `readableSteps` gives the HealthKit mock a week whose today is over its goal, and
-    /// the plan's first day is seated once the launch restore answers, which a DEBUG build's does at
-    /// once - so today is the plan's first goal met, and the heading carries a count.
+    /// empty card. `readableSteps` seats a plan six weeks old over the history shaped for it, whose
+    /// 43 days hold 31 goals met whatever day the test runs on. The number, not just a digit: a
+    /// plan the launch seated today instead - the seed's start not reaching the tab - would read 1.
     func testProgressShowsGoalsMet() {
         openProgress(readableSteps: true)
         let goalsMet = element(AccessibilityID.Progress.goalsMet)
         XCTAssertTrue(goalsMet.waitForExistence(timeout: 5),
                       "The Progress tab does not show Goals met")
-        XCTAssertTrue(goalsMet.label.contains(where: \.isNumber),
-                      "Goals met carries no count: \(goalsMet.label)")
+        assertLabel(goalsMet, contains: "31")
     }
 
     /// The tab states the reader's plan: today's goal as a number, today's walk beside it, and Plan
-    /// progress read as one element that says where the plan goes. "How we set it" starts closed
-    /// and opens onto the study behind the 8,000 a day the plan rises toward, as on the plan page.
-    /// `readableSteps` gives the HealthKit mock a week of steps, so the plan draws rather than the
-    /// prompt; the plan's first day is seated once the launch restore answers, which a DEBUG
-    /// build's does at once.
+    /// progress read as one element that says how far the plan has come and where it goes. "How we
+    /// set it" starts closed and opens onto the study behind the 8,000 a day the plan rises toward,
+    /// as on the plan page. `readableSteps` gives the HealthKit mock the history shaped for a plan
+    /// six weeks old and seats that plan, so the plan draws rather than the prompt, half the way
+    /// from 4,800 a day to 8,000.
     func testProgressShowsThePlan() {
         openProgress(readableSteps: true)
 
@@ -56,11 +55,12 @@ final class ProgressUITests: PixfinUITestCase {
         XCTAssertTrue(goal.label.contains(where: \.isNumber), "The plan's figure carries no number: \(goal.label)")
         XCTAssertTrue(element(AccessibilityID.Progress.planToday).exists, "Today's walk is missing beside the plan")
 
-        // Read as the plan's sentence, which names the 8,000 a day it rises toward whether or not
-        // the plan has reached it.
+        // Read as the percentage and then the plan's sentence, which names the 8,000 a day it rises
+        // toward whether or not the plan has reached it.
         let planProgress = element(AccessibilityID.Progress.planProgress)
         XCTAssertTrue(planProgress.waitForExistence(timeout: 5), "Plan progress did not draw the plan")
         assertLabel(planProgress, contains: "8,000")
+        assertLabel(planProgress, contains: "50")
 
         let citation = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "2022")).firstMatch
         XCTAssertFalse(citation.exists, "How we set it should start closed")
@@ -144,9 +144,10 @@ final class ProgressUITests: PixfinUITestCase {
     private func openProgress(denyPermissions: Bool = false, readableSteps: Bool = false,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         // A seeded tank alone leaves the HealthKit mock at no steps, which reads as no access;
-        // `screenshotStats` gives it a week of steps and seats its own running tank.
+        // `screenshotProgress` gives it the 06_Progress frame's history, seats its own running
+        // tank and starts the plan six weeks back.
         launch(onboardingSeen: true, seedActiveTank: true, denyPermissions: denyPermissions,
-               screenshotStats: readableSteps)
+               screenshotProgress: readableSteps)
         let tank = element(AccessibilityID.Tank.root)
         XCTAssertTrue(tank.waitForExistence(timeout: 5), "Active tank did not appear", file: file, line: line)
 

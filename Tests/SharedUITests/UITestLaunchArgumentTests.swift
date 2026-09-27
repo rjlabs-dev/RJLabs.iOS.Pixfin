@@ -88,7 +88,7 @@ struct UITestLaunchArgumentTests {
             .failingPurchaseSubscriptionMock, .failingProductLoadSubscriptionMock,
             .denyPermissions, .notificationsNotDetermined,
             .screenshotHome, .screenshotCompleted, .screenshotFloodedForest, .screenshotGallery,
-            .screenshotStats, .screenshotMeet, .screenshotPose, .screenshotWatch,
+            .screenshotProgress, .screenshotMeet, .screenshotPose, .screenshotWatch,
             .screenshotWidget, .screenshotGlances,
         ]
     }
