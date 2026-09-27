@@ -123,7 +123,7 @@
       }
     },
     "DailyWalk.GoalMet": {
-      "comment": "Today's walk once the day's step goal is reached, in place of the time left: beside today's count under the tank's steps bar, and in a small pill on the Progress tab's Your plan card. Also on its own on the Progress tab's activity calendar, naming the check a day that met its goal wears: in the calendar's legend, and read by VoiceOver on those days. Short and plain - a checkmark sits beside it wherever it is drawn.",
+      "comment": "Today's walk once the day's step goal is reached, in place of the time left: beside today's count under the tank's steps bar and under the home-screen widget's bar, and in a small pill on the Progress tab's Your plan card. Also on its own on the Progress tab's activity calendar, naming the check a day that met its goal wears: in the calendar's legend, and read by VoiceOver on those days. Short and plain - a checkmark sits beside it wherever it is drawn, and the widget's canvas cannot grow.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -183,7 +183,7 @@
       }
     },
     "DailyWalk.TimeLeft %@": {
-      "comment": "Today's walk until the day's step goal is reached: how much walking is left, beside today's count under the tank's steps bar and in a small pill on the Progress tab's Your plan card. %@ is a duration the system formats and localizes, such as '20 min' or '1 hr, 5 min'. 'About' because it is converted from steps at an ordinary walking pace. Starts lower-case in languages where a trailing fragment would.",
+      "comment": "Today's walk until the day's step goal is reached: how much walking is left, beside today's count under the tank's steps bar and under the home-screen widget's bar, and in a small pill on the Progress tab's Your plan card. The widget's canvas cannot grow, so keep it short. %@ is a duration the system formats and localizes, such as '20 min' or '1 hr, 5 min'; VoiceOver reads it with the unit spelled out, such as '20 minutes'. 'About' because it is converted from steps at an ordinary walking pace. Starts lower-case in languages where a trailing fragment would.",
       "extractionState": "manual",
       "localizations": {
         "de": {

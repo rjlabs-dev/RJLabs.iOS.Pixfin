@@ -67,7 +67,7 @@ Settled before this file was written. A part's conversation does not reopen them
 | Part | What                               | Needs   | Status  |
 | ---: | ---------------------------------- | ------- | ------- |
 |    1 | Today's walk reaches the snapshot  | nothing | Built   |
-|    2 | The home-screen widget             | 1       | Planned |
+|    2 | The home-screen widget             | 1       | Built   |
 |    3 | The lock screen and the watch face | 1       | Planned |
 |    4 | The watch glance                   | 1       | Planned |
 |    5 | The App Store frames               | 2, 3, 4 | Planned |
@@ -175,7 +175,7 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 
 ## 2. The home-screen widget
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Job:** the four system families draw today's walk under the tank's bar, as the tank screen does. `Widget.Description` becomes true.
 
 **The families**, white over `ThemeBackdrop` as now:
@@ -200,6 +200,16 @@ One conversation per part, in this order; 6 and 7 can go at any point. The app s
 
 - Features §3.1: what the widget renders.
 - Stack §7: the timeline re-projects today's walk at midnight, beside the day counter.
+
+**As built**
+
+- **Where it lives.** All in `Sources/Widgets/TankWidgetView.swift`. `Metrics.walk` is the snapshot's own walk, drawn as it is: the provider has already carried it onto the entry's day, so the view adds no day check of its own. `tankProgress(_:style:showsWalkStatus:)` is the bar with today's walk under it, drawn by medium, large and extra-large; the row is `walkRow`, built from `walkRing`, `walkCount` and `walkStatus`. `BarStyle` carries the walk's sizes beside the bar's: a 14 pt ring in the 16 pt icon column and a 22 pt one in the 26 pt column, today's count in `.caption` and `.body` set semibold, the time left in `.caption2` and `.subheadline`. The small family's ring shares the bar's row, ahead of `miniBar`.
+- **Where the time left goes.** Only the medium family can lose it: `ViewThatFits(in: .vertical)` over two whole columns, the second without the time left, each measured at the column's width so a name on two lines is known before anything is placed. Large and extra-large have the room, so their row only chooses between beside and under (`ViewThatFits(in: .horizontal)`, under last, so it is the fallback). Both lines scale to 0.7 before they clip (`walkMinimumScale`), what a five-digit French count needs on the SE's medium tile. Estimated with WidgetKit's 16 pt margin, a two-line English name drops it on the SE's tile alone (about 118 pt wanted, 116 there); the matrix, at no margin, never drops it.
+- **VoiceOver.** One element, `dailyWalkAccessibility(_:)`: `DailyWalkWords.todayAccessibility` as its label and the new `DailyWalkStatusText.spokenText(isMet:minutesLeft:)` as its value, so the time left is read even where it is not drawn - the small tile and the medium's fallback. `spokenText`, `goalMetText` and the format they share are `nonisolated`, since they only build a `Text`.
+- **The showcases' walk** is `TankWidgetShowcase.illustrativeWalk(on:)`: 4,800 of 6,400 steps, the goal of the deck's curated week, on the day it is drawn. `GlanceShowcaseFixture` and `OnboardingShowcase.placementSnapshot` hand it to `make`, and `OnboardingTests` now links `Widgets` to check it.
+- **Strings.** None new: the row says SharedUI's `DailyWalk.Today %@ %@`, `DailyWalk.TimeLeft %@` and `DailyWalk.GoalMet`, and the last two's comments now name the widget and its fixed canvas. `Widget.Description` was already true.
+- **Tests.** `early` carries 2,900 of 4,800 and `midGrowth` a met 6,200 of 5,500; `longName`, in German, now carries 1,200 of 12,500, the longest time left (over an hour) beside the longest name. New: `noWalk` (English, light, all seven families) and `mediumDropsTheTimeLeftFirst` (the SE's medium tile at WidgetKit's margin, an unnamed blacktip reef shark), through two new `assertWidget` parameters, `size` and `contentMargin`, which default to what the committed baselines were recorded at. `TankWidgetShowcaseTests` pins the showcases' walk as an open ring, and `OnboardingPitchArtTests` checks the placement tank carries it for its day.
+- **Baselines to record:** the four system families' `early` and `midGrowth` in every language, and their `longName`; the new `noWalk` and `mediumDropsTheTimeLeftFirst`; and onboarding's placement-page baselines, whose tile now draws the row. The accessory families' baselines do not change.
 
 ## 3. The lock screen and the watch face
 

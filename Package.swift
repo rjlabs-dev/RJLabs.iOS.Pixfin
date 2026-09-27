@@ -683,6 +683,8 @@ let package = Package(
                 "CreatureCarousel",
                 // The reminders page queues the reminder with the reminders sheet's copy.
                 "WalkReminders",
+                // The placement page's tile draws the showcases' own walk.
+                "Widgets",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

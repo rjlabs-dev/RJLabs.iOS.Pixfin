@@ -9,6 +9,7 @@ import SwiftUI
 import Testing
 import UIKit
 import WidgetKit
+import Widgets
 
 @testable import CreatureSimulation
 @testable import Onboarding
@@ -257,6 +258,23 @@ struct OnboardingPitchArtTests {
             )
             #expect(snapshot.dayNumber == OnboardingShowcase.PlacementTank.startedDaysAgo + 1)
             #expect(snapshot.dayNumber == 4)
+        }
+    }
+
+    /// Somebody choosing where their companion lives sees the ring they will get there: the
+    /// tile draws today's walk under the tank's bar, partway round, as the App Store frame does.
+    /// It is the day the page is drawn on, so the tile draws it as that day's walk rather than
+    /// the no-steps walk of a later one.
+    @Test("the placement tank carries the App Store frame's open ring, for the day the page is drawn")
+    func placementTankCarriesTodaysWalk() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let catalog = BundledSpeciesRepository().allSpecies()
+        #expect(!catalog.isEmpty)
+        for species in catalog {
+            let snapshot = OnboardingShowcase.placementSnapshot(species: species, name: "Pip", journeyID: nil, now: now)
+            let walk = try #require(snapshot.dailyWalk, "\(species.id) draws no walk")
+            #expect(walk == TankWidgetShowcase.illustrativeWalk(on: DayKey(now)))
+            #expect(!walk.isMet, "\(species.id)'s ring is closed")
         }
     }
 

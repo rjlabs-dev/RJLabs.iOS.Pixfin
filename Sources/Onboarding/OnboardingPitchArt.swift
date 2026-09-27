@@ -548,8 +548,9 @@ enum OnboardingShowcase {
         return .make(
             tank: tank,
             currentLifetimeSteps: PlacementTank.lifetimeSteps(for: species),
-            // No walk: nothing on these glances draws one yet.
-            dailyWalk: nil,
+            // The App Store frame's walk, a ring three quarters closed: the ring the
+            // reader will get on the home screen, whichever place they choose.
+            dailyWalk: TankWidgetShowcase.illustrativeWalk(on: DayKey(now)),
             creaturesRaised: 0,
             daysActive: PlacementTank.daysActive,
             now: now

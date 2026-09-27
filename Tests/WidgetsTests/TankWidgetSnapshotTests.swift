@@ -76,7 +76,11 @@ struct TankWidgetSnapshotTests {
                 day: 1,
                 completed: false,
                 speciesID: "mantis-shrimp",
-                name: ""
+                name: "",
+                // A five-digit goal with most of it still to walk, so the time left
+                // runs past an hour ("noch etwa 1 Std., 55 Min."): the longest name
+                // beside the longest time left, on every tile that draws today's walk.
+                walk: Self.walk(steps: 1_200, goal: 12_500)
             ),
             family: family,
             theme: .light,
@@ -85,13 +89,64 @@ struct TankWidgetSnapshotTests {
         )
     }
 
+    /// A running tank whose phone has read no walk - no step access, or a fresh install
+    /// before its first read - draws exactly what the widget drew before there was a
+    /// walk: the tank's bar alone. The matrix's running variants all carry a walk, so
+    /// this is the one look at a tank without one: English and one theme, since the
+    /// layout is the thing to see.
+    @Test("a running tank with no walk keeps the tank's bar alone", arguments: Family.allCases)
+    func noWalk(family: Family) {
+        assertWidget(
+            Self.snapshot(steps: 12_000, day: 1, completed: false),
+            family: family,
+            theme: .light,
+            language: .en,
+            named: "\(family.rawValue)-noWalk-\(Theme.light.label)"
+        )
+    }
+
+    /// The medium column drops the time left before it would crowd the creature's
+    /// name, the one string that must never truncate. It takes the smallest medium
+    /// tile an iPhone that runs iOS 26 has, the SE's 321 x 148 pt, at the content
+    /// margin WidgetKit adds, and an unnamed blacktip reef shark, whose English name
+    /// takes two lines there: the column needs about 118 pt for the name, the caption,
+    /// the bar and both lines of today's walk, and has 116. So the name keeps both of
+    /// its lines and today's count keeps its ring.
+    ///
+    /// The matrix cannot show this: it renders at no margin on a taller tile, which
+    /// always has room for the row's second line.
+    @Test("on the smallest medium tile the time left goes before the name does")
+    func mediumDropsTheTimeLeftFirst() {
+        assertWidget(
+            Self.snapshot(
+                steps: 12_000,
+                day: 1,
+                completed: false,
+                speciesID: "blacktip-reef-shark",
+                name: "",
+                walk: Self.walk(steps: 2_900, goal: 4_800)
+            ),
+            family: .medium,
+            size: CGSize(width: 321, height: 148),
+            contentMargin: TankWidgetShowcase.systemContentMargin,
+            theme: .light,
+            language: .en,
+            named: "medium-smallestTile-\(Theme.light.label)"
+        )
+    }
+
     /// Renders one family the way WidgetKit's container would - the background
     /// under the content - into the language's baseline directory. Source
     /// location is forwarded so a failure points at the calling test, and so the
     /// caller's `#function` keeps naming the baseline file.
+    ///
+    /// At the family's matrix size with no content margin unless told otherwise,
+    /// which is what the committed baselines were recorded against.
     private func assertWidget(
         _ snapshot: WatchTankSnapshot,
         family: Family,
+        size: CGSize? = nil,
+        contentMargin: CGFloat = 0,
         theme: Theme,
         language: SnapshotLanguage,
         named name: String,
@@ -106,6 +161,7 @@ struct TankWidgetSnapshotTests {
         let view = ZStack {
             widget.widgetBackground(for: family.widgetFamily)
             widget.content(for: family.widgetFamily)
+                .padding(contentMargin)
         }
         .snapshotLanguage(language)
         .preferredColorScheme(theme.colorScheme)
@@ -114,7 +170,7 @@ struct TankWidgetSnapshotTests {
         assertSnapshot(
             of: host,
             as: .image(
-                on: ViewImageConfig(safeArea: .zero, size: family.size, traits: traits),
+                on: ViewImageConfig(safeArea: .zero, size: size ?? family.size, traits: traits),
                 traits: traits
             ),
             named: name,
@@ -171,15 +227,35 @@ struct TankWidgetSnapshotTests {
         }
     }
 
+    /// The running variants carry today's walk, one partway to its goal and one met,
+    /// so every family that draws the walk shows both of its states in every language
+    /// without a variant of its own. The completed tank carries none, as
+    /// `WatchTankSnapshot.make` would leave it.
     enum Variant: String, CaseIterable, Sendable {
         case empty, early, midGrowth, completed
 
         var snapshot: WatchTankSnapshot {
             switch self {
-            case .empty:     return .empty
-            case .early:     return TankWidgetSnapshotTests.snapshot(steps: 12_000, day: 1, completed: false)
-            case .midGrowth: return TankWidgetSnapshotTests.snapshot(steps: 28_000, day: 3, completed: false)
-            case .completed: return TankWidgetSnapshotTests.snapshot(steps: 40_000, day: 5, completed: true)
+            case .empty:
+                return .empty
+            case .early:
+                // "Today 2,900 / 4,800", about 20 minutes left.
+                return TankWidgetSnapshotTests.snapshot(
+                    steps: 12_000,
+                    day: 1,
+                    completed: false,
+                    walk: TankWidgetSnapshotTests.walk(steps: 2_900, goal: 4_800)
+                )
+            case .midGrowth:
+                // Met: the ring is a check, and the time left reads "Goal met".
+                return TankWidgetSnapshotTests.snapshot(
+                    steps: 28_000,
+                    day: 3,
+                    completed: false,
+                    walk: TankWidgetSnapshotTests.walk(steps: 6_200, goal: 5_500)
+                )
+            case .completed:
+                return TankWidgetSnapshotTests.snapshot(steps: 40_000, day: 5, completed: true)
             }
         }
     }
@@ -189,13 +265,21 @@ struct TankWidgetSnapshotTests {
 
 extension TankWidgetSnapshotTests {
 
+    /// The instant every entry is drawn for.
+    nonisolated static let entryDate = Date(timeIntervalSince1970: 1000)
+
     nonisolated static func entry(_ snapshot: WatchTankSnapshot) -> TankWidgetEntry {
-        TankWidgetEntry(date: Date(timeIntervalSince1970: 1000), snapshot: snapshot)
+        TankWidgetEntry(date: entryDate, snapshot: snapshot)
+    }
+
+    /// Today's walk on the entry's own day, as the provider would have carried it there.
+    nonisolated static func walk(steps: Int, goal: Int) -> DailyWalk {
+        DailyWalk(day: DayKey(entryDate), steps: steps, goal: goal)
     }
 
     /// A tank #1 at a given lifetime step total, built directly so the derived
     /// bar and stage are deterministic. Defaults to a goldfish (5-stage → 4
-    /// growth segments / 5 journey segments) named "Goldie".
+    /// growth segments / 5 journey segments) named "Goldie", with no walk read.
     ///
     /// An empty `name` is not a degenerate fixture - it is the state a tank is
     /// actually in until the user renames the creature, and the view falls back
@@ -205,7 +289,8 @@ extension TankWidgetSnapshotTests {
         day: Int,
         completed: Bool,
         speciesID: String = "goldfish",
-        name: String = "Goldie"
+        name: String = "Goldie",
+        walk: DailyWalk? = nil
     ) -> WatchTankSnapshot {
         let species = BundledSpeciesRepository().species(id: speciesID)!
         let tank = Tank(
@@ -223,10 +308,11 @@ extension TankWidgetSnapshotTests {
         return WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: steps,
+            dailyWalk: walk,
             dayNumber: day,
             creaturesRaised: completed ? 1 : 0,
             daysActive: day,
-            generatedAt: Date(timeIntervalSince1970: 1000)
+            generatedAt: entryDate
         )
     }
 }

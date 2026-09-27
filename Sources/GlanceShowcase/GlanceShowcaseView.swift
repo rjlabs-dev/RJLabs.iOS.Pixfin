@@ -250,6 +250,10 @@ public struct GlanceShowcaseView: View {
 /// deliberately *not* a full bar, which would complete the tank. "Pip" is the
 /// guppy's name in the dev gallery roster, so the frame agrees with every other
 /// fixture in the app.
+///
+/// Today's walk is the showcases' own (`TankWidgetShowcase.illustrativeWalk`),
+/// three quarters of the way to its goal for the day the frame is drawn: an open
+/// ring, which is the frame's point, where 01_Hero's is closed.
 enum GlanceShowcaseFixture {
 
     static let speciesID = "guppy"
@@ -282,8 +286,7 @@ enum GlanceShowcaseFixture {
         return .make(
             tank: tank,
             currentLifetimeSteps: lifetimeSteps,
-            // No walk: nothing on these glances draws one yet.
-            dailyWalk: nil,
+            dailyWalk: TankWidgetShowcase.illustrativeWalk(on: DayKey(now)),
             creaturesRaised: creaturesRaised,
             daysActive: daysActive,
             now: now

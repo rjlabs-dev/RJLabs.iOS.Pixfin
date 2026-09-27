@@ -1,8 +1,8 @@
 import SwiftUI
 import WidgetKit
 
-/// The home-screen tank widget — creature + steps progress + "Day N"
-/// across the system families, plus the lock-screen accessory families. The
+/// The home-screen tank widget - creature + steps progress + today's walk +
+/// "Day N" across the system families, plus the lock-screen accessory families. The
 /// thin iOS widget-extension target mounts this in its `@main WidgetBundle`,
 /// mirroring how `WatchWidget` mounts `TankComplication`.
 public struct TankWidget: Widget {

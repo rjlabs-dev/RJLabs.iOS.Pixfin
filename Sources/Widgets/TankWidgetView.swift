@@ -7,13 +7,16 @@ import WidgetKit
 
 /// Renders the home-screen tank widget for whichever family the system asks
 /// for. System families (small/medium/large, plus the iPad-only extra-large)
-/// draw the creature sprite over the theme gradient with progress bars + a
-/// "Day N · stage" caption; accessory families (lock-screen) lean on gauges +
-/// text, which survive the system monochrome tint (a full-colour sprite would
-/// desaturate to a silhouette).
+/// draw the creature sprite over the theme gradient with the tank's steps bar,
+/// today's walk under it, and a "Day N · stage" caption; accessory families
+/// (lock-screen) lean on gauges + text, which survive the system monochrome
+/// tint (a full-colour sprite would desaturate to a silhouette).
 ///
-/// All progress math comes from `ProgressionBudgets` — the same rules the home
-/// tab and watch complication use — so the surfaces can never drift.
+/// All progress math comes from `ProgressionBudgets` - the same rules the home
+/// tab and watch complication use - so the surfaces can never drift. Today's
+/// walk is the snapshot's own (`WatchTankSnapshot.dailyWalk`), already carried
+/// onto the entry's day by the provider, so the view draws it as it draws the
+/// day counter: as it is.
 struct TankWidgetView: View {
 
     @Environment(\.widgetFamily) private var family
@@ -84,7 +87,19 @@ struct TankWidgetView: View {
                 }
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                miniBar(metrics.stepsFraction, tint: .green)
+                if let walk = metrics.walk {
+                    // Today's ring ahead of the tank's bar: a ring for today and a bar
+                    // for the tank, the tank screen's own grammar. No count beside it -
+                    // this tile has no room for a second number - so VoiceOver gets the
+                    // walk in words instead.
+                    HStack(spacing: BarStyle.compact.spacing) {
+                        walkRing(walk, style: .compact)
+                            .dailyWalkAccessibility(walk)
+                        miniBar(metrics.stepsFraction, tint: .green)
+                    }
+                } else {
+                    miniBar(metrics.stepsFraction, tint: .green)
+                }
             }
             .foregroundStyle(.white)
         } else {
@@ -98,23 +113,36 @@ struct TankWidgetView: View {
             HStack(spacing: 14) {
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                VStack(alignment: .leading, spacing: 8) {
-                    nameLabel(metrics, font: .headline)
-                    caption(metrics)
-                        .font(.caption)
-                    Spacer(minLength: 0)
-                    labelledBar(
-                        icon: "figure.walk",
-                        value: metrics.stepsFraction,
-                        trailing: metrics.stepsTrailing,
-                        tint: .green
-                    )
+                Group {
+                    if metrics.walk != nil {
+                        // The first thing to go when the column runs out of height is
+                        // the time left, never the name: a creature name on two lines,
+                        // on a phone's smaller tile, leaves no room for the row's second
+                        // line. `ViewThatFits` measures each column at its full width,
+                        // so it knows how many lines the name takes there.
+                        ViewThatFits(in: .vertical) {
+                            mediumColumn(metrics, showsWalkStatus: true)
+                            mediumColumn(metrics, showsWalkStatus: false)
+                        }
+                    } else {
+                        mediumColumn(metrics, showsWalkStatus: true)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .foregroundStyle(.white)
         } else {
             emptySystem()
+        }
+    }
+
+    private func mediumColumn(_ metrics: Metrics, showsWalkStatus: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            nameLabel(metrics, font: .headline)
+            caption(metrics)
+                .font(.caption)
+            Spacer(minLength: 0)
+            tankProgress(metrics, style: .compact, showsWalkStatus: showsWalkStatus)
         }
     }
 
@@ -129,12 +157,7 @@ struct TankWidgetView: View {
                 }
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                labelledBar(
-                    icon: "figure.walk",
-                    value: metrics.stepsFraction,
-                    trailing: metrics.stepsTrailing,
-                    tint: .green
-                )
+                tankProgress(metrics, style: .compact)
             }
             .foregroundStyle(.white)
         } else {
@@ -158,13 +181,7 @@ struct TankWidgetView: View {
                     caption(metrics)
                         .font(.title3)
                     Spacer(minLength: 0)
-                    labelledBar(
-                        icon: "figure.walk",
-                        value: metrics.stepsFraction,
-                        trailing: metrics.stepsTrailing,
-                        tint: .green,
-                        style: .expanded
-                    )
+                    tankProgress(metrics, style: .expanded)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -349,14 +366,147 @@ struct TankWidgetView: View {
     /// Bar sizing per family. `compact` is what small/medium/large draw;
     /// `expanded` is for the extra-large canvas, where a 5pt capsule spanning
     /// ~350pt reads as a hairline rather than a progress bar.
+    ///
+    /// Today's walk under the bar takes its sizes from here too, so it scales with
+    /// the bar it sits under: its ring in the bar's icon column, a little narrower
+    /// than the column, today's count set semibold, and the time left a size down
+    /// from the count.
     private struct BarStyle {
         let barHeight: CGFloat
         let iconWidth: CGFloat
         let font: Font
         let spacing: CGFloat
+        let ringDiameter: CGFloat
+        /// Today's count, set semibold.
+        let walkFont: Font
+        /// The time left, or "Goal met" set semibold.
+        let walkStatusFont: Font
+        /// Between the tank's bar and today's walk under it.
+        let walkRowSpacing: CGFloat
 
-        static let compact = BarStyle(barHeight: 5, iconWidth: 16, font: .caption2, spacing: 6)
-        static let expanded = BarStyle(barHeight: 10, iconWidth: 26, font: .body, spacing: 12)
+        static let compact = BarStyle(
+            barHeight: 5, iconWidth: 16, font: .caption2, spacing: 6,
+            ringDiameter: 14, walkFont: .caption, walkStatusFont: .caption2, walkRowSpacing: 6
+        )
+        static let expanded = BarStyle(
+            barHeight: 10, iconWidth: 26, font: .body, spacing: 12,
+            ringDiameter: 22, walkFont: .body, walkStatusFont: .subheadline, walkRowSpacing: 10
+        )
+    }
+
+    /// The tank's bar, and under it today's walk while the tank has one to draw,
+    /// on the families with room for words: a bar for the tank and a ring for
+    /// today, as the tank screen draws them. With no walk it is the bar alone,
+    /// exactly as the widget drew it before there was a walk.
+    ///
+    /// `showsWalkStatus` drops the time left, which the medium family does when a
+    /// name on two lines leaves its column no room for the row's second line.
+    @ViewBuilder
+    private func tankProgress(_ metrics: Metrics, style: BarStyle, showsWalkStatus: Bool = true) -> some View {
+        let bar = labelledBar(
+            icon: "figure.walk",
+            value: metrics.stepsFraction,
+            trailing: metrics.stepsTrailing,
+            tint: .green,
+            style: style
+        )
+        if let walk = metrics.walk {
+            VStack(alignment: .leading, spacing: style.walkRowSpacing) {
+                bar
+                walkRow(walk, style: style, showsStatus: showsWalkStatus)
+            }
+        } else {
+            bar
+        }
+    }
+
+    /// Today's walk: the ring in the bar's icon column, then "Today 2,900 / 4,800",
+    /// then "about 20 min left" or "Goal met" - beside the count where the row is
+    /// wide enough for both, under it where it is not.
+    ///
+    /// **The numbers in full**, as the tank draws them, not compact like the bar's
+    /// "48K/60K": today's are four digits, and the bar's count is where the room ran
+    /// out. Both lines scale down before they clip, a French count on a phone's
+    /// medium tile being the case that needs it.
+    ///
+    /// One element to VoiceOver, which reads the whole of it whichever parts the
+    /// canvas had room to draw.
+    private func walkRow(_ walk: DailyWalk, style: BarStyle, showsStatus: Bool) -> some View {
+        Group {
+            if showsStatus {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: style.spacing) {
+                        walkRing(walk, style: style)
+                        HStack(alignment: .firstTextBaseline, spacing: 0) {
+                            walkCount(walk, style: style)
+                            Spacer(minLength: Self.walkStatusGap)
+                            walkStatus(walk, style: style)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        walkCountLine(walk, style: style)
+                        // Under the count, not under the ring.
+                        walkStatus(walk, style: style)
+                            .padding(.leading, style.iconWidth + style.spacing)
+                    }
+                }
+            } else {
+                walkCountLine(walk, style: style)
+            }
+        }
+        .dailyWalkAccessibility(walk)
+    }
+
+    /// The least space between today's count and the time left beside it.
+    private static let walkStatusGap: CGFloat = 12
+
+    /// How far today's words may shrink before they clip. French sets the floor: its
+    /// count is the longest ("Aujourd’hui 24 800 / 12 500" at a five-digit walk), and
+    /// on the medium tile of the smallest iPhone iOS 26 runs on, the SE, it needs 0.7
+    /// to fit beside the ring.
+    private static let walkMinimumScale: CGFloat = 0.7
+
+    /// The ring and today's count, the part of the row every family keeps.
+    private func walkCountLine(_ walk: DailyWalk, style: BarStyle) -> some View {
+        HStack(spacing: style.spacing) {
+            walkRing(walk, style: style)
+            walkCount(walk, style: style)
+        }
+    }
+
+    /// Today's ring, as the tank draws it under its steps bar and the Progress tab
+    /// on its Goals met card: filling in green, a check once the goal is met. It
+    /// sits in the bar's icon column, under the walking figure. Its ground is dark
+    /// water, since the widget draws on the theme's pinned dark stops, which gives
+    /// it the same white track the bar has.
+    private func walkRing(_ walk: DailyWalk, style: BarStyle) -> some View {
+        DailyWalkRing(
+            fraction: walk.fraction,
+            isMet: walk.isMet,
+            ground: .overWater(isBright: false),
+            diameter: style.ringDiameter
+        )
+        .frame(width: style.iconWidth)
+    }
+
+    /// "Today 2,900 / 4,800": the one sentence for today's walk, which the tank
+    /// says too (`DailyWalkWords`).
+    private func walkCount(_ walk: DailyWalk, style: BarStyle) -> some View {
+        DailyWalkWords.today(walk)
+            .font(style.walkFont.weight(.semibold).monospacedDigit())
+            .lineLimit(1)
+            .minimumScaleFactor(Self.walkMinimumScale)
+    }
+
+    /// "about 20 min left", or "Goal met": the tank's own words
+    /// (`DailyWalkStatusText`). A size down from today's count rather than a
+    /// shade lighter, as the widget's other secondary lines are: the backdrop's
+    /// dark stops leave no contrast to spend on opacity.
+    private func walkStatus(_ walk: DailyWalk, style: BarStyle) -> some View {
+        DailyWalkStatusText(isMet: walk.isMet, minutesLeft: walk.minutesLeft)
+            .font(walk.isMet ? style.walkStatusFont.weight(.semibold) : style.walkStatusFont)
+            .lineLimit(1)
+            .minimumScaleFactor(Self.walkMinimumScale)
     }
 
     /// Thin unlabelled progress capsule for the small family.
@@ -418,6 +568,10 @@ struct TankWidgetView: View {
         let theme: SpeciesTheme
         let isCompleted: Bool
         let variantID: String?
+        /// Today's walk, or `nil` for a family to draw exactly what it drew before
+        /// there was one: a completed tank, and a running one whose phone has not
+        /// read a walk (no step access, or a fresh install before its first read).
+        let walk: DailyWalk?
     }
 
     private var metrics: Metrics? {
@@ -449,7 +603,21 @@ struct TankWidgetView: View {
             stepsTrailing: "\(stepDelta.formatted(.number.notation(.compactName)))/\(stepsBudget.formatted(.number.notation(.compactName)))",
             theme: tank.companionSpecies.theme,
             isCompleted: tank.isCompleted,
-            variantID: tank.variantID
+            variantID: tank.variantID,
+            walk: entry.snapshot.dailyWalk
         )
+    }
+}
+
+private extension View {
+
+    /// Today's walk as one element to VoiceOver, wherever the widget draws it: "Today,
+    /// 2,900 of 4,800 steps", then "about 20 minutes left" or "Goal met". The time left
+    /// is its value, so it is read even where the tile had no room to draw it - the
+    /// small family's lone ring, and a medium column that dropped it for a long name.
+    func dailyWalkAccessibility(_ walk: DailyWalk) -> some View {
+        accessibilityElement(children: .ignore)
+            .accessibilityLabel(DailyWalkWords.todayAccessibility(walk))
+            .accessibilityValue(DailyWalkStatusText.spokenText(isMet: walk.isMet, minutesLeft: walk.minutesLeft))
     }
 }

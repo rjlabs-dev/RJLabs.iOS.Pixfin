@@ -1,3 +1,4 @@
+import Models
 import SwiftUI
 import WidgetKit
 
@@ -32,6 +33,21 @@ public struct TankWidgetShowcase: View {
     /// `nonisolated` because both read it from layout constants outside any view, and
     /// a `View`'s statics are otherwise the main actor's.
     nonisolated public static let extraLargeCanvas = CGSize(width: 752, height: 364)
+
+    /// Today's walk as both mounts draw it, on `day`: 4,800 steps of a 6,400-step goal.
+    ///
+    /// **Three quarters of the way, not met.** An open ring is the point of a ring you can
+    /// close, so the picture shows one partway round, with the time left beside it; a
+    /// closed one would show a check and nothing left to do. 6,400 is the goal the App Store
+    /// deck's other frames walk against (the curated week `MockHealthKitService` reads for
+    /// them), so the listing agrees with itself.
+    ///
+    /// Illustrative, as the tank beside it is. Built for the day the mount is drawn on, so
+    /// it is that day's walk: the snapshot carries it through unchanged
+    /// (`WatchTankSnapshot.make`).
+    nonisolated public static func illustrativeWalk(on day: DayKey) -> DailyWalk {
+        DailyWalk(day: day, steps: 4_800, goal: 6_400)
+    }
 
     private let entry: TankWidgetEntry
     private let family: WidgetFamily
