@@ -97,6 +97,9 @@ extension TankAccessory {
     ///
     /// **Today's line starts at the edge, not under the bar.** Indented under the bar it would read
     /// as the bar's caption, and the bar is the tank's, not today's.
+    ///
+    /// **The day gives way before the name does.** Where the name cannot fit beside the day at
+    /// its floor, the day goes and the name has the line (`NameAndDay`).
     public struct Rectangular: View {
 
         private let name: Text
@@ -118,23 +121,38 @@ extension TankAccessory {
 
         public var body: some View {
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 4) {
-                    // One line, where every system family gives the name two: the canvas is three
-                    // rows tall and all three are taken, so the name scales down rather than wrap.
-                    name
-                        .font(.headline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(Self.nameMinimumScale)
-                    Spacer(minLength: 0)
-                    day
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
+                nameRow
                 tankBar
                 if let walk {
                     walkLine(walk)
                 }
             }
+        }
+
+        /// The creature's name, and the day beside it while the name still fits there at its
+        /// floor. Past that the day gives way and the name has the whole line: a truncated name
+        /// is the worst thing this face can draw, since the name is what the glance is about,
+        /// and the day is said again on the tank and in the watch app.
+        private var nameRow: some View {
+            ViewThatFits(in: .horizontal) {
+                NameAndDay(spacing: Self.nameDaySpacing, nameScale: Self.nameMinimumScale) {
+                    nameLabel
+                    day
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                nameLabel
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+
+        /// One line, where every system family gives the name two: the canvas is three rows tall
+        /// and all three are taken, so the name scales down rather than wrap.
+        private var nameLabel: some View {
+            name
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(Self.nameMinimumScale)
         }
 
         /// The tank's bar: a walking figure and a system progress bar on one line, which a tinted
@@ -178,20 +196,109 @@ extension TankAccessory {
             walk.isMet ? .goalMet : .today
         }
 
-        /// How far the name shrinks before it truncates: to about 10 pt, below which it stops
-        /// reading at a glance. The names people give their creatures fit long before it, and so
-        /// does every species name but the longest two, left as their defaults. German's
-        /// "Pfauen-Fangschreckenkrebs" (the peacock mantis shrimp) beside "Tag 1" needs a little
-        /// under this on the largest Lock Screen, about 0.56 on the 40 mm watch and 0.5 on the
-        /// iPhone SE's Lock Screen, and Portuguese's "Tubarão-de-pontas-negras" (the blacktip reef
-        /// shark) about 0.54 on the SE's. Those, and a name typed to its 32-character cap, lose
-        /// their last letters there.
-        static let nameMinimumScale: CGFloat = 0.6
+        /// How far the name shrinks before the day gives way beside it: to about 10 pt, below
+        /// which it stops reading at a glance. The names people give their creatures fit long
+        /// before it, and so do most species names left as their defaults, but not the longest
+        /// beside the day on the smallest faces: on the iPhone SE's Lock Screen, 153 pt wide, six
+        /// in four languages need less beside "Day 1", German's "Pfauen-Fangschreckenkrebs" (the
+        /// peacock mantis shrimp) about 0.51, and more beside a two-digit day. Alone on the line,
+        /// every species name in all nine languages fits at 0.67 or more there, and more on every
+        /// other face. Only a name typed near its 32-character cap still loses its last letters.
+        nonisolated static let nameMinimumScale: CGFloat = 0.6
+
+        /// The least gap between the name and the day: what the stack this line used to be left
+        /// them, 4 pt either side of its spacer.
+        nonisolated static let nameDaySpacing: CGFloat = 8
 
         /// How far today's line shrinks before it clips. French sets it: "Aujourd’hui 2 900 /
         /// 4 800" needs 0.93 on the 40 mm watch, and at five digits 0.84 there and 0.94 on the
         /// iPhone SE's Lock Screen. Every other language fits whole, at four digits and at five.
         static let walkMinimumScale: CGFloat = 0.7
+    }
+
+    /// The rectangular family's first line, the creature's name leading and the day trailing,
+    /// laid out as the stack it replaces laid them out, under one added condition: **the name
+    /// must fit beside the day without shrinking below its floor.**
+    ///
+    /// `ViewThatFits` chooses a branch by its ideal width, and a line of text measures at its
+    /// full size there, whatever `minimumScaleFactor` it carries. So this line reports the name's
+    /// width at its floor beside the day's, and is declined exactly when the name could not
+    /// shrink far enough to fit, which is when the branch after it, the name alone, is drawn.
+    /// The tank's `HalvedPillRow` makes the same move.
+    ///
+    /// **Two subviews, in order: the name, then the day.** Read as first and last rather than by
+    /// index, so a miscount draws a line rather than an empty one.
+    struct NameAndDay: Layout {
+
+        /// The least gap between the name and the day.
+        let spacing: CGFloat
+        /// The smallest the name may shrink to beside the day.
+        let nameScale: CGFloat
+
+        func sizeThatFits(
+            proposal: ProposedViewSize,
+            subviews: Subviews,
+            cache: inout Void
+        ) -> CGSize {
+            guard let name = subviews.first, let day = subviews.last else { return .zero }
+            let dayIdeal = day.sizeThatFits(.unspecified)
+            // A concrete width is real placement: the line spans it, as the stack did, and is as
+            // tall as the name at the width it will be placed at, shorter once it has shrunk.
+            if let width = proposal.width, width.isFinite {
+                let nameSize = name.sizeThatFits(ProposedViewSize(
+                    width: Self.nameWidth(in: width, day: dayIdeal.width, spacing: spacing),
+                    height: nil
+                ))
+                return CGSize(width: width, height: max(nameSize.height, dayIdeal.height))
+            }
+            // An unspecified one is the fit query, and the only moment the floor is wanted.
+            let nameIdeal = name.sizeThatFits(.unspecified)
+            return CGSize(
+                width: Self.idealWidth(
+                    name: nameIdeal.width,
+                    day: dayIdeal.width,
+                    spacing: spacing,
+                    nameScale: nameScale
+                ),
+                height: max(nameIdeal.height, dayIdeal.height)
+            )
+        }
+
+        func placeSubviews(
+            in bounds: CGRect,
+            proposal: ProposedViewSize,
+            subviews: Subviews,
+            cache: inout Void
+        ) {
+            guard let name = subviews.first, let day = subviews.last else { return }
+            // The day trailing at its own width, and the name leading in whatever is left.
+            let dayWidth = min(day.sizeThatFits(.unspecified).width, bounds.width)
+            day.place(
+                at: CGPoint(x: bounds.maxX, y: bounds.midY),
+                anchor: .trailing,
+                proposal: ProposedViewSize(width: dayWidth, height: nil)
+            )
+            name.place(
+                at: CGPoint(x: bounds.minX, y: bounds.midY),
+                anchor: .leading,
+                proposal: ProposedViewSize(
+                    width: Self.nameWidth(in: bounds.width, day: dayWidth, spacing: spacing),
+                    height: nil
+                )
+            )
+        }
+
+        /// The width the line claims when asked for its ideal: the name at its floor, the gap and
+        /// the day. `static` and pure so the rule can be tested over bare widths, as
+        /// `HalvedPillRow.idealWidth` is.
+        static func idealWidth(name: CGFloat, day: CGFloat, spacing: CGFloat, nameScale: CGFloat) -> CGFloat {
+            name * nameScale + spacing + day
+        }
+
+        /// What the day and the gap leave the name.
+        static func nameWidth(in width: CGFloat, day: CGFloat, spacing: CGFloat) -> CGFloat {
+            max(0, width - day - spacing)
+        }
     }
 
     /// The inline accessory: one line beside a glyph. Today's count against the goal while the

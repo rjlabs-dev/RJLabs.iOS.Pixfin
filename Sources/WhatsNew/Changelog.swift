@@ -122,6 +122,9 @@ public enum Changelog {
     public static let releases: [ChangelogRelease] = [
         // 3.0.0 is not written yet. When it is, it needs an entry for the Progress tab: the plan
         // the onboarding tour sets, kept in a tab of its own, in place of the tank's Stats pill.
+        // And one for today's ring on the widget, the Lock Screen and the Apple Watch: today's
+        // walk, a ring that closes today, where the ring there used to be the tank's, which took
+        // days.
         ChangelogRelease(
             version: "2.3.0",
             entries: [

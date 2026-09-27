@@ -67,6 +67,10 @@ struct TankWidgetSnapshotTests {
     /// worst case lives rather than by coverage, and wrapping doesn't vary by
     /// colour scheme. The per-locale fit of ordinary-length copy is what the
     /// matrix's own language axis already covers.
+    ///
+    /// The Lock Screen's rectangular family gives the name one line, so there
+    /// the day beside it gives way instead: at this 172 pt the name would need a
+    /// little under its floor beside "Tag 1".
     @Test("the longest species name in any catalog wraps instead of truncating",
           arguments: Family.allCases)
     func longName(family: Family) {
@@ -103,6 +107,30 @@ struct TankWidgetSnapshotTests {
             theme: .light,
             language: .en,
             named: "\(family.rawValue)-noWalk-\(Theme.light.label)"
+        )
+    }
+
+    /// The rectangular family's day gives way before the creature's name does. On the
+    /// iPhone SE's Lock Screen, 153 x 68 pt, the longest species name in any catalog,
+    /// German's peacock mantis shrimp, would need about half its size beside "Tag 1",
+    /// so the line is the name alone, whole, over the tank's bar and today's walk.
+    /// The matrix's "Goldie" keeps the day everywhere.
+    @Test("on the smallest Lock Screen the day gives way to the longest name")
+    func rectangularGivesTheDayUpForTheName() {
+        assertWidget(
+            Self.snapshot(
+                steps: 12_000,
+                day: 1,
+                completed: false,
+                speciesID: "mantis-shrimp",
+                name: "",
+                walk: Self.walk(steps: 2_900, goal: 4_800)
+            ),
+            family: .rectangular,
+            size: CGSize(width: 153, height: 68),
+            theme: .light,
+            language: .de,
+            named: "rectangular-smallestLockScreen-\(Theme.light.label)"
         )
     }
 
