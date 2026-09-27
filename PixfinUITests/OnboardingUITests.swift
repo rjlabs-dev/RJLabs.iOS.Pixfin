@@ -987,6 +987,10 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The how-to for the place the tour asked about should slide up over the tank")
         XCTAssertTrue(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.homeScreen.accessibilityName)).exists,
                       "The how-to should explain the Home Screen the reader ticked")
+        // With tabs, a place that is in the guide but not selected has no section on screen
+        // either, so it is the missing tabs that say no other place is in it.
+        XCTAssertFalse(element(AccessibilityID.Settings.widgetGuideTabs).exists,
+                       "The how-to should explain only the places the reader ticked: one, so no tabs")
         XCTAssertFalse(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.lockScreen.accessibilityName)).exists,
                        "The how-to should explain only the places the reader ticked")
         tapButton(AccessibilityID.Settings.widgetGuideClose)

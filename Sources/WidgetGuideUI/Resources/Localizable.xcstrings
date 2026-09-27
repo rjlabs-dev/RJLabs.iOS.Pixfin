@@ -62,67 +62,7 @@
       }
     },
     "WidgetGuide.HomeScreen.Step2": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 2 on iOS 26, where the top-left corner holds an Edit button: Edit, then Add Widget (iOS 27 and later show WidgetGuide.HomeScreen.Step2.Paintbrush instead). Quote the system's own button names the way your language's other steps do.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe oben in der Ecke auf „Bearbeiten“ und dann auf „Widget hinzufügen“."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap Edit in the top corner, then choose Add Widget."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca «Editar» en la esquina superior y elige «Añadir widget»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touchez « Modifier » dans le coin supérieur, puis choisissez « Ajouter un widget »."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tocca «Modifica» nell’angolo in alto, poi scegli «Aggiungi widget»."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上部の「編集」をタップし、「ウィジェットを追加」を選びます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toque em Editar no canto superior e escolha Adicionar Widget."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻点顶部角落的「编辑」，然后选择「添加小组件」。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "點一下頂端角落的「編輯」，然後選擇「加入小工具」。"
-          }
-        }
-      }
-    },
-    "WidgetGuide.HomeScreen.Step2.Paintbrush": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 2 on iOS 27 and later, where the Edit button became a paintbrush icon in the top-left corner: tap it, then Add Widget. Name the icon as a paintbrush, and quote the system's own button name the way your language's other steps do.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 2: jiggle mode's top-left button is a paintbrush icon; tap it, then Add Widget in the menu it opens. Name the icon as a paintbrush, and quote the system's own button name the way your language's other steps do.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -302,67 +242,7 @@
       }
     },
     "WidgetGuide.HomeScreen.Step5": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 5 on iOS 26, where the top-right corner holds a Done button: tap it to leave jiggle mode with the widget in place (iOS 27 and later show WidgetGuide.HomeScreen.Step5.Checkmark instead). Quote the system's own name for Done the way your language's other steps quote button names.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe zum Abschließen oben rechts auf „Fertig“."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap Done in the top-right corner to finish."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca «OK» en la esquina superior derecha para terminar."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touchez « OK » dans le coin supérieur droit pour terminer."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tocca «Fine» nell’angolo in alto a destra per finire."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "右上の「完了」をタップして終了します。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toque em OK no canto superior direito para concluir."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻点右上角的「完成」即可结束。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "點一下右上角的「完成」即可結束。"
-          }
-        }
-      }
-    },
-    "WidgetGuide.HomeScreen.Step5.Checkmark": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 5 on iOS 27 and later, where the Done button became a checkmark icon in the top-right corner: tap it to leave jiggle mode with the widget in place. Name the icon as a checkmark.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 5: jiggle mode's top-right button is a checkmark icon; tap it to leave jiggle mode with the widget in place. Name the icon as a checkmark.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -422,187 +302,367 @@
       }
     },
     "WidgetGuide.LockScreen.Step1": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS names them: touch and hold the Lock Screen until Customize appears, choose Lock Screen, tap the widget area under the time, pick a Pixfin widget, then Done. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 1.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 1: touch and hold an empty spot on the Lock Screen until the Customize button appears at the bottom.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lege den Finger auf den Sperrbildschirm, bis „Anpassen“ erscheint. Tippe darauf und wähle „Sperrbildschirm“."
+            "value": "Lege den Finger auf eine freie Stelle des Sperrbildschirms, bis „Anpassen“ erscheint."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touch and hold your Lock Screen until Customize appears, then tap it and choose Lock Screen."
+            "value": "Touch and hold an empty area on your Lock Screen until Customize appears."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantén pulsada la pantalla bloqueada hasta que aparezca «Personalizar», tócalo y elige «Pantalla bloqueada»."
+            "value": "Mantén pulsada una zona vacía de la pantalla bloqueada hasta que aparezca «Personalizar»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez l’écran verrouillé et maintenez le doigt jusqu’à ce que « Personnaliser » apparaisse, touchez-le, puis choisissez « Écran verrouillé »."
+            "value": "Touchez une zone vide de votre écran verrouillé et maintenez le doigt jusqu’à ce que « Personnaliser » apparaisse."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tocca e tieni premuta la schermata di blocco finché non compare «Personalizza», toccalo e scegli «Schermata di blocco»."
+            "value": "Tocca e tieni premuta un’area vuota della schermata di blocco finché non compare «Personalizza»."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ロック画面を「カスタマイズ」が表示されるまで長押しし、それをタップして「ロック画面」を選びます。"
+            "value": "ロック画面の何もないところを、「カスタマイズ」が表示されるまで長押しします。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantenha pressionada a tela bloqueada até aparecer Personalizar, toque nele e escolha Tela Bloqueada."
+            "value": "Mantenha pressionada uma área vazia da tela bloqueada até aparecer Personalizar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住锁定屏幕，直至出现「自定」，轻点它，然后选择「锁定屏幕」。"
+            "value": "按住锁定屏幕的空白处，直至出现「自定义」。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住鎖定畫面，直到出現「自訂」，點一下它，然後選擇「鎖定畫面」。"
+            "value": "按住鎖定畫面的空白處，直到出現「自訂」。"
           }
         }
       }
     },
     "WidgetGuide.LockScreen.Step2": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS names them: touch and hold the Lock Screen until Customize appears, choose Lock Screen, tap the widget area under the time, pick a Pixfin widget, then Done. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 2: the place under the clock where Lock Screen widgets go.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 2: tap the Customize button at the bottom of the screen, which opens the Lock Screen's editor.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe auf den Widget-Bereich unter der Uhrzeit."
+            "value": "Tippe unten auf „Anpassen“."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the widget area under the time."
+            "value": "Tap Customize at the bottom of the screen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca la zona de widgets bajo la hora."
+            "value": "Toca «Personalizar» en la parte inferior de la pantalla."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez la zone des widgets sous l’heure."
+            "value": "Touchez « Personnaliser » en bas de l’écran."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tocca l’area dei widget sotto l’ora."
+            "value": "Tocca «Personalizza» in fondo allo schermo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "時刻の下のウィジェットエリアをタップします。"
+            "value": "画面下部の「カスタマイズ」をタップします。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque na área de widgets abaixo da hora."
+            "value": "Toque em Personalizar na parte inferior da tela."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点时间下方的小组件区域。"
+            "value": "轻点屏幕底部的「自定义」。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "點一下時間下方的小工具區域。"
+            "value": "點一下螢幕底部的「自訂」。"
           }
         }
       }
     },
     "WidgetGuide.LockScreen.Step3": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS names them: touch and hold the Lock Screen until Customize appears, choose Lock Screen, tap the widget area under the time, pick a Pixfin widget, then Done. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 3: find Pixfin, add one of its widgets, then Done, the button that closes the editor. Never translate 'Pixfin'.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 3: in the editor, tap the Add Widgets box under the clock, which lists the apps that have Lock Screen widgets.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suche Pixfin, tippe auf ein Widget, um es hinzuzufügen, und dann auf „Fertig“."
+            "value": "Tippe unter der Uhrzeit auf „Widgets hinzufügen“."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Find Pixfin, tap a widget to add it, then tap Done."
+            "value": "Tap Add Widgets under the time."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Busca Pixfin, toca un widget para añadirlo y toca «OK»."
+            "value": "Toca «Añadir widgets» debajo de la hora."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouvez Pixfin, touchez un widget pour l’ajouter, puis touchez « OK »."
+            "value": "Touchez « Ajouter des widgets » sous l’heure."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trova Pixfin, tocca un widget per aggiungerlo, poi tocca «Fine»."
+            "value": "Tocca «Aggiungi widget» sotto l’ora."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin を探し、ウィジェットをタップして追加したら、「完了」をタップします。"
+            "value": "時刻の下の「ウィジェットを追加」をタップします。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encontre o Pixfin, toque em um widget para adicioná-lo e toque em OK."
+            "value": "Toque em Adicionar Widgets abaixo da hora."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "找到 Pixfin，轻点小组件将它添加，然后轻点「完成」。"
+            "value": "轻点时间下方的「添加小组件」。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "找到 Pixfin，點一下小工具將它加入，然後點一下「完成」。"
+            "value": "點一下時間下方的「加入小工具」。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.LockScreen.Step4": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 4: scroll down that alphabetical list of apps to Pixfin and tap it. Never translate 'Pixfin'.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrolle nach unten zu Pixfin und tippe darauf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down to Pixfin and tap it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desplázate hacia abajo hasta Pixfin y tócalo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites défiler vers le bas jusqu’à Pixfin, puis touchez-le."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri verso il basso fino a Pixfin e toccalo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下にスクロールして「Pixfin」をタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Role para baixo até o Pixfin e toque nele."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向下滚动到 Pixfin，然后轻点它。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向下捲動到 Pixfin，然後點一下它。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.LockScreen.Step5": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 5: in the sheet of Pixfin's widgets, tap one to add it to the Lock Screen. Never translate 'Pixfin'.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf eines der Pixfin-Widgets, um es hinzuzufügen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap one of Pixfin's widgets to add it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca uno de los widgets de Pixfin para añadirlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez l’un des widgets de Pixfin pour l’ajouter."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca uno dei widget di Pixfin per aggiungerlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin のウィジェットのいずれかをタップして追加します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque em um dos widgets do Pixfin para adicioná-lo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点 Pixfin 的任一小组件将它添加。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下 Pixfin 的任一小工具將它加入。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.LockScreen.Step6": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 6, the last: close the widget lists (the close button on Pixfin's, then the list of apps), then tap Done in the top-right corner of the editor.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließe die Widget-Listen und tippe oben rechts auf „Fertig“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget lists, then tap Done in the top-right corner."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierra las listas de widgets y toca «OK» en la esquina superior derecha."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermez les listes de widgets, puis touchez « OK » dans le coin supérieur droit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi gli elenchi dei widget, poi tocca «Fine» nell’angolo in alto a destra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィジェットのリストを閉じて、右上の「完了」をタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feche as listas de widgets e toque em OK no canto superior direito."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭小组件列表，然后轻点右上角的「完成」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉小工具列表，然後點一下右上角的「完成」。"
           }
         }
       }
     },
     "WidgetGuide.Picture.AddWidget": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush (Edit on iOS 26) in the top-left corner opens: Add Widget, its first item and the one the step taps. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Add Widget, its first item and the one the step taps. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -662,7 +722,7 @@
       }
     },
     "WidgetGuide.Picture.Customize": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush (Edit on iOS 26) in the top-left corner opens: Customize, its second item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Customize, its second item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -710,7 +770,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "自定"
+            "value": "自定义"
           }
         },
         "zh-Hant": {
@@ -722,7 +782,7 @@
       }
     },
     "WidgetGuide.Picture.EditPages": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush (Edit on iOS 26) in the top-left corner opens: Edit Pages, its last item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Edit Pages, its last item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -782,13 +842,13 @@
       }
     },
     "WidgetGuide.Picture.EditWallpaper": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush (Edit on iOS 26) in the top-left corner opens: Edit Wallpaper, its third item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Edit Wallpaper, its third item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hintergrundbild bearbeiten"
+            "value": "Hintergrund bearbeiten"
           }
         },
         "en": {
@@ -837,6 +897,426 @@
           "stringUnit": {
             "state": "translated",
             "value": "編輯背景圖片"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.LockScreen.AddWidgets": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Add Widgets, the words in the empty box under the clock that opens the list of apps with Lock Screen widgets, beside a + in a circle, and the one the step taps. The picture shows them in capitals. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Widgets"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets hinzufügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir widgets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter des widgets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi widget"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar Widgets"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィジェットを追加"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加小组件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入小工具"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.LockScreen.Cancel": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Cancel, the small button at the top left that leaves the editor without saving. It is narrow, which is why iOS abbreviates it in some languages. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbr."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.LockScreen.Collections": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's gallery of wallpapers, which touching and holding the Lock Screen opens: the name of the collection the wallpaper comes from, above its card, which iOS shows in capitals; write it in its usual case and the picture capitalises it. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sammlungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collections"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colecciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collections"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccolte"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コレクション"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coleções"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選集"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.LockScreen.Customize": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's gallery of wallpapers, which touching and holding the Lock Screen opens: Customize, the button under the card that opens the Lock Screen's editor and the one the step taps. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anpassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customize"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnaliser"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタマイズ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.LockScreen.Done": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Done, the small button at the top right that saves the Lock Screen and leaves the editor. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.LockScreen.Focus": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's gallery of wallpapers, which touching and holding the Lock Screen opens: Focus, the small button on the card that links the Lock Screen to a Focus, beside a link glyph. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fokus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concentración"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concentration"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full immersion"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集中モード"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foco"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专注模式"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專注模式"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.LockScreen.TapOrDrag": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of Pixfin's own sheet in the Lock Screen's widget gallery, which tapping Pixfin in the list of apps opens: the line under the widgets that says how to add one. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap or drag to add widget."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe oder ziehe, um ein Widget hinzuzufügen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca o arrastra para añadir el widget."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez ou faites glisser pour ajouter un widget."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca o trascina per aggiungere un widget."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque ou arraste para adicionar um widget."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィジェットを追加するには、タップまたはドラッグします。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点或拖移添加小组件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下或拖移來加入小工具。"
           }
         }
       }

@@ -24,9 +24,7 @@ import Widgets
 /// `TankWidgetShowcase` from `widget`, the entry the widget itself would draw right now, so
 /// the reader sees their own creature in the widget they are about to add.
 ///
-/// **The wallpaper is Pixfin's Still Water**, the teal-to-blue palette of the app's "nothing
-/// chosen yet" water, in the blues and teals iOS's own wallpapers use rather than a copy of any
-/// of them. It follows the appearance as a wallpaper does: the dark stops are the dimmer ones.
+/// **The wallpaper is Pixfin's Still Water** (`StillWaterWallpaper`), the Lock Screen's too.
 ///
 /// **The apps jiggle**, as they do in jiggle mode, unless `jiggles` is false: the card holds
 /// them still under Reduce Motion and while it is scrolled out of sight. A still Home Screen
@@ -125,7 +123,7 @@ struct HomeScreenMockup: View {
     /// names.
     private var scenery: some View {
         ZStack(alignment: .topLeading) {
-            wallpaper
+            StillWaterWallpaper()
 
             MockGlass(shape: RoundedRectangle(cornerRadius: Metrics.dockCornerRadius, style: .continuous))
                 .frame(width: Metrics.dock.width, height: Metrics.dock.height)
@@ -211,26 +209,6 @@ struct HomeScreenMockup: View {
             .font(.system(size: 12, weight: .medium))
             .foregroundStyle(.white)
             .shadow(color: .black.opacity(0.3), radius: 1.5, y: 0.5)
-    }
-
-    /// Still Water as a mesh: its deepest blues across the top, where the buttons need a dark
-    /// ground, and its lightest teal rising from the bottom-left, bent through the middle the
-    /// way a wallpaper's wave is.
-    private var wallpaper: some View {
-        MeshGradient(
-            width: 3,
-            height: 3,
-            points: Metrics.wallpaperPoints,
-            colors: [
-                stillWater(3), stillWater(4), stillWater(4),
-                stillWater(2), stillWater(3), stillWater(4),
-                stillWater(1), stillWater(2), stillWater(3),
-            ]
-        )
-    }
-
-    private func stillWater(_ stop: Int) -> Color {
-        Color("Scene.StillWater.Stop\(stop)", bundle: .sharedUI)
     }
 
     /// One of the two buttons jiggle mode puts either side of the Dynamic Island: the
@@ -703,13 +681,6 @@ struct HomeScreenMockup: View {
         /// at well under half its size and a real swing would all but vanish there.
         static let jiggleDegrees: Double = 2.6
         static let jiggleFrequency: Double = 3.8
-
-        /// The wallpaper mesh's points, its middle row bent into a wave.
-        static let wallpaperPoints: [SIMD2<Float>] = [
-            [0, 0], [0.5, 0], [1, 0],
-            [0, 0.42], [0.62, 0.5], [1, 0.34],
-            [0, 1], [0.5, 1], [1, 1],
-        ]
 
         static func iconCentre(column: Int, row: Int) -> CGPoint {
             CGPoint(

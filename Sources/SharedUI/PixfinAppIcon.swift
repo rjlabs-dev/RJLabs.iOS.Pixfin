@@ -3,7 +3,8 @@ import SwiftUI
 extension Image {
 
     /// Pixfin's app icon, for the pictures that show it: the notification banner on onboarding's
-    /// reminders page, and the Home Screen in the widget how-to.
+    /// reminders page, and the Home Screen and the Lock Screen's list of apps in the widget
+    /// how-to.
     ///
     /// **A flattened copy of the icon's layers** (`App/Resources/AppIcon.icon`), which no package
     /// can load: an Icon Composer icon is compiled into the app's own asset catalog in a form no

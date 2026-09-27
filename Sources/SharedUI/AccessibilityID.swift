@@ -672,9 +672,16 @@ public enum AccessibilityID {
         /// One place's section on that sheet, by the place's kebab-case name
         /// (`settings.widget-guide-sheet.section.home-screen`): the Home Screen, the Lock
         /// Screen or the Apple Watch. A container, so a UI test finds it type-agnostically.
+        /// Only the selected tab's section is on screen.
         public static func widgetGuideSection(_ place: String) -> String {
             "settings.widget-guide-sheet.section.\(place)"
         }
+
+        /// The tabs that switch that sheet between its places: a segmented control with a
+        /// segment per place, in the guide's order, shown only when there is more than one.
+        /// Its segments carry no ids of their own, so a UI test picks one by index, never by
+        /// its label, which is translated.
+        public static let widgetGuideTabs = "settings.widget-guide-sheet.tabs"
     }
 
     /// `FeedbackFeature` — the feedback sheet reached from Settings → Send feedback.

@@ -4,8 +4,23 @@ import SwiftUI
 import UIKit
 import Widgets
 
-/// The how-to sheet: a numbered list of steps for each place in its guide, under the place's
-/// name.
+/// The how-to sheet: a numbered list of steps for one place in its guide at a time, with a tab
+/// for each place when there is more than one.
+///
+/// **The tabs are a native segmented control, pinned under the navigation bar** in a
+/// safe-area bar, so the steps scroll under it and it never scrolls away. It starts on the
+/// guide's first place, and changing tabs goes back to the top, where the other place's steps
+/// start. With one place there is nothing to pick, so there is no control, and the place's
+/// name heads its steps instead; with two tabs that header would repeat the selected tab, so
+/// it goes.
+///
+/// **Three tabs show the places' symbols rather than their names**, and the header stays to
+/// name the place. A third of a phone is too narrow for the names in every language, and the
+/// control cuts a name short rather than wrapping it: measured at the control's 13 pt,
+/// Italian's "Schermata di blocco" and Spanish "Pantalla bloqueada" are wider than a third of
+/// even the widest iPhone, and German's "Home-Bildschirm" fits only the widest few. The symbols
+/// are the placement page's own, so the tabs read as the places the reader picked there, and
+/// VoiceOver still reads each by its name.
 ///
 /// **It lived in Settings**, behind the Help row, with the Home Screen's three steps. The
 /// tank presents it too now, once, after the purchase the onboarding tour led to, so it moved
@@ -16,22 +31,29 @@ import Widgets
 ///
 /// **A step can carry a picture of the screen it happens on**: an iPhone drawn in code
 /// (`PhoneMockup`) around the system screen at that moment, in a card above the step's words.
-/// So far the Home Screen's five steps have one each (`HomeScreenMockup`): the apps jiggling
-/// under a finger, the paintbrush's menu with the finger on Add Widget, the widget search with
-/// the finger on Pixfin, Pixfin's widget sheet with the finger on Add Widget, and the widget on
-/// the Home Screen with the finger on the checkmark. A step without a picture keeps its glyph
-/// beside its words.
+/// The Home Screen's five steps have one each (`HomeScreenMockup`): the apps jiggling under a
+/// finger, the paintbrush's menu with the finger on Add Widget, the widget search with the
+/// finger on Pixfin, Pixfin's widget sheet with the finger on Add Widget, and the widget on the
+/// Home Screen with the finger on the checkmark. The Lock Screen's six have one each
+/// (`LockScreenMockup`): the Lock Screen at 9:41 with a finger holding it, the gallery of
+/// wallpapers with the finger on Customize, the editor with the finger on Add Widgets, the list
+/// of apps with the finger on Pixfin, Pixfin's sheet with the finger on its rectangular widget,
+/// and the editor with that widget in its box and the finger on Done. A step without a picture
+/// keeps its glyph beside its words.
 ///
-/// **The pictures are iOS 27's**, where jiggle mode's two buttons are a paintbrush and a
-/// checkmark. iOS 26 labels the same two Edit and Done, so steps 2 and 5 say whichever the
-/// reader's iOS shows; the menu behind the first is the same four items on both.
+/// **The pictures and the words are iOS 27's**, and only iOS 27's. On the Home Screen, jiggle
+/// mode's two buttons are a paintbrush and a checkmark. On the Lock Screen, Customize opens its
+/// editor straight away, the widget lists stay open after a widget is added, and the steps end
+/// on Done, which saves the widget; the gallery of wallpapers it returns to needs no telling.
 ///
 /// **The widget in the pictures is the reader's own**: the entry the widget would draw now,
 /// read when the sheet appears, off the main thread, since it is two files in the App Group
 /// container.
 ///
-/// **It keeps Settings' ids** (`AccessibilityID.Settings.widgetGuideSheet` and its close
-/// button), which shipped with it and stay frozen whichever screen opens it.
+/// **It keeps Settings' ids** (`AccessibilityID.Settings.widgetGuideSheet`, its close button
+/// and its sections), which shipped with it and stay frozen whichever screen opens it. The
+/// tabs' segments cannot carry ids of their own, so a UI test picks one by its index in the
+/// control, never by its label.
 public struct WidgetGuideSheet: View {
 
     let guide: WidgetGuide
@@ -41,23 +63,38 @@ public struct WidgetGuideSheet: View {
     /// What Pixfin's widget draws right now, for the pictures that show it. `nil` until read.
     @State private var widgetEntry: TankWidgetEntry?
 
+    /// The place whose steps are showing: the guide's first until another tab is picked.
+    @State private var selectedPlace: WidgetGuide.Place
+
+    /// Where the steps are scrolled to, so a new tab can start them from the top.
+    @State private var scrollPosition = ScrollPosition(edge: .top)
+
     public init(guide: WidgetGuide) {
         self.guide = guide
+        // A guide always has a place; the fallback only keeps this free of a force unwrap.
+        _selectedPlace = State(initialValue: guide.places.first ?? .homeScreen)
     }
 
     public var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 32) {
-                    ForEach(guide.places, id: \.self) { place in
-                        WidgetGuideSection(place: place, widgetEntry: widgetEntry)
-                            .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideSection(place.accessibilityName))
-                    }
-                }
-                .padding(20)
+                WidgetGuideSection(place: selectedPlace, showsHeader: !tabsNamePlaces, widgetEntry: widgetEntry)
+                    .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideSection(selectedPlace.accessibilityName))
+                    // A new place is a new list of steps, not the last one's cards relabelled.
+                    .id(selectedPlace)
+                    .padding(20)
+            }
+            .scrollPosition($scrollPosition)
+            .onChange(of: selectedPlace) {
+                scrollPosition.scrollTo(edge: .top)
             }
             .background(.background)
             .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideSheet)
+            .safeAreaBar(edge: .top, spacing: 0) {
+                if showsTabs {
+                    tabs
+                }
+            }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -83,28 +120,87 @@ public struct WidgetGuideSheet: View {
             ? Text("WidgetGuide.Title.Watch", bundle: .module)
             : Text("WidgetGuide.Title", bundle: .module)
     }
+
+    /// Whether the guide has more than one place, and so a tab for each.
+    private var showsTabs: Bool {
+        guide.places.count > 1
+    }
+
+    /// Whether the tabs name their places in words: two tabs do, three show symbols instead.
+    private var tabsShowNames: Bool {
+        guide.places.count <= 2
+    }
+
+    /// Whether a tab already names the place whose steps are showing, which is when the
+    /// section's own header would only repeat it.
+    private var tabsNamePlaces: Bool {
+        showsTabs && tabsShowNames
+    }
+
+    /// A segment for each place, in the guide's order: its name, as its header names it, or
+    /// its symbol when there are three.
+    ///
+    /// **No label**: a segmented control shows none, and VoiceOver reads each segment by its
+    /// place, its position and whether it is selected, as it does a UIKit one.
+    private var tabs: some View {
+        Picker(selection: $selectedPlace) {
+            ForEach(guide.places, id: \.self) { place in
+                tabLabel(place)
+                    .tag(place)
+            }
+        } label: {
+            EmptyView()
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideTabs)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
+    }
+
+    /// A place's segment: its name, or its symbol alone, as an icon-only label whose title is
+    /// the name VoiceOver reads.
+    @ViewBuilder
+    private func tabLabel(_ place: WidgetGuide.Place) -> some View {
+        if tabsShowNames {
+            Text(place.titleKey, bundle: .module)
+        } else {
+            Label {
+                Text(place.titleKey, bundle: .module)
+            } icon: {
+                Image(systemName: place.symbol)
+            }
+            .labelStyle(.iconOnly)
+        }
+    }
 }
 
-/// One place's steps under its name, numbered from 1.
+/// One place's steps, numbered from 1, under the place's name when no tab names it.
 ///
 /// **A container of its own**, for the section's id: an identifier on a plain stack would be
 /// handed down to every element inside it.
 private struct WidgetGuideSection: View {
 
     let place: WidgetGuide.Place
+
+    /// Whether the place's name heads the steps: only when no tab says it, which is with no
+    /// tabs at all or with three, whose tabs show symbols.
+    let showsHeader: Bool
+
     let widgetEntry: TankWidgetEntry?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Label {
-                Text(place.titleKey, bundle: .module)
-            } icon: {
-                Image(systemName: place.symbol)
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
+            if showsHeader {
+                Label {
+                    Text(place.titleKey, bundle: .module)
+                } icon: {
+                    Image(systemName: place.symbol)
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                }
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             }
-            .font(.headline)
-            .accessibilityAddTraits(.isHeader)
 
             ForEach(Array(place.steps.enumerated()), id: \.offset) { index, step in
                 if let picture = step.picture {
@@ -244,6 +340,20 @@ private extension WidgetGuide.Place {
         case homeScreenWidgetSizes
         /// The widget added to the Home Screen, a finger on the checkmark that ends jiggle mode.
         case homeScreenWidgetAdded
+        /// The Lock Screen at 9:41, a finger holding an empty spot below the clock.
+        case lockScreenHolding
+        /// The gallery of wallpapers, the Lock Screen as a card, a finger on Customize.
+        case lockScreenGallery
+        /// The Lock Screen's editor, the date and the clock in boxes, a finger on Add Widgets
+        /// in the box under them.
+        case lockScreenEditor
+        /// The list of apps Add Widgets opens, scrolled down to Pixfin, a finger on its row.
+        case lockScreenWidgetList
+        /// Pixfin's sheet in the Lock Screen's widget gallery, a finger on its rectangular
+        /// widget.
+        case lockScreenWidgetSheet
+        /// The editor with Pixfin's rectangular widget in its box, a finger on Done.
+        case lockScreenWidgetAdded
 
         /// The stretch of the phone's height the picture keeps, as shares of it from the top:
         /// the part of the screen the step is about, and the same share of the phone on every
@@ -254,11 +364,21 @@ private extension WidgetGuide.Place {
         /// and the added widget and the row under it in the last, with the fade under all of
         /// it. Pixfin's widget sheet keeps the bottom of the phone instead, from just above the
         /// widget, since its Add Widget is at the sheet's foot; its shorter top fade ends above
-        /// the widget.
+        /// the widget. The Lock Screen's first keeps the same top as the Home Screen's, which
+        /// holds the status bar, the date, the clock and the finger below it, clear of the fade.
+        /// The gallery keeps the bottom, since Customize is at the foot of the screen: the lower
+        /// half of the card with its Focus button, the page dots and Customize beside its +.
+        /// The editor keeps the top again: Cancel and Done, the boxes round the date and the
+        /// clock, and the widgets' box under them with the finger on Add Widgets. The list of
+        /// apps keeps the bottom, which its sheet fills from the top of the window down, and so
+        /// does Pixfin's sheet, with its head just below the window's top fade. The editor with
+        /// the widget added keeps the top, with Done and the widget in its box.
         var visibleRange: ClosedRange<CGFloat> {
             switch self {
             case .homeScreenHolding, .homeScreenEditMenu, .homeScreenWidgetSearch, .homeScreenWidgetAdded: 0...0.58
             case .homeScreenWidgetSizes: 0.42...1
+            case .lockScreenHolding, .lockScreenEditor, .lockScreenWidgetAdded: 0...0.58
+            case .lockScreenGallery, .lockScreenWidgetList, .lockScreenWidgetSheet: 0.42...1
             }
         }
 
@@ -277,26 +397,20 @@ private extension WidgetGuide.Place {
                 HomeScreenMockup(moment: .widgetSizes, jiggles: moving, widget: widgetEntry)
             case .homeScreenWidgetAdded:
                 HomeScreenMockup(moment: .widgetAdded, jiggles: moving, widget: widgetEntry)
+            case .lockScreenHolding:
+                LockScreenMockup(moment: .holding)
+            case .lockScreenGallery:
+                LockScreenMockup(moment: .gallery)
+            case .lockScreenEditor:
+                LockScreenMockup(moment: .editor)
+            case .lockScreenWidgetList:
+                LockScreenMockup(moment: .widgetList)
+            case .lockScreenWidgetSheet:
+                LockScreenMockup(moment: .widgetSheet, widget: widgetEntry)
+            case .lockScreenWidgetAdded:
+                LockScreenMockup(moment: .widgetAdded, widget: widgetEntry)
             }
         }
-    }
-
-    /// Step 2's words: the paintbrush on iOS 27 and later, and Edit on iOS 26, which labels the
-    /// same button with the word. Both open the same menu, so the picture serves either.
-    static var homeScreenEditStepKey: LocalizedStringKey {
-        if #available(iOS 27, *) {
-            return "WidgetGuide.HomeScreen.Step2.Paintbrush"
-        }
-        return "WidgetGuide.HomeScreen.Step2"
-    }
-
-    /// Step 5's words: the checkmark on iOS 27 and later, and Done on iOS 26, where the same
-    /// button in the same corner carries the word.
-    static var homeScreenDoneStepKey: LocalizedStringKey {
-        if #available(iOS 27, *) {
-            return "WidgetGuide.HomeScreen.Step5.Checkmark"
-        }
-        return "WidgetGuide.HomeScreen.Step5"
     }
 
     /// The section's name, the place as the system names it.
@@ -308,8 +422,8 @@ private extension WidgetGuide.Place {
         }
     }
 
-    /// The glyph beside the section's name: the placement page's own for the place, so the
-    /// sheet reads as the answer to that page.
+    /// The glyph beside the section's name, and on the place's tab when there are three: the
+    /// placement page's own for the place, so the sheet reads as the answer to that page.
     var symbol: String {
         switch self {
         case .homeScreen: "apps.iphone"
@@ -318,23 +432,26 @@ private extension WidgetGuide.Place {
         }
     }
 
-    /// The steps, in order. The watch has one: installing the watch app, which is all a
-    /// watch needs before the tank reaches it.
+    /// The steps, in order. The Lock Screen's are iOS 27's, one action each. The watch has one:
+    /// installing the watch app, which is all a watch needs before the tank reaches it.
     var steps: [Step] {
         switch self {
         case .homeScreen:
             [
                 Step(icon: "hand.tap", textKey: "WidgetGuide.HomeScreen.Step1", picture: .homeScreenHolding),
-                Step(icon: "pencil", textKey: Self.homeScreenEditStepKey, picture: .homeScreenEditMenu),
+                Step(icon: "pencil", textKey: "WidgetGuide.HomeScreen.Step2", picture: .homeScreenEditMenu),
                 Step(icon: "magnifyingglass", textKey: "WidgetGuide.HomeScreen.Step3", picture: .homeScreenWidgetSearch),
                 Step(icon: "plus.app", textKey: "WidgetGuide.HomeScreen.Step4", picture: .homeScreenWidgetSizes),
-                Step(icon: "checkmark.circle", textKey: Self.homeScreenDoneStepKey, picture: .homeScreenWidgetAdded),
+                Step(icon: "checkmark.circle", textKey: "WidgetGuide.HomeScreen.Step5", picture: .homeScreenWidgetAdded),
             ]
         case .lockScreen:
             [
-                Step(icon: "hand.tap", textKey: "WidgetGuide.LockScreen.Step1"),
-                Step(icon: "rectangle.dashed", textKey: "WidgetGuide.LockScreen.Step2"),
-                Step(icon: "plus.circle", textKey: "WidgetGuide.LockScreen.Step3"),
+                Step(icon: "hand.tap", textKey: "WidgetGuide.LockScreen.Step1", picture: .lockScreenHolding),
+                Step(icon: "paintbrush", textKey: "WidgetGuide.LockScreen.Step2", picture: .lockScreenGallery),
+                Step(icon: "plus.circle", textKey: "WidgetGuide.LockScreen.Step3", picture: .lockScreenEditor),
+                Step(icon: "list.bullet", textKey: "WidgetGuide.LockScreen.Step4", picture: .lockScreenWidgetList),
+                Step(icon: "widget.small.badge.plus", textKey: "WidgetGuide.LockScreen.Step5", picture: .lockScreenWidgetSheet),
+                Step(icon: "checkmark.circle", textKey: "WidgetGuide.LockScreen.Step6", picture: .lockScreenWidgetAdded),
             ]
         case .watch:
             [

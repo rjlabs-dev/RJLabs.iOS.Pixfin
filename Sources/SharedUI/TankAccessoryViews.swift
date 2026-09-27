@@ -43,6 +43,8 @@ extension TankAccessory {
         private let walk: DailyWalk?
         private let tankFraction: Double
 
+        @Environment(\.tankAccessoryTint) private var tint
+
         /// - Parameters:
         ///   - walk: Today's walk, or `nil` to draw the tank.
         ///   - tankFraction: How far the tank has been walked, `0...1`: the ring without a walk.
@@ -57,7 +59,7 @@ extension TankAccessory {
                 Image(systemName: face.symbol)
             }
             .gaugeStyle(.accessoryCircularCapacity)
-            .tint(.green)
+            .tint(tint)
             if let walk {
                 gauge.dailyWalkAccessibility(walk)
             } else {
@@ -106,6 +108,8 @@ extension TankAccessory {
         private let day: Text
         private let tankFraction: Double
         private let walk: DailyWalk?
+
+        @Environment(\.tankAccessoryTint) private var tint
 
         /// - Parameters:
         ///   - name: The creature's name, or its species' name when it has none.
@@ -164,7 +168,7 @@ extension TankAccessory {
                     .font(.caption2)
                     .frame(width: 14)
                 ProgressView(value: tankFraction)
-                    .tint(.green)
+                    .tint(tint)
             }
             .tankProgressAccessibility(tankFraction)
         }
@@ -387,5 +391,25 @@ extension View {
         accessibilityElement(children: .ignore)
             .accessibilityLabel(TankAccessory.tankAccessibilityLabel)
             .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
+    }
+}
+
+// MARK: - The tint
+
+private struct TankAccessoryTintKey: EnvironmentKey {
+    static let defaultValue: Color = .green
+}
+
+public extension EnvironmentValues {
+    /// The colour the accessory views fill their ring and bar with: green, which the watch face
+    /// shows in full colour and the Lock Screen turns white itself, since it renders its widgets
+    /// vibrant.
+    ///
+    /// The widget how-to sets it white: its pictures of the Lock Screen draw the widget outside
+    /// WidgetKit, where nothing renders it vibrant, so the ring and the bar would otherwise be the
+    /// watch's green on a Lock Screen that never shows it.
+    var tankAccessoryTint: Color {
+        get { self[TankAccessoryTintKey.self] }
+        set { self[TankAccessoryTintKey.self] = newValue }
     }
 }
