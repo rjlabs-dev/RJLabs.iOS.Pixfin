@@ -148,9 +148,7 @@ extension TankAccessory {
                 ProgressView(value: tankFraction)
                     .tint(.green)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(TankAccessory.tankAccessibilityLabel)
-            .accessibilityValue(Text(tankFraction, format: .percent.precision(.fractionLength(0))))
+            .tankProgressAccessibility(tankFraction)
         }
 
         /// Today's walk in words, in primary ink and a size up from the day counter: the one number
@@ -267,5 +265,20 @@ extension TankAccessory {
         static func walk(isMet: Bool) -> String {
             isMet ? "checkmark" : "figure.walk"
         }
+    }
+}
+
+extension View {
+
+    /// The tank's progress as one element to VoiceOver, wherever a surface draws it as a bar
+    /// beside today's walk: "Tank, 30%". The rectangular accessory's bar under the creature's
+    /// name, and the watch app's thin bar under today's ring, so the tank's percent is never
+    /// heard as today's steps. `dailyWalkAccessibility(_:)` is the same thing for today's walk.
+    ///
+    /// - Parameter fraction: How far the tank has been walked, `0...1`, read as a whole percent.
+    public func tankProgressAccessibility(_ fraction: Double) -> some View {
+        accessibilityElement(children: .ignore)
+            .accessibilityLabel(TankAccessory.tankAccessibilityLabel)
+            .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
     }
 }

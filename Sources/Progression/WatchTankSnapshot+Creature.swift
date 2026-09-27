@@ -23,10 +23,10 @@ extension WatchTankSnapshot {
     }
 
     /// The stage index the creature is drawn at on every glance surface: the
-    /// growth segment the tank's steps have reached, floored by the stage the
-    /// tank has reached, exactly as the phone draws it. The floor rides along
-    /// inside the embedded `Tank`, so the wrist and the widget need no extra
-    /// field on the snapshot to agree with the screen. `0` with no tank.
+    /// growth segment the tank's steps have reached, clamped to the species'
+    /// ladder, exactly as the phone draws it (`Tank.displayedStageIndex`). The
+    /// steps and the ladder both ride along on the snapshot, so the wrist and the
+    /// widget need no extra field to agree with the screen. `0` with no tank.
     public var stageIndex: Int {
         guard let tank else { return 0 }
         let segment = ProgressionBudgets.stepsSegment(

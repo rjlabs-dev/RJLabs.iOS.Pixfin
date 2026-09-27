@@ -22,12 +22,12 @@ import WatchKit
 /// day's goal met is a payoff, so it gets the payoff; it is not a milestone -
 /// nothing grew because of it - so it does not get the milestone.
 ///
-/// Both fire on both devices. On the **watch** they cannot collide: the
-/// milestones are derived from a single snapshot diff, and completion
-/// supersedes an advance in that switch, so a completing advance buzzes once,
-/// as `celebrate()`. On the **phone** a step delivery that matures a creature
-/// *and* completes its tank fires the advance and then the payoff a few reducer
-/// turns apart, which reads as one escalating event.
+/// All three fire on both devices. On the **watch** they cannot collide: they
+/// are derived from a single snapshot diff, one per delivery, and completion
+/// outranks an advance, which outranks today's goal met, so a delivery that does
+/// all three buzzes once, as `celebrate()`. On the **phone** a step delivery that
+/// matures a creature *and* completes its tank fires the advance and then the
+/// payoff a few reducer turns apart, which reads as one escalating event.
 public protocol HapticsService: Sendable {
     func celebrate() async
     func stageAdvanced() async
@@ -89,9 +89,11 @@ public struct HapticsServiceImpl: HapticsService {
         #endif
     }
 
-    /// The day's walk goal, first seen met - the cue that plays with the creature's
-    /// loop on the tank. The `.success` notification alone: the payoff half of
-    /// `celebrate()`, without the `.heavy` milestone hit, which belongs to growth.
+    /// The day's walk goal met - on the phone the cue that plays with the creature's
+    /// loop on the tank, first seen met; on the wrist the buzz as a delivery closes
+    /// today's ring with the watch app open. The `.success` notification alone: the
+    /// payoff half of `celebrate()`, without the `.heavy` milestone hit, which belongs
+    /// to growth.
     @MainActor
     public func dailyWalkMet() async {
         #if os(iOS)
@@ -99,8 +101,12 @@ public struct HapticsServiceImpl: HapticsService {
         notification.prepare()
         notification.notificationOccurred(.success)
         #elseif os(watchOS)
-        // Not played on the wrist today - the watch has no daily walk - but the
-        // protocol is shared, and `.success` is the same pattern `celebrate()` uses.
+        // Played as a delivery closes today's ring while the watch app is open;
+        // watchOS plays nothing for it in the background. The same `.success`
+        // `celebrate()` plays, because on the wrist that is all completion is: the
+        // Taptic engine has no weight axis for the `.heavy` hit the phone adds. The
+        // two never land together - a delivery buzzes once, and completion
+        // outranks a met goal.
         WKInterfaceDevice.current().play(.success)
         #endif
     }

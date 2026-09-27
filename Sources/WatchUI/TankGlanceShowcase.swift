@@ -13,6 +13,11 @@ import SwiftUI
 /// (which activates `WCSession`, the phone-side launch stall) is never reached.
 /// `WatchAppView` is what drives that, and it isn't used here.
 ///
+/// Nothing reads the clock here either, so the page draws the snapshot exactly as
+/// given rather than carrying it onto today: build it with `WatchTankSnapshot.make`
+/// for the moment it is drawn, as `GlanceShowcaseFixture` does, and its day and
+/// today's walk are that moment's.
+///
 /// The page is authored for a watch canvas and has no scroll container, so pin
 /// it to `TankGlanceShowcase.canvas` rather than handing it a phone-sized frame
 /// — the same thing `WatchPagesSnapshotTests` does to render the page on the iOS

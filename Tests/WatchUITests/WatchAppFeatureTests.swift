@@ -148,6 +148,346 @@ struct WatchAppFeatureTests {
         #expect(await haptics.calls == [])
     }
 
+    // MARK: - Today's ring
+
+    /// The two ways a delivery closes today's ring on an open app. Named rather than a
+    /// Bool so a failing case says which broke.
+    enum Closing: String, CaseIterable, Sendable {
+        /// The ring the glance was showing, 4,000 of 4,800, and the delivery says
+        /// 5,100 on the same day.
+        case sameDay
+        /// The phone last pushed on the tank's first day, and the app opened on its
+        /// second: the glance has carried yesterday's ring onto today, empty, so the
+        /// delivery that first shows today's goal met is what closes it. The phone
+        /// cheers a walk met while the app was away on the first look that day in
+        /// the same way.
+        case carriedOntoToday
+    }
+
+    @Test("a delivery that closes today's ring buzzes the goal-met haptic", arguments: Closing.allCases)
+    func closingTodaysRingBuzzes(_ closing: Closing) async {
+        let haptics = RecordingHapticsService()
+        let glanceNow = closing == .sameDay ? Self.firstDay : Self.secondDay
+        let store = TestStore(
+            initialState: WatchAppFeature.State(
+                snapshot: Self.tankSnapshot(steps: 10_000, walk: Self.walk(4_000), at: 100),
+                glanceNow: glanceNow,
+                isFrontmost: true
+            )
+        ) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.hapticsService = haptics
+            // Adopting also reports the glance; see `newerSnapshotAdopted`.
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        let closed = Self.tankSnapshot(steps: 10_000, walk: Self.walk(5_100, on: glanceNow), at: 200)
+        await store.send(.watchEvent(.snapshotReceived(closed))) {
+            $0.snapshot = closed
+            $0.hasReportedGlance = true
+            $0.requestedSpriteKey = "goldfish-fry"
+        }
+        await store.receive(\.glanceRendered)
+        await store.finish()
+        #expect(await haptics.calls == [.dailyWalkMet])
+    }
+
+    /// The deliveries that show a met goal without closing a ring. Named rather than
+    /// a Bool pair so a failing case says which broke.
+    enum NotClosing: String, CaseIterable, Sendable {
+        /// Met before the delivery and still met after it: nothing closed.
+        case alreadyMet
+        /// Today's walk met, landing on a glance still on yesterday's clock - the
+        /// app had not read the clock again yet - which has no today to draw it on.
+        case newDayOnYesterdaysClock
+        /// The same, on a glance that has read no clock at all: the two walks are
+        /// compared as they came, and yesterday's ring and today's are two rings.
+        case newDayWithNoClock
+        /// A met walk on a tank the wrist was not showing.
+        case newTank
+    }
+
+    @Test("a met goal that closes no ring buzzes nothing", arguments: NotClosing.allCases)
+    func metGoalWithoutAClosedRingIsSilent(_ notClosing: NotClosing) async {
+        let haptics = RecordingHapticsService()
+        let initial: WatchAppFeature.State
+        let delivery: WatchTankSnapshot
+        switch notClosing {
+        case .alreadyMet:
+            initial = .init(
+                snapshot: Self.tankSnapshot(steps: 10_000, walk: Self.walk(5_000), at: 100),
+                glanceNow: Self.firstDay,
+                isFrontmost: true
+            )
+            delivery = Self.tankSnapshot(steps: 10_000, walk: Self.walk(6_000), at: 200)
+        case .newDayOnYesterdaysClock:
+            initial = .init(
+                snapshot: Self.tankSnapshot(steps: 10_000, walk: Self.walk(4_000), at: 100),
+                glanceNow: Self.firstDay,
+                isFrontmost: true
+            )
+            delivery = Self.tankSnapshot(steps: 10_000, walk: Self.walk(5_100, on: Self.secondDay), at: 200)
+        case .newDayWithNoClock:
+            initial = .init(snapshot: Self.tankSnapshot(steps: 10_000, walk: Self.walk(4_000), at: 100))
+            delivery = Self.tankSnapshot(steps: 10_000, walk: Self.walk(5_100, on: Self.secondDay), at: 200)
+        case .newTank:
+            initial = .init(
+                snapshot: Self.tankSnapshot(steps: 10_000, walk: Self.walk(4_000), at: 100),
+                glanceNow: Self.firstDay,
+                isFrontmost: true
+            )
+            delivery = Self.tankSnapshot(
+                steps: 10_000,
+                walk: Self.walk(5_100),
+                tankID: Self.otherTankID,
+                at: 200
+            )
+        }
+        let store = TestStore(initialState: initial) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.hapticsService = haptics
+            // Adopting also reports the glance; see `newerSnapshotAdopted`.
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.watchEvent(.snapshotReceived(delivery))) {
+            $0.snapshot = delivery
+            $0.hasReportedGlance = true
+            $0.requestedSpriteKey = "goldfish-fry"
+        }
+        await store.receive(\.glanceRendered)
+        await store.finish()
+        #expect(await haptics.calls == [])
+    }
+
+    /// The heavier events a delivery can carry beside a closed ring.
+    enum Heavier: String, CaseIterable, Sendable {
+        case stageAdvance, completion
+    }
+
+    /// One buzz a delivery, and the heavier event's: completion, then a stage, then
+    /// today's ring. The glance reads no clock here, so the walks are compared as
+    /// they came - the phone never sends a walk with a finished tank, and one
+    /// written into the fixture is what puts the ring in the running at all.
+    @Test("a delivery that also advances a stage or completes the tank buzzes for that alone", arguments: Heavier.allCases)
+    func heavierMilestoneOutranksTheRing(_ heavier: Heavier) async {
+        let haptics = RecordingHapticsService()
+        let before: WatchTankSnapshot
+        let delivery: WatchTankSnapshot
+        switch heavier {
+        case .stageAdvance:
+            before = Self.tankSnapshot(steps: 0, walk: Self.walk(4_000), at: 100)
+            delivery = Self.tankSnapshot(steps: 10_000, walk: Self.walk(5_100), at: 200)   // stage 0 → 1
+        case .completion:
+            before = Self.tankSnapshot(steps: 10_000, walk: Self.walk(4_000), at: 100)
+            delivery = Self.tankSnapshot(steps: 10_000, completed: true, walk: Self.walk(5_100), at: 200)
+        }
+        let store = TestStore(initialState: WatchAppFeature.State(snapshot: before)) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.hapticsService = haptics
+            // Adopting also reports the glance; see `newerSnapshotAdopted`.
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.watchEvent(.snapshotReceived(delivery))) {
+            $0.snapshot = delivery
+            $0.hasReportedGlance = true
+            $0.requestedSpriteKey = "goldfish-fry"
+        }
+        await store.receive(\.glanceRendered)
+        await store.finish()
+        let heaviest: RecordingHapticsService.Call = heavier == .completion ? .celebrate : .stageAdvanced
+        #expect(await haptics.calls == [heaviest])
+    }
+
+    @Test("a walk closes the ring only from short to met, on the same day")
+    func closingTheRing() {
+        let short = Self.walk(4_000)
+        let met = Self.walk(5_100)
+        #expect(met.closesRing(openIn: short))
+        #expect(!met.closesRing(openIn: met), "already met: nothing was open")
+        #expect(!met.closesRing(openIn: nil), "no ring before it")
+        #expect(!short.closesRing(openIn: short), "still short")
+        #expect(!Self.walk(5_100, on: Self.secondDay).closesRing(openIn: short), "yesterday's ring and today's are two")
+    }
+
+    // MARK: - The wrist's clock
+
+    @Test("without a clock the glance is the phone's snapshot as it came, and with one it keeps the phone's timestamp")
+    func glanceProjection() {
+        let pushed = Self.tankSnapshot(steps: 10_000, walk: Self.walk(4_000), at: 100)
+        #expect(WatchAppFeature.State(snapshot: pushed).glance == pushed)
+
+        let carried = WatchAppFeature.State(snapshot: pushed, glanceNow: Self.secondDay).glance
+        #expect(carried.dayNumber == 2)
+        #expect(carried.dailyWalk == DailyWalk(day: DayKey(Self.secondDay), steps: 0, goal: 4_800))
+        // What `adopt` keeps the newer delivery by. The glance is never compared,
+        // but a projection stamped with the wrist's clock would read as a newer push.
+        #expect(carried.generatedAt == pushed.generatedAt)
+    }
+
+    /// The case the clock exists for. The phone pushes on a change, never at
+    /// midnight, so the wrist opened in the morning is holding what the phone sent
+    /// last night: day 1, and 4,000 of yesterday's 4,800.
+    @Test("becoming active carries the glance onto the wrist's clock: the new day, and an empty ring")
+    func becomingActiveReprojectsTheGlance() async {
+        let pushed = Self.tankSnapshot(steps: 10_000, walk: Self.walk(4_000), at: 100)
+        let store = TestStore(initialState: WatchAppFeature.State(snapshot: pushed)) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.date.now = Self.secondDay
+            // The midnight tick sleeps on this and wakes at once, finds the day
+            // unchanged, and reports nothing.
+            $0.continuousClock = ImmediateClock()
+        }
+
+        await store.send(.scenePhaseChanged(.active)) {
+            $0.glanceNow = Self.secondDay
+            $0.isFrontmost = true
+        }
+        #expect(store.state.glance.dayNumber == 2)
+        #expect(store.state.glance.dailyWalk == DailyWalk(day: DayKey(Self.secondDay), steps: 0, goal: 4_800))
+        // The phone's snapshot is kept as it came; only what is drawn moves.
+        #expect(store.state.snapshot == pushed)
+        await store.finish()
+    }
+
+    /// Midnight while the app is open: nothing arrives from the phone, so without the
+    /// tick a glance left up across it keeps yesterday's day and yesterday's ring.
+    /// Lowering the wrist in between leaves the glance on the display, dimmed, and it
+    /// turns over all the same.
+    @Test("the glance turns over at local midnight while the app is open, the wrist lowered included")
+    func midnightTurnsTheGlanceOver() async {
+        let calendar = Calendar.current
+        // 23:30 on the tank's first day, with half an hour of it left.
+        let lateEvening = Self.tankStart.addingTimeInterval(23.5 * 3600)
+        // `startOfDay` over the added day rather than +86,400, as the tick finds it.
+        let nextMidnight = calendar.startOfDay(
+            for: calendar.date(byAdding: .day, value: 1, to: Self.tankStart)!
+        )
+        let afterMidnight = nextMidnight.addingTimeInterval(6 * 60)
+
+        // The clock the glance reads, moved by hand beside the `TestClock`: the tick
+        // reports a boundary only when the day it wakes on is not the day it armed on.
+        let wallClock = LockIsolated(lateEvening)
+        let clock = TestClock()
+        let pushed = Self.tankSnapshot(steps: 10_000, walk: Self.walk(4_000), at: 100)
+        let store = TestStore(initialState: WatchAppFeature.State(snapshot: pushed)) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.date = DateGenerator { wallClock.value }
+            $0.continuousClock = clock
+        }
+
+        await store.send(.scenePhaseChanged(.active)) {
+            $0.glanceNow = lateEvening
+            $0.isFrontmost = true
+        }
+        #expect(store.state.glance.dayNumber == 1)
+        #expect(store.state.glance.dailyWalk == Self.walk(4_000))
+
+        // The wrist lowered: no state moves, and the tick armed above keeps running.
+        await store.send(.scenePhaseChanged(.inactive))
+
+        wallClock.setValue(afterMidnight)
+        await clock.advance(by: .seconds(nextMidnight.timeIntervalSince(lateEvening) + 1))
+        await store.receive(\.dayChanged) {
+            $0.glanceNow = afterMidnight
+        }
+        #expect(store.state.glance.dayNumber == 2)
+        #expect(store.state.glance.dailyWalk == DailyWalk(day: DayKey(afterMidnight), steps: 0, goal: 4_800))
+
+        // A second night in the same session is what the re-arm buys.
+        let secondMidnight = calendar.startOfDay(
+            for: calendar.date(byAdding: .day, value: 1, to: nextMidnight)!
+        )
+        let secondMorning = secondMidnight.addingTimeInterval(6 * 60)
+        wallClock.setValue(secondMorning)
+        await clock.advance(by: .seconds(secondMidnight.timeIntervalSince(afterMidnight) + 1))
+        await store.receive(\.dayChanged) {
+            $0.glanceNow = secondMorning
+        }
+        #expect(store.state.glance.dayNumber == 3)
+
+        // Still armed for a third. Going to the background is what stops it, and
+        // `finish()` is the proof: a tick still sleeping would be an effect in flight.
+        await store.send(.scenePhaseChanged(.background)) {
+            $0.isFrontmost = false
+        }
+        await store.finish()
+    }
+
+    @Test("going to the background stops the tick, and a tick that lands after it changes nothing")
+    func backgroundStopsTheTick() async {
+        let clock = TestClock()
+        let store = TestStore(
+            initialState: WatchAppFeature.State(
+                snapshot: Self.tankSnapshot(steps: 10_000, walk: Self.walk(4_000), at: 100)
+            )
+        ) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.date.now = Self.firstDay
+            $0.continuousClock = clock
+        }
+
+        await store.send(.scenePhaseChanged(.active)) {
+            $0.glanceNow = Self.firstDay
+            $0.isFrontmost = true
+        }
+        await store.send(.scenePhaseChanged(.background)) {
+            $0.isFrontmost = false
+        }
+        // The tick sleeps on a clock nothing advances, so a tick left running would
+        // still be in flight here, and `finish()` would fail on it.
+        await store.finish()
+
+        // A tick that fired as the app left, landing after the cancel: no glance
+        // left in front of anyone to turn over, so no clock read and no re-arm.
+        await store.send(.dayChanged)
+        await store.finish()
+    }
+
+    @Test("the glance report carries the day the glance draws, on the wrist's clock")
+    func glanceReportCarriesTheWristsDay() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: WatchAppFeature.State(glanceNow: Self.secondDay, isFrontmost: true)
+        ) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // Pushed on the tank's first day and delivered on its second: the phone
+        // worked out day 1, and the wrist draws, and reports, day 2.
+        let pushed = Self.tankSnapshot(steps: 10_000, walk: Self.walk(4_000), at: 200)
+        await store.send(.watchEvent(.snapshotReceived(pushed))) {
+            $0.snapshot = pushed
+            $0.hasReportedGlance = true
+            $0.requestedSpriteKey = "goldfish-fry"
+        }
+        await store.receive(\.glanceRendered)
+        await store.finish()
+
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .watchTankViewed,
+                properties: [
+                    .tankId:             .string(Self.tankID.uuidString),
+                    .speciesId:          .string("goldfish"),
+                    .journeyId:          .string("freshwater-drift"),
+                    .creatureStage:      .string("fry"),
+                    .creatureStageIndex: .int(1),
+                    .dayNumber:          .int(2),
+                ]
+            )),
+        ])
+    }
+
     // MARK: - Creature sprite
 
     /// Regression guard for the launch path, not for a feature.
@@ -296,9 +636,9 @@ struct WatchAppFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        // 4 logs against tank #1's 15-log budget over this fixture's 4-segment
-        // bar is segment 1 - mid-ladder, so a payload reporting a constant stage
-        // rather than the snapshot's own fails here.
+        // 10,000 steps of tank #1's 40,000 over this fixture's 4-segment bar is
+        // segment 1 - mid-ladder, so a payload reporting a constant stage rather
+        // than the snapshot's own fails here.
         let snapshot = Self.tankSnapshot(steps: 10_000, at: 200)
         await store.send(.watchEvent(.snapshotReceived(snapshot))) {
             $0.snapshot = snapshot
@@ -365,8 +705,8 @@ struct WatchAppFeatureTests {
 
         await store.send(.watchEvent(.snapshotReceived(Self.tankSnapshot(steps: 0, at: 100)))) {
             // The stale snapshot is rejected, so the wrist still shows the
-            // logs-4 creature - and it is that one whose sprite gets asked for,
-            // not the stale one's.
+            // 10,000-step creature - and it is that one whose sprite gets asked
+            // for, not the stale one's.
             $0.requestedSpriteKey = "goldfish-fry"
         }
         await store.finish()
@@ -420,19 +760,46 @@ extension WatchAppFeatureTests {
     /// App Group container cannot satisfy another test's cache lookup.
     fileprivate static let seededSpriteKey = "watch-app-feature-tests-seeded-key"
 
+    /// The tank every fixture shows, unless a test says it is another one.
+    fileprivate static let tankID = UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!
+    /// A second tank, for a delivery that is not the one the wrist was showing.
+    fileprivate static let otherTankID = UUID(uuidString: "00000000-0000-0000-0000-0000000000BB")!
+
+    /// The first instant of the fixture tank's first day, in whatever zone the
+    /// suite runs in: 21 September 2026, an ordinary night with no clock change
+    /// on either side of it. Built from components rather than a timestamp so it
+    /// is midnight here, which is what the day arithmetic below assumes.
+    nonisolated static let tankStart: Date = Calendar.current.date(
+        from: DateComponents(year: 2026, month: 9, day: 21)
+    )!
+    /// Mid-morning on the tank's first day, for a glance whose clock reads it.
+    nonisolated static let firstDay = tankStart.addingTimeInterval(10 * 3600)
+    /// Mid-morning on the tank's second day.
+    nonisolated static let secondDay = Calendar.current.date(byAdding: .day, value: 1, to: firstDay)!
+
+    /// Today's walk against a 4,800-step goal, on the tank's first day unless a
+    /// test says otherwise: short of the goal below 4,800 steps, met at or above it.
+    nonisolated static func walk(_ steps: Int, on day: Date = firstDay) -> DailyWalk {
+        DailyWalk(day: DayKey(day), steps: steps, goal: 4_800)
+    }
+
     /// A goldfish tank at a stage controlled by `steps` — the steps bar IS the
     /// growth bar, and at tank-ordinal 1 the budget is 40,000 steps over 4
     /// segments, so 0 steps → stage 0 and 10,000 → stage 1. `completed` sets
-    /// `completedAt`. The `id` is constant across calls so the milestone check
-    /// sees one continuous tank rather than a switch.
+    /// `completedAt`, and `walk` is today's walk as the phone read it. The `id`
+    /// is constant across calls unless `tankID` says otherwise, so the milestone
+    /// check sees one continuous tank rather than a switch. `dayNumber` is what
+    /// the phone worked out when it pushed: day 1, the tank's first.
     fileprivate static func tankSnapshot(
         steps: Int,
         completed: Bool = false,
+        walk: DailyWalk? = nil,
+        tankID: UUID = WatchAppFeatureTests.tankID,
         at seconds: TimeInterval
     ) -> WatchTankSnapshot {
         let tank = Tank(
-            id: UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!,
-            startedAt: Date(timeIntervalSince1970: 0),
+            id: tankID,
+            startedAt: tankStart,
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
             companionSpecies: goldfish,
@@ -440,11 +807,12 @@ extension WatchAppFeatureTests {
             growthSegmentsPerBar: 4,
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
-            completedAt: completed ? Date(timeIntervalSince1970: 500) : nil
+            completedAt: completed ? tankStart.addingTimeInterval(500) : nil
         )
         return WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: steps,
+            dailyWalk: walk,
             dayNumber: 1,
             creaturesRaised: 0,
             daysActive: 1,

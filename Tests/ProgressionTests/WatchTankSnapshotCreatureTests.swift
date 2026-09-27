@@ -8,7 +8,7 @@ import Testing
 /// surface draws. The phone picks which sprite to send the wrist from this, and
 /// the wrist and the widget pick which sprite to draw from it, so it has to land
 /// on exactly the stage the tank screen shows: the growth segment the steps have
-/// reached, floored by the stage the tank has recorded.
+/// reached, clamped to the species' ladder.
 struct WatchTankSnapshotCreatureTests {
 
     private static let goldfish = Species(

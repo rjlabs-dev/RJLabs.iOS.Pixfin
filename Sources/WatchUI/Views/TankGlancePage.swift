@@ -5,10 +5,26 @@ import Progression
 import SharedUI
 import SwiftUI
 
-/// Read-only glance at the active tank — the creature at its current stage, the
-/// steps progress ring (derived from the snapshot via the same
-/// `ProgressionBudgets` rules the phone uses, so the two surfaces can't drift),
-/// and a "Day N · stage" caption.
+/// Read-only glance at the active tank: the creature at its current stage, its
+/// name, today's walk as a ring with the tank's steps as a thin bar under it, and a
+/// "Day N · stage" caption. The steps are read through the same
+/// `ProgressionBudgets` rules the phone uses, so the two surfaces can't drift.
+///
+/// **A ring for today and a bar for the tank**, the tank screen's own grammar and
+/// the Lock Screen's. The ring is SharedUI's `TankAccessory.Ring`, the one the
+/// circular complication and the Lock Screen's circular widget draw: today's walk,
+/// filling toward the day's goal, with a check once it is met. It used to be the
+/// tank's steps, which take a week or more to fill, so the only ring on the wrist
+/// was one nobody could close in a day.
+///
+/// **With no walk to draw, what it drew before there was one.** Today's walk exists
+/// only for a running tank whose phone has read one, so a finished tank, no step
+/// access and a fresh install before its first read keep the tank's ring, and no
+/// bar: the ring already is the tank.
+///
+/// Drawn from `glance`, the phone's snapshot carried onto the wrist's own clock, so
+/// the day and today's ring turn over at midnight here too, rather than whenever
+/// the phone next pushes.
 ///
 /// The whole watch app, now that the log-water page beside it has gone.
 struct TankGlancePage: View {
@@ -16,8 +32,9 @@ struct TankGlancePage: View {
     let store: StoreOf<WatchAppFeature>
 
     var body: some View {
-        if let tank = store.snapshot.tank {
-            glance(tank: tank, snapshot: store.snapshot)
+        let snapshot = store.glance
+        if let tank = snapshot.tank {
+            glance(tank: tank, snapshot: snapshot)
         } else {
             emptyState
         }
@@ -25,11 +42,11 @@ struct TankGlancePage: View {
 
     private func glance(tank: Tank, snapshot: WatchTankSnapshot) -> some View {
         let species = tank.companionSpecies
-        // The stage the phone draws: steps walked on the growth segments,
-        // floored by the stage the tank has reached.
+        // The stage the phone draws: the growth segment the tank's steps have
+        // reached.
         let stage = species.growthStage(at: snapshot.stageIndex)
-        // The ring fills continuously rather than in whole-segment jumps, so a
-        // short walk still moves it. The segment crossings remain the
+        // Continuous rather than in whole-segment jumps, so a short walk still
+        // moves the tank's ring or bar. The segment crossings remain the
         // milestones (they pick the growth stage).
         let stepsFraction = ProgressionBudgets.stepsFraction(
             stepDelta: snapshot.tankStepDelta,
@@ -51,11 +68,37 @@ struct TankGlancePage: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
-            ring(value: stepsFraction, icon: "figure.walk", tint: .green)
+            TankAccessory.Ring(walk: snapshot.dailyWalk, tankFraction: stepsFraction)
 
-            caption(stage: stage, dayNumber: snapshot.dayNumber)
+            // The tank's bar sits on its own caption, closer to it than to the
+            // ring, so the bar, the day and the stage read as one thing: the tank.
+            VStack(spacing: Layout.barCaptionSpacing) {
+                if snapshot.dailyWalk != nil {
+                    tankBar(stepsFraction)
+                }
+                caption(stage: stage, dayNumber: snapshot.dayNumber)
+            }
         }
         .padding(.horizontal, 8)
+    }
+
+    /// The tank's steps as a thin green bar, while the ring above is today's walk:
+    /// the system's linear progress bar, as the rectangular complication draws the
+    /// tank's, with no glyph, since the walking figure is the ring's.
+    ///
+    /// **It fits the smallest watch.** The bar and its gap add 8 pt, which brings the
+    /// glance to about 156 pt on the 40 mm watch - a 54 pt creature, the 42 pt ring
+    /// the circular family has there, and a line each of the watch's headline and
+    /// caption type - on a display 197 pt tall with the time across its top.
+    ///
+    /// A set width rather than the page's: a bar across the whole watch outweighs
+    /// the ring it sits under, and one as wide as the caption would change length
+    /// with the language.
+    private func tankBar(_ fraction: Double) -> some View {
+        ProgressView(value: fraction)
+            .tint(.green)
+            .frame(width: Layout.barWidth)
+            .tankProgressAccessibility(fraction)
     }
 
     /// The creature, from the phone rather than from a bundled catalog.
@@ -98,14 +141,6 @@ struct TankGlancePage: View {
         }
     }
 
-    private func ring(value: Double, icon: String, tint: Color) -> some View {
-        Gauge(value: value, in: 0...1) {
-            Image(systemName: icon)
-        }
-        .gaugeStyle(.accessoryCircularCapacity)
-        .tint(tint)
-    }
-
     private func caption(stage: GrowthStage, dayNumber: Int) -> some View {
         // Stage display names live in SharedUI's catalog (the same source the
         // Encyclopedia + iOS mood label use), so resolve against `.sharedUI`.
@@ -134,5 +169,14 @@ struct TankGlancePage: View {
                 .multilineTextAlignment(.center)
         }
         .padding()
+    }
+
+    private enum Layout {
+        /// The tank's bar: about twice the ring above it, and well inside the 40 mm
+        /// watch's 146 pt between its margins.
+        static let barWidth: CGFloat = 96
+        /// Between the tank's bar and its caption: less than the page's 6 pt, so
+        /// the two sit together.
+        static let barCaptionSpacing: CGFloat = 4
     }
 }

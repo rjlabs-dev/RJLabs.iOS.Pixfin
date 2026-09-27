@@ -37,8 +37,12 @@ public enum WatchLaunch {
         guard UITestLaunchArgument.screenshotWatch.isEnabled,
               let clownfish = BundledSpeciesRepository().species(id: "clownfish") else { return }
 
+        // Started nine days ago, so it is on day 10: the glance works the day out again from
+        // `startedAt` once the app is active, as the complication's timeline does, so a day number
+        // written here alone would last only until then.
+        let now = Date()
         let tank = Tank(
-            startedAt: Date(),
+            startedAt: Calendar.current.date(byAdding: .day, value: -9, to: now) ?? now,
             tankStartStepsSnapshot: 0,
             tankOrdinal: 15,
             companionSpecies: clownfish,
@@ -50,15 +54,15 @@ public enum WatchLaunch {
         // Steps ~4/5 of 60k, matching the 01_Hero framing: 48,000 steps is the third of the
         // clownfish's four growth segments, so a sub-adult one walk from maturing, near-full steps
         // ring, "Day 10" - the most grown a running tank's creature can be, since it matures on
-        // the step that completes the tank. `dayNumber` is authoritative on the snapshot (the
-        // glance reads it directly), so it doesn't derive from `startedAt`.
+        // the step that completes the tank. No walk, so the ring is the tank's, as it was drawn
+        // when this capture was taken.
         WatchSnapshotStore.save(WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: 48_000,
             dayNumber: 10,
             creaturesRaised: 32,
             daysActive: 340,
-            generatedAt: Date()
+            generatedAt: now
         ))
     }
     #endif

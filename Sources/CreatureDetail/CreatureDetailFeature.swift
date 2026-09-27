@@ -41,11 +41,11 @@ public struct CreatureDetailFeature {
         /// Current growth-stage index passed in by the simulation feature
         /// at presentation time. Drives the hero sprite so the sheet shows
         /// the same stage the scene is showing — derived from
-        /// `CreatureSimulationFeature.State.stageIndex`, which is the
-        /// canonical projection of the steps walked onto a stage, floored by
-        /// the stage the tank has reached. Recomputing it here from the step
-        /// count alone would miss that floor and could show a younger
-        /// creature than the one swimming behind the sheet.
+        /// `CreatureSimulationFeature.State.stageIndex`, the stage the scene
+        /// draws, which follows the steps bar as drawn rather than the live
+        /// count. Recomputing it here from the step count could show an older
+        /// creature than the one swimming behind the sheet while the bar is
+        /// still travelling to a line the steps have already crossed.
         public let stageIndex: Int
 
         /// In-progress edit of `tank.companionName`. The TextField binds to

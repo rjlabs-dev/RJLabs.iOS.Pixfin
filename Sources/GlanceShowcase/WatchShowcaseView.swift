@@ -42,7 +42,7 @@ public struct WatchShowcaseView: View {
     /// One case now - the watch app is the glance alone - kept as an enum so the
     /// launch argument keeps its vocabulary and a second page has a place to go.
     public enum Page: String, CaseIterable, Sendable {
-        /// The tank glance - creature, steps ring, "Day N · stage".
+        /// The tank glance - creature, today's ring over the tank's bar, "Day N · stage".
         case glance
     }
 

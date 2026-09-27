@@ -545,8 +545,8 @@ struct TankWidgetView: View {
             stepDelta: entry.snapshot.tankStepDelta,
             tankOrdinal: tank.tankOrdinal
         )
-        // The stage the phone draws - steps walked on the growth segments,
-        // floored by the stage the tank has reached.
+        // The stage the phone draws: the growth segment the tank's steps have
+        // reached.
         let stage = tank.companionSpecies.growthStage(at: entry.snapshot.stageIndex)
         let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
         return Metrics(
