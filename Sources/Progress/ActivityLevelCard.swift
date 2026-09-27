@@ -203,7 +203,8 @@ struct ActivityLevelScale: View {
     }
 
     static let barHeight: CGFloat = 10
-    static let segmentSpacing: CGFloat = 3
+    /// Read by `ScaleMarkerLayout` too, whose `Layout` methods are not on the main actor.
+    nonisolated static let segmentSpacing: CGFloat = 3
     static let innerCornerRadius: CGFloat = 2
     static let rowSpacing: CGFloat = 2
     static let pointerSize = CGSize(width: 10, height: 6)
