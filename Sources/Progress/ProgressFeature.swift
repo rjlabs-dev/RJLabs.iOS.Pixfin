@@ -1050,9 +1050,9 @@ struct ProgressScreenContent: View {
                     }
                 }
             }
-            calendarSection(goalsMet: state.calendarGoalsMet(from: history))
-            personalBestsSection
-            tankRecordsSection
+            calendarCard(goalsMet: state.calendarGoalsMet(from: history))
+            personalBestsCard
+            tankRecordsCard
         }
         .frame(maxWidth: Self.maxColumnWidth)
         .padding(16)
@@ -1060,86 +1060,79 @@ struct ProgressScreenContent: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Section header above a card - bold, left-aligned, and an accessibility header so
-    /// VoiceOver can jump between sections.
-    private func sectionTitle(_ key: LocalizedStringKey) -> some View {
+    /// A card's title, inside the card at its top, drawn as the other cards draw theirs, and a
+    /// header so VoiceOver can jump between cards. These three had their title above the card,
+    /// in a larger type, until every card on the tab had one inside.
+    private func cardTitle(_ key: LocalizedStringKey) -> some View {
         Text(key, bundle: .module)
-            .font(.title2.weight(.bold))
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .font(.title3.weight(.semibold))
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// The "Activity calendar" section - a month heatmap of daily steps, with the days that met
+    /// The "Activity calendar" card - a month heatmap of daily steps, with the days that met
     /// their goal marked.
-    private func calendarSection(goalsMet: Set<DayKey>) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Progress.Calendar.Title")
-            calendarCard(goalsMet: goalsMet)
-        }
-    }
-
     private func calendarCard(goalsMet: Set<DayKey>) -> some View {
-        ActivityCalendarView(
-            monthStart: store.calendarMonthStart,
-            today: store.today,
-            days: store.calendarSteps,
-            goalsMet: goalsMet,
-            onPreviousMonth: { store.send(.calendarPreviousMonthTapped) },
-            onNextMonth: { store.send(.calendarNextMonthTapped) },
-            // Denied → the heatmap is replaced by the Connect prompt.
-            stepsDenied: store.stepsAccess == .denied,
-            onConnectHealth: openAppleHealth
-        )
-        // Dim + overlay a spinner while the history loads, rather than
-        // swapping the whole card for a fixed-height ProgressView. Keeping
-        // the grid laid out means the card height doesn't collapse and
-        // expand when the read lands, so the outer ScrollView's offset
-        // stays put. Moving between months loads nothing: each is a slice
-        // of the history already read.
-        .opacity(store.isLoadingSteps ? 0.4 : 1)
-        .overlay {
-            if store.isLoadingSteps {
-                ProgressView()
+        VStack(alignment: .leading, spacing: 16) {
+            cardTitle("Progress.Calendar.Title")
+            ActivityCalendarView(
+                monthStart: store.calendarMonthStart,
+                today: store.today,
+                days: store.calendarSteps,
+                goalsMet: goalsMet,
+                onPreviousMonth: { store.send(.calendarPreviousMonthTapped) },
+                onNextMonth: { store.send(.calendarNextMonthTapped) },
+                // Denied → the heatmap is replaced by the Connect prompt.
+                stepsDenied: store.stepsAccess == .denied,
+                onConnectHealth: openAppleHealth
+            )
+            // Dim + overlay a spinner while the history loads, rather than
+            // swapping the whole card for a fixed-height ProgressView. Keeping
+            // the grid laid out means the card height doesn't collapse and
+            // expand when the read lands, so the outer ScrollView's offset
+            // stays put. Moving between months loads nothing: each is a slice
+            // of the history already read. The title stays undimmed, as the
+            // other cards' do while they wait.
+            .opacity(store.isLoadingSteps ? 0.4 : 1)
+            .overlay {
+                if store.isLoadingSteps {
+                    ProgressView()
+                }
             }
         }
         .statCardSurface()
     }
 
-    /// The "Personal bests" section - all-time steps records (best day, best week, best
-    /// month).
-    private var personalBestsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Progress.PersonalBests.Title")
-            personalBestsCard
-        }
-    }
-
+    /// The "Personal bests" card - all-time steps records (best day, best week, best month).
     private var personalBestsCard: some View {
-        PersonalBestsView(
-            steps: store.stepsBests,
-            stepsDenied: store.stepsAccess == .denied,
-            onConnectHealth: openAppleHealth
-        )
-        // Same stable-height loading treatment as the calendar: dim + a
-        // spinner overlay while the history loads, rather than swapping the
-        // card for a fixed-height placeholder.
-        .opacity(store.isLoadingSteps ? 0.4 : 1)
-        .overlay {
-            if store.isLoadingSteps {
-                ProgressView()
+        VStack(alignment: .leading, spacing: 16) {
+            cardTitle("Progress.PersonalBests.Title")
+            PersonalBestsView(
+                steps: store.stepsBests,
+                stepsDenied: store.stepsAccess == .denied,
+                onConnectHealth: openAppleHealth
+            )
+            // Same stable-height loading treatment as the calendar: dim + a
+            // spinner overlay while the history loads, rather than swapping the
+            // card for a fixed-height placeholder.
+            .opacity(store.isLoadingSteps ? 0.4 : 1)
+            .overlay {
+                if store.isLoadingSteps {
+                    ProgressView()
+                }
             }
         }
         .statCardSurface()
     }
 
-    /// The "Tank records" section - lifetime achievements across the archived roster.
+    /// The "Tank records" card - lifetime achievements across the archived roster.
     /// Derived from `galleryRecords` (no fetch).
-    private var tankRecordsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Progress.TankRecords.Title")
+    private var tankRecordsCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            cardTitle("Progress.TankRecords.Title")
             TankRecordsView(records: ProgressFeature.tankRecords(from: store.galleryRecords))
-                .statCardSurface()
         }
+        .statCardSurface()
     }
 
     /// Opens the Health app (where the Steps toggle lives) and logs the tap.

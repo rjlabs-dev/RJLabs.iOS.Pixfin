@@ -40,9 +40,9 @@ public struct MetricBests: Hashable, Sendable {
 
 /// The Personal-bests card body: the steps records - Best day · Best week · Best month.
 /// Pure view - record values in, no store. The parent (`ProgressFeature`'s
-/// `personalBestsCard`) wraps it in the shared `statCardSurface()` and supplies the
-/// loading overlay. When steps access is denied it shows the same Connect-Apple-Health
-/// prompt as every steps card instead of records.
+/// `personalBestsCard`) puts the card's title over it, wraps both in the shared
+/// `statCardSurface()` and supplies the loading overlay. When steps access is denied
+/// it shows the same Connect-Apple-Health prompt as every steps card instead of records.
 struct PersonalBestsView: View {
 
     let steps: MetricBests

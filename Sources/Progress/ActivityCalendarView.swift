@@ -9,7 +9,8 @@ import SwiftUI
 /// show.
 ///
 /// Pure view — values + nav closures in, no store. The parent
-/// (`ProgressFeature`'s `calendarCard`) wraps it in the shared `statCardSurface()`.
+/// (`ProgressFeature`'s `calendarCard`) puts the card's title over it and wraps
+/// both in the shared `statCardSurface()`.
 /// "Future" is data-driven (a day with no `DayCount` hasn't happened in the
 /// window yet) and `today` is passed in, so snapshots are deterministic.
 struct ActivityCalendarView: View {

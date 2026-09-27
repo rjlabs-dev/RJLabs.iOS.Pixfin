@@ -368,55 +368,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monatsdurchschnitte, persönliche Bestwerte und Becken-Rekorde."
+            "value": "Aktivitätskalender, persönliche Bestwerte und Becken-Rekorde."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monthly averages, personal bests and tank records."
+            "value": "Activity calendar, personal bests and tank records."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Promedios mensuales, récords personales y récords de acuarios."
+            "value": "Calendario de actividad, récords personales y récords de acuarios."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moyennes mensuelles, records personnels et records d’aquarium."
+            "value": "Calendrier d’activité, records personnels et records d’aquarium."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Medie mensili, record personali e record degli acquari."
+            "value": "Calendario delle attività, record personali e record degli acquari."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "月間平均、自己ベスト、水槽の記録。"
+            "value": "アクティビティカレンダー、自己ベスト、水槽の記録。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Médias mensais, recordes pessoais e recordes de aquários."
+            "value": "Calendário de atividade, recordes pessoais e recordes de aquários."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "月度平均、个人最佳与鱼缸纪录。"
+            "value": "活动日历、个人最佳与鱼缸纪录。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "月度平均、個人最佳與魚缸紀錄。"
+            "value": "活動日曆、個人最佳與魚缸紀錄。"
           }
         }
       }
