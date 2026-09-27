@@ -1321,6 +1321,426 @@
         }
       }
     },
+    "WidgetGuide.Picture.Watch.AppName": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen for the Apple Watch section's first step: the name under the Watch app's icon, the app the step opens. Exactly as iOS names the app on the Home Screen in your language: it is 'Watch' in every language Pixfin ships, so keep the system's name rather than translating it.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.Watch.Apps": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Watch app's My Watch tab, scrolled to its foot: Apps, the last row there, which opens the list of the apps the watch has and the ones it can install, and the one the step taps. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.Watch.AvailableApps": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the list Apps opens in the Watch app, scrolled to its foot: Available Apps, the heading over the apps on the iPhone that the watch does not have yet, Pixfin among them. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verfügbare Apps"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available Apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps disponibles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps disponibles"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App disponibili"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用可能なアプリ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps Disponíveis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用App"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用App"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.Watch.Discover": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its pictures of the Watch app on the iPhone show its tab bar at the foot of the screen, with My Watch picked out in orange, since both steps happen on that tab: Discover, its third tab. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entdecken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descubrir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Découvrir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scopri"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見つける"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descubra"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发现"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "探索"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.Watch.FaceGallery": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its pictures of the Watch app on the iPhone show its tab bar at the foot of the screen, with My Watch picked out in orange, since both steps happen on that tab: Face Gallery, its second tab. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zifferblätter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face Gallery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galería de esferas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadrans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galleria quadranti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字盤ギャラリー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galeria"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表盘图库"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錶面圖庫"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.Watch.Install": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the list Apps opens in the Watch app, scrolled to Available Apps: Install, the button in an orange outline beside each app there, and the one the step taps beside Pixfin. The Watch app writes it in capitals; write it as the app does in your language. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALLIEREN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALL"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALAR"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALLER"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALLA"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストール"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALAR"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.Watch.MyWatch": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its pictures of the Watch app on the iPhone show its tab bar at the foot of the screen, with My Watch picked out in orange, since both steps happen on that tab: My Watch, its first tab, the one picked out. The Italian app calls this tab 'Apple Watch', with a no-break space. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Watch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi reloj"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma montre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイウォッチ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meu Relógio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的手表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的手錶"
+          }
+        }
+      }
+    },
     "WidgetGuide.Section.HomeScreen": {
       "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. A section heading, above that place's numbered steps. Use the name the system gives the place in your language. This one: the Home Screen.",
       "extractionState": "manual",
@@ -1562,7 +1982,7 @@
       }
     },
     "WidgetGuide.Title.Watch": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its navigation title when the sheet explains the Apple Watch app as well as, or instead of, a widget: shown only after the tour, to a reader who picked 'On my Apple Watch' there. It says Pixfin can come with the reader, wherever they have it: the Home Screen, the Lock Screen, the wrist. An inline navigation title beside a close button: keep it short. Never translate 'Pixfin'; put the article your language gives an app's name where it takes one ('o Pixfin' in Portuguese).",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its navigation title when the sheet explains the Apple Watch app as well as, or instead of, a widget: shown from Settings on an iPhone, and after the tour to a reader who picked 'On my Apple Watch' there. It says Pixfin can come with the reader, wherever they have it: the Home Screen, the Lock Screen, the wrist. An inline navigation title beside a close button: keep it short. Never translate 'Pixfin'; put the article your language gives an app's name where it takes one ('o Pixfin' in Portuguese).",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1622,61 +2042,181 @@
       }
     },
     "WidgetGuide.Watch.Step1": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's one step: installing Pixfin's watch app, which a watch set to install apps automatically already has - hence 'if it isn't there yet'. It is installed from the Watch app on the iPhone: scroll to Available Apps, then Install beside Pixfin. Use the Watch app's own names for those in your language, quoted the way the other steps quote button names. Never translate 'Pixfin', 'Apple Watch' or 'iPhone'.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's steps, in order, as the Watch app on the iPhone has them in iOS 27: open the Watch app, scroll My Watch to its foot and tap Apps, then scroll that list to Available Apps and tap Install beside Pixfin. A watch set to install apps automatically already has Pixfin, hence 'if it isn't there yet' in step 1. Quote the Watch app's own names for its tab, its rows and its button the way the Home Screen steps in your language quote button names (WidgetGuide.HomeScreen.Step2), and use the words the pictures show (WidgetGuide.Picture.Watch.MyWatch, .Apps, .AvailableApps and .Install). Never translate 'Pixfin', 'Apple Watch' or 'iPhone'. Step 1: if Pixfin is not on the Apple Watch yet, open the Watch app on the iPhone.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ist Pixfin noch nicht auf deiner Apple Watch, öffne die Watch-App auf deinem iPhone, scrolle zu „Verfügbare Apps“ und tippe neben Pixfin auf „Installieren“."
+            "value": "Ist Pixfin noch nicht auf deiner Apple Watch, öffne die Watch-App auf deinem iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If Pixfin isn't on your Apple Watch yet, open the Watch app on your iPhone, scroll to Available Apps and tap Install next to Pixfin."
+            "value": "If Pixfin isn't on your Apple Watch yet, open the Watch app on your iPhone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si Pixfin aún no está en tu Apple Watch, abre la app Watch en tu iPhone, desplázate hasta «Apps disponibles» y toca «Instalar» junto a Pixfin."
+            "value": "Si Pixfin aún no está en tu Apple Watch, abre la app Watch en tu iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si Pixfin n’est pas encore sur votre Apple Watch, ouvrez l’app Watch sur votre iPhone, faites défiler jusqu’à « Apps disponibles » et touchez « Installer » à côté de Pixfin."
+            "value": "Si Pixfin n’est pas encore sur votre Apple Watch, ouvrez l’app Watch sur votre iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se Pixfin non è ancora sul tuo Apple Watch, apri l’app Watch su iPhone, scorri fino a «App disponibili» e tocca «Installa» accanto a Pixfin."
+            "value": "Se Pixfin non è ancora sul tuo Apple Watch, apri l’app Watch su iPhone."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin がまだ Apple Watch に入っていない場合は、iPhone で Watch App を開き、「利用可能な App」までスクロールして、Pixfin の横の「インストール」をタップします。"
+            "value": "Pixfin がまだ Apple Watch に入っていない場合は、iPhone で Watch アプリを開きます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se o Pixfin ainda não estiver no seu Apple Watch, abra o app Watch no iPhone, role até Apps Disponíveis e toque em Instalar ao lado do Pixfin."
+            "value": "Se o Pixfin ainda não estiver no seu Apple Watch, abra o app Watch no iPhone."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "如果 Apple Watch 上还没有 Pixfin，请在 iPhone 上打开 Watch App，滚动到「可用 App」，然后轻点 Pixfin 旁边的「安装」。"
+            "value": "如果 Apple Watch 上还没有 Pixfin，请在 iPhone 上打开 Watch App。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "如果 Apple Watch 上還沒有 Pixfin，請在 iPhone 上打開 Watch App，捲動到「可用的 App」，然後點一下 Pixfin 旁邊的「安裝」。"
+            "value": "如果 Apple Watch 上還沒有 Pixfin，請在 iPhone 上打開 Watch App。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Watch.Step2": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's steps, in order, as the Watch app on the iPhone has them in iOS 27: open the Watch app, scroll My Watch to its foot and tap Apps, then scroll that list to Available Apps and tap Install beside Pixfin. A watch set to install apps automatically already has Pixfin, hence 'if it isn't there yet' in step 1. Quote the Watch app's own names for its tab, its rows and its button the way the Home Screen steps in your language quote button names (WidgetGuide.HomeScreen.Step2), and use the words the pictures show (WidgetGuide.Picture.Watch.MyWatch, .Apps, .AvailableApps and .Install). Never translate 'Pixfin', 'Apple Watch' or 'iPhone'. Step 2: on the My Watch tab, scroll to the bottom and tap Apps, the last row there.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrolle in „Meine Watch“ ganz nach unten und tippe auf „Apps“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In My Watch, scroll to the bottom and tap Apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En «Mi reloj», desplázate hasta el final y toca «Apps»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans « Ma montre », faites défiler jusqu’en bas, puis touchez « Apps »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella scheda «Apple Watch», scorri fino in fondo e tocca «App»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「マイウォッチ」で一番下までスクロールして、「アプリ」をタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em Meu Relógio, role até o fim e toque em Apps."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「我的手表」中滚动到底部，然后轻点「App」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「我的手錶」中捲動到最下方，然後點一下「App」。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Watch.Step3": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's steps, in order, as the Watch app on the iPhone has them in iOS 27: open the Watch app, scroll My Watch to its foot and tap Apps, then scroll that list to Available Apps and tap Install beside Pixfin. A watch set to install apps automatically already has Pixfin, hence 'if it isn't there yet' in step 1. Quote the Watch app's own names for its tab, its rows and its button the way the Home Screen steps in your language quote button names (WidgetGuide.HomeScreen.Step2), and use the words the pictures show (WidgetGuide.Picture.Watch.MyWatch, .Apps, .AvailableApps and .Install). Never translate 'Pixfin', 'Apple Watch' or 'iPhone'. Step 3: scroll down the list Apps opens to Available Apps, and tap Install beside Pixfin, which installs it on the watch.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrolle nach unten zu „Verfügbare Apps“ und tippe neben Pixfin auf „Installieren“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down to Available Apps and tap Install next to Pixfin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desplázate hacia abajo hasta «Apps disponibles» y toca «Instalar» junto a Pixfin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites défiler jusqu’à « Apps disponibles », puis touchez « Installer » à côté de Pixfin."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri fino ad «App disponibili» e tocca «Installa» accanto a Pixfin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「利用可能なアプリ」までスクロールして、Pixfin の横の「インストール」をタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Role até Apps Disponíveis e toque em Instalar ao lado do Pixfin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向下滚动到「可用App」，然后轻点 Pixfin 旁边的「安装」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向下捲動到「可用App」，然後點一下 Pixfin 旁邊的「安裝」。"
           }
         }
       }

@@ -27,24 +27,29 @@ import Widgets
 /// to `SharedUI`, where both could reach it, and grew the Lock Screen's steps and the watch
 /// app's. It has its own target now, because its pictures draw the real widget and `Widgets`
 /// depends on `SharedUI`; what the guide explains, `WidgetGuide`, stays in `SharedUI`, where
-/// the placement page and the UI tests read it.
+/// the placement page and the UI tests read it. Settings opens it on every place on an iPhone,
+/// the watch app's included, and on the two kinds of widget on an iPad, which has no Watch app.
 ///
-/// **A step can carry a picture of the screen it happens on**: an iPhone drawn in code
+/// **Every step carries a picture of the screen it happens on**: an iPhone drawn in code
 /// (`PhoneMockup`) around the system screen at that moment, in a card above the step's words.
-/// The Home Screen's five steps have one each (`HomeScreenMockup`): the apps jiggling under a
-/// finger, the paintbrush's menu with the finger on Add Widget, the widget search with the
-/// finger on Pixfin, Pixfin's widget sheet with the finger on Add Widget, and the widget on the
-/// Home Screen with the finger on the checkmark. The Lock Screen's six have one each
-/// (`LockScreenMockup`): the Lock Screen at 9:41 with a finger holding it, the gallery of
-/// wallpapers with the finger on Customize, the editor with the finger on Add Widgets, the list
-/// of apps with the finger on Pixfin, Pixfin's sheet with the finger on its rectangular widget,
-/// and the editor with that widget in its box and the finger on Done. A step without a picture
-/// keeps its glyph beside its words.
+/// The Home Screen's five (`HomeScreenMockup`): the apps jiggling under a finger, the
+/// paintbrush's menu with the finger on Add Widget, the widget search with the finger on
+/// Pixfin, Pixfin's widget sheet with the finger on Add Widget, and the widget on the Home
+/// Screen with the finger on the checkmark. The Lock Screen's six (`LockScreenMockup`): the
+/// Lock Screen at 9:41 with a finger holding it, the gallery of wallpapers with the finger on
+/// Customize, the editor with the finger on Add Widgets, the list of apps with the finger on
+/// Pixfin, Pixfin's sheet with the finger on its rectangular widget, and the editor with that
+/// widget in its box and the finger on Done. The watch's three: the Home Screen at rest with the
+/// finger on the Watch app (`HomeScreenMockup`), then the Watch app itself (`WatchAppMockup`),
+/// My Watch at its foot with the finger on Apps, and the Apps list at its foot with the finger
+/// on Install beside Pixfin under Available Apps.
 ///
 /// **The pictures and the words are iOS 27's**, and only iOS 27's. On the Home Screen, jiggle
 /// mode's two buttons are a paintbrush and a checkmark. On the Lock Screen, Customize opens its
 /// editor straight away, the widget lists stay open after a widget is added, and the steps end
 /// on Done, which saves the widget; the gallery of wallpapers it returns to needs no telling.
+/// In the Watch app, the apps a watch can install are no longer at the foot of My Watch but
+/// behind Apps, the last row there, at the foot of the list it opens.
 ///
 /// **The widget in the pictures is the reader's own**: the entry the widget would draw now,
 /// read when the sheet appears, off the main thread, since it is two files in the App Group
@@ -113,7 +118,7 @@ public struct WidgetGuideSheet: View {
         }
     }
 
-    /// "Add a Pixfin widget", or with the watch app's step as well, a title that covers a
+    /// "Add a Pixfin widget", or with the watch app's steps as well, a title that covers a
     /// watch too.
     private var title: Text {
         guide.includesWatch
@@ -203,16 +208,12 @@ private struct WidgetGuideSection: View {
             }
 
             ForEach(Array(place.steps.enumerated()), id: \.offset) { index, step in
-                if let picture = step.picture {
-                    WidgetGuideStepCard(
-                        number: index + 1,
-                        picture: picture,
-                        textKey: step.textKey,
-                        widgetEntry: widgetEntry
-                    )
-                } else {
-                    WidgetGuideStep(number: index + 1, icon: step.icon, textKey: step.textKey)
-                }
+                WidgetGuideStepCard(
+                    number: index + 1,
+                    picture: step.picture,
+                    textKey: step.textKey,
+                    widgetEntry: widgetEntry
+                )
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -240,7 +241,7 @@ private struct WidgetGuideStepCard: View {
     @State private var isOnScreen = true
 
     var body: some View {
-        // The number comes first so VoiceOver reads it first, as it does on the other steps.
+        // The number comes first so VoiceOver reads it before the step's words.
         ZStack(alignment: .topLeading) {
             WidgetGuideStepNumber(number: number)
                 .padding(16)
@@ -268,7 +269,7 @@ private struct WidgetGuideStepCard: View {
             in: RoundedRectangle(cornerRadius: 24, style: .continuous)
         )
         .onScrollVisibilityChange(threshold: 0.01) { isOnScreen = $0 }
-        // One element, read like the other steps: "1, <instruction>". The phone is hidden.
+        // One element, read as "1, <instruction>". The phone is hidden.
         .accessibilityElement(children: .combine)
     }
 }
@@ -290,42 +291,12 @@ private struct WidgetGuideStepNumber: View {
     }
 }
 
-private struct WidgetGuideStep: View {
-
-    let number: Int
-    let icon: String
-    let textKey: LocalizedStringKey
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            WidgetGuideStepNumber(number: number)
-
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundStyle(.tint)
-                    .symbolRenderingMode(.hierarchical)
-                    .accessibilityHidden(true)
-                Text(textKey, bundle: .module)
-                    .font(.body)
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        // Read each step as one element ("1, <instruction>") rather than number + icon + text.
-        .accessibilityElement(children: .combine)
-    }
-}
-
 private extension WidgetGuide.Place {
 
-    /// One step: a glyph above it, and what to do, or a picture of the screen it happens on in
-    /// place of the glyph where one has been drawn.
+    /// One step: what to do, under a picture of the screen it happens on.
     struct Step {
-        let icon: String
         let textKey: LocalizedStringKey
-        var picture: Picture? = nil
+        let picture: Picture
     }
 
     /// A picture of the screen a step happens on.
@@ -354,6 +325,12 @@ private extension WidgetGuide.Place {
         case lockScreenWidgetSheet
         /// The editor with Pixfin's rectangular widget in its box, a finger on Done.
         case lockScreenWidgetAdded
+        /// The Home Screen at rest, a finger on the Watch app.
+        case watchAppIcon
+        /// The Watch app's My Watch scrolled to its foot, a finger on Apps.
+        case watchMyWatch
+        /// The list Apps opens, scrolled to Available Apps, a finger on Install beside Pixfin.
+        case watchAvailableApps
 
         /// The stretch of the phone's height the picture keeps, as shares of it from the top:
         /// the part of the screen the step is about, and the same share of the phone on every
@@ -373,12 +350,19 @@ private extension WidgetGuide.Place {
         /// apps keeps the bottom, which its sheet fills from the top of the window down, and so
         /// does Pixfin's sheet, with its head just below the window's top fade. The editor with
         /// the widget added keeps the top, with Done and the widget in its box.
+        ///
+        /// The watch's first keeps the Home Screen's top, as the Home Screen's own pictures do,
+        /// with the Watch app in the third row. Its other two keep the bottom, where each step
+        /// leaves the Watch app scrolled: My Watch's last cards with Apps above the tab bar, and
+        /// Available Apps with Pixfin's Install above it.
         var visibleRange: ClosedRange<CGFloat> {
             switch self {
             case .homeScreenHolding, .homeScreenEditMenu, .homeScreenWidgetSearch, .homeScreenWidgetAdded: 0...0.58
             case .homeScreenWidgetSizes: 0.42...1
             case .lockScreenHolding, .lockScreenEditor, .lockScreenWidgetAdded: 0...0.58
             case .lockScreenGallery, .lockScreenWidgetList, .lockScreenWidgetSheet: 0.42...1
+            case .watchAppIcon: 0...0.58
+            case .watchMyWatch, .watchAvailableApps: 0.42...1
             }
         }
 
@@ -409,6 +393,12 @@ private extension WidgetGuide.Place {
                 LockScreenMockup(moment: .widgetSheet, widget: widgetEntry)
             case .lockScreenWidgetAdded:
                 LockScreenMockup(moment: .widgetAdded, widget: widgetEntry)
+            case .watchAppIcon:
+                HomeScreenMockup(moment: .watchApp, jiggles: false)
+            case .watchMyWatch:
+                WatchAppMockup(moment: .myWatch)
+            case .watchAvailableApps:
+                WatchAppMockup(moment: .availableApps)
             }
         }
     }
@@ -432,30 +422,34 @@ private extension WidgetGuide.Place {
         }
     }
 
-    /// The steps, in order. The Lock Screen's are iOS 27's, one action each. The watch has one:
-    /// installing the watch app, which is all a watch needs before the tank reaches it.
+    /// The steps, in order, iOS 27's, one action each. The watch's install the watch app, which
+    /// is all a watch needs before the tank reaches it, the way the recording of iOS 27 does:
+    /// open the Watch app, tap Apps at the foot of My Watch, then Install beside Pixfin at the
+    /// foot of that list.
     var steps: [Step] {
         switch self {
         case .homeScreen:
             [
-                Step(icon: "hand.tap", textKey: "WidgetGuide.HomeScreen.Step1", picture: .homeScreenHolding),
-                Step(icon: "pencil", textKey: "WidgetGuide.HomeScreen.Step2", picture: .homeScreenEditMenu),
-                Step(icon: "magnifyingglass", textKey: "WidgetGuide.HomeScreen.Step3", picture: .homeScreenWidgetSearch),
-                Step(icon: "plus.app", textKey: "WidgetGuide.HomeScreen.Step4", picture: .homeScreenWidgetSizes),
-                Step(icon: "checkmark.circle", textKey: "WidgetGuide.HomeScreen.Step5", picture: .homeScreenWidgetAdded),
+                Step(textKey: "WidgetGuide.HomeScreen.Step1", picture: .homeScreenHolding),
+                Step(textKey: "WidgetGuide.HomeScreen.Step2", picture: .homeScreenEditMenu),
+                Step(textKey: "WidgetGuide.HomeScreen.Step3", picture: .homeScreenWidgetSearch),
+                Step(textKey: "WidgetGuide.HomeScreen.Step4", picture: .homeScreenWidgetSizes),
+                Step(textKey: "WidgetGuide.HomeScreen.Step5", picture: .homeScreenWidgetAdded),
             ]
         case .lockScreen:
             [
-                Step(icon: "hand.tap", textKey: "WidgetGuide.LockScreen.Step1", picture: .lockScreenHolding),
-                Step(icon: "paintbrush", textKey: "WidgetGuide.LockScreen.Step2", picture: .lockScreenGallery),
-                Step(icon: "plus.circle", textKey: "WidgetGuide.LockScreen.Step3", picture: .lockScreenEditor),
-                Step(icon: "list.bullet", textKey: "WidgetGuide.LockScreen.Step4", picture: .lockScreenWidgetList),
-                Step(icon: "widget.small.badge.plus", textKey: "WidgetGuide.LockScreen.Step5", picture: .lockScreenWidgetSheet),
-                Step(icon: "checkmark.circle", textKey: "WidgetGuide.LockScreen.Step6", picture: .lockScreenWidgetAdded),
+                Step(textKey: "WidgetGuide.LockScreen.Step1", picture: .lockScreenHolding),
+                Step(textKey: "WidgetGuide.LockScreen.Step2", picture: .lockScreenGallery),
+                Step(textKey: "WidgetGuide.LockScreen.Step3", picture: .lockScreenEditor),
+                Step(textKey: "WidgetGuide.LockScreen.Step4", picture: .lockScreenWidgetList),
+                Step(textKey: "WidgetGuide.LockScreen.Step5", picture: .lockScreenWidgetSheet),
+                Step(textKey: "WidgetGuide.LockScreen.Step6", picture: .lockScreenWidgetAdded),
             ]
         case .watch:
             [
-                Step(icon: "applewatch", textKey: "WidgetGuide.Watch.Step1"),
+                Step(textKey: "WidgetGuide.Watch.Step1", picture: .watchAppIcon),
+                Step(textKey: "WidgetGuide.Watch.Step2", picture: .watchMyWatch),
+                Step(textKey: "WidgetGuide.Watch.Step3", picture: .watchAvailableApps),
             ]
         }
     }

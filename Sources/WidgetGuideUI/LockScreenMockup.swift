@@ -44,9 +44,9 @@ import Widgets
 /// and blackwater indigo, standing in for whatever else a reader has set up, as the Home
 /// Screen's tiles stand in for other apps.
 ///
-/// **The carrier's name is a bar**, as other apps' names are on the Home Screen, so no network's
-/// name ships in Pixfin. The signal bars and the battery are drawn from their measurements; the
-/// Wi-Fi fan and the two buttons' glyphs are the system's own symbols.
+/// **The status bar is `StatusBarMockup`'s**, the one the Home Screen's picture of opening the
+/// Watch app shows too, with the carrier's name as a bar at its left end. The two buttons'
+/// glyphs are the system's own symbols.
 ///
 /// **The wallpaper is Pixfin's Still Water** (`StillWaterWallpaper`), the Home Screen's too.
 struct LockScreenMockup: View {
@@ -160,50 +160,12 @@ struct LockScreenMockup: View {
     /// those the short line that says Control Center is a swipe down away.
     private var statusBar: some View {
         ZStack(alignment: .topLeading) {
-            Capsule()
-                .fill(.white.opacity(0.75))
-                .frame(width: Metrics.carrierBar.width, height: Metrics.carrierBar.height)
-                .position(x: Metrics.carrierBar.midX, y: Metrics.carrierBar.midY)
-
-            signalBars
-                .position(x: Metrics.signalBars.midX, y: Metrics.signalBars.midY)
-
-            Image(systemName: "wifi")
-                .font(.system(size: Metrics.wifiGlyphSize, weight: .semibold))
-                .foregroundStyle(.white)
-                .position(Metrics.wifiCentre)
-
-            battery
-                .position(Metrics.batteryCentre)
+            StatusBarMockup(leading: .carrier)
 
             Capsule()
                 .fill(.white.opacity(0.3))
                 .frame(width: Metrics.controlCenterLine.width, height: Metrics.controlCenterLine.height)
                 .position(x: Metrics.controlCenterLine.midX, y: Metrics.controlCenterLine.midY)
-        }
-    }
-
-    /// Four bars rising to the right, all lit.
-    private var signalBars: some View {
-        HStack(alignment: .bottom, spacing: Metrics.signalBarGap) {
-            ForEach(Metrics.signalBarHeights, id: \.self) { height in
-                RoundedRectangle(cornerRadius: Metrics.signalBarCornerRadius, style: .continuous)
-                    .fill(.white)
-                    .frame(width: Metrics.signalBarWidth, height: height)
-            }
-        }
-        .frame(width: Metrics.signalBars.width, height: Metrics.signalBars.height, alignment: .bottom)
-    }
-
-    /// A full battery: a white pill, and the stub of its terminal a hair beyond it.
-    private var battery: some View {
-        HStack(spacing: Metrics.batteryCapGap) {
-            RoundedRectangle(cornerRadius: Metrics.batteryCornerRadius, style: .continuous)
-                .fill(.white)
-                .frame(width: Metrics.batteryBody.width, height: Metrics.batteryBody.height)
-            Capsule()
-                .fill(.white.opacity(0.4))
-                .frame(width: Metrics.batteryCap.width, height: Metrics.batteryCap.height)
         }
     }
 
@@ -570,16 +532,15 @@ struct LockScreenMockup: View {
             style: .continuous
         )
         return ZStack {
-            switch icon {
-            case .pixfin:
+            if let tile = icon.tile {
+                shape.fill(tile.tint.color.gradient)
+                Image(systemName: tile.symbol)
+                    .font(.system(size: Metrics.listTileGlyphSize, weight: .medium))
+                    .foregroundStyle(.white)
+            } else {
                 Image.pixfinAppIcon
                     .resizable()
                     .interpolation(.high)
-            case let .tile(symbol, tint):
-                shape.fill(tint.color.gradient)
-                Image(systemName: symbol)
-                    .font(.system(size: Metrics.listTileGlyphSize, weight: .medium))
-                    .foregroundStyle(.white)
             }
         }
         .frame(width: size, height: size)
@@ -756,32 +717,8 @@ struct LockScreenMockup: View {
             return result.trimmingCharacters(in: .whitespaces)
         }
 
-        /// The carrier's name: 12.7 pt capitals from 40 pt in, centred 29.7 pt down, drawn as a
-        /// bar as long as a short name, and a little fainter than white, as the Home Screen's
-        /// bars for names are, so it reads as words rather than a button.
-        static let carrierBar = CGRect(x: 40, y: 25.7, width: 60, height: 8)
-
-        /// The signal: four bars 3.7 pt wide at a 6 pt pitch, 7, 9.3, 12.3 and 15 pt tall, standing
-        /// on a line 37 pt down from 302.7 pt in.
-        static let signalBars = CGRect(x: 302.7, y: 22, width: 21.7, height: 15)
-        static let signalBarWidth: CGFloat = 3.7
-        static let signalBarGap: CGFloat = 2.3
-        static let signalBarHeights: [CGFloat] = [7, 9.3, 12.3, 15]
-        static let signalBarCornerRadius: CGFloat = 1.2
-
-        /// The Wi-Fi fan, 20 x 15 pt, and the size of the symbol that draws it that big.
-        static let wifiCentre = CGPoint(x: 343.5, y: 29.2)
-        static let wifiGlyphSize: CGFloat = 19
-
-        /// The battery: a 29.3 x 15.4 pt pill from 361.7 pt in, and 1.7 pt beyond it its
-        /// terminal, 1.6 x 4.7 pt.
-        static let batteryBody = CGSize(width: 29.3, height: 15.4)
-        static let batteryCornerRadius: CGFloat = 5
-        static let batteryCapGap: CGFloat = 1.7
-        static let batteryCap = CGSize(width: 1.6, height: 4.7)
-        static let batteryCentre = CGPoint(x: 361.7 + (29.3 + 1.7 + 1.6) / 2, y: 29)
-
-        /// The line under the right of the status bar, 60 x 2.3 pt.
+        /// The line under the right of the status bar, 60 x 2.3 pt. The status bar itself is
+        /// `StatusBarMockup`'s.
         static let controlCenterLine = CGRect(x: 317.7, y: 45, width: 60, height: 2.3)
 
         /// The date: 22 pt semibold, its baseline 98.7 pt down, lightened onto the wallpaper

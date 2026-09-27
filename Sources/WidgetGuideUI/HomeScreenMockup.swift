@@ -4,9 +4,9 @@ import UIKit
 import WidgetKit
 import Widgets
 
-/// The Home Screen in jiggle mode, at one moment of adding a widget, drawn for the widget
-/// how-to's steps. It is laid out at `PhoneMockupGeometry.screen` and goes inside a
-/// `PhoneMockup`.
+/// The Home Screen in jiggle mode, at one moment of adding a widget, or at rest with a finger on
+/// the Watch app, drawn for the widget how-to's steps. It is laid out at
+/// `PhoneMockupGeometry.screen` and goes inside a `PhoneMockup`.
 ///
 /// **Measured off a recording of iOS 27** on a 430 x 932 pt iPhone, so its proportions are a
 /// real Home Screen's: 68 pt icons on a 99 x 107 pt grid, a minus badge over each icon's corner,
@@ -14,11 +14,17 @@ import Widgets
 /// was, the paintbrush's menu, the sheets its Add Widget opens, the widget once added with
 /// its resize handle, the page dots and the dock. `Metrics` holds the numbers.
 ///
+/// **At rest it is the same Home Screen out of jiggle mode**, for the watch's first step: no
+/// badges, the status bar (`StatusBarMockup`) where the two buttons were, and the Watch app on
+/// the grid. The button iOS 27 shows at rest where the page dots were, Search, is not drawn: the
+/// step's picture is cut off well above it.
+///
 /// **Other apps are plain tiles**: a tinted squircle and a symbol reads as an app without being
 /// anyone's icon, and their names are bars rather than words, so no other company's artwork
-/// ships in Pixfin. Pixfin's own icon is the one real one, over its own name. The menu's items
-/// are real words, since they are what the reader has to find, in iOS's own wording for each
-/// language.
+/// ships in Pixfin. Pixfin's own icon is the one real one, over its own name, and the Watch app
+/// the one other app named, since it is what the reader has to find: a black tile with a watch
+/// on it, over the name iOS gives it. The menu's items are real words, since they are what the
+/// reader has to find, in iOS's own wording for each language.
 ///
 /// **Pixfin's widget is the real one.** Its sheet, and the Home Screen once it is added, draw
 /// `TankWidgetShowcase` from `widget`, the entry the widget itself would draw right now, so
@@ -31,7 +37,8 @@ import Widgets
 /// with minus badges on it still says the same thing.
 struct HomeScreenMockup: View {
 
-    /// Which moment of adding a widget the picture shows.
+    /// Which moment the picture shows: one of adding a widget, or the Home Screen at rest for
+    /// the watch's first step.
     enum Moment {
         /// A finger touching and holding an empty spot, the apps jiggling: step 1.
         case holding
@@ -45,6 +52,8 @@ struct HomeScreenMockup: View {
         /// The widget on the Home Screen, still in jiggle mode, a finger on the checkmark that
         /// ends it: step 5.
         case widgetAdded
+        /// The Home Screen at rest, a finger on the Watch app: the watch's step 1.
+        case watchApp
 
         /// Where the finger is.
         var touchPoint: CGPoint {
@@ -54,15 +63,23 @@ struct HomeScreenMockup: View {
             case .widgetSearch: Metrics.searchResultPoint
             case .widgetSizes:  Metrics.addWidgetButtonPoint
             case .widgetAdded:  Metrics.trailingTopButtonCentre
+            case .watchApp:     Metrics.watchAppPoint
             }
         }
 
+        /// Whether the Home Screen is in jiggle mode, with a minus badge on every app and the
+        /// page dots showing: every moment but the one at rest.
+        var isEditing: Bool {
+            self != .watchApp
+        }
+
         /// Whether the apps are in sight enough for their jiggle to show. Behind a sheet only a
-        /// strip of them is left, dimmed, and animating it would be work nobody sees.
+        /// strip of them is left, dimmed, and animating it would be work nobody sees. At rest
+        /// nothing jiggles.
         var showsJiggle: Bool {
             switch self {
-            case .holding, .editMenu, .widgetAdded: true
-            case .widgetSearch, .widgetSizes:       false
+            case .holding, .editMenu, .widgetAdded:     true
+            case .widgetSearch, .widgetSizes, .watchApp: false
             }
         }
 
@@ -70,6 +87,12 @@ struct HomeScreenMockup: View {
         /// top of the Home Screen, which is two rows of apps tall.
         var gridRowOffset: Int {
             self == .widgetAdded ? 2 : 0
+        }
+
+        /// The apps on the grid: the Home Screen at rest is full to its fourth row, with the
+        /// Watch app in the third, where jiggle mode leaves room for the finger that holds.
+        var grid: [Metrics.PlacedIcon] {
+            self == .watchApp ? Metrics.restGrid : Metrics.grid
         }
     }
 
@@ -109,6 +132,8 @@ struct HomeScreenMockup: View {
             case .widgetSizes:
                 Color.black.opacity(Metrics.sheetDimming)
                 widgetSizesSheet
+            case .watchApp:
+                StatusBarMockup(leading: .time)
             }
 
             TouchMark()
@@ -129,10 +154,12 @@ struct HomeScreenMockup: View {
                 .frame(width: Metrics.dock.width, height: Metrics.dock.height)
                 .position(x: Metrics.dock.midX, y: Metrics.dock.midY)
 
-            pageDots
-                .position(x: Metrics.pageDots.midX, y: Metrics.pageDots.midY)
+            if moment.isEditing {
+                pageDots
+                    .position(x: Metrics.pageDots.midX, y: Metrics.pageDots.midY)
+            }
 
-            ForEach(Array(Metrics.grid.enumerated()), id: \.offset) { _, placed in
+            ForEach(Array(moment.grid.enumerated()), id: \.offset) { _, placed in
                 label(for: placed)
                     .position(Metrics.labelCentre(column: placed.column, row: placed.row + moment.gridRowOffset))
             }
@@ -149,21 +176,21 @@ struct HomeScreenMockup: View {
     /// when there is no time, and Pixfin's widget above them once it has been added.
     private func icons(turnedAt time: TimeInterval?) -> some View {
         ZStack(alignment: .topLeading) {
-            ForEach(Array(Metrics.grid.enumerated()), id: \.offset) { index, placed in
-                HomeScreenIcon(icon: placed.icon)
+            ForEach(Array(moment.grid.enumerated()), id: \.offset) { index, placed in
+                HomeScreenIcon(icon: placed.icon, badged: moment.isEditing)
                     .rotationEffect(jiggle(index, at: time))
                     .position(Metrics.iconCentre(column: placed.column, row: placed.row + moment.gridRowOffset))
             }
             ForEach(Array(Metrics.dockIcons.enumerated()), id: \.offset) { index, icon in
-                HomeScreenIcon(icon: icon)
-                    .rotationEffect(jiggle(Metrics.grid.count + index, at: time))
+                HomeScreenIcon(icon: icon, badged: moment.isEditing)
+                    .rotationEffect(jiggle(moment.grid.count + index, at: time))
                     .position(Metrics.dockIconCentre(column: index))
             }
             if moment == .widgetAdded {
                 placedWidget
                     .rotationEffect(
                         jiggle(
-                            Metrics.grid.count + Metrics.dockIcons.count,
+                            moment.grid.count + Metrics.dockIcons.count,
                             at: time,
                             scale: Metrics.iconSize / Metrics.placedWidgetFrame.width
                         )
@@ -205,9 +232,16 @@ struct HomeScreenMockup: View {
 
     /// Pixfin's name under its icon or its widget. The brand, the same word in every language.
     private var pixfinLabel: some View {
-        Text(verbatim: "Pixfin")
+        appName(Text(verbatim: "Pixfin"))
+    }
+
+    /// An app's name under its icon, white on the wallpaper, as the Home Screen writes it.
+    private func appName(_ name: Text) -> some View {
+        name
             .font(.system(size: 12, weight: .medium))
             .foregroundStyle(.white)
+            .lineLimit(1)
+            .fixedSize()
             .shadow(color: .black.opacity(0.3), radius: 1.5, y: 0.5)
     }
 
@@ -235,12 +269,15 @@ struct HomeScreenMockup: View {
         .background { MockGlass(shape: Capsule()) }
     }
 
-    /// An app's name: Pixfin's own, or a bar where another app's would be.
+    /// An app's name: Pixfin's own, the Watch app's as iOS names it in the reader's language, or
+    /// a bar where another app's would be.
     @ViewBuilder
     private func label(for placed: Metrics.PlacedIcon) -> some View {
         switch placed.icon {
         case .pixfin:
             pixfinLabel
+        case .watch:
+            appName(Text("WidgetGuide.Picture.Watch.AppName", bundle: .module))
         case .tile:
             Capsule()
                 .fill(.white.opacity(0.7))
@@ -584,6 +621,10 @@ struct HomeScreenMockup: View {
         /// Where the finger holds in step 1: the empty half of the third row.
         static let holdPoint = CGPoint(x: 314, y: 333)
 
+        /// Where the finger taps in the watch's step 1: the Watch app, towards the top right of
+        /// its icon, so the watch on it and the name under it both stay in sight.
+        static let watchAppPoint = CGPoint(x: 286, y: 316)
+
         /// Where the finger taps in step 2: Add Widget's glyph, the first row of the menu.
         static let addWidgetPoint = CGPoint(
             x: menuOrigin.x + menuGlyphColumnLeading + menuGlyphColumnWidth / 2,
@@ -723,6 +764,17 @@ struct HomeScreenMockup: View {
             PlacedIcon(icon: .tile(symbol: "gamecontroller.fill", tint: .purple), column: 1, row: 2, labelWidth: 46),
         ]
 
+        /// The Home Screen at rest: the same apps, the Watch app and one more filling the third
+        /// row, and a fourth row under them, which the picture fades out across.
+        static let restGrid: [PlacedIcon] = grid + [
+            PlacedIcon(icon: .watch, column: 2, row: 2),
+            PlacedIcon(icon: .tile(symbol: "note.text", tint: .orange), column: 3, row: 2, labelWidth: 36),
+            PlacedIcon(icon: .tile(symbol: "heart.fill", tint: .red), column: 0, row: 3, labelWidth: 38),
+            PlacedIcon(icon: .tile(symbol: "headphones", tint: .indigo), column: 1, row: 3, labelWidth: 46),
+            PlacedIcon(icon: .tile(symbol: "cart.fill", tint: .teal), column: 2, row: 3, labelWidth: 40),
+            PlacedIcon(icon: .tile(symbol: "figure.run", tint: .green), column: 3, row: 3, labelWidth: 44),
+        ]
+
         /// The dock's four, which carry no names.
         static let dockIcons: [Icon] = [
             .tile(symbol: "phone.fill", tint: .green),
@@ -732,18 +784,32 @@ struct HomeScreenMockup: View {
         ]
     }
 
-    /// An app on the Home Screen: Pixfin, or a stand-in for someone else's.
+    /// An app on the Home Screen: Pixfin, the Watch app, or a stand-in for someone else's.
     enum Icon {
         case pixfin
+        /// The Watch app, which the watch's first step opens.
+        case watch
         case tile(symbol: String, tint: Tint)
+
+        /// The tile an app is drawn as, its glyph and its colour: every app's but Pixfin's,
+        /// whose icon is its own. The Watch app's stands in for Apple's icon as the others'
+        /// stand in for theirs: a black tile with a watch on it.
+        var tile: (symbol: String, tint: Tint)? {
+            switch self {
+            case .pixfin:                 nil
+            case .watch:                  ("applewatch", .black)
+            case let .tile(symbol, tint): (symbol, tint)
+            }
+        }
     }
 
     /// A stand-in app's colour: a system colour, so it needs no colour of its own.
     enum Tint {
-        case blue, cyan, gray, green, indigo, orange, pink, purple, red, teal
+        case black, blue, cyan, gray, green, indigo, orange, pink, purple, red, teal
 
         var color: Color {
             switch self {
+            case .black:  .black
             case .blue:   .blue
             case .cyan:   .cyan
             case .gray:   .gray
@@ -865,38 +931,42 @@ private struct PagesGlyph: View {
     }
 }
 
-/// An app's icon in jiggle mode: the icon, a hairline of light round its edge as iOS 26 draws
-/// one, and the minus badge over its top-left corner.
+/// An app's icon: the icon, a hairline of light round its edge as iOS 26 draws one, and in
+/// jiggle mode the minus badge over its top-left corner.
 private struct HomeScreenIcon: View {
 
     let icon: HomeScreenMockup.Icon
+
+    /// Whether the minus badge is on it, as it is on every app in jiggle mode.
+    let badged: Bool
 
     private typealias Metrics = HomeScreenMockup.Metrics
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Metrics.iconCornerRadius, style: .continuous)
         ZStack {
-            switch icon {
-            case .pixfin:
+            if let tile = icon.tile {
+                shape.fill(tile.tint.color.gradient)
+                Image(systemName: tile.symbol)
+                    .font(.system(size: 30, weight: .medium))
+                    .foregroundStyle(.white)
+            } else {
                 Image.pixfinAppIcon
                     .resizable()
                     .interpolation(.high)
-            case let .tile(symbol, tint):
-                shape.fill(tint.color.gradient)
-                Image(systemName: symbol)
-                    .font(.system(size: 30, weight: .medium))
-                    .foregroundStyle(.white)
             }
         }
         .frame(width: Metrics.iconSize, height: Metrics.iconSize)
         .clipShape(shape)
         .overlay { shape.strokeBorder(.white.opacity(0.22), lineWidth: 1) }
         .overlay(alignment: .topLeading) {
-            MinusBadge()
-                .offset(
-                    x: Metrics.badgeCentre.x - Metrics.badgeDiameter / 2,
-                    y: Metrics.badgeCentre.y - Metrics.badgeDiameter / 2
-                )
+            if badged {
+                MinusBadge()
+                    .offset(
+                        x: Metrics.badgeCentre.x - Metrics.badgeDiameter / 2,
+                        y: Metrics.badgeCentre.y - Metrics.badgeDiameter / 2
+                    )
+            }
         }
     }
 }

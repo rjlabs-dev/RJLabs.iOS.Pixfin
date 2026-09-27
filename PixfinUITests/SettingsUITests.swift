@@ -1,4 +1,5 @@
 import SharedUI
+import UIKit
 import XCTest
 
 /// End-to-end tests for the **Settings tab** — the permission rows, the ambient-sound toggle,
@@ -111,8 +112,9 @@ final class SettingsUITests: PixfinUITestCase {
     }
 
     /// The "How to add widget" row opens the instructional sheet with a tab for each kind of
-    /// widget and none for the watch app, which is not a widget. It opens on the Home Screen's
-    /// steps, the second tab switches to the Lock Screen's, and the close button dismisses it.
+    /// widget and, on an iPhone, one for the watch app; an iPad has no Watch app to install it
+    /// from. It opens on the Home Screen's steps, the second tab switches to the Lock Screen's,
+    /// the third to the watch app's, and the close button dismisses it.
     func testWidgetGuideOpensAndCloses() {
         openSettings()
 
@@ -123,12 +125,15 @@ final class SettingsUITests: PixfinUITestCase {
         let homeScreen = element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.homeScreen.accessibilityName))
         let lockScreen = element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.lockScreen.accessibilityName))
         let watch = element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.watch.accessibilityName))
+        let onPhone = UIDevice.current.userInterfaceIdiom == .phone
 
         let tabs = element(AccessibilityID.Settings.widgetGuideTabs)
-        XCTAssertTrue(tabs.waitForExistence(timeout: 5), "Two places should get a tab each")
-        // By index, never by label: a segment carries its place's name, which is translated.
+        XCTAssertTrue(tabs.waitForExistence(timeout: 5), "Every place should get a tab")
+        // By index, never by label: a segment carries its place's name or symbol, which is
+        // translated.
         let segments = tabs.buttons
-        XCTAssertEqual(segments.count, 2, "Settings' guide is about widgets, so it has no watch tab")
+        XCTAssertEqual(segments.count, onPhone ? 3 : 2,
+                       "Settings' guide has a tab for each kind of widget, and on an iPhone one for the watch app")
 
         XCTAssertTrue(homeScreen.exists, "The guide should open on the Home Screen's steps")
         XCTAssertFalse(lockScreen.exists, "Only the selected tab's steps should show")
@@ -136,7 +141,13 @@ final class SettingsUITests: PixfinUITestCase {
         segments.element(boundBy: 1).tap()
         XCTAssertTrue(lockScreen.waitForExistence(timeout: 5), "The second tab should show the Lock Screen's steps")
         XCTAssertTrue(homeScreen.waitForNonExistence(timeout: 5), "The Home Screen's steps should give way to them")
-        XCTAssertFalse(watch.exists, "Settings' guide has no watch section on any tab")
+        XCTAssertFalse(watch.exists, "Only the selected tab's steps should show")
+
+        if onPhone {
+            segments.element(boundBy: 2).tap()
+            XCTAssertTrue(watch.waitForExistence(timeout: 5), "The third tab should show the watch app's steps")
+            XCTAssertTrue(lockScreen.waitForNonExistence(timeout: 5), "The Lock Screen's steps should give way to them")
+        }
 
         tapButton(AccessibilityID.Settings.widgetGuideClose)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Close did not dismiss the widget guide")

@@ -655,15 +655,25 @@ public struct SettingsView: View {
         .sheet(item: $store.scope(\.onboarding, action: \.onboarding)) { childStore in
             OnboardingView(store: childStore)
         }
-        // Both kinds of widget, the Home Screen's and the Lock Screen's. The tank presents
-        // the same sheet once after the purchase the onboarding tour led to, on the places
-        // the reader picked there.
+        // The tank presents the same sheet once after the purchase the onboarding tour led to,
+        // on the places the reader picked there.
         .sheet(isPresented: $store.widgetGuidePresented) {
-            WidgetGuideSheet(guide: .widgets)
+            WidgetGuideSheet(guide: widgetGuide)
         }
         .sheet(item: $store.scope(\.feedback, action: \.feedback)) { childStore in
             FeedbackView(store: childStore)
         }
+    }
+
+    /// The how-to the Help row opens: both kinds of widget, the Home Screen's and the Lock
+    /// Screen's, and on an iPhone the watch app as well. An iPad has no Watch app to install it
+    /// from.
+    private var widgetGuide: WidgetGuide {
+        #if os(iOS)
+        return UIDevice.current.userInterfaceIdiom == .pad ? .widgets : .everyPlace
+        #else
+        return .widgets
+        #endif
     }
 }
 
