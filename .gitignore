@@ -74,6 +74,8 @@ fastlane/test_output
 .claude/settings.local.json
 # Project MCP server config — machine-specific absolute paths, local-only, not portable.
 .mcp.json
+# Personal preferences for other coding agents, local-only.
+AGENTS.md
 
 # App Store screenshot studio — vendored Next.js editor (ParthJadhav/app-store-screenshots), local-only
 /tools/screenshots-studio/
