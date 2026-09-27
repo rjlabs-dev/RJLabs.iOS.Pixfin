@@ -7,7 +7,7 @@ import WidgetKit
 
 /// Renders the home-screen tank widget for whichever family the system asks
 /// for. System families (small/medium/large, plus the iPad-only extra-large)
-/// draw the creature sprite over the tank's own water (`TankWidgetBackdrop`)
+/// draw the creature sprite over the tank's own water (`GlanceWaterBackdrop`)
 /// with the tank's steps bar, today's walk under it, and a "Day N · stage"
 /// caption; accessory families (lock-screen) lean on gauges + text, which
 /// survive the system monochrome tint (a full-colour sprite would desaturate
@@ -56,10 +56,10 @@ struct TankWidgetView: View {
     /// accessory families, where the lock screen shows through.
     ///
     /// The water is always the journey's dark palette, because every system
-    /// family hardcodes white text over it (`TankWidgetBackdrop` has the
-    /// measurements). The secondary lines below dropped an `.opacity(0.85)` for
-    /// the same floor, and stay de-emphasised by size, which is what was
-    /// carrying it anyway.
+    /// family hardcodes white text over it (`GlanceWaterBackdrop` has the
+    /// measurements; the watch glance draws the same water). The secondary
+    /// lines below dropped an `.opacity(0.85)` for the same floor, and stay
+    /// de-emphasised by size, which is what was carrying it anyway.
     ///
     /// All of it goes inside `.containerBackground`, so iOS still removes it
     /// wherever it removes a widget's background (the Clear and Tinted home
@@ -68,9 +68,9 @@ struct TankWidgetView: View {
     func widgetBackground(for family: WidgetFamily) -> some View {
         switch family {
         case .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge:
-            TankWidgetBackdrop(
-                water: TankWidgetBackdrop.Water(snapshot: entry.snapshot),
-                textZone: textZone(for: family)
+            GlanceWaterBackdrop(
+                water: entry.snapshot.glanceWater,
+                textZones: textZone(for: family).zones
             )
         default:
             Color.clear
@@ -82,7 +82,7 @@ struct TankWidgetView: View {
     /// medium and extra-large tiles put their words in a column beside the
     /// creature, the small and large tiles above and below it, and the empty
     /// state centres its line on every tile.
-    func textZone(for family: WidgetFamily) -> TankWidgetBackdrop.TextZone {
+    func textZone(for family: WidgetFamily) -> TankWidgetTextZone {
         guard entry.snapshot.tank != nil else { return .center }
         switch family {
         case .systemMedium, .systemExtraLarge:

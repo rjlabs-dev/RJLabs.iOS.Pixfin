@@ -28,8 +28,10 @@ import WatchUI
 /// The canvas is a real Apple Watch point canvas and the crop depends on it. The
 /// view fills the screen with **black** and centres the canvas in it, so
 /// `sips --cropToHeightWidth` (a centred crop) lands on the page with no shared
-/// origin to keep in sync - and the half-pixel a centred crop can be off by on
-/// an odd-width canvas falls on black-over-black, where it is invisible.
+/// origin to keep in sync. The canvas draws the tank's water, so the crop has to
+/// land on it exactly, which the 2× source it is taken from makes it do
+/// (`outputPixelSize`): the half pixel a centred crop can be off by on another
+/// scale would show as a black seam.
 ///
 /// `canvas` and `outputPixelSize` (below) are mirrored in the Fastfile's
 /// `WATCH_CANVAS_PT` / `WATCH_OUTPUT_PX`. Keep the two in sync - the crop is
@@ -59,10 +61,10 @@ public struct WatchShowcaseView: View {
 
     public var body: some View {
         ZStack {
-            // The field the crop cuts out of. Black rather than a marker colour
-            // precisely because it matches the watch's own background: a centred
-            // crop of an odd-width canvas can only land half a pixel off, and on
-            // black-over-black that is nothing at all.
+            // The field the crop cuts out of, black as the bezel around a watch
+            // display is. The crop lands on the canvas exactly (see
+            // `outputPixelSize`), which matters now that the canvas draws the
+            // tank's water: a seam half a pixel wide would show against it.
             Color.black
 
             watchCanvas
@@ -72,9 +74,8 @@ public struct WatchShowcaseView: View {
         .ignoresSafeArea()
         // A watch face is a dark-chrome surface and the page is authored for
         // one - the same reason `GlanceShowcaseView` pins its two devices dark.
-        // Here it is also load-bearing for the capture: the phone honours the
-        // simulator's appearance, and a Light-mode render would put dark text on
-        // the black field.
+        // No longer load-bearing for the capture: the page pins itself dark over
+        // its water, and the drawn time is white on any appearance.
         .environment(\.colorScheme, .dark)
         // One element for the whole screen, for the same reason the glance
         // showcase collapses: nothing here is tappable or worth navigating, and
@@ -85,15 +86,19 @@ public struct WatchShowcaseView: View {
 
     // MARK: - Canvas
 
+    /// The page under the time, as the wrist lays them out: the time is an inset
+    /// at the top of the page's safe area rather than a row above the page, so
+    /// the glance sits below it while the page's water runs underneath it, full
+    /// bleed. A row above would leave a black strip across the top of the watch.
     private var watchCanvas: some View {
         ZStack {
             Color.black
 
-            VStack(spacing: 0) {
-                statusBar
-                pageContent
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+            pageContent
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    statusBar
+                }
         }
     }
 
@@ -125,10 +130,10 @@ public struct WatchShowcaseView: View {
     /// takes is `canvas × displayScale`. It crops the **2× iPad** pass for that
     /// reason: there the canvas is 422 × 514 px, already this, so nothing is
     /// resampled and the centred crop lands on an integer origin. The 3× iPhone
-    /// would give 633 × 771 px centred at a half pixel - workable (the field and
-    /// the canvas are both black, so the seam is invisible) but rounded, and a
-    /// native 2× render is what a real watch produces anyway. See the Fastfile's
-    /// `WATCH_SOURCE_DEVICE`.
+    /// would give 633 × 771 px centred at a half pixel, and now that the canvas
+    /// draws the tank's water rather than black, the field would show along that
+    /// half pixel. A native 2× render is what a real watch produces anyway. See
+    /// the Fastfile's `WATCH_SOURCE_DEVICE`.
     public static let outputPixelSize = CGSize(width: 422, height: 514)
 
     // MARK: - Drawn watchOS chrome

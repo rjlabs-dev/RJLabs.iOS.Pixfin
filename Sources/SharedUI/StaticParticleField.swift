@@ -1,8 +1,9 @@
-// `#if os(iOS)` rather than `#if canImport(SpriteKit)` — the same trap
-// `ParticleEmitterFactory` records. SpriteKit imports on watchOS, where
-// `UIGraphicsImageRenderer` does not exist, so a capability check would compile
-// this straight into the watch build and fail on every texture it reads.
-#if os(iOS)
+// The phone and the watch both draw this: the share cards and the home-screen
+// widget on one, the watch glance on the other. Not `#if canImport(SpriteKit)`,
+// the trap `ParticleEmitterFactory` records: this reads that factory, and it
+// tints through `ProceduralImage` because `UIGraphicsImageRenderer` does not
+// exist on watchOS.
+#if os(iOS) || os(watchOS)
 import Foundation
 import Models
 import SpriteKit
@@ -67,11 +68,14 @@ public struct StaticParticleField: View {
     ///     over the whole canvas. Given regions, the count is still priced off the
     ///     whole canvas, so the layer carries the budget the canvas would, spent
     ///     where the caller wants it seen; and the particles are spread evenly
-    ///     through each region rather than scattered (`Spec.spawnPoints`). A
-    ///     falling band keeps its own geometry and ignores this.
-    ///   - minimumCount: The fewest particles an ambient layer draws, however low
-    ///     its coverage prices it. `0`, the default, is the coverage rule alone.
-    ///     A layer suspended outright still draws nothing.
+    ///     through each region rather than scattered (`Spec.spawnPoints`), and
+    ///     evenly through their lives too (`Spec.evenAges`). A falling band keeps
+    ///     its own geometry and ignores this.
+    ///   - minimumCount: The fewest marks an ambient layer shows, however low its
+    ///     coverage prices it: particles lit enough to read over the water, so a
+    ///     kind that fades over its life draws enough more that this many are
+    ///     still lit (`Spec.visibleShare`). `0`, the default, is the coverage rule
+    ///     alone. A layer suspended outright still draws nothing.
     public init(
         config: ParticleConfig,
         progress: Double,
@@ -146,8 +150,9 @@ public enum StaticParticleMetrics {
     public static let spawnReferenceExtent: CGFloat = 320
     public static let maxAreaFactor: CGFloat = 4
 
-    /// How much more ink a still frame carries than the live field. Both stills
-    /// draw at it: the share cards and the home-screen widget.
+    /// How much more ink a still frame carries than the live field. Every still
+    /// draws at it: the share cards, and the water behind both glances, the
+    /// home-screen widget and the watch.
     ///
     /// **A still frame needs more particles to read as busy as a moving one.**
     /// Motion is most of what makes the live field register: a drifting petal
@@ -162,8 +167,9 @@ public enum StaticParticleMetrics {
     /// by one number. `StaticParticleParityTests` still holds the ramp itself
     /// equal to the live one, so a retune moves both together.
     ///
-    /// One number for both stills because they are the same picture of the same
-    /// field at two sizes, and the coverage rule already accounts for the size.
+    /// One number for every still because they are the same picture of the same
+    /// field at different sizes, and the coverage rule already accounts for the
+    /// size.
     public static let stillFrameDensityScale: Double = 2.0
 
     /// Bubbles one rain column sheds over a fall, and the mean alpha they carry.
@@ -178,6 +184,16 @@ public enum StaticParticleMetrics {
     /// single synchronous render, and a malformed `intensity` should thin the
     /// water rather than hang the share sheet.
     public static let maxDrawnParticles = 900
+
+    /// The alpha a particle needs before it reads over the water as a mark, which
+    /// is what a floor on a layer's particles counts (`Spec.visibleShare`).
+    ///
+    /// A still frame draws a steady-state field, where a kind that fades over
+    /// its life is mostly faded: a bubble loses its last visible trace a third
+    /// of the way through its life, so two in three are drawn at nothing. A floor
+    /// counting every particle therefore promised four bubbles and showed about
+    /// one, and a fresh tank's water on the watch showed none.
+    public static let visibleAlpha: CGFloat = 0.2
 
     /// Ceiling on rain columns, matching `RainCurtain`'s.
     public static let maxRainColumns = 24
@@ -355,18 +371,15 @@ extension StaticParticleField {
             let source = UIImage(cgImage: cgImage, scale: scale, orientation: .up)
             guard blend > 0 else { return source }
 
-            let format = UIGraphicsImageRendererFormat.default()
-            format.scale = scale
-            format.opaque = false
-            return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            return ProceduralImage.draw(size: size, scale: scale) { context in
                 let rect = CGRect(origin: .zero, size: size)
                 source.draw(in: rect)
                 // `sourceIn` keeps the mask's alpha and replaces its colour —
                 // the raster equivalent of `particleColorBlendFactor = 1`, which
                 // is what every kind in the catalog authors.
-                ctx.cgContext.setBlendMode(.sourceIn)
+                context.setBlendMode(.sourceIn)
                 color.setFill()
-                ctx.cgContext.fill(rect)
+                context.fill(rect)
             }
         }
     }
@@ -434,7 +447,12 @@ extension StaticParticleField.Spec {
             coverage * StaticParticleMetrics.boundedArea(of: size) / max(ink, 0.0001),
             cap: StaticParticleMetrics.maxDrawnParticles
         )
-        let count = Self.ambientCount(priced: priced, coverage: coverage, minimumCount: minimumCount)
+        let count = Self.ambientCount(
+            priced: priced,
+            coverage: coverage,
+            minimumCount: minimumCount,
+            visibleShare: visibleShare
+        )
         guard count > 0 else { return }
 
         // Spawn beyond the edges by half the largest particle so silhouettes
@@ -450,8 +468,9 @@ extension StaticParticleField.Spec {
                 overscan: overscan,
                 rng: &rng
             )
+            let ages = Self.evenAges(count: points.count, rng: &rng)
             for (index, position) in points.enumerated() {
-                draw(variants[index % variants.count], at: position, into: context, rng: &rng)
+                draw(variants[index % variants.count], at: position, into: context, rng: &rng, age: ages[index])
             }
             return
         }
@@ -575,7 +594,8 @@ extension StaticParticleField.Spec {
         rng: inout SplitMix64,
         forcedScale: CGFloat? = nil,
         forcedAlpha: Double? = nil,
-        forcedRotation: CGFloat? = nil
+        forcedRotation: CGFloat? = nil,
+        age: CGFloat? = nil
     ) {
         let s = forcedScale ?? max(0, scale + scaleRange * CGFloat.random(in: -0.5...0.5, using: &rng))
         guard s > 0 else { return }
@@ -587,7 +607,7 @@ extension StaticParticleField.Spec {
         // offscreen buffer. A layer is only needed to isolate a filter or a
         // blend group, and neither applies to a plain tinted blit.
         var g = context
-        g.opacity = forcedAlpha ?? alpha(using: &rng)
+        g.opacity = forcedAlpha ?? alpha(using: &rng, age: age)
         g.translateBy(x: position.x, y: position.y)
         // The jitter is drawn whether or not it is used, so a forced angle cannot
         // shift the seeded scatter of everything drawn after this particle.
@@ -597,17 +617,43 @@ extension StaticParticleField.Spec {
         g.draw(variant.image, in: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
     }
 
-    private func alpha(using rng: inout SplitMix64) -> Double {
+    /// A particle's alpha at `age` (0...1 through its life), or at a random age
+    /// when none is given.
+    private func alpha(using rng: inout SplitMix64, age given: CGFloat? = nil) -> Double {
         if !alphaSamples.isEmpty {
-            let index = Int.random(in: 0..<alphaSamples.count, using: &rng)
+            let index = given.map { min(alphaSamples.count - 1, Int($0 * CGFloat(alphaSamples.count))) }
+                ?? Int.random(in: 0..<alphaSamples.count, using: &rng)
             return Double(max(0, min(1, alphaSamples[index])))
         }
         // Age is uniform in a steady-state field, so the drift term is sampled
         // uniformly too — which is what puts bubbles at every stage of their
         // fade on screen at once, as the live layer does.
-        let age = CGFloat.random(in: 0...1, using: &rng)
+        let age = given ?? CGFloat.random(in: 0...1, using: &rng)
         let jitter = alphaRange * CGFloat.random(in: -0.5...0.5, using: &rng)
         return Double(max(0, min(1, alphaBase + jitter + alphaDrift * age)))
+    }
+
+    /// The share of a steady-state field lit to `StaticParticleMetrics.visibleAlpha`
+    /// or more at any instant: the particles that read as marks.
+    ///
+    /// Taken on the alpha a particle has at each point of its life, without its
+    /// jitter, which a floor needs only on average. A bubble is 0.25: it is born
+    /// at 0.6 and falls 1.6 over its life, so it drops under 0.2 a quarter of the
+    /// way through.
+    var visibleShare: CGFloat {
+        let threshold = StaticParticleMetrics.visibleAlpha
+        if !alphaSamples.isEmpty {
+            return CGFloat(alphaSamples.filter { $0 >= threshold }.count) / CGFloat(alphaSamples.count)
+        }
+        if alphaDrift == 0 {
+            return alphaBase >= threshold ? 1 : 0
+        }
+        // Linear through the life, so the lit share is the stretch of it on the
+        // bright side of the threshold: the start for a fade out, the end for a
+        // fade in.
+        let crossing = (threshold - alphaBase) / alphaDrift
+        let lit = alphaDrift < 0 ? crossing : 1 - crossing
+        return min(1, max(0, lit))
     }
 
     /// Rounds a coverage-derived count into a drawable one.
@@ -627,11 +673,47 @@ extension StaticParticleField.Spec {
     // MARK: Placement
 
     /// How many particles an ambient layer draws: what its coverage prices,
-    /// lifted to `minimumCount`, unless the coverage is nothing at all. A floor
-    /// lifts a sparse layer; it never brings back one that was suspended.
-    static func ambientCount(priced: Int, coverage: CGFloat, minimumCount: Int) -> Int {
+    /// lifted until `minimumCount` of them are lit, unless the coverage is nothing
+    /// at all. A floor lifts a sparse layer; it never brings back one that was
+    /// suspended.
+    ///
+    /// **The floor counts marks, not particles.** `visibleShare` is the share of
+    /// the field lit enough to read, so a kind lit a quarter of its life draws
+    /// four particles for each mark the floor asks for. Counting particles, a
+    /// floor of four drew four bubbles and about one of them could be seen. The
+    /// share is floored at a tenth, so a kind that is barely ever lit cannot
+    /// ask for a flood.
+    static func ambientCount(
+        priced: Int,
+        coverage: CGFloat,
+        minimumCount: Int,
+        visibleShare: CGFloat = 1
+    ) -> Int {
         guard coverage > 0 else { return 0 }
-        return min(max(priced, minimumCount), StaticParticleMetrics.maxDrawnParticles)
+        let floor = minimumCount > 0
+            ? Int((CGFloat(minimumCount) / max(visibleShare, 0.1)).rounded(.up))
+            : 0
+        return min(max(priced, floor), StaticParticleMetrics.maxDrawnParticles)
+    }
+
+    /// Ages through a life (0...1) for `count` particles: one to each equal
+    /// slice of it, jittered within the slice, then shuffled so an age says
+    /// nothing about where its particle sits.
+    ///
+    /// Even rather than drawn at random, for the reason the places are
+    /// (`spawnPoints`): at the counts the glances draw, a handful of random ages
+    /// can all land late in a fading kind's life, where it is drawn at nothing.
+    /// Spread one to a slice, the share of the field that is lit is the share of
+    /// the life that is, every time. Shuffled because the places come out in
+    /// order along each region, and ages handed out in order would fade the
+    /// field from one end of it to the other.
+    static func evenAges(count: Int, rng: inout SplitMix64) -> [CGFloat] {
+        guard count > 0 else { return [] }
+        var ages = (0..<count).map { slot in
+            (CGFloat(slot) + CGFloat.random(in: 0..<1, using: &rng)) / CGFloat(count)
+        }
+        ages.shuffle(using: &rng)
+        return ages
     }
 
     /// Where `count` particles are born across `regions` (unit rects of a

@@ -26,18 +26,70 @@ import SwiftUI
 /// the day and today's ring turn over at midnight here too, rather than whenever
 /// the phone next pushes.
 ///
+/// **Over the tank's own water**, as the home-screen widget draws it
+/// (`GlanceWaterBackdrop`): the journey's keyframe, its rays and a still frame of
+/// its particles, full-bleed under the time, and Still Water with no tank. It was
+/// plain black, which looked like no tank at all.
+///
+/// - **The type gets room.** The page measures where it drew its words
+///   (`GlanceTypeFrames`) and the water thins its particles over them, as the
+///   widget's families do over theirs. Measured rather than written out, because
+///   the page has no fixed canvas: seven display sizes, the wearer's text size and
+///   nine languages all move its rows. The time the watch draws across the top is
+///   type too, so the top of the display counts as a row.
+/// - **All of it white, on a dark page.** The water is always its journey's dark
+///   palette, which holds white at 4.89:1 at worst and a secondary grey nowhere
+///   near 4.5:1, so the caption is de-emphasised by size alone, as the widget's
+///   are. The page pins its appearance dark: the wrist has no other, and a host
+///   that does (the iOS snapshot suite) would otherwise draw black type over the
+///   water.
+/// - **No water while the wrist is lowered.** The always-on display dims to save
+///   power, and a lit display full of colour is what it exists to avoid, so the
+///   water goes and the creature, the ring and the words stay on black, as they
+///   always drew there.
+///
 /// The whole watch app, now that the log-water page beside it has gone.
 struct TankGlancePage: View {
 
     let store: StoreOf<WatchAppFeature>
 
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+
     var body: some View {
         let snapshot = store.glance
-        if let tank = snapshot.tank {
-            glance(tank: tank, snapshot: snapshot)
-        } else {
-            emptyState
+        Group {
+            if let tank = snapshot.tank {
+                glance(tank: tank, snapshot: snapshot)
+            } else {
+                emptyState
+            }
         }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .backgroundPreferenceValue(GlanceTypeFrames.self) { typeFrames in
+            if !isLuminanceReduced {
+                water(snapshot.glanceWater, typeFrames: typeFrames)
+            }
+        }
+        .environment(\.colorScheme, .dark)
+    }
+
+    /// The water, full-bleed: under the time as well as the glance, which is where
+    /// a watch draws an app's background.
+    ///
+    /// The zones are the page's own rows, resolved in this reader's space, plus the
+    /// strip above the page's safe area, where watchOS draws the time. A reader
+    /// that ignores the safe area still reports it, and it is that strip.
+    private func water(_ water: GlanceWater, typeFrames: [Anchor<CGRect>]) -> some View {
+        GeometryReader { proxy in
+            let time = CGRect(x: 0, y: 0, width: proxy.size.width, height: proxy.safeAreaInsets.top)
+            GlanceWaterBackdrop(
+                water: water,
+                textZones: .rows(typeFrames.map { proxy[$0] } + [time], in: proxy.size),
+                minimumMarks: Layout.minimumWaterMarks
+            )
+        }
+        .ignoresSafeArea()
     }
 
     private func glance(tank: Tank, snapshot: WatchTankSnapshot) -> some View {
@@ -67,7 +119,11 @@ struct TankGlancePage: View {
                 .font(.headline)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                .glanceType()
 
+            // Open water, unlike the rows either side of it. A ring carries no
+            // words, and zoning it as well would push every particle into the one
+            // strip behind the creature.
             TankAccessory.Ring(walk: snapshot.dailyWalk, tankFraction: stepsFraction)
 
             // The tank's bar sits on its own caption, closer to it than to the
@@ -78,6 +134,7 @@ struct TankGlancePage: View {
                 }
                 caption(stage: stage, dayNumber: snapshot.dayNumber)
             }
+            .glanceType()
         }
         .padding(.horizontal, 8)
     }
@@ -147,27 +204,29 @@ struct TankGlancePage: View {
         // Interpolated as a `Text` rather than a resolved `String`:
         // `String(localized:)` reads the process language, not the environment
         // locale, so the name would stay English inside a Japanese render.
+        // White, the page's own ink, rather than the secondary grey it was drawn
+        // in on black: over the water that grey falls under 4.5:1. The small size
+        // is what de-emphasises it now.
         Text(
             "WatchApp.Glance.DayStage \(dayNumber) \(Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI))",
             bundle: .module
         )
             .font(.caption2)
-            .foregroundStyle(.secondary)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
     }
 
+    /// White, as the widget's empty tile is, now that it sits on Still Water.
     private var emptyState: some View {
         VStack(spacing: 8) {
             Image(systemName: "fish")
                 .font(.system(size: 30))
-                .foregroundStyle(.secondary)
                 .symbolRenderingMode(.hierarchical)
             Text("WatchApp.Glance.Empty", bundle: .module)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
+        .glanceType()
         .padding()
     }
 
@@ -178,5 +237,38 @@ struct TankGlancePage: View {
         /// Between the tank's bar and its caption: less than the page's 6 pt, so
         /// the two sit together.
         static let barCaptionSpacing: CGFloat = 4
+        /// The fewest particles the water shows lit, where the widget asks for
+        /// four. The creature and the ring sit in the water the particles are
+        /// born in and hide some of them, and the watch's display is bigger than
+        /// the small tile the widget's four were chosen for. Measured on a fresh
+        /// Freshwater tank, the free tier's first water: four showed about five
+        /// bubbles across the watch and read as a few specks, six showed about
+        /// eight and read as water, still short of the dozen a full tank draws.
+        static let minimumWaterMarks = 6
+    }
+}
+
+// MARK: - Type frames
+
+/// Where the glance drew its words, for the water behind it to keep clear of
+/// (`GlanceTextZones.rows`). Read in the background with
+/// `backgroundPreferenceValue` and resolved in a `GeometryReader`, in the same
+/// layout pass that placed the words, so the water never trails the type by a
+/// frame.
+struct GlanceTypeFrames: PreferenceKey {
+
+    /// Computed rather than stored, so the key needs no `Sendable` storage.
+    static var defaultValue: [Anchor<CGRect>] { [] }
+
+    static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+private extension View {
+
+    /// Marks this as a row of type the water keeps its particles clear of.
+    func glanceType() -> some View {
+        anchorPreference(key: GlanceTypeFrames.self, value: .bounds) { [$0] }
     }
 }

@@ -11,7 +11,7 @@ import UIKit
 /// own palette now — see `ShareWaterBackdropContrastTests` — and land here only
 /// when a journey id fails to resolve). The home-screen widget drew it too,
 /// until it moved onto its journey's own water, pinned dark for the same
-/// reason; `TankWidgetBackdropTests` holds that floor.
+/// reason; `GlanceWaterBackdropTests` holds that floor, for the watch too.
 ///
 /// The backdrop pins itself to each theme's **dark** stops precisely so this
 /// holds. Following the ambient appearance did not: the Light stops are pale by

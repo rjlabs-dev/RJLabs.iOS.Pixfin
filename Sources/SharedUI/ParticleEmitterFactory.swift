@@ -1,12 +1,13 @@
-// `#if os(iOS)`, not `#if canImport(SpriteKit)` — and the difference is the
-// whole reason this file can live in `SharedUI` at all. SpriteKit *is*
-// available on watchOS, so the canImport guard lets this compile there, where
-// `UIGraphicsImageRenderer` does not exist and every procedural texture below
-// fails to build. That never came up while these emitters lived in
-// `CreatureSimulation` and `TankBackground`, because neither target is built
-// for watchOS; moving them into a target the watch links is what exposed it.
-// Matches the existing `SharingService` / `LegalDocumentView` guards.
-#if os(iOS)
+// Built for the watch as well as the phone, and the trap on the way is worth
+// knowing. SpriteKit *is* available on watchOS, but `UIGraphicsImageRenderer`
+// is not, even though UIKit imports there, so a `#if canImport(SpriteKit)`
+// guard compiles this file into the watch and fails on every procedural
+// texture below. It was `#if os(iOS)` for that reason, compiled out of the
+// watch entirely, until the watch glance began drawing a still frame of the
+// tank's particles (`GlanceWaterBackdrop`). The textures now draw through
+// `ProceduralImage`, which is that same renderer on iOS and UIKit's bitmap
+// context on watchOS.
+#if os(iOS) || os(watchOS)
 import Models
 import SpriteKit
 import UIKit
@@ -786,11 +787,13 @@ enum ShapeMetrics {
 /// rendering, not domain data — `Models` is the bottom of the DAG and stays
 /// free of UIKit and SpriteKit.
 ///
-/// The watch and complication targets also link `SharedUI`, which is why the
-/// `#if os(iOS)` above is load-bearing rather than tidy: this file compiles
-/// **out** of the watch entirely, so it costs those targets nothing at all —
-/// no code, no assets. Neither of them could call it anyway, since neither
-/// depends on `CreatureSimulation` or `TankBackground`.
+/// The watch and complication targets also link `SharedUI`, and the watch app
+/// reads this through `StaticParticleField`: its glance draws a still frame of
+/// the tank's particles, as the home-screen widget does. Nothing on the wrist
+/// runs an emitter, though. An emitter is built there only to be read, for the
+/// texture and the numbers a still frame needs, which is why every texture
+/// draws through `ProceduralImage` rather than `UIGraphicsImageRenderer`: the
+/// renderer does not exist on watchOS.
 ///
 /// Every texture here is **procedural** — generated in code, never an image
 /// asset — so a new particle shape costs no bundle weight and no art
@@ -1779,10 +1782,9 @@ public enum ParticleEmitterFactory {
     /// enclosing enum.
     private static let sharedDotTexture: SKTexture = {
         let size = CGSize(width: 12, height: 12)
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { ctx in
+        let image = ProceduralImage.draw(size: size) { ctx in
             UIColor.white.setFill()
-            ctx.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size))
+            ctx.fillEllipse(in: CGRect(origin: .zero, size: size))
         }
         let texture = SKTexture(image: image)
         texture.filteringMode = .linear   // Smooth circle, not pixelated.
@@ -1799,9 +1801,7 @@ public enum ParticleEmitterFactory {
     /// outward.
     private static let glowTexture: SKTexture = {
         let size = CGSize(width: 32, height: 32)
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { ctx in
-            let cg = ctx.cgContext
+        let image = ProceduralImage.draw(size: size) { cg in
             let mid = CGPoint(x: size.width / 2, y: size.height / 2)
             let radius = size.width / 2
             let colors = [
@@ -1866,8 +1866,7 @@ public enum ParticleEmitterFactory {
     /// separate petals — which is exactly what makes it read as an object.
     private static let petalRaftTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let clump = UIBezierPath()
             for petal in ShapeMetrics.petalRaftLayout {
@@ -1899,8 +1898,7 @@ public enum ParticleEmitterFactory {
     /// fill; this is the one shape whose silhouette needs both operations.
     private static let duckweedTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
 
             let roots = UIBezierPath()
@@ -1987,8 +1985,7 @@ public enum ParticleEmitterFactory {
     /// chain as it bends instead of drifting across it.
     private static let salpChainTexture: SKTexture = {
         let size = ShapeMetrics.salpTextureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let inset = ShapeMetrics.salpChainInset
             let bow = ShapeMetrics.salpChainBow
             let start = CGPoint(x: inset, y: size.height - inset)
@@ -2065,8 +2062,7 @@ public enum ParticleEmitterFactory {
     /// hand-placed control points nobody can adjust later.
     private static let flocTexture: SKTexture = {
         let size = ShapeMetrics.flocTextureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let count = ShapeMetrics.flocSampleCount
             let path = UIBezierPath()
@@ -2101,8 +2097,7 @@ public enum ParticleEmitterFactory {
     /// featureless blob and the structure that names it disappears.
     private static let combJellyTexture: SKTexture = {
         let size = ShapeMetrics.combJellyTextureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let half = ShapeMetrics.combJellyLength / 2
             let halfWidth = ShapeMetrics.combJellyHalfWidth
@@ -2200,11 +2195,10 @@ public enum ParticleEmitterFactory {
     ///
     /// The head is capped with two quadratic curves rather than `addArc`:
     /// `UIBezierPath`'s arc direction flips with the context's handedness,
-    /// which is a trap in a y-down `UIGraphicsImageRenderer` canvas.
+    /// which is a trap in a y-down UIKit canvas.
     private static let tomoeTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let spineR = ShapeMetrics.tomoeSpineRadius
             let headR = ShapeMetrics.tomoeHeadRadius
@@ -2269,8 +2263,7 @@ public enum ParticleEmitterFactory {
     /// are close to a point wide and thinning them loses the branches entirely.
     private static let snowCrystalTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let arm = ShapeMetrics.crystalArmLength
             let path = UIBezierPath()
@@ -2323,8 +2316,7 @@ public enum ParticleEmitterFactory {
     /// whole thing reads as an arrowhead pointing the wrong way.
     private static let baitfishTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let midY = size.height / 2
             let nose = ShapeMetrics.baitfishNoseX
             let joint = ShapeMetrics.baitfishTailJointX
@@ -2383,8 +2375,7 @@ public enum ParticleEmitterFactory {
     /// buy nothing on screen.
     private static let mapleTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             // Centre sits above the canvas midpoint so the stem has room below.
             let centre = CGPoint(x: size.width / 2, y: size.height * 0.60)
             let maxR = ShapeMetrics.mapleMaxRadius
@@ -2440,8 +2431,7 @@ public enum ParticleEmitterFactory {
     /// spin into an orbit.
     private static let samaraTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let seedR = ShapeMetrics.samaraSeedRadius
             let seed = CGPoint(x: size.width / 2,
                                y: size.height / 2 + ShapeMetrics.samaraSeedOffset)
@@ -2539,8 +2529,7 @@ public enum ParticleEmitterFactory {
     /// the ~2.5pt these render at, an outline is a smear.
     private static let raindropBubbleTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let r = ShapeMetrics.raindropBubbleRadius
             UIColor.white.setFill()
             UIBezierPath(ovalIn: CGRect(
@@ -2559,8 +2548,7 @@ public enum ParticleEmitterFactory {
     /// offset — the same correction `petalPath` makes.
     private static let eyePairTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let halfHeight = ShapeMetrics.eyeLensHalfHeight
             let halfWidth = ShapeMetrics.eyeLensHalfWidth
@@ -2702,8 +2690,7 @@ public enum ParticleEmitterFactory {
         size: CGSize,
         path build: (CGFloat, CGFloat) -> UIBezierPath
     ) -> SKTexture {
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             UIColor.white.setFill()
             build(size.width / 2, size.height / 2).fill()
         }
@@ -2725,8 +2712,7 @@ public enum ParticleEmitterFactory {
     /// the trap the tomoe's head hit.
     private static let lilyPetalTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let length = ShapeMetrics.lilyPetalLength
             let maxHalf = ShapeMetrics.lilyPetalHalfWidth
@@ -2792,8 +2778,7 @@ public enum ParticleEmitterFactory {
     /// random rotation, because a discharge has no correct way up.
     private static let electricSparkTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
+        let image = ProceduralImage.draw(size: size) { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let span = ShapeMetrics.sparkSpan
             let offsets = ShapeMetrics.sparkKinkOffsets

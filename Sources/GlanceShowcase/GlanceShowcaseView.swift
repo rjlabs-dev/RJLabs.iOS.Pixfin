@@ -31,11 +31,11 @@ import WidgetKit
 ///
 /// **Both are forced to Dark.** A widget and a watch face are dark-chrome
 /// surfaces, and rendering them dark against the bright water is what makes them
-/// read as devices rather than as cards. The widget's own water no longer
-/// depends on it: the widget pins its journey's dark palette under its white
-/// text whatever the appearance, where it once took this environment to keep
-/// the Freshwater gradient's pale Light stops (white on them is roughly 2:1)
-/// out of the picture.
+/// read as devices rather than as cards. Their own water no longer depends on
+/// it: both draw the tank's water on its journey's dark palette under white type
+/// whatever the appearance (`GlanceWaterBackdrop`), where the widget once took
+/// this environment to keep the Freshwater gradient's pale Light stops (white on
+/// them is roughly 2:1) out of the picture.
 ///
 /// Marketing-only and DEBUG-only: `RootView` swaps the whole app for this when
 /// `UITestLaunchArgument.screenshotGlances` is set. Like every other frame in the

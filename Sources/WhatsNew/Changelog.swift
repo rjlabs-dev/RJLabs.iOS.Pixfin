@@ -124,7 +124,9 @@ public enum Changelog {
         // the onboarding tour sets, kept in a tab of its own, in place of the tank's Stats pill.
         // And one for today's ring on the widget, the Lock Screen and the Apple Watch: today's
         // walk, a ring that closes today, where the ring there used to be the tank's, which took
-        // days.
+        // days. And one for the tank's own water behind the home-screen widget and the Apple
+        // Watch app, its colours, light and particles, where they drew the biome's flat colour
+        // and plain black.
         ChangelogRelease(
             version: "2.3.0",
             entries: [

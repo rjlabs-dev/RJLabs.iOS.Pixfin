@@ -106,13 +106,6 @@ public struct ShareWaterBackdrop: View {
             if let depth = SurfaceShimmerView.depthFraction(for: scene.keyframe.particleConfig) {
                 SurfaceShimmerView(depthFraction: depth)
             }
-            // Guarded, not the whole view: the cards this backs are compiled
-            // for watchOS (nothing on the wrist shares, but `SharedUI` is linked
-            // there), while the particle field reads `UIGraphicsImageRenderer`
-            // and so is genuinely iOS-only. Same shape `TankBackgroundView` uses
-            // around its own SpriteKit layer. The gradient and the rays are pure
-            // SwiftUI and need no guard at all.
-            #if os(iOS)
             if let particle = scene.keyframe.particleConfig {
                 StaticParticleField(
                     config: particle,
@@ -123,7 +116,6 @@ public struct ShareWaterBackdrop: View {
                     densityScale: StaticParticleMetrics.stillFrameDensityScale
                 )
             }
-            #endif
         }
     }
 

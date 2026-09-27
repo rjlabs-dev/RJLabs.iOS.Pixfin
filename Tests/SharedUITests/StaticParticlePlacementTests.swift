@@ -5,9 +5,9 @@ import Testing
 @testable import SharedUI
 
 /// Where the still particle field puts its particles when a caller names the
-/// regions it wants them in, which the widget does to keep its particles out
-/// from under its type. The whole-canvas scatter the share cards draw takes
-/// none of this path.
+/// regions it wants them in, which both glances do, the widget and the watch, to
+/// keep their particles out from under their type. The whole-canvas scatter the
+/// share cards draw takes none of this path.
 @MainActor
 struct StaticParticlePlacementTests {
 
@@ -85,6 +85,69 @@ struct StaticParticlePlacementTests {
         let top = points.filter { $0.y < size.height / 2 }
         #expect(top.count == 2)
         #expect(points.allSatisfy { $0.y <= 0.19 * size.height || $0.y >= 0.81 * size.height })
+    }
+
+    /// The watch showed no bubbles on a fresh tank because the floor counted
+    /// particles: a bubble is lit a quarter of its life, so four of them were
+    /// mostly drawn at nothing.
+    @Test("the floor counts particles lit enough to see, not particles")
+    func floorCountsMarks() {
+        // Lit a quarter of its life, a kind draws four particles for each mark.
+        #expect(Spec.ambientCount(priced: 3, coverage: 0.01, minimumCount: 4, visibleShare: 0.25) == 16)
+        #expect(Spec.ambientCount(priced: 30, coverage: 0.01, minimumCount: 4, visibleShare: 0.25) == 30)
+        // A kind barely ever lit cannot ask for a flood.
+        #expect(Spec.ambientCount(priced: 0, coverage: 0.01, minimumCount: 4, visibleShare: 0.01) == 40)
+        // No floor, no lift; and a suspended layer stays suspended.
+        #expect(Spec.ambientCount(priced: 3, coverage: 0.01, minimumCount: 0, visibleShare: 0.25) == 3)
+        #expect(Spec.ambientCount(priced: 0, coverage: 0, minimumCount: 4, visibleShare: 0.25) == 0)
+    }
+
+    @Test("the lit share is the stretch of a life on the bright side of the threshold")
+    func visibleShareFollowsTheFade() {
+        // Typed, not bare literals: `#expect` would read `== 1` as an Int.
+        let always = CGFloat(1)
+        let never = CGFloat(0)
+        // A bubble: born at 0.6 and falling 1.6 over its life, it is under 0.2 a
+        // quarter of the way through.
+        #expect(abs(Self.spec(alpha: 0.6, drift: -1.6).visibleShare - 0.25) < 0.0001)
+        // A slow fade that never gets there.
+        #expect(Self.spec(alpha: 0.85, drift: -0.33).visibleShare == always)
+        #expect(Self.spec(alpha: 1, drift: 0).visibleShare == always)
+        #expect(Self.spec(alpha: 0.1, drift: 0).visibleShare == never)
+        // Fading in: dark at birth, and lit from a fifth of the way on.
+        #expect(abs(Self.spec(alpha: 0, drift: 1).visibleShare - 0.8) < 0.0001)
+        // A keyframe sequence: the share of its samples that are lit.
+        #expect(abs(Self.spec(alpha: 1, drift: 0, samples: [0, 0.5, 1, 0.1]).visibleShare - 0.5) < 0.0001)
+    }
+
+    @Test("ages go one to each slice of a life, in no particular order")
+    func agesSpreadThroughALife() {
+        var rng = SplitMix64(seed: StaticParticleField.seed(for: "freshwater-drift"))
+        let ages = Spec.evenAges(count: 8, rng: &rng)
+
+        #expect(ages.count == 8)
+        #expect(Set(ages.map { Int(($0 * 8).rounded(.down)) }) == Set(0..<8))
+        #expect(ages != ages.sorted(), "handed out in order, the field would fade from one end of a region to the other")
+        #expect(Spec.evenAges(count: 0, rng: &rng).isEmpty)
+    }
+
+    /// A spec with nothing to draw, for the rules that read only its alpha.
+    private static func spec(alpha: CGFloat, drift: CGFloat, samples: [CGFloat] = []) -> Spec {
+        Spec(
+            variants: [],
+            meanInkUnit: 1,
+            scale: 1,
+            scaleRange: 0,
+            alphaBase: alpha,
+            alphaRange: 0,
+            alphaDrift: drift,
+            alphaSamples: samples,
+            baseRotation: 0,
+            rotationRange: 0,
+            additive: false,
+            rainDrop: nil,
+            rainDropInkUnit: 0
+        )
     }
 }
 #endif

@@ -1,23 +1,22 @@
-#if canImport(UIKit)
+#if os(iOS)
 import AppDependencies
+import CoreGraphics
 import Foundation
 import Models
-import SharedUI
 import SpriteKit
-import TankBackground
 import Testing
 import UIKit
-import WidgetKit
 
-@testable import Widgets
+@testable import SharedUI
 
-/// The widget's water: which scene a snapshot draws, and the contrast the
-/// widget's white type keeps over it.
+/// The water behind both glances, the home-screen widget and the watch app: the
+/// contrast their white type keeps over it, and where its type zones put the
+/// particles.
 ///
-/// The water is pinned to each journey's **dark** palette because every label
-/// on the widget is white. This suite holds the two floors that choice rests
-/// on: white on the water itself, and white where a particle, thinned over the
-/// type, crosses a glyph on the palest stop the water can draw.
+/// The water is pinned to each journey's **dark** palette because every label on
+/// both glances is white. This suite holds the two floors that choice rests on:
+/// white on the water itself, and white where a particle, thinned over the type,
+/// crosses a glyph on the palest stop the water can draw.
 ///
 /// A stop is a gradient *endpoint*, so no pixel between two of them is more
 /// extreme than the worse one: checking the endpoints bounds the gradient. The
@@ -25,98 +24,17 @@ import WidgetKit
 /// model it either: SwiftUI performs it in a space this test does not
 /// reproduce, and on the palest palette it moves the figure by hundredths.
 @MainActor
-struct TankWidgetBackdropTests {
+struct GlanceWaterBackdropTests {
 
-    /// WCAG 2.1 SC 1.4.3 for text below the large-text threshold. The widget's
+    /// WCAG 2.1 SC 1.4.3 for text below the large-text threshold. The glances'
     /// smallest labels are `.caption2`, so the large-text allowance is not taken.
     private static let minimumRatio = 4.5
 
     private static let catalog = BundledJourneyRepository()
 
-    // MARK: - Which water
-
-    @Test("a running tank draws its journey at the scenery segment its bar has crossed")
-    func runningTankDrawsTheTanksKeyframe() {
-        // A first tank's 40,000 steps over five scenery segments: 20,000 has
-        // crossed two of them, so the tank draws 2/5 of its journey, not the
-        // bar's 1/2. The widget draws what the tank draws.
-        let water = TankWidgetBackdrop.Water(snapshot: Self.snapshot(journeyID: "quiet-pond", steps: 20_000))
-        let quietPond = Self.catalog.journey(id: "quiet-pond")!
-
-        #expect(water == .journey(JourneyScene(journey: quietPond, progress: 0.4), theme: .freshwater))
-    }
-
-    @Test("a finished tank draws its journey's last keyframe, whatever its bar reads")
-    func finishedTankDrawsTheLastKeyframe() {
-        let water = TankWidgetBackdrop.Water(
-            snapshot: Self.snapshot(speciesID: "koi", journeyID: "petal-raft", steps: 12_000, completed: true)
-        )
-        let petalRaft = Self.catalog.journey(id: "petal-raft")!
-
-        #expect(water == .journey(JourneyScene(journey: petalRaft, progress: 1), theme: .satoyama))
-    }
-
-    @Test("a journey the catalog does not have falls back to the theme's default")
-    func unknownJourneyFallsBackToTheThemesDefault() {
-        let water = TankWidgetBackdrop.Water(snapshot: Self.snapshot(journeyID: "retired-journey", steps: 0))
-        let fallback = Self.catalog.defaultJourney(for: .freshwater)
-
-        #expect(water == .journey(JourneyScene(journey: fallback, progress: 0), theme: .freshwater))
-    }
-
-    @Test("with no tank the widget draws Still Water")
-    func noTankDrawsStillWater() {
-        #expect(TankWidgetBackdrop.Water(snapshot: .empty) == .stillWater)
-    }
-
-    /// The widget restates this number because the target holding the app's own
-    /// is one it does not link, and a restated number is free to drift.
-    @Test("the widget's Still Water sits on the density ramp where the app's does")
-    func stillWaterMatchesTheApp() {
-        #expect(TankWidgetBackdrop.stillWaterProgress == StillWaterScene.progress)
-    }
-
-    @Test("each family's text zone is where its layout puts the words")
-    func textZonesFollowTheLayouts() {
-        let running = TankWidgetView(
-            entry: TankWidgetEntry(date: Self.date, snapshot: Self.snapshot(journeyID: "freshwater-drift", steps: 0))
-        )
-        #expect(running.textZone(for: .systemSmall) == .bands)
-        #expect(running.textZone(for: .systemLarge) == .bands)
-        #expect(running.textZone(for: .systemMedium) == .trailingColumn)
-        #expect(running.textZone(for: .systemExtraLarge) == .trailingColumn)
-
-        // The empty state centres its line on every tile.
-        let empty = TankWidgetView(entry: TankWidgetEntry(date: Self.date, snapshot: .empty))
-        for family in [WidgetFamily.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge] {
-            #expect(empty.textZone(for: family) == .center)
-        }
-    }
-
-    /// The particles are born where the words are not, so a fresh tank's handful
-    /// cannot all land under them: beside the column on the medium and
-    /// extra-large tiles, between the bands on the small and large, and above
-    /// and below the empty state's line. Each region is where its zone's weight
-    /// is under a half, which is its ramp's midpoint.
-    @Test("the particles' open water is wherever the text zone is under half")
-    func openWaterIsWhereTheWordsAreNot() {
-        #expect(Self.matches(
-            TankWidgetBackdrop.TextZone.trailingColumn.openWater,
-            [CGRect(x: 0, y: 0, width: 0.46, height: 1)]
-        ))
-        #expect(Self.matches(
-            TankWidgetBackdrop.TextZone.bands.openWater,
-            [CGRect(x: 0, y: 0.28, width: 1, height: 0.46)]
-        ))
-        #expect(Self.matches(
-            TankWidgetBackdrop.TextZone.center.openWater,
-            [CGRect(x: 0, y: 0, width: 1, height: 0.19), CGRect(x: 0, y: 0.81, width: 1, height: 0.19)]
-        ))
-    }
-
     // MARK: - Contrast
 
-    @Test("white type clears 4.5:1 on every palette the widget can draw, dark")
+    @Test("white type clears 4.5:1 on every palette a glance can draw, dark")
     func darkPalettesClearTheFloor() {
         let palettes = Self.palettes
         #expect(palettes.count == 18, "expected every shipped journey and Still Water, got \(palettes.count)")
@@ -131,9 +49,9 @@ struct TankWidgetBackdropTests {
                 #expect(
                     ratio >= Self.minimumRatio,
                     """
-                    \(name) draws the widget's white type at \(String(format: "%.2f", ratio)):1 \
+                    \(name) draws the glances' white type at \(String(format: "%.2f", ratio)):1 \
                     on \(id)'s dark variant, under the \(Self.minimumRatio):1 floor. Darken the \
-                    stop rather than the type: every label on the widget is white.
+                    stop rather than the type: every label on both glances is white.
                     """
                 )
             }
@@ -147,8 +65,8 @@ struct TankWidgetBackdropTests {
     /// thinned, over the palest stop of its own palette with the wash over it.
     ///
     /// The palest stop rather than the ones each zone actually spans, which
-    /// bounds every family at once; and the worst case this finds is
-    /// `freshwater-drift`'s bubbles, at 4.87:1.
+    /// bounds every widget family and every watch at once; and the worst case
+    /// this finds is `freshwater-drift`'s bubbles, at 4.87:1.
     @Test("a particle thinned over the type leaves white at 4.5:1 on the palest stop")
     func thinnedParticlesKeepTheFloor() {
         var layers: [(name: String, stopIDs: [String], particles: [ParticleConfig])] =
@@ -172,12 +90,12 @@ struct TankWidgetBackdropTests {
                 continue
             }
             let washed = Self.composite(
-                UIColor.black.withAlphaComponent(CGFloat(TankWidgetBackdrop.washStrength)),
+                UIColor.black.withAlphaComponent(CGFloat(GlanceWaterBackdrop.washStrength)),
                 over: palest
             )
             for particle in particles {
                 for mark in Self.brightestMarks(of: particle) {
-                    let alpha = mark.alpha * CGFloat(TankWidgetBackdrop.textureInTextZones)
+                    let alpha = mark.alpha * CGFloat(GlanceWaterBackdrop.textureInTextZones)
                     let under = mark.additive
                         ? Self.add(mark.tint, alpha: alpha, onto: washed)
                         : Self.composite(mark.tint.withAlphaComponent(alpha), over: washed)
@@ -185,7 +103,7 @@ struct TankWidgetBackdropTests {
                     #expect(
                         ratio >= Self.minimumRatio,
                         """
-                        A \(particle.kind.rawValue) particle on \(name) leaves the widget's type at \
+                        A \(particle.kind.rawValue) particle on \(name) leaves the glances' type at \
                         \(String(format: "%.2f", ratio)):1 where it crosses a glyph. Thin the texture \
                         further over the text zones, or deepen the wash over the water.
                         """
@@ -207,45 +125,136 @@ struct TankWidgetBackdropTests {
         }
         #expect(
             !failing.isEmpty,
-            "Every palette the widget draws now holds white in Light, so the dark pin is no longer needed."
+            "Every palette the glances draw now holds white in Light, so the dark pin is no longer needed."
         )
+    }
+
+    /// watchOS has no appearances, so the watch's asset catalog keeps a colour
+    /// set's Any variant and drops its Dark one. Without a `watch` entry of its own
+    /// a stop reaches the wrist as its Light colour, which is how the first watch
+    /// build drew white type on the water at 2.4:1.
+    ///
+    /// Read from the catalog's source rather than the built bundle, because an iOS
+    /// build compiles no watch entries. Every stop is checked: each journey's, each
+    /// theme's (what a keyframe with no stops of its own falls back to) and Still
+    /// Water's.
+    @Test("every stop a glance draws gives the watch its dark colour")
+    func watchEntriesCarryTheDarkColour() throws {
+        let ids = Set(
+            Self.catalog.allJourneys().flatMap { Self.stopIDs(of: $0) }
+                + SpeciesTheme.allCases.flatMap(\.galleryGradientColorIDs)
+                + SceneGradients.stillWaterColorIDs
+        )
+
+        for id in ids.sorted() {
+            let entries = try Self.colorSetEntries(id)
+            let dark = entries.first { $0["idiom"] as? String == "universal" && Self.isDark($0) }
+            let watch = entries.filter { $0["idiom"] as? String == "watch" }
+            guard let dark else {
+                Issue.record("\(id) has no Dark variant to give the watch")
+                continue
+            }
+            #expect(watch.count == 1, "\(id) has \(watch.count) watch entries; the wrist draws its Light colour without one")
+            guard let entry = watch.first else { continue }
+            #expect(
+                entry["appearances"] == nil,
+                "\(id)'s watch entry carries appearances, which watchOS drops along with the entry"
+            )
+            #expect(
+                (entry["color"] as? NSDictionary) == (dark["color"] as? NSDictionary),
+                "\(id)'s watch entry is not its Dark colour; change the two together"
+            )
+        }
+    }
+
+    // MARK: - Text zones
+
+    @Test("no type anywhere is all open water, whichever way it was asked for")
+    func noTypeIsAllOpenWater() {
+        let whole = [CGRect(x: 0, y: 0, width: 1, height: 1)]
+        #expect(GlanceTextZones.noType.openWater == whole)
+        // Empty stops read as no type, not as a mask that hides the texture.
+        #expect(GlanceTextZones(axis: .horizontal, stops: []).openWater == whole)
+        #expect(GlanceTextZones.rows([], in: CGSize(width: 200, height: 200)) == .noType)
+        // A frame with no height, or none at all, is not a row.
+        #expect(GlanceTextZones.rows([.zero, .null], in: CGSize(width: 200, height: 200)) == .noType)
+        #expect(GlanceTextZones.rows([CGRect(x: 0, y: 80, width: 200, height: 20)], in: .zero) == .noType)
+    }
+
+    /// A row 80-100 pt down a 200 pt canvas: its zone reaches 4 pt past it
+    /// (0.38-0.52) and fades out over 16 pt either side, so the particles' water
+    /// ends where each fade is halfway, 8 pt further out.
+    @Test("a measured row is a band around its type, fading to open water either side")
+    func measuredRowIsABand() {
+        let zones = GlanceTextZones.rows([CGRect(x: 40, y: 80, width: 120, height: 20)], in: Self.canvas)
+
+        #expect(Self.matches(zones.stops, [(0, 0), (0.30, 0), (0.38, 1), (0.52, 1), (0.60, 0), (1, 0)]))
+        #expect(Self.matches(
+            zones.openWater,
+            [CGRect(x: 0, y: 0, width: 1, height: 0.34), CGRect(x: 0, y: 0.56, width: 1, height: 0.44)]
+        ))
+    }
+
+    /// The watch's name and caption sit either side of its ring, so they stay two
+    /// bands; rows closer than their fades would merge, so no sliver of open
+    /// water is left between two lines of type.
+    @Test("rows whose fades would meet merge into one band")
+    func closeRowsMerge() {
+        let apart = GlanceTextZones.rows(
+            [CGRect(x: 0, y: 40, width: 200, height: 20), CGRect(x: 0, y: 140, width: 200, height: 20)],
+            in: Self.canvas
+        )
+        #expect(apart.openWater.count == 3)
+
+        let close = GlanceTextZones.rows(
+            [CGRect(x: 0, y: 120, width: 200, height: 10), CGRect(x: 0, y: 80, width: 200, height: 20)],
+            in: Self.canvas
+        )
+        #expect(Self.matches(
+            close.openWater,
+            [CGRect(x: 0, y: 0, width: 1, height: 0.34), CGRect(x: 0, y: 0.71, width: 1, height: 0.29)]
+        ))
+    }
+
+    /// The strip the watch draws its time in starts at the top edge, so its band
+    /// is cut off there and meets the edge at full strength.
+    @Test("a row at the edge meets it at full strength")
+    func rowAtTheEdge() {
+        let zones = GlanceTextZones.rows([CGRect(x: 0, y: 0, width: 200, height: 10)], in: Self.canvas)
+
+        #expect(Self.matches(zones.stops, [(0, 1), (0.07, 1), (0.15, 0), (1, 0)]))
+        #expect(Self.matches(zones.openWater, [CGRect(x: 0, y: 0.11, width: 1, height: 0.89)]))
     }
 
     // MARK: - Fixtures
 
-    private static let date = Date(timeIntervalSince1970: 1_000)
+    private static let canvas = CGSize(width: 200, height: 200)
 
-    /// A first tank at a given step total. Five scenery segments, as every
-    /// shipped journey has.
-    private static func snapshot(
-        speciesID: String = "goldfish",
-        journeyID: String,
-        steps: Int,
-        completed: Bool = false
-    ) -> WatchTankSnapshot {
-        let species = BundledSpeciesRepository().species(id: speciesID)!
-        let tank = Tank(
-            startedAt: Date(timeIntervalSince1970: 0),
-            tankStartStepsSnapshot: 0,
-            tankOrdinal: 1,
-            companionSpecies: species,
-            journeyID: journeyID,
-            growthSegmentsPerBar: max(1, species.stageCount - 1),
-            stepsSegmentsPerBar: 5,
-            completedAt: completed ? Date(timeIntervalSince1970: 500) : nil
+    /// The repository, three levels above this file, which sits in
+    /// `Tests/SharedUITests/`.
+    private static let repositoryRoot = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+
+    /// A colour set's entries, as its `Contents.json` spells them.
+    private static func colorSetEntries(_ id: String) throws -> [[String: Any]] {
+        let url = repositoryRoot.appending(
+            path: "Sources/SharedUI/Resources/Assets.xcassets/\(id).colorset/Contents.json"
         )
-        return WatchTankSnapshot(
-            tank: tank,
-            currentLifetimeSteps: steps,
-            dayNumber: 1,
-            creaturesRaised: 0,
-            daysActive: 1,
-            generatedAt: date
-        )
+        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+        return (object as? [String: Any])?["colors"] as? [[String: Any]] ?? []
     }
 
-    /// Every palette the widget can draw: each shipped journey's, and Still
-    /// Water's for the tile with no tank.
+    private static func isDark(_ entry: [String: Any]) -> Bool {
+        let appearances = entry["appearances"] as? [[String: Any]] ?? []
+        return appearances.contains {
+            $0["appearance"] as? String == "luminosity" && $0["value"] as? String == "dark"
+        }
+    }
+
+    /// Every palette a glance can draw: each shipped journey's, and Still
+    /// Water's for a glance with no tank.
     private static var palettes: [(name: String, stopIDs: [String])] {
         let journeys: [(name: String, stopIDs: [String])] = catalog.allJourneys().map {
             (name: $0.id, stopIDs: stopIDs(of: $0))
@@ -291,13 +300,20 @@ struct TankWidgetBackdropTests {
         }
     }
 
-    /// Two lists of unit rects agree to within floating-point noise: the regions
-    /// are computed from the zone's stops, so they land a hair off the literals.
+    /// Two lists agree to within floating-point noise: the zones are computed
+    /// from points, so they land a hair off the literals.
     private static func matches(_ actual: [CGRect], _ expected: [CGRect]) -> Bool {
         guard actual.count == expected.count else { return false }
         return zip(actual, expected).allSatisfy { a, e in
             abs(a.minX - e.minX) < 0.0001 && abs(a.minY - e.minY) < 0.0001
                 && abs(a.width - e.width) < 0.0001 && abs(a.height - e.height) < 0.0001
+        }
+    }
+
+    private static func matches(_ actual: [GlanceTextZones.Stop], _ expected: [(CGFloat, Double)]) -> Bool {
+        guard actual.count == expected.count else { return false }
+        return zip(actual, expected).allSatisfy { a, e in
+            abs(a.location - e.0) < 0.0001 && abs(a.weight - e.1) < 0.0001
         }
     }
 

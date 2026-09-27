@@ -19,6 +19,11 @@ import UIKit
 /// the day + stage caption); the chrome is iOS's rendering of the SwiftUI, not
 /// pixel-accurate watchOS — that would need a watchOS-sim render path the
 /// library doesn't have.
+///
+/// The glance draws over the tank's own water, and its water is a still frame,
+/// so its particles are in these baselines, as the widget's are. The page pins
+/// its appearance dark, as the wrist has no other, so a Light render here draws
+/// what a Dark one does.
 @MainActor
 @Suite(.serialized, .snapshots(record: .missing))
 struct WatchPagesSnapshotTests {
@@ -79,6 +84,39 @@ struct WatchPagesSnapshotTests {
         )
     }
 
+    /// The water on a journey the matrix's Freshwater bubbles do not exercise: an
+    /// angelfish in the flooded forest, under canopy shafts with winged seeds
+    /// spinning down through them, kept clear of the name and the caption.
+    @Test("the glance draws its tank's journey, rays and particles included")
+    func journeyWater() {
+        assertGlance(
+            .init(snapshot: Self.activeSnapshot(
+                speciesID: "angelfish",
+                journeyID: "flooded-forest",
+                walk: Self.walk(steps: 2_900, goal: 4_800)
+            )),
+            theme: .light,
+            language: .en,
+            named: "floodedForest-\(Theme.light.label)"
+        )
+    }
+
+    /// The wrist lowered: the always-on display. The water goes, and the creature,
+    /// the ring and the words stay on black.
+    ///
+    /// Dark, because with no water the host's own background shows through, and
+    /// only a dark host's is the black the wrist draws there.
+    @Test("with the wrist lowered the water goes and the glance stays")
+    func wristLowered() {
+        assertGlance(
+            GlanceVariant.active.state,
+            theme: .dark,
+            language: .en,
+            isLuminanceReduced: true,
+            named: "active-\(Theme.dark.label)"
+        )
+    }
+
     /// The running tank on the 40 mm watch, 162 × 197 pt, in Italian, whose caption
     /// is the longest the fixture's stage has ("Giorno 2 · Giovanile").
     ///
@@ -105,6 +143,7 @@ struct WatchPagesSnapshotTests {
         theme: Theme,
         language: SnapshotLanguage,
         size: CGSize = WatchPagesSnapshotTests.watchSize,
+        isLuminanceReduced: Bool = false,
         named name: String,
         fileID: StaticString = #fileID,
         file filePath: StaticString = #filePath,
@@ -114,7 +153,9 @@ struct WatchPagesSnapshotTests {
     ) {
         assertSnapshot(
             of: Self.host(
-                TankGlancePage(store: Self.store(state)).snapshotLanguage(language),
+                TankGlancePage(store: Self.store(state))
+                    .environment(\.isLuminanceReduced, isLuminanceReduced)
+                    .snapshotLanguage(language),
                 theme: theme
             ),
             as: Self.strategy(theme: theme, size: size),
@@ -192,18 +233,23 @@ extension WatchPagesSnapshotTests {
         )
     }
 
-    /// A goldfish named "Goldie" on day 2 of a first tank, 20,000 steps in - half its
-    /// bar - with today's walk as given.
-    nonisolated static func activeSnapshot(walk: DailyWalk?) -> WatchTankSnapshot {
-        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+    /// A creature named "Goldie" on day 2 of a first tank, 20,000 steps in - half its
+    /// bar - with today's walk as given: a goldfish in its biome's default journey
+    /// unless told otherwise.
+    nonisolated static func activeSnapshot(
+        speciesID: String = "goldfish",
+        journeyID: String = "freshwater-drift",
+        walk: DailyWalk?
+    ) -> WatchTankSnapshot {
+        let species = BundledSpeciesRepository().species(id: speciesID)!
         let tank = Tank(
             id: UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!,
             startedAt: Date(timeIntervalSince1970: 0),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
-            companionSpecies: goldfish,
-            journeyID: "freshwater-drift",
-            growthSegmentsPerBar: 4,
+            companionSpecies: species,
+            journeyID: journeyID,
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
             completedAt: nil
