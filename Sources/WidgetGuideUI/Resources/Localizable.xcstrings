@@ -1,0 +1,1206 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "WidgetGuide.HomeScreen.Step1": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 1: touch and hold an empty spot until the apps jiggle.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege den Finger auf eine freie Stelle des Home-Bildschirms, bis die Apps zu wackeln beginnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold an empty area on your Home Screen until the apps start to jiggle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén pulsada una zona vacía de la pantalla de inicio hasta que las apps empiecen a moverse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez une zone vide de votre écran d’accueil et maintenez le doigt jusqu’à ce que les apps se mettent à bouger."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca e tieni premuta un’area vuota della schermata Home finché le app non iniziano a tremolare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム画面の何もないところを、アイコンが揺れ始めるまで長押しします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantenha pressionada uma área vazia da tela de início até os apps começarem a tremer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住主屏幕的空白处，直至 App 开始抖动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住主畫面的空白處，直到 App 開始晃動。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.HomeScreen.Step2": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 2 on iOS 26, where the top-left corner holds an Edit button: Edit, then Add Widget (iOS 27 and later show WidgetGuide.HomeScreen.Step2.Paintbrush instead). Quote the system's own button names the way your language's other steps do.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe oben in der Ecke auf „Bearbeiten“ und dann auf „Widget hinzufügen“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Edit in the top corner, then choose Add Widget."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca «Editar» en la esquina superior y elige «Añadir widget»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez « Modifier » dans le coin supérieur, puis choisissez « Ajouter un widget »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca «Modifica» nell’angolo in alto, poi scegli «Aggiungi widget»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上部の「編集」をタップし、「ウィジェットを追加」を選びます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque em Editar no canto superior e escolha Adicionar Widget."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点顶部角落的「编辑」，然后选择「添加小组件」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下頂端角落的「編輯」，然後選擇「加入小工具」。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.HomeScreen.Step2.Paintbrush": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 2 on iOS 27 and later, where the Edit button became a paintbrush icon in the top-left corner: tap it, then Add Widget. Name the icon as a paintbrush, and quote the system's own button name the way your language's other steps do.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe oben links auf den Pinsel und dann auf „Widget hinzufügen“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the paintbrush in the top-left corner, then choose Add Widget."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el pincel de la esquina superior izquierda y elige «Añadir widget»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez le pinceau dans le coin supérieur gauche, puis choisissez « Ajouter un widget »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca il pennello nell’angolo in alto a sinistra, poi scegli «Aggiungi widget»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左上のブラシのアイコンをタップし、「ウィジェットを追加」を選びます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque no pincel no canto superior esquerdo e escolha Adicionar Widget."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点左上角的画笔图标，然后选择「添加小组件」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下左上角的畫筆圖像，然後選擇「加入小工具」。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.HomeScreen.Step3": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 3: in the sheet Add Widget opens, search for Pixfin and tap it in the results. Picking a size and tapping Add Widget are step 4.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche nach Pixfin und tippe in den Ergebnissen darauf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for Pixfin, then tap it in the results."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca Pixfin y toca el resultado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherchez Pixfin, puis touchez le résultat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca Pixfin, poi tocca il risultato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「Pixfin」を検索し、検索結果の「Pixfin」をタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busque por Pixfin e toque no resultado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索 Pixfin，然后轻点搜索结果中的 Pixfin。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜尋 Pixfin，然後點一下搜尋結果中的 Pixfin。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.HomeScreen.Step4": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 4: in Pixfin's widget sheet, swipe through the widget's sizes, then tap Add Widget. Quote the system's own button name the way your language's other steps do.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wische, um eine Widget-Größe zu wählen, und tippe auf „Widget hinzufügen“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe to pick a widget size, then tap Add Widget."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desliza para elegir un tamaño de widget y toca «Añadir widget»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balayez pour choisir une taille de widget, puis touchez « Ajouter un widget »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri per scegliere una dimensione del widget, poi tocca «Aggiungi widget»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スワイプしてウィジェットのサイズを選び、「ウィジェットを追加」をタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deslize para escolher um tamanho de widget e toque em Adicionar Widget."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑动选择小组件尺寸，然后轻点「添加小组件」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑動選擇小工具尺寸，然後點一下「加入小工具」。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.HomeScreen.Step5": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 5 on iOS 26, where the top-right corner holds a Done button: tap it to leave jiggle mode with the widget in place (iOS 27 and later show WidgetGuide.HomeScreen.Step5.Checkmark instead). Quote the system's own name for Done the way your language's other steps quote button names.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe zum Abschließen oben rechts auf „Fertig“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Done in the top-right corner to finish."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca «OK» en la esquina superior derecha para terminar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez « OK » dans le coin supérieur droit pour terminer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca «Fine» nell’angolo in alto a destra per finire."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右上の「完了」をタップして終了します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque em OK no canto superior direito para concluir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点右上角的「完成」即可结束。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下右上角的「完成」即可結束。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.HomeScreen.Step5.Checkmark": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 5 on iOS 27 and later, where the Done button became a checkmark icon in the top-right corner: tap it to leave jiggle mode with the widget in place. Name the icon as a checkmark.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe zum Abschließen oben rechts auf das Häkchen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the checkmark in the top-right corner to finish."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca la marca de verificación de la esquina superior derecha para terminar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez la coche dans le coin supérieur droit pour terminer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca il segno di spunta nell’angolo in alto a destra per finire."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右上のチェックマークをタップして終了します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque na marca de seleção no canto superior direito para concluir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点右上角的勾号即可结束。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下右上角的勾號即可結束。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.LockScreen.Step1": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS names them: touch and hold the Lock Screen until Customize appears, choose Lock Screen, tap the widget area under the time, pick a Pixfin widget, then Done. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 1.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege den Finger auf den Sperrbildschirm, bis „Anpassen“ erscheint. Tippe darauf und wähle „Sperrbildschirm“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold your Lock Screen until Customize appears, then tap it and choose Lock Screen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén pulsada la pantalla bloqueada hasta que aparezca «Personalizar», tócalo y elige «Pantalla bloqueada»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez l’écran verrouillé et maintenez le doigt jusqu’à ce que « Personnaliser » apparaisse, touchez-le, puis choisissez « Écran verrouillé »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca e tieni premuta la schermata di blocco finché non compare «Personalizza», toccalo e scegli «Schermata di blocco»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック画面を「カスタマイズ」が表示されるまで長押しし、それをタップして「ロック画面」を選びます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantenha pressionada a tela bloqueada até aparecer Personalizar, toque nele e escolha Tela Bloqueada."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住锁定屏幕，直至出现「自定」，轻点它，然后选择「锁定屏幕」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住鎖定畫面，直到出現「自訂」，點一下它，然後選擇「鎖定畫面」。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.LockScreen.Step2": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS names them: touch and hold the Lock Screen until Customize appears, choose Lock Screen, tap the widget area under the time, pick a Pixfin widget, then Done. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 2: the place under the clock where Lock Screen widgets go.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf den Widget-Bereich unter der Uhrzeit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the widget area under the time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca la zona de widgets bajo la hora."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez la zone des widgets sous l’heure."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca l’area dei widget sotto l’ora."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時刻の下のウィジェットエリアをタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque na área de widgets abaixo da hora."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点时间下方的小组件区域。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下時間下方的小工具區域。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.LockScreen.Step3": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS names them: touch and hold the Lock Screen until Customize appears, choose Lock Screen, tap the widget area under the time, pick a Pixfin widget, then Done. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 3: find Pixfin, add one of its widgets, then Done, the button that closes the editor. Never translate 'Pixfin'.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche Pixfin, tippe auf ein Widget, um es hinzuzufügen, und dann auf „Fertig“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find Pixfin, tap a widget to add it, then tap Done."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca Pixfin, toca un widget para añadirlo y toca «OK»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvez Pixfin, touchez un widget pour l’ajouter, puis touchez « OK »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trova Pixfin, tocca un widget per aggiungerlo, poi tocca «Fine»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin を探し、ウィジェットをタップして追加したら、「完了」をタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontre o Pixfin, toque em um widget para adicioná-lo e toque em OK."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找到 Pixfin，轻点小组件将它添加，然后轻点「完成」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找到 Pixfin，點一下小工具將它加入，然後點一下「完成」。"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.AddWidget": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush (Edit on iOS 26) in the top-left corner opens: Add Widget, its first item and the one the step taps. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Widget"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir widget"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un widget"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi widget"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィジェットを追加"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar Widget"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加小组件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入小工具"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.Customize": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush (Edit on iOS 26) in the top-left corner opens: Customize, its second item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anpassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customize"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnaliser"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタマイズ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.EditPages": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush (Edit on iOS 26) in the top-left corner opens: Edit Pages, its last item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seiten bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Pages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar páginas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier les pages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifica pagine"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページを編集"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar Páginas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑页面"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯頁面"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Picture.EditWallpaper": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush (Edit on iOS 26) in the top-left corner opens: Edit Wallpaper, its third item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hintergrundbild bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Wallpaper"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar fondo de pantalla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le fond d’écran"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifica sfondo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "壁紙を編集"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar Imagem de Fundo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑墙纸"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯背景圖片"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Section.HomeScreen": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. A section heading, above that place's numbered steps. Use the name the system gives the place in your language. This one: the Home Screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home-Bildschirm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Screen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla de inicio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran d’accueil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schermata Home"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム画面"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tela de Início"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主屏幕"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主畫面"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Section.LockScreen": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. A section heading, above that place's numbered steps. Use the name the system gives the place in your language. This one: the Lock Screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperrbildschirm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock Screen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla bloqueada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran verrouillé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schermata di blocco"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック画面"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tela Bloqueada"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定屏幕"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖定畫面"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Section.Watch": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. A section heading, above that place's numbered steps. Use the name the system gives the place in your language. This one: the Apple Watch, a product name, never translated.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Title": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its navigation title when every section is a widget: the Home Screen's, the Lock Screen's, or both. WidgetGuide.Title.Watch replaces it when the sheet also explains the Apple Watch app.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin-Widget hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a Pixfin widget"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un widget de Pixfin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un widget Pixfin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi un widget Pixfin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin ウィジェットを追加"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar um widget do Pixfin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加 Pixfin 小组件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增 Pixfin 小工具"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Title.Watch": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its navigation title when the sheet explains the Apple Watch app as well as, or instead of, a widget: shown only after the tour, to a reader who picked 'On my Apple Watch' there. It says Pixfin can come with the reader, wherever they have it: the Home Screen, the Lock Screen, the wrist. An inline navigation title beside a close button: keep it short. Never translate 'Pixfin'; put the article your language gives an app's name where it takes one ('o Pixfin' in Portuguese).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimm Pixfin mit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take Pixfin with you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lleva Pixfin contigo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emportez Pixfin avec vous"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta Pixfin con te"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin をいつもそばに"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leve o Pixfin com você"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随身带上 Pixfin"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隨身帶上 Pixfin"
+          }
+        }
+      }
+    },
+    "WidgetGuide.Watch.Step1": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's one step: installing Pixfin's watch app, which a watch set to install apps automatically already has - hence 'if it isn't there yet'. It is installed from the Watch app on the iPhone: scroll to Available Apps, then Install beside Pixfin. Use the Watch app's own names for those in your language, quoted the way the other steps quote button names. Never translate 'Pixfin', 'Apple Watch' or 'iPhone'.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist Pixfin noch nicht auf deiner Apple Watch, öffne die Watch-App auf deinem iPhone, scrolle zu „Verfügbare Apps“ und tippe neben Pixfin auf „Installieren“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If Pixfin isn't on your Apple Watch yet, open the Watch app on your iPhone, scroll to Available Apps and tap Install next to Pixfin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si Pixfin aún no está en tu Apple Watch, abre la app Watch en tu iPhone, desplázate hasta «Apps disponibles» y toca «Instalar» junto a Pixfin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si Pixfin n’est pas encore sur votre Apple Watch, ouvrez l’app Watch sur votre iPhone, faites défiler jusqu’à « Apps disponibles » et touchez « Installer » à côté de Pixfin."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se Pixfin non è ancora sul tuo Apple Watch, apri l’app Watch su iPhone, scorri fino a «App disponibili» e tocca «Installa» accanto a Pixfin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin がまだ Apple Watch に入っていない場合は、iPhone で Watch App を開き、「利用可能な App」までスクロールして、Pixfin の横の「インストール」をタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o Pixfin ainda não estiver no seu Apple Watch, abra o app Watch no iPhone, role até Apps Disponíveis e toque em Instalar ao lado do Pixfin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果 Apple Watch 上还没有 Pixfin，请在 iPhone 上打开 Watch App，滚动到「可用 App」，然后轻点 Pixfin 旁边的「安装」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果 Apple Watch 上還沒有 Pixfin，請在 iPhone 上打開 Watch App，捲動到「可用的 App」，然後點一下 Pixfin 旁邊的「安裝」。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

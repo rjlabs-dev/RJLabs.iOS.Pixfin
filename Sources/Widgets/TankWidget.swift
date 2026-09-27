@@ -13,9 +13,23 @@ public struct TankWidget: Widget {
         StaticConfiguration(kind: Self.kind, provider: TankWidgetProvider()) { entry in
             TankWidgetView(entry: entry)
         }
-        .configurationDisplayName(Text("Widget.DisplayName", bundle: .module))
-        .description(Text("Widget.Description", bundle: .module))
+        .configurationDisplayName(Self.displayName)
+        .description(Self.galleryDescription)
         .supportedFamilies(Self.supportedFamilies)
+    }
+
+    /// The widget's name in the system's widget gallery ("Pixfin Tank").
+    ///
+    /// Public so the app's widget how-to can draw its picture of that gallery with the words
+    /// the gallery really shows, in the reader's language, rather than a copy of them.
+    public static var displayName: Text {
+        Text("Widget.DisplayName", bundle: .module)
+    }
+
+    /// The widget's description in the gallery, under its name. Public for the same reason as
+    /// `displayName`.
+    public static var galleryDescription: Text {
+        Text("Widget.Description", bundle: .module)
     }
 
     /// Stable kind identifier (not user-facing). Frozen once shipped.

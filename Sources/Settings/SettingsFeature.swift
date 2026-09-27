@@ -8,6 +8,7 @@ import Onboarding
 import SharedUI
 import SwiftUI
 import WhatsNew
+import WidgetGuideUI
 #if canImport(UIKit)
 import UIKit
 #endif

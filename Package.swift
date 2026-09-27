@@ -38,6 +38,7 @@ let package = Package(
         .library(name: "WatchUI",             targets: ["WatchUI"]),
         .library(name: "WatchComplications",  targets: ["WatchComplications"]),
         .library(name: "Widgets",             targets: ["Widgets"]),
+        .library(name: "WidgetGuideUI",       targets: ["WidgetGuideUI"]),
         .library(name: "GlanceShowcase",      targets: ["GlanceShowcase"]),
     ],
     dependencies: [
@@ -318,6 +319,7 @@ let package = Package(
                 "Onboarding",
                 "Feedback",
                 "WhatsNew",
+                "WidgetGuideUI",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -461,6 +463,7 @@ let package = Package(
                 "MorphOffer",
                 "CreatureSimulation",
                 "TankBackground",
+                "WidgetGuideUI",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -579,6 +582,22 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Progression",
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        // The widget how-to Settings and the tank present: its sheet, and the pictures of the
+        // system's own screens its steps show, an iPhone drawn in code around each. Its own
+        // target, out of `SharedUI` where it began, because the pictures draw the real widget
+        // with the reader's creature in it and `Widgets` depends on `SharedUI`. What the guide
+        // explains, `WidgetGuide`, stays in `SharedUI`, where the tank and the UI tests read it.
+        // App-only: nothing the widget or the watch links depends on it.
+        .target(
+            name: "WidgetGuideUI",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "Widgets",
             ],
             resources: [.process("Resources")]
         ),

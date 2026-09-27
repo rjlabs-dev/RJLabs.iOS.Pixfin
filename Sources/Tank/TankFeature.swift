@@ -15,6 +15,7 @@ import TankBackground
 // For the walk-reminders schedule the Reminders pill opens, and the goal its
 // notifications state.
 import WalkReminders
+import WidgetGuideUI
 
 /// The Home tab's root feature — the thick aggregator that owns every
 /// home-tab presentation surface and composes the progression math reducer.

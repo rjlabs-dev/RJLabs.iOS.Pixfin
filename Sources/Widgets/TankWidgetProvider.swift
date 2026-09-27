@@ -102,6 +102,17 @@ public struct TankWidgetProvider: TimelineProvider {
     /// One timeline entry for `date`: the cached snapshot re-projected onto it,
     /// with the creature's sprite for that snapshot.
     private func entry(at date: Date) -> TankWidgetEntry {
+        Self.currentEntry(at: date)
+    }
+
+    /// The entry the widget draws at `date`, from what the app has cached: the same one the
+    /// system's widget gallery previews.
+    ///
+    /// Public for the app's widget how-to, whose picture of the gallery draws the reader's own
+    /// tank through `TankWidgetShowcase` from exactly this, so the widget in the picture is the
+    /// one they are about to add. It reads two files in the App Group container, the snapshot
+    /// and the sprite, so call it off the main thread.
+    public static func currentEntry(at date: Date = Date()) -> TankWidgetEntry {
         let snapshot = Self.snapshot(from: WidgetSnapshotStore.load() ?? .empty, at: date)
         return TankWidgetEntry(date: date, snapshot: snapshot, sprite: Self.sprite(for: snapshot))
     }

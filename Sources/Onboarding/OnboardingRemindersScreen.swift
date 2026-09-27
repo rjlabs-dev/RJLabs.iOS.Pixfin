@@ -135,9 +135,7 @@ struct OnboardingReminderPreview: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            // A flattened copy of the app icon's layers (`App/Resources/AppIcon.icon`), which the
-            // package cannot load from the app. Redo it if the icon changes.
-            Image("reminder-app-icon", bundle: .module)
+            Image.pixfinAppIcon
                 .resizable()
                 .interpolation(.high)
                 .frame(width: 38, height: 38)
