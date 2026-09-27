@@ -703,8 +703,8 @@ struct OnboardingPitchArtView: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: OnboardingPitchArt.Metrics.widgetCornerRadius, style: .continuous))
             .shadow(color: .black.opacity(0.22), radius: 14, y: 6)
-            // A widget is a dark-chrome surface: its text is white over the theme's
-            // pinned dark stops.
+            // A widget is a dark-chrome surface: its text is white over its
+            // journey's dark palette.
             .environment(\.colorScheme, .dark)
         }
     }

@@ -14,9 +14,11 @@ import WidgetKit
 /// `widgetFamily` forced per family (the env value is read-only, so the view
 /// exposes `content(for:)` / `background(for:)`). Each family is composed as
 /// `background + content` to mirror what `containerBackground(for: .widget)`
-/// draws at runtime — the gradient behind system families, clear behind
-/// accessory ones. The system monochrome tint isn't applied here, so accessory
-/// colours render full — fine for layout coverage.
+/// draws at runtime: the tank's own water behind system families (Still Water
+/// with no tank), clear behind accessory ones. The water is a still frame, so
+/// its particles are in these baselines, unlike the live tank's. The system
+/// monochrome tint isn't applied here, so accessory colours render full, which
+/// is fine for layout coverage.
 @MainActor
 @Suite(.serialized, .snapshots(record: .missing))
 struct TankWidgetSnapshotTests {
@@ -328,6 +330,9 @@ extension TankWidgetSnapshotTests {
     /// bar and stage are deterministic. Defaults to a goldfish (5-stage → 4
     /// growth segments / 5 journey segments) named "Goldie", with no walk read.
     ///
+    /// On its species' own default journey, so every fixture sits in the water
+    /// it would really have: the reef creatures on the reef's, not Freshwater's.
+    ///
     /// An empty `name` is not a degenerate fixture - it is the state a tank is
     /// actually in until the user renames the creature, and the view falls back
     /// to the localized species name there.
@@ -340,15 +345,16 @@ extension TankWidgetSnapshotTests {
         walk: DailyWalk? = nil
     ) -> WatchTankSnapshot {
         let species = BundledSpeciesRepository().species(id: speciesID)!
+        let journey = BundledJourneyRepository().defaultJourney(for: species.theme)
         let tank = Tank(
             id: UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!,
             startedAt: Date(timeIntervalSince1970: 0),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
             companionSpecies: species,
-            journeyID: "freshwater-drift",
+            journeyID: journey.id,
             growthSegmentsPerBar: max(1, species.stageCount - 1),
-            stepsSegmentsPerBar: 5,
+            stepsSegmentsPerBar: journey.segmentsPerBar,
             companionName: name,
             completedAt: completed ? Date(timeIntervalSince1970: 500) : nil
         )

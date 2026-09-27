@@ -7,12 +7,13 @@ import WidgetKit
 
 /// Renders the home-screen tank widget for whichever family the system asks
 /// for. System families (small/medium/large, plus the iPad-only extra-large)
-/// draw the creature sprite over the theme gradient with the tank's steps bar,
-/// today's walk under it, and a "Day N · stage" caption; accessory families
-/// (lock-screen) lean on gauges + text, which survive the system monochrome
-/// tint (a full-colour sprite would desaturate to a silhouette). Those three are
-/// SharedUI's `TankAccessory` views, which the watch face's complication draws
-/// too, so the Lock Screen and the wrist say today's walk one way.
+/// draw the creature sprite over the tank's own water (`TankWidgetBackdrop`)
+/// with the tank's steps bar, today's walk under it, and a "Day N · stage"
+/// caption; accessory families (lock-screen) lean on gauges + text, which
+/// survive the system monochrome tint (a full-colour sprite would desaturate
+/// to a silhouette). Those three are SharedUI's `TankAccessory` views, which
+/// the watch face's complication draws too, so the Lock Screen and the wrist
+/// say today's walk one way.
 ///
 /// All progress math comes from `ProgressionBudgets` - the same rules the home
 /// tab and watch complication use - so the surfaces can never drift. Today's
@@ -50,28 +51,44 @@ struct TankWidgetView: View {
         }
     }
 
-    /// Full-bleed widget background: the theme gradient behind system families
-    /// (a neutral fill when there's no tank), clear behind accessory families
-    /// (the lock screen shows through).
+    /// Full-bleed widget background: the tank's own water behind the system
+    /// families, Still Water when there is no tank, and clear behind the
+    /// accessory families, where the lock screen shows through.
     ///
-    /// `ThemeBackdrop` rather than the raw gradient, because every system
-    /// family hardcodes white text over this and the themes' Light stops are
-    /// pale — Freshwater, the free tier's only theme and so the widget most new
-    /// users place, rendered its whole tile at 1.31:1. The backdrop pins the
-    /// dark stops; the secondary lines below also dropped an `.opacity(0.85)`
-    /// that took Freshwater's palest stop to 4.05:1, under the 4.5:1 floor.
-    /// They stay de-emphasised by size, which is what was carrying it anyway.
+    /// The water is always the journey's dark palette, because every system
+    /// family hardcodes white text over it (`TankWidgetBackdrop` has the
+    /// measurements). The secondary lines below dropped an `.opacity(0.85)` for
+    /// the same floor, and stay de-emphasised by size, which is what was
+    /// carrying it anyway.
+    ///
+    /// All of it goes inside `.containerBackground`, so iOS still removes it
+    /// wherever it removes a widget's background (the Clear and Tinted home
+    /// screens, StandBy) rather than tinting the particles with the content.
     @ViewBuilder
     func widgetBackground(for family: WidgetFamily) -> some View {
         switch family {
         case .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge:
-            if let metrics {
-                ThemeBackdrop(metrics.theme)
-            } else {
-                Color(.systemBackground)
-            }
+            TankWidgetBackdrop(
+                water: TankWidgetBackdrop.Water(snapshot: entry.snapshot),
+                textZone: textZone(for: family)
+            )
         default:
             Color.clear
+        }
+    }
+
+    /// Where a system family draws its type, which is where the backdrop thins
+    /// the particles and keeps new ones out. Follows the layouts below: the
+    /// medium and extra-large tiles put their words in a column beside the
+    /// creature, the small and large tiles above and below it, and the empty
+    /// state centres its line on every tile.
+    func textZone(for family: WidgetFamily) -> TankWidgetBackdrop.TextZone {
+        guard entry.snapshot.tank != nil else { return .center }
+        switch family {
+        case .systemMedium, .systemExtraLarge:
+            return .trailingColumn
+        default:
+            return .bands
         }
     }
 
@@ -196,6 +213,11 @@ struct TankWidgetView: View {
     /// Takes its type sizes as parameters so the extra-large canvas doesn't
     /// render a `largeTitle` fish adrift in 750pt of width. The defaults are
     /// what small/medium/large draw.
+    ///
+    /// White, as every other system tile draws: the empty tile sits on Still
+    /// Water's dark stops rather than the system background, where the adaptive
+    /// `.secondary` it used to take would be dark grey on dark water in Light
+    /// mode.
     private func emptySystem(
         symbolFont: Font = .largeTitle,
         textFont: Font = .callout
@@ -203,12 +225,11 @@ struct TankWidgetView: View {
         VStack(spacing: 10) {
             Image(systemName: "fish")
                 .font(symbolFont)
-                .foregroundStyle(.secondary)
             Text("Widget.Empty", bundle: .module)
                 .font(textFont)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
         }
+        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -453,8 +474,8 @@ struct TankWidgetView: View {
     /// Today's ring, as the tank draws it under its steps bar and the Progress tab
     /// on its Goals met card: filling in green, a check once the goal is met. It
     /// sits in the bar's icon column, under the walking figure. Its ground is dark
-    /// water, since the widget draws on the theme's pinned dark stops, which gives
-    /// it the same white track the bar has.
+    /// water, since the widget's water is always its journey's dark palette, which
+    /// gives it the same white track the bar has.
     private func walkRing(_ walk: DailyWalk, style: BarStyle) -> some View {
         DailyWalkRing(
             fraction: walk.fraction,
@@ -476,8 +497,8 @@ struct TankWidgetView: View {
 
     /// "about 20 min left", or "Goal met": the tank's own words
     /// (`DailyWalkStatusText`). A size down from today's count rather than a
-    /// shade lighter, as the widget's other secondary lines are: the backdrop's
-    /// dark stops leave no contrast to spend on opacity.
+    /// shade lighter, as the widget's other secondary lines are: the palest dark
+    /// stop the water can draw leaves no contrast to spend on opacity.
     private func walkStatus(_ walk: DailyWalk, style: BarStyle) -> some View {
         DailyWalkStatusText(isMet: walk.isMet, minutesLeft: walk.minutesLeft)
             .font(walk.isMet ? style.walkStatusFont.weight(.semibold) : style.walkStatusFont)
@@ -528,7 +549,6 @@ struct TankWidgetView: View {
         let dayNumber: Int
         let stepsFraction: Double
         let stepsTrailing: String
-        let theme: SpeciesTheme
         let isCompleted: Bool
         let variantID: String?
         /// Today's walk, or `nil` for a family to draw exactly what it drew before
@@ -564,7 +584,6 @@ struct TankWidgetView: View {
                 tankOrdinal: tank.tankOrdinal
             ),
             stepsTrailing: "\(stepDelta.formatted(.number.notation(.compactName)))/\(stepsBudget.formatted(.number.notation(.compactName)))",
-            theme: tank.companionSpecies.theme,
             isCompleted: tank.isCompleted,
             variantID: tank.variantID,
             walk: entry.snapshot.dailyWalk

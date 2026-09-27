@@ -122,10 +122,10 @@ extension SpeciesTheme {
 /// surface below draws white text straight onto them, so following the
 /// appearance meant white-on-pale: measured against white, the Light stops run
 /// **1.15:1 to 4.86:1**, and only Deep Sea — the darkest palette in the
-/// catalog — cleared the 4.5:1 floor at all. Freshwater is the one that matters
-/// most, since it is the free tier's only theme and therefore the widget most
-/// new users place. Pinned to the dark stops the same text measures
-/// **4.89:1 to 20.93:1**, and `ThemeBackdropContrastTests` holds that floor.
+/// catalog — cleared the 4.5:1 floor at all. Pinned to the dark stops the same
+/// text measures **4.89:1 to 20.93:1**, and `ThemeBackdropContrastTests` holds
+/// that floor. (The home-screen widget drew this until it moved onto its
+/// journey's own water, which it pins to the dark palette for the same reason.)
 ///
 /// This is the same fix, for the same failure, that `CreatureRosterCard` makes
 /// for the Open Water stops it draws its own white labels over.

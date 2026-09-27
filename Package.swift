@@ -965,6 +965,10 @@ let package = Package(
                 "Models",
                 "AppDependencies",
                 "AppTesting",
+                "SharedUI",
+                // Only for `StillWaterScene`, so the widget's Still Water is held
+                // to the app's own. The widget itself does not link it.
+                "TankBackground",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),

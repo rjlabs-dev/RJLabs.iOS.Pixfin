@@ -44,6 +44,8 @@ public struct StaticParticleField: View {
     private let progress: Double
     private let seed: UInt64
     private let densityScale: Double
+    private let spawnRegions: [CGRect]?
+    private let minimumCount: Int
 
     /// - Parameters:
     ///   - config: The keyframe's particle layer — kind, intensity and motion.
@@ -57,18 +59,33 @@ public struct StaticParticleField: View {
     ///   - densityScale: Multiplies the coverage the shared ramp solves for.
     ///     `1` is parity with the live field and is the default; a still frame
     ///     generally wants more, because it loses the motion that makes the live
-    ///     one register (see `ShareWaterBackdrop.densityScale`). It scales the
-    ///     whole curve rather than replacing it, so the ramp's shape survives.
+    ///     one register (see `StaticParticleMetrics.stillFrameDensityScale`). It
+    ///     scales the whole curve rather than replacing it, so the ramp's shape
+    ///     survives.
+    ///   - spawnRegions: Where an ambient layer's particles are born, as rects in
+    ///     unit space (0...1 across the canvas). `nil`, the default, scatters them
+    ///     over the whole canvas. Given regions, the count is still priced off the
+    ///     whole canvas, so the layer carries the budget the canvas would, spent
+    ///     where the caller wants it seen; and the particles are spread evenly
+    ///     through each region rather than scattered (`Spec.spawnPoints`). A
+    ///     falling band keeps its own geometry and ignores this.
+    ///   - minimumCount: The fewest particles an ambient layer draws, however low
+    ///     its coverage prices it. `0`, the default, is the coverage rule alone.
+    ///     A layer suspended outright still draws nothing.
     public init(
         config: ParticleConfig,
         progress: Double,
         seed: UInt64,
-        densityScale: Double = 1
+        densityScale: Double = 1,
+        spawnRegions: [CGRect]? = nil,
+        minimumCount: Int = 0
     ) {
         self.config = config
         self.progress = progress
         self.seed = seed
         self.densityScale = densityScale
+        self.spawnRegions = spawnRegions
+        self.minimumCount = minimumCount
     }
 
     public var body: some View {
@@ -84,7 +101,9 @@ public struct StaticParticleField: View {
                 config: config,
                 progress: progress,
                 seed: seed,
-                densityScale: densityScale
+                densityScale: densityScale,
+                spawnRegions: spawnRegions,
+                minimumCount: minimumCount
             )
         }
         .allowsHitTesting(false)
@@ -126,6 +145,26 @@ public enum StaticParticleMetrics {
     /// large canvas thins rather than multiplying the count without limit.
     public static let spawnReferenceExtent: CGFloat = 320
     public static let maxAreaFactor: CGFloat = 4
+
+    /// How much more ink a still frame carries than the live field. Both stills
+    /// draw at it: the share cards and the home-screen widget.
+    ///
+    /// **A still frame needs more particles to read as busy as a moving one.**
+    /// Motion is most of what makes the live field register: a drifting petal
+    /// draws the eye far more than the same petal parked. Matching the live
+    /// coverage exactly, which the card's first cut did, is numerically faithful
+    /// and looks sparse, because a still throws away the half of the signal that
+    /// was movement.
+    ///
+    /// It is a **deliberate deviation, not a drift**: the shared ramp still
+    /// decides the shape (a fresh tank is sparser than a full one, a big
+    /// silhouette still earns fewer particles), and this scales the whole curve
+    /// by one number. `StaticParticleParityTests` still holds the ramp itself
+    /// equal to the live one, so a retune moves both together.
+    ///
+    /// One number for both stills because they are the same picture of the same
+    /// field at two sizes, and the coverage rule already accounts for the size.
+    public static let stillFrameDensityScale: Double = 2.0
 
     /// Bubbles one rain column sheds over a fall, and the mean alpha they carry.
     /// `RainCurtain`'s, for the same reason as the coverage pair above.
@@ -343,7 +382,9 @@ extension StaticParticleField.Spec {
         config: ParticleConfig,
         progress: Double,
         seed: UInt64,
-        densityScale: Double
+        densityScale: Double,
+        spawnRegions: [CGRect]? = nil,
+        minimumCount: Int = 0
     ) {
         guard !variants.isEmpty, size.width > 0, size.height > 0 else { return }
         var rng = SplitMix64(seed: seed)
@@ -357,6 +398,8 @@ extension StaticParticleField.Spec {
                 config: config,
                 progress: progress,
                 densityScale: densityScale,
+                spawnRegions: spawnRegions,
+                minimumCount: minimumCount,
                 rng: &rng
             )
         case let .fallingBand(travelFraction, rampProgress):
@@ -379,22 +422,40 @@ extension StaticParticleField.Spec {
         config: ParticleConfig,
         progress: Double,
         densityScale: Double,
+        spawnRegions: [CGRect]?,
+        minimumCount: Int,
         rng: inout SplitMix64
     ) {
         let coverage = StaticParticleMetrics.coverage(progress)
             * CGFloat(max(0, config.intensity))
             * CGFloat(max(0, densityScale))
         let ink = meanInkUnit * scale * scale
-        let count = Self.count(
+        let priced = Self.count(
             coverage * StaticParticleMetrics.boundedArea(of: size) / max(ink, 0.0001),
             cap: StaticParticleMetrics.maxDrawnParticles
         )
+        let count = Self.ambientCount(priced: priced, coverage: coverage, minimumCount: minimumCount)
         guard count > 0 else { return }
 
         // Spawn beyond the edges by half the largest particle so silhouettes
         // clip at the border the way a live field's do, instead of every one
         // sitting wholly inside the card and ringing it with empty margin.
         let overscan = largestRenderedExtent / 2
+
+        if let spawnRegions, !spawnRegions.isEmpty {
+            let points = Self.spawnPoints(
+                count: count,
+                regions: spawnRegions,
+                size: size,
+                overscan: overscan,
+                rng: &rng
+            )
+            for (index, position) in points.enumerated() {
+                draw(variants[index % variants.count], at: position, into: context, rng: &rng)
+            }
+            return
+        }
+
         for index in 0..<count {
             let variant = variants[index % variants.count]
             let position = CGPoint(
@@ -561,6 +622,84 @@ extension StaticParticleField.Spec {
         // overflow as well as on NaN, and the cap makes a large value
         // uninteresting anyway.
         return Int(min(raw, CGFloat(cap)).rounded())
+    }
+
+    // MARK: Placement
+
+    /// How many particles an ambient layer draws: what its coverage prices,
+    /// lifted to `minimumCount`, unless the coverage is nothing at all. A floor
+    /// lifts a sparse layer; it never brings back one that was suspended.
+    static func ambientCount(priced: Int, coverage: CGFloat, minimumCount: Int) -> Int {
+        guard coverage > 0 else { return 0 }
+        return min(max(priced, minimumCount), StaticParticleMetrics.maxDrawnParticles)
+    }
+
+    /// Where `count` particles are born across `regions` (unit rects of a
+    /// canvas of `size`): shared out by area, and spread evenly through each
+    /// region, one particle to each equal slice of its longer side, jittered
+    /// within the slice and scattered across the shorter side.
+    ///
+    /// Even rather than scattered because the counts this serves are small, and
+    /// a handful of random draws can put every particle in one corner. On the
+    /// widget that is exactly what happened: a fresh tank's few particles all
+    /// landed under the type, leaving the water around the creature bare.
+    ///
+    /// A region edge that lies on the canvas edge is pushed out by `overscan`,
+    /// so particles still clip at the border as the whole-canvas field's do. An
+    /// edge inside the canvas stays where it is: past it is where the caller did
+    /// not want particles born.
+    static func spawnPoints(
+        count: Int,
+        regions: [CGRect],
+        size: CGSize,
+        overscan: CGFloat,
+        rng: inout SplitMix64
+    ) -> [CGPoint] {
+        var points: [CGPoint] = []
+        for (region, share) in zip(regions, shares(of: count, across: regions)) where share > 0 {
+            let bounds = spawnBounds(of: region, in: size, overscan: overscan)
+            let alongWidth = bounds.width >= bounds.height
+            for slot in 0..<share {
+                let along = (CGFloat(slot) + CGFloat.random(in: 0..<1, using: &rng)) / CGFloat(share)
+                let across = CGFloat.random(in: 0...1, using: &rng)
+                points.append(
+                    alongWidth
+                        ? CGPoint(x: bounds.minX + along * bounds.width, y: bounds.minY + across * bounds.height)
+                        : CGPoint(x: bounds.minX + across * bounds.width, y: bounds.minY + along * bounds.height)
+                )
+            }
+        }
+        return points
+    }
+
+    /// `count` shared out across `regions` by area, largest remainder first, so
+    /// the shares always add up to `count`.
+    static func shares(of count: Int, across regions: [CGRect]) -> [Int] {
+        let areas = regions.map { max(0, $0.width) * max(0, $0.height) }
+        let total = areas.reduce(0, +)
+        guard count > 0, total > 0 else { return regions.map { _ in 0 } }
+        let exact = areas.map { CGFloat(count) * $0 / total }
+        let floors = exact.map { Int($0.rounded(.down)) }
+        let byRemainder = exact.indices.sorted {
+            exact[$0] - CGFloat(floors[$0]) > exact[$1] - CGFloat(floors[$1])
+        }
+        var shares = floors
+        for index in byRemainder.prefix(count - floors.reduce(0, +)) {
+            shares[index] += 1
+        }
+        return shares
+    }
+
+    /// A unit-space region in points, pushed out by `overscan` on each side
+    /// that lies on the canvas edge. Within a thousandth of the edge counts as
+    /// on it, so a region computed as `1 - x` wide still reaches the border.
+    static func spawnBounds(of region: CGRect, in size: CGSize, overscan: CGFloat) -> CGRect {
+        let edge: CGFloat = 0.001
+        let minX = region.minX <= edge ? -overscan : region.minX * size.width
+        let maxX = region.maxX >= 1 - edge ? size.width + overscan : region.maxX * size.width
+        let minY = region.minY <= edge ? -overscan : region.minY * size.height
+        let maxY = region.maxY >= 1 - edge ? size.height + overscan : region.maxY * size.height
+        return CGRect(x: minX, y: minY, width: max(0, maxX - minX), height: max(0, maxY - minY))
     }
 
     /// The largest a particle of this kind can render, used only to size the

@@ -118,28 +118,14 @@ public struct ShareWaterBackdrop: View {
                     config: particle,
                     progress: scene.progress,
                     seed: StaticParticleField.seed(for: scene.journeyID),
-                    densityScale: Self.densityScale
+                    // Twice the live coverage, as every still frame carries -
+                    // the constant says why.
+                    densityScale: StaticParticleMetrics.stillFrameDensityScale
                 )
             }
             #endif
         }
     }
-
-    /// How much more ink the card's still field carries than the live one.
-    ///
-    /// **A still frame needs more particles to read as busy as a moving one.**
-    /// Motion is most of what makes the live field register: a drifting petal
-    /// draws the eye far more than the same petal parked. Matching the live
-    /// coverage exactly — which the first cut did — is numerically faithful and
-    /// looks sparse, because the card throws away the half of the signal that
-    /// was movement.
-    ///
-    /// It is a **deliberate deviation, not a drift**: the shared ramp still
-    /// decides the shape (a fresh tank is sparser than a full one, a big
-    /// silhouette still earns fewer particles), and this scales the whole curve
-    /// by one number. `StaticParticleParityTests` still holds the ramp itself
-    /// equal to the live one, so a retune moves both together.
-    static let densityScale: Double = 2.0
 
     /// Eases the rays and particles off the two bands that carry type — the day
     /// counter and creature name at the top, the segmented bars and wordmark at

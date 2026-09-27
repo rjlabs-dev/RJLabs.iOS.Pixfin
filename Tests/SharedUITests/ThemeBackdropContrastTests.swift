@@ -6,19 +6,18 @@ import UIKit
 @testable import SharedUI
 
 /// Contrast floor for `ThemeBackdrop` — the biome gradient every surface that
-/// draws white chrome over a theme paints: the home-screen widget, the
-/// Gallery-entry and Creature-detail hero cards, and the share cards' *fallback*
-/// water (they draw the journey's own palette now — see
-/// `ShareWaterBackdropContrastTests` — and land here only when a journey id
-/// fails to resolve).
+/// draws white chrome over a theme paints: the Gallery-entry and Creature-detail
+/// hero cards, and the share cards' *fallback* water (they draw the journey's
+/// own palette now — see `ShareWaterBackdropContrastTests` — and land here only
+/// when a journey id fails to resolve). The home-screen widget drew it too,
+/// until it moved onto its journey's own water, pinned dark for the same
+/// reason; `TankWidgetBackdropTests` holds that floor.
 ///
 /// The backdrop pins itself to each theme's **dark** stops precisely so this
 /// holds. Following the ambient appearance did not: the Light stops are pale by
 /// design and measured **1.15:1** (Satoyama Stop1) to **4.86:1** (Deep Sea
 /// Stop1) against white, so four of the five themes failed even the 3:1
-/// large-text floor at every stop, and only Deep Sea passed anywhere. That is
-/// worst on the widget, which draws no text shadow and — on Freshwater, the
-/// free tier's only theme — is the widget most new users will place.
+/// large-text floor at every stop, and only Deep Sea passed anywhere.
 ///
 /// A stop is a gradient *endpoint*, so no pixel is ever more extreme than the
 /// worst of the four; checking the endpoints bounds every interpolated pixel
@@ -30,12 +29,12 @@ import UIKit
 struct ThemeBackdropContrastTests {
 
     /// WCAG 2.1 SC 1.4.3 for text below the large-text threshold. Every label
-    /// on these surfaces is small (the widget's captions are `.caption2`), so
-    /// the 3:1 large-text allowance is deliberately not taken.
+    /// on these surfaces is small, so the 3:1 large-text allowance is
+    /// deliberately not taken.
     private static let minimumRatio = 4.5
 
-    /// Measured against **opaque** white, which is what the widget draws after
-    /// its secondary lines lost the `.opacity(0.85)` that had been the one
+    /// Measured against **opaque** white, which is what the widget drew here
+    /// once its secondary lines lost the `.opacity(0.85)` that had been the one
     /// thing keeping them under the floor on Freshwater's palest stop.
     ///
     /// The two hero cards, and the share cards on their theme fallback, still
