@@ -91,10 +91,11 @@ struct TankWidgetSnapshotTests {
 
     /// A running tank whose phone has read no walk - no step access, or a fresh install
     /// before its first read - draws exactly what the widget drew before there was a
-    /// walk: the tank's bar alone. The matrix's running variants all carry a walk, so
-    /// this is the one look at a tank without one: English and one theme, since the
-    /// layout is the thing to see.
-    @Test("a running tank with no walk keeps the tank's bar alone", arguments: Family.allCases)
+    /// walk: the tank's bar alone on the home screen, and on the Lock Screen the tank's
+    /// ring, its bar under the name, and its percent. The matrix's running variants all
+    /// carry a walk, so this is the one look at a tank without one: English and one
+    /// theme, since the layout is the thing to see.
+    @Test("a running tank with no walk draws the tank as it did before", arguments: Family.allCases)
     func noWalk(family: Family) {
         assertWidget(
             Self.snapshot(steps: 12_000, day: 1, completed: false),
@@ -102,6 +103,23 @@ struct TankWidgetSnapshotTests {
             theme: .light,
             language: .en,
             named: "\(family.rawValue)-noWalk-\(Theme.light.label)"
+        )
+    }
+
+    /// The inline line says today's walk in words where it has the room, and cuts the
+    /// word before the numbers where it has not. The matrix renders it at 172 pt,
+    /// narrower than any iPhone gives the family (225 to 257 pt), so there each
+    /// language shows whichever of the two fits; this is the common iPhone's 234 pt,
+    /// where English keeps "Today".
+    @Test("the inline line keeps its word where it has the room")
+    func inlineKeepsItsWordWhereItFits() {
+        assertWidget(
+            Variant.early.snapshot,
+            family: .inline,
+            size: CGSize(width: 234, height: 26),
+            theme: .light,
+            language: .en,
+            named: "inline-roomy-\(Theme.light.label)"
         )
     }
 
@@ -228,8 +246,9 @@ struct TankWidgetSnapshotTests {
     }
 
     /// The running variants carry today's walk, one partway to its goal and one met,
-    /// so every family that draws the walk shows both of its states in every language
-    /// without a variant of its own. The completed tank carries none, as
+    /// so every family shows both of its states in every language without a variant of
+    /// its own: the home screen's row under the bar, and the Lock Screen's ring, third
+    /// line and inline count. The completed tank carries none, as
     /// `WatchTankSnapshot.make` would leave it.
     enum Variant: String, CaseIterable, Sendable {
         case empty, early, midGrowth, completed

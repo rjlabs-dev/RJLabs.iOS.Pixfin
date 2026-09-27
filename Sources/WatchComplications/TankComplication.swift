@@ -1,9 +1,11 @@
 import SwiftUI
 import WidgetKit
 
-/// The watch-face tank complication — steps-progress ring (circular), creature +
-/// steps bar + day (rectangular), and how far the tank has been walked (inline). The
-/// thin watch widget-extension target mounts this in its `@main WidgetBundle`.
+/// The watch-face tank complication - today's walk as a ring (circular); the
+/// creature's name, the day, the tank's steps bar and today's walk (rectangular);
+/// and today's count (inline). Each falls back to the tank's steps with no walk to
+/// draw. The thin watch widget-extension target mounts this in its `@main
+/// WidgetBundle`.
 public struct TankComplication: Widget {
 
     public init() {}

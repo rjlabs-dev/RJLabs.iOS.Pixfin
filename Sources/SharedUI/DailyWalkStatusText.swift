@@ -1,9 +1,12 @@
-#if os(iOS)
 import SwiftUI
 
 /// What is left of today's walk, in words: "about 20 min left" until the day's goal is met, then
 /// "Goal met". Said under the tank's steps bar, beside today's count, in the pill on the Progress
 /// tab's Your plan card, and under the home-screen widget's bar, so they all say it one way.
+///
+/// **Not gated to iOS**, because the watch says it too: "Goal met" in place of today's count on
+/// the watch face's rectangular complication, as on the Lock Screen's, and the time left read out
+/// by VoiceOver wherever today's ring is drawn.
 ///
 /// **Time, not steps, for what is left.** People plan a walk in minutes, so the remainder comes in
 /// as minutes (`DailyWalk.minutesLeft`, at about a hundred steps a minute) and is formatted by the
@@ -34,11 +37,12 @@ public struct DailyWalkStatusText: View {
 
     /// What this says, in the words VoiceOver reads: "about 20 minutes left", the unit spelled
     /// out, or "Goal met". For a surface that says today's walk to VoiceOver in full where it has
-    /// no room to draw the time left: the home-screen widget's small tile, which draws only the
-    /// ring, and a row the widget has had to drop it from.
+    /// no room to draw the time left (`dailyWalkAccessibility(_:)`): the home-screen widget's
+    /// small tile, which draws only the ring, a row the widget has had to drop it from, and the
+    /// Lock Screen's and the watch face's accessory families, which never draw it.
     ///
     /// `nonisolated`, as the two below are, because it only builds a `Text`: a caller need not
-    /// be on the main actor to say it, such as a modifier written as a `View` extension.
+    /// be on the main actor to say it.
     nonisolated public static func spokenText(isMet: Bool, minutesLeft: Int) -> Text {
         guard !isMet else { return goalMetText }
         let left = Duration.seconds(minutesLeft * 60)
@@ -53,9 +57,10 @@ public struct DailyWalkStatusText: View {
         .units(allowed: [.hours, .minutes], width: width)
     }
 
-    /// "Goal met" on its own, for a surface that needs the words without a walk to state: the
-    /// Progress tab's activity calendar, whose legend names the check a day that met its goal
-    /// wears. The same string, so the tab and the tank never say it two ways.
+    /// "Goal met" on its own, for a surface that needs the words without the time left beside
+    /// them: the Progress tab's activity calendar, whose legend names the check a day that met its
+    /// goal wears, and the rectangular accessory on the Lock Screen and the watch face, which says
+    /// it in place of today's count. The same string, so none of them says it two ways.
     nonisolated public static var goalMetText: Text {
         Text("DailyWalk.GoalMet", bundle: .module)
     }
@@ -66,4 +71,3 @@ public struct DailyWalkStatusText: View {
         String(localized: "DailyWalk.GoalMet", bundle: .module)
     }
 }
-#endif

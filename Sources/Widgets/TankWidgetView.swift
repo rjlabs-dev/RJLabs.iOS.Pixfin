@@ -10,7 +10,9 @@ import WidgetKit
 /// draw the creature sprite over the theme gradient with the tank's steps bar,
 /// today's walk under it, and a "Day N · stage" caption; accessory families
 /// (lock-screen) lean on gauges + text, which survive the system monochrome
-/// tint (a full-colour sprite would desaturate to a silhouette).
+/// tint (a full-colour sprite would desaturate to a silhouette). Those three are
+/// SharedUI's `TankAccessory` views, which the watch face's complication draws
+/// too, so the Lock Screen and the wrist say today's walk one way.
 ///
 /// All progress math comes from `ProgressionBudgets` - the same rules the home
 /// tab and watch complication use - so the surfaces can never drift. Today's
@@ -212,51 +214,33 @@ struct TankWidgetView: View {
 
     // MARK: - Accessory families (lock screen)
 
+    /// Today's walk while the tank has one to draw, a check once the goal is met,
+    /// and the tank's steps otherwise - an empty ring with no tank at all.
     private var circular: some View {
-        Gauge(value: metrics?.stepsFraction ?? 0) {
-            Image(systemName: "figure.walk")
-        }
-        .gaugeStyle(.accessoryCircularCapacity)
-        .tint(.green)
+        TankAccessory.Ring(walk: metrics?.walk, tankFraction: metrics?.stepsFraction ?? 0)
     }
 
+    /// The name and the day, the tank's bar, and today's walk under it.
     @ViewBuilder
     private var rectangular: some View {
         if let metrics {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 4) {
-                    // One line, unlike every system family: this canvas is a
-                    // fixed ~3 text rows tall, and it was sized when two bars
-                    // took two of them. With one bar left a wrapped name would
-                    // fit, but the name shares its row with the day counter,
-                    // and scaling down still shows the whole name - just
-                    // smaller - without reflowing the row.
-                    metrics.nameText
-                        .font(.headline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(Self.accessoryNameMinimumScale)
-                    Spacer(minLength: 0)
-                    Text("Widget.Day \(metrics.dayNumber)", bundle: .module)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                accessoryBar(icon: "figure.walk", value: metrics.stepsFraction, tint: .green)
-            }
+            TankAccessory.Rectangular(
+                name: metrics.nameText,
+                day: Text("Widget.Day \(metrics.dayNumber)", bundle: .module),
+                tankFraction: metrics.stepsFraction,
+                walk: metrics.walk
+            )
         } else {
             emptyLabel
         }
     }
 
+    /// Today's count against the goal, or how far the tank has been walked
+    /// without a walk to draw.
     @ViewBuilder
     private var inline: some View {
         if let metrics {
-            // How far the tank has been walked, which is how far it is from
-            // completing.
-            Label {
-                Text(metrics.stepsFraction, format: .percent.precision(.fractionLength(0)))
-            } icon: {
-                Image(systemName: "figure.walk")
-            }
+            TankAccessory.Inline(tankFraction: metrics.stepsFraction, walk: metrics.walk)
         } else {
             emptyLabel
         }
@@ -342,14 +326,6 @@ struct TankWidgetView: View {
     /// longest names.
     private static let nameLineLimit = 2
     private static let nameMinimumScale = 0.7
-
-    /// The floor for the lock-screen rectangular family, whose canvas can't
-    /// take a second line (`rectangular` says why) and so has nothing but the
-    /// scale factor to work with. It has to reach further down than the system
-    /// families' 0.7: the longest name in any catalog is the German peacock
-    /// mantis shrimp, "Pfauen-Fangschreckenkrebs", and on 172pt shared with the
-    /// day counter that still ellipses at 0.7.
-    private static let accessoryNameMinimumScale = 0.6
 
     private func nameLabel(
         _ metrics: Metrics,
@@ -540,19 +516,6 @@ struct TankWidgetView: View {
         }
     }
 
-    /// Compact icon + system `ProgressView`, for the tinted rectangular
-    /// accessory complication. (`.accessoryLinearCapacity` stacks the icon
-    /// above the bar, which overflows the ~3-line accessory height.)
-    private func accessoryBar(icon: String, value: Double, tint: Color) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: icon)
-                .font(.caption2)
-                .frame(width: 14)
-            ProgressView(value: value)
-                .tint(tint)
-        }
-    }
-
     // MARK: - Derived metrics
 
     private struct Metrics {
@@ -606,18 +569,5 @@ struct TankWidgetView: View {
             variantID: tank.variantID,
             walk: entry.snapshot.dailyWalk
         )
-    }
-}
-
-private extension View {
-
-    /// Today's walk as one element to VoiceOver, wherever the widget draws it: "Today,
-    /// 2,900 of 4,800 steps", then "about 20 minutes left" or "Goal met". The time left
-    /// is its value, so it is read even where the tile had no room to draw it - the
-    /// small family's lone ring, and a medium column that dropped it for a long name.
-    func dailyWalkAccessibility(_ walk: DailyWalk) -> some View {
-        accessibilityElement(children: .ignore)
-            .accessibilityLabel(DailyWalkWords.todayAccessibility(walk))
-            .accessibilityValue(DailyWalkStatusText.spokenText(isMet: walk.isMet, minutesLeft: walk.minutesLeft))
     }
 }

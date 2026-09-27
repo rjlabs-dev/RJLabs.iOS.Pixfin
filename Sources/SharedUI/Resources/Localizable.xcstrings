@@ -123,7 +123,7 @@
       }
     },
     "DailyWalk.GoalMet": {
-      "comment": "Today's walk once the day's step goal is reached, in place of the time left: beside today's count under the tank's steps bar and under the home-screen widget's bar, and in a small pill on the Progress tab's Your plan card. Also on its own on the Progress tab's activity calendar, naming the check a day that met its goal wears: in the calendar's legend, and read by VoiceOver on those days. Short and plain - a checkmark sits beside it wherever it is drawn, and the widget's canvas cannot grow.",
+      "comment": "Today's walk once the day's step goal is reached, in place of the time left: beside today's count under the tank's steps bar and under the home-screen widget's bar, and in a small pill on the Progress tab's Your plan card. On the Lock Screen and the Apple Watch face it stands alone, in place of today's count, on the line under the tank's bar, and VoiceOver reads it after today's count on all three of their families. Also on its own on the Progress tab's activity calendar, naming the check a day that met its goal wears: in the calendar's legend, and read by VoiceOver on those days. Short and plain - the widget's, the Lock Screen's and the watch face's canvases cannot grow.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -183,7 +183,7 @@
       }
     },
     "DailyWalk.TimeLeft %@": {
-      "comment": "Today's walk until the day's step goal is reached: how much walking is left, beside today's count under the tank's steps bar and under the home-screen widget's bar, and in a small pill on the Progress tab's Your plan card. The widget's canvas cannot grow, so keep it short. %@ is a duration the system formats and localizes, such as '20 min' or '1 hr, 5 min'; VoiceOver reads it with the unit spelled out, such as '20 minutes'. 'About' because it is converted from steps at an ordinary walking pace. Starts lower-case in languages where a trailing fragment would.",
+      "comment": "Today's walk until the day's step goal is reached: how much walking is left, beside today's count under the tank's steps bar and under the home-screen widget's bar, and in a small pill on the Progress tab's Your plan card. The widget's canvas cannot grow, so keep it short. On the Lock Screen and the Apple Watch face it is never drawn: VoiceOver reads it after today's count. %@ is a duration the system formats and localizes, such as '20 min' or '1 hr, 5 min'; VoiceOver reads it with the unit spelled out, such as '20 minutes'. 'About' because it is converted from steps at an ordinary walking pace. Starts lower-case in languages where a trailing fragment would.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -243,7 +243,7 @@
       }
     },
     "DailyWalk.Today %@ %@": {
-      "comment": "Today's walk: steps walked since midnight, then the day's step goal. %1$@ and %2$@ are the two numbers, already formatted with the language's digit grouping (2,900 and 4,800). The one sentence for it wherever it is drawn - under the tank's steps bar, with the time left beside it on the same line, and on the widget and the Apple Watch, whose canvases cannot grow - so keep it short. 'Today' is a label, not a sentence.",
+      "comment": "Today's walk: steps walked since midnight, then the day's step goal. %1$@ and %2$@ are the two numbers, already formatted with the language's digit grouping (2,900 and 4,800). The one sentence for it wherever it is drawn - under the tank's steps bar, with the time left beside it on the same line, and on the widget, the Lock Screen and the Apple Watch, whose canvases cannot grow - so keep it short. Where even that does not fit on one line, the Lock Screen and the watch face cut 'Today' and keep the numbers (DailyWalk.Today.Short). 'Today' is a label, not a sentence.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -358,6 +358,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "今天已走 %1$@ 步，目標 %2$@ 步"
+          }
+        }
+      }
+    },
+    "DailyWalk.Today.Short %@ %@": {
+      "comment": "The short form of DailyWalk.Today, for a one-line surface with no room for 'Today': the Lock Screen's inline widget and the Apple Watch face's inline complication, beside a walking figure, or a check once the goal is met, when 'Today %1$@ / %2$@' does not fit. %1$@ is the steps walked since midnight and %2$@ the day's goal, both already formatted with the language's digit grouping (2,900 and 4,800). Only the two numbers and the separator DailyWalk.Today puts between them. Only ever seen: VoiceOver reads DailyWalk.Today.Accessibility instead.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
           }
         }
       }
@@ -14531,6 +14591,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "步數"
+          }
+        }
+      }
+    },
+    "TankAccessory.Tank.Accessibility": {
+      "comment": "VoiceOver only, never drawn: its name for the tank's progress on the Lock Screen and the Apple Watch face, read before a percentage ('Tank, 30%'). It labels the tank's bar under the creature's name, and the ring when there is no walk to show today, so the tank's progress is not heard as today's steps, which VoiceOver reads next. The app's word for the tank, as in the watch face complication's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Becken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tank"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acuario"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquarium"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acquario"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水槽"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquário"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鱼缸"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "魚缸"
           }
         }
       }

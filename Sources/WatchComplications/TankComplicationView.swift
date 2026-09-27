@@ -8,6 +8,11 @@ import WidgetKit
 /// asks for. Complications are system-tinted (a full-colour creature sprite
 /// would desaturate to a silhouette), so this leans on text + gauges, which
 /// read well under the tint.
+///
+/// The three families are SharedUI's `TankAccessory` views, which the Lock
+/// Screen's widgets draw too, so the wrist and the phone say today's walk one
+/// way: the ring is today's walk, the rectangular family adds it under the
+/// tank's bar, and the inline line says today's count.
 struct TankComplicationView: View {
 
     @Environment(\.widgetFamily) private var family
@@ -34,58 +39,33 @@ struct TankComplicationView: View {
 
     // MARK: Families
 
+    /// Today's walk while the tank has one to draw, a check once the goal is met,
+    /// and the tank's steps otherwise - an empty ring with no tank at all.
     private var circular: some View {
-        Gauge(value: metrics?.stepsFraction ?? 0) {
-            Image(systemName: "figure.walk")
-        }
-        .gaugeStyle(.accessoryCircularCapacity)
-        .tint(.green)
+        TankAccessory.Ring(walk: metrics?.walk, tankFraction: metrics?.stepsFraction ?? 0)
     }
 
+    /// The name and the day, the tank's bar, and today's walk under it.
     @ViewBuilder
     private var rectangular: some View {
         if let metrics {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 4) {
-                    metrics.nameText
-                        .font(.headline)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    Text("Complication.Day \(metrics.dayNumber)", bundle: .module)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                bar(icon: "figure.walk", value: metrics.stepsFraction, tint: .green)
-            }
+            TankAccessory.Rectangular(
+                name: metrics.nameText,
+                day: Text("Complication.Day \(metrics.dayNumber)", bundle: .module),
+                tankFraction: metrics.stepsFraction,
+                walk: metrics.walk
+            )
         } else {
             emptyLabel
         }
     }
 
-    /// A compact icon + progress bar on one line, keeping the rectangular
-    /// complication within its height. (The `.accessoryLinearCapacity` gauge
-    /// stacks the icon *above* the bar, which overflowed and clipped the title
-    /// row off the top when this family carried two bars.)
-    private func bar(icon: String, value: Double, tint: Color) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: icon)
-                .font(.caption2)
-                .frame(width: 14)
-            ProgressView(value: value)
-                .tint(tint)
-        }
-    }
-
+    /// Today's count against the goal, or how far the tank has been walked
+    /// without a walk to draw.
     @ViewBuilder
     private var inline: some View {
         if let metrics {
-            // Inline complications are a single line - show how far the tank
-            // has been walked, which is how far it is from completing.
-            Label {
-                Text(metrics.stepsFraction, format: .percent.precision(.fractionLength(0)))
-            } icon: {
-                Image(systemName: "figure.walk")
-            }
+            TankAccessory.Inline(tankFraction: metrics.stepsFraction, walk: metrics.walk)
         } else {
             emptyLabel
         }
@@ -108,6 +88,10 @@ struct TankComplicationView: View {
         let nameText: Text
         let dayNumber: Int
         let stepsFraction: Double
+        /// Today's walk, or `nil` for a family to draw exactly what it drew before
+        /// there was one: a completed tank, and a running one whose phone has not
+        /// read a walk (no step access, or a fresh install before its first read).
+        let walk: DailyWalk?
     }
 
     private var metrics: Metrics? {
@@ -122,7 +106,10 @@ struct TankComplicationView: View {
             stepsFraction: ProgressionBudgets.stepsFraction(
                 stepDelta: entry.snapshot.tankStepDelta,
                 tankOrdinal: tank.tankOrdinal
-            )
+            ),
+            // Already carried onto this entry's day by the provider, so drawn as
+            // it is, as the day counter is.
+            walk: entry.snapshot.dailyWalk
         )
     }
 }

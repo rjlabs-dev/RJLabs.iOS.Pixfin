@@ -61,60 +61,60 @@
       }
     },
     "Complication.Description" : {
-      "comment" : "Tank complication description shown in the watch-face gallery.",
+      "comment" : "Tank complication description shown in the watch-face gallery: the complication shows today's walk against the day's step goal, and the tank's steps progress.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Fortschritt deines Beckens bei den Schritten."
+            "value" : "Deine heutigen Schritte und der Fortschritt deines Beckens."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your tank's steps progress."
+            "value" : "Today's walk and your tank's progress."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los pasos de tu acuario."
+            "value" : "Tu paseo de hoy y el progreso de tu acuario."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les pas de votre aquarium."
+            "value" : "Votre marche du jour et la progression de votre aquarium."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I progressi in passi del tuo acquario."
+            "value" : "La camminata di oggi e i progressi del tuo acquario."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水槽の歩数の進み具合。"
+            "value" : "今日の歩数と水槽の進み具合。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O progresso de passos do seu aquário."
+            "value" : "Sua caminhada de hoje e o progresso do seu aquário."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一览鱼缸的步数进度。"
+            "value" : "一览今日步数与鱼缸进度。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一覽魚缸的步數進度。"
+            "value" : "一覽今日步數與魚缸進度。"
           }
         }
       }

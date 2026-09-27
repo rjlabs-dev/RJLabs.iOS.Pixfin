@@ -48,8 +48,9 @@ struct WalkPlanWordsTests {
     /// page's sentence and its "How we set it", and the tank's "Goal met" and time left, when the
     /// Progress tab did; the tab's daily goal, the ends of its bar and its goals met, when its
     /// share card did; and the tank's "Today 2,900 / 4,800", so the glance surfaces can say it
-    /// too. Every one must say itself in all nine localizations, since a missing key draws itself
-    /// on screen - and on the plan page it would do so over the water, before the price.
+    /// too, with its short form for the one-line ones. Every one must say itself in all nine
+    /// localizations, since a missing key draws itself on screen - and on the plan page it would
+    /// do so over the water, before the price.
     @Test("the plan's shared words resolve in all nine localizations")
     func sharedWordsResolveEverywhere() throws {
         let keys = [
@@ -65,6 +66,7 @@ struct WalkPlanWordsTests {
             "DailyWalk.GoalMet",
             "DailyWalk.TimeLeft %@",
             "DailyWalk.Today %@ %@",
+            "DailyWalk.Today.Short %@ %@",
             "DailyWalk.Today.Accessibility %@ %@",
         ]
         for localization in Self.localizations {
