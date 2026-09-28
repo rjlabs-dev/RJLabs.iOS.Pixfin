@@ -40,6 +40,9 @@ struct OnboardingConceptScreen: View {
     let turns: Int
     /// Holds the phone still, crossfading its screen instead of swinging it.
     let reduceMotion: Bool
+    /// The moment the phone's screens are dated from: the clock, or a snapshot's pinned day
+    /// (`OnboardingScreenContent.forcedToday`).
+    let now: Date
     /// The whole screen's height, safe areas included: the most the phone may take is half of it,
     /// and the ground runs this far on under the page, past the pinned bar and the home indicator.
     let fullScreenHeight: CGFloat
@@ -61,7 +64,7 @@ struct OnboardingConceptScreen: View {
             } else {
                 OnboardingConceptLayout(fullScreenHeight: fullScreenHeight) {
                     OnboardingConceptGround()
-                    OnboardingConceptWheel(turns: turns, reduceMotion: reduceMotion)
+                    OnboardingConceptWheel(turns: turns, reduceMotion: reduceMotion, now: now)
                     OnboardingConceptDots(turns: turns)
                     OnboardingConceptCopy(turns: turns, focusedStep: focusedStep, onStep: onStep)
                 }
@@ -287,17 +290,21 @@ struct OnboardingConceptWheel: View {
 
     let turns: Int
     let reduceMotion: Bool
+    /// The moment the phones' screens are dated from.
+    let now: Date
 
     var body: some View {
         GeometryReader { proxy in
             // Offered no height, the wheel draws nothing: the layout has dropped the phone.
             if proxy.size.height > 1 {
                 let phone = OnboardingConceptCarousel.phoneSize(forHeight: proxy.size.height)
+                // One reader for every phone on the wheel, so the three agree on the day.
+                let sample = OnboardingConceptSample(now: now)
                 Group {
                     if reduceMotion {
-                        stillPhone
+                        stillPhone(sample: sample)
                     } else {
-                        turningPhones(phone: phone, pageWidth: proxy.size.width)
+                        turningPhones(phone: phone, pageWidth: proxy.size.width, sample: sample)
                     }
                 }
                 .frame(width: phone.width, height: phone.height)
@@ -311,13 +318,13 @@ struct OnboardingConceptWheel: View {
 
     /// Three phones on the wheel, each keyed by the turn it belongs to, so a turn moves the two on
     /// screen round the hub and adds and drops the two off it where nobody can see.
-    private func turningPhones(phone: CGSize, pageWidth: CGFloat) -> some View {
+    private func turningPhones(phone: CGSize, pageWidth: CGFloat, sample: OnboardingConceptSample) -> some View {
         let hub = OnboardingConceptCarousel.hubDistance(phone: phone, pageWidth: pageWidth)
         let anchor = OnboardingConceptCarousel.hubAnchor(phone: phone, hubDistance: hub)
         return ZStack {
             ForEach(Array(OnboardingConceptCarousel.renderedTurns(around: turns)), id: \.self) { turn in
                 PhoneMockup {
-                    OnboardingConceptPhoneScreen(slide: OnboardingConceptSlide(turns: turn), reduceMotion: reduceMotion)
+                    OnboardingConceptPhoneScreen(slide: OnboardingConceptSlide(turns: turn), sample: sample, reduceMotion: reduceMotion)
                 }
                 .rotationEffect(OnboardingConceptCarousel.angle(ofTurn: turn, at: turns), anchor: anchor)
                 .transition(.identity)
@@ -327,11 +334,11 @@ struct OnboardingConceptWheel: View {
     }
 
     /// The phone under Reduce Motion: upright and still, its screen crossfading to the next slide's.
-    private var stillPhone: some View {
+    private func stillPhone(sample: OnboardingConceptSample) -> some View {
         let slide = OnboardingConceptSlide(turns: turns)
         return PhoneMockup {
             ZStack {
-                OnboardingConceptPhoneScreen(slide: slide, reduceMotion: reduceMotion)
+                OnboardingConceptPhoneScreen(slide: slide, sample: sample, reduceMotion: reduceMotion)
                     .id(slide)
                     .transition(.opacity)
             }

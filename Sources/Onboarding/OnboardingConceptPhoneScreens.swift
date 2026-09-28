@@ -1,4 +1,5 @@
 import AppDependencies
+import Charts
 import CreatureSimulation
 import Models
 import Progression
@@ -9,8 +10,8 @@ import TankBackground
 // MARK: - The screen for a slide
 
 /// The screen inside page one's phone for `slide`, laid out at `PhoneMockupGeometry.screen`:
-/// Pixfin's own tank, Progress tab and Gallery, drawn from the example reader in
-/// `OnboardingConceptSample`, each under the app's tab bar with its own tab selected.
+/// Pixfin's own tank, Progress tab and Gallery, drawn from the example reader in `sample`, each
+/// under the app's tab bar with its own tab selected.
 ///
 /// **Drawn rather than pictured.** Like the widget how-to's pictures of iOS, the screens are
 /// views, so they follow the reader's language and appearance where a screenshot is one of each.
@@ -27,13 +28,15 @@ import TankBackground
 struct OnboardingConceptPhoneScreen: View {
 
     let slide: OnboardingConceptSlide
+    /// The example reader, dated from the moment the phone is drawn.
+    let sample: OnboardingConceptSample
     /// The page's Reduce Motion, which the tank's water and creature take as the tank does.
     let reduceMotion: Bool
 
     var body: some View {
         switch slide {
-        case .tank:       OnboardingConceptTankScreen(reduceMotion: reduceMotion)
-        case .plan:       OnboardingConceptProgressScreen()
+        case .tank:       OnboardingConceptTankScreen(sample: sample, reduceMotion: reduceMotion)
+        case .plan:       OnboardingConceptProgressScreen(sample: sample)
         case .collection: OnboardingConceptGalleryScreen()
         }
     }
@@ -44,8 +47,8 @@ struct OnboardingConceptPhoneScreen: View {
 /// The tank tab with page one's betta in it, as the app draws it: the tank's water with its
 /// duckweed drifting and the betta swimming in it, and over them the tank's chrome - the
 /// creature's name and day beside the reminders, sound and share pills, the morph button, and
-/// the steps bar with today's walk in a glass panel above the tab bar. Four days into a first
-/// tank and a stage short of grown, with the sound on and the tour's reminder set.
+/// the steps bar with today's walk in a glass panel above the tab bar. Nine days into its tank
+/// and a stage short of grown, with the sound on and the tour's reminder set.
 ///
 /// **The water and the creature are the tank's own views.** `TankBackgroundView` draws the
 /// journey's water, particles and far-plane blobs, and `CreatureShowcaseView` swims the betta on
@@ -60,7 +63,14 @@ struct OnboardingConceptTankScreen: View {
 
     let reduceMotion: Bool
 
-    private let snapshot = OnboardingConceptSample.tank
+    private let sample: OnboardingConceptSample
+    private let snapshot: WatchTankSnapshot
+
+    init(sample: OnboardingConceptSample, reduceMotion: Bool) {
+        self.sample = sample
+        self.reduceMotion = reduceMotion
+        self.snapshot = sample.tank
+    }
 
     var body: some View {
         OnboardingConceptPhoneFrame(tab: .tank) {
@@ -206,7 +216,7 @@ struct OnboardingConceptTankScreen: View {
         .padding(.vertical, 8)
     }
 
-    /// "Day 4 · Sub-adult", the tank's own line.
+    /// "Day 9 · Sub-adult", the tank's own line.
     private var dayLine: some View {
         let stageName = stage.map { Text(LocalizedStringKey($0.nameKey), bundle: .sharedUI) } ?? Text(verbatim: "")
         return Text("Onboarding.Concept.Phone.DayStage \(snapshot.dayNumber) \(stageName)", bundle: .module)
@@ -251,10 +261,10 @@ struct OnboardingConceptTankScreen: View {
         .sceneOverlayBackdrop(brightInLightMode: false)
     }
 
-    /// Today's walk as the tank writes it: the ring, "Today 4,800 / 6,400" and the time left,
+    /// Today's walk as the tank writes it: the ring, "Today 3,120 / 6,300" and the time left,
     /// and under them what keeping it up buys the betta.
     private var walkRow: some View {
-        let walk = OnboardingConceptSample.walk
+        let walk = sample.walk
         return HStack(alignment: .top, spacing: 10) {
             DailyWalkRing(fraction: walk.fraction, isMet: walk.isMet, ground: .overWater(isBright: backdropIsBright))
                 .padding(.top, 1)
@@ -270,7 +280,7 @@ struct OnboardingConceptTankScreen: View {
                         statusText(walk)
                     }
                 }
-                if let projection = OnboardingConceptSample.projection {
+                if let projection = OnboardingConceptSample.projection(for: snapshot) {
                     projectionText(projection)
                         .font(.caption)
                         .sceneOverlayForegroundStyle(secondary: true)
@@ -312,8 +322,7 @@ struct OnboardingConceptTankScreen: View {
         case 1:
             return Text("Onboarding.Concept.Phone.Walk.Tomorrow", bundle: .module)
         default:
-            let today = PhoneMockupClock.date
-            let date = Calendar.current.date(byAdding: .day, value: days, to: today) ?? today
+            let date = sample.calendar.date(byAdding: .day, value: days, to: sample.now) ?? sample.now
             return Text("Onboarding.Concept.Phone.Walk.Weekday \(date, format: .dateTime.weekday(.wide))", bundle: .module)
         }
     }
@@ -364,132 +373,639 @@ private struct OnboardingConceptTankPills: View {
 
 // MARK: - The plan
 
-/// The Progress tab: the goals met this far over this week's rings, the plan from where it started
-/// to 8,000 steps a day, and the week's steps - the plan the tour promises, a few weeks in.
+/// The Progress tab scrolled down to the plan, as a reader sees it five weeks into one: the title in
+/// the navigation bar with the share button beside it, Your plan, Plan progress, Your companion, and
+/// the top of Your steps running on under the tab bar.
+///
+/// **Drawn to the tab's measurements** (`ProgressContent`, `YourPlanCard`, `PlanProgressCard`,
+/// `PlanProgressChart`, `CompanionCard`, `YourStepsCard`), which live in the Progress module this one
+/// does not link: the same fonts, spacing and ink, on the plain fill the phone gives a card where the
+/// tab uses a material. The words the tab shares with onboarding's plan page are the shared ones
+/// (`WalkPlanWords`, `WalkPlanHowWeSetIt`), and every number is `OnboardingConceptSample`'s: the tab's
+/// own arithmetic on the example reader's steps. When the tab's cards change, this is the copy to
+/// change with them.
+///
+/// **Scrolled past Goals met**, with the title in the bar rather than large, as the tab looks once a
+/// reader has looked down it: the plan is what the slide is about, and the count above it would push
+/// the chart and the companion off the phone.
 struct OnboardingConceptProgressScreen: View {
+
+    /// The example reader, dated from the moment the phone is drawn.
+    let sample: OnboardingConceptSample
+
+    private enum Metrics {
+        /// The tab's margin, and the space between its cards.
+        static let margin: CGFloat = 16
+        static let cardSpacing: CGFloat = 24
+        /// How far under the navigation bar's hairline the first card starts.
+        static let cardsTop: CGFloat = 12
+        /// Your steps under its title: its average and its week of bars, which fall past the foot
+        /// of the screen.
+        static let stepsCardRest: CGFloat = 200
+    }
 
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
+    @Environment(\.timeZone) private var timeZone
 
     var body: some View {
-        OnboardingConceptPhoneFrame(tab: .progress) {
+        let plan = sample.plan
+        OnboardingConceptPhoneFrame(tab: .progress, margin: 0, runsUnderTabBar: true) {
             Color(.systemBackground)
         } content: {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Onboarding.Concept.Phone.Tab.Progress", bundle: .module)
-                    .font(.largeTitle.bold())
-                    .padding(.horizontal, 4)
-                goalsMetCard
-                planCard
-                stepsCard
-                Spacer(minLength: 0)
-            }
-        }
-    }
-
-    /// "12 goals met" over the week, a weekday's initial over its ring: the Progress tab's first
-    /// card.
-    private var goalsMetCard: some View {
-        let initials = weekInitials
-        let week = OnboardingConceptSample.week
-        return VStack(alignment: .leading, spacing: 16) {
-            WalkPlanWords.goalsMet(OnboardingConceptSample.goalsMet)
-                .font(.title.weight(.bold).monospacedDigit())
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(Array(week.enumerated()), id: \.offset) { index, day in
-                    VStack(spacing: 8) {
-                        Text(verbatim: initials.indices.contains(index) ? initials[index] : "")
-                            .font(day.isToday ? Font.caption.weight(.bold) : Font.caption.weight(.medium))
-                            .foregroundStyle(day.isToday ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
-                        DailyWalkRing(fraction: day.fraction, isMet: day.isMet, ground: .plain, diameter: 30)
+            VStack(spacing: 0) {
+                OnboardingConceptNavigationBar(title: Text("Onboarding.Concept.Phone.Tab.Progress", bundle: .module))
+                VStack(alignment: .leading, spacing: Metrics.cardSpacing) {
+                    planCard(plan)
+                    planProgressCard(plan)
+                    if let companion = sample.companion {
+                        OnboardingConceptCompanionCard(companion: companion, sample: sample)
                     }
-                    .frame(maxWidth: .infinity)
+                    stepsCard
                 }
+                .padding(.horizontal, Metrics.margin)
+                .padding(.top, Metrics.cardsTop)
             }
+            // At its own height, running on past the foot of the screen as the tab's scrolling
+            // content does, rather than squeezed into it.
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .onboardingConceptCard()
     }
 
-    /// "6,400 steps a day" over the plan's bar, from where it started to 8,000.
-    private var planCard: some View {
+    // MARK: Your plan
+
+    /// "6,300 steps a day" under the title and the time today's walk has left, the plan's bar from
+    /// where it started to 8,000, the day it gets there, and how it is set.
+    private func planCard(_ plan: OnboardingConceptSample.Plan) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Onboarding.Concept.Phone.YourPlan", bundle: .module)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-            WalkPlanWords.dailyGoal(
-                Text(OnboardingConceptSample.planTodayGoal, format: .number)
-                    .font(.largeTitle.weight(.bold).monospacedDigit())
-            )
-            .font(.title3.weight(.semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            Capsule()
-                .fill(Color(.tertiarySystemFill))
-                .frame(height: 8)
-                .overlay(alignment: .leading) {
-                    GeometryReader { proxy in
-                        Capsule()
-                            .fill(Color.accentColor)
-                            .frame(width: max(8, proxy.size.width * OnboardingConceptSample.planFraction))
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    planTitle
+                    Spacer(minLength: 8)
+                    todayPill(plan.walk)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    planTitle
+                    todayPill(plan.walk)
+                }
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                WalkPlanWords.dailyGoal(
+                    Text(plan.todayGoal, format: .number).font(.largeTitle.weight(.bold).monospacedDigit())
+                )
+                .font(.title3.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 8) {
+                    OnboardingConceptPlanBar(fraction: plan.barFraction)
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        WalkPlanWords.barStart(Self.emphasized(plan.startGoal))
+                        Spacer(minLength: 0)
+                        WalkPlanWords.barTarget(Self.emphasized(WalkPlanProjection.targetSteps))
                     }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
                 }
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                WalkPlanWords.barStart(Self.emphasized(OnboardingConceptSample.planStartGoal))
-                Spacer(minLength: 0)
-                WalkPlanWords.barTarget(Self.emphasized(WalkPlanProjection.targetSteps))
+                targetLine(plan)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .font(.subheadline)
+            // The card's own disclosure, held closed. Nothing in the phone takes a tap.
+            WalkPlanHowWeSetIt(
+                isExpanded: .constant(false),
+                goalWindowDays: StepPace.windowDays,
+                target: WalkPlanProjection.targetSteps,
+                ink: .plain
+            )
+        }
+        .onboardingConceptCard()
+    }
+
+    private var planTitle: some View {
+        Text("Onboarding.Concept.Phone.YourPlan", bundle: .module)
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(.secondary)
-        }
-        .onboardingConceptCard()
     }
 
-    /// The week's steps as bars against the day's goal, a met day in the rings' green, and a day
-    /// still to come with no bar at all.
-    private var stepsCard: some View {
-        let initials = weekInitials
-        let week = OnboardingConceptSample.week
-        let goal = Double(OnboardingConceptSample.planTodayGoal)
-        let tallest = 1.25
-        return HStack(alignment: .bottom, spacing: 0) {
-            ForEach(Array(week.enumerated()), id: \.offset) { index, day in
-                VStack(spacing: 8) {
-                    Capsule()
-                        .fill(day.isMet ? Color.green : Color.accentColor.opacity(0.55))
-                        .frame(width: 22, height: max(0, 110 * min(tallest, stepsFraction(of: day, goal: goal)) / tallest))
-                        .frame(height: 110, alignment: .bottom)
-                    Text(verbatim: initials.indices.contains(index) ? initials[index] : "")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
+    /// Today's walk in the tank's own words: "about 35 min left", or "Goal met" behind a check.
+    private func todayPill(_ walk: DailyWalk) -> some View {
+        OnboardingConceptPill {
+            HStack(spacing: 5) {
+                if walk.isMet {
+                    Image(systemName: "checkmark.circle.fill")
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(Color.white, Color.green)
                 }
-                .frame(maxWidth: .infinity)
+                DailyWalkStatusText(isMet: walk.isMet, minutesLeft: walk.minutesLeft)
+                    .foregroundStyle(walk.isMet ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
             }
         }
+    }
+
+    /// "8,000 steps a day by Friday, 2 February, if you walk your plan", counted from today.
+    private func targetLine(_ plan: OnboardingConceptSample.Plan) -> Text {
+        WalkPlanWords.targetLine(
+            target: WalkPlanProjection.targetSteps,
+            daysToTarget: plan.daysToTarget,
+            from: plan.walk.day.start(in: counting) ?? sample.now,
+            locale: locale,
+            calendar: calendar,
+            timeZone: timeZone
+        )
+    }
+
+    // MARK: Plan progress
+
+    /// "45% of the way" beside the title, over the goal on every day of the plan and the rise from
+    /// today to 8,000.
+    private func planProgressCard(_ plan: OnboardingConceptSample.Plan) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    planProgressTitle
+                    Spacer(minLength: 8)
+                    percentPill(plan)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    planProgressTitle
+                    percentPill(plan)
+                }
+            }
+            OnboardingConceptPlanChart(
+                walked: plan.walked,
+                rise: plan.rise,
+                todayIndex: plan.todayIndex,
+                arrivalIndex: plan.arrivalIndex,
+                startDate: plan.startDay.start(in: counting) ?? sample.now,
+                locale: locale,
+                calendar: counting
+            )
+        }
         .onboardingConceptCard()
     }
 
-    /// How tall a day's bar is against its goal: a met day a little over it, and anything short
-    /// as far as it got.
-    private func stepsFraction(of day: OnboardingConceptSample.Day, goal: Double) -> Double {
-        guard goal > 0 else { return 0 }
-        return day.isMet ? 1.1 : day.fraction
+    private var planProgressTitle: some View {
+        Text("Onboarding.Concept.Phone.PlanProgress", bundle: .module)
+            .font(.title3.weight(.semibold))
+            .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The locale's single-letter weekday names, its first weekday first: "M", "月", "一".
-    private var weekInitials: [String] {
-        var writing = calendar
-        writing.locale = locale
-        let symbols = writing.veryShortStandaloneWeekdaySymbols
-        guard !symbols.isEmpty else { return [] }
-        let first = max(0, writing.firstWeekday - 1)
-        return (0..<symbols.count).map { symbols[(first + $0) % symbols.count] }
+    /// "45% of the way", behind a flag.
+    @ViewBuilder
+    private func percentPill(_ plan: OnboardingConceptSample.Plan) -> some View {
+        if let percent = plan.percentOfTheWay {
+            OnboardingConceptPill {
+                HStack(spacing: 5) {
+                    Image(systemName: "flag")
+                    Text(
+                        "Onboarding.Concept.Phone.PlanProgress.Percent \(Text(percent, format: .percent).fontWeight(.semibold).foregroundStyle(.primary))",
+                        bundle: .module
+                    )
+                }
+                .foregroundStyle(.secondary)
+            }
+        }
     }
 
-    /// A number the label around it is read with, the Progress tab's "Start: **4,800**".
+    // MARK: Your steps
+
+    /// The top of Your steps, its title and week menu, which is as far as the screen reaches: the
+    /// tab bar floats over it, and the rest of the card runs on past the foot of the screen.
+    private var stepsCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("Onboarding.Concept.Phone.YourSteps", bundle: .module)
+                    .font(.title3.weight(.semibold))
+                Spacer(minLength: 8)
+                // The week menu, as the tab's picker draws it.
+                HStack(spacing: 4) {
+                    Text("Onboarding.Concept.Phone.YourSteps.ThisWeek", bundle: .module)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.footnote.weight(.semibold))
+                }
+                .foregroundStyle(.tint)
+            }
+            Color.clear
+                .frame(height: Metrics.stepsCardRest)
+        }
+        .onboardingConceptCard()
+    }
+
+    // MARK: Pieces
+
+    /// The calendar the days are counted in, with the environment's time zone, as the tab counts
+    /// them.
+    private var counting: Calendar {
+        var counting = calendar
+        counting.timeZone = timeZone
+        return counting
+    }
+
+    /// A number the label around it is read with, the Progress tab's "Start: **4,900**".
     private static func emphasized(_ value: Int) -> Text {
         Text(value, format: .number)
             .fontWeight(.semibold)
             .foregroundStyle(.primary)
+    }
+}
+
+/// The navigation bar of a tab whose content has scrolled under it: the title in the middle, the
+/// share button in glass at the trailing end, and a hairline under the bar. Measured off a recording
+/// of the app's Progress tab: the bar is 54 pt tall under the status bar, its items centred in its
+/// top 44 pt, and the button 44 pt across and 20 pt in from the screen's edge.
+private struct OnboardingConceptNavigationBar: View {
+
+    let title: Text
+
+    private enum Metrics {
+        static let height: CGFloat = 54
+        static let itemsHeight: CGFloat = 44
+        static let buttonDiameter: CGFloat = 44
+        static let buttonInset: CGFloat = 20
+        static let glyphSize: CGFloat = 19
+        static let hairline: CGFloat = 0.5
+    }
+
+    var body: some View {
+        ZStack {
+            title
+                .font(.headline)
+                .lineLimit(1)
+                // Clear of the button on either side, as a bar keeps its title centred.
+                .padding(.horizontal, Metrics.buttonInset + Metrics.buttonDiameter + 8)
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: Metrics.glyphSize, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .frame(width: Metrics.buttonDiameter, height: Metrics.buttonDiameter)
+                    .onboardingConceptPhoneGlass(in: Circle(), .regular)
+            }
+            .padding(.trailing, Metrics.buttonInset)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: Metrics.itemsHeight)
+        .frame(height: Metrics.height, alignment: .top)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(Color(.separator))
+                .frame(height: Metrics.hairline)
+        }
+    }
+}
+
+/// The Progress tab's pill: a short fact in a grey capsule at a card's top-right (`PlanPill`).
+private struct OnboardingConceptPill<Content: View>: View {
+
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .font(.subheadline)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(Color(.tertiarySystemFill)))
+    }
+}
+
+/// Your plan's bar: a track from the start's goal to 8,000, filled to today's, never narrower than
+/// it is tall (`PlanBar`).
+private struct OnboardingConceptPlanBar: View {
+
+    let fraction: Double
+
+    private static let height: CGFloat = 8
+
+    var body: some View {
+        Capsule()
+            .fill(Color(.tertiarySystemFill))
+            .frame(height: Self.height)
+            .overlay(alignment: .leading) {
+                if fraction > 0 {
+                    GeometryReader { proxy in
+                        Capsule()
+                            .fill(Color.accentColor)
+                            .frame(width: max(Self.height, proxy.size.width * fraction))
+                    }
+                }
+            }
+    }
+}
+
+/// The line on Plan progress, drawn as the tab draws it (`PlanProgressChart`): the goal each day from
+/// the plan's first day to today, solid, over a soft fill; from today the rise to 8,000 a day,
+/// dashed; the target as a dashed rule; the start labelled with its number and the rule with its;
+/// and dates only at the start, today and the day the plan arrives.
+private struct OnboardingConceptPlanChart: View {
+
+    /// The goal each day from the plan's first day through today, `day` counted from the first.
+    let walked: [WalkPlanProjection.Point]
+    /// From today to the day the goal reaches the target; empty once it has.
+    let rise: [WalkPlanProjection.Point]
+    let todayIndex: Int
+    let arrivalIndex: Int?
+    /// The plan's first day, which `day` `0` is.
+    let startDate: Date
+    let locale: Locale
+    /// The calendar the days are counted and written in, its time zone set.
+    let calendar: Calendar
+
+    private static let height: CGFloat = 150
+    private static let minimumMargin = 400
+    private static let pointSize: CGFloat = 60
+
+    var body: some View {
+        let target = WalkPlanProjection.targetSteps
+        let steps = walked.map(\.steps) + rise.map(\.steps) + [target]
+        let low = steps.min() ?? target
+        let high = steps.max() ?? target
+        let margin = max(Self.minimumMargin, (high - low) / 4)
+        let bottom = max(0, low - margin)
+        let lastDay = max(1, arrivalIndex ?? todayIndex)
+        let start = walked.first
+        let today = walked.last
+        let startIsPastTarget = (start?.steps ?? 0) >= target
+        let endsOnTheRule = rise.isEmpty && (today?.steps ?? 0) >= target
+
+        Chart {
+            ForEach(walked, id: \.day) { point in
+                AreaMark(
+                    x: .value("Day", point.day),
+                    yStart: .value("Floor", bottom),
+                    yEnd: .value("Steps", point.steps)
+                )
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [Color.accentColor.opacity(0.3), Color.accentColor.opacity(0.02)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+
+                LineMark(
+                    x: .value("Day", point.day),
+                    y: .value("Steps", point.steps),
+                    series: .value("Plan", "walked")
+                )
+                .foregroundStyle(Color.accentColor)
+                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            }
+
+            ForEach(rise, id: \.day) { point in
+                LineMark(
+                    x: .value("Day", point.day),
+                    y: .value("Steps", point.steps),
+                    series: .value("Plan", "rise")
+                )
+                .foregroundStyle(Color.accentColor.opacity(0.6))
+                .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [5, 6]))
+            }
+
+            RuleMark(y: .value("Target", target))
+                .foregroundStyle(.secondary)
+                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                .annotation(position: endsOnTheRule ? .bottom : .top, alignment: .trailing, spacing: 4) {
+                    Text(target, format: .number)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+
+            if let start {
+                PointMark(
+                    x: .value("Day", start.day),
+                    y: .value("Steps", start.steps)
+                )
+                .foregroundStyle(Color.accentColor)
+                .symbolSize(Self.pointSize)
+                .annotation(position: startIsPastTarget ? .top : .bottom, alignment: .leading, spacing: 4) {
+                    Text(start.steps, format: .number)
+                        .font(.caption.weight(.semibold))
+                }
+            }
+
+            if let today, today.day != start?.day {
+                PointMark(
+                    x: .value("Day", today.day),
+                    y: .value("Steps", today.steps)
+                )
+                .foregroundStyle(Color.accentColor)
+                .symbolSize(Self.pointSize)
+            }
+        }
+        .chartXAxis {
+            AxisMarks(values: labelDays) { value in
+                if let day = value.as(Int.self) {
+                    AxisValueLabel(
+                        anchor: anchor(for: day, lastDay: lastDay),
+                        collisionResolution: .greedy(priority: priority(for: day))
+                    ) {
+                        Text(verbatim: label(for: day))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .chartYAxis(.hidden)
+        .chartXScale(domain: 0...lastDay, range: .plotDimension(padding: 8))
+        .chartYScale(domain: bottom...(high + margin))
+        .frame(height: Self.height)
+    }
+
+    /// The days that carry a date: the plan's first, today, and the day it arrives.
+    private var labelDays: [Int] {
+        Array(Set([0, todayIndex] + (arrivalIndex.map { [$0] } ?? []))).sorted()
+    }
+
+    /// Where a colliding label gives way: today's stays, then the start's, then the arrival's.
+    private func priority(for day: Int) -> Double {
+        if day == todayIndex { return 3 }
+        if day == 0 { return 2 }
+        return 1
+    }
+
+    /// The first day's label runs right from its point and the last's left from it.
+    private func anchor(for day: Int, lastDay: Int) -> UnitPoint {
+        if day == 0 { return .topLeading }
+        if day >= lastDay { return .topTrailing }
+        return .top
+    }
+
+    /// "Dec 5", "5. Dez.", "12月5日": the day `day` days into the plan.
+    private func label(for day: Int) -> String {
+        let date = calendar.date(byAdding: .day, value: day, to: startDate) ?? startDate
+        var style = Date.FormatStyle.dateTime.month(.abbreviated).day().locale(locale)
+        style.calendar = calendar
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
+    }
+}
+
+/// Your companion, drawn as the tab draws it (`CompanionCard`): the card's title, the creature's name
+/// large, its species and today's stage, and its ladder - every stage in a disc, those reached in
+/// colour with the day under them, today's ringed, and the next faded with the day walking the plan
+/// gets it there. The betta's five stages spread across the card, as they do on every phone.
+private struct OnboardingConceptCompanionCard: View {
+
+    let companion: OnboardingConceptSample.Companion
+    /// The example reader, whose today the next stage's day is counted from.
+    let sample: OnboardingConceptSample
+
+    @Environment(\.calendar) private var calendar
+    @Environment(\.timeZone) private var timeZone
+
+    private enum Metrics {
+        static let discDiameter: CGFloat = 44
+        static let discInset: CGFloat = 5
+        static let ringWidth: CGFloat = 2.5
+        static let lineWidth: CGFloat = 2
+        static let fadedOpacity: Double = 0.3
+        static let minimumColumnWidth: CGFloat = 48
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Onboarding.Concept.Phone.Companion", bundle: .module)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                nameText
+                    .font(.title2.weight(.bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(
+                    "Onboarding.Concept.Phone.Companion.SpeciesStage \(companion.species.displayNameText) \(stageName(companion.currentStage))",
+                    bundle: .module
+                )
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(companion.stages) { stage in
+                    column(stage)
+                        .frame(minWidth: Metrics.minimumColumnWidth, maxWidth: .infinity, alignment: .top)
+                        .background(alignment: .top) { connector(stage) }
+                }
+            }
+        }
+        .onboardingConceptCard()
+    }
+
+    /// The name the reader gave the creature, or its species' name for one they never renamed.
+    private var nameText: Text {
+        companion.name.isEmpty ? companion.species.displayNameText : Text(verbatim: companion.name)
+    }
+
+    /// A stage's disc over its caption.
+    private func column(_ stage: OnboardingConceptSample.Companion.Stage) -> some View {
+        VStack(spacing: 6) {
+            disc(stage)
+            caption(stage)
+                .font(stage.isCurrent ? Font.caption2.weight(.semibold) : Font.caption2)
+                .foregroundStyle(stage.isCurrent ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 2)
+    }
+
+    /// The stage's sprite in a disc: in colour once reached, faded until then, and ringed in the tint
+    /// for today's stage. Opaque, so the line the discs sit on passes behind each one, and a shade
+    /// off the card's fill, as the tab's disc is off its material.
+    private func disc(_ stage: OnboardingConceptSample.Companion.Stage) -> some View {
+        sprite(stage.stage)
+            .padding(Metrics.discInset)
+            .frame(width: Metrics.discDiameter, height: Metrics.discDiameter)
+            .opacity(stage.isReached ? 1 : Metrics.fadedOpacity)
+            .background {
+                Circle()
+                    .fill(Color(.secondarySystemBackground))
+                    .overlay { Circle().fill(Color.primary.opacity(0.04)) }
+            }
+            .overlay {
+                if stage.isCurrent {
+                    Circle().strokeBorder(Color.accentColor, lineWidth: Metrics.ringWidth)
+                }
+            }
+    }
+
+    private func sprite(_ stage: GrowthStage) -> some View {
+        Group {
+            if let art = companion.species.image(.stage(stage)) {
+                art.resizable().scaledToFit()
+            } else {
+                Image(systemName: companion.species.symbolPlaceholder)
+                    .font(.system(size: 18, weight: .regular))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Under a stage: the day it was reached, the day walking the plan reaches the next, or nothing.
+    @ViewBuilder
+    private func caption(_ stage: OnboardingConceptSample.Companion.Stage) -> some View {
+        switch stage.status {
+        case let .reached(day?):
+            Text(day.start(in: counting) ?? sample.now, format: .dateTime.month(.abbreviated).day())
+        case let .next(days?):
+            when(days)
+        case .reached(nil), .next(nil), .later:
+            EmptyView()
+        }
+    }
+
+    /// "Today", "Tomorrow" or "By Thursday".
+    private func when(_ days: Int) -> Text {
+        switch days {
+        case ...0:
+            return Text("Onboarding.Concept.Phone.Companion.Today", bundle: .module)
+        case 1:
+            return Text("Onboarding.Concept.Phone.Companion.Tomorrow", bundle: .module)
+        default:
+            let today = sample.today.start(in: counting) ?? sample.now
+            let day = counting.date(byAdding: .day, value: days, to: today) ?? today
+            return Text("Onboarding.Concept.Phone.Companion.Weekday \(day, format: .dateTime.weekday(.wide))", bundle: .module)
+        }
+    }
+
+    /// The line the discs sit on, half on either side of each disc, in the tint as far as the
+    /// creature has come and faint beyond it.
+    private func connector(_ stage: OnboardingConceptSample.Companion.Stage) -> some View {
+        let stages = companion.stages
+        let isFirst = stage.index == 0
+        let isLast = stage.index == stages.count - 1
+        let nextIsReached = stages.indices.contains(stage.index + 1) && stages[stage.index + 1].isReached
+        return HStack(spacing: 0) {
+            Rectangle().fill(isFirst ? Color.clear : lineColor(reached: stage.isReached))
+            Rectangle().fill(isLast ? Color.clear : lineColor(reached: nextIsReached))
+        }
+        .frame(height: Metrics.lineWidth)
+        .padding(.top, (Metrics.discDiameter - Metrics.lineWidth) / 2)
+    }
+
+    private func lineColor(reached: Bool) -> Color {
+        reached ? Color.accentColor : Color(.systemFill)
+    }
+
+    /// A growth stage's name, from the catalog every screen that names one reads.
+    private func stageName(_ stage: GrowthStage) -> Text {
+        Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI)
+    }
+
+    /// The calendar the days are read in, with the environment's time zone.
+    private var counting: Calendar {
+        var counting = calendar
+        counting.timeZone = timeZone
+        return counting
     }
 }
 
@@ -599,7 +1115,7 @@ struct OnboardingConceptGalleryScreen: View {
 
 /// Where things sit on the 430 x 932 pt screen, as a 6.7-inch iPhone lays out a tab of the app:
 /// the status bar and Dynamic Island above, and the tab bar floating over the foot of the screen,
-/// where a tab's content stops at its top edge.
+/// where a tab's content stops at its top edge or, scrolling, runs on under it.
 ///
 /// **Measured off a recording of the app** on a Pro Max, whose pills came out at the tank's own
 /// 52 and 38 pt, so the rest could be read in points too.
@@ -615,24 +1131,52 @@ private enum OnboardingConceptPhoneMetrics {
     static var safeAreaBottom: CGFloat { tabBarHeight + tabBarBottomGap }
     /// The margin every screen's content keeps from the screen's sides, the tank's included.
     static let margin: CGFloat = 20
+    /// How much the tab bar's glass blurs the content that scrolls under it.
+    static let tabBarBlur: CGFloat = 10
+
+    /// The tab bar's size and where its centre is.
+    static var tabBarSize: CGSize {
+        CGSize(width: PhoneMockupGeometry.screen.width - 2 * tabBarMargin, height: tabBarHeight)
+    }
+
+    static var tabBarCentre: CGPoint {
+        let screen = PhoneMockupGeometry.screen
+        return CGPoint(x: screen.width / 2, y: screen.height - tabBarBottomGap - tabBarHeight / 2)
+    }
 }
 
 /// A tab of the app on the phone: its background under everything, its content inside the safe
 /// areas, the tab bar floating over the foot of the screen with `tab` selected, and the status bar.
+///
+/// **A scrolling tab's content runs on under the tab bar** (`runsUnderTabBar`), off the foot of the
+/// screen, and the bar's glass shows it blurred: the page is drawn a second time, blurred and cut to
+/// the bar's shape, under the bar's fill. Real glass blurs whatever is behind it; the drawn glass is
+/// a fill and a rim (`OnboardingConceptPhoneGlass`), which over sharp words would leave them sharp
+/// under the tab names.
 private struct OnboardingConceptPhoneFrame<Background: View, Content: View>: View {
 
     private typealias Metrics = OnboardingConceptPhoneMetrics
 
     let tab: OnboardingConceptTabBar.Tab
+    /// How far the content keeps from the screen's sides: the tank's margin, or none for a screen
+    /// that sets its own.
+    let margin: CGFloat
+    /// Whether the content runs on under the tab bar and off the foot of the screen, as a
+    /// scrolling tab's does, rather than stopping at the bar's top edge.
+    let runsUnderTabBar: Bool
     let background: Background
     let content: Content
 
     init(
         tab: OnboardingConceptTabBar.Tab,
+        margin: CGFloat = OnboardingConceptPhoneMetrics.margin,
+        runsUnderTabBar: Bool = false,
         @ViewBuilder background: () -> Background,
         @ViewBuilder content: () -> Content
     ) {
         self.tab = tab
+        self.margin = margin
+        self.runsUnderTabBar = runsUnderTabBar
         self.background = background()
         self.content = content()
     }
@@ -640,21 +1184,41 @@ private struct OnboardingConceptPhoneFrame<Background: View, Content: View>: Vie
     var body: some View {
         let screen = PhoneMockupGeometry.screen
         ZStack(alignment: .topLeading) {
+            page
+            if runsUnderTabBar {
+                // Flattened before it is blurred. Without the group SwiftUI hands the blur to each
+                // word and shape on the page separately, and blurred one at a time as opaque the
+                // words under the bar came out as solid boxes of their own colour. As one image
+                // the page's own background keeps the sharp page under it from showing through.
+                page
+                    .compositingGroup()
+                    .blur(radius: Metrics.tabBarBlur)
+                    .mask {
+                        Capsule()
+                            .frame(width: Metrics.tabBarSize.width, height: Metrics.tabBarSize.height)
+                            .position(Metrics.tabBarCentre)
+                    }
+            }
+            OnboardingConceptTabBar(selected: tab)
+                .frame(width: Metrics.tabBarSize.width, height: Metrics.tabBarSize.height)
+                .position(Metrics.tabBarCentre)
+            // In the colour the system gives it: black in Light mode, white in Dark.
+            StatusBarMockup(leading: .time, ink: .primary)
+        }
+        .frame(width: screen.width, height: screen.height)
+    }
+
+    /// The background, and the content over it inside the safe areas.
+    private var page: some View {
+        let screen = PhoneMockupGeometry.screen
+        return ZStack(alignment: .topLeading) {
             background
                 .frame(width: screen.width, height: screen.height)
             content
-                .padding(.horizontal, Metrics.margin)
+                .padding(.horizontal, margin)
                 .padding(.top, Metrics.safeAreaTop)
-                .padding(.bottom, Metrics.safeAreaBottom)
+                .padding(.bottom, runsUnderTabBar ? 0 : Metrics.safeAreaBottom)
                 .frame(width: screen.width, height: screen.height, alignment: .top)
-            OnboardingConceptTabBar(selected: tab)
-                .frame(width: screen.width - 2 * Metrics.tabBarMargin, height: Metrics.tabBarHeight)
-                .position(
-                    x: screen.width / 2,
-                    y: screen.height - Metrics.tabBarBottomGap - Metrics.tabBarHeight / 2
-                )
-            // In the colour the system gives it: black in Light mode, white in Dark.
-            StatusBarMockup(leading: .time, ink: .primary)
         }
         .frame(width: screen.width, height: screen.height)
     }

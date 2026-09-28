@@ -142,36 +142,146 @@ enum OnboardingConceptCarousel {
 // MARK: - What the screens show
 
 /// The numbers the three screens in the phone draw, in one place so the screens tell one story:
-/// the tank's walk is the plan's goal for today, and the plan's week ends on that walk.
+/// an example reader five weeks into their plan, on the ninth day of raising a betta, today.
 ///
-/// **Every figure is the app's own arithmetic on an example reader**, which is the rule for any
-/// number the tour shows. The tank is the placement page's sample tank - page one's betta a stage
-/// short of grown, four days into a first tank, three quarters of the way through a walk of
-/// 4,800 of 6,400 steps - and the plan rises from 4,800 a day to that 6,400 by the plan's own
-/// rise, which is half the way to 8,000.
-enum OnboardingConceptSample {
+/// **Only the steps are written down** (`dailySteps`), and every figure on the screens is the
+/// app's own arithmetic on them, which is the rule for any number the tour shows. The tank's
+/// count and its day, the days its betta reached each stage, today's walk and its goal, the goal
+/// the plan started at and every one since, how far it has come and the day it reaches 8,000 are
+/// all worked out by the code the tank and the Progress tab run (`WalkPlanHistory`,
+/// `WalkPlanProjection`, `StageDays`, `DailyWalkProjection`), so the screens agree with each other
+/// and with the app, and change together.
+///
+/// **Dated from the moment the phone is drawn** (`now`), so the days on its screens are the
+/// reader's own - the plan started five weeks before today, the betta became a sub-adult
+/// yesterday, and the plan reaches 8,000 on a day still to come - rather than a fixed calendar
+/// that ages with the build. The steps are kept by how many days ago they were walked, so the
+/// numbers are the same on every day and only the dates move. Snapshots pin the moment
+/// (`OnboardingScreenContent.forcedToday`).
+///
+/// **Shaped to read as somebody's real weeks**, since a plan that climbs in a straight line from
+/// round number to round number reads as a demo: a short day or two every week and a long walk
+/// most weeks, two quiet days in a row that pull the goal back for a week and a long walk that
+/// lifts it again, and a morning's steps by the phone's 9:41. So the goal climbs unevenly from
+/// 4,900 a day to 6,300, 45% of the way to 8,000, and the betta is a stage short of grown on day
+/// 9, with a day's walk to go.
+struct OnboardingConceptSample: Sendable {
 
-    /// The first slide's tank: page one's betta in the water its carousel tank is drawn in,
-    /// `quiet-pond`, as the placement page builds its tank.
-    static var tank: WatchTankSnapshot {
-        OnboardingShowcase.placementSnapshot(
-            species: OnboardingShowcase.pageOneSpecies,
-            name: nil,
-            journeyID: BundledJourneyRepository.JourneyID.quietPond,
-            now: PhoneMockupClock.date
-        )
+    // MARK: The reader's walking
+
+    /// The steps the reader walked each day, oldest first, the last being today's by 9:41: the
+    /// week before their plan, which set its first goal, then the plan's five weeks. A row a week,
+    /// each starting on today's weekday.
+    static let dailySteps = [
+        4_210, 3_760, 4_830, 4_520, 5_340, 3_480, 4_660, // The week before the plan: 4,400 a day.
+        5_710, 3_240, 5_880, 5_390, 6_620, 2_480, 5_510,
+        6_090, 3_380, 6_170, 5_820, 6_790, 2_760, 5_870,
+        6_240, 3_810, 6_460, 5_930, 7_020, 3_050, 3_870, // The last two: two quiet days in a row.
+        6_330, 3_920, 6_540, 6_020, 7_310, 3_410, 6_940, // The last: a long walk, the betta's first day.
+        6_610, 3_870, 6_720, 6_280, 7_390, 3_260, 6_560,
+        3_120, // Today, so far.
+    ]
+
+    /// How many days ago the plan started: five weeks, the day after the first row.
+    static let planAgeDays = 35
+
+    /// The moment the phone shows: the day its screens are dated from.
+    let now: Date
+    /// The calendar the reader's days are counted in, as the tank and the Progress tab count them.
+    let calendar: Calendar
+    /// Today: `now`'s day.
+    let today: DayKey
+    /// The plan over the reader's days: the goal on each, set as the tank sets today's.
+    let history: WalkPlanHistory
+
+    init(now: Date, calendar: Calendar = .current) {
+        let today = DayKey(now, calendar: calendar)
+        let last = Self.dailySteps.count - 1
+        let dailyCounts = Self.dailySteps.enumerated().compactMap { index, count in
+            today.adding(days: index - last, in: calendar).map { DayCount(day: $0, count: count) }
+        }
+        self.now = now
+        self.calendar = calendar
+        self.today = today
+        self.history = WalkPlanHistory(dailyCounts: dailyCounts, activity: nil, calendar: calendar)
     }
 
-    /// Today's walk on the tank, which the plan's week ends on.
-    static var walk: DailyWalk {
-        tank.dailyWalk ?? DailyWalk(day: DayKey(PhoneMockupClock.date), steps: 4_800, goal: 6_400)
+    /// The reader's days as Health would return them: one a day, oldest first, ending today.
+    var dailyCounts: [DayCount] { history.dailyCounts }
+
+    /// The day the plan started.
+    var planStart: DayKey { today.adding(days: -Self.planAgeDays, in: calendar) ?? today }
+
+    /// Today's walk, 3,120 of 6,300: the tank's ring and line under its steps bar, and the number
+    /// Your plan leads with.
+    var walk: DailyWalk {
+        DailyWalk(day: today, steps: history.steps(on: today), goal: history.goal(on: today))
+    }
+
+    // MARK: The tank
+
+    /// The betta's tank is the one after the eleven creatures the Gallery counts, so it asks for the
+    /// 60,000 steps every tank from the third on does.
+    static var tankOrdinal: Int { speciesCollected + 1 }
+
+    /// How many days ago the betta's tank started: eight, the morning of a long walk, so today is
+    /// its day 9.
+    static let tankAgeDays = 8
+
+    /// The same tank whenever the phone is drawn, rather than a new one each time.
+    private static let tankID = UUID(uuidString: "5A3B7C1E-9D24-4F6A-8B0E-2C7D1F4E6A93") ?? UUID()
+
+    /// When it started: 7:52 that morning, before any of the day's steps.
+    var tankStartedAt: Date {
+        let day = today.adding(days: -Self.tankAgeDays, in: calendar)?.start(in: calendar) ?? now
+        return calendar.date(byAdding: DateComponents(hour: 7, minute: 52), to: day) ?? day
+    }
+
+    /// The tank's days, from its first through today, as `HealthKitService.dailySteps(since:to:)`
+    /// returns them. It started before the day's walking, so its first day holds all of it.
+    var tankDays: [DayCount] {
+        let first = DayKey(tankStartedAt, calendar: calendar)
+        return dailyCounts.filter { $0.day >= first }
+    }
+
+    /// The first slide's tank: page one's betta in Quiet Pond's water, carrying the steps it has
+    /// seen - 50,750 of 60,000, a stage short of grown - and today's walk. Unnamed, so it carries its
+    /// species' name, as a creature the reader never renamed does.
+    var tank: WatchTankSnapshot {
+        guard let species = OnboardingShowcase.pageOneSpecies else { return .empty }
+        let journeys = BundledJourneyRepository()
+        let journey = journeys.journey(id: BundledJourneyRepository.JourneyID.quietPond)
+            ?? journeys.defaultJourney(for: species.theme)
+        let tank = Tank(
+            id: Self.tankID,
+            startedAt: tankStartedAt,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: Self.tankOrdinal,
+            companionSpecies: species,
+            journeyID: journey.id,
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
+            stepsSegmentsPerBar: journey.segmentsPerBar
+        )
+        return .make(
+            tank: tank,
+            currentLifetimeSteps: tankDays.reduce(0) { $0 + $1.count },
+            dailyWalk: walk,
+            creaturesRaised: Self.tankOrdinal - 1,
+            daysActive: Self.dailySteps.count,
+            now: now,
+            calendar: calendar
+        )
     }
 
     /// What keeping today's walk up buys the betta, which the tank writes under the walk: the
     /// tank's own `DailyWalkProjection`, for this tank and this walk. The betta grows up tomorrow.
-    static var projection: DailyWalkProjection? {
-        let snapshot = Self.tank
-        guard let running = snapshot.tank else { return nil }
+    var projection: DailyWalkProjection? {
+        Self.projection(for: tank)
+    }
+
+    /// The projection for `snapshot`, for a screen that already holds the tank.
+    static func projection(for snapshot: WatchTankSnapshot) -> DailyWalkProjection? {
+        guard let running = snapshot.tank, let walk = snapshot.dailyWalk else { return nil }
         return DailyWalkProjection(
             walk: walk,
             stepDelta: snapshot.tankStepDelta,
@@ -180,43 +290,136 @@ enum OnboardingConceptSample {
         )
     }
 
-    /// The daily goal the plan started at, the tour's own example on its plan page.
-    static let planStartGoal = 4_800
+    // MARK: The Progress tab
 
-    /// Today's goal: the walk's.
-    static var planTodayGoal: Int { walk.goal }
+    /// Your plan and Plan progress, worked out as the Progress tab works them out (`ProgressPlan`,
+    /// which the phone cannot link): today's goal, the goal on the plan's first day, the goal on
+    /// every day since, and where walking the plan leads from today.
+    struct Plan: Equatable, Sendable {
+        /// Today's walk, whose goal is the number Your plan leads with.
+        let walk: DailyWalk
+        /// The plan's first day, which the chart's first date is.
+        let startDay: DayKey
+        /// The goal on that day: the left end of Your plan's bar, and the chart's first point.
+        let startGoal: Int
+        /// The goal each day from the first through today, counted from the first: the chart's
+        /// solid line.
+        let walked: [WalkPlanProjection.Point]
+        /// From today to the day the goal reaches 8,000, on the same count: the dashed line.
+        let rise: [WalkPlanProjection.Point]
+        let todayIndex: Int
+        /// How many days from today walking the plan takes the goal to 8,000, or `nil` once there.
+        let daysToTarget: Int?
 
-    /// How far the plan's bar is filled: from where it started to 8,000, the Progress tab's rule.
-    static var planFraction: Double {
-        WalkPlanProjection.fractionOfTheWay(fromGoal: planStartGoal, toGoal: planTodayGoal)
+        var todayGoal: Int { walk.goal }
+
+        /// How far the goal has come toward 8,000, in whole percent: Plan progress's pill.
+        var percentOfTheWay: Int? {
+            WalkPlanProjection.percentOfTheWay(fromGoal: startGoal, toGoal: todayGoal)
+        }
+
+        /// How much of Your plan's bar is filled.
+        var barFraction: Double {
+            WalkPlanProjection.fractionOfTheWay(fromGoal: startGoal, toGoal: todayGoal)
+        }
+
+        /// The day the dashed line reaches 8,000, on the chart's count.
+        var arrivalIndex: Int? {
+            daysToTarget.map { todayIndex + $0 }
+        }
     }
 
-    /// The goals met since the plan started: two and a half weeks of a plan mostly walked.
-    static let goalsMet = 12
-
-    /// One day of the Progress tab's week, as its ring draws it.
-    struct Day: Hashable, Sendable {
-        /// How much of the day's goal was walked.
-        let fraction: Double
-        /// The day met its goal, which draws the check.
-        let isMet: Bool
-        /// Today, whose initial is drawn bold.
-        let isToday: Bool
+    /// The plan five weeks in: 4,900 a day on its first day, 6,300 today, 45% of the way, and 8,000
+    /// in 24 days.
+    var plan: Plan {
+        let walk = self.walk
+        let goals = history.goals(from: planStart, through: today)
+        let todayIndex = max(0, goals.count - 1)
+        let daysToTarget = WalkPlanProjection.daysToTarget(fromGoal: walk.goal)
+        let rise = daysToTarget == nil ? [] : WalkPlanProjection.curve(startingAt: walk.goal).map {
+            WalkPlanProjection.Point(day: todayIndex + $0.day, steps: $0.steps)
+        }
+        return Plan(
+            walk: walk,
+            startDay: planStart,
+            startGoal: goals.first?.count ?? walk.goal,
+            walked: goals.enumerated().map { WalkPlanProjection.Point(day: $0.offset, steps: $0.element.count) },
+            rise: rise,
+            todayIndex: todayIndex,
+            daysToTarget: daysToTarget
+        )
     }
 
-    /// This week in the locale's order: four days met, one short of its goal, today as far as the
-    /// tank's walk has got, and a day still to come.
-    static var week: [Day] {
-        [
-            Day(fraction: 1, isMet: true, isToday: false),
-            Day(fraction: 1, isMet: true, isToday: false),
-            Day(fraction: 0.6, isMet: false, isToday: false),
-            Day(fraction: 1, isMet: true, isToday: false),
-            Day(fraction: 1, isMet: true, isToday: false),
-            Day(fraction: walk.fraction, isMet: walk.isMet, isToday: true),
-            Day(fraction: 0, isMet: false, isToday: false),
-        ]
+    /// Your companion, worked out as the Progress tab works it out (`ProgressCompanion`): the betta
+    /// at every stage of its ladder, each one reached with the day it was reached, and the next with
+    /// the day walking the plan gets it there.
+    struct Companion: Equatable, Sendable {
+
+        enum Status: Equatable, Sendable {
+            /// Reached, on this day.
+            case reached(DayKey?)
+            /// The stage after today's, and how many days walking the plan takes to reach it.
+            case next(daysFromToday: Int?)
+            /// Further up the ladder.
+            case later
+        }
+
+        struct Stage: Equatable, Sendable, Identifiable {
+            let index: Int
+            let stage: GrowthStage
+            let status: Status
+            /// Today's stage, which the ladder rings.
+            let isCurrent: Bool
+
+            var id: Int { index }
+
+            var isReached: Bool {
+                if case .reached = status { true } else { false }
+            }
+        }
+
+        let species: Species
+        /// The name the reader gave it; empty for the unnamed betta, which carries its species'.
+        let name: String
+        let currentIndex: Int
+        let stages: [Stage]
+
+        var currentStage: GrowthStage { species.growthStage(at: currentIndex) }
     }
+
+    /// The betta's ladder: a hatchling on the tank's first day, then a stage every two or three
+    /// days, a sub-adult yesterday, and grown up tomorrow.
+    var companion: Companion? {
+        let snapshot = tank
+        guard let running = snapshot.tank else { return nil }
+        let growth = StageDays(
+            dailySteps: tankDays,
+            tank: running,
+            stepDelta: snapshot.tankStepDelta,
+            today: today,
+            calendar: calendar
+        )
+        let next = Self.projection(for: snapshot)?.daysFromToday
+        let stages = running.companionSpecies.growthStages.enumerated().map { index, stage in
+            let status: Companion.Status
+            if index <= growth.currentIndex {
+                status = .reached(growth.days[index])
+            } else if index == growth.currentIndex + 1 {
+                status = .next(daysFromToday: next)
+            } else {
+                status = .later
+            }
+            return Companion.Stage(index: index, stage: stage, status: status, isCurrent: index == growth.currentIndex)
+        }
+        return Companion(
+            species: running.companionSpecies,
+            name: running.companionName,
+            currentIndex: growth.currentIndex,
+            stages: stages
+        )
+    }
+
+    // MARK: The Gallery
 
     /// The Gallery's count: eleven species raised of every one in the catalog.
     static let speciesCollected = 11

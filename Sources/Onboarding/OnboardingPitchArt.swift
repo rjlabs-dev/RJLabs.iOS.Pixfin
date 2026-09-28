@@ -264,8 +264,8 @@ enum OnboardingShowcase {
 
         /// The steps that put `species` at its second-to-last growth stage: past the last
         /// line but one on a first tank's bar, a fifth of the way on towards a full bar. For
-        /// the betta, with four growth lines, that is 32,000 of 40,000 - the sub-adult page
-        /// one's phone shows, and the tank the widget page drew.
+        /// the betta, with four growth lines, that is 32,000 of 40,000 - the sub-adult the
+        /// widget page drew.
         ///
         /// **Short of grown, on purpose, whatever the species.** Grown is a full bar, and a
         /// full bar is a finished tank, whose tile reads "Tank complete!" - an ending, on a

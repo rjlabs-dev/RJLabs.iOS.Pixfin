@@ -198,38 +198,169 @@ struct OnboardingConceptCarouselTests {
 
     // MARK: The example reader
 
-    /// The first screen is the placement page's tank - page one's betta a stage short of grown,
-    /// four days into a first tank - and its walk is the plan's goal for today on the second.
-    @Test("page one's screens tell one story: the betta's tank, its walk as today's goal, a plan half way")
+    /// The moment the example reader is drawn at here: Thursday, 24 September 2026, at noon UTC,
+    /// the day the snapshot suite pins page one to. Every number below holds on any day; only the
+    /// dates move (`sampleIsDatedFromItsMoment`).
+    private static let now = Date(timeIntervalSince1970: 1_790_251_200)
+    private static let sample = OnboardingConceptSample(now: now)
+
+    /// The first screen is page one's betta, nine days into its tank and a stage short of grown, and
+    /// its walk is the plan's goal for today on the second: one reader on both screens.
+    @Test("page one's screens tell one story: the betta's tank, its walk as today's goal")
     func sampleTellsOneStory() throws {
-        let snapshot = OnboardingConceptSample.tank
+        let sample = Self.sample
+        let snapshot = sample.tank
         let tank = try #require(snapshot.tank)
         let species = tank.companionSpecies
         #expect(species.id == OnboardingShowcase.pageOneSpeciesID)
         #expect(tank.journeyID == BundledJourneyRepository.JourneyID.quietPond)
         #expect(!tank.isCompleted)
         #expect(snapshot.stageIndex == species.stageCount - 2, "the betta is drawn at stage \(snapshot.stageIndex)")
-        #expect(snapshot.dayNumber == 4)
+        #expect(snapshot.dayNumber == OnboardingConceptSample.tankAgeDays + 1)
+        #expect(snapshot.dayNumber == 9)
+
+        // The tank's count is the reader's steps since it started, and those are the history's.
+        let tankSteps = sample.tankDays.reduce(0) { $0 + $1.count }
+        #expect(snapshot.tankStepDelta == tankSteps)
+        #expect(snapshot.tankStepDelta == 50_750)
+        #expect(ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal) == 60_000)
+        // The creatures raised before it are the Gallery's, one of each species it counts.
+        #expect(snapshot.creaturesRaised == OnboardingConceptSample.speciesCollected)
+        for day in sample.tankDays {
+            #expect(sample.history.steps(on: day.day) == day.count)
+        }
+        // The same tank whenever the phone is drawn.
+        #expect(tank.id == sample.tank.tank?.id)
 
         let walk = try #require(snapshot.dailyWalk)
-        #expect(OnboardingConceptSample.walk == walk)
+        #expect(sample.walk == walk)
         #expect(!walk.isMet)
-        #expect(OnboardingConceptSample.planTodayGoal == walk.goal)
-        #expect(OnboardingConceptSample.planStartGoal < OnboardingConceptSample.planTodayGoal)
-        #expect(abs(OnboardingConceptSample.planFraction - 0.5) < 0.000_1)
+        #expect(sample.plan.walk == walk)
+        #expect(sample.plan.todayGoal == walk.goal)
+    }
 
-        let week = OnboardingConceptSample.week
-        #expect(week.count == 7)
-        #expect(week.filter { $0.isToday }.count == 1)
-        let today = try #require(week.first { $0.isToday })
-        #expect(abs(today.fraction - walk.fraction) < 0.000_1)
-        #expect(today.isMet == walk.isMet)
-        // A met day is a full ring and nothing short of one is met.
-        for day in week {
-            #expect(day.isMet == (day.fraction >= 1))
-        }
-        // No more goals met this week than since the plan started.
-        #expect(week.filter { $0.isMet }.count <= OnboardingConceptSample.goalsMet)
+    /// Today's walk is what a reader has walked by 9:41 in the morning, the phone's time: under
+    /// half of the day's goal, with a real walk still to do, rather than a day all but done.
+    @Test("today's walk on page one's phone is a morning's: 3,120 of 6,300, about 35 minutes left")
+    func sampleWalkIsAMorningsWalk() {
+        let walk = Self.sample.walk
+        #expect(walk.steps == 3_120)
+        #expect(walk.goal == 6_300)
+        #expect(walk.fraction < 0.5)
+        #expect(walk.minutesLeft == 35)
+    }
+
+    /// Every number on the Progress screen is the tab's own arithmetic on the reader's steps: the
+    /// goal on the plan's first day is the week before it plus five minutes' walking, today's is
+    /// the last week's, and how far it has come and when it arrives are `WalkPlanProjection`'s.
+    @Test("the plan on page one's phone is the Progress tab's arithmetic: 4,900 to 6,300 in five weeks, 45% of the way")
+    func samplePlanIsTheTabsArithmetic() throws {
+        let sample = Self.sample
+        let plan = sample.plan
+        let history = sample.history
+        let today = sample.today
+
+        // The week before the plan averaged 4,400 a day, which set its first goal.
+        let start = sample.planStart
+        #expect(start == today.adding(days: -35, in: sample.calendar))
+        #expect(plan.startDay == start)
+        #expect(history.goal(on: start) == 4_900)
+        #expect(plan.startGoal == 4_900)
+        #expect(plan.todayGoal == 6_300)
+        #expect(plan.todayGoal == history.goal(on: today))
+
+        // Your plan's bar and Plan progress's pill.
+        #expect(plan.percentOfTheWay == 45)
+        #expect(plan.percentOfTheWay == WalkPlanProjection.percentOfTheWay(fromGoal: 4_900, toGoal: 6_300))
+        #expect(abs(plan.barFraction - 1_400.0 / 3_100.0) < 0.000_1)
+
+        // The line: a goal a day from the plan's first through today, and the rise from today.
+        #expect(plan.todayIndex == 35)
+        #expect(plan.walked.count == 36)
+        #expect(plan.walked.map(\.day) == Array(0...35))
+        #expect(plan.walked.first?.steps == 4_900)
+        #expect(plan.walked.last?.steps == 6_300)
+        #expect(plan.daysToTarget == 24)
+        #expect(plan.arrivalIndex == 59)
+        #expect(plan.rise.first == WalkPlanProjection.Point(day: 35, steps: 6_300))
+        #expect(plan.rise.last == WalkPlanProjection.Point(day: 59, steps: WalkPlanProjection.targetSteps))
+    }
+
+    /// A plan drawn from real weeks does not climb in a straight line: some days its goal falls
+    /// back, and most weeks it rises.
+    @Test("the plan's line on page one's phone climbs unevenly, as a real reader's does")
+    func samplePlanClimbsUnevenly() {
+        let steps = Self.sample.plan.walked.map(\.steps)
+        let changes = zip(steps.dropFirst(), steps).map { $0 - $1 }
+        #expect(changes.contains { $0 < 0 }, "the goal never fell back: \(steps)")
+        #expect(changes.contains { $0 > 0 })
+        #expect(Set(changes).count > 3, "the goal climbed in even steps: \(steps)")
+        // Goals are whole hundreds, as the tank sets them.
+        #expect(steps.allSatisfy { $0 % 100 == 0 })
+    }
+
+    /// Your companion dates each stage by the tank's own steps: a hatchling on the tank's first
+    /// day, a fry two days later, a juvenile two after that, a sub-adult yesterday, and grown up
+    /// tomorrow, the day the tank's line under its walk names.
+    @Test("the companion on page one's phone reached its stages on the days its steps did")
+    func sampleCompanionIsDatedByItsSteps() throws {
+        let sample = Self.sample
+        let companion = try #require(sample.companion)
+        func daysAgo(_ days: Int) -> DayKey? { sample.today.adding(days: -days, in: sample.calendar) }
+
+        #expect(companion.species.id == OnboardingShowcase.pageOneSpeciesID)
+        #expect(companion.name.isEmpty)
+        #expect(companion.currentIndex == companion.species.stageCount - 2)
+        #expect(companion.stages.map(\.status) == [
+            .reached(daysAgo(8)),
+            .reached(daysAgo(6)),
+            .reached(daysAgo(4)),
+            .reached(daysAgo(1)),
+            .next(daysFromToday: 1),
+        ])
+        #expect(companion.stages.filter(\.isCurrent).map(\.index) == [companion.currentIndex])
+        // The tank draws the same stage.
+        #expect(companion.currentIndex == sample.tank.stageIndex)
+    }
+
+    /// The phone's dates are the day it is drawn on, counted the way the app counts them: today is
+    /// that day, the plan started five weeks before it, the betta's tank eight days before it, and
+    /// its last stage was reached the day before - across a month's end, a year's end and a leap
+    /// day alike. The numbers are the same on every one of those days.
+    @Test(
+        "page one's phone is dated from the moment it is drawn",
+        arguments: [
+            Date(timeIntervalSince1970: 1_790_251_200), // 24 September 2026, the pinned day
+            Date(timeIntervalSince1970: 1_798_718_400), // 31 December 2026
+            Date(timeIntervalSince1970: 1_801_483_200), // 1 February 2027
+            Date(timeIntervalSince1970: 1_835_438_400), // 29 February 2028
+        ]
+    )
+    func sampleIsDatedFromItsMoment(now: Date) throws {
+        let calendar = Calendar.current
+        let sample = OnboardingConceptSample(now: now, calendar: calendar)
+        let today = DayKey(now, calendar: calendar)
+        func daysAgo(_ days: Int) -> DayKey? { today.adding(days: -days, in: calendar) }
+
+        #expect(sample.today == today)
+        #expect(sample.walk.day == today)
+        #expect(sample.planStart == daysAgo(OnboardingConceptSample.planAgeDays))
+        #expect(sample.plan.startDay == daysAgo(OnboardingConceptSample.planAgeDays))
+        #expect(sample.dailyCounts.last?.day == today)
+        #expect(sample.dailyCounts.first?.day == daysAgo(OnboardingConceptSample.dailySteps.count - 1))
+        #expect(DayKey(sample.tankStartedAt, calendar: calendar) == daysAgo(OnboardingConceptSample.tankAgeDays))
+        #expect(sample.tank.dayNumber == OnboardingConceptSample.tankAgeDays + 1)
+        let companion = try #require(sample.companion)
+        #expect(companion.stages[companion.currentIndex].status == .reached(daysAgo(1)))
+
+        // The numbers do not move with the day.
+        let pinned = Self.sample
+        #expect(sample.plan.walked.map(\.steps) == pinned.plan.walked.map(\.steps))
+        #expect(sample.plan.percentOfTheWay == pinned.plan.percentOfTheWay)
+        #expect(sample.plan.daysToTarget == pinned.plan.daysToTarget)
+        #expect(sample.tank.tankStepDelta == pinned.tank.tankStepDelta)
+        #expect(sample.walk.steps == pinned.walk.steps)
+        #expect(sample.walk.goal == pinned.walk.goal)
     }
 
     /// The Gallery's grid is the catalog, biome by biome in the order every surface draws them,
@@ -249,11 +380,11 @@ struct OnboardingConceptCarouselTests {
     }
 
     /// The line under the tank's walk is the tank's own projection for this tank and walk: the
-    /// betta is 8,000 steps short of grown, finishing today's walk leaves 6,400 of them, and
-    /// tomorrow's goal is 6,400.
+    /// betta is 9,250 steps short of grown, finishing today's walk leaves 6,070 of them, and
+    /// tomorrow's goal is 6,300.
     @Test("the tank on page one's phone promises what the tank would: the betta grows up tomorrow")
     func sampleProjectionGrowsUpTomorrow() throws {
-        let projection = try #require(OnboardingConceptSample.projection)
+        let projection = try #require(Self.sample.projection)
         #expect(projection == DailyWalkProjection(milestone: .growsUp, daysFromToday: 1))
     }
 

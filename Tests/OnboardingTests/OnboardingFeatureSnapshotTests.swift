@@ -42,8 +42,8 @@ struct OnboardingFeatureSnapshotTests {
                 // this flow.)
                 // `forcedIsPad` so the iPad capture draws the plan page's iPad wording
                 // rather than whatever idiom the simulator running the suite has, and
-                // `forcedToday` so the day the plan page names is the same whatever day a
-                // baseline is recorded on.
+                // `forcedToday` so the day the plan page names, and the days on page one's
+                // phone, are the same whatever day a baseline is recorded on.
                 // `displayScale` pinned to the device the axis models, because the
                 // companion page's carousel and the naming page's tank round their tanks
                 // to whole device pixels, so an unpinned one would lay them out
@@ -137,6 +137,8 @@ struct OnboardingFeatureSnapshotTests {
     /// under the link when it found nothing or failed. The failure is the longest line the bar
     /// draws, which is the one to watch on the smallest phone: it takes its room from the phone
     /// above. The suite's Reduce Motion draws the phone upright, as a reader with it on sees it.
+    /// The phone's screens are dated from `PlanVariant.today`, as the step-by-step test's are,
+    /// so the plan's dates and the companion's do not change with the day a baseline is recorded.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotConceptStates(language: SnapshotLanguage) {
         for theme in language.themes {
@@ -155,7 +157,7 @@ struct OnboardingFeatureSnapshotTests {
                         Store(initialState: state, reducer: { OnboardingFeature() })
                     }
                     let host = UIHostingController(
-                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true, forcedToday: PlanVariant.today)
                             .snapshotLanguage(language)
                             .preferredColorScheme(theme.colorScheme)
                             .snapshotGlassDisabled()
@@ -2265,9 +2267,9 @@ private enum PlanVariant: CaseIterable, Sendable {
     /// scrolled to its end. Over the medaka's Maple Fall.
     case noWeekEnd
 
-    /// The day every plan page baseline is drawn on, so the day a plan reaches its target does
-    /// not change with the day a baseline is recorded: Thursday, 24 September 2026, at noon UTC,
-    /// which is that day from UTC-11 to UTC+11.
+    /// The day every plan page baseline is drawn on, and page one's phone, so the day a plan
+    /// reaches its target does not change with the day a baseline is recorded: Thursday, 24
+    /// September 2026, at noon UTC, which is that day from UTC-11 to UTC+11.
     static let today = Date(timeIntervalSince1970: 1_790_251_200)
 
     static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!

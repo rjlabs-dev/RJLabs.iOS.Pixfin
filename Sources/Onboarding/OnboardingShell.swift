@@ -40,8 +40,9 @@ struct OnboardingScreenContent: View {
     /// is under test.
     let forcedIsPad: Bool?
 
-    /// Pins the day the plan page counts its target's day from, in snapshots. `nil` reads the
-    /// clock, which is what ships - a baseline must not change with the day it is recorded on.
+    /// Pins the day the plan page counts its target's day from, and the day page one's phone is
+    /// dated from, in snapshots. `nil` reads the clock, which is what ships - a baseline must not
+    /// change with the day it is recorded on.
     let forcedToday: Date?
 
     /// Opens the plan page scrolled to `anchor` in snapshots, so a capture can show its end: on
@@ -206,6 +207,7 @@ struct OnboardingScreenContent: View {
             OnboardingConceptScreen(
                 turns: store.conceptTurns,
                 reduceMotion: reduceMotion,
+                now: forcedToday ?? Date(),
                 fullScreenHeight: fullScreenHeight,
                 focusedStep: $focusedStep,
                 runCarousel: { await store.send(.conceptCarouselStarted).finish() },
