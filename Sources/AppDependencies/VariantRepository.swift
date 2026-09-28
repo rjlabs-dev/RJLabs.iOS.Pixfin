@@ -166,17 +166,31 @@ extension BundledVariantRepository {
         // kept as a second choice rather than a species' only offer.
         CreatureVariant(id: "albino", speciesID: "guppy"),
 
-        // Saturated red over the head and shoulders, the body and the caudal
-        // fan behind it left clean platinum. Two large fields of flat colour,
-        // which is the most legible thing a sprite this small can do - the
-        // same argument that picked the goldfish's sarasa - and the strongest
-        // possible read against a canonical guppy that is a busy blue, orange
-        // and black mosaic from snout to tail tip.
+        // Saturated red over the head and shoulders, the body behind it left
+        // clean platinum, and the same red again in the caudal fan and the
+        // dorsal. Large fields of flat colour, which is the most legible thing
+        // a sprite this small can do - the same argument that picked the
+        // goldfish's sarasa - and the strongest possible read against a
+        // canonical guppy that is a busy blue, orange and black mosaic from
+        // snout to tail tip.
         //
-        // It is the mirror of half-black-red below, deliberately: red at the
-        // head end against red at the tail end, so the two can never be
-        // confused on the selector strip however small it is drawn. That is
-        // the move mustard-gas made against the cambodian.
+        // **It now shares its fins with half-black-red below, and this entry
+        // used to argue the opposite.** It was meant as that morph's mirror,
+        // red at the head end against red at the tail end, and the redrawn art
+        // gave it a red caudal and dorsal as well, so the tail no longer tells
+        // the two apart. The body does: a red head and a white mid-body here,
+        // against half-black-red's pale front and black rear. That puts
+        // half-black-red between two pairs - tuxedo shares its body and
+        // differs in the tail, this one shares its tail and differs in the
+        // body.
+        //
+        // So the body is what whoever draws it has to keep: clean white from
+        // the red cap back to the peduncle, with no dark let into the back
+        // half, which is where half-black-red keeps its black. And the cap has
+        // to stay red enough to read at thumbnail size, because without it
+        // this is a pale fish with red fins - which is also what
+        // half-black-red turns into if its black ever fades, the one shape the
+        // two could share.
         //
         // The name is borrowed from kohaku koi, and this catalog ships an
         // actual koi, in Satoyama. The nemo precedent covers that - a borrowed
@@ -188,7 +202,7 @@ extension BundledVariantRepository {
         CreatureVariant(id: "red-koi", speciesID: "guppy"),
 
         // Metallic blue over the back half of the body, breaking off near the
-        // dorsal, above a pale tail.
+        // dorsal and running on into the tail, where it fades to a white rim.
         //
         // **It shares tuxedo's placement, and this entry says so rather than
         // claiming a shape the species does not have.** An earlier cut of it
@@ -201,10 +215,14 @@ extension BundledVariantRepository {
         //
         // What separates them is the treatment rather than the shape, and it
         // separates them completely: dense melanin against structural
-        // iridescence, near-black against bright metallic blue, and a caudal
-        // left pale here against one tuxedo does not touch at all. The pair is
+        // iridescence, near-black against bright metallic blue. The pair is
         // worth having for that - one morph is the absence of light and the
         // other is light being split, in the same place on the same fish.
+        //
+        // The tails add little to it. Both are drawn as light fans with some
+        // blue in them - this one's running out of the body and fading to a
+        // white rim, tuxedo's a pale blue edge around a cream centre - so at
+        // thumbnail size the body carries the difference.
         //
         // Still the one to watch at thumbnail size, for a reason that did not
         // change: the canonical guppy already carries blue on the flank, so
@@ -218,11 +236,17 @@ extension BundledVariantRepository {
         // the offer sheet conveys rarity with.
         CreatureVariant(id: "japan-blue", speciesID: "guppy"),
 
-        // A body blacked out from the middle back under one solid red caudal
-        // fan. The largest visual delta on this species by some way: the tail
-        // is roughly half the sprite at the size the widget and the
+        // A body blacked out from the middle back under a solid red caudal fan
+        // and a red dorsal. Against the canonical the tail does most of the
+        // work: it is roughly half the sprite at the size the widget and the
         // complication draw a creature, and it goes from the canonical's
         // mosaic to a single unbroken field.
+        //
+        // **Since the redraw, red-koi above makes the same change.** It now
+        // carries a red caudal and dorsal as well, so the tail sets both morphs
+        // apart from the canonical and neither apart from the other. The body
+        // does that: a pale front and a black rear here, against red-koi's red
+        // head and white mid-body.
         //
         // **It is a tuxedo body, and the entry says so rather than hiding it.**
         // Not a reading, either: the hobby's own sources have half blacks as
@@ -240,9 +264,14 @@ extension BundledVariantRepository {
         // particular tail specified. Turning the adjacency into the entry's
         // subject beats pretending two neighbours on one strip are unrelated.
         //
-        // Which is also why the tuxedo sprite must keep leaving the caudal
-        // alone. If it ever recolours the tail the two morphs collapse into
-        // each other and this one stops being drawable.
+        // Which is also why the tuxedo sprite must keep its tail off red. It
+        // is drawn pale blue and cream; a red one would collapse the two morphs
+        // into each other and this one would stop being drawable.
+        //
+        // Its own black has to hold for the same reason on red-koi's side.
+        // With the tail shared, the body is all that separates the two, and a
+        // black faded towards grey leaves a pale fish with red fins - which is
+        // also what red-koi becomes without its red head.
         CreatureVariant(id: "half-black-red", speciesID: "guppy"),
     ]
 }
