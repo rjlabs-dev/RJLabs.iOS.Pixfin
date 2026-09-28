@@ -634,8 +634,9 @@ private struct OnboardingConceptNavigationBar: View {
         static let hairline: CGFloat = 0.5
     }
 
-    /// The bar's height under the status bar.
-    static var height: CGFloat { Metrics.height }
+    /// The bar's height under the status bar. `nonisolated` because a view's statics are on the main
+    /// actor and the Gallery's layout metrics, which read this one, are not.
+    nonisolated static var height: CGFloat { Metrics.height }
 
     var body: some View {
         ZStack {
