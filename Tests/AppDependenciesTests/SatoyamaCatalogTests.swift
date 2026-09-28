@@ -190,30 +190,21 @@ struct SatoyamaCatalogTests {
         #expect(!kinds.contains(.bubbles))
     }
 
-    /// Neither density nor speed is a catalog value any more: the renderer runs
-    /// one density ramp and one speed ramp for every scene, so `dragon-gate`
-    /// thickening as the carp climbs is now something it gets for free rather
-    /// than something it authors.
+    /// Neither density nor pace is a catalog value: the renderer draws every
+    /// scene at one standard, the same from the first step to the last, so the
+    /// whitewater falls as thick on the crest as at the foot of the cataract.
+    /// `ParticleConfig` carries no density at all, and pace only as a trim for
+    /// scenes drawn smaller than the screen.
     ///
-    /// What this guards is that it has not quietly opted *out*. A journey that
-    /// sets either trim gives itself a pace or a density no other journey has —
-    /// which is the divergence the ramps replaced, where per-kind bases and
-    /// per-journey values multiplied into numbers that predicted nothing you
-    /// could see on screen.
-    ///
-    /// The old assertion here pinned the opening density as a fraction of the
-    /// peak. It is worth remembering why it was a *ratio*: an absolute floor was
-    /// tried first and went stale within the day, because absolute density is a
-    /// function of particle shape and gets re-tuned whenever a shape changes.
-    /// The renderer now solves that problem properly, by holding screen coverage
-    /// constant rather than any number a human wrote down.
-    @Test("dragon-gate rides the renderer's ramps rather than authoring its own")
-    func dragonGateRidesTheSharedRamps() throws {
+    /// What this guards is that it has not quietly opted *out* of the pace. A
+    /// journey that sets the trim gives itself a pace no other journey has,
+    /// which is the divergence the standard replaced.
+    @Test("dragon-gate moves at the renderer's standard pace rather than its own")
+    func dragonGateRidesTheStandard() throws {
         let journey = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.dragonGate))
         for keyframe in journey.keyframes {
             let particle = try #require(keyframe.particleConfig)
-            #expect(particle.intensity == 1.0, "density is the renderer's, not the catalog's")
-            #expect(particle.speed == 1.0, "and so is pace")
+            #expect(particle.speed == 1.0, "pace is the renderer's, not the catalog's")
         }
     }
 

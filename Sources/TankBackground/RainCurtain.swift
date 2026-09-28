@@ -31,14 +31,15 @@ import SpriteKit
 ///
 /// The price is a node and an emitter per visible drop, which is affordable only
 /// because the count is small — coverage settles on roughly a dozen. The count
-/// is still computed by the renderer's shared coverage rule rather than picked
-/// here, so this layer sits under the same budget as every other one.
+/// is still computed by the renderer's coverage rule rather than picked here,
+/// priced off the rain's own coverage, so this layer is budgeted the way every
+/// other one is.
 ///
 /// **The drops fall slanted, and that is what makes the band a squall rather
 /// than a shower.** Dead-vertical rain is the one thing no weather does, and it
 /// was what this layer drew until the wind was added. The slant arrives as
-/// `Settings.shear` — solved by the renderer, so it rides the same ramps as the
-/// pace and the count and blows out to vertical under Reduce Motion — and
+/// `Settings.shear` — solved by the renderer alongside the pace and the count,
+/// and blown out to vertical under Reduce Motion — and
 /// costs the column nothing, because the wake is deposited wherever the drop
 /// was when it shed each bubble.
 @MainActor
@@ -128,7 +129,7 @@ final class RainCurtain {
     /// a brake you have to be told about rather than one you can see.
     ///
     /// **The ceiling on it is the frame, not taste.** Entry pace is that multiple
-    /// against the ramp's top speed of 150 pt/s, so 3.4 punches in near 530 pt/s —
+    /// against the rain's own pace of 150 pt/s, so 3.4 punches in near 530 pt/s —
     /// about 8.8 pt per frame at 60 fps, still inside the 14 pt bulb, so
     /// successive frames overlap. Push far past this and the drop stops reading as
     /// a fast object and starts reading as a dotted line.
@@ -237,7 +238,7 @@ final class RainCurtain {
     /// `shouldRebuild`.
     private var lastSeenSize: CGSize = .zero
     /// The layout currently on screen. Readable so tests can assert what the
-    /// shared ramps resolved to without re-deriving the arithmetic.
+    /// renderer resolved without re-deriving the arithmetic.
     private(set) var settings: Settings?
 
     /// Lays the curtain out, or does nothing if it already matches.
@@ -268,8 +269,8 @@ final class RainCurtain {
     /// for the same reason.
     ///
     /// Everything else applies immediately: a change to the drop count or the
-    /// fall is the ramps responding to the tank, and holding that back would make
-    /// the rain lag the steps bar.
+    /// fall is the renderer responding to something real (Reduce Motion, a
+    /// different pace trim), and holding that back would make the rain lag it.
     ///
     /// The cost is that a widening drag leaves the new margins unrained until
     /// release — a beat of latency, against frozen rain and a dropped frame on
@@ -495,12 +496,11 @@ final class RainCurtain {
     /// as the wakes, at the same size and tint, so the froth and the tracks are
     /// visibly one substance rather than two effects that happen to overlap.
     /// It keeps the kind's **authored near-stationary motion** rather than being
-    /// put through the renderer's speed ramp — churned water hangs, and a
-    /// buoyant creep is what the wake bubbles already do, so ramping this one to
-    /// the shared 150 pt/s ceiling would have the froth flying past the tracks
-    /// embedded in it. And it is **one emitter for the whole strip**, not one per
-    /// column, because unlike a drop it has no trail to leave and so no reason to
-    /// be a node.
+    /// put through the renderer's pace - churned water hangs, and a buoyant
+    /// creep is what the wake bubbles already do, so pacing this one like the
+    /// rain would have the froth flying past the tracks embedded in it. And it
+    /// is **one emitter for the whole strip**, not one per column, because
+    /// unlike a drop it has no trail to leave and so no reason to be a node.
     private func buildAeration(_ s: Settings, in scene: SKScene) {
         guard s.aerationCount > 0 else { return }
         let field = ParticleEmitterFactory.make(kind: .rainstrike)

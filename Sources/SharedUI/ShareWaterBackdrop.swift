@@ -109,7 +109,6 @@ public struct ShareWaterBackdrop: View {
             if let particle = scene.keyframe.particleConfig {
                 StaticParticleField(
                     config: particle,
-                    progress: scene.progress,
                     seed: StaticParticleField.seed(for: scene.journeyID),
                     // Twice the live coverage, as every still frame carries -
                     // the constant says why.

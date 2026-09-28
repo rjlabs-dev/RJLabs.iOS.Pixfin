@@ -21,29 +21,21 @@ import SwiftUI
 /// step of the new-tank flow before a theme is picked, and the App Store deck's
 /// glance-showcase frame.
 /// (The empty tank was the original and is gone - the Tank tab with no tank is
-/// the theme step now.) Each passes its own `progress`, and nothing else.
+/// the theme step now.)
 public struct StillWaterBackground: View {
 
-    let progress: Double
     let reduceMotion: Bool
     let showsDepthLayer: Bool
 
     /// - Parameters:
-    ///   - progress: Where on the shared density ramp this scene sits. Defaults
-    ///     to `StillWaterScene.progress`; the glance-showcase frame passes its
-    ///     own so the water behind a widget and a watch reads at the density
-    ///     that frame was composed at.
-    ///   - reduceMotion: Clamps the field to its calm ceiling and drops the
-    ///     step-driven flow current.
+    ///   - reduceMotion: Thins the field to half the standard density.
     ///   - showsDepthLayer: Adds the procedural far-plane depth blob. Off by
     ///     default - only onboarding opts in, and it draws the blob over a
     ///     companion's journey too, so the tour's water keeps one depth throughout.
     public init(
-        progress: Double = StillWaterScene.progress,
         reduceMotion: Bool,
         showsDepthLayer: Bool = false
     ) {
-        self.progress = progress
         self.reduceMotion = reduceMotion
         self.showsDepthLayer = showsDepthLayer
     }
@@ -56,11 +48,11 @@ public struct StillWaterBackground: View {
             // bubbles said nothing about what the app is for. Shapes you can
             // name do.
             //
-            // Density rides the unified ramp at this scene's fixed progress;
-            // only speed is trimmed, because this is not a tank and a full
-            // tank's pace behind static content reads as restless.
-            particle: ParticleConfig(kind: .driftingCreatures, speed: StillWaterScene.speed),
-            progress: progress,
+            // At the standard density and pace, like every journey. It used to
+            // trim its pace to a fifth of a ramp that quickened as a tank filled,
+            // so a full tank's pace would not read as restless behind static
+            // content; with no ramp there is no full tank's pace to escape.
+            particle: ParticleConfig(kind: .driftingCreatures),
             reduceMotion: reduceMotion,
             showsDepthLayer: showsDepthLayer
         )
@@ -71,14 +63,6 @@ public struct StillWaterBackground: View {
 /// the scene's chrome brightness without rendering it (the theme step picks its
 /// `sceneOverlayBackdrop` from whichever water it is about to draw).
 public enum StillWaterScene {
-
-    /// A calm mid-fill. Not a tank, so it tracks nothing - it is simply where on
-    /// the density ramp this water was composed to sit.
-    public static let progress: Double = 0.45
-
-    /// The trim on the unified speed ramp, matching the other non-tank ambient
-    /// scenes (Open Water, Kelp Garden).
-    public static let speed: Double = 0.2
 
     /// **False**, and stated rather than assumed.
     ///

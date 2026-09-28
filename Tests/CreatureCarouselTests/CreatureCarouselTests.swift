@@ -81,7 +81,6 @@ struct CreatureCarouselTests {
             #expect(entry.hueShiftDegrees == keyframe.hueShiftDegrees)
             #expect(entry.lightRays == keyframe.lightRays)
             #expect(entry.particle?.kind == keyframe.particleConfig?.kind)
-            #expect(entry.particle?.intensity == keyframe.particleConfig?.intensity)
             #expect(entry.particle?.motion == keyframe.particleConfig?.motion)
             #expect(entry.particle?.speed == keyframe.particleConfig.map { $0.speed * CreatureCarouselRoster.particleSpeedTrim })
         }

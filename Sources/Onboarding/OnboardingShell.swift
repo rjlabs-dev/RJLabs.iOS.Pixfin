@@ -501,7 +501,8 @@ struct OnboardingScreenContent: View {
 ///
 /// Both carry the far-plane depth blob the live tank draws behind its creature (the
 /// background leaves it out wherever a scene draws light rays). A journey is drawn at
-/// `progress: 0`, a just-started tank: calm particles with no steps-driven current.
+/// `progress: 0`, a just-started tank's keyframe; its particles are the standard, as
+/// at every point of a journey.
 struct OnboardingBackdrop: View {
 
     /// The companion's journey (`OnboardingProfile.companionJourneyID`), `nil` before one

@@ -1185,8 +1185,7 @@ extension CreatureSimulationFeatureTests {
         id: "freshwater-drift",
         theme: .freshwater,
         keyframes: (0...5).map { segment in
-            let progress = Double(segment) / 5.0
-            return Keyframe(
+            Keyframe(
                 segment: segment,
                 gradientColorIDs: [
                     "Theme.Freshwater.Stop1",
@@ -1195,11 +1194,7 @@ extension CreatureSimulationFeatureTests {
                     "Theme.Freshwater.Stop4",
                 ],
                 hueShiftDegrees: Double(segment) * 8.0,
-                particleConfig: ParticleConfig(
-                    kind: .bubbles,
-                    intensity: 0.10 + progress * 0.50,
-                    speed: 1.0
-                )
+                particleConfig: ParticleConfig(kind: .bubbles)
             )
         },
         segmentsPerBar: 5,

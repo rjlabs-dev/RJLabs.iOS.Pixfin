@@ -17,16 +17,16 @@ import Testing
 /// it claims to depict. This suite is the only place that sees both, so it is
 /// the only place that can notice.
 ///
-/// It asserts *equality*, not a range. If the live ramp is retuned, the right
-/// move is to copy the new value across and let the card follow — never to
-/// loosen the assertion.
+/// It asserts *equality*, not a range. If the live standard is retuned, the
+/// right move is to copy the new value across and let the card follow — never
+/// to loosen the assertion.
 @MainActor
 struct StaticParticleParityTests {
 
-    @Test("the card's coverage ramp is the live field's")
-    func coverageRamp() {
-        #expect(StaticParticleMetrics.minCoverage == TankParticleDriver.minCoverage)
-        #expect(StaticParticleMetrics.maxCoverage == TankParticleDriver.maxCoverage)
+    @Test("the card's coverage is the live field's, the standard and the rain's own")
+    func coverage() {
+        #expect(StaticParticleMetrics.standardCoverage == TankParticleDriver.standardCoverage)
+        #expect(StaticParticleMetrics.rainCoverage == TankParticleDriver.rainCoverage)
     }
 
     @Test("the card bounds scene area the same way, so a big canvas thins rather than flooding")
@@ -55,20 +55,6 @@ struct StaticParticleParityTests {
         #expect(StaticParticleMetrics.rainShearFraction == TankParticleDriver.rainShearFraction)
     }
 
-    /// The ramp is a straight line between the two endpoints in both renderers,
-    /// so agreeing on the endpoints is only half of it — this pins the shape
-    /// between them.
-    @Test("coverage interpolates linearly and clamps outside 0…1")
-    func coverageCurve() {
-        #expect(StaticParticleMetrics.coverage(0) == StaticParticleMetrics.minCoverage)
-        #expect(StaticParticleMetrics.coverage(1) == StaticParticleMetrics.maxCoverage)
-        #expect(StaticParticleMetrics.coverage(-3) == StaticParticleMetrics.minCoverage)
-        #expect(StaticParticleMetrics.coverage(9) == StaticParticleMetrics.maxCoverage)
-
-        let midpoint = (StaticParticleMetrics.minCoverage + StaticParticleMetrics.maxCoverage) / 2
-        #expect(abs(StaticParticleMetrics.coverage(0.5) - midpoint) < 0.000_01)
-    }
-
     /// Below the ceiling the area is the scene's own, which is what makes
     /// coverage resolution-free — it cancels against the count it implies. Above
     /// it the count stops growing and the water thins instead.
@@ -81,8 +67,8 @@ struct StaticParticleParityTests {
     /// `230400.0 == 230400` refusing to hold, with both sides printed in the
     /// diagnostic.
     ///
-    /// **It is specific to *integer* literals.** A float literal is fine —
-    /// `CGFloat < 0.000_01` above works, because the implicit CGFloat/Double
+    /// **It is specific to *integer* literals.** A float literal is fine - a
+    /// `CGFloat < 0.000_01` works, because the implicit CGFloat/Double
     /// conversion covers it. Only the integer default breaks.
     @Test("scene area is bounded above the ceiling and exact below it")
     func boundedArea() {

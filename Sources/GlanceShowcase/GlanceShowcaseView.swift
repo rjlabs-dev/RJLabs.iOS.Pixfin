@@ -65,14 +65,9 @@ public struct GlanceShowcaseView: View {
             let watchTop = size.height - size.height * Layout.bottomInsetFraction - watch.height
 
             ZStack {
-                // The Still Water scene, at this frame's own progress: it is not
-                // a tank either, and a full tank's pace behind static content
-                // reads as restless. Composed rather than hand-assembled so it
+                // The Still Water scene. Composed rather than hand-assembled so it
                 // cannot drift from the other surfaces painting the same water.
-                StillWaterBackground(
-                    progress: Layout.sceneProgress,
-                    reduceMotion: reduceMotion
-                )
+                StillWaterBackground(reduceMotion: reduceMotion)
 
                 WatchGlanceMockup(snapshot: snapshot, width: watch.width)
                     .position(x: size.width / 2, y: watchTop + watch.height / 2)
@@ -228,9 +223,6 @@ public struct GlanceShowcaseView: View {
         /// bar. It sizes the watch only — the gap you actually see comes out of
         /// centring the tile in the band between them.
         static let minGapFraction: CGFloat = 0.06
-
-        /// The empty tank's own fixed particle progress.
-        static let sceneProgress: Double = 0.45
     }
 }
 

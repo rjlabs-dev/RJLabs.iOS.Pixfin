@@ -12,8 +12,9 @@ import SwiftUI
 /// One-way data flow mirrors the creature scene: the SwiftUI props
 /// (`config` / `progress` / `reduceMotion` / `showsDepthLayer`) are pushed into
 /// the scene on appear and whenever they change; the scene reads them each
-/// `update(_:)` tick and drives the emitter through `TankParticleDriver`
-/// (density ramp + parallax) plus the far-plane slide.
+/// `update(_:)` tick and drives the emitter through `TankParticleDriver` (the
+/// particle standard, which reads no progress) plus the far-plane slide, which
+/// is the one thing `progress` still moves.
 ///
 /// Metal doesn't render through the offscreen snapshot path, so this layer is
 /// intentionally absent from snapshot baselines — the gradient (`TankWaterGradient`)
@@ -132,12 +133,7 @@ final class TankParticleScene: SKScene {
             size = view.bounds.size
         }
         updateFarPlane(elapsed: elapsed)
-        driver.apply(
-            config,
-            stepsFraction: stepsFraction,
-            reduceMotion: reduceMotion,
-            in: self
-        )
+        driver.apply(config, reduceMotion: reduceMotion, in: self)
     }
 
     // MARK: - Far-plane depth layer

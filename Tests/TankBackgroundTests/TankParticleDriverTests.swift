@@ -27,118 +27,94 @@ struct TankParticleDriverTests {
 
     // MARK: - The regression
 
-    /// **The bug.** At `stepsFraction` 0 the parallax term is zero, so a plain
-    /// assignment wrote 0 over the kind's own drift and the layer fell in dead
-    /// vertical lines on day one — for `.snow`, exactly the difference that is
-    /// supposed to separate it from `.marineSnow`.
-    @Test("a kind's own horizontal drift survives at zero steps")
-    func intrinsicDriftSurvivesAtZeroSteps() throws {
+    /// **The bug.** An early tick assigned `xAcceleration` outright, which wrote
+    /// over the kind's own drift and dropped the layer in dead vertical lines -
+    /// for `.snow`, exactly the difference that is supposed to separate it from
+    /// `.marineSnow`.
+    @Test("a kind's own horizontal drift survives the tick")
+    func intrinsicDriftSurvivesTheTick() throws {
         let scene = scene()
         let driver = TankParticleDriver()
         let expected = ParticleEmitterFactory.make(kind: .snow).xAcceleration
         #expect(expected != 0, "precondition: .snow declares its own drift")
 
-        driver.apply(
-            ParticleConfig(kind: .snow, intensity: 0.5),
-            stepsFraction: 0,
-            reduceMotion: false,
-            in: scene
-        )
+        driver.apply(ParticleConfig(kind: .snow), reduceMotion: false, in: scene)
 
-        // The unified ramp rescales the whole motion profile, so the live value
-        // is the base times a factor rather than the base itself. What the bug
-        // destroyed — and what this guards — is the drift's *existence* and its
-        // direction, not its magnitude.
+        // The tick rescales the whole motion profile, so the live value is the
+        // base times a factor rather than the base itself. What the bug destroyed
+        // - and what this guards - is the drift's *existence* and its direction,
+        // not its magnitude.
         let live = try #require(emitter(in: scene)?.xAcceleration)
         #expect(live != 0, "the drift must not be overwritten with zero")
         #expect(live.sign == expected.sign, "and it must still push the same way")
     }
 
-    /// The parallax current is *added to* the base, not substituted for it.
-    @Test("the parallax current composes onto the kind's drift as steps build")
-    func parallaxComposesOntoIntrinsicDrift() throws {
+    /// **No current rides on the drift.** A leftward current used to be composed
+    /// onto every kind's own `xAcceleration`, strengthening with steps, so a
+    /// filling tank streamed sideways past the creature. It went with the ramps.
+    ///
+    /// The tick scales launch speed and both accelerations by one factor, so the
+    /// ratio of drift to launch speed stays the authored one; anything added to
+    /// the drift would move it.
+    @Test("the only sideways carry is the kind's own drift",
+          arguments: [ParticleKind.snow, .petals, .leaves, .baitfish])
+    func noCurrentRidesOnTheDrift(kind: ParticleKind) throws {
+        let base = ParticleEmitterFactory.make(kind: kind)
         let scene = scene()
-        let driver = TankParticleDriver()
-        let base = ParticleEmitterFactory.make(kind: .snow).xAcceleration
-
-        driver.apply(
-            ParticleConfig(kind: .snow, intensity: 0.5),
-            stepsFraction: 1,
-            reduceMotion: false,
-            in: scene
+        TankParticleDriver().apply(ParticleConfig(kind: kind), reduceMotion: false, in: scene)
+        let live = try #require(emitter(in: scene))
+        #expect(
+            abs(live.xAcceleration * base.particleSpeed - base.xAcceleration * live.particleSpeed) < 0.001,
+            "\(kind) carries sideways motion it did not author"
         )
-
-        // The current is leftward (negative), so a composed value sits *below*
-        // the base — where a substituted one would have discarded it entirely.
-        let live = try #require(emitter(in: scene)?.xAcceleration)
-        #expect(live < base, "the current should push left of the kind's own drift")
     }
 
-    /// A kind with no drift of its own gets the parallax term alone — which is
-    /// what made the original assignment look correct for so long.
-    @Test("a driftless kind is unaffected by the composition change")
+    /// A kind with no drift of its own gets none - which is what made the
+    /// original assignment look correct for so long.
+    @Test("a driftless kind stays driftless")
     func driftlessKindsAreUnchanged() {
         let scene = scene()
         let driver = TankParticleDriver()
         #expect(ParticleEmitterFactory.make(kind: .bubbles).xAcceleration == 0)
 
-        driver.apply(
-            ParticleConfig(kind: .bubbles, intensity: 0.5),
-            stepsFraction: 0,
-            reduceMotion: false,
-            in: scene
-        )
+        driver.apply(ParticleConfig(kind: .bubbles), reduceMotion: false, in: scene)
 
         #expect(emitter(in: scene)?.xAcceleration == 0)
     }
 
     // MARK: - Reduce Motion
 
-    /// Reduce Motion suppresses the **coherent, full-field** half — the
-    /// steps-driven travel current — while a kind's own small, per-particle
-    /// drift survives. That is the split Conventions §6.8 asks for: kill optical
-    /// flow, keep ambient motion.
-    @Test("Reduce Motion drops the travel current but keeps the kind's own drift")
-    func reduceMotionSuppressesOnlyTheTravelCurrent() throws {
-        let scene = scene()
-        let driver = TankParticleDriver()
-        let base = ParticleEmitterFactory.make(kind: .snow).xAcceleration
-
-        let calm = self.scene()
-        driver.apply(
-            ParticleConfig(kind: .snow, intensity: 0.9),
-            stepsFraction: 1,
-            reduceMotion: true,
-            in: scene
-        )
-        TankParticleDriver().apply(
-            ParticleConfig(kind: .snow, intensity: 0.9),
-            stepsFraction: 0,
-            reduceMotion: false,
-            in: calm
-        )
-
-        // Full steps under Reduce Motion must be indistinguishable from a fresh
-        // tank: the travel current is gone and the ramp sits on its floor. The
-        // kind's own drift survives inside both (it is what makes this non-zero).
-        let live = try #require(emitter(in: scene)?.xAcceleration)
-        #expect(live == emitter(in: calm)?.xAcceleration, "only the parallax term should go")
-        #expect(live != 0 && base != 0, "the kind's own drift still survives")
-    }
-
-    @Test("Reduce Motion clamps density so a dense field can't read as optical flow")
-    func reduceMotionClampsIntensity() {
+    /// Reduce Motion thins the field and leaves its motion alone. The pace is
+    /// already the standard's calm one, and there is no current to suppress, so
+    /// what the setting still has to do is keep a dense full-field shimmer from
+    /// reading as optical flow - and that is density's job, not speed's.
+    @Test("Reduce Motion thins the field but leaves its motion alone")
+    func reduceMotionLeavesMotionAlone() throws {
         let plain = scene()
         let reduced = scene()
-        let config = ParticleConfig(kind: .bubbles, intensity: 1.0)
+        TankParticleDriver().apply(ParticleConfig(kind: .snow), reduceMotion: false, in: plain)
+        TankParticleDriver().apply(ParticleConfig(kind: .snow), reduceMotion: true, in: reduced)
 
-        TankParticleDriver().apply(config, stepsFraction: 0, reduceMotion: false, in: plain)
-        TankParticleDriver().apply(config, stepsFraction: 0, reduceMotion: true, in: reduced)
+        let normal = try #require(emitter(in: plain))
+        let calm = try #require(emitter(in: reduced))
+        #expect(calm.particleSpeed == normal.particleSpeed)
+        #expect(calm.xAcceleration == normal.xAcceleration, "the kind's own drift still survives")
+        #expect(calm.yAcceleration == normal.yAcceleration)
+    }
+
+    @Test("Reduce Motion thins density so a dense field can't read as optical flow")
+    func reduceMotionThinsDensity() {
+        let plain = scene()
+        let reduced = scene()
+        let config = ParticleConfig(kind: .bubbles)
+
+        TankParticleDriver().apply(config, reduceMotion: false, in: plain)
+        TankParticleDriver().apply(config, reduceMotion: true, in: reduced)
 
         let full = emitter(in: plain)?.particleBirthRate ?? 0
-        let clamped = emitter(in: reduced)?.particleBirthRate ?? 0
-        #expect(clamped < full)
-        #expect(clamped > 0, "the scene should still be alive, just sparse")
+        let thinned = emitter(in: reduced)?.particleBirthRate ?? 0
+        #expect(thinned < full)
+        #expect(thinned > 0, "the scene should still be alive, just sparse")
     }
 
     // MARK: - Emitter reuse
@@ -151,12 +127,12 @@ struct TankParticleDriverTests {
         let scene = scene()
         let driver = TankParticleDriver()
 
-        driver.apply(ParticleConfig(kind: .bubbles), stepsFraction: 0, reduceMotion: false, in: scene)
+        driver.apply(ParticleConfig(kind: .bubbles), reduceMotion: false, in: scene)
         let first = emitter(in: scene)
-        driver.apply(ParticleConfig(kind: .bubbles), stepsFraction: 0.5, reduceMotion: false, in: scene)
+        driver.apply(ParticleConfig(kind: .bubbles), reduceMotion: false, in: scene)
         #expect(emitter(in: scene) === first, "same kind should not reallocate")
 
-        driver.apply(ParticleConfig(kind: .snow), stepsFraction: 0.5, reduceMotion: false, in: scene)
+        driver.apply(ParticleConfig(kind: .snow), reduceMotion: false, in: scene)
         #expect(emitter(in: scene) !== first, "a kind change should rebuild")
         #expect(
             scene.children.compactMap { $0 as? SKEmitterNode }.count == 1,
@@ -166,24 +142,23 @@ struct TankParticleDriverTests {
 
     /// Speed is recomputed from the captured per-kind base every tick, never by
     /// reading back the live value — otherwise the scale factor would compound
-    /// toward zero (or blow up) one frame at a time. The ramp makes this sharper
-    /// than it was: the tick now rescales four properties, so reading any of them
-    /// back would feed its own output in.
+    /// toward zero (or blow up) one frame at a time. The tick rescales four
+    /// properties, so reading any of them back would feed its own output in.
     @Test("repeated ticks do not compound the speed multiplier")
     func speedDoesNotCompound() {
         let scene = scene()
         let driver = TankParticleDriver()
-        let config = ParticleConfig(kind: .bubbles, intensity: 0.5, speed: 0.5)
+        let config = ParticleConfig(kind: .bubbles, speed: 0.5)
 
-        driver.apply(config, stepsFraction: 0, reduceMotion: false, in: scene)
+        driver.apply(config, reduceMotion: false, in: scene)
         let afterOne = emitter(in: scene)?.particleSpeed
         for _ in 0..<10 {
-            driver.apply(config, stepsFraction: 0, reduceMotion: false, in: scene)
+            driver.apply(config, reduceMotion: false, in: scene)
         }
         #expect(emitter(in: scene)?.particleSpeed == afterOne)
     }
 
-    // MARK: - The unified speed ramp
+    // MARK: - The standard pace
 
     /// The peak velocity a particle reaches over its life, read back off the
     /// *configured emitter* rather than recomputed from the catalog — so this
@@ -205,90 +180,89 @@ struct TankParticleDriverTests {
 
     private func configuredEmitter(
         _ kind: ParticleKind,
-        steps: Double,
         trim: Double = 1.0,
         reduceMotion: Bool = false
     ) throws -> SKEmitterNode {
         let scene = scene()
         TankParticleDriver().apply(
-            ParticleConfig(kind: kind, intensity: 0.5, speed: trim),
-            stepsFraction: steps,
+            ParticleConfig(kind: kind, speed: trim),
             reduceMotion: reduceMotion,
             in: scene
         )
         return try #require(emitter(in: scene))
     }
 
-    /// **The contract.** Whatever scene a tank is swimming in, its particles
-    /// reach the same speed — a calm floor on day one, a lively ceiling on a
-    /// full tank, interpolated in between.
-    ///
-    /// This is checked per *kind* rather than per journey because the kind is
-    /// what carries the motion profile: journeys no longer author speed at all,
-    /// so two journeys sharing a kind are identical by construction while two
-    /// kinds are not. It runs over every case so a newly added kind cannot ship
-    /// outside the ramp — the failure mode of the scheme this replaced, where a
-    /// kind's authored base silently set its own pace.
-    @Test("every kind peaks at the same speed at the same steps", arguments: ParticleKind.allCases)
-    func speedIsUnifiedAcrossKinds(kind: ParticleKind) throws {
-        for (steps, expected) in [(0.0, 30.0), (0.25, 60.0), (0.5, 90.0), (1.0, 150.0)] {
-            let peak = try peakSpeed(configuredEmitter(kind, steps: steps))
-            #expect(
-                abs(peak - CGFloat(expected)) < 0.01,
-                "\(kind) at \(steps) steps peaked at \(peak), expected \(expected)"
-            )
-        }
+    /// **The standard is `blackwater-night` as it stood on its first stage**:
+    /// the old ramps' floors, with that journey's 0.81 density correction folded
+    /// in. Stated as its provenance rather than as bare numbers, so a retune has
+    /// to say what it is retuning away from.
+    @Test("the standard is blackwater-night's first stage")
+    func standardIsBlackwaterNightsFirstStage() {
+        let oldFloorCoverage: CGFloat = 0.0064
+        let blackwaterCorrection: CGFloat = 0.81
+        let oldFloorSpeed: CGFloat = 30
+        #expect(abs(TankParticleDriver.standardCoverage - oldFloorCoverage * blackwaterCorrection) < 0.000_000_1)
+        #expect(TankParticleDriver.standardSpeed == oldFloorSpeed)
     }
 
-    /// The point of the ramp, stated as a comparison rather than as constants:
-    /// the sparsest, stillest kind in the catalog and the fastest one now move
-    /// alike. Before this, `.eyeshine` sat at 1.2 pt/s against `.whitewater`'s
-    /// 29 — a 24x spread across the catalog.
-    @Test("the slowest and fastest authored kinds now match each other")
+    /// **The contract.** Whatever scene a tank is swimming in, and however far
+    /// it has walked, its particles reach the same speed.
+    ///
+    /// This is checked per *kind* rather than per journey because the kind is
+    /// what carries the motion profile: journeys do not author speed at all, so
+    /// two journeys sharing a kind are identical by construction while two kinds
+    /// are not. It runs over every case so a newly added kind cannot ship off
+    /// the standard - the failure mode of the scheme the standard replaced, where
+    /// a kind's authored base silently set its own pace.
+    @Test("every kind peaks at the standard pace", arguments: ParticleKind.allCases)
+    func speedIsUnifiedAcrossKinds(kind: ParticleKind) throws {
+        let peak = try peakSpeed(configuredEmitter(kind))
+        #expect(
+            abs(peak - TankParticleDriver.standardSpeed) < 0.01,
+            "\(kind) peaked at \(peak), expected \(TankParticleDriver.standardSpeed)"
+        )
+    }
+
+    /// The same contract stated as a comparison rather than a constant: the
+    /// stillest kind in the catalog and the fastest one move alike. Authored,
+    /// `.eyeshine` crawls at 3 pt/s against `.whitewater`'s 26.
+    @Test("the slowest and fastest authored kinds match each other")
     func unificationHoldsAcrossTheAuthoredExtremes() throws {
-        for steps in [0.0, 0.5, 1.0] {
-            let still = try peakSpeed(configuredEmitter(.eyeshine, steps: steps))
-            let quick = try peakSpeed(configuredEmitter(.whitewater, steps: steps))
-            #expect(abs(still - quick) < 0.01, "at \(steps) steps: \(still) vs \(quick)")
-        }
+        let still = try peakSpeed(configuredEmitter(.eyeshine))
+        let quick = try peakSpeed(configuredEmitter(.whitewater))
+        #expect(abs(still - quick) < 0.01, "\(still) vs \(quick)")
     }
 
     /// Scaling velocity and acceleration by the same factor leaves a trajectory's
-    /// *shape* untouched and changes only its size — which is what lets the ramp
+    /// *shape* untouched and changes only its size — which is what lets the tick
     /// normalize pace without flattening the kinds into each other.
     ///
-    /// `.whitewater` is the clearest case now that `.rainstrike` carries no
-    /// acceleration at all: it is thrown downward and gathers speed, so `v / |a|`
-    /// is a real time constant that has to survive the rescale untouched.
+    /// `.whitewater` is the clearest case: it is thrown downward and gathers
+    /// speed, so `v / |a|` is a real time constant that has to survive the
+    /// rescale from its authored profile untouched.
     @Test("rescaling preserves each kind's motion shape, not just its pace")
     func rescalingPreservesTrajectoryShape() throws {
-        let slow = try configuredEmitter(.whitewater, steps: 0)
-        let fast = try configuredEmitter(.whitewater, steps: 1)
-        #expect(slow.yAcceleration < 0, "precondition: .whitewater gathers speed as it falls")
+        let authored = ParticleEmitterFactory.make(kind: .whitewater)
+        let live = try configuredEmitter(.whitewater)
+        #expect(authored.yAcceleration < 0, "precondition: .whitewater gathers speed as it falls")
         // v / |a| has time units, so it is invariant when both scale together.
-        let slowConstant = abs(slow.particleSpeed / slow.yAcceleration)
-        let fastConstant = abs(fast.particleSpeed / fast.yAcceleration)
-        #expect(abs(slowConstant - fastConstant) < 0.001,
-                "the shape moved: \(slowConstant) vs \(fastConstant)")
+        let authoredConstant = abs(authored.particleSpeed / authored.yAcceleration)
+        let liveConstant = abs(live.particleSpeed / live.yAcceleration)
+        #expect(abs(authoredConstant - liveConstant) < 0.001,
+                "the shape moved: \(authoredConstant) vs \(liveConstant)")
     }
 
     // MARK: - Falling band (the rain curtain)
 
     private func fallingBand(
         travel: Double = 1.0 / 3.0,
-        pinned: Double = 1.0,
-        steps: Double,
         height: CGFloat = 320,
         reduceMotion: Bool = false
     ) -> (driver: TankParticleDriver, scene: SKScene) {
         let scene = SKScene(size: CGSize(width: 320, height: height))
         let driver = TankParticleDriver()
         driver.apply(
-            ParticleConfig(
-                kind: .rainstrike,
-                motion: .fallingBand(travelFraction: travel, rampProgress: pinned)
-            ),
-            stepsFraction: steps,
+            ParticleConfig(kind: .rainstrike, motion: .fallingBand(travelFraction: travel)),
             reduceMotion: reduceMotion,
             in: scene
         )
@@ -328,13 +302,13 @@ struct TankParticleDriverTests {
     /// What the band must still never mount is the *journey's* ambient field.
     @Test("a falling band builds drop nodes rather than an ambient field")
     func fallingBandBuildsNodes() {
-        let (_, scene) = fallingBand(steps: 0.5)
+        let (_, scene) = fallingBand()
         #expect(!dropNodes(in: scene).isEmpty, "no rain")
         // The one emitter a falling band is allowed to mount is its own aeration
         // field — the froth in the strip, which belongs to the rain. It must
         // still never mount the *journey's* ambient field: that layer is the
-        // water itself, it fills the scene, and it thickens as you walk, none of
-        // which is true of weather.
+        // water itself and it fills the scene, neither of which is true of
+        // weather.
         let sceneEmitters = scene.children.compactMap { $0 as? SKEmitterNode }
         #expect(sceneEmitters.count == 1, "a falling band mounted an ambient emitter field")
         #expect(sceneEmitters.first?.name == RainCurtain.aerationNodeName)
@@ -355,7 +329,7 @@ struct TankParticleDriverTests {
     /// drop lands and the column visibly detaches from the surface.
     @Test("shed bubbles outlive the fall that shed them")
     func fallingBandBubblesOutlastTheFall() throws {
-        let (driver, scene) = fallingBand(steps: 1)
+        let (driver, scene) = fallingBand()
         let settings = try #require(driver.rainCurtain.settings)
         let drop = try #require(dropNodes(in: scene).first)
         let trail = try #require(dropTrail(of: drop))
@@ -368,48 +342,46 @@ struct TankParticleDriverTests {
     @Test("a falling band covers the fraction of the scene it asks for",
           arguments: [1.0 / 3.0, 0.5, 0.25])
     func fallingBandTravelsItsFraction(travel: Double) throws {
-        let (driver, _) = fallingBand(travel: travel, steps: 0.5, height: 844)
+        let (driver, _) = fallingBand(travel: travel, height: 844)
         let settings = try #require(driver.rainCurtain.settings)
         #expect(abs(settings.distance - 844 * CGFloat(travel)) < 0.001)
-        // Duration is solved from the pace, so distance / duration is the ramp's
-        // own speed — the rain is not on a private clock. It is the fall's *mean*
+        // Duration is solved from the pace, so distance / duration is the rain's
+        // own speed - the rain is not on a private clock. It is the fall's *mean*
         // pace: the curtain brakes the drop, so the entry is faster than this and
         // the end is much slower.
         #expect(settings.duration > 0)
-        #expect(abs(settings.distance / CGFloat(settings.duration) - 150) < 0.5,
-                "at a pinned ceiling the mean pace should be the ramp's top speed")
+        #expect(abs(settings.distance / CGFloat(settings.duration) - TankParticleDriver.rainSpeed) < 0.5,
+                "the mean pace should be the rain's own")
     }
 
-    /// The case exists so one journey can hold still while the tank fills.
-    @Test("a falling band ignores the steps bar entirely")
-    func fallingBandIgnoresSteps() throws {
-        let empty = try #require(fallingBand(steps: 0).driver.rainCurtain.settings)
-        let full = try #require(fallingBand(steps: 1).driver.rainCurtain.settings)
-        #expect(empty == full, "the curtain moved with the steps bar")
+    /// **The rain is the one layer off the standard**, and on purpose: at the
+    /// ambient standard a third of the screen takes about ten seconds to fall
+    /// and buys two or three columns, which is slow bubbles rather than a storm.
+    /// Both of its own numbers therefore have to sit above the standard - a rain
+    /// retuned down onto it would be the bug this guards.
+    @Test("the rain keeps its own pace and density, above the standard")
+    func fallingBandIsOffTheStandard() throws {
+        #expect(TankParticleDriver.rainSpeed > TankParticleDriver.standardSpeed)
+        #expect(TankParticleDriver.rainCoverage > TankParticleDriver.standardCoverage)
 
-        // An ambient layer on the same scene still answers to the bar — the pin
-        // is per-config, not a global switch someone flipped.
-        //
-        // Asserted on *density* rather than on `particleSpeed`, which is not
-        // monotonic in the steps bar and was wrong here at first. The ramp
-        // normalizes a kind's **peak** velocity, and at a full tank most of that
-        // peak comes from the parallax current — so the launch speed is scaled
-        // *down* to keep the peak on target. Particles genuinely move faster; the
-        // number called `particleSpeed` is only their share of it.
-        let ambientEmpty = try configuredEmitter(.bubbles, steps: 0)
-        let ambientFull = try configuredEmitter(.bubbles, steps: 1)
-        #expect(ambientFull.particleBirthRate > ambientEmpty.particleBirthRate)
+        // A phone-sized strip at the rain's own coverage buys a curtain, not a
+        // couple of tracks.
+        let settings = try #require(fallingBand(height: 844).driver.rainCurtain.settings)
+        #expect(settings.dropCount > 3, "the rain thinned to \(settings.dropCount) columns")
     }
 
-    /// Reduce Motion outranks the pin — a full-width curtain all travelling one
-    /// way is the coherent optical flow the setting exists to suppress. It slows
-    /// the fall **without shortening it**: the distance is the information, the
-    /// speed is the motion, and only the motion is suppressed.
+    /// Reduce Motion outranks the rain's own pace - a full-width curtain all
+    /// travelling one way is the coherent optical flow the setting exists to
+    /// suppress. It drops the fall to the standard's calm pace **without
+    /// shortening it**: the distance is the information, the speed is the
+    /// motion, and only the motion is suppressed.
     @Test("Reduce Motion slows a falling band but preserves its reach")
     func fallingBandUnderReduceMotion() throws {
-        let normal = try #require(fallingBand(steps: 1).driver.rainCurtain.settings)
-        let reduced = try #require(fallingBand(steps: 1, reduceMotion: true).driver.rainCurtain.settings)
+        let normal = try #require(fallingBand().driver.rainCurtain.settings)
+        let reduced = try #require(fallingBand(reduceMotion: true).driver.rainCurtain.settings)
         #expect(reduced.duration > normal.duration, "it must calm down")
+        #expect(abs(reduced.distance / CGFloat(reduced.duration) - TankParticleDriver.standardSpeed) < 0.5,
+                "to the standard's pace")
         #expect(abs(reduced.distance - normal.distance) < 0.001, "and still reach the same depth")
         #expect(reduced.dropCount <= normal.dropCount, "and never thicken")
     }
@@ -421,9 +393,9 @@ struct TankParticleDriverTests {
     /// every other coherent flow in the app.
     @Test("the rain is blown sideways, leftward, in proportion to the fall")
     func fallingBandShears() throws {
-        let shallow = try #require(fallingBand(travel: 1.0 / 6.0, steps: 1, height: 900)
+        let shallow = try #require(fallingBand(travel: 1.0 / 6.0, height: 900)
             .driver.rainCurtain.settings)
-        let deep = try #require(fallingBand(travel: 1.0 / 3.0, steps: 1, height: 900)
+        let deep = try #require(fallingBand(travel: 1.0 / 3.0, height: 900)
             .driver.rainCurtain.settings)
         // Typed rather than a bare `0`: `#expect` type-checks its operands
         // independently, so an integer literal against a CGFloat resolves to a
@@ -445,7 +417,7 @@ struct TankParticleDriverTests {
     /// it just stops streaming sideways.
     @Test("Reduce Motion blows the storm out to vertical")
     func fallingBandShearUnderReduceMotion() throws {
-        let reduced = try #require(fallingBand(steps: 1, reduceMotion: true)
+        let reduced = try #require(fallingBand(reduceMotion: true)
             .driver.rainCurtain.settings)
         let zero: CGFloat = 0
         #expect(reduced.shear == zero)
@@ -454,7 +426,7 @@ struct TankParticleDriverTests {
     /// A sheared curtain is spawned across a band wider than the screen so the
     /// wind has somewhere to blow it in from — and only the screen's worth of it
     /// is ever visible, so the budget has to buy the difference back. Without
-    /// this the coverage ramp is quietly undone by a geometry change it cannot
+    /// this the rain's coverage is quietly undone by a geometry change it cannot
     /// see.
     ///
     /// What is asserted is that the compensation is *there and non-trivial*, not
@@ -463,7 +435,7 @@ struct TankParticleDriverTests {
     /// pinned by `originRangeWidensUpwind` instead.
     @Test("shearing the rain does not thin it")
     func fallingBandShearDoesNotThinTheRain() throws {
-        let sheared = try #require(fallingBand(steps: 1, height: 900).driver.rainCurtain.settings)
+        let sheared = try #require(fallingBand(height: 900).driver.rainCurtain.settings)
         let zero: CGFloat = 0
         let one: CGFloat = 1
         #expect(sheared.shear != zero, "nothing to prove if the wind is not blowing")
@@ -486,7 +458,7 @@ struct TankParticleDriverTests {
     /// is small — this is wind, not turbulence — but it must exist.
     @Test("the columns do not all lean at the identical angle")
     func fallingBandShearVaries() {
-        let (_, scene) = fallingBand(steps: 1, height: 900)
+        let (_, scene) = fallingBand(height: 900)
         let offsets = dropNodes(in: scene).compactMap { drop in
             drop.children.first { $0.name == RainCurtain.dropBodyName }?.position.x
         }
@@ -558,7 +530,7 @@ struct TankParticleDriverTests {
     /// as the columns do.
     @Test("the strip carries an aeration field on top of the wakes")
     func fallingBandAerates() throws {
-        let (driver, scene) = fallingBand(steps: 1, height: 844)
+        let (driver, scene) = fallingBand(height: 844)
         let settings = try #require(driver.rainCurtain.settings)
         let field = try #require(aerationField(in: scene))
 
@@ -583,7 +555,7 @@ struct TankParticleDriverTests {
                 "and stop where the drops do")
 
         // It keeps the kind's authored buoyant creep rather than being put
-        // through the shared speed ramp — churned water hangs, and froth flying
+        // through the renderer's pace - churned water hangs, and froth flying
         // past the tracks embedded in it is the failure this avoids.
         let authored = ParticleEmitterFactory.make(kind: .rainstrike)
         #expect(abs(field.particleSpeed - authored.particleSpeed) < 0.001)
@@ -594,8 +566,8 @@ struct TankParticleDriverTests {
     /// so adding it must not have bought a fuller strip by thinning the rain.
     @Test("the aeration field does not thin the rain that made it")
     func fallingBandAerationDoesNotThinTheRain() throws {
-        let settings = try #require(fallingBand(steps: 1, height: 844).driver.rainCurtain.settings)
-        // The column budget is the whole coverage ramp, unshared: a phone-sized
+        let settings = try #require(fallingBand(height: 844).driver.rainCurtain.settings)
+        // The column budget is the rain's whole coverage, unshared: a phone-sized
         // strip buys several columns, and the froth sits on top of that.
         #expect(settings.dropCount > 1, "the columns were charged for the froth")
         #expect(settings.aerationCount > settings.dropCount,
@@ -606,7 +578,7 @@ struct TankParticleDriverTests {
     /// over an ambient layer exactly as a stale curtain would keep raining.
     @Test("the aeration field is torn down with the curtain")
     func fallingBandAerationTearsDown() {
-        let (driver, scene) = fallingBand(steps: 1)
+        let (driver, scene) = fallingBand()
         #expect(aerationField(in: scene) != nil)
         driver.rainCurtain.tearDown()
         #expect(aerationField(in: scene) == nil, "the froth outlived its storm")
@@ -619,11 +591,11 @@ struct TankParticleDriverTests {
     /// is a node *and* an emitter rather than a nearly-free particle.
     @Test("column count follows the strip, and is capped")
     func fallingBandCountFollowsTheStrip() throws {
-        let shallow = try #require(fallingBand(travel: 1.0 / 6.0, steps: 1).driver.rainCurtain.settings)
-        let deep = try #require(fallingBand(travel: 1.0 / 3.0, steps: 1).driver.rainCurtain.settings)
+        let shallow = try #require(fallingBand(travel: 1.0 / 6.0).driver.rainCurtain.settings)
+        let deep = try #require(fallingBand(travel: 1.0 / 3.0).driver.rainCurtain.settings)
         #expect(deep.dropCount >= shallow.dropCount, "a deeper strip cannot hold fewer")
         for travel in [0.25, 0.5, 1.0] {
-            let s = try #require(fallingBand(travel: travel, steps: 1, height: 1366).driver.rainCurtain.settings)
+            let s = try #require(fallingBand(travel: travel, height: 1366).driver.rainCurtain.settings)
             #expect(s.dropCount <= 24, "the node cap must hold: \(s.dropCount)")
         }
     }
@@ -696,52 +668,48 @@ struct TankParticleDriverTests {
         let driver = TankParticleDriver()
 
         driver.apply(
-            ParticleConfig(kind: .rainstrike,
-                           motion: .fallingBand(travelFraction: 1.0 / 3.0, rampProgress: 1)),
-            stepsFraction: 0.5, reduceMotion: false, in: scene
+            ParticleConfig(kind: .rainstrike, motion: .fallingBand(travelFraction: 1.0 / 3.0)),
+            reduceMotion: false, in: scene
         )
         #expect(!dropNodes(in: scene).isEmpty)
 
-        driver.apply(ParticleConfig(kind: .bubbles), stepsFraction: 0.5, reduceMotion: false, in: scene)
+        driver.apply(ParticleConfig(kind: .bubbles), reduceMotion: false, in: scene)
         #expect(dropNodes(in: scene).isEmpty, "the curtain outlived its journey")
         #expect(aerationField(in: scene) == nil, "the froth outlived its journey")
         #expect(!scene.children.compactMap { $0 as? SKEmitterNode }.isEmpty, "no ambient field")
 
-        driver.apply(nil, stepsFraction: 0.5, reduceMotion: false, in: scene)
+        driver.apply(nil, reduceMotion: false, in: scene)
         #expect(scene.children.isEmpty, "a nil config must clear both layers")
     }
 
-    /// Variance is a fixed fraction of the tick's speed, so the field neither
-    /// tightens into lockstep as it accelerates nor stays a wide scatter when
-    /// calm — and the relative spread is the same in every journey.
-    @Test("per-particle speed variance scales with the ramp", arguments: [0.0, 0.5, 1.0])
-    func varianceScalesWithSpeed(steps: Double) throws {
+    /// Variance is a fixed fraction of the tick's speed, so the relative spread
+    /// is the same in every journey, and a trimmed layer is as scattered as a
+    /// full-size one rather than tightening into lockstep.
+    @Test("per-particle speed variance is a fixed share of the pace", arguments: [1.0, 1.0 / 3.0])
+    func varianceScalesWithSpeed(trim: Double) throws {
         for kind in [ParticleKind.bubbles, .eyeshine, .whitewater] {
-            let e = try configuredEmitter(kind, steps: steps)
+            let e = try configuredEmitter(kind, trim: trim)
             #expect(abs(e.particleSpeedRange - e.particleSpeed * 0.5) < 0.001, "\(kind)")
         }
     }
 
-    /// The trim is what keeps the three non-tank backdrops (empty tank, gallery,
-    /// encyclopedia) quiet: they render at a fixed mid progress with no steps to
-    /// ramp against, so without it they would run at a full tank's pace.
-    @Test("the non-tank trim scales the whole ramp")
-    func trimScalesTheRamp() throws {
-        let full = try peakSpeed(configuredEmitter(.bubbles, steps: 1))
-        let trimmed = try peakSpeed(configuredEmitter(.bubbles, steps: 1, trim: 0.2))
-        #expect(abs(full - 150) < 0.01)
-        #expect(abs(trimmed - 30) < 0.01, "0.2 of the ceiling is the floor")
+    /// The trim is what lets a scene drawn smaller than the screen - the paywall
+    /// carousel's cells, a third of its height - move at the same pace relative
+    /// to its size. It scales the standard, not a kind's authored speed.
+    @Test("the speed trim scales the standard pace")
+    func trimScalesTheStandard() throws {
+        let full = try peakSpeed(configuredEmitter(.bubbles))
+        let trimmed = try peakSpeed(configuredEmitter(.bubbles, trim: 1.0 / 3.0))
+        #expect(abs(full - TankParticleDriver.standardSpeed) < 0.01)
+        #expect(abs(trimmed - TankParticleDriver.standardSpeed / 3) < 0.01, "a third of the standard")
     }
 
-    /// Reduce Motion pins the ramp to its floor however full the tank is — a
-    /// field that accelerates as you walk is exactly the coherent, full-field
-    /// motion the setting exists to suppress.
-    @Test("Reduce Motion holds the ramp at its calm floor at any steps fraction")
-    func reduceMotionPinsTheRampToItsFloor() throws {
-        for steps in [0.0, 0.5, 1.0] {
-            let peak = try peakSpeed(configuredEmitter(.bubbles, steps: steps, reduceMotion: true))
-            #expect(abs(peak - 30) < 0.01, "at \(steps) steps under Reduce Motion")
-        }
+    /// Reduce Motion keeps the standard pace: it is already the calm floor the
+    /// setting used to hold a full tank to, so there is nothing left to slow.
+    @Test("Reduce Motion keeps the standard pace")
+    func reduceMotionKeepsTheStandardPace() throws {
+        let peak = try peakSpeed(configuredEmitter(.bubbles, reduceMotion: true))
+        #expect(abs(peak - TankParticleDriver.standardSpeed) < 0.01)
     }
 
     // MARK: - Tint variants
@@ -759,7 +727,7 @@ struct TankParticleDriverTests {
     func tintVariantsBecomeSeparateEmitters(kind: ParticleKind) throws {
         let scene = scene()
         TankParticleDriver().apply(
-            ParticleConfig(kind: kind), stepsFraction: 0.5, reduceMotion: false, in: scene
+            ParticleConfig(kind: kind), reduceMotion: false, in: scene
         )
         let emitters = scene.children.compactMap { $0 as? SKEmitterNode }
         let tints = ParticleEmitterFactory.tintVariants(for: kind)
@@ -779,7 +747,7 @@ struct TankParticleDriverTests {
         let scene = scene()
         TankParticleDriver().apply(
             ParticleConfig(kind: .driftingCreatures),
-            stepsFraction: 0.45, reduceMotion: false, in: scene
+            reduceMotion: false, in: scene
         )
         let emitters = scene.children.compactMap { $0 as? SKEmitterNode }
         let shapes = ParticleEmitterFactory.shapeVariants(for: .driftingCreatures)
@@ -800,8 +768,8 @@ struct TankParticleDriverTests {
     /// bulk would set the whole layer's density by an accident of ordering.
     @Test("a shape split is priced on the average silhouette, not the first")
     func shapeSplitAveragesItsInk() throws {
-        let (_, scene) = try configured(.driftingCreatures, steps: 0.45)
-        let (_, bubbleScene) = try configured(.bubbles, steps: 0.45)
+        let (_, scene) = try configured(.driftingCreatures)
+        let (_, bubbleScene) = try configured(.bubbles)
         let got = coverage(in: scene), want = coverage(in: bubbleScene)
         #expect(abs(got - want) < want * 0.02,
                 "three silhouettes must still hit the shared coverage: \(got) vs \(want)")
@@ -814,7 +782,7 @@ struct TankParticleDriverTests {
     func tintSplitPreservesDensity() throws {
         let split = scene()
         TankParticleDriver().apply(
-            ParticleConfig(kind: .lilypetal), stepsFraction: 0.5, reduceMotion: false, in: split
+            ParticleConfig(kind: .lilypetal), reduceMotion: false, in: split
         )
         let emitters = split.children.compactMap { $0 as? SKEmitterNode }
         try #require(emitters.count == 2)
@@ -831,10 +799,10 @@ struct TankParticleDriverTests {
     func tintsDoNotMultiplyDensity() throws {
         let multi = scene(), single = scene()
         TankParticleDriver().apply(
-            ParticleConfig(kind: .combJelly), stepsFraction: 1, reduceMotion: false, in: multi
+            ParticleConfig(kind: .combJelly), reduceMotion: false, in: multi
         )
         TankParticleDriver().apply(
-            ParticleConfig(kind: .bubbles), stepsFraction: 1, reduceMotion: false, in: single
+            ParticleConfig(kind: .bubbles), reduceMotion: false, in: single
         )
         func onScreen(_ s: SKScene) -> CGFloat {
             s.children.compactMap { $0 as? SKEmitterNode }
@@ -855,7 +823,7 @@ struct TankParticleDriverTests {
     func tintsShareMotion() {
         let scene = scene()
         TankParticleDriver().apply(
-            ParticleConfig(kind: .combJelly), stepsFraction: 0.7, reduceMotion: false, in: scene
+            ParticleConfig(kind: .combJelly), reduceMotion: false, in: scene
         )
         let emitters = scene.children.compactMap { $0 as? SKEmitterNode }
         #expect(Set(emitters.map(\.particleSpeed)).count == 1, "speeds diverged")
@@ -863,7 +831,7 @@ struct TankParticleDriverTests {
         #expect(Set(emitters.map(\.xAcceleration)).count == 1, "drift diverged")
     }
 
-    // MARK: - The unified density ramp
+    // MARK: - The standard density
 
     /// The fraction of the scene this emitter's particles ink over, read back
     /// off the configured emitter. Steady-state count is birth rate times mean
@@ -909,44 +877,35 @@ struct TankParticleDriverTests {
     }
 
     private func configured(
-        _ kind: ParticleKind, steps: Double, trim: Double = 1.0, reduceMotion: Bool = false
+        _ kind: ParticleKind, reduceMotion: Bool = false
     ) throws -> (SKEmitterNode, SKScene) {
         let scene = scene()
-        TankParticleDriver().apply(
-            ParticleConfig(kind: kind, intensity: trim),
-            stepsFraction: steps, reduceMotion: reduceMotion, in: scene
-        )
+        TankParticleDriver().apply(ParticleConfig(kind: kind), reduceMotion: reduceMotion, in: scene)
         return (try #require(emitter(in: scene)), scene)
     }
 
-    /// **The contract.** Every kind inks over the same fraction of the screen at
-    /// the same steps fraction, so no scene reads busier than another.
+    /// **The contract.** Every kind inks over the standard fraction of the
+    /// screen, so no scene reads busier than another - and it takes no progress,
+    /// so no scene reads busier on its last step than on its first.
     ///
     /// Coverage rather than particle count, because rendered size spans more
     /// than 4x: equal counts would put `.eyeshine` at roughly seventy percent of
     /// the screen while `.marineSnow` sat at one.
-    @Test("every kind covers the same fraction of the screen", arguments: ParticleKind.allCases)
+    @Test("every kind covers the standard fraction of the screen", arguments: ParticleKind.allCases)
     func densityIsUnifiedAcrossKinds(kind: ParticleKind) throws {
-        let (_, baseScene) = try configured(.bubbles, steps: 1)
-        let reference = coverage(in: baseScene)
-        for steps in [0.0, 0.5, 1.0] {
-            let (_, scene) = try configured(kind, steps: steps)
-            let (_, bScene) = try configured(.bubbles, steps: steps)
-            let got = coverage(in: scene), want = coverage(in: bScene)
-            #expect(abs(got - want) < want * 0.02, "\(kind) at \(steps): \(got) vs \(want)")
-        }
-        #expect(reference > 0, "precondition: the baseline actually draws something")
+        let (_, scene) = try configured(kind)
+        let got = coverage(in: scene), want = TankParticleDriver.standardCoverage
+        #expect(abs(got - want) < want * 0.02, "\(kind): \(got) vs \(want)")
     }
 
-    /// Coverage rises with the tank, so a full tank reads denser than a fresh
-    /// one — the progression cue the per-journey ramps used to carry.
-    @Test("density climbs with steps")
-    func densityClimbsWithSteps() throws {
-        let (_, s0) = try configured(.leaves, steps: 0)
-        let (_, s1) = try configured(.leaves, steps: 0.5)
-        let (_, s2) = try configured(.leaves, steps: 1)
-        #expect(coverage(in: s0) < coverage(in: s1))
-        #expect(coverage(in: s1) < coverage(in: s2))
+    /// Reduce Motion holds every layer at half the standard - sparse enough
+    /// that a full-field shimmer cannot read as optical flow, alive enough that
+    /// the scene does not read as broken.
+    @Test("Reduce Motion holds density at half the standard")
+    func reduceMotionHalvesTheStandard() throws {
+        let (_, scene) = try configured(.leaves, reduceMotion: true)
+        let got = coverage(in: scene), want = TankParticleDriver.standardCoverage / 2
+        #expect(abs(got - want) < want * 0.02, "\(got) vs \(want)")
     }
 
     /// Equal coverage means *unequal* counts, and what decides the count is
@@ -962,13 +921,11 @@ struct TankParticleDriverTests {
     /// eye pairs are "the largest shipped" and should therefore be rarest. That
     /// was reading the box rather than the ink, and it is the same mistake the
     /// renderer deliberately avoids: sizing off bounding boxes would have handed
-    /// the sparsest scene in the app its particle count for entirely the wrong
-    /// reason. `blackwater-night` stays sparse through a documented density trim
-    /// instead, precisely because ink does *not* predict its busyness.
+    /// `blackwater-night` its particle count for entirely the wrong reason.
     @Test("ink decides the count, not the size of the box")
     func inkDecidesTheCount() throws {
-        let (eyes, _) = try configured(.eyeshine, steps: 1)
-        let (snow, _) = try configured(.marineSnow, steps: 1)
+        let (eyes, _) = try configured(.eyeshine)
+        let (snow, _) = try configured(.marineSnow)
         #expect(inkArea(of: eyes) < inkArea(of: snow),
                 "precondition: a wide eye pair inks less than a solid floc")
 
@@ -976,23 +933,6 @@ struct TankParticleDriverTests {
         let snowCount = snow.particleBirthRate * snow.particleLifetime
         #expect(eyeCount > snowCount,
                 "the lighter texture must get more: \(eyeCount) eye pairs vs \(snowCount) flocs")
-    }
-
-    /// The trim is what lets a non-tank backdrop sit off the ramp; journeys all
-    /// pass 1.0, so it is the only way a scene can differ in density at all.
-    @Test("the density trim scales coverage")
-    func densityTrimScalesCoverage() throws {
-        let (_, s0) = try configured(.bubbles, steps: 1)
-        let (_, s1) = try configured(.bubbles, steps: 1, trim: 0.5)
-        let a = coverage(in: s0), b = coverage(in: s1)
-        #expect(abs(b - a / 2) < a * 0.02, "\(b) should be half of \(a)")
-    }
-
-    /// Zero suspends the layer outright — no births, no battery cost.
-    @Test("a zero trim suspends the emitter")
-    func zeroTrimSuspendsTheLayer() throws {
-        let (e, _) = try configured(.bubbles, steps: 1, trim: 0)
-        #expect(e.particleBirthRate == 0)
     }
 
     // MARK: - Pre-roll
@@ -1110,7 +1050,7 @@ struct TankParticleDriverTests {
     /// traps on an unparented node.
     @Test("every drop is parented to the scene, so its wake converts correctly")
     func dropsArePartOfTheSceneGraph() {
-        let (_, scene) = fallingBand(steps: 0.5)
+        let (_, scene) = fallingBand()
         let drops = dropNodes(in: scene)
         #expect(!drops.isEmpty, "no rain")
         for drop in drops {
@@ -1137,7 +1077,7 @@ struct TankParticleDriverTests {
         #expect(RainCurtain.shouldRebuild(rainSettings(box), current: nil, lastSeen: .zero))
     }
 
-    /// The ramps responding to the tank must not lag: only a *size* change waits.
+    /// A change to the rain itself must not lag: only a *size* change waits.
     @Test("a non-size change applies immediately")
     func rainRampChangeIsImmediate() {
         var next = rainSettings(box)

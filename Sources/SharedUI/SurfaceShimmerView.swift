@@ -71,7 +71,7 @@ public struct SurfaceShimmerView: View {
     /// a card whose surface is calm over water whose surface is not.
     nonisolated public static func depthFraction(for particle: ParticleConfig?) -> Double? {
         guard let particle,
-              case let .fallingBand(travelFraction, _) = particle.motion,
+              case let .fallingBand(travelFraction) = particle.motion,
               travelFraction > 0
         else { return nil }
         return travelFraction * bandShare

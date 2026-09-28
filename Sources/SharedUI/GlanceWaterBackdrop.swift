@@ -46,8 +46,8 @@ import SwiftUI
 /// **The particles are born in the open water, not under the type.** The canvas
 /// carries the particles its whole area would, spread evenly through the open
 /// water (`GlanceTextZones.openWater`) and evenly through their lives, and never
-/// shows fewer than `minimumMarks`. Scattered over the whole canvas, a fresh
-/// tank's handful could all land under the type, where the thinning leaves them
+/// shows fewer than `minimumMarks`. Scattered over the whole canvas, a small
+/// tile's handful could all land under the type, where the thinning leaves them
 /// nearly invisible, and the water around the creature stood empty: on a Day 1
 /// `quiet-pond` widget, every duckweed did.
 public struct GlanceWaterBackdrop: View {
@@ -104,7 +104,6 @@ public struct GlanceWaterBackdrop: View {
             if let particleConfig {
                 StaticParticleField(
                     config: particleConfig,
-                    progress: particleProgress,
                     seed: particleSeed,
                     densityScale: StaticParticleMetrics.stillFrameDensityScale,
                     spawnRegions: textZones.openWater,
@@ -139,13 +138,13 @@ public struct GlanceWaterBackdrop: View {
     /// half the tile.
     nonisolated public static let textureInTextZones: Double = 0.15
 
-    /// The fewest particles the widget's water shows lit, however sparse the tank.
+    /// The fewest particles the widget's water shows lit, however few the
+    /// standard prices.
     ///
     /// Coverage is the right measure of how busy the water is, but it takes a
-    /// handful of marks before there is a field to be busy: a fresh tank on the
-    /// small widget prices one or two of the larger silhouettes, which reads as a
-    /// speck rather than as water. Four lifts only those early, small cases; a
-    /// tank a few days in already carries more.
+    /// handful of marks before there is a field to be busy: the small widget
+    /// prices one or two of the larger silhouettes, which reads as a speck rather
+    /// than as water. Four lifts only those small cases.
     ///
     /// **Marks, not particles.** It counted particles at first, and a kind that
     /// fades over its life is mostly faded in a still: Freshwater's bubbles, the
@@ -153,11 +152,6 @@ public struct GlanceWaterBackdrop: View {
     /// drew four bubbles and about one could be seen. It now draws enough that
     /// four are lit (`StaticParticleField`'s `minimumCount`).
     nonisolated public static let defaultMinimumMarks = 4
-
-    /// Where on the shared density ramp Still Water sits: the calm mid-fill the
-    /// app's own Still Water was composed at (`StillWaterScene.progress`, which
-    /// lives in a target this one cannot link; a test holds the two equal).
-    nonisolated public static let stillWaterProgress: Double = 0.45
 
     /// Seeds Still Water's scatter, as a journey's id seeds its own. Any stable
     /// string would do; this one names the scene.
@@ -196,13 +190,6 @@ public struct GlanceWaterBackdrop: View {
         case .stillWater:
             // Marine life in silhouette, as Still Water draws it in the app.
             return ParticleConfig(kind: .driftingCreatures)
-        }
-    }
-
-    private var particleProgress: Double {
-        switch water {
-        case let .journey(scene, _): return scene.progress
-        case .stillWater: return Self.stillWaterProgress
         }
     }
 

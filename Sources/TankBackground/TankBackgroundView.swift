@@ -20,9 +20,9 @@ import SwiftUI
 ///     }
 ///
 /// The ambient particles are the same SpriteKit emitters the live tank uses
-/// (never a SwiftUI look-alike) and ramp denser/faster as `progress` rises —
-/// screens that don't track progress pass a constant. Store-less and
-/// SwiftUI-hostable so any feature can drop it in. Decorative, so the whole
+/// (never a SwiftUI look-alike), drawn at the one standard density and pace
+/// whatever the `progress` - a full tank's water is a fresh tank's. Store-less
+/// and SwiftUI-hostable so any feature can drop it in. Decorative, so the whole
 /// view is `.accessibilityHidden`.
 public struct TankBackgroundView: View {
 
@@ -43,10 +43,10 @@ public struct TankBackgroundView: View {
     ///   - particle: The ambient particle layer; `nil` renders gradient only.
     ///   - lightRays: Optional crepuscular light-shaft overlay (moonlight /
     ///     twilight); `nil` renders no rays.
-    ///   - progress: Steps fraction (0…1) driving the particle density/flow ramp.
-    ///     Screens with no live progress pass a constant.
-    ///   - reduceMotion: When `true`, the particle layer clamps to a low
-    ///     intensity ceiling and drops the step-driven flow current.
+    ///   - progress: Steps fraction (0…1). The particles do not read it; it only
+    ///     slides the far-plane depth layer, where one is shown.
+    ///   - reduceMotion: When `true`, the particle layer thins to half the
+    ///     standard density and the far-plane depth layer holds still.
     ///   - showsDepthLayer: When `true`, renders the procedural far-plane depth
     ///     blobs (the large soft "bubble" the live tank draws behind its
     ///     creature). Off by default — the active/completed tank already gets

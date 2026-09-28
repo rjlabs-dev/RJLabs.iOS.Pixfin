@@ -136,17 +136,17 @@ public enum CreatureCarouselRoster {
 
     private typealias JourneyID = BundledJourneyRepository.JourneyID
 
-    /// Where on each journey the cells sit: the calm mid-fill the paywall's own
-    /// backdrop and the new-tank flow's pickers render at.
+    /// Where on each journey the cells sit: the keyframe - its hue shift - the
+    /// paywall's own backdrop and the new-tank flow's pickers render at. The
+    /// particles do not read it; they are the standard at any point of a journey.
     static let progress = 0.6
 
-    /// A trim on the tank's unified particle-speed ramp, which is tuned to a
-    /// full-screen tank - about 100 pt/s at this progress. A cell is a third of the
-    /// screen's height, so a third of the pace makes it the same tank seen smaller;
-    /// untrimmed, the water races through it like a snow globe being shaken. The
-    /// same kind of trim the empty-tank, Gallery and Encyclopedia backdrops take,
-    /// for a similar reason - these are not tanks. Density is left alone: coverage
-    /// is a fraction of the area, so a small tank is as full as a big one.
+    /// A trim on the particle standard's pace, which is set for a full-screen
+    /// tank. A cell is a third of the screen's height, so a third of the pace
+    /// makes it the same tank seen smaller; untrimmed, the water crosses a cell
+    /// three times as fast as it crosses the tank. Density is left alone:
+    /// coverage is a fraction of the area, so a small tank is as full as a big
+    /// one.
     static let particleSpeedTrim = 1.0 / 3.0
 
     /// How long each colouring of a morphing creature holds.
@@ -286,7 +286,6 @@ public enum CreatureCarouselRoster {
                 particle: keyframe.particleConfig.map {
                     ParticleConfig(
                         kind: $0.kind,
-                        intensity: $0.intensity,
                         speed: $0.speed * particleSpeedTrim,
                         motion: $0.motion
                     )
@@ -875,7 +874,6 @@ struct CreatureCarouselCell: View {
                 hueShiftDegrees: entry.hueShiftDegrees,
                 particle: entry.particle,
                 lightRays: entry.lightRays,
-                progress: CreatureCarouselRoster.progress,
                 reduceMotion: reduceMotion
             )
 

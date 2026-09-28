@@ -2778,9 +2778,10 @@ struct PaywallBackdrop: View {
             // the dense content — so the bright turquoise never overwhelms the text:
             // the glass cards frost the scene beneath them, and the bare hero /
             // section / legal text stays legible over the knocked-back wash.
-            // progress 0.6 matches onboarding / the new-tank pickers (mid-intensity
-            // bubbles). Tune the stops to taste (raise all three toward 1 for a
-            // fully uniform, more immersive fill).
+            // progress 0.6 picks the keyframe (the hue) the new-tank pickers
+            // render at; the particles are the standard at any progress. Tune the
+            // stops to taste (raise all three toward 1 for a fully uniform, more
+            // immersive fill).
             TankBackgroundView(journey: Self.reefSwim, progress: 0.6, reduceMotion: reduceMotion)
                 .mask(
                     LinearGradient(

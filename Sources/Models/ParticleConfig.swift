@@ -2,11 +2,13 @@ import Foundation
 
 /// Per-keyframe particle layer configuration.
 ///
-/// Lives on `Keyframe` so a `Journey` can choose how the ambient particles
-/// behave at each segment of the bar — e.g., a freshwater journey ramps up
-/// bubbles as the tank matures, while a descent journey could switch from
-/// drifting marine snow at shallow segments to something denser and faster as
-/// the user sinks.
+/// Lives on `Keyframe` because the schema lets a journey change its layer at a
+/// segment boundary. **What no journey can change is how much of the layer
+/// there is, or how fast it moves.** Every ambient layer is drawn at the
+/// renderer's one standard density and one standard pace, at every point of
+/// every journey (`TankParticleDriver.standardCoverage` / `standardSpeed`), so
+/// a full tank's water looks exactly like a fresh tank's. Progress is carried
+/// by the creature, the scenery and the hue, never by the particles.
 ///
 /// **The per-keyframe `kind` switch is supported but currently unexercised.**
 /// Every shipped journey holds one kind for its whole run, which makes this
@@ -26,81 +28,64 @@ public struct ParticleConfig: Hashable, Codable, Sendable {
 
     public let kind: ParticleKind
 
-    /// Trim on the renderer's unified density ramp. **1.0 — the default, and
-    /// what all but one journey uses** — is the ramp itself, which carries every
-    /// particle kind from a sparse floor on a fresh tank to its ceiling on a
-    /// full one. 0 suspends the emitter entirely (no battery cost, no particles).
+    /// Trim on the renderer's standard pace. **1.0, the default and what every
+    /// journey and every full-screen backdrop uses, is the standard itself.**
     ///
-    /// It is no longer a per-journey *ramp*. Journeys authored one each, and the
-    /// numbers were not comparable between them: intensity is a *rate*, what you
-    /// see is the rate times the kind's lifetime times the area each particle
-    /// inks over, and those spanned 5x and 4x respectively. Two journeys on the
-    /// same intensity could differ fifty-fold on screen. The renderer solves for
-    /// coverage instead.
+    /// It exists for one thing: a scene drawn *smaller* than the screen. The
+    /// paywall carousel's cells are tanks seen at a third of the size, so they
+    /// take a third of the pace, and the water crosses a cell the way it crosses
+    /// a tank.
     ///
-    /// What survives is a *correction*, for the one thing coverage cannot see.
-    /// Coverage holds ink constant, and ink predicts busyness only while
-    /// particles carry roughly comparable contrast against their own water. A dim
-    /// floc on grey water and a bright amber eye-pair on near-black do not, so a
-    /// kind can read far busier than the area it actually covers. Reach for this
-    /// when a scene looks wrong *at a coverage that measures right* — never to
-    /// give a journey a house density, which is the divergence the ramp removed.
-    public let intensity: Double
-
-    /// Trim on the renderer's unified speed ramp. **1.0 — the default, and what
-    /// every journey uses — is the ramp itself**, which carries every particle
-    /// kind from a calm floor on a fresh tank to a lively ceiling on a full one.
+    /// **Never set it on a journey.** Journeys used to author a speed each, on
+    /// top of a per-kind base, and later all shared a ramp that quickened as the
+    /// tank filled. Both are gone: one pace, everywhere, all the way through.
     ///
-    /// It exists for the handful of ambient scenes that are *not* a tank and so
-    /// have no steps to ramp against — the empty-tank, gallery and encyclopedia
-    /// backdrops render at a fixed mid progress and want to stay quiet behind
-    /// content. 0.2 is a calm murmur; 1.0 is a tank at that same progress.
-    ///
-    /// It is deliberately **not** a per-journey knob any more. Journeys used to
-    /// author a speed each (0.24 to 1.12) on top of a per-kind base that spanned
-    /// 10x, and the result predicted nothing you could see, because the
-    /// steps-driven current in the renderer dwarfed both. Set this per *journey*
-    /// and you reintroduce exactly that divergence.
+    /// There was an `intensity` trim beside it, for a per-journey density. It
+    /// went when density became one standard: its only user was
+    /// `blackwater-night`'s 0.81, and that journey's first stage *is* the
+    /// standard now.
     public let speed: Double
 
-    /// How the layer occupies the scene, and whether it answers to the steps bar
-    /// at all. Defaults to `.ambient`, which is every journey but one.
+    /// How the layer occupies the scene. Defaults to `.ambient`, which is every
+    /// journey but one.
     public let motion: ParticleMotion
 
     public init(
         kind: ParticleKind,
-        intensity: Double = 1.0,
         speed: Double = 1.0,
         motion: ParticleMotion = .ambient
     ) {
         self.kind = kind
-        // Both are trims on a renderer-owned ramp now, so neither has a
-        // meaningful upper bound — a scene is free to ask for more than the
-        // baseline. Only negatives are nonsense.
-        self.intensity = max(0, intensity)
+        // A trim on a renderer-owned pace, so it has no meaningful upper bound.
+        // Only negatives are nonsense.
         self.speed = max(0, speed)
         self.motion = motion
     }
 }
 
-/// Where a particle layer lives in the scene, and what drives it.
+/// Where a particle layer lives in the scene.
 ///
 /// The two cases are genuinely different animations rather than two settings of
 /// one, which is why this is an enum and not a pair of optional knobs: a bounded
 /// fall that spawned across the whole scene would be a band of particles hanging
-/// in mid-water, and a full-field layer pinned off the steps bar would be a
-/// journey that silently stopped responding to the tank. Neither half is useful
-/// without the other, so they are not separable.
+/// in mid-water. Neither half is useful without the other, so they are not
+/// separable.
 public enum ParticleMotion: Hashable, Codable, Sendable {
 
-    /// The shared ambient field: spawns edge-to-edge and rides both unified
-    /// ramps, thickening and quickening as the steps bar fills. Every journey
-    /// but `river-storm` uses this.
+    /// The shared ambient field: spawns edge-to-edge and is drawn at the
+    /// renderer's standard density and pace, the same at every point of the
+    /// journey. Every journey but `river-storm` uses this.
     case ambient
 
     /// A curtain entering at the top edge and falling `travelFraction` of the way
-    /// down, at a density and pace pinned to `rampProgress` instead of the steps
-    /// bar. Rain, and anything else that is weather rather than water.
+    /// down. Rain, and anything else that is weather rather than water.
+    ///
+    /// **The one layer not drawn at the standard.** The renderer gives the band
+    /// its own pace and density (`TankParticleDriver.rainSpeed` /
+    /// `rainCoverage`), because at the ambient standard a third of the screen
+    /// takes about ten seconds to fall and the strip buys two or three drops:
+    /// slow bubbles, not weather. Like every other layer it holds the same from
+    /// the first step of the journey to the last.
     ///
     /// The travel distance is measured off the live scene, so it is a real
     /// invariant — it holds across phone and iPad, and across Reduce Motion,
@@ -114,7 +99,7 @@ public enum ParticleMotion: Hashable, Codable, Sendable {
     /// kind used here has to be something that stays put once shed. A kind with
     /// real travel would stream away from the column instead of marking the path,
     /// which is precisely the bug the split was made to fix.
-    case fallingBand(travelFraction: Double, rampProgress: Double)
+    case fallingBand(travelFraction: Double)
 }
 
 /// The visual species of a particle layer.
@@ -278,9 +263,10 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// fixed spacing is an animal looking at you. It is the only kind whose
     /// texture draws two separated objects as a single particle.
     ///
-    /// It is also **by far the sparsest layer in the app**, and deliberately so
-    /// — see `configureEyeshine`. A handful of pairs watching from the dark is
-    /// unnerving; a field of them is fairy lights.
+    /// **Its first stage is the app's particle standard.** Every layer is now
+    /// drawn at the density and pace these pairs had on a fresh tank - a
+    /// handful watching from the dark, which is unnerving, where a field of them
+    /// is fairy lights.
     case eyeshine
 
     /// Petals shed by night-blooming giant water lilies — the signature of

@@ -434,9 +434,8 @@ struct GalleryListContent: View {
 /// biome - a clean neutral blue lets the theme-tinted cells sit on top without
 /// competing, and only breathes through the grid gaps + behind the glass pills.
 ///
-/// Store-less and render-only. There is no live "steps" metric here, so a low
-/// constant `progress` keeps the drift a gentle ambience rather than a journey
-/// current; Reduce Motion drops the current and clamps particle density inside
+/// Store-less and render-only. Its bubbles are drawn at the standard density
+/// and pace every journey uses; Reduce Motion thins them inside
 /// `TankBackgroundView`. Because it observes `accessibilityReduceMotion` in the
 /// view and mutates no reducer state, there's no unit/snapshot surface for the
 /// motion path - verify it manually with Reduce Motion toggled.
@@ -453,17 +452,10 @@ struct GalleryBackground: View {
     var body: some View {
         TankBackgroundView(
             palette: Self.palette,
-            // Calm, slow rising bubbles - the same particle behaviour as the
-            // empty-tank "Still Water" scene (low density, slow drift), rather
-            // than the busier falling marine-snow.
-            // Density rides the unified ramp at this screen's fixed progress; only
-            // speed is trimmed, because this is not a tank and a full tank's pace
-            // behind static content reads as restless.
-            particle: ParticleConfig(kind: .bubbles, speed: 0.2),
+            // Calm rising bubbles at the standard density and pace, the same as
+            // the "Still Water" scene and every journey.
+            particle: ParticleConfig(kind: .bubbles),
             lightRays: .twilight,
-            // Gentle drift current - no live "steps" metric here, so a low
-            // constant matching the empty tank's.
-            progress: 0.45,
             reduceMotion: reduceMotion
         )
     }

@@ -176,9 +176,10 @@ public struct Journey: Identifiable, Hashable, Codable, Sendable {
 /// gradient palette, particle layer, scenery hooks, parallax layers, and
 /// lighting hint that the renderer applies when the steps bar reaches that
 /// segment. Future complex journeys (Titanic, kelp forest) can paint vivid
-/// per-segment differences; v1 default journeys reuse a single theme palette
-/// across all 6 keyframes and rely on `hueShiftDegrees` + `particleConfig`
-/// intensity ramps to convey progression.
+/// per-segment differences; v1 default journeys reuse a single palette across
+/// all 6 keyframes and rely on `hueShiftDegrees` to convey progression. The
+/// particle layer does not: it is drawn at one standard density and pace at
+/// every keyframe.
 ///
 /// All non-essential fields default to empty/absent so:
 ///  - The v1 placeholder renderer can ignore them entirely (renders only
@@ -212,8 +213,9 @@ public struct Keyframe: Hashable, Codable, Sendable {
 
     /// The particle layer rendered behind the creature at this segment.
     /// `nil` = no particles, which the renderer translates to a fully
-    /// suspended emitter (zero battery cost). v1 default journeys ramp
-    /// bubble intensity from segment 0 (sparse) to segment 5 (dense).
+    /// suspended emitter (zero battery cost). Every shipped journey carries the
+    /// same layer at all six keyframes, and the renderer draws it at one
+    /// standard density and pace, so it looks the same from segment 0 to 5.
     public let particleConfig: ParticleConfig?
 
     /// Asset-catalog names for scenery sprites that should appear at this

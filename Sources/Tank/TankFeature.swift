@@ -3407,9 +3407,10 @@ private struct TankSceneLayer: View {
 
     var body: some View {
         ZStack {
+            // No progress: the keyframe already carries the journey's point, and
+            // the particles are the same standard at every step of it.
             TankBackgroundView(
                 keyframe: store.simulation.activeKeyframe,
-                progress: store.simulation.stepsFraction,
                 reduceMotion: store.simulation.reduceMotion
             )
             CreatureSimulationView(

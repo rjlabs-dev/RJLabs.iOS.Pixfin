@@ -431,8 +431,8 @@ enum ShapeMetrics {
 
     // The silhouette faces **left**, which is not arbitrary: `SKEmitterNode`
     // never orients a particle to its velocity, so heading is baked into the
-    // texture, and the driver's steps-parallax current is negative (leftward).
-    // A right-facing fish would swim backwards once the user started walking.
+    // texture, and the school is emitted and drifts leftward. A right-facing
+    // fish would swim backwards.
 
     /// Snout, in points from the left edge of the 32 pt canvas.
     static let baitfishNoseX: CGFloat = 3
@@ -803,9 +803,8 @@ enum ShapeMetrics {
 ///
 /// The scene calls `make(kind:)` once when the active particle kind changes
 /// (cached against the driver's `lastParticleKind` so successive same-kind
-/// segments don't recreate the emitter), then drives `particleBirthRate` and
-/// `particleSpeed` per render tick from the keyframe's `intensity` and
-/// `speed` fields.
+/// segments don't recreate the emitter), then sets `particleBirthRate` and the
+/// motion profile per render tick to land the kind on the particle standard.
 ///
 /// `@MainActor` because `SKEmitterNode.init()` and every property setter is
 /// main-actor-isolated under Swift 6 strict concurrency. Both call sites
@@ -869,15 +868,15 @@ public enum ParticleEmitterFactory {
     ///
     /// **Deliberately not a `ParticleKind`.** Every case of that enum is a
     /// journey's ambient layer: authored on a keyframe, driven by
-    /// `ParticleConfig`, and carried by the renderer's unified speed and density
-    /// ramps so no scene reads busier than another. This is none of those
-    /// things — it belongs to the *electric eel* rather than to a scene, it
-    /// follows the creature around the tank, and it must look the same whichever
-    /// journey the eel was raised in, which is precisely what riding the steps
-    /// ramp would undo. Adding a case would also have put it in the journey
-    /// picker's icon table, where a creature effect has nothing to name. It
-    /// follows `raindropBulbTexture` instead: a factory-owned asset that the
-    /// kind vocabulary does not cover.
+    /// `ParticleConfig`, and drawn at the renderer's one standard density and
+    /// pace so no scene reads busier than another. This is none of those
+    /// things - it belongs to the *electric eel* rather than to a scene, it
+    /// follows the creature around the tank, and it crackles at its own rate
+    /// around a body, which a standard priced for a field across the whole scene
+    /// would flatten into a few slow motes. Adding a case would also have put it
+    /// in the journey picker's icon table, where a creature effect has nothing
+    /// to name. It follows `raindropBulbTexture` instead: a factory-owned asset
+    /// that the kind vocabulary does not cover.
     ///
     /// The caller owns two things this cannot know: where the creature is (set
     /// `position` per frame) and how big it is (`particlePositionRange`, so the
@@ -1177,12 +1176,12 @@ public enum ParticleEmitterFactory {
         e.particleScaleRange = 0.16
         e.particleSpeed = 5              // Barely moving. The pond is the point.
         e.particleSpeedRange = 2.5
-        e.emissionAngle = .pi            // Sideways, with the current.
+        e.emissionAngle = .pi            // Sideways, leftward.
         e.emissionAngleRange = .pi / 6   // Narrow: calm water fans very little.
         e.particleLifetime = 11.0        // Long — a floating mat crosses slowly.
         e.particleLifetimeRange = 3.0
         e.yAcceleration = 0              // It floats. See above.
-        e.xAcceleration = -2             // Its own drift; the driver adds the current.
+        e.xAcceleration = -2             // Its own drift, and all of its sideways motion.
         e.particleRotationRange = 0.5    // ±14° of initial tilt...
         e.particleRotationSpeed = 0.05   // ...and a turn too slow to invert a root.
     }
@@ -1216,12 +1215,12 @@ public enum ParticleEmitterFactory {
         e.particleScaleRange = 0.2
         e.particleSpeed = 6              // Passive drift; salps do not chase anything.
         e.particleSpeedRange = 3
-        e.emissionAngle = .pi            // Sideways, with the current.
+        e.emissionAngle = .pi            // Sideways, leftward.
         e.emissionAngleRange = .pi / 5
         e.particleLifetime = 11.0        // Long: a chain crosses the frame slowly.
         e.particleLifetimeRange = 3.0
         e.yAcceleration = -1             // Near-neutral buoyancy, sinking barely.
-        e.xAcceleration = -2             // Its own drift; the driver adds the current.
+        e.xAcceleration = -2             // Its own drift, and all of its sideways motion.
         // Free tumble, unlike duckweed. A chain has no correct way up — nothing
         // hangs off it — so it is under none of the constraints the roots impose.
         e.particleRotationRange = 2 * .pi
@@ -1269,14 +1268,14 @@ public enum ParticleEmitterFactory {
         e.particleAlphaSpeed = -0.02
         e.particleScale = 0.9
         e.particleScaleRange = 0.2
-        e.particleSpeed = 5              // Barely swimming; the current carries it.
+        e.particleSpeed = 5              // Barely swimming; buoyancy carries it.
         e.particleSpeedRange = 2.5
         e.emissionAngle = .pi / 2        // Upward — see above.
         e.emissionAngleRange = .pi / 6
         e.particleLifetime = 9.0
         e.particleLifetimeRange = 3.0
         e.yAcceleration = 4              // Keeps rising, gently.
-        e.xAcceleration = 0              // No drift of its own; the driver adds the current.
+        e.xAcceleration = 0              // No drift of its own.
         // Free orientation but a lazy turn. The body is symmetric about its axis
         // and the rows run along it, so unlike duckweed there is nothing that has
         // to stay pointing anywhere.
@@ -1353,12 +1352,12 @@ public enum ParticleEmitterFactory {
         e.particleScaleRange = 0.18
         e.particleSpeed = 6              // An unhurried drift, not a fall.
         e.particleSpeedRange = 3
-        e.emissionAngle = .pi            // Sideways, with the current — rafting.
+        e.emissionAngle = .pi            // Sideways, leftward - rafting.
         e.emissionAngleRange = .pi / 5
         e.particleLifetime = 10.0        // Long: rafts linger and cross the frame.
         e.particleLifetimeRange = 3.0
         e.yAcceleration = -1             // Barely sinks. A raft floats.
-        e.xAcceleration = -3             // Its own drift; the driver adds the current.
+        e.xAcceleration = -3             // Its own drift, and all of its sideways motion.
         e.particleRotationRange = 2 * .pi   // Random initial orientation...
         e.particleRotationSpeed = 0.18      // ...and a lazy turn, not a tumble.
     }
@@ -1492,10 +1491,9 @@ public enum ParticleEmitterFactory {
     /// `yAcceleration` is zero — fish hold their depth, and any sink at all
     /// makes them read as falling litter.
     ///
-    /// Reduce Motion needs nothing here. The driver clamps intensity and zeroes
-    /// the parallax current, and the tail-beat is small, per-particle and
-    /// incoherent — the ambient motion Conventions §6.8 keeps, not the coherent
-    /// optical flow it suppresses.
+    /// Reduce Motion needs nothing here. The driver thins the field, and the
+    /// tail-beat is small, per-particle and incoherent - the ambient motion
+    /// Conventions §6.8 keeps, not the coherent optical flow it suppresses.
     private static func configureBaitfish(_ e: SKEmitterNode) {
         e.particleTexture = Self.baitfishTexture
         e.particleColor = UIColor(red: 0.82, green: 0.88, blue: 0.94, alpha: 1.0)  // silver, faint blue.
@@ -1515,7 +1513,7 @@ public enum ParticleEmitterFactory {
         e.particleLifetime = 6.0         // Long enough to cross the frame.
         e.particleLifetimeRange = 2.0
         e.yAcceleration = 0              // Fish hold depth; any sink reads as litter.
-        e.xAcceleration = -6             // Their own swimming; the driver adds the current.
+        e.xAcceleration = -6             // Their own swimming, and all of their sideways motion.
         e.particleRotationRange = .pi / 10   // Slight heading variation across the school.
 
         // The tail-beat. Net rotation over one cycle is zero (+a, −2a, +a), so
@@ -1619,12 +1617,11 @@ public enum ParticleEmitterFactory {
     /// lucidum returns light rather than reflecting a surface, and amber is the
     /// indigo palette's complement so the pairs sit forward of the water.
     ///
-    /// **This layer is meant to be by far the sparsest in the app** — a fraction
-    /// of any other kind's density. That is the effect, not an oversight: a
-    /// handful of pairs watching from the dark is unnerving, and a field of them
-    /// is fairy lights. It will look broken next to every other layer, and
-    /// someone will eventually raise it; the answer is that the emptiness around
-    /// each pair is doing the work.
+    /// **Its first stage is the app's particle standard.** Every layer is drawn
+    /// at the density and pace this one had on a fresh tank: a handful of pairs
+    /// watching from the dark, which is unnerving, where a field of them is
+    /// fairy lights. The emptiness around each pair is doing the work, and
+    /// every other scene now inks as little as this one did.
     ///
     /// Near-stillness for the same reason. Eyes hold position the way the
     /// baitfish hold depth, so speed is a crawl and both accelerations are zero

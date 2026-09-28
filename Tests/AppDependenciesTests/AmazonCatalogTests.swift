@@ -290,77 +290,41 @@ struct AmazonCatalogTests {
         #expect(ramp == [4, 2, 0, -2, -4, -6])
     }
 
-    /// Density endpoints used to be the lever that distinguished several of
-    /// these scenes, and this asserted the shape of that lever: `river-storm` at
-    /// the widest range, `blackwater-night` at the lowest ceiling.
+    /// Pace is not a per-journey property: every scene moves at the renderer's
+    /// one standard, and `ParticleConfig.speed` survives only as a trim for a
+    /// scene drawn smaller than the screen (the paywall carousel's cells). A
+    /// journey that sets it would move at a pace no other journey has - the
+    /// divergence the standard replaced.
     ///
-    /// Both are gone as *ramps*. The renderer holds screen coverage constant
-    /// instead, so no journey authors a density curve any more. What is left to
-    /// guard is that a journey only steps off that ramp deliberately, which is
-    /// what the allowlist is: a deviation is an accident until somebody records
-    /// the value and the reason in both places.
-    ///
-    /// The one entry is a *correction* rather than a house density.
-    ///
-    /// `blackwater-night` trims **down**, to 0.81. An eye pair inks far less than
-    /// its width implies — two narrow lenses with empty canvas between them — so
-    /// the ramp scores it small and grants plenty, while on screen they are the
-    /// highest-contrast particle in the catalog on the darkest water in it.
-    ///
-    /// `river-storm` briefly held a second entry and no longer does. Two earlier
-    /// cuts of its rain trimmed **up**, to buy back the drops that a heavier
-    /// silhouette costs under constant coverage. Once the wake grew to span the
-    /// whole fall that stopped being the right call: a particle now inks about
-    /// seven times what a plain teardrop did, and forcing the old count back
-    /// would put a wall of ink on screen. It rides the ramp untrimmed.
-    @Test("only the recorded journeys leave the unified density ramp")
-    func onlyRecordedJourneysTrimDensity() {
-        let recorded: [String: Double] = [
-            BundledJourneyRepository.JourneyID.blackwaterNight: 0.81,
-        ]
-        for journey in journeys.allJourneys() {
-            for keyframe in journey.keyframes {
-                guard let particle = keyframe.particleConfig else { continue }
-                let expected = recorded[journey.id] ?? 1.0
-                #expect(
-                    particle.intensity == expected,
-                    "\(journey.id) is off the unified density ramp with no recorded reason"
-                )
-            }
-        }
-    }
-
-    /// Speed is not a per-journey property any more: the renderer runs one ramp
-    /// for every scene, and `ParticleConfig.speed` survives only as a trim for the
-    /// three ambient backdrops that are not tanks. A journey that sets it would
-    /// move at a pace no other journey has — the exact divergence the ramp
-    /// replaced, where per-kind bases spanning 10x were multiplied by per-journey
-    /// speeds spanning 4.7x and nothing predicted what you saw.
+    /// There is no matching density test because there is no density to set:
+    /// `ParticleConfig` carries none, so every journey inks the standard
+    /// coverage by construction. `blackwater-night`'s 0.81 used to be the one
+    /// recorded trim, and it lives in the standard itself now.
     ///
     /// `river-storm` does hold a pace no other journey has, but it gets there
-    /// through `ParticleMotion.fallingBand` rather than this trim — it pins the
-    /// ramp to a point instead of scaling it, which is a different thing and is
+    /// through `ParticleMotion.fallingBand` rather than this trim - the rain
+    /// has its own pace in the renderer, which is a different thing and is
     /// guarded separately below.
     @Test("no journey authors its own particle speed")
     func noJourneyAuthorsSpeed() {
         for journey in journeys.allJourneys() {
             for keyframe in journey.keyframes {
                 guard let particle = keyframe.particleConfig else { continue }
-                #expect(particle.speed == 1.0, "\(journey.id) is off the unified ramp")
+                #expect(particle.speed == 1.0, "\(journey.id) is off the standard pace")
             }
         }
     }
 
     /// The ambient field is the shared animation, and leaving it is a much
-    /// larger step than trimming a ramp: a falling band spawns somewhere else,
-    /// has its lifetime solved rather than authored, takes no parallax, and stops
-    /// answering to the steps bar at all. So it is an allowlist for the same
-    /// reason the density trim is — a second journey doing this is an accident
-    /// until somebody writes down why here.
+    /// larger step than any trim: a falling band spawns somewhere else, has its
+    /// lifetime solved rather than authored, and is drawn off the particle
+    /// standard at the rain's own pace and density. So it is an allowlist - a
+    /// second journey doing this is an accident until somebody writes down why
+    /// here.
     ///
     /// `river-storm` is the only one, and the reason is that its layer is
-    /// weather rather than water. Rain does not get heavier because you walked,
-    /// and it does not drift sideways with a current it is not part of.
+    /// weather rather than water: at the ambient standard its rain would take
+    /// ten seconds to fall a third of the screen and thin to a few drops.
     @Test("only river-storm leaves the shared ambient field")
     func onlyRiverStormLeavesTheAmbientField() {
         for journey in journeys.allJourneys() {
@@ -368,7 +332,7 @@ struct AmazonCatalogTests {
                 guard let particle = keyframe.particleConfig else { continue }
                 if journey.id == BundledJourneyRepository.JourneyID.riverStorm {
                     #expect(
-                        particle.motion == .fallingBand(travelFraction: 1.0 / 3.0, rampProgress: 1.0),
+                        particle.motion == .fallingBand(travelFraction: 1.0 / 3.0),
                         "river-storm's rain changed shape without a note here"
                     )
                 } else {

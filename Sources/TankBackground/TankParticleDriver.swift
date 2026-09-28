@@ -7,22 +7,22 @@ import SpriteKit
 
 /// Per-tick driver for the reusable background's ambient particle layer.
 ///
-/// It owns the **unified speed ramp**: every particle kind, in every journey,
-/// peaks at `minSpeed` on a fresh tank and `maxSpeed` on a full one. Pace is a
-/// property of progress here, not of which scene the user picked.
+/// It owns **the particle standard**: every particle kind, in every journey, is
+/// drawn at one density (`standardCoverage`) and one pace (`standardSpeed`), at
+/// every point of the journey. Nothing here reads the steps bar, so a full
+/// tank's water is a fresh tank's water. The one layer off the standard is the
+/// storm's rain (`rainSpeed` / `rainCoverage`).
 ///
-/// The rest began as a **faithful copy** of the creature-scene's `applyParticles`
-/// logic (birth-rate ramp, spawn-box area normalization, per-kind base capture,
-/// and the steps-driven horizontal "current" parallax), extracted into a small
-/// stateful object so a creature-less `SKScene` can drive the emitter the same
-/// way the live tank does — identical density, speed, and flow. Any change to
-/// that per-tick behavior still has to be mirrored in the creature-scene copy.
+/// **It used to be two ramps.** Density ran from 0.0064 of the screen on a
+/// fresh tank to 0.0276 on a full one, and pace from 30 to 150 pt/s, with a
+/// leftward current strengthening beside them - so every tank grew busier and
+/// faster as it was walked. The standard is `blackwater-night` as it stood on
+/// its first stage, chosen as the calmest scene in the catalog.
 ///
-/// **The emitter *configurations* are no longer duplicated.** This driver used
-/// to sit alongside a verbatim copy of the creature scene's emitter factory;
-/// both now call the single `SharedUI.ParticleEmitterFactory`, so per-kind
-/// colour, blend, drift and texture are authored exactly once. What remains
-/// duplicated is only the per-tick driving logic above.
+/// The emitter *configurations* live in the single
+/// `SharedUI.ParticleEmitterFactory`, so per-kind colour, blend, drift and
+/// texture are authored exactly once; this is only the per-tick work that
+/// lands a kind on the standard for the scene it is in.
 ///
 /// `@MainActor` because it allocates and mutates `SKEmitterNode`s, which are
 /// main-actor-isolated under Swift 6 strict concurrency. The only caller is the
@@ -94,20 +94,19 @@ final class TankParticleDriver {
     let rainCurtain = RainCurtain()
 
     /// Per-kind base `xAcceleration` captured from `ParticleEmitterFactory.make`,
-    /// so the steps-driven parallax current can be **composed onto** a kind's own
-    /// horizontal drift instead of replacing it.
+    /// rescaled with the rest of the motion profile each tick.
     ///
-    /// This used to be missing, and the effect was silent: the tick below
-    /// assigned `xAcceleration` outright, so every kind that ships its own
-    /// sideways carry — `.petals` (−3), `.leaves` (+3), `.snow` (+6),
-    /// `.baitfish` (−6), `.seedfall` (+2), `.lilypetal` (+2), `.duckweed` (−2) —
-    /// had it overwritten on the first frame. At `stepsFraction` 0 the
-    /// replacement value is 0, so on day one those kinds fell in dead vertical
-    /// lines, which is precisely the difference that is supposed to separate
-    /// wind-blown `.snow` from the near-vertical `.marineSnow` column.
+    /// **It has to be carried, not assigned over.** An early tick wrote
+    /// `xAcceleration` outright, which silently erased the sideways carry of
+    /// every kind that ships one - `.petals` (−3), `.leaves` (+3), `.snow` (+6),
+    /// `.baitfish` (−6), `.seedfall` (+2), `.lilypetal` (+2), `.duckweed` (−2) -
+    /// so they fell in dead vertical lines, which is precisely the difference
+    /// that is supposed to separate wind-blown `.snow` from the near-vertical
+    /// `.marineSnow` column. Since the steps-driven current went, a kind's own
+    /// drift is the whole of its sideways motion.
     private var particleBaseXAcceleration: CGFloat = 0
 
-    /// Reduce Motion holds the field to a fraction of the ramp's floor — enough
+    /// Reduce Motion holds every layer to this fraction of the standard - enough
     /// that the scene doesn't read as broken (a few particles drifting) and far
     /// too sparse to register as full-field optical flow.
     private static let reduceMotionCoverageFraction: CGFloat = 0.5
@@ -117,63 +116,67 @@ final class TankParticleDriver {
     /// cannot drive an unbounded particle count.
     static let particleSpawnReferenceExtent: CGFloat = 320
 
-    /// The unified **density** ramp, as the fraction of the scene the particle
-    /// layer inks over: every journey covers `minCoverage` of the screen on a
-    /// fresh tank and `maxCoverage` on a full one.
+    /// **The one density every ambient layer is drawn at**, as the fraction of
+    /// the scene the layer inks over. Every kind, every journey, every point of
+    /// the journey.
+    ///
+    /// It is `blackwater-night` on its first stage: the old density ramp's floor,
+    /// 0.0064, under that journey's 0.81 correction for its bright eye pairs on
+    /// near-black water. That scene was chosen as the standard by eye, and the
+    /// correction folded into it, so it looks exactly as it did and every other
+    /// journey is brought onto it.
     ///
     /// Coverage rather than particle *count* is the target because rendered
-    /// particle size spans more than 4x — 3.6pt for `.marineSnow` up to 27.2pt
-    /// for `.eyeshine` — so equal counts look nothing like equal density. This
-    /// is the automatic form of the rule the catalog previously asked authors to
-    /// apply by hand: tune relative to a reference, with bigger or busier
-    /// particles taking proportionally less.
-    ///
-    /// The two numbers are `deep-sea-descent` measured at its authored ramp
-    /// (0.048 → 0.208 intensity, a 4s mean lifetime, a 6pt dot), so the baseline
-    /// journey renders as it always did and every other one is brought onto it.
-    /// Being a *fraction*, it is resolution-independent by construction — the
-    /// scene-area term cancels — which the old birth-rate-times-area-factor form
-    /// only approximated.
-    static let minCoverage: CGFloat = 0.0064
-    static let maxCoverage: CGFloat = 0.0276
+    /// particle size spans more than 4x (3.6pt for `.marineSnow` up to 27.2pt
+    /// for `.eyeshine`), so equal counts look nothing like equal density: a big
+    /// silhouette earns proportionally fewer particles, automatically. Being a
+    /// *fraction*, it is resolution-independent by construction, since the
+    /// scene-area term cancels against the count it implies.
+    static let standardCoverage: CGFloat = 0.005184
 
     /// Ceiling on the spawn-area multiplier so a large landscape iPad can't
     /// drive an unbounded particle count — past this the density is allowed
     /// to thin rather than the count to explode.
     static let particleMaxAreaFactor: CGFloat = 4
 
-    /// Shape of the steps-driven "current" (scene-points/sec², composed onto the
-    /// kind's own `xAcceleration`). Negative = leftward flow = creature reads as
-    /// moving rightward.
+    /// **The one pace every ambient layer moves at**: the peak speed, in
+    /// points per second, any particle of any kind reaches over its life.
     ///
-    /// **This no longer sets how fast anything moves.** It biases the field's
-    /// *direction* with steps; the magnitude is normalized away by `speedTarget`
-    /// below, so changing this number changes how sideways the flow is, not how
-    /// quick. Before the unified ramp it was the dominant speed term — it acted
-    /// for a particle's whole life, so it contributed ~185 pt/s by the time one
-    /// left frame and swamped every per-journey speed the catalog authored.
-    private static let maxParallaxCurrent: CGFloat = -90
-
-    /// The unified speed ramp: **every journey, every particle kind** peaks at
-    /// `minSpeed` on a fresh tank and `maxSpeed` on a full one, interpolated
-    /// linearly on the steps fraction.
-    ///
-    /// This is the one place particle pace is decided. It replaced a two-layer
-    /// scheme — a per-kind base speed (a 10x spread, 3 for `.eyeshine` up to 30
-    /// for `.bubbles`) multiplied by a per-journey `ParticleConfig.speed` — under
-    /// which no two journeys moved alike and none of the numbers predicted what
-    /// you actually saw, because the parallax current above dominated both.
-    private static let minSpeed: CGFloat = 30
-    private static let maxSpeed: CGFloat = 150
+    /// The old speed ramp's floor, which is the pace `blackwater-night` moved at
+    /// on its first stage. It was the only number that ever set a fresh tank's
+    /// pace, so every journey's first stage keeps its look and only the
+    /// quickening as the tank filled is gone.
+    static let standardSpeed: CGFloat = 30
 
     /// Per-particle speed variance, as a fraction of the tick's speed. A fixed
     /// fraction (rather than each kind's authored range) is what makes the
-    /// *spread* uniform across journeys too, not just the average — and scaling
-    /// it with the ramp keeps the field from tightening into lockstep as it
-    /// speeds up. 0.5 is the ratio almost every kind was already authored at.
+    /// *spread* uniform across journeys too, not just the average. 0.5 is the
+    /// ratio almost every kind was already authored at.
     private static let speedVarianceFraction: CGFloat = 0.5
 
     // MARK: Falling band
+
+    /// The rain's own pace: the **mean** speed of a drop's fall, in points per
+    /// second. The curtain brakes each drop hard, so it enters at roughly 3.5×
+    /// this and dies at about an eighth of it.
+    ///
+    /// **The one layer off the standard, on purpose.** At `standardSpeed` a
+    /// third of a phone's screen takes about ten seconds to fall, which reads as
+    /// bubbles sinking rather than rain. So the band keeps the pace it always
+    /// had - the old speed ramp's ceiling, where `river-storm` pinned it - and,
+    /// like every other layer, holds it from the first step of the journey to
+    /// the last.
+    static let rainSpeed: CGFloat = 150
+
+    /// The rain's own density, as the fraction of the strip it falls through
+    /// that the columns ink over.
+    ///
+    /// Off the standard for the same reason as `rainSpeed`: a column is a drop
+    /// plus every bubble it sheds over a fall, so at `standardCoverage` the strip
+    /// buys two or three of them - a few tracks, not a storm. This is the old
+    /// density ramp's ceiling, where the storm always sat, so it reads as it did:
+    /// about a dozen columns on a phone.
+    static let rainCoverage: CGFloat = 0.0276
 
     /// Ceiling on how many rain columns exist at once.
     ///
@@ -184,8 +187,8 @@ final class TankParticleDriver {
     /// failure than a scene full of emitters.
     static let maxRainColumns = 24
 
-    /// Ink the surface-aeration field gets, as a fraction of what the shared
-    /// coverage ramp already gives the strip's rain columns.
+    /// Ink the surface-aeration field gets, as a fraction of what `rainCoverage`
+    /// already gives the strip's rain columns.
     ///
     /// **A surcharge on top of the columns, not a slice out of them** — and so
     /// the one place in the app where two layers deliberately occupy the same
@@ -197,22 +200,22 @@ final class TankParticleDriver {
     ///
     /// The consequence is worth stating plainly: the storm's strip is the
     /// densest thing in the catalog by area, on purpose. That is a real
-    /// deviation from "one coverage ramp for every journey", which is why it
+    /// deviation from the standard every other layer is drawn at, which is why it
     /// lives here as a named number with a reason rather than buried in the
     /// arithmetic below. **It is not the lever for making the band busier or
-    /// calmer as a whole** — the journey's own `intensity` trim is, and that one
-    /// moves the columns and the froth together, which is what you almost always
-    /// want. Reach for this only to change the *balance* between them.
+    /// calmer as a whole** - `rainCoverage` is, and that one moves the columns
+    /// and the froth together, which is what you almost always want. Reach for
+    /// this only to change the *balance* between them.
     static let aerationCoverageShare: CGFloat = 0.5
 
     /// How far the wind carries a drop sideways over its whole fall, as a
     /// fraction of the fall's distance — so it is the **tangent of the slant
     /// angle**, and −0.3 is about 17° off vertical.
     ///
-    /// **Negative is leftward, matching `maxParallaxCurrent`.** Every coherent
-    /// flow in the app travels the same way, so if a falling band ever coexists
-    /// with an ambient field the two will agree rather than shearing against
-    /// each other.
+    /// **Negative is leftward**, the way every coherent drift in the app runs -
+    /// the baitfish school, the duckweed and the petal rafts - so if a falling
+    /// band ever coexists with an ambient field the two will agree rather than
+    /// shearing against each other.
     ///
     /// It exists because rain with no shear is a shower, not a squall: dead
     /// vertical is the one thing a curtain of drops can do that no weather does.
@@ -227,18 +230,15 @@ final class TankParticleDriver {
     static let rainShearFraction: CGFloat = -0.3
 
     /// Swaps the emitter when `kind` changes (one alloc per kind, not per
-    /// tick), updates birth rate + speed from the per-tick intensity, and
-    /// biases a horizontal "current" by `stepsFraction` so the medium streams
-    /// *past* the (would-be) centered creature — the primary parallax cue that
-    /// reads as "moving forward as you walk."
+    /// tick), and lands the standard density and pace on it for this scene's
+    /// size. Takes no progress: nothing about the layer changes as a tank fills.
     ///
-    /// Reduce Motion suppresses two layers here: (1) the step-driven horizontal
-    /// current goes to zero (no translation cue), and (2) the per-tick intensity
-    /// is clamped to a low ceiling so a dense full-field shimmer can never read
-    /// as optical flow — only sparse ambient drift remains.
+    /// Reduce Motion thins the field to a fraction of the standard, so a dense
+    /// full-field shimmer can never read as optical flow - only sparse ambient
+    /// drift remains. It leaves the pace alone: the standard is already the calm
+    /// floor the setting used to hold a full tank to.
     func apply(
         _ config: ParticleConfig?,
-        stepsFraction: Double,
         reduceMotion: Bool,
         in scene: SKScene
     ) {
@@ -248,16 +248,15 @@ final class TankParticleDriver {
             return
         }
 
-        // A falling band is not an emitter field at all — it is a curtain of
+        // A falling band is not an emitter field at all - it is a curtain of
         // real nodes, because a drop and the wake it sheds move differently and
-        // one particle can only have one motion. It shares this class only for
-        // the ramps that decide how fast and how many.
-        if case let .fallingBand(travelFraction, rampProgress) = config.motion {
+        // one particle can only have one motion. It shares this class for the
+        // coverage pricing that decides how many.
+        if case let .fallingBand(travelFraction) = config.motion {
             teardownEmitters()
             applyFallingBand(
                 config,
                 travelFraction: travelFraction,
-                rampProgress: rampProgress,
                 reduceMotion: reduceMotion,
                 in: scene
             )
@@ -316,43 +315,25 @@ final class TankParticleDriver {
         let positionRange = CGVector(dx: scene.size.width, dy: scene.size.height)
         particleEmitters.forEach { $0.particlePositionRange = positionRange }
 
-        // One progress term for both ramps. Reduce Motion pins it to zero, which
-        // is what holds pace at its floor; density needs the extra step down
-        // below the floor, since a full-field shimmer reads as flow even slow.
-        let f = reduceMotion ? 0 : max(0, min(1, CGFloat(stepsFraction)))
+        // The sideways carry is the kind's own drift and nothing else. There
+        // used to be a leftward current composed onto it that strengthened with
+        // steps, so a filling tank streamed sideways past the creature; it went
+        // with the ramps, and a kind's field now moves on a full tank exactly as
+        // it does on a fresh one.
+        let flow = particleBaseXAcceleration
 
-        // Parallax: a leftward current that strengthens with steps, so the
-        // particle field flows past a stationary creature → reads as the
-        // creature travelling rightward.
-        //
-        // **Composed onto the kind's own drift, not assigned over it.** The
-        // original three kinds (bubbles / pollen / bioluminescence) carried no
-        // intrinsic `xAcceleration`, so assigning directly was indistinguishable
-        // from composing and this read as a plain assignment for a long time.
-        // It stopped being harmless the moment kinds with real sideways carry
-        // shipped: a straight assignment zeroed `.petals`, `.leaves` and
-        // `.snow` on day one, and capped them at the parallax value thereafter.
-        //
-        // Reduce Motion suppresses the step-driven travel current entirely —
-        // that is the coherent, full-field, vection-inducing half. A kind's own
-        // drift is small, per-particle and incoherent, so it survives, which is
-        // the split Conventions §6.8 asks for: suppress optical flow, keep
-        // ambient motion. It also pins the speed ramp to its calm floor, so a
-        // full tank never accelerates the field for a user who asked it not to.
-        let flow = particleBaseXAcceleration + f * Self.maxParallaxCurrent
-
-        // The unified speed ramp. Every kind is normalized to the same peak, so
-        // a full tank looks equally quick whichever scene it is swimming in.
+        // The standard pace. Every kind is normalized to the same peak, so each
+        // scene moves as quickly as every other.
         //
         // Setting `particleSpeed` to the target directly would not do this:
         // launch speed is only one of three things that decide how fast a
-        // particle ends up moving, alongside the current above and the kind's own
-        // `yAcceleration` — and those dominate. Aiming `.whitewater` downward at
-        // 150 and then letting a −28 gravity plus the current work on it for 2.6s
-        // lands it near 320, while `.eyeshine` at 150 with no acceleration stays
-        // at 150. So the tick measures the peak the kind's *authored* profile
-        // reaches and scales the whole profile — speed, variance and both
-        // accelerations — by one factor to land that peak on the target.
+        // particle ends up moving, alongside the kind's own drift and its
+        // `yAcceleration` - and those can dominate. Aiming `.whitewater`
+        // downward at 30 and then letting its −28 gravity work on it for 2.6s
+        // lands it near 100, while `.eyeshine` at 30 with no acceleration stays
+        // at 30. So the tick measures the peak the kind's *authored* profile
+        // reaches and scales the whole profile - speed, variance and both
+        // accelerations - by one factor to land that peak on the target.
         //
         // Scaling all four together is what makes this safe: multiplying a
         // trajectory's velocity and acceleration by the same number leaves its
@@ -369,21 +350,17 @@ final class TankParticleDriver {
         // peaks at one end of the particle's life — never in the middle. Birth and
         // death are therefore the only two candidates worth measuring.
         let authoredPeak = max(particleBaseSpeed, terminal)
-        let target = Self.rampedSpeed(f) * CGFloat(max(0, config.speed))
+        let target = Self.standardSpeed * CGFloat(max(0, config.speed))
         let scale = authoredPeak > 0 ? target / authoredPeak : 0
 
-        // The unified density ramp. Solved backwards from how much of the screen
-        // the layer should ink over, rather than set as a birth rate, because a
+        // The standard density. Solved backwards from how much of the screen the
+        // layer should ink over, rather than set as a birth rate, because a
         // birth rate says nothing on its own about how busy a scene looks: what
         // is on screen at any moment is `rate × mean lifetime`, and lifetimes
-        // span 2.2s to 11s. `dragon-gate` had one of the catalog's highest birth
-        // rates and its second-lowest particle count for exactly that reason.
-        //
-        // Reduce Motion holds the field near the floor whatever the tank says —
-        // a layer that thickens as you walk is the coherent, full-field change
-        // the setting exists to suppress.
-        let coverage = Self.rampedCoverage(f, reduceMotion: reduceMotion)
-            * CGFloat(max(0, config.intensity))
+        // span 2.2s to 11s. `dragon-gate` once had one of the catalog's highest
+        // birth rates and its second-lowest particle count for exactly that
+        // reason.
+        let coverage = Self.coverage(Self.standardCoverage, reduceMotion: reduceMotion)
         let inkArea = particleBaseInkUnit * particleBaseScale * particleBaseScale
         let onScreen = coverage * Self.boundedArea(of: scene) / max(inkArea, 0.0001)
         // Split between the tints, so a kind drawn in three colours puts the same
@@ -419,10 +396,10 @@ final class TankParticleDriver {
     /// under-represented.
     ///
     /// Deliberately at the END of the tick, not at creation: the factory's birth
-    /// rate is a placeholder, and the loop above is what lands the ramped values
-    /// for this scene's size and progress. Pre-rolling before that would bake a
-    /// field at the wrong density and the wrong pace, then leave it to decay into
-    /// the right one — a slower version of the bug.
+    /// rate is a placeholder, and the loop above is what lands the standard
+    /// values for this scene's size. Pre-rolling before that would bake a field
+    /// at the wrong density and the wrong pace, then leave it to decay into the
+    /// right one - a slower version of the bug.
     ///
     /// Same move `RainCurtain` makes for its aeration field, for the same reason.
     /// Its *drops* need a walked variant instead — `targetNode` deposits a bubble
@@ -495,58 +472,51 @@ final class TankParticleDriver {
 
     // MARK: - Falling band
 
-    /// Lays out the rain curtain. Everything here is the *shared* ramps applied
-    /// to a layer that happens to be nodes: the pinned progress decides pace and
-    /// density exactly as `stepsFraction` would for an ambient field, and the
-    /// count comes out of the same coverage budget.
+    /// Lays out the rain curtain, at the rain's own pace and density rather than
+    /// the standard (`rainSpeed`, `rainCoverage`), priced out of the same
+    /// coverage rule every other layer is. Like the ambient field it reads no
+    /// progress: a storm is a storm however far you have walked.
     private func applyFallingBand(
         _ config: ParticleConfig,
         travelFraction: Double,
-        rampProgress: Double,
         reduceMotion: Bool,
         in scene: SKScene
     ) {
-        // A falling band pins the ramps to its own constant instead of reading
-        // the steps bar — weather does not get heavier because you walked.
-        // Reduce Motion still outranks that pin, because a full-width curtain
-        // all travelling one way is precisely the coherent optical flow the
-        // setting exists to suppress. Note it slows the fall without shortening
-        // it: the distance is fixed and the duration is solved from the pace.
-        let f = reduceMotion ? 0 : max(0, min(1, CGFloat(rampProgress)))
         let travel = CGFloat(max(0, min(1, travelFraction)))
         let distance = scene.size.height * travel
-        // The ramp's speed is the fall's **mean** pace, not its entry speed: the
+        // The rain's pace is the fall's **mean** pace, not its entry speed: the
         // curtain brakes each drop hard on the way down, so it arrives at roughly
         // 3.5× this and is down to about an eighth of it by the time it dies.
-        let speed = Self.rampedSpeed(f) * CGFloat(max(0, config.speed))
+        //
+        // Reduce Motion drops it to the standard, the calm pace every other layer
+        // moves at, because a full-width curtain all travelling one way is
+        // precisely the coherent optical flow the setting exists to suppress. It
+        // slows the fall without shortening it: the distance is fixed and the
+        // duration is solved from the pace.
+        let pace = reduceMotion ? Self.standardSpeed : Self.rainSpeed
+        let speed = pace * CGFloat(max(0, config.speed))
         let duration = speed > 0 ? Double(distance / speed) : 0
 
-        // The wind, and it rides `f` exactly as the pace and the count do — so a
-        // band pinned lower is lighter weather in every sense, and Reduce Motion
-        // blows the storm out to vertical.
-        //
-        // **Zeroing it under Reduce Motion is the deliberate choice**, and the
-        // precedent is two screens up: the step-driven parallax current is
-        // suppressed outright for the ambient field, because a *horizontal*
-        // flow across the whole width is the strongest vection this renderer can
-        // produce. Shear is exactly that current, applied to the rain. The band
-        // still falls, still sheds, still froths — it just stops streaming
-        // sideways, which is the part the setting exists to remove.
-        let shear = distance * Self.rainShearFraction * f
+        // The wind, blown out to vertical under Reduce Motion. **That is the
+        // deliberate choice**: a *horizontal* flow across the whole width is the
+        // strongest vection this renderer can produce, and shear is exactly that,
+        // applied to the rain. The band still falls, still sheds, still froths -
+        // it just stops streaming sideways, which is the part the setting exists
+        // to remove.
+        let shear = reduceMotion ? 0 : distance * Self.rainShearFraction
 
         // How many columns fit the coverage budget for the strip the rain falls
         // through. Priced per *column* — one drop plus the bubbles it sheds over
         // a whole fall — because that is the thing the budget buys.
-        let coverage = Self.rampedCoverage(f, reduceMotion: reduceMotion)
-            * CGFloat(max(0, config.intensity))
+        let coverage = Self.coverage(Self.rainCoverage, reduceMotion: reduceMotion)
         let strip = Self.boundedArea(of: scene) * travel
         // Sheared drops are spawned across a band wider than the screen, so that
         // the wind has somewhere to blow them in *from* and the upwind edge is
         // not a widening wedge of clear water. Only `width` of that band is ever
         // visible, so without this correction the same budget would buy
-        // proportionally fewer visible columns — a 0.3 slant over a third-height
-        // fall thins a phone's rain by well over a tenth, which is the coverage
-        // ramp being quietly undone by a geometry change it cannot see.
+        // proportionally fewer visible columns - a 0.3 slant over a third-height
+        // fall thins a phone's rain by well over a tenth, which is the rain's
+        // coverage being quietly undone by a geometry change it cannot see.
         //
         // Floored, because `Int(_:)` traps on a non-finite value: a scene whose
         // bounds have not landed yet is zero-wide, which would otherwise divide
@@ -588,16 +558,13 @@ final class TankParticleDriver {
         )
     }
 
-    // MARK: - Shared ramps
+    // MARK: - Coverage
 
-    private static func rampedSpeed(_ f: CGFloat) -> CGFloat {
-        minSpeed + (maxSpeed - minSpeed) * f
-    }
-
-    private static func rampedCoverage(_ f: CGFloat, reduceMotion: Bool) -> CGFloat {
-        reduceMotion
-            ? minCoverage * reduceMotionCoverageFraction
-            : minCoverage + (maxCoverage - minCoverage) * f
+    /// The coverage a layer is drawn at: its own under normal motion, and half
+    /// the standard for **every** layer under Reduce Motion - the storm
+    /// included, which drops to the same sparse field as the water around it.
+    private static func coverage(_ layer: CGFloat, reduceMotion: Bool) -> CGFloat {
+        reduceMotion ? standardCoverage * reduceMotionCoverageFraction : layer
     }
 
     /// Bounded so a large landscape iPad thins rather than multiplying the count

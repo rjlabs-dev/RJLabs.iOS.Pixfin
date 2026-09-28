@@ -338,10 +338,11 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.fireflyDuskStops,
                 hueRamp: { Double($0) * 3.0 },            // 0/3/6/9/12/15 — dusk warms as it deepens
                 particle: .fireflies,
-                // This scene leans on the renderer's density ramp harder than
-                // any other: a couple of early sparks becoming a full swarm is
-                // the whole point of it, and the reward for walking. Flatten
-                // that ramp and firefly-dusk is the journey that loses most.
+                // A steady dusk: the fireflies are as many on the last step as
+                // on the first. It leaned on the old density ramp harder than
+                // any scene - a few early sparks becoming a swarm was the reward
+                // for walking - and that ramp was retired for one standard, so
+                // the walk is rewarded by the creature and the warming hue.
                 lightRays: .moonlight
             ),
             displayNameKey: "Journey.FireflyDusk.Name",
@@ -378,8 +379,9 @@ extension BundledJourneyRepository {
             keyframes: Self.makeKeyframes(
                 gradientColorIDs: Self.snowViewingStops,
                 // The flattest ramp in the catalog. A snow scene that visibly
-                // changes hue stops reading as cold; the progression is carried
-                // by the snowfall thickening instead.
+                // changes hue stops reading as cold, and the snowfall holds
+                // steady like every particle layer, so the progression here is
+                // the creature's.
                 hueRamp: { Double($0) * -2.0 },           // 0/−2/−4/−6/−8/−10
                 particle: .snow
                 // No light rays: an overcast winter sky has no shafts in it.
@@ -426,28 +428,18 @@ extension BundledJourneyRepository {
                 hueRamp: { 4.0 - Double($0) * 2.0 },       // +4/+2/0/−2/−4/−6
                 particle: .rainstrike,
                 // The one journey whose particle layer is not the shared ambient
-                // field. Rain enters at the top edge and dies a third of the way
-                // down, and it does not answer to the steps bar at all — a storm
-                // is a storm however far you have walked, so the pin sits at the
-                // ramp's ceiling rather than tracking the tank.
+                // field, and the one drawn off the particle standard. Rain enters
+                // at the top edge and dies a third of the way down, at its own
+                // pace and density (`TankParticleDriver.rainSpeed` /
+                // `rainCoverage`): at the standard a third of the screen takes
+                // ten seconds to fall and buys two or three drops, which is slow
+                // bubbles rather than a storm. Like every layer it holds the same
+                // from the first step to the last.
                 //
                 // The journey still progresses; it just does it in light rather
                 // than in weather. The hue ramp above is the whole arc, warm
                 // pre-storm light crossing to cold as the squall lands.
-                //
-                // `rampProgress` is the number to tune if the rain reads too
-                // heavy or too thin — with the trim below it is the only knob,
-                // since density and pace both come from that one point on the
-                // shared ramps.
-                //
-                // Density is **not** trimmed here, and that is worth a note
-                // because two earlier cuts of this rain did trim it. Once each
-                // drop trails a wake spanning the whole fall, a particle inks
-                // roughly seven times what a plain teardrop did, so coverage
-                // settles on about a dozen long columns rather than forty short
-                // marks. Forcing the old count back would put a wall of ink on
-                // screen. Coverage's own answer is the right one here.
-                motion: .fallingBand(travelFraction: 1.0 / 3.0, rampProgress: 1.0)
+                motion: .fallingBand(travelFraction: 1.0 / 3.0)
             ),
             displayNameKey: "Journey.RiverStorm.Name",
             descriptionKey: "Journey.RiverStorm.Description"
@@ -459,22 +451,13 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.blackwaterNightStops,
                 hueRamp: { Double($0) * 1.0 },            // 0/1/2/3/4/5 — barely moves; the dark does the work
                 particle: .eyeshine,
-                // The emptiness *is* the effect here — a handful of eye-pairs
+                // The emptiness *is* the effect here - a handful of eye-pairs
                 // watching from the dark is unnerving, a field of them is fairy
-                // lights. This is the one scene the coverage ramp reads wrong,
-                // and the reason is worth keeping. Coverage holds *ink* constant,
-                // and an eye pair inks far less than its size implies: it is the
-                // widest silhouette shipped but spends that width on two narrow
-                // lenses with empty canvas between them. So the ramp scores it as
-                // a small particle and grants plenty, while on screen they are
-                // the highest-contrast thing in the catalog sitting on the
-                // darkest water in it. The trim is that correction, and it was
-                // set by eye against the scene at full steps rather than derived
-                // — two successive 10% cuts. If it ever needs a third, stop
-                // trimming: at that point the ink measurement is what is wrong
-                // for `.eyeshine`, and the fix is a per-kind perceptual weight in
-                // the emitter factory, not a smaller number here.
-                density: 0.81,
+                // lights. **This scene's first stage is the particle standard**:
+                // every journey is drawn at the density and pace these eyes had
+                // on a fresh tank. That density carried a 0.81 correction for the
+                // eyes' contrast on near-black water; it lives in the standard
+                // now rather than on this journey, so no journey trims anything.
                 lightRays: .moonlight
             ),
             displayNameKey: "Journey.BlackwaterNight.Name",
@@ -688,17 +671,16 @@ extension BundledJourneyRepository {
     /// Builds the `segmentsPerBar + 1` keyframe sequence shared by every v1
     /// journey. Callers supply the gradient stops, per-segment hue ramp,
     /// particle kind; all other keyframe fields (scenery, parallax, lighting)
-    /// stay empty. Neither density nor speed is authorable — every journey runs
-    /// the renderer's unified ramps, so what differentiates two scenes is the
-    /// gradient, the hue ramp, the particle kind and the light rays. The v1 placeholder
-    /// renderer ignores those empty fields; future renderers paint them when
-    /// authored. Schema is additive — no migration cost when complex
-    /// journeys land later.
+    /// stay empty. Neither density nor speed is authorable - every journey is
+    /// drawn at the renderer's one standard, the same at every keyframe, so what
+    /// differentiates two scenes is the gradient, the hue ramp, the particle kind
+    /// and the light rays. The v1 placeholder renderer ignores those empty
+    /// fields; future renderers paint them when authored. Schema is additive —
+    /// no migration cost when complex journeys land later.
     private static func makeKeyframes(
         gradientColorIDs: [String],
         hueRamp: (Int) -> Double,
         particle: ParticleKind,
-        density: Double = 1.0,
         motion: ParticleMotion = .ambient,
         lightRays: LightRays? = nil,
         segmentsPerBar: Int = 5
@@ -708,18 +690,17 @@ extension BundledJourneyRepository {
             hueRamp: hueRamp,
             lightRays: lightRays,
             segmentsPerBar: segmentsPerBar
-        ) { _, progress in
-            // Kind only, and `density` left alone, for every journey but one.
-            // Both `intensity` and `speed` default to 1.0, the renderer's unified
-            // density and speed ramps. The one caller that passes `density` is
-            // correcting the ramp, not authoring its own — see `ParticleConfig`.
-            ParticleConfig(kind: particle, intensity: density, motion: motion)
+        ) { _, _ in
+            // The same layer at every keyframe: kind and motion, and a pace trim
+            // left at 1.0, the standard itself.
+            ParticleConfig(kind: particle, motion: motion)
         }
     }
 
     /// The general form: the particle layer is resolved **per keyframe**, so a
-    /// journey can change particle kind, intensity and speed independently at
-    /// every segment.
+    /// journey could change its particle kind at a segment boundary. How much of
+    /// the layer there is, and how fast it moves, is the renderer's standard at
+    /// every segment regardless.
     ///
     /// `ParticleConfig` has always lived on `Keyframe` rather than on `Journey`
     /// precisely so this was possible. **No shipped journey currently uses it**:
@@ -734,9 +715,8 @@ extension BundledJourneyRepository {
     /// nothing is currently guarding it.
     ///
     /// The closure receives both the raw `segment` index and the normalized
-    /// `progress` fraction: phase boundaries ("switch at keyframe 2") are
-    /// naturally expressed against the index, continuous ramps against the
-    /// fraction, and a journey like `dragon-gate` wants both at once.
+    /// `progress` fraction, so a phase boundary ("switch at keyframe 2") can be
+    /// written against whichever reads better.
     private static func makeKeyframes(
         gradientColorIDs: [String],
         hueRamp: (Int) -> Double,

@@ -36,33 +36,32 @@ import UIKit
 /// so thinning the field under it would only make the card worse for the people
 /// who set it. The live field still honours it; this doesn't take a flag.
 ///
-/// Deterministic: the scatter is seeded, so the same journey at the same
-/// progress renders identically every time. That is what makes a share card
-/// reproducible and its snapshot baselines stable.
+/// Deterministic: the scatter is seeded, so the same journey renders
+/// identically every time. That is what makes a share card reproducible and its
+/// snapshot baselines stable.
+///
+/// It takes no progress, because the live field reads none: every point of a
+/// journey draws the same standard density, so a card from a tank's last day
+/// carries as many particles as one from its first.
 public struct StaticParticleField: View {
 
     private let config: ParticleConfig
-    private let progress: Double
     private let seed: UInt64
     private let densityScale: Double
     private let spawnRegions: [CGRect]?
     private let minimumCount: Int
 
     /// - Parameters:
-    ///   - config: The keyframe's particle layer — kind, intensity and motion.
-    ///   - progress: Steps fraction (0…1) driving the density ramp, exactly as
-    ///     the live field reads it. A `.fallingBand` layer ignores this and uses
-    ///     its own `rampProgress`, because weather is weather however far you
-    ///     have walked.
+    ///   - config: The keyframe's particle layer - kind and motion. An ambient
+    ///     layer draws at the standard coverage and a `.fallingBand` at the
+    ///     rain's own, exactly as the live field does.
     ///   - seed: Fixes the scatter. Pass `StaticParticleField.seed(for:)` with
     ///     the journey id so different journeys land differently and one journey
     ///     is reproducible.
-    ///   - densityScale: Multiplies the coverage the shared ramp solves for.
-    ///     `1` is parity with the live field and is the default; a still frame
+    ///   - densityScale: Multiplies the coverage the standard sets. `1` is
+    ///     parity with the live field and is the default; a still frame
     ///     generally wants more, because it loses the motion that makes the live
-    ///     one register (see `StaticParticleMetrics.stillFrameDensityScale`). It
-    ///     scales the whole curve rather than replacing it, so the ramp's shape
-    ///     survives.
+    ///     one register (see `StaticParticleMetrics.stillFrameDensityScale`).
     ///   - spawnRegions: Where an ambient layer's particles are born, as rects in
     ///     unit space (0...1 across the canvas). `nil`, the default, scatters them
     ///     over the whole canvas. Given regions, the count is still priced off the
@@ -78,14 +77,12 @@ public struct StaticParticleField: View {
     ///     alone. A layer suspended outright still draws nothing.
     public init(
         config: ParticleConfig,
-        progress: Double,
         seed: UInt64,
         densityScale: Double = 1,
         spawnRegions: [CGRect]? = nil,
         minimumCount: Int = 0
     ) {
         self.config = config
-        self.progress = progress
         self.seed = seed
         self.densityScale = densityScale
         self.spawnRegions = spawnRegions
@@ -103,7 +100,6 @@ public struct StaticParticleField: View {
                 into: &context,
                 size: size,
                 config: config,
-                progress: progress,
                 seed: seed,
                 densityScale: densityScale,
                 spawnRegions: spawnRegions,
@@ -137,13 +133,18 @@ public struct StaticParticleField: View {
 /// in `TankBackground`, which depends on `SharedUI` and so cannot be imported
 /// from it. `StaticParticleParityTests` (in `TankBackgroundTests`, the one
 /// target that sees both) asserts the two sets agree, so a change to the live
-/// ramp fails rather than silently leaving the card at the old density.
+/// standard fails rather than silently leaving the card at the old density.
 public enum StaticParticleMetrics {
 
-    /// Fraction of the scene the layer inks over on a fresh tank.
-    public static let minCoverage: CGFloat = 0.0064
-    /// …and on a full one.
-    public static let maxCoverage: CGFloat = 0.0276
+    /// Fraction of the scene every ambient layer inks over, at every point of
+    /// every journey: the particle standard, `blackwater-night` as it stood on
+    /// its first stage.
+    public static let standardCoverage: CGFloat = 0.005184
+
+    /// Fraction of the strip the storm's rain columns ink over - the one layer
+    /// off the standard, because at it a third of the screen buys two or three
+    /// drops.
+    public static let rainCoverage: CGFloat = 0.0276
 
     /// Edge of the reference spawn box. Only used to bound the scene area, so a
     /// large canvas thins rather than multiplying the count without limit.
@@ -161,11 +162,11 @@ public enum StaticParticleMetrics {
     /// and looks sparse, because a still throws away the half of the signal that
     /// was movement.
     ///
-    /// It is a **deliberate deviation, not a drift**: the shared ramp still
-    /// decides the shape (a fresh tank is sparser than a full one, a big
-    /// silhouette still earns fewer particles), and this scales the whole curve
-    /// by one number. `StaticParticleParityTests` still holds the ramp itself
-    /// equal to the live one, so a retune moves both together.
+    /// It is a **deliberate deviation, not a drift**: the shared standard still
+    /// decides the proportions (a big silhouette still earns fewer particles),
+    /// and this scales it by one number. `StaticParticleParityTests` still holds
+    /// the standard itself equal to the live one, so a retune moves both
+    /// together.
     ///
     /// One number for every still because they are the same picture of the same
     /// field at different sizes, and the coverage rule already accounts for the
@@ -181,7 +182,7 @@ public enum StaticParticleMetrics {
 
     /// Ceiling on drawn particles. The live field has no equivalent because an
     /// emitter's particles are nearly free; here every one is a draw call in a
-    /// single synchronous render, and a malformed `intensity` should thin the
+    /// single synchronous render, and a malformed density scale should thin the
     /// water rather than hang the share sheet.
     public static let maxDrawnParticles = 900
 
@@ -212,11 +213,6 @@ public enum StaticParticleMetrics {
     /// at scale 1 rather than as a particle, so it takes neither the wake's
     /// scale nor its alpha ramp.
     public static let rainDropAlpha: Double = 0.9
-
-    public static func coverage(_ fraction: Double) -> CGFloat {
-        let f = CGFloat(max(0, min(1, fraction)))
-        return minCoverage + (maxCoverage - minCoverage) * f
-    }
 
     /// Scene area, bounded — below the ceiling, coverage is resolution-free
     /// because the area cancels against the count it implies.
@@ -393,7 +389,6 @@ extension StaticParticleField.Spec {
         into context: inout GraphicsContext,
         size: CGSize,
         config: ParticleConfig,
-        progress: Double,
         seed: UInt64,
         densityScale: Double,
         spawnRegions: [CGRect]? = nil,
@@ -408,20 +403,16 @@ extension StaticParticleField.Spec {
             drawAmbient(
                 into: context,
                 size: size,
-                config: config,
-                progress: progress,
                 densityScale: densityScale,
                 spawnRegions: spawnRegions,
                 minimumCount: minimumCount,
                 rng: &rng
             )
-        case let .fallingBand(travelFraction, rampProgress):
+        case let .fallingBand(travelFraction):
             drawFallingBand(
                 into: context,
                 size: size,
-                config: config,
                 travelFraction: CGFloat(travelFraction),
-                rampProgress: rampProgress,
                 densityScale: densityScale,
                 rng: &rng
             )
@@ -432,15 +423,12 @@ extension StaticParticleField.Spec {
     private func drawAmbient(
         into context: GraphicsContext,
         size: CGSize,
-        config: ParticleConfig,
-        progress: Double,
         densityScale: Double,
         spawnRegions: [CGRect]?,
         minimumCount: Int,
         rng: inout SplitMix64
     ) {
-        let coverage = StaticParticleMetrics.coverage(progress)
-            * CGFloat(max(0, config.intensity))
+        let coverage = StaticParticleMetrics.standardCoverage
             * CGFloat(max(0, densityScale))
         let ink = meanInkUnit * scale * scale
         let priced = Self.count(
@@ -498,15 +486,12 @@ extension StaticParticleField.Spec {
     private func drawFallingBand(
         into context: GraphicsContext,
         size: CGSize,
-        config: ParticleConfig,
         travelFraction: CGFloat,
-        rampProgress: Double,
         densityScale: Double,
         rng: inout SplitMix64
     ) {
         guard let drop = rainDrop, let wake = variants.first else { return }
-        let coverage = StaticParticleMetrics.coverage(rampProgress)
-            * CGFloat(max(0, config.intensity))
+        let coverage = StaticParticleMetrics.rainCoverage
             * CGFloat(max(0, densityScale))
         let strip = StaticParticleMetrics.boundedArea(of: size) * travelFraction
         let bubbleInk = meanInkUnit * scale * scale * StaticParticleMetrics.rainMeanBubbleAlpha
@@ -520,7 +505,6 @@ extension StaticParticleField.Spec {
         // card's slant is the tank's slant. Positive `shear` blows right; the
         // shipped value is negative, matching every coherent flow in the app.
         let shear = travel * StaticParticleMetrics.rainShearFraction
-            * CGFloat(max(0, min(1, rampProgress)))
         // Sheared columns start across a band wider than the card — the same
         // widening the live curtain does, and bought back the same way, or the
         // card would render its rain proportionally thinner than the screen it

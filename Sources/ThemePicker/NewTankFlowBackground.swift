@@ -16,8 +16,8 @@ import TankBackground
 /// dark text, so there deliberately isn't one. Decorative: `TankBackgroundView`
 /// is already `.accessibilityHidden`.
 ///
-/// The whole flow renders at one fixed calm progress so, as the user advances
-/// the steps (all showing the theme's chosen scene), the water reads as a single
+/// The whole flow renders at one fixed keyframe so, as the user advances the
+/// steps (all showing the theme's chosen scene), the water reads as a single
 /// continuous journey.
 ///
 /// **A step with nothing chosen yet draws Still Water instead**, which is only
@@ -43,10 +43,9 @@ struct NewTankFlowBackground: View {
                     reduceMotion: reduceMotion
                 )
             } else {
-                // Its own progress, not the flow's: Still Water is not a tank and
-                // tracks nothing, so it is composed at one density wherever it is
-                // painted - here, on onboarding's first page, and on the App Store
-                // deck's glance frame.
+                // Still Water is not a journey and has no keyframes, so it is the
+                // same water wherever it is painted - here, on onboarding's first
+                // page, and on the App Store deck's glance frame.
                 StillWaterBackground(reduceMotion: reduceMotion)
             }
         }
@@ -57,8 +56,8 @@ struct NewTankFlowBackground: View {
 /// Shared constants + journey resolution for the new-tank flow's water backdrop.
 enum NewTankFlowScene {
 
-    /// A calm mid-fill (steps bar ~3/5) — the same progress the onboarding water
-    /// renders at, so the two setup surfaces read consistently.
+    /// A mid-journey keyframe (steps bar ~3/5), which picks the scene's hue.
+    /// The particles are the standard at any progress.
     static let progress: Double = 0.6
 
     /// The default journey for a theme — which is also the theme→scene mapping

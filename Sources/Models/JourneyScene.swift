@@ -26,8 +26,8 @@ public struct JourneyScene: Hashable, Sendable {
     /// light rays. The exact value the live tank's backdrop reads.
     public let keyframe: Keyframe
 
-    /// Steps fraction, 0…1. Picks the keyframe and drives the particle density
-    /// ramp, so a nearly-finished tank renders as busy as its own screen.
+    /// Steps fraction, 0…1, that the keyframe was picked at. The particles do
+    /// not read it: every point of a journey draws the same field.
     public let progress: Double
 
     public init(journeyID: String, keyframe: Keyframe, progress: Double) {

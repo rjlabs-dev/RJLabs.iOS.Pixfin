@@ -82,7 +82,6 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
                             hueShiftDegrees: entry.hueShiftDegrees,
                             particle: entry.particle,
                             lightRays: entry.lightRays,
-                            progress: CreatureCarouselRoster.progress,
                             reduceMotion: reduceMotion
                         )
 

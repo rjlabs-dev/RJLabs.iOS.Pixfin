@@ -247,11 +247,12 @@ enum ShareCardFixtures {
         /// fallback: a journey id that no longer resolves still has to share, as
         /// the flat theme gradient the cards drew before.
         ///
-        /// The rest ramp `petal-raft` (Satoyama's rose water, clumped petals)
-        /// across the density curve, each at its own steps fraction, so day 1
-        /// and a nearly-finished tank land visibly different amounts of water on
-        /// the same palette — which is the coverage ramp doing its job, and the
-        /// thing a regression would flatten.
+        /// The rest draw `petal-raft` (Satoyama's rose water, clumped petals),
+        /// each at its own steps fraction, so they span the journey's keyframes -
+        /// its hue deepening from day 1 to a nearly-finished tank - while the
+        /// petals stay at the one standard density every card carries. A day-1
+        /// card and a nearly-grown one landing different amounts of water would
+        /// be the regression.
         var scene: JourneyScene? {
             switch self {
             case .noScene:

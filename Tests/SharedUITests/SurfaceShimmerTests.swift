@@ -26,7 +26,7 @@ struct SurfaceShimmerTests {
         )
         let band = ParticleConfig(
             kind: .rainstrike,
-            motion: .fallingBand(travelFraction: 1.0 / 3.0, rampProgress: 1.0)
+            motion: .fallingBand(travelFraction: 1.0 / 3.0)
         )
         #expect(SurfaceShimmerView.depthFraction(for: band) != nil)
     }
@@ -40,7 +40,7 @@ struct SurfaceShimmerTests {
         let travel = 1.0 / 3.0
         let band = ParticleConfig(
             kind: .rainstrike,
-            motion: .fallingBand(travelFraction: travel, rampProgress: 1.0)
+            motion: .fallingBand(travelFraction: travel)
         )
         let depth = try #require(SurfaceShimmerView.depthFraction(for: band))
         #expect(depth > 0)
@@ -57,7 +57,7 @@ struct SurfaceShimmerTests {
         let chrome = 122.0
         let band = ParticleConfig(
             kind: .rainstrike,
-            motion: .fallingBand(travelFraction: 1.0 / 3.0, rampProgress: 1.0)
+            motion: .fallingBand(travelFraction: 1.0 / 3.0)
         )
         let depth = try #require(SurfaceShimmerView.depthFraction(for: band)) * scene
         let visible = (0..<SurfaceShimmerView.glintCount)
@@ -76,7 +76,7 @@ struct SurfaceShimmerTests {
     func zeroTravelAsksForNothing() {
         let band = ParticleConfig(
             kind: .rainstrike,
-            motion: .fallingBand(travelFraction: 0, rampProgress: 1.0)
+            motion: .fallingBand(travelFraction: 0)
         )
         #expect(SurfaceShimmerView.depthFraction(for: band) == nil)
     }

@@ -255,12 +255,11 @@ struct EncyclopediaScreenContent: View {
 /// every biome, so the backdrop belongs to none; the clear-glass species cards
 /// sit over it with the scene breathing through.
 ///
-/// Store-less and render-only. There's no live "steps" metric here, so a low
-/// constant `progress` keeps the drift a gentle ambience rather than a journey
-/// current; Reduce Motion drops the current and clamps particle density inside
+/// Store-less and render-only. Its bubbles are drawn at the standard density
+/// and pace every journey uses; Reduce Motion thins them inside
 /// `TankBackgroundView`. It observes `accessibilityReduceMotion` in the view and
 /// mutates no reducer state, so there's no unit/snapshot surface for the motion
-/// path — verify it manually with Reduce Motion toggled.
+/// path - verify it manually with Reduce Motion toggled.
 struct EncyclopediaBackground: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -274,16 +273,11 @@ struct EncyclopediaBackground: View {
     var body: some View {
         TankBackgroundView(
             palette: Self.palette,
-            // Calm, slow rising bubbles — the same particle behaviour as the
-            // Gallery "Open Water" and empty-tank "Still Water" scenes.
-            // Density rides the unified ramp at this screen's fixed progress; only
-            // speed is trimmed, because this is not a tank and a full tank's pace
-            // behind static content reads as restless.
-            particle: ParticleConfig(kind: .bubbles, speed: 0.2),
+            // Calm rising bubbles at the standard density and pace, the same as
+            // the Gallery "Open Water" and "Still Water" scenes and every journey.
+            particle: ParticleConfig(kind: .bubbles),
             // A soft downwelling shaft — dappled sunlight through the kelp.
             lightRays: .twilight,
-            // Gentle ambient drift — no live "steps" metric, so a low constant.
-            progress: 0.45,
             reduceMotion: reduceMotion
         )
     }
