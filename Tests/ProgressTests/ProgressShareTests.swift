@@ -120,7 +120,7 @@ struct ProgressShareTests {
         #expect(goalsMet.week.map(\.isMet) == model.week.map(\.isMet))
         #expect(goalsMet.week.map(\.isToday) == model.week.map(\.isToday))
 
-        let today = try #require(goalsMet.week.first(where: \.isToday))
+        let today = try #require(goalsMet.week.first { $0.isToday })
         #expect(today.day == Self.today)
         #expect(today.isMet)
         #expect(today.fraction == 1.0)
