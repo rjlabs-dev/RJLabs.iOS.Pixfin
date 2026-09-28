@@ -44,7 +44,8 @@ public enum AnalyticsEventId: String, Sendable {
     /// Forward on a page that shows something rather than asking for an answer, carrying
     /// `step`: Get started on the first page, Let's go on the meet page (which greets the
     /// named companion before the questions), and Continue on the how-it-helps and different
-    /// pages. Next on the widget page was one, as `step: surface`, until the placement page
+    /// pages. Get started carries `slides_seen` as well: how many of the first page's slides
+    /// had been on its phone by then, the first included. Next on the widget page was one, as `step: surface`, until the placement page
     /// replaced that page with a question, whose Continue is `onboarding_question_answered`.
     ///
     /// **Continue on the plan page is one when it moves on** - to the rating page, on a new
@@ -88,33 +89,29 @@ public enum AnalyticsEventId: String, Sendable {
     /// on a later visit to the page reports again, as a question page's does - each is an
     /// answer kept.
     case onboardingCompanionNamed          = "onboarding_companion_named"
-    /// A creature on one of the pitch pages answered a tap, or on the meet page, where it is
-    /// the reader's own companion - at its first growth stage, or whichever one the bar under
-    /// it has been dragged to, which its stage says. The pages' creatures float and
-    /// react the way the tank's do, and this is what says whether anyone plays with them
-    /// before they have a tank of their own - on pages most people otherwise pass in about
-    /// a second.
+    /// The reader's own companion answered a tap on the meet page - at its first growth stage,
+    /// or whichever one the bar under it has been dragged to, which its stage says - or on the
+    /// rating page, grown up. The pages' creatures float and react the way the tank's do, and
+    /// this is what says whether anyone plays with them before they have a tank of their own.
+    /// The first page's betta sent it too, as `step: concept`, until the drawn iPhone replaced
+    /// it; rows from later releases have no `step: concept`.
     ///
     /// Carries `step` (which page), `species_id`, and the stage as both `creature_stage`
     /// and `creature_stage_index`, the shape `tank_creature_tapped` carries. A tap on a
     /// creature already mid-reaction still counts, as it does in the tank: the reaction is
-    /// dropped, the touch was not. So does one on page one's betta while it is growing,
-    /// and its stage is whichever look the page is on at that moment.
+    /// dropped, the touch was not.
     case onboardingCreatureTapped          = "onboarding_creature_tapped"
     /// The double-tap counterpart. Its own id rather than a `gesture` property, matching the
     /// tank's split between `tank_creature_tapped` and `tank_creature_double_tapped`.
     case onboardingCreatureDoubleTapped    = "onboarding_creature_double_tapped"
-    /// Page one's betta became an adult with page one still on screen: the bar filled
-    /// and the last stage-up started while the person was looking. It carries the
-    /// page and the creature context the touch events do. Against the tour's starts it
-    /// is the page's own number - how many people were still there when the payoff
-    /// came - which time on the page cannot give, since the growth starts on the
-    /// scene's first frame and a cold launch moves that.
+    /// The reader's own companion took its last stage on the meet page, with `step: meet`,
+    /// because they dragged the bar under it to the end: once a visit, however often they drag
+    /// it back and up again. It carries the page and the creature context the touch events do.
+    /// Read against the meet page's arrivals, it says who saw their companion grow up.
     ///
-    /// The meet page sends it too, with `step: meet`, when the reader's own companion takes
-    /// its last stage there because they dragged the bar under it to the end: once a visit,
-    /// however often they drag it back and up again. Read against the meet page's arrivals,
-    /// it says who saw their companion grow up.
+    /// The first page sent it as `step: concept` while it drew a betta growing up on the tank's
+    /// steps bar - how many people were still there when that payoff came. The drawn iPhone
+    /// that replaced the betta sends none, so rows from later releases have no `step: concept`.
     case onboardingCreatureGrown           = "onboarding_creature_grown"
     /// The meet page's bar was first dragged on a visit to the page - or swiped under
     /// VoiceOver, its drag's equivalent. Carries `step` and `species_id`: the companion
@@ -966,6 +963,11 @@ public enum AnalyticsParameterId: String, Sendable {
     /// the one that filled it included, on `onboarding_commit_completed`; 0 for a tank filled
     /// through the button's default action, which is not a press.
     case attempts              = "attempts"
+    /// How many of the onboarding tour's first-page slides had been on its phone by Get started,
+    /// the first included and a slide seen twice counted once - 1 to 3, on
+    /// `onboarding_next_tapped { step: concept }`. Whether anybody watches the phone turn before
+    /// moving on.
+    case slidesSeen            = "slides_seen"
     /// Whether the onboarding tour's restore found a purchase, on
     /// `onboarding_restore_resolved`.
     case restored              = "restored"

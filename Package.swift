@@ -158,7 +158,8 @@ let package = Package(
                 // not a feature and links no art catalog, so this edge cannot put
                 // another copy of the sprites into any product.
                 "Widgets",
-                // Page one's betta and the reader's companion swim and react through
+                // The reader's companion swims and reacts on the meet and rating pages,
+                // and page one's betta swims in the tank its phone shows, through
                 // `CreatureShowcaseView`, which runs the tank's own swim and reaction
                 // code. It does not link the art catalog either.
                 "CreatureSimulation",
@@ -167,10 +168,10 @@ let package = Package(
                 // draw different watches. Its one resource, the bezel artwork, only
                 // lands in the app, which `Root` already carried it into.
                 "GlanceShowcase",
-                // Page one's steps bar counts to a first tank's real budget,
-                // `ProgressionBudgets.stepsBudget(forTankOrdinal: 1)`, so the page
-                // cannot promise a number the tank does not ask for. The plan page
-                // projects the reader's week the same way, through `StepPace`, which
+                // The meet page's steps bar, and the tank page one's phone shows, count
+                // to a first tank's real budget, `ProgressionBudgets.stepsBudget(forTankOrdinal: 1)`,
+                // so the tour cannot promise a number the tank does not ask for. The plan
+                // page projects the reader's week the same way, through `StepPace`, which
                 // the paywall's prices page shares.
                 "Progression",
                 // The companion page is the paywall's carousel of every creature,
@@ -590,7 +591,9 @@ let package = Package(
         // system's own screens its steps show, an iPhone drawn in code around each. Its own
         // target, out of `SharedUI` where it began, because the pictures draw the real widget
         // with the reader's creature in it and `Widgets` depends on `SharedUI`. What the guide
-        // explains, `WidgetGuide`, stays in `SharedUI`, where the tank and the UI tests read it.
+        // explains, `WidgetGuide`, stays in `SharedUI`, where the tank and the UI tests read it,
+        // and so does the drawn iPhone itself (`PhoneMockup`, with its status bar), which
+        // onboarding's first page turns through Pixfin's own screens.
         // App-only: nothing the widget or the watch links depends on it.
         .target(
             name: "WidgetGuideUI",
@@ -695,8 +698,8 @@ let package = Package(
                 "CreatureSimulation",
                 // The home-screen page's watch is sized against the mock-up's glance.
                 "GlanceShowcase",
-                // The growth page's juvenile is checked against the stage the tank
-                // reaches at half a first tank's bar.
+                // The meet page's hold and page one's sample tank are checked against
+                // the tank's own budgets and stages.
                 "Progression",
                 // The companion page's choice is the carousel's creature and water.
                 "CreatureCarousel",

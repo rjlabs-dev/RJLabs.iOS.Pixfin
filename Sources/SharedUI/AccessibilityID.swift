@@ -100,6 +100,9 @@ public enum AccessibilityID {
         public static let conceptRestore = "onboarding.concept.restore"
         public static let conceptSkipAhead = "onboarding.concept.skip-ahead"
         public static let conceptRestoreMessage = "onboarding.concept.restore-message"
+        /// The first page's words under its phone: the slide's label and headline, one element
+        /// that VoiceOver adjusts to turn the phone a slide either way.
+        public static let conceptSlides = "onboarding.concept.slides"
 
         /// The companion page's carousel of every creature. A tap on a tank chooses its
         /// creature, and the shell's Continue stays disabled until one is chosen; to

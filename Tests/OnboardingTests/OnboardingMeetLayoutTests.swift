@@ -234,7 +234,7 @@ struct OnboardingMeetLayoutTests {
 
     // MARK: With the bar
 
-    /// With room to spare the creature keeps its size over the bar, the bar sits page one's gap
+    /// With room to spare the creature keeps its size over the bar, the bar sits its own gap
     /// under it at its own height, and the headline the page's spacing under the bar. The block
     /// is centred.
     @Test("with the bar and room to spare, the creature keeps its size and the bar sits between it and the copy")

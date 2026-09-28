@@ -64,6 +64,9 @@ final class TankParticleDriver {
     private var particleBaseSpeed: CGFloat = 30
     private var particleBaseYAcceleration: CGFloat = 0
     private var particleBaseEmissionAngle: CGFloat = 0
+    /// How widely the kind's launches spread around `particleBaseEmissionAngle`, which decides
+    /// how much of its launch speed is a drift the whole field shares (`drift`).
+    private var particleBaseEmissionAngleRange: CGFloat = 0
 
     /// Two different lifetimes, for two different jobs. The **mean** is what
     /// sets how many particles are on screen at once (steady state is birth rate
@@ -132,6 +135,10 @@ final class TankParticleDriver {
     /// silhouette earns proportionally fewer particles, automatically. Being a
     /// *fraction*, it is resolution-independent by construction, since the
     /// scene-area term cancels against the count it implies.
+    ///
+    /// **Of the scene, not of the box the field is born in.** A drifting field is
+    /// born past the scene (`spawnRange`), and only the scene's share of it counts
+    /// towards this.
     static let standardCoverage: CGFloat = 0.005184
 
     /// Ceiling on the spawn-area multiplier so a large landscape iPad can't
@@ -287,6 +294,7 @@ final class TankParticleDriver {
             particleBaseXAcceleration = emitter.xAcceleration  // motion profile once,
             particleBaseYAcceleration = emitter.yAcceleration  // before the tick below
             particleBaseEmissionAngle = emitter.emissionAngle  // starts rescaling it.
+            particleBaseEmissionAngleRange = emitter.emissionAngleRange
             particleBaseMeanLifetime = emitter.particleLifetime
             particleBaseMaxLifetime = emitter.particleLifetime + emitter.particleLifetimeRange / 2
             particleBaseScale = emitter.particleScale
@@ -305,15 +313,6 @@ final class TankParticleDriver {
             lastParticleKind = config.kind
             needsPreRoll = true
         }
-
-        // Fill the tank edge-to-edge: spawn the ambient field across the whole
-        // scene. The emitter sits at the centered origin (anchorPoint 0.5/0.5),
-        // so a position range equal to the scene size covers [-size/2, +size/2]
-        // on both axes. Recomputed each tick because the scene resizes to its
-        // SpriteView bounds — much wider on iPad, where the centred 320pt box
-        // only reached the middle third.
-        let positionRange = CGVector(dx: scene.size.width, dy: scene.size.height)
-        particleEmitters.forEach { $0.particlePositionRange = positionRange }
 
         // The sideways carry is the kind's own drift and nothing else. There
         // used to be a leftward current composed onto it that strengthened with
@@ -353,6 +352,36 @@ final class TankParticleDriver {
         let target = Self.standardSpeed * CGFloat(max(0, config.speed))
         let scale = authoredPeak > 0 ? target / authoredPeak : 0
 
+        // Fill the scene edge to edge, and past it by the distance the field drifts
+        // over a life (`drift`). The emitter sits at the scene's centre (anchorPoint
+        // 0.5/0.5), so the range is centred on the scene and covers
+        // [-range/2, +range/2] on both axes. Recomputed each tick because the scene
+        // resizes to its SpriteView bounds.
+        //
+        // **Born past the scene, because a field that drifts empties its upwind
+        // side.** Born only inside the scene, every particle moves away from the edge
+        // it drifts from and nothing comes in across it to replace them: the empty
+        // tank's creatures, which cross a phone and more in a life, left the right
+        // third of the screen bare and the rest at about a third of the standard.
+        // Grown by the drift, the field flows in across that edge as it flows out
+        // across the other.
+        //
+        // **On both sides, though only the upwind one needs it**, so the emitter
+        // stays at the scene's centre rather than moving upwind of it: the view culls
+        // non-visible nodes (`.shouldCullNonVisibleNodes`), and an emitter parked off
+        // the view can take its particles with it. The downwind half costs particles
+        // nobody sees, which are nearly free.
+        let drift = Self.drift(
+            speed: particleBaseSpeed * scale,
+            emissionAngle: angle,
+            emissionAngleRange: particleBaseEmissionAngleRange,
+            xAcceleration: flow * scale,
+            yAcceleration: particleBaseYAcceleration * scale,
+            lifetime: life
+        )
+        let positionRange = Self.spawnRange(for: scene.size, drift: drift)
+        particleEmitters.forEach { $0.particlePositionRange = positionRange }
+
         // The standard density. Solved backwards from how much of the screen the
         // layer should ink over, rather than set as a birth rate, because a
         // birth rate says nothing on its own about how busy a scene looks: what
@@ -364,9 +393,12 @@ final class TankParticleDriver {
         let inkArea = particleBaseInkUnit * particleBaseScale * particleBaseScale
         let onScreen = coverage * Self.boundedArea(of: scene) / max(inkArea, 0.0001)
         // Split between the tints, so a kind drawn in three colours puts the same
-        // number of particles on screen as one drawn in a single colour.
+        // number of particles on screen as one drawn in a single colour. And raised
+        // by what the spawn box adds past the scene: the field is spread over the
+        // whole box, so only the scene's share of it is on screen.
         let birthRate = onScreen / max(particleBaseMeanLifetime, 0.0001)
             / CGFloat(max(1, particleEmitters.count))
+            / Self.visibleShare(of: scene.size, spawnRange: positionRange)
 
         for emitter in particleEmitters {
             emitter.particleBirthRate = birthRate
@@ -468,6 +500,50 @@ final class TankParticleDriver {
         needsPreRoll = false
         preRolledSize = .zero
         lastSeenSize = .zero
+    }
+
+    // MARK: - Drift
+
+    /// How far a field's particles carry, as one vector, over the longest life any of them
+    /// lives: the distance its spawn box has to reach past the scene so that what drifts in
+    /// across the upwind edge replaces what drifts out across the other.
+    ///
+    /// The launch counts at the top of the speed range, since the fastest particle travels
+    /// furthest, and at the **mean** of the emission spread - `sin(r/2)/(r/2)` of the speed,
+    /// along the middle of the spread - so a field fired every way at once, like `.eyeshine`,
+    /// drifts nowhere however fast each particle goes. A kind's own acceleration adds its
+    /// half `a t²`.
+    static func drift(
+        speed: CGFloat,
+        emissionAngle: CGFloat,
+        emissionAngleRange: CGFloat,
+        xAcceleration: CGFloat,
+        yAcceleration: CGFloat,
+        lifetime: CGFloat
+    ) -> CGVector {
+        let half = emissionAngleRange / 2
+        let spread = half > 0.000_1 ? sin(half) / half : 1
+        let launch = speed * (1 + speedVarianceFraction / 2) * spread
+        let settle = lifetime * lifetime / 2
+        return CGVector(
+            dx: launch * cos(emissionAngle) * lifetime + xAcceleration * settle,
+            dy: launch * sin(emissionAngle) * lifetime + yAcceleration * settle
+        )
+    }
+
+    /// The box a field is born across on a scene `size` big: the scene, grown by the field's
+    /// `drift` on both sides of each axis it drifts along.
+    static func spawnRange(for size: CGSize, drift: CGVector) -> CGVector {
+        CGVector(dx: size.width + 2 * abs(drift.dx), dy: size.height + 2 * abs(drift.dy))
+    }
+
+    /// The share of a field's particles that are on the scene at once: the scene's area over
+    /// the spawn box's. In steady state the field is as dense over the scene as anywhere in the
+    /// box, since every point on the scene has a full life's drift of box upwind of it.
+    static func visibleShare(of size: CGSize, spawnRange: CGVector) -> CGFloat {
+        guard spawnRange.dx > 0, spawnRange.dy > 0 else { return 1 }
+        let share = size.width * size.height / (spawnRange.dx * spawnRange.dy)
+        return min(1, max(0.000_1, share))
     }
 
     // MARK: - Falling band

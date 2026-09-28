@@ -175,7 +175,7 @@ struct LockScreenMockup: View {
     /// more of it as glass.
     private func dateLine(_ style: FaceStyle, baseline: CGFloat) -> some View {
         onBaseline(baseline) {
-            Text(Metrics.date, format: Metrics.dateStyle)
+            Text(PhoneMockupClock.date, format: Metrics.dateStyle)
                 .font(.system(size: Metrics.dateFontSize, weight: .semibold))
                 .foregroundStyle(.white.opacity(style == .glass ? Metrics.glassOpacity : Metrics.dateOpacity))
                 .blendMode(.plusLighter)
@@ -186,7 +186,7 @@ struct LockScreenMockup: View {
     /// it: white, or glass, a pale tint lightened onto the wallpaper.
     private func clock(_ style: FaceStyle) -> some View {
         onBaseline(Metrics.clockBaseline) {
-            Text(verbatim: Metrics.time(in: locale))
+            Text(verbatim: PhoneMockupClock.time(in: locale))
                 .font(.system(size: Metrics.clockFontSize, weight: .semibold, design: .rounded))
                 .tracking(Metrics.clockTracking)
                 .foregroundStyle(.white.opacity(style == .glass ? Metrics.glassOpacity : 1))
@@ -675,46 +675,9 @@ struct LockScreenMockup: View {
 
         static let screen = PhoneMockupGeometry.screen
 
-        /// 9:41 on Tuesday 9 January 2007, in UTC.
-        static let date = Date(timeIntervalSince1970: 1_168_335_660)
-
         /// "Tue 9 Jan", in the reader's order and words.
         static var dateStyle: Date.FormatStyle {
             Date.FormatStyle(timeZone: .gmt).weekday(.abbreviated).day().month(.abbreviated)
-        }
-
-        /// 9:41 as the reader's clock writes it: "09:41" where the locale pads a 24-hour
-        /// clock's hours, as British English, German and French do, and "9:41" where it
-        /// doesn't, as American English, Spanish and Japanese don't.
-        ///
-        /// **From the locale's own time pattern, not a format style.** Asked for the hour alone,
-        /// `Date.FormatStyle` drops the padding a locale's clock carries, so German would read
-        /// 9:41 where its Lock Screen says 09:41. The pattern keeps it, and loses only the day
-        /// period, which the Lock Screen never shows.
-        static func time(in locale: Locale) -> String {
-            let pattern = DateFormatter.dateFormat(fromTemplate: "jmm", options: 0, locale: locale) ?? "H:mm"
-            let formatter = DateFormatter()
-            formatter.locale = locale
-            formatter.timeZone = .gmt
-            formatter.dateFormat = withoutDayPeriod(pattern)
-            return formatter.string(from: date)
-        }
-
-        /// `pattern` without its day period, AM or PM or a word for the time of day, and the
-        /// space beside it. Letters inside quotes are words, not fields, so they stay.
-        static func withoutDayPeriod(_ pattern: String) -> String {
-            var result = ""
-            var quoted = false
-            for character in pattern {
-                if character == "'" {
-                    quoted.toggle()
-                }
-                if !quoted, "abB".contains(character) {
-                    continue
-                }
-                result.append(character)
-            }
-            return result.trimmingCharacters(in: .whitespaces)
         }
 
         /// The line under the right of the status bar, 60 x 2.3 pt. The status bar itself is

@@ -25,7 +25,7 @@ import UIKit
 /// **Its picture is a pitch page's.** The creature floats in the page's water with no frame
 /// behind it, on the tank's own swim, and answers a tap and a double tap with the tank's own
 /// reactions (`CreatureShowcaseView`), which count as `onboarding_creature_tapped` with this
-/// page's step, as page one's do. It grows with a screen taller than any phone's
+/// page's step, as the rating page's do. It grows with a screen taller than any phone's
 /// (`OnboardingPitchArt.Metrics.pictureScale`), is decorative to VoiceOver, draws at rest in
 /// snapshots, and is dropped at accessibility text sizes, the bar with it.
 ///
@@ -274,23 +274,23 @@ struct OnboardingMeetLayout: Layout {
 
     enum Metrics {
         /// The box a creature is fitted into on a phone, at its own proportions: as wide as
-        /// page one draws its betta, and about as tall as the naming page draws the adult in
-        /// its tank. A wide larva fills the width and a tall one the height, the way the
+        /// page one drew its betta before its phone replaced it, and about as tall as the
+        /// naming page draws the adult in its tank. A wide larva fills the width and a tall one the height, the way the
         /// tank fits any sprite into its own box rather than stretching one to fill it.
         static let creatureBox = CGSize(width: 291, height: 220)
         /// Between the creature and the headline, and the least room above the block and
         /// below it: a pitch page's spacing. With the bar, it is between the bar and the
         /// headline.
         static let spacing: CGFloat = OnboardingPitchArt.Metrics.pageSpacing
-        /// Between the creature and the bar under it: page one's, between its betta and its
-        /// bar.
-        static let barGap: CGFloat = OnboardingPitchArt.Metrics.growthBarGap
+        /// Between the creature and the bar under it: the gap page one kept between its betta
+        /// and its bar while it drew one.
+        static let barGap: CGFloat = 16
         /// How wide the bar is on a phone: as wide as the creature's box, which is the width
-        /// page one draws its bar at too. It grows with the picture on an iPad, and narrows to
-        /// the page's margins on a page too narrow for it.
+        /// page one drew its bar at while it drew one. It grows with the picture on an iPad, and
+        /// narrows to the page's margins on a page too narrow for it.
         static let barWidth: CGFloat = creatureBox.width
         /// The headline's clearance from the page's edges, and the creature's: the forward
-        /// button's margin, as on page one.
+        /// button's margin, as page one's words keep.
         static let horizontalMargin: CGFloat = OnboardingPitchArt.Metrics.horizontalMargin
         /// The line under the headline keeps further in, as on every pitch page.
         static let subtitleMargin: CGFloat = 32

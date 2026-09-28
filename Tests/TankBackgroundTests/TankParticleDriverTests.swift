@@ -834,8 +834,8 @@ struct TankParticleDriverTests {
     // MARK: - The standard density
 
     /// The fraction of the scene this emitter's particles ink over, read back
-    /// off the configured emitter. Steady-state count is birth rate times mean
-    /// lifetime; coverage is that count times the area one particle covers.
+    /// off the configured emitter: the particles on the scene at once
+    /// (`onScreenCount`) times the area one particle covers.
     ///
     /// **Summed over every emitter in the scene**, which is not a detail: a kind
     /// with tint variants is drawn as one emitter per tint with the birth rate
@@ -847,8 +847,18 @@ struct TankParticleDriverTests {
         let area = scene.size.width * scene.size.height
         guard area > 0 else { return 0 }
         return scene.children.compactMap { $0 as? SKEmitterNode }
-            .reduce(0) { $0 + $1.particleBirthRate * $1.particleLifetime * inkArea(of: $1) }
+            .reduce(0) { $0 + onScreenCount(of: $1, in: scene) * inkArea(of: $1) }
             / area
+    }
+
+    /// How many of an emitter's particles are on the scene at once. Steady state is birth rate
+    /// times mean lifetime, spread over the whole spawn box, and a drifting field's box runs past
+    /// the scene (`TankParticleDriver.spawnRange`), so only the scene's share of it counts. Read
+    /// off the emitter's own box rather than recomputed, so a box the driver got wrong shows.
+    private func onScreenCount(of e: SKEmitterNode, in scene: SKScene) -> CGFloat {
+        let box = e.particlePositionRange.dx * e.particlePositionRange.dy
+        let share = box > 0 ? min(1, scene.size.width * scene.size.height / box) : 1
+        return e.particleBirthRate * e.particleLifetime * share
     }
 
     /// Mirrors the driver's own measurement so the test compares like with like.
@@ -924,15 +934,83 @@ struct TankParticleDriverTests {
     /// `blackwater-night` its particle count for entirely the wrong reason.
     @Test("ink decides the count, not the size of the box")
     func inkDecidesTheCount() throws {
-        let (eyes, _) = try configured(.eyeshine)
-        let (snow, _) = try configured(.marineSnow)
+        let (eyes, eyeScene) = try configured(.eyeshine)
+        let (snow, snowScene) = try configured(.marineSnow)
         #expect(inkArea(of: eyes) < inkArea(of: snow),
                 "precondition: a wide eye pair inks less than a solid floc")
 
-        let eyeCount = eyes.particleBirthRate * eyes.particleLifetime
-        let snowCount = snow.particleBirthRate * snow.particleLifetime
+        let eyeCount = onScreenCount(of: eyes, in: eyeScene)
+        let snowCount = onScreenCount(of: snow, in: snowScene)
         #expect(eyeCount > snowCount,
                 "the lighter texture must get more: \(eyeCount) eye pairs vs \(snowCount) flocs")
+    }
+
+    // MARK: - The spawn box
+
+    /// **The bug.** The field was born inside the scene and nowhere else, so a field that drifts
+    /// emptied its upwind side: nothing came in across that edge to replace what drifted away
+    /// from it. The empty tank's creatures, which cross a scene and more in a life, left the
+    /// right side of the screen bare and the rest at about a third of the standard.
+    @Test("a drifting field is born past the scene by the distance it drifts in a life")
+    func driftingFieldIsBornPastTheScene() throws {
+        let (e, scene) = try configured(.driftingCreatures)
+        let drift = TankParticleDriver.drift(
+            speed: e.particleSpeed,
+            emissionAngle: e.emissionAngle,
+            emissionAngleRange: e.emissionAngleRange,
+            xAcceleration: e.xAcceleration,
+            yAcceleration: e.yAcceleration,
+            lifetime: e.particleLifetime + e.particleLifetimeRange / 2
+        )
+        #expect(drift.dx < 0, "the creatures swim left")
+        #expect(abs(drift.dx) > scene.size.width, "and cross more than the whole scene in a life")
+        #expect(abs(e.particlePositionRange.dx - (scene.size.width + 2 * abs(drift.dx))) < 0.001)
+        #expect(abs(e.particlePositionRange.dy - scene.size.height) < 0.001, "they drift level")
+        // Grown on both sides, so the emitter never leaves the scene's centre.
+        #expect(e.position == .zero)
+    }
+
+    /// A field fired every way at once, like the eye pairs, has no drift to reach past: each
+    /// particle moves, but the field goes nowhere, so its box is the scene.
+    @Test("a field fired every way at once is born across the scene alone", arguments: [ParticleKind.eyeshine, .bioluminescence])
+    func fieldFiredEveryWayIsBornInTheScene(kind: ParticleKind) throws {
+        let (e, scene) = try configured(kind)
+        #expect(abs(e.particlePositionRange.dx - scene.size.width) < 0.01, "\(kind)")
+        #expect(abs(e.particlePositionRange.dy - scene.size.height) < 0.01, "\(kind)")
+    }
+
+    /// The drift is the launch at the top of the speed range - a range half the speed wide, so
+    /// a quarter above it - at the mean of the emission spread, plus the kind's own half `a t²`.
+    @Test("the drift is the launch's mean direction at its fastest, plus the kind's own acceleration")
+    func driftFollowsTheLaunchAndTheAcceleration() {
+        let level = TankParticleDriver.drift(
+            speed: 10, emissionAngle: .pi, emissionAngleRange: 0,
+            xAcceleration: 0, yAcceleration: 0, lifetime: 2
+        )
+        #expect(abs(level.dx - -25) < 0.001)
+        #expect(abs(level.dy) < 0.001)
+
+        let everyWay = TankParticleDriver.drift(
+            speed: 10, emissionAngle: .pi, emissionAngleRange: 2 * .pi,
+            xAcceleration: 0, yAcceleration: 0, lifetime: 2
+        )
+        #expect(abs(everyWay.dx) < 0.001 && abs(everyWay.dy) < 0.001)
+
+        let carried = TankParticleDriver.drift(
+            speed: 0, emissionAngle: 0, emissionAngleRange: 0,
+            xAcceleration: 4, yAcceleration: -2, lifetime: 3
+        )
+        #expect(abs(carried.dx - 18) < 0.001)
+        #expect(abs(carried.dy - -9) < 0.001)
+    }
+
+    @Test("the scene's share of the box is the one on screen")
+    func visibleShareIsTheScenesPartOfTheBox() {
+        let scene = CGSize(width: 320, height: 320)
+        #expect(abs(TankParticleDriver.visibleShare(of: scene, spawnRange: CGVector(dx: 640, dy: 320)) - 0.5) < 0.000_1)
+        #expect(abs(TankParticleDriver.visibleShare(of: scene, spawnRange: CGVector(dx: 320, dy: 320)) - 1) < 0.000_1)
+        // No box yet: everything born is on the scene.
+        #expect(abs(TankParticleDriver.visibleShare(of: scene, spawnRange: .zero) - 1) < 0.000_1)
     }
 
     // MARK: - Pre-roll

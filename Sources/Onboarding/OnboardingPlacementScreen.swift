@@ -181,13 +181,11 @@ struct OnboardingPlacementScreen: View {
     /// The widget tile, on the page's whole width: `OnboardingPitchArtView` keeps the forward
     /// button's margins inside it, and swaps in the extra-large family on an iPad.
     private func tile(pictureScale: CGFloat) -> some View {
+        // The tile holds still, as a widget on a home screen does.
         OnboardingPitchArtView(
             art: .widget,
             pictureScale: pictureScale,
-            // The tile holds still, as a widget on a home screen does.
-            reduceMotion: true,
-            widgetSnapshot: snapshot,
-            onCreatureGesture: { _, _ in }
+            widgetSnapshot: snapshot
         )
     }
 

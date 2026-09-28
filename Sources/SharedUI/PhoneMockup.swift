@@ -1,25 +1,30 @@
+#if os(iOS)
 import SwiftUI
 
 /// An iPhone drawn in code, holding a screen laid out at a real iPhone's size: the pictures of
-/// the system's own screens in the widget how-to.
+/// the system's own screens in the widget how-to, and the Pixfin screens onboarding's first
+/// page turns through.
 ///
 /// **Drawn rather than an image.** From the front an iPhone is a few continuous-corner rounded
-/// rectangles, a capsule for the Dynamic Island and four side buttons, so at the size a step
+/// rectangles, a capsule for the Dynamic Island and four side buttons, so at the size a picture
 /// draws it there is nothing a picture of one would add. What drawing it buys is the screen
-/// inside: a system screen built from views follows the reader's language and appearance, and
-/// shows the real widget with the reader's own creature in it, where a screenshot is one
-/// language, one appearance and one iOS version.
+/// inside: a screen built from views follows the reader's language and appearance, and shows
+/// the real widget with the reader's own creature in it, where a screenshot is one language,
+/// one appearance and one iOS version.
 ///
 /// **Laid out at full size, then scaled down.** The screen is built on `PhoneMockupGeometry.screen`,
 /// the 430 x 932 pt of the 6.7-inch iPhone the reference recordings of iOS 27 were taken on, so
 /// icons, grid and dock keep the proportions they have on a real phone. The whole phone is then
 /// scaled to the width it is offered, which only ever shrinks it: scaling down stays sharp,
-/// where `WatchGlanceMockup` records that scaling up goes soft.
+/// where `WatchGlanceMockup` records that scaling up goes soft. A caller keeps it at or under
+/// `PhoneMockupGeometry.size`.
 ///
 /// **Cropped to a window.** `visibleRange` keeps that stretch of the phone's height, as shares
 /// of it from the top, and fades each edge it cuts through into whatever is behind, since a step
 /// is about the part of the screen where something happens: the top of the phone for the Home
-/// Screen's steps, the bottom for a button at the foot of a sheet.
+/// Screen's steps, the bottom for a button at the foot of a sheet. A whole phone is drawn with no
+/// mask at all, which is the one a picture that moves wants: a mask is an offscreen pass, and
+/// the first page turns three phones at once.
 ///
 /// **Held at the default text size.** The screen's own text is sized in points, but a real
 /// widget drawn inside it follows Dynamic Type, and a picture of a phone at a large size would
@@ -27,7 +32,7 @@ import SwiftUI
 ///
 /// **Width is the caller's.** The picture takes the width it is offered and the height that
 /// width implies, so a caller sizes it with a frame and nothing else.
-struct PhoneMockup<Screen: View>: View {
+public struct PhoneMockup<Screen: View>: View {
 
     private let visibleRange: ClosedRange<CGFloat>
     private let screen: Screen
@@ -36,17 +41,17 @@ struct PhoneMockup<Screen: View>: View {
     ///   - visibleRange: The stretch of the phone's height to show, as shares of it from the
     ///     top. `0...1` is the whole phone, with no fade.
     ///   - screen: The display's content, laid out at `PhoneMockupGeometry.screen`.
-    init(visibleRange: ClosedRange<CGFloat> = 0...1, @ViewBuilder screen: () -> Screen) {
+    public init(visibleRange: ClosedRange<CGFloat> = 0...1, @ViewBuilder screen: () -> Screen) {
         let lower = min(max(visibleRange.lowerBound, 0), 0.9)
         let upper = min(max(visibleRange.upperBound, lower + 0.1), 1)
         self.visibleRange = lower...upper
         self.screen = screen()
     }
 
-    var body: some View {
+    public var body: some View {
         let size = PhoneMockupGeometry.size
         let share = visibleRange.upperBound - visibleRange.lowerBound
-        Color.clear
+        let picture = Color.clear
             .aspectRatio(size.width / (size.height * share), contentMode: .fit)
             .overlay(alignment: .topLeading) {
                 GeometryReader { proxy in
@@ -58,9 +63,21 @@ struct PhoneMockup<Screen: View>: View {
                 }
             }
             .clipped()
-            .mask { fade }
-            // A picture of a phone: the step's own words say what it shows.
-            .accessibilityHidden(true)
+        Group {
+            if isCropped {
+                picture.mask { fade }
+            } else {
+                picture
+            }
+        }
+        // A picture of a phone: the words beside it say what it shows.
+        .accessibilityHidden(true)
+    }
+
+    /// Whether the window cuts through the phone at either end. Fixed for the life of the
+    /// picture, so the two branches in `body` never swap under it.
+    private var isCropped: Bool {
+        visibleRange.lowerBound > 0 || visibleRange.upperBound < 1
     }
 
     /// Fades each edge the window cuts through the phone into what is behind it. An edge of
@@ -87,12 +104,12 @@ struct PhoneMockup<Screen: View>: View {
 /// body is about 2.7 mm wider than the display on each side, which at that screen's scale is
 /// 16 pt, split here between the black glass around the display and the metal band outside it.
 /// The side buttons sit where they do on a 6.7-inch Pro, to within the few points nobody can
-/// see at the size a step draws the phone.
-enum PhoneMockupGeometry {
+/// see at the size a picture draws the phone.
+public enum PhoneMockupGeometry {
 
     /// The display.
-    static let screen = CGSize(width: 430, height: 932)
-    static let screenCornerRadius: CGFloat = 55
+    public static let screen = CGSize(width: 430, height: 932)
+    public static let screenCornerRadius: CGFloat = 55
 
     /// The black glass around the display, and the band outside it as seen from the front.
     static let bezel: CGFloat = 11
@@ -111,7 +128,7 @@ enum PhoneMockupGeometry {
     static let buttonWidth: CGFloat = buttonDepth + 4
 
     /// Everything the drawing covers: the body and the buttons either side of it.
-    static let size = CGSize(width: body.width + 2 * buttonDepth, height: body.height)
+    public static let size = CGSize(width: body.width + 2 * buttonDepth, height: body.height)
 
     /// The Dynamic Island, and how far below the top of the display it sits.
     static let island = CGSize(width: 126, height: 37)
@@ -219,3 +236,4 @@ private struct PhoneMockupDrawing<Screen: View>: View {
             .frame(width: Geometry.island.width, height: Geometry.island.height)
     }
 }
+#endif

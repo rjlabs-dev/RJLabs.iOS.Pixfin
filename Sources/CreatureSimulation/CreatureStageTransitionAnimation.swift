@@ -10,15 +10,15 @@ import UIKit
 /// a small scale pop.
 ///
 /// Lifted out of `TankScene`, as `CreatureReactionAnimation` was, so the tank and
-/// `CreatureShowcaseScene` play one definition. Onboarding's first page grows a betta
-/// on the showcase, and a stage-up that looked one way there and another in the tank
-/// would teach the wrong reward: the point of showing it first is that the reader
-/// recognises it days later, when their own creature grows.
+/// `CreatureShowcaseScene` play one definition. Onboarding's meet page grows the
+/// reader's companion on the showcase, and a stage-up that looked one way there and
+/// another in the tank would teach the wrong reward: the point of showing it first is
+/// that the reader recognises it days later, when their own creature grows.
 ///
 /// **Two knobs, both for the showcase.** `timeScale` multiplies every beat, for a
-/// surface that cannot wait the tank's second. Both callers play it at 1 today:
-/// onboarding ran it at 0.45 while its growth had about a second, and plays the tank's
-/// own pace now that it has several. `ringEndScale` is how far the ring blooms: a tank's
+/// surface that cannot wait the tank's second. Every caller plays it at 1 today:
+/// onboarding's first page ran it at 0.45 while its betta's growth had about a second,
+/// and played the tank's own pace once it had several. `ringEndScale` is how far the ring blooms: a tank's
 /// scene is the whole screen, where the tank's 2.4 fits, and a showcase's is the room
 /// around a picture, which `ringEndScale(radius:center:bounds:)` works out.
 ///

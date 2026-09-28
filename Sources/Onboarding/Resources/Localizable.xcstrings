@@ -2419,8 +2419,128 @@
         }
       }
     },
+    "Onboarding.Concept.Collection.Headline" : {
+      "comment" : "Onboarding screen 1, the third slide - the headline, two lines with a line break between them, under 'Collect them all' (Onboarding.Concept.Collection.Label). Every creature in the app can be raised, one tank at a time, and each one raised joins the Gallery. Use the app's usual verb for raising a creature. Each line must fit on one line of a small iPhone at a large bold size: about 19 Latin characters, or 9 Japanese or Chinese ones. End it as the English does, with a full stop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieh jedes\nTier groß."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raise every\ncreature."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cría todas\nlas criaturas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élevez chaque\ncréature."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleva ogni\ncreatura."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての生き物を\n育てよう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crie todas\nas criaturas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把每一只伙伴\n都养大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把每一隻夥伴\n都養大。"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Collection.Label" : {
+      "comment" : "Onboarding screen 1, the third of three slides - the small accent-coloured line above the headline 'Raise every / creature.' (Onboarding.Concept.Collection.Headline), while the drawn iPhone shows the app's Gallery: a grid of creatures, some raised and some still to find. A playful call to collect every one. 'Them' is the creatures, so where the language marks gender it agrees with the word the headline uses for creature. One line on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammle sie alle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collect them all"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colecciónalas todas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collectionnez-les toutes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collezionale tutte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて集めよう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colecione todas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部收集"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部收集"
+          }
+        }
+      }
+    },
     "Onboarding.Concept.GetStarted" : {
-      "comment" : "Onboarding screen 1 - the primary button, under the headline 'Walk more' and a betta growing over the tank's steps bar. The reader's first tap: it starts the tour. Use the label an app's first screen usually carries in the language (Apple's own where it has one). It sits in a full-width button, so keep it to one line on a small iPhone.",
+      "comment" : "Onboarding screen 1 - the primary button, under a drawn iPhone that turns through three of the app's screens and the headline of the slide on show ('Walk more. / Grow a companion.' first). The reader's first tap: it starts the tour. Use the label an app's first screen usually carries in the language (Apple's own where it has one). It sits in a full-width button, so keep it to one line on a small iPhone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2475,6 +2595,846 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開始"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.DayStage %lld %@" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The line under the creature's name on the tank: the tank's day and the creature's growth stage ('Day 4 · Sub-adult'). %1$lld is the day, %2$@ the stage's name. Keep identical to the tank's own line, Tank.Mood.Line %lld %@ (the widget's Widget.Day.Stage %lld %@ is the same).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %1$lld · %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld · %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día %1$lld · %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %1$lld · %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno %1$lld · %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld日目・%2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia %1$lld · %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 天 · %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 天 · %2$@"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.SpeciesCollected" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The caption under the species count ('11 / 32') on the Gallery screen. Keep identical to the app's own, Gallery.Progress.SpeciesCollected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arten gesammelt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Species collected"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Especies coleccionadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espèces collectées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specie raccolte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収集した種"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espécies colecionadas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收集物种"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收集物種"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Tab.Gallery" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. A tab label in its tab bar, and the title of the Gallery screen it shows. Keep identical to the app's own tab label, AppRoot.Tab.Gallery.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galerie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gallery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galería"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galerie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galleria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ギャラリー"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galeria"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图鉴"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖鑑"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Tab.Progress" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. A tab label in its tab bar, and the title of the Progress screen it shows. Keep identical to the app's own tab label, AppRoot.Tab.Progress.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortschritt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progreso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progrès"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progressi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進捗"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progresso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進度"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Tab.Settings" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. A tab label in its tab bar. Keep identical to the app's own tab label, AppRoot.Tab.Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Tab.Tank" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. A tab label in its tab bar. Keep identical to the app's own tab label, AppRoot.Tab.Tank.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acuario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquarium"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Walk.GrowsUp %@ %@" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The line under today's walk on the tank: what keeping the walk up buys the creature. %1$@ is the creature's name, %2$@ when (Onboarding.Concept.Phone.Walk.Tomorrow and its neighbours). Keep identical to the tank's own line, Tank.Walk.Projection.GrowsUp %@ %@.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter so, dann ist %1$@ %2$@ ausgewachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ finishes growing %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue así y %1$@ terminará de crecer %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuez ainsi et %1$@ aura fini de grandir %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua così e %1$@ finirà di crescere %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この調子なら、%1$@ は%2$@大人になります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue assim e %1$@ termina de crescer %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持下去，%1$@ %2$@就能长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持下去，%1$@ %2$@就能長大。"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Walk.NextStage %@ %@" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The line under today's walk on the tank, when the next stage is still to come. %1$@ is the creature's name, %2$@ when. Keep identical to the tank's own line, Tank.Walk.Projection.NextStage %@ %@.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter so, dann erreicht %1$@ %2$@ die nächste Phase."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ reaches the next stage %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue así y %1$@ llegará a la siguiente etapa %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuez ainsi et %1$@ atteindra le stade suivant %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua così e %1$@ raggiungerà la fase successiva %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この調子なら、%1$@ は%2$@次のステージに進みます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue assim e %1$@ chega à próxima fase %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持下去，%1$@ %2$@就能进入下一阶段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持下去，%1$@ %2$@就能進入下一階段。"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Walk.Today" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. When, in the line under today's walk on the tank. Keep identical to Tank.Walk.When.Today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のうちに"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Walk.Tomorrow" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. When, in the line under today's walk on the tank. Keep identical to Tank.Walk.When.Tomorrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "morgen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mañana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "demain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "domani"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日には"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "amanhã"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Walk.Weekday %@" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. When, in the line under today's walk on the tank: %@ is a day of the week. Keep identical to Tank.Walk.When.Weekday %@.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para el %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d’ici %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entro %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@までに"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "até %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@前"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.YourPlan" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The title of the plan card on the Progress screen. Keep identical to the app's own, Progress.Plan.Title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたのプラン"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的计划"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的計畫"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Plan.Headline" : {
+      "comment" : "Onboarding screen 1, the second slide - the headline, two lines with a line break between them, under 'A plan made for you' (Onboarding.Concept.Plan.Label). What the plan does: the daily step goal rises a little every week, never in a jump, so nobody is asked for a big change at once. No numbers. Each line must fit on one line of a small iPhone at a large bold size: about 19 Latin characters, or 9 Japanese or Chinese ones. End it as the English does, with a full stop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche\nein bisschen mehr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little more,\nevery week."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco más\ncada semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu plus\nchaque semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un po’ di più\nogni settimana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎週、\n少しずつ前へ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um pouco mais\na cada semana."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周\n多走一点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週\n多走一點。"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Plan.Label" : {
+      "comment" : "Onboarding screen 1, the second of three slides - the small accent-coloured line above the headline 'A little more, / every week.' (Onboarding.Concept.Plan.Headline), while the drawn iPhone shows the app's Progress tab with a step plan. Pixfin sets each reader's daily step plan from their own week, never a fixed number, and 'made for you' is what says so. Use the same word for 'plan' as 'Your plan: 4,800 steps a day' (Onboarding.Plan.Title %@). One line on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Plan nur für dich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A plan made for you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan hecho para ti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan fait pour vous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un piano fatto per te"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなただけのプラン"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um plano feito para você"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为你量身打造的计划"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為你量身打造的計畫"
           }
         }
       }
@@ -2839,122 +3799,122 @@
         }
       }
     },
-    "Onboarding.Concept.Subtitle" : {
-      "comment" : "Onboarding screen 1 - subhead, under the headline 'Walk more' and a betta growing over the tank's steps bar. Says how the reader will walk more: with the daily step plan Pixfin sets from their own walking - their usual steps plus a few minutes more - which is the strongest reason to subscribe. It can only promise, since nothing has been read from Apple Health yet; the plan itself arrives later as 'Your plan: 4,800 steps a day' (Onboarding.Pace.Plan and the paywall's card), so use the same word for 'plan' as those lines. 'Made for you' is what sells it: the plan is set from the reader's own week, never a fixed number. No 'daily': the pace page says 'a day' a moment later. In English the two lines read as one sentence ('Walk more / with a plan made for you.'); where your language cannot carry a sentence across two lines, a short phrase of its own is fine ('A plan made just for you.'). Keep it to one line on a small iPhone; where the page is too short for it, the line is dropped and the headline stands alone.",
+    "Onboarding.Concept.Tank.Headline" : {
+      "comment" : "Onboarding screen 1, the first slide - the headline, two lines with a line break between them, under 'Welcome to Pixfin' (Onboarding.Concept.Tank.Label), while the drawn iPhone shows the app's tank with a fish partway grown. Line 1 is the app's promise, walk more: use the same words for walking as Paywall.Benefit.Walking.Title, an everyday word that cannot read as running or as leaving (German counts steps, since 'gehen' on its own also means 'leave'). Line 2 says what the walking buys: a creature that grows as you walk. Where the language's word for companion does not fit on the line, name the creature another way, or say that it grows. Each line must fit on one line of a small iPhone at a large bold size: about 19 Latin characters, or 9 Japanese or Chinese ones. End each line as the English does, with a full stop.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit einem Plan nur für dich."
+            "value" : "Mehr Schritte.\nDein Tier wächst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With a plan made for you."
+            "value" : "Walk more.\nGrow a companion."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con un plan hecho para ti."
+            "value" : "Camina más.\nCría a tu compañero."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec un plan fait pour vous."
+            "value" : "Marchez plus.\nÉlevez un animal."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con un piano fatto per te."
+            "value" : "Cammina di più.\nIl tuo amico cresce."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あなただけのプランで。"
+            "value" : "もっと歩こう。\n相棒を育てよう。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com um plano feito para você."
+            "value" : "Caminhe mais.\nCrie um bichinho."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为你量身打造的计划。"
+            "value" : "多走一点，\n养大你的伙伴。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為你量身打造的計畫。"
+            "value" : "多走一點，\n養大你的夥伴。"
           }
         }
       }
     },
-    "Onboarding.Concept.Title" : {
-      "comment" : "Onboarding screen 1 - headline, under a betta that grows from a juvenile into an adult over about four seconds while the tank's steps bar fills beneath it. The promise the app makes the reader, in two words: walk more. The picture above says what the walking buys - the creature grows with every step - and the line under it (Onboarding.Concept.Subtitle) says how: with a daily plan set for the reader. Most people leave this page within two seconds and read little past this line, and on the smallest pages the line under it is dropped, so it has to stand alone. Say 'walk more' the way a step or fitness app in your language would, with an everyday word that cannot read as running or as leaving (German 'gehen' on its own also means 'leave', which is why German counts steps), and with the same words for walking as Paywall.Benefit.Walking.Title. No full stop. It is drawn inside the Get started button's margins, so keep it to one line on a small iPhone.",
+    "Onboarding.Concept.Tank.Label" : {
+      "comment" : "Onboarding screen 1, the first of three slides that turn by themselves every few seconds - the small accent-coloured line above the headline 'Walk more. / Grow a companion.' (Onboarding.Concept.Tank.Headline), while the drawn iPhone above them shows the app's tank. The app's welcome. It must not agree with the reader's gender, since the reader can be anyone: Spanish 'Bienvenido' and Portuguese 'Bem-vindo' do, 'Te damos la bienvenida' and 'Boas-vindas' do not. In Japanese and Chinese keep a space between Pixfin and the characters beside it. One line on a small iPhone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mehr Schritte"
+            "value" : "Willkommen bei Pixfin"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Walk more"
+            "value" : "Welcome to Pixfin"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camina más"
+            "value" : "Te damos la bienvenida a Pixfin"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marchez plus"
+            "value" : "Bienvenue dans Pixfin"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cammina di più"
+            "value" : "Ti diamo il benvenuto in Pixfin"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もっと歩こう"
+            "value" : "Pixfin へようこそ"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caminhe mais"
+            "value" : "Boas-vindas ao Pixfin"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "多走一点"
+            "value" : "欢迎使用 Pixfin"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "多走一點"
+            "value" : "歡迎使用 Pixfin"
           }
         }
       }
@@ -4580,7 +5540,7 @@
       }
     },
     "Onboarding.HealthKit.Subtitle %@" : {
-      "comment" : "Onboarding, the Health page - the line under its title 'Let %@ see your steps' (Onboarding.HealthKit.Title %@). %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. It reads them for two things, in this order: to set the reader's daily step plan - the plan the first page promises and the pace page shows as 'Your plan: 4,800 steps a day' (Onboarding.Pace.Plan %@), so use those lines' word for 'plan' - and to grow the companion the title names. Use each locale's own name for the Health app, as the other Health strings do. The name has no grammatical gender, so nothing may agree with it. In Japanese and Chinese, keep a space between the name and the characters beside it. Onboarding.HealthKit.Subtitle.NoName is the same line with 'your creature' in the name's place: keep the two the same apart from that.",
+      "comment" : "Onboarding, the Health page - the line under its title 'Let %@ see your steps' (Onboarding.HealthKit.Title %@). %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. It reads them for two things, in this order: to set the reader's daily step plan - the plan the first page promises ('A plan made for you', Onboarding.Concept.Plan.Label) and the plan page shows as 'Your plan: 4,800 steps a day' (Onboarding.Plan.Title %@), so use those lines' word for 'plan' - and to grow the companion the title names. Use each locale's own name for the Health app, as the other Health strings do. The name has no grammatical gender, so nothing may agree with it. In Japanese and Chinese, keep a space between the name and the characters beside it. Onboarding.HealthKit.Subtitle.NoName is the same line with 'your creature' in the name's place: keep the two the same apart from that.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -4640,7 +5600,7 @@
       }
     },
     "Onboarding.HealthKit.Subtitle.NoName" : {
-      "comment" : "Onboarding, the Health page - the line under its title when there is no companion's name to say (Onboarding.HealthKit.Title.NoName, 'Connect Health'). Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. It reads them for two things, in this order: to set the reader's daily step plan - the plan the first page promises and the pace page shows as 'Your plan: 4,800 steps a day' (Onboarding.Pace.Plan %@), so use those lines' word for 'plan' - and to grow their creature. The headline already names Apple Health; use each locale's own name for the Health app, as the other Health strings do. Onboarding.HealthKit.Subtitle %@ is the same line with the companion's name in place of 'your creature'.",
+      "comment" : "Onboarding, the Health page - the line under its title when there is no companion's name to say (Onboarding.HealthKit.Title.NoName, 'Connect Health'). Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. It reads them for two things, in this order: to set the reader's daily step plan - the plan the first page promises ('A plan made for you', Onboarding.Concept.Plan.Label) and the plan page shows as 'Your plan: 4,800 steps a day' (Onboarding.Plan.Title %@), so use those lines' word for 'plan' - and to grow their creature. The headline already names Apple Health; use each locale's own name for the Health app, as the other Health strings do. Onboarding.HealthKit.Subtitle %@ is the same line with the companion's name in place of 'your creature'.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

@@ -4,6 +4,7 @@ import Models
 import Progression
 import Testing
 
+@testable import CreatureSimulation
 @testable import Onboarding
 
 /// The meet page's bar as numbers (`OnboardingMeetGrowthBar.Ladder`): the tank's own bar for a
@@ -79,5 +80,19 @@ struct OnboardingMeetGrowthBarTests {
         // A finger on the bar's icon, or past its count, holds the fill at its end.
         #expect(ladder.steps(atThumbCentre: track.minX - 30, on: track) == .zero)
         #expect(ladder.steps(atThumbCentre: track.maxX + 30, on: track) == Double(ladder.budget))
+    }
+
+    /// The companion holds each stage it reaches for as long as the tank's bar stops at a line,
+    /// so the stage-up the reader watches here is the one their own tank will play, at its pace,
+    /// and the next stage never starts under it.
+    @Test("the meet page holds each stage-up as long as the tank's bar stops at a line, and no shorter than the flourish")
+    @MainActor
+    func meetStageUpHoldIsTheTanksStop() {
+        let hold = OnboardingFeature.MeetGrowth.stageUpHold
+        #expect(hold == StageTransition.duration)
+        #expect(
+            hold >= .seconds(CreatureStageTransitionAnimation.duration(timeScale: 1)),
+            "the next stage starts before the stage-up has played"
+        )
     }
 }

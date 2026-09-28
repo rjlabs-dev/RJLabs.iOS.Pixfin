@@ -3969,7 +3969,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 backdropIsBright: backdropIsBright
             )
             // Set here rather than inside the bar, which lives in SharedUI because
-            // onboarding's first page draws it too - that copy is not the tank's.
+            // onboarding's meet page draws it too - that copy is not the tank's.
             .accessibilityIdentifier(AccessibilityID.Tank.stepsBar)
             // Directly under the bar it explains, inside the same glass panel -
             // the pinned `0 / N` is the thing that needs the sentence, so the

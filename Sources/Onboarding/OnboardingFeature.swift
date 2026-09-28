@@ -22,6 +22,12 @@ public struct OnboardingFeature {
     /// arrival's `direction` is read from; `OnboardingFlow` decides which of them a reader
     /// walks.
     ///
+    /// `concept` opens the tour: an iPhone drawn in code turning through the tank, the plan and
+    /// the Gallery on a wheel, with the words under it crossfading as it turns
+    /// (`OnboardingConceptSlide`) - the reference app's first page, with Pixfin's screens in the
+    /// phone. It was a betta growing up on the tank's steps bar before that, so the first
+    /// stage-up a reader sees is the meet page's now.
+    ///
     /// There was a third pitch page, `depth`, between the widget page and `healthKit`: four
     /// creatures under "Who will you raise first?". It went because the paywall's first
     /// page asks the same question over every creature in the app, and nobody lingered
@@ -116,6 +122,10 @@ public struct OnboardingFeature {
         /// (`MeetGrowth`): the stage-up playing, and the hold before the next one. Dragging back
         /// below a line cuts it short, and so does leaving the page.
         case meetGrowth
+        /// Page one's wheel turning on to its next slide every `OnboardingConceptCarousel.interval`.
+        /// Started by the page's view, which it lasts as long as, and cut short by every way off the
+        /// page as well, so a turn never lands on a page the reader has left.
+        case conceptCarousel
     }
 
     /// Whether an Apple Watch is paired with this iPhone, which decides whether the placement
@@ -191,9 +201,16 @@ public struct OnboardingFeature {
         /// (`OnboardingPushTransition`), so every move sets it: through `move(to:_:)`,
         /// never by writing `step` alone.
         var moveDirection: Direction = .forward
-        /// Where page one's betta is in growing up while its steps bar fills. See
-        /// `ConceptGrowth`.
-        var conceptGrowth: ConceptGrowth = .waiting
+        /// How many times page one's wheel has turned on this visit: the slide on its phone is
+        /// `OnboardingConceptSlide(turns:)`. It only counts up while the wheel turns by itself,
+        /// which is what keeps the wheel turning the same way round from the last slide to the
+        /// first; a VoiceOver swipe down counts it back. Nought on every arrival at the page
+        /// (`move(to:_:)`), which opens on the tank.
+        var conceptTurns = 0
+        /// The slides page one has shown on this visit, the first included: what Get started
+        /// reports as `slides_seen`, so whether anybody watches past the first slide before
+        /// moving on is answerable. Reset with `conceptTurns`.
+        var conceptSlidesSeen: Set<OnboardingConceptSlide> = [.tank]
         /// Where the meet page's companion is in growing up under the reader's drag, and
         /// whether they have dragged yet. Fresh on every arrival at the page (`move(to:_:)`),
         /// as the bar's own fill is. See `MeetGrowth`.
@@ -458,22 +475,21 @@ public struct OnboardingFeature {
         /// back arrow moves the tour backwards and an arrival from behind is not a funnel
         /// stage.
         case stepAppeared(from: Step, to: Step)
-        /// A creature on a pitch page, or the companion on the meet or rating page, answered a
-        /// tap or a double tap, reported by the page's showcase. It changes no state - the reaction
-        /// plays in the scene - and exists so the touch can be counted: whether anyone plays
-        /// with the creatures before they have a tank is the question the living pictures
-        /// raise.
+        /// The companion on the meet or rating page answered a tap or a double tap, reported by
+        /// the page's showcase. It changes no state - the reaction plays in the scene - and exists
+        /// so the touch can be counted: whether anyone plays with the creature before they have a
+        /// tank is the question the living pictures raise.
         case pitchCreatureTouched(species: Species, stage: GrowthStage, gesture: CreatureShowcaseView.Gesture)
-        /// Page one's creature is on screen, so its growth can start: sent by the
-        /// page's showcase on its scene's first frame, and only the first counts. It
-        /// moves nothing itself - the bar holds its starting steps for
-        /// `ConceptGrowth.hold`, and every fill after that comes from the growth's own
-        /// clock.
-        case conceptGrowthBegan
-        /// Page one's growth took its next step: the bar starting to climb, reaching
-        /// its middle line, setting off again once the stage-up there has played, then
-        /// full. Sent by the growth's own clock.
-        case conceptGrowthAdvanced
+        /// Page one's wheel starts turning on by itself, every `OnboardingConceptCarousel.interval`:
+        /// sent by the page's view as it appears in the foreground with VoiceOver off, and held for
+        /// as long as the view is there, whose task stops the turning when the page leaves the
+        /// screen or the app leaves the foreground.
+        case conceptCarouselStarted
+        /// Page one's wheel turned on to its next slide. Sent by the turning's own clock.
+        case conceptSlideAdvanced
+        /// VoiceOver's swipe up or down on page one's words, which turns the wheel a slide either
+        /// way. The wheel does not turn by itself while VoiceOver runs.
+        case conceptSlideStepped(forward: Bool)
         /// A drag on the meet page's bar began, reported by the bar at every touch-down on
         /// it. The first on a visit swaps the line under the bar from its invitation to the
         /// stage's name, stops the thumb's nudge, and is counted (`onboarding_growth_dragged`).
@@ -778,48 +794,29 @@ public struct OnboardingFeature {
             case .pitchCreatureTouched:
                 return .none
 
-            case .conceptGrowthBegan:
-                // Once per tour: the betta never grows back down, however often the
-                // reader comes back to the page.
-                guard state.conceptGrowth == .waiting else { return .none }
-                state.conceptGrowth = .holding
-                // Both climbs are sent from here with the bar's animation, so each
-                // fills at one pace. The two beats that change the betta move no bar
-                // and need none: the bar stops at its middle line for the whole
-                // stage-up there, the tank's rule, and only then sets off again.
+            case .conceptCarouselStarted:
+                // Only page one draws the wheel. A start while one is already turning - the page's
+                // view back in the foreground - replaces it, so the wheel never turns twice a beat.
+                guard state.step == .concept else { return .none }
                 return .run { [clock] send in
-                    try await clock.sleep(for: ConceptGrowth.hold)
-                    await send(.conceptGrowthAdvanced, animation: ConceptGrowth.barAnimation)
-                    try await clock.sleep(for: ConceptGrowth.beat)
-                    await send(.conceptGrowthAdvanced)
-                    try await clock.sleep(for: ConceptGrowth.stageUpHold)
-                    await send(.conceptGrowthAdvanced, animation: ConceptGrowth.barAnimation)
-                    try await clock.sleep(for: ConceptGrowth.beat)
-                    await send(.conceptGrowthAdvanced)
+                    while !Task.isCancelled {
+                        try await clock.sleep(for: OnboardingConceptCarousel.interval)
+                        await send(.conceptSlideAdvanced)
+                    }
                 }
+                .cancellable(id: CancelID.conceptCarousel, cancelInFlight: true)
 
-            case .conceptGrowthAdvanced:
-                switch state.conceptGrowth {
-                case .waiting, .grown:
-                    return .none
-                case .holding:
-                    state.conceptGrowth = .fillingToMiddle
-                    return .none
-                case .fillingToMiddle:
-                    state.conceptGrowth = .growingAtMiddle
-                    return .none
-                case .growingAtMiddle:
-                    state.conceptGrowth = .fillingToFull
-                    return .none
-                case .fillingToFull:
-                    state.conceptGrowth = .grown
-                    // One haptic, the tank's own for a stage-up, so the first one
-                    // anybody feels is the one their creature will give them. Only for
-                    // someone on the page: the growth runs on if they move on, and a
-                    // buzz for a fish they cannot see explains nothing.
-                    guard state.step == .concept else { return .none }
-                    return .run { [hapticsService] _ in await hapticsService.stageAdvanced() }
-                }
+            case .conceptSlideAdvanced:
+                // A turn landing off the page - one sent as the page slid away - stops the turning
+                // rather than moving a wheel nobody can see.
+                guard state.step == .concept else { return .cancel(id: CancelID.conceptCarousel) }
+                state.turnConcept(by: 1)
+                return .none
+
+            case let .conceptSlideStepped(forward):
+                guard state.step == .concept else { return .none }
+                state.turnConcept(by: forward ? 1 : -1)
+                return .none
 
             case .meetGrowthDragBegan, .meetGrowthSegmentReached, .meetGrowthAdjusted, .meetGrowthStageUpFinished:
                 // Worked out on a copy by `meetGrowthChange`, which the analytics map reads too,
@@ -881,7 +878,9 @@ public struct OnboardingFeature {
                     // later visit back to this page.
                     state.restoreMessage = nil
                     state.advance()
-                    return .none
+                    // The wheel stops with the page. Its view's task would stop it as the page
+                    // goes, but not before a turn could land during the push.
+                    return .cancel(id: CancelID.conceptCarousel)
                 case .meet:
                     // The companion's walk stops with the page. The growth itself is left as it
                     // was, so the page slides away looking as the reader left it; the next
@@ -1668,32 +1667,15 @@ public struct OnboardingFeature {
                     .creatureStageIndex: .int(species.growthStages.firstIndex(of: stage) ?? 0),
                 ])]
 
-            case .conceptGrowthAdvanced:
-                // Read pre-base, where the advance that makes the betta an adult is the
-                // one arriving from `fillingToFull`. Only while page one is on screen,
-                // which is the whole question: whether anybody is still there for it.
-                guard
-                    state.conceptGrowth == .fillingToFull,
-                    state.step == .concept,
-                    let species = OnboardingShowcase.growthSpecies,
-                    let adult = OnboardingShowcase.growthStages.last
-                else { return [] }
-                return [Self.event(.onboardingCreatureGrown, state: state, [
-                    .step:               .string(state.step.analyticsName),
-                    .speciesId:          .string(species.id),
-                    .creatureStage:      .string(adult.id),
-                    .creatureStageIndex: .int(species.growthStages.firstIndex(of: adult) ?? 0),
-                ])]
-
             case .meetGrowthDragBegan, .meetGrowthSegmentReached, .meetGrowthAdjusted, .meetGrowthStageUpFinished:
                 // The meet page's two events, each once a visit, read off the change the reducer
                 // is about to make (`meetGrowthChange`) against the growth as it stands, pre-base.
                 // `onboarding_growth_dragged` on the first touch of the bar, or VoiceOver's first
                 // swipe on it, which is a reader trying it as surely as a drag is.
-                // `onboarding_creature_grown` as the companion takes its last stage - page one's
-                // event, with this page's step - however often the reader drags it back and up
-                // again after. Read against the page's arrivals: who tried the bar, and who saw
-                // the companion grow up.
+                // `onboarding_creature_grown` as the companion takes its last stage, however often
+                // the reader drags it back and up again after. Page one sent it too while its betta
+                // grew up there; since page one's phone came in, only this page does. Read against
+                // the page's arrivals: who tried the bar, and who saw the companion grow up.
                 guard
                     let change = Self.meetGrowthChange(for: action, in: state),
                     let species = state.keptCompanion
@@ -1748,9 +1730,16 @@ public struct OnboardingFeature {
                 case .meet, .howItHelps, .different, .healthKit, .plan:
                     break
                 }
-                return [Self.event(.onboardingNextTapped, state: state, [
+                var properties: [AnalyticsParameterId: AnalyticsValue] = [
                     .step: .string(state.step.analyticsName),
-                ])]
+                ]
+                // Page one's: how many of its slides had been on screen by Get started, the first
+                // included and a slide seen twice counted once - whether anybody watches the
+                // wheel turn before moving on.
+                if state.step == .concept {
+                    properties[.slidesSeen] = .int(state.conceptSlidesSeen.count)
+                }
+                return [Self.event(.onboardingNextTapped, state: state, properties)]
 
             // Every choice, changes of mind included, the shape `paywall_creature_chosen`
             // reports: a reader who tries three tanks reports three, and the last one before
@@ -1937,18 +1926,22 @@ public struct OnboardingFeature {
     /// device.
     private func takeReturningPath(_ state: inout State) -> Effect<Action> {
         state.isReturningSubscriber = true
+        // Taken from page one, so its wheel stops, whichever way the path goes on.
         guard !state.healthKitConnected else {
-            return .send(.delegate(.completed(state.makeResult())))
+            return .merge(
+                .cancel(id: CancelID.conceptCarousel),
+                .send(.delegate(.completed(state.makeResult())))
+            )
         }
         state.advance()
-        return .none
+        return .cancel(id: CancelID.conceptCarousel)
     }
 
     /// The meet page's stage-up, which the move forward in `MeetGrowth` has just drawn: the
     /// tank's own haptic for a stage-up as it starts, the one the reader will feel when a real
-    /// one lands, then the hold while the flourish plays (`ConceptGrowth.stageUpHold`, page one's
-    /// stop at its middle line), after which the companion takes its next stage if the fill is
-    /// still ahead of it.
+    /// one lands, then the hold while the flourish plays (`MeetGrowth.stageUpHold`, the tank's
+    /// stop at a line), after which the companion takes its next stage if the fill is still
+    /// ahead of it.
     ///
     /// **A new hold replaces any still out**, and a drag back below a line or leaving the page
     /// cancels it (`CancelID.meetGrowth`), so a stale hold never moves a companion the reader
@@ -1958,7 +1951,7 @@ public struct OnboardingFeature {
         .merge(
             .run { [hapticsService] _ in await hapticsService.stageAdvanced() },
             .run { [clock] send in
-                try await clock.sleep(for: ConceptGrowth.stageUpHold)
+                try await clock.sleep(for: MeetGrowth.stageUpHold)
                 await send(.meetGrowthStageUpFinished)
             }
             .cancellable(id: CancelID.meetGrowth, cancelInFlight: true)
@@ -2320,132 +2313,6 @@ extension OnboardingFeature {
         return HealthAuthorizationFailure.unknown(domain: error.domain, code: error.code).analyticsCode
     }
 
-    /// Page one's betta growing up while the tank's steps bar fills under it: a
-    /// juvenile over a bar at 20,000 of a first tank's 40,000 steps, a sub-adult when
-    /// the bar reaches 30,000, an adult when it fills. The bar holds its start for half
-    /// a second, climbs for three and a half, and stops at 30,000 on the way while the
-    /// betta's stage-up there plays.
-    ///
-    /// **Three and a half seconds, by product call, and it costs something.** The first
-    /// cut took about a second, because across a week of real installs half the people
-    /// on this page had left it within 1.5 seconds; on device it grew too fast to
-    /// follow, and it went to three seconds and then to three and a half, each from
-    /// watching it there. Now each look can be seen and each stage-up plays at the
-    /// tank's own pace, but the adult arrives well after the point most people had left
-    /// the old, static page - 17 of those 24 within three seconds - so fewer are there
-    /// for it, and the stop at the middle line pushes it more than a second later again.
-    /// `onboarding_creature_grown` says how many, and whether a page that moves holds
-    /// people longer than one that did not.
-    ///
-    /// **The bar stops at its middle line for the stage-up, the tank's rule.** It used
-    /// to set off for 40,000 in the same state change that turned the betta into a
-    /// sub-adult, so the stage-up played under a bar that was already moving on, and the
-    /// bar was halfway to its next line by the time the new look had faded in. The
-    /// tank's bar stops at every line it crosses and waits out the stage-up there, and
-    /// this page exists to show the reader that reward first, so it shows it the same
-    /// way, for as long as the tank stops (`stageUpHold`).
-    ///
-    /// **It matches the tank, stage for stage.** The bar starts at 20,000 steps, where
-    /// the tank draws the betta as a juvenile, and crosses the tank's two remaining
-    /// lines: 30,000, where it turns into a sub-adult, and 40,000, where it matures.
-    /// Starting there rather than at nothing is what lets two stage-ups skip nothing -
-    /// from an empty bar, two would have jumped over the fry and the sub-adult - and it
-    /// opens the page on a fish rather than a see-through larva.
-    ///
-    /// **It holds its starting steps for a moment before the bar moves.** The first cut
-    /// began filling on the scene's first frame, and on device that fill never
-    /// animated: the page arrived already reading 30,000 and sat there until the next
-    /// beat, so nobody saw where the bar started. The hold lets the page show 20,000
-    /// first, and it means every fill is sent from the growth's own clock, the path
-    /// that animated all along.
-    ///
-    /// **Here rather than in the scene, because two things have to move together**: the
-    /// bar, which is SwiftUI, and the creature, which is SpriteKit. One clock drives
-    /// both - a beat either sets the bar climbing or changes the creature's stage, never
-    /// both, and the stage changes on the beat the bar reaches its line - so neither can
-    /// run ahead of the other. It starts on the scene's first frame rather than when the
-    /// page loads, because on a cold launch the scene can arrive a few hundred
-    /// milliseconds late, and a creature that turned up a stage on, over a bar already
-    /// past its line, would have skipped the one thing the page is for.
-    enum ConceptGrowth: Int, Hashable, Sendable, CaseIterable {
-        /// The first look over the bar's starting steps, until the page's creature is on
-        /// screen.
-        case waiting
-        /// On screen, and still at the starting steps for `hold`, so the reader sees
-        /// where the bar starts before it moves.
-        case holding
-        /// The bar filling toward its middle line, under the first look.
-        case fillingToMiddle
-        /// The bar at its middle line, stopped there for `stageUpHold` while the betta
-        /// turns into its middle look.
-        case growingAtMiddle
-        /// The stage-up at the middle line has played; the rest of the bar fills under
-        /// the middle look.
-        case fillingToFull
-        /// The bar is full and the betta an adult, for good.
-        case grown
-
-        /// How long the bar takes to get from one line to the next: the two climbs in
-        /// three and a half seconds, not counting the stop between them.
-        static let beatSeconds: Double = 1.75
-
-        static var beat: Duration { .seconds(beatSeconds) }
-
-        /// How long the page shows its starting steps before the bar moves: long
-        /// enough to read 20,000 as the page settles in, short of feeling like a pause.
-        static let holdSeconds: Double = 0.5
-
-        static var hold: Duration { .seconds(holdSeconds) }
-
-        /// The animation that fills the bar across one beat. Linear, so the bar fills at
-        /// one steady pace, the way steps arrive.
-        static var barAnimation: Animation { .linear(duration: beatSeconds) }
-
-        /// How long each stage-up takes, as a share of the tank's: the tank's own pace,
-        /// so the page plays exactly the stage-up the reader's creature will give them.
-        /// The flourish runs just under a second, inside the bar's stop at its middle
-        /// line, and the adult's sprite swaps in about 5.1 seconds after the bar starts.
-        /// It ran at 0.45 while the whole growth had about a second.
-        static let stageUpTimeScale: Double = 1
-
-        /// How long the bar stays at its middle line while the betta grows there: the
-        /// stage-up at `stageUpTimeScale`, plus the margin the tank's reducer holds past
-        /// its own, because the scene starts the flourish a frame after the state that
-        /// asks for it. At the tank's pace that is `StageTransition.duration` exactly,
-        /// which is how long the tank's bar stops at a line.
-        ///
-        /// Derived from the flourish's beats rather than written down, so a longer
-        /// stage-up cannot have the bar set off under it again.
-        static var stageUpHoldSeconds: Double {
-            StageTransition.Beat.total * stageUpTimeScale + StageTransition.settleMargin
-        }
-
-        static var stageUpHold: Duration { .seconds(stageUpHoldSeconds) }
-
-        /// The steps the bar is heading to in this beat (`OnboardingShowcase.growthSteps`).
-        /// The view animates toward it, which is what fills the bar between beats; the
-        /// betta changes when the bar arrives, a beat later, and at the middle line the
-        /// bar stays there until that change has played.
-        var barSteps: Int {
-            let steps = OnboardingShowcase.growthSteps
-            switch self {
-            case .waiting, .holding: return steps[0]
-            case .fillingToMiddle, .growingAtMiddle: return steps[1]
-            case .fillingToFull, .grown: return steps[2]
-            }
-        }
-
-        /// Which of the betta's three looks is on screen: 0 the juvenile, 1 the
-        /// sub-adult, 2 the adult (`OnboardingShowcase.growthStages`).
-        var lookIndex: Int {
-            switch self {
-            case .waiting, .holding, .fillingToMiddle: 0
-            case .growingAtMiddle, .fillingToFull: 1
-            case .grown: 2
-            }
-        }
-    }
-
     /// What the reducer learns of the commit page's tank: the hold button going down and coming
     /// up, and the tank filling. **The water itself is the page's** (`OnboardingCommitWater`): it
     /// rises while the button is held, drains twice as fast when it is let go, and says when it
@@ -2471,7 +2338,7 @@ extension OnboardingFeature {
     }
 
     /// The meet page's companion growing up as the reader drags the tank's steps bar under
-    /// it: page one's growth, with the reader's hand on the bar instead of a clock.
+    /// it: the tank's growth, with the reader's hand on the bar instead of steps.
     ///
     /// **The finger's position is the bar's, not this.** The bar reports the growth segment
     /// under the finger only when it changes (`meetGrowthSegmentReached`), which is the stage
@@ -2479,7 +2346,7 @@ extension OnboardingFeature {
     /// (`drawnStage`) and the walk between the two.
     ///
     /// **Forward, a stage at a time.** The companion chases the fill: each stage forward plays
-    /// the tank's stage-up, holds for it (`ConceptGrowth.stageUpHold`), and only then does the
+    /// the tank's stage-up, holds for it (`stageUpHold`), and only then does the
     /// stage after it start, until the companion matches the fill. A fast swipe to the end
     /// plays every stage in turn - the tank's own rule that its bar stops at every stage it
     /// bought. The fill follows the finger; only the creature waits.
@@ -2494,6 +2361,14 @@ extension OnboardingFeature {
     /// Public only because an action carries its `Adjustment`; everything else in it is the
     /// module's own.
     public struct MeetGrowth: Hashable, Sendable {
+
+        /// How long the companion holds a stage it has just reached before it takes the next:
+        /// as long as the tank's bar stops at a line, which is the stage-up at the tank's own
+        /// pace plus the margin the tank's reducer holds past it, because the scene starts the
+        /// flourish a frame after the state that asks for it. The one a reader's creature will
+        /// give them, so it is read off the tank rather than written down, and a longer stage-up
+        /// cannot have the next one start under it.
+        static let stageUpHold: Duration = StageTransition.duration
 
         /// The stage the bar's fill has reached: the tank's stage for the steps at the fill.
         var targetStage = 0
@@ -2719,10 +2594,30 @@ extension OnboardingFeature.State {
     /// its first stage, and the line inviting a drag. The page's view is new on every arrival,
     /// and so is its bar's fill, so the growth has to be too. It is left alone on the way out,
     /// so the page slides away looking as the reader left it.
+    ///
+    /// **An arrival at page one starts its wheel afresh** on the tank, for the same reason: the
+    /// page's view, and the turning it starts, are new on every arrival. It is left alone on
+    /// the way out too, so the phone the reader last saw is the one that slides away.
     mutating func move(to step: OnboardingFeature.Step, _ direction: OnboardingFeature.Direction) {
         moveDirection = direction
         if step == .meet { meetGrowth = OnboardingFeature.MeetGrowth() }
+        if step == .concept {
+            conceptTurns = 0
+            conceptSlidesSeen = [.tank]
+        }
         self.step = step
+    }
+
+    /// The slide on page one's phone.
+    var conceptSlide: OnboardingConceptSlide {
+        OnboardingConceptSlide(turns: conceptTurns)
+    }
+
+    /// Turns page one's wheel `by` slides, forward or back, and notes the slide it lands on as
+    /// seen.
+    mutating func turnConcept(by turns: Int) {
+        conceptTurns += turns
+        conceptSlidesSeen.insert(conceptSlide)
     }
 
     /// Forward to the page after this one on the reader's path. Nothing on the last page.
@@ -2890,138 +2785,6 @@ public struct OnboardingView: View {
 }
 
 // MARK: - Step subviews
-
-/// A pitch page: a picture above a headline and a line under it. Its forward button is in
-/// the shell's pinned bar, below the page (`OnboardingStepControls`).
-///
-/// **Only page one is one now.** The widget page was the other, with a watch under its copy;
-/// the placement page replaced it and draws that picture above its own rows
-/// (`OnboardingPlacementScreen`).
-///
-/// Internal rather than private so `OnboardingPitchArtTests` can measure the growth page with
-/// both its lines, `plainPage(pictureScale:showsSubtitle:)`, in the shell's column.
-struct OnboardingPitchScreen: View {
-
-    /// A picture of the thing the page is about, not a glyph standing in for it -
-    /// `OnboardingPitchArt` has why. The permission screens below keep theirs.
-    let art: OnboardingPitchArt
-    let reduceMotion: Bool
-    let onCreatureGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
-    /// The growth page's betta and bar, which only that page draws.
-    var growth: OnboardingFeature.ConceptGrowth = .waiting
-    /// Called when the growth page's creature is first on screen, to start it growing.
-    var onGrowthReady: @MainActor () -> Void = {}
-    /// How far above the top of the page the water begins, which the growth page centres
-    /// its betta and bar from (`OnboardingPitchArt.growthLift`). Nothing else reads it.
-    var waterTopInset: CGFloat = 0
-    /// The height of the whole screen the tour gets, which is what grows a picture on an
-    /// iPad (`OnboardingPitchArt.Metrics.pictureScale`). `nil` reads the page's own.
-    ///
-    /// **The screen's, not the page's**, because the scale was tuned on a page that filled
-    /// the screen, before the shell's top band and pinned bar took their share of it. Read
-    /// off the page, every iPad's pictures came out smaller, and a 13-inch iPad in
-    /// landscape lost its extra-large widget tile for the phone's medium one.
-    var screenHeight: CGFloat?
-    let titleKey: LocalizedStringKey
-    /// Every pitch page has one. The growth page's is the one that gives way on a page
-    /// too short for it (`layout(pictureScale:)`), since its headline, "Walk more", says
-    /// what the app does on its own.
-    let subtitleKey: LocalizedStringKey
-    let step: OnboardingFeature.Step
-    var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
-
-    /// Not `private`: a private stored property would make the memberwise initializer
-    /// private too, out of reach of the shell that builds these screens.
-    @Environment(\.dynamicTypeSize) var dynamicTypeSize
-
-    var body: some View {
-        // The screen's height is what grows the picture on an iPad
-        // (`OnboardingPitchArt.Metrics.pictureScale`); see `screenHeight`. The page's own,
-        // read here above its layout, stands in when the screen's is not given. The reader
-        // fills the page and so does everything drawn in it, so on a phone the page lays
-        // out exactly as it would without one.
-        GeometryReader { page in
-            layout(pictureScale: OnboardingPitchArt.Metrics.pictureScale(
-                forPageHeight: screenHeight ?? page.size.height
-            ))
-        }
-    }
-
-    @ViewBuilder
-    private func layout(pictureScale: CGFloat) -> some View {
-        // At accessibility sizes the picture is dropped.
-        if art == .growth && !dynamicTypeSize.isAccessibilitySize {
-            // Both lines where the page has room for them, and the headline alone where
-            // it has not, rather than a headline squeezed into a truncated line. The
-            // headline is the promise, "Walk more", which says what the app does on its
-            // own, so it is the plan under it that gives way; the plan page and the
-            // paywall show the plan a moment later. Both fit the first launch on every
-            // phone, in every language (`OnboardingPitchArtTests`), and by estimate the
-            // Settings replay on an SE-sized phone too, the shortest page, since each is
-            // a single line in every language. What runs out of room is a larger text
-            // size.
-            ViewThatFits(in: .vertical) {
-                plainPage(pictureScale: pictureScale)
-                plainPage(pictureScale: pictureScale, showsSubtitle: false)
-            }
-        } else {
-            plainPage(pictureScale: pictureScale)
-        }
-    }
-
-    /// The page every pitch screen draws. Without its subhead only as the growth page's
-    /// fallback, on a page too short for both its lines.
-    ///
-    /// The two spacers split the water left over between the shell's top band and its
-    /// pinned bar, which centres the picture and the copy as one block. The growth page
-    /// then draws its betta and bar higher, centred in the water between the top of the
-    /// screen and the copy, without moving their place in the stack, so the copy stays
-    /// put (`OnboardingPitchArt.growthLift`).
-    func plainPage(pictureScale: CGFloat, showsSubtitle: Bool = true) -> some View {
-        VStack(spacing: OnboardingPitchArt.Metrics.pageSpacing) {
-            Spacer()
-
-            artView(pictureScale: pictureScale)
-
-            copy(showsSubtitle: showsSubtitle)
-
-            Spacer()
-        }
-        .coordinateSpace(.named(OnboardingPitchArt.pageCoordinateSpace))
-    }
-
-    private func artView(pictureScale: CGFloat) -> some View {
-        OnboardingPitchArtView(
-            art: art,
-            pictureScale: pictureScale,
-            waterTopInset: waterTopInset,
-            reduceMotion: reduceMotion,
-            growth: growth,
-            onGrowthReady: onGrowthReady,
-            onCreatureGesture: onCreatureGesture
-        )
-    }
-
-    private func copy(showsSubtitle: Bool) -> some View {
-        VStack(spacing: 12) {
-            Text(titleKey, bundle: .module)
-                .font(.largeTitle.bold())
-                .sceneOverlayForegroundStyle()
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, art.headlineMargin)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused(focusedStep, equals: step)
-
-            if showsSubtitle {
-                Text(subtitleKey, bundle: .module)
-                    .font(.body)
-                    .sceneOverlayForegroundStyle(secondary: true)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-        }
-    }
-}
 
 /// The Health page: a glyph, and what the steps are for - "Let Pip see your steps", in the
 /// companion's name. Its controls - the request, or the confirmation, or the way to the

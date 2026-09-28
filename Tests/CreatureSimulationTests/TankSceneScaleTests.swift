@@ -47,5 +47,19 @@ struct TankSceneScaleTests {
     func zeroSizeIsSafe() {
         #expect(TankScene.creatureSceneScale(for: .zero) == 1)
     }
+
+    /// Onboarding's first page draws the tank's creature in its drawn iPhone at the size the
+    /// tank would, so the showcase has to report the tank's own number.
+    @Test("the longest edge a creature is drawn at is the tank's box grown by the scale, and the showcase reports it")
+    func longestEdgeIsTheScaledBox() {
+        #expect(TankScene.creatureLongestEdge(inSceneOfSize: CGSize(width: 320, height: 568)) == 220.0)
+        // A 430 pt-wide phone: 1 + (430 / 320 - 1) * 0.5 = 1.171875 times the 220 pt box.
+        let phone = CGSize(width: 430, height: 932)
+        #expect(abs(TankScene.creatureLongestEdge(inSceneOfSize: phone) - 257.8125) < 0.000_1)
+        #expect(
+            CreatureShowcaseView.tankCreatureLongestEdge(onScreenOfSize: phone)
+                == TankScene.creatureLongestEdge(inSceneOfSize: phone)
+        )
+    }
 }
 #endif

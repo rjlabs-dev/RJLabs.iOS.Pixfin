@@ -32,7 +32,7 @@ struct OnboardingScreenContent: View {
     @Bindable var store: StoreOf<OnboardingFeature>
 
     /// Stills the backdrop's particles and turns the push between pages into a cross-fade,
-    /// and on the pitch pages calms a crackling creature's sparks (none of them draws one).
+    /// and on page one holds its phone still, crossfading its screen instead of swinging it.
     let reduceMotion: Bool
 
     /// Forces the plan page's iPad wording in snapshots. `nil` reads the real device,
@@ -107,11 +107,9 @@ struct OnboardingScreenContent: View {
 
     var body: some View {
         // The width is what a page slides across, and the height is the whole screen the
-        // tour gets, which grows the pitch pages' pictures on an iPad. The top inset is how
-        // far the water runs on up past the top of the page - under the status bar and the
-        // shell's top band on first launch, under the sheet's toolbar as well in the
-        // Settings replay - which the growth page centres its betta from, since a page
-        // cannot see past its own top.
+        // tour gets, which grows the pictures on an iPad. The full screen's height, safe areas
+        // included, is what the companion page's tanks are a third of and page one's phone is
+        // at most half of - and how far page one's ground runs on under the pinned bar.
         GeometryReader { container in
             OnboardingShellColumn(
                 topBar: topBar,
@@ -121,8 +119,7 @@ struct OnboardingScreenContent: View {
                         screen: container.size,
                         fullScreenHeight: container.size.height
                             + container.safeAreaInsets.top
-                            + container.safeAreaInsets.bottom,
-                        waterTopInset: container.safeAreaInsets.top + OnboardingTopBar.Metrics.height
+                            + container.safeAreaInsets.bottom
                     )
                 },
                 bar: {
@@ -179,13 +176,12 @@ struct OnboardingScreenContent: View {
     ///
     /// `fullScreenHeight` is the screen's height with its safe areas, which the companion
     /// page's tanks are a third of, as the paywall's are.
-    private func pages(screen: CGSize, fullScreenHeight: CGFloat, waterTopInset: CGFloat) -> some View {
+    private func pages(screen: CGSize, fullScreenHeight: CGFloat) -> some View {
         ZStack {
             page(
                 for: store.step,
                 screenHeight: screen.height,
-                fullScreenHeight: fullScreenHeight,
-                waterTopInset: waterTopInset
+                fullScreenHeight: fullScreenHeight
             )
                 // Its own container, for the page's root id - on every page, from here,
                 // so no page has to remember to set one.
@@ -200,32 +196,20 @@ struct OnboardingScreenContent: View {
     private func page(
         for step: OnboardingFeature.Step,
         screenHeight: CGFloat,
-        fullScreenHeight: CGFloat,
-        waterTopInset: CGFloat
+        fullScreenHeight: CGFloat
     ) -> some View {
         switch step {
         case .concept:
-            OnboardingPitchScreen(
-                art: .growth,
+            // The drawn iPhone turning through the tank, the plan and the Gallery. Its turning is
+            // held by the page's view, which lives while the page is up: the store sends turns
+            // until the view's task ends, whichever way the page goes.
+            OnboardingConceptScreen(
+                turns: store.conceptTurns,
                 reduceMotion: reduceMotion,
-                onCreatureGesture: creatureGestureHandler,
-                growth: store.conceptGrowth,
-                // Starts the growth. Not animated: the bar holds its starting steps first,
-                // and the reducer animates every fill from its own clock.
-                onGrowthReady: { store.send(.conceptGrowthBegan) },
-                waterTopInset: waterTopInset,
-                screenHeight: screenHeight,
-                // "Walk more": the promise, as the headline. Half the people on this page
-                // leave it within 1.5 seconds, reading little past the headline, and it
-                // still stands on its own where the line under it is dropped. The betta
-                // growing above says what the walking buys.
-                titleKey: "Onboarding.Concept.Title",
-                // "With a plan made for you.": the daily step plan, the strongest reason to
-                // subscribe. Only a promise here, since nothing has been read from Health
-                // yet - the plan page and the paywall show the plan itself.
-                subtitleKey: "Onboarding.Concept.Subtitle",
-                step: .concept,
-                focusedStep: $focusedStep
+                fullScreenHeight: fullScreenHeight,
+                focusedStep: $focusedStep,
+                runCarousel: { await store.send(.conceptCarouselStarted).finish() },
+                onStep: { store.send(.conceptSlideStepped(forward: $0)) }
             )
         case .companion:
             OnboardingCompanionScreen(
@@ -462,8 +446,8 @@ struct OnboardingScreenContent: View {
         isNameFieldFocused = true
     }
 
-    /// Forwards a touch on a pitch page's creature, or the meet or rating page's, into the
-    /// reducer, which counts it. The reaction itself has already played in the scene.
+    /// Forwards a touch on the meet or rating page's companion into the reducer, which counts
+    /// it. The reaction itself has already played in the scene.
     private func creatureGestureHandler(
         _ creature: CreatureShowcaseView.Creature,
         _ gesture: CreatureShowcaseView.Gesture
@@ -548,12 +532,11 @@ struct OnboardingBackdrop: View {
 /// through them as doubled text - the new-tank flow's rule, and the reason this is a
 /// `VStack` rather than a safe-area inset.
 ///
-/// **Both bars are drawn above the page**, so a page whose art spills past its frame - the
-/// growth page's betta scene reaches well above its canvas - draws beneath them and never
-/// takes their taps.
+/// **Both bars are drawn above the page**, so a page whose art spills past its frame - page
+/// one's phone rises into the top band, and its ground runs on down under the pinned bar -
+/// draws beneath them and never takes their taps.
 ///
-/// Its own view so the pitch-art tests measure the page inside the same column the tour
-/// draws it in.
+/// Its own view so tests can measure a page inside the same column the tour draws it in.
 struct OnboardingShellColumn<Page: View, Bar: View>: View {
 
     let topBar: OnboardingTopBar.Model
@@ -592,8 +575,8 @@ struct OnboardingShellColumn<Page: View, Bar: View>: View {
 ///
 /// **The band is there on every page, drawn or not.** The first page, the loader, the plan, the
 /// rating page and the commit page draw neither (`OnboardingFlow.showsTopChrome`), but keeping
-/// the band's height on them means no page moves when the chrome appears or goes, and the growth
-/// page's betta simply floats up into the empty band, water like the rest.
+/// the band's height on them means no page moves when the chrome appears or goes, and page one's
+/// phone simply rises into the empty band, water like the rest.
 ///
 /// **The disc's room is kept the same way, on every page that draws the chrome**, whether the
 /// disc is in it or not, so the progress bar is one length through the whole tour. Kept only
@@ -853,9 +836,14 @@ struct OnboardingQuietButton: View {
 /// already pays (`OnboardingFeature.ConceptLink`) - with the restore's answer under that
 /// link when it found nothing or failed.
 ///
-/// **Values rather than the store**, so the pitch-art tests can measure page one inside the
+/// **On the page's ground rather than the water.** Page one's ground runs on under the pinned
+/// bar (`OnboardingConceptGround`), white in Light mode, so the controls take the ink every
+/// control takes over a bright scene: dark in Light mode, white in Dark. Declared here, around
+/// the controls alone, since the water behind the rest of the tour keeps its own.
+///
+/// **Values rather than the store**, so the concept tests can measure page one inside the
 /// shell's column with the bar it really draws: the link is the most room the bar takes from
-/// the growing betta above it.
+/// the phone above it.
 struct OnboardingConceptControls: View {
 
     /// The line under Get started. `nil` draws none, as in the Settings replay.
@@ -867,6 +855,14 @@ struct OnboardingConceptControls: View {
     var onSkipAhead: () -> Void = {}
 
     var body: some View {
+        Group {
+            controls
+        }
+        .sceneOverlayBackdrop(brightInLightMode: true)
+    }
+
+    @ViewBuilder
+    private var controls: some View {
         // "Get started" rather than "Next": the reference app's first button, and the first
         // step of a tour rather than of a slideshow. It keeps the id it had as Next, since
         // shipped ids stay frozen.

@@ -14536,7 +14536,7 @@
       }
     },
     "StepsBar.Label": {
-      "comment": "Label on the steps bar: the tank's one progress bar, and the bar that fills under the growing betta on onboarding's first page. One short word - it sits beside a walking-figure icon and the step count.",
+      "comment": "Label on the steps bar: the tank's one progress bar, which onboarding's meet page draws under the reader's own creature and page one's drawn iPhone shows on the tank. One short word - it sits beside a walking-figure icon and the step count.",
       "extractionState": "manual",
       "localizations": {
         "de": {

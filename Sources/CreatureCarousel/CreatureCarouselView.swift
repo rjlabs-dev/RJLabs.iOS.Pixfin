@@ -313,9 +313,8 @@ public enum CreatureCarouselRoster {
     /// companion page puts its title above the row instead, so it has no copy below
     /// to centre against and lays the row out where its stack puts it.
     ///
-    /// Onboarding's growth page draws its betta and steps bar by the same rule
-    /// (`OnboardingPitchArt.growthLift`), so the tour and the paywall place their
-    /// pictures alike. Laid out in the stack alone, the
+    /// Onboarding's first page drew its growing betta by the same rule, before its drawn
+    /// iPhone replaced it. Laid out in the stack alone, the
     /// row sat one stack gap above the headline with all the spare water above it.
     ///
     /// **Only the drawing moves.** The row keeps its place in the page's stack, so

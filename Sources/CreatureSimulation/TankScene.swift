@@ -293,6 +293,13 @@ final class TankScene: SKScene {
         return min(creatureMaxScale, max(1, damped))
     }
 
+    /// The longest edge the tank draws a creature's sprite at in a scene `size` big: the
+    /// box every stage is fitted into (`creatureSpriteMaxDimension`), grown by
+    /// `creatureSceneScale`.
+    static func creatureLongestEdge(inSceneOfSize size: CGSize) -> CGFloat {
+        creatureSpriteMaxDimension * creatureSceneScale(for: size)
+    }
+
     /// How far (scene points) the far-plane slides between 0 and full steps
     /// progress. Deliberately small — it's a secondary depth cue under the
     /// particle flow, not the headline motion.

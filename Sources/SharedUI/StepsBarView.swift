@@ -8,11 +8,11 @@ import SwiftUI
 /// (= the species's growth-stage count minus one), so a 5-stage goldfish
 /// walks a 4-segment bar and a 7-stage moray a 6-segment one.
 ///
-/// **Here rather than in Tank, because onboarding's first page draws it too**,
-/// filling under a betta that grows as it does. That page is the first place anyone
-/// sees what walking does, so it shows the bar the tank actually draws rather than a
-/// drawing of one - the rule the widget tile and the watch on the next page follow.
-/// The tank sets its accessibility identifier at its own call site for the same
+/// **Here rather than in Tank, because onboarding's meet page draws it too**,
+/// filling under the reader's own companion as they drag it. That page is the first
+/// place anyone grows a creature, so it shows the bar the tank actually draws rather
+/// than a drawing of one - the rule the widget tile and the watch on the placement page
+/// follow. The tank sets its accessibility identifier at its own call site for the same
 /// reason: onboarding's copy is not the tank's.
 ///
 /// **Onboarding's meet page drags it**, with a thumb on its track, so the bar says
@@ -198,8 +198,8 @@ struct SegmentedBarView: View {
 /// two arrive together.
 ///
 /// **Both surfaces that draw a filling bar use it**, which is the point of it living
-/// here: onboarding's first page, which scripts its own climb, and the tank, where a
-/// step delivery is what moves it. A step delivery is a lump - a few hundred steps, or a
+/// here: onboarding's meet page, whose fill follows the reader's finger, and the tank,
+/// where a step delivery is what moves it. A step delivery is a lump - a few hundred steps, or a
 /// few thousand after a walk - and drawn straight it lands as a cut, with the creature's
 /// stage-up firing against a bar that had not visibly got there yet. Travelling instead
 /// is what lets the tank pace those stage-ups along the fill.

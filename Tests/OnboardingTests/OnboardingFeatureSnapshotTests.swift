@@ -25,6 +25,9 @@ struct OnboardingFeatureSnapshotTests {
                 let store = withDependencies {
                     $0.healthKitService = InertHealthKitService()
                     $0.analyticsService = InertAnalyticsService()
+                    // Page one's view starts its wheel turning on a clock. Never advanced, so
+                    // the phone stays on its first slide for the capture.
+                    $0.continuousClock = TestClock()
                 } operation: {
                     Store(
                         initialState: Self.opening(step),
@@ -127,11 +130,13 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
-    /// Page one's other states under Get started. The step-by-step test above draws the one
-    /// most readers meet - "Already subscribed? Restore" - so these are the rest: Skip ahead
-    /// once StoreKit has said the reader pays, and a restore's answer under the link when it
-    /// found nothing or failed. The failure is the longest line the bar draws, which is the
-    /// one to watch on the smallest phone: it takes its room from the growing betta above.
+    /// Page one's other states. The step-by-step test above draws the one most readers meet -
+    /// the tank on the phone, "Already subscribed? Restore" under Get started - so these are
+    /// the rest: the phone's other two slides, the plan and the Gallery, which the wheel turns
+    /// to by itself; Skip ahead once StoreKit has said the reader pays; and a restore's answer
+    /// under the link when it found nothing or failed. The failure is the longest line the bar
+    /// draws, which is the one to watch on the smallest phone: it takes its room from the phone
+    /// above. The suite's Reduce Motion draws the phone upright, as a reader with it on sees it.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotConceptStates(language: SnapshotLanguage) {
         for theme in language.themes {
@@ -144,6 +149,8 @@ struct OnboardingFeatureSnapshotTests {
                         $0.healthKitService = InertHealthKitService()
                         $0.subscriptionService = InertSubscriptionService()
                         $0.analyticsService = InertAnalyticsService()
+                        // Never advanced, so the wheel stays on the slide the variant seats.
+                        $0.continuousClock = TestClock()
                     } operation: {
                         Store(initialState: state, reducer: { OnboardingFeature() })
                     }
@@ -2188,6 +2195,10 @@ private enum CompanionVariant: CaseIterable, Sendable {
 }
 
 private enum ConceptVariant: CaseIterable, Sendable {
+    /// The wheel's second slide: the Progress tab on the phone, "A plan made for you" under it.
+    case planSlide
+    /// The wheel's third slide: the Gallery on the phone, "Collect them all" under it.
+    case collectionSlide
     /// StoreKit has said the reader pays: "Welcome back. Skip ahead" in the restore link's
     /// place.
     case skipAhead
@@ -2200,6 +2211,14 @@ private enum ConceptVariant: CaseIterable, Sendable {
     /// other tests share, so only the variant that means to draw Skip ahead ever does.
     func apply(to state: inout OnboardingFeature.State) {
         switch self {
+        case .planSlide:
+            state.$entitlement = Shared(value: .notSubscribed)
+            state.conceptTurns = 1
+            state.conceptSlidesSeen = [.tank, .plan]
+        case .collectionSlide:
+            state.$entitlement = Shared(value: .notSubscribed)
+            state.conceptTurns = 2
+            state.conceptSlidesSeen = [.tank, .plan, .collection]
         case .skipAhead:
             state.$entitlement = Shared(value: .lifetime)
         case .nothingToRestore:
@@ -2213,6 +2232,8 @@ private enum ConceptVariant: CaseIterable, Sendable {
 
     var label: String {
         switch self {
+        case .planSlide:        return "concept-plan-slide"
+        case .collectionSlide:  return "concept-collection-slide"
         case .skipAhead:        return "concept-skip-ahead"
         case .nothingToRestore: return "concept-nothing-to-restore"
         case .restoreFailed:    return "concept-restore-failed"

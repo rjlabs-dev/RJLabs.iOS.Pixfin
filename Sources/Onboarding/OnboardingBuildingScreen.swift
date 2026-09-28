@@ -309,9 +309,9 @@ extension OnboardingFeature {
     ///
     /// **Here rather than in the view, because two things have to move together**, the rows and
     /// the bar, and the page has to move on by itself: the reducer runs the clock
-    /// (`OnboardingFeature.runPlanLoader`), the tank's-bar rule page one's growth keeps
-    /// (`ConceptGrowth`). A beat either begins a row, sent with the row's slow, linear fill, or
-    /// is the clock through the last row.
+    /// (`OnboardingFeature.runPlanLoader`), the rule page one kept while its betta grew on a
+    /// bar: one clock for both halves. A beat either begins a row, sent with the row's slow,
+    /// linear fill, or is the clock through the last row.
     ///
     /// **Its rows are decided as the page opens** (`rows(stepsReadable:reminderSet:)`), so a
     /// row never appears or goes while the clock counts through them.
@@ -464,7 +464,7 @@ extension OnboardingFeature {
 
         /// How long the bar holds at 0 before the first row begins: the page's slide in, and a
         /// moment more, so the count is seen starting from nothing - a fill sent as a page
-        /// arrives lands without animating, the lesson page one's growth learned.
+        /// arrives lands without animating, a lesson page one's growing betta taught.
         static let startHold: Duration = .milliseconds(400)
 
         /// The rows' time, shared out equally, so the loader takes about the same four seconds

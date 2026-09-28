@@ -7,7 +7,7 @@ import SwiftUI
 /// with a thumb to drag, and the line under it. Dragging it grows the companion above it through
 /// its stages, the way walking will (`OnboardingFeature.MeetGrowth`).
 ///
-/// **The tank's bar, not a slider drawn to look like one**: `AnimatedStepsBarView`, as page one
+/// **The tank's bar, not a slider drawn to look like one**: `AnimatedStepsBarView`, as the tank
 /// draws it, over a first tank's budget (`ProgressionBudgets.stepsBudget(forTankOrdinal: 1)`)
 /// with one segment per stage transition, the tank's `growthSegmentsPerBar`. It opens empty, and
 /// its count reads the steps at the fill ("20,000 / 40,000") as the fill follows the finger.
@@ -52,7 +52,7 @@ struct OnboardingMeetGrowthBar: View {
     @State private var isDragging = false
 
     /// The same flag the headline's colour follows, so the bar's empty track goes dark over
-    /// water that is bright in Light mode, as page one's does.
+    /// water that is bright in Light mode, as the headline does.
     @Environment(\.sceneOverlayBackdropIsBrightInLight) private var backdropIsBright
 
     /// Spelled out for the seeded fill, and because the private state above would otherwise make

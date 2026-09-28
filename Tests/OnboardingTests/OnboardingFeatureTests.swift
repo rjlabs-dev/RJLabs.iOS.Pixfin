@@ -63,7 +63,9 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [
+                .step: .string("concept"), .slidesSeen: .int(1), .isReplay: .bool(false),
+            ])),
         ])
     }
 
@@ -89,189 +91,260 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    // MARK: - Pitch-page creatures
+    // MARK: - Page one's wheel
 
-    @Test("a creature on a pitch page answering a tap changes no state; tracks tapped or double_tapped with the page, species and stage")
-    func pitchCreatureTouchesAreCounted() async throws {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .concept)) {
-            OnboardingFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-        // Page one's betta, in the look it opens on: the one creature the tour still
-        // draws in a scene that answers a touch.
-        let betta = try #require(OnboardingShowcase.growthSpecies)
-        let juvenile = try #require(OnboardingShowcase.growthStages.first)
-        let juvenileIndex = try #require(betta.growthStages.firstIndex(of: juvenile))
-
-        // No state closure: the reaction plays in the scene, and the reducer only counts.
-        await store.send(.pitchCreatureTouched(species: betta, stage: juvenile, gesture: .tap))
-        await store.send(.pitchCreatureTouched(species: betta, stage: juvenile, gesture: .doubleTap))
-
-        await store.finish()
-        let recorded = await recorder.commands
-        let properties: [AnalyticsParameterId: AnalyticsValue] = [
-            .step: .string("concept"),
-            .speciesId: .string(betta.id),
-            .creatureStage: .string(juvenile.id),
-            .creatureStageIndex: .int(juvenileIndex),
-            .isReplay: .bool(false),
-        ]
-        #expect(recorded == [
-            .track(.init(id: .onboardingCreatureTapped, properties: properties)),
-            .track(.init(id: .onboardingCreatureDoubleTapped, properties: properties)),
-        ])
-    }
-
-    // MARK: - Page one's growth
-
-    @Test("page one's betta grows once: a hold at its start, a beat to the sub-adult, a stop for its stage-up, a beat to the adult, one stage-up haptic and one event")
-    func conceptGrowthRunsOnce() async throws {
-        let recorder = RecordingAnalyticsProvider()
-        let haptics = RecordingHapticsService()
-        let clock = TestClock()
-        let store = TestStore(initialState: OnboardingFeature.State()) {
-            OnboardingFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-            $0.hapticsService = haptics
-            $0.continuousClock = clock
-        }
-        let betta = try #require(OnboardingShowcase.growthSpecies)
-        let adult = try #require(betta.growthStages.last)
-
-        // Nothing moves yet: the bar holds its starting steps.
-        await store.send(.conceptGrowthBegan) { $0.conceptGrowth = .holding }
-        // The scene reporting ready again, or a second page view, starts nothing.
-        await store.send(.conceptGrowthBegan)
-
-        await clock.advance(by: OnboardingFeature.ConceptGrowth.hold)
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToMiddle }
-        await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .growingAtMiddle }
-        await clock.advance(by: OnboardingFeature.ConceptGrowth.stageUpHold)
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToFull }
-        await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .grown }
-
-        // A stray advance after it has grown changes nothing: it never goes back.
-        await store.send(.conceptGrowthAdvanced)
-
-        await store.finish()
-        #expect(await haptics.calls == [.stageAdvanced])
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .onboardingCreatureGrown, properties: [
-                .step: .string("concept"),
-                .speciesId: .string(betta.id),
-                .creatureStage: .string(adult.id),
-                .creatureStageIndex: .int(betta.growthStages.count - 1),
-                .isReplay: .bool(false),
-            ])),
-        ])
-    }
-
-    @Test("a betta that finishes growing after the page was left gives no haptic and reports nothing")
-    func conceptGrowthOffThePageIsSilent() async {
-        let recorder = RecordingAnalyticsProvider()
-        let haptics = RecordingHapticsService()
-        let clock = TestClock()
-        let store = TestStore(initialState: OnboardingFeature.State()) {
-            OnboardingFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-            $0.hapticsService = haptics
-            $0.continuousClock = clock
-        }
-
-        await store.send(.conceptGrowthBegan) { $0.conceptGrowth = .holding }
-        await store.send(.nextTapped) { $0.step = .companion }
-
-        await clock.advance(by: OnboardingFeature.ConceptGrowth.hold)
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToMiddle }
-        await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .growingAtMiddle }
-        await clock.advance(by: OnboardingFeature.ConceptGrowth.stageUpHold)
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToFull }
-        await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
-        // Still grows, so the page shows the adult if they come back to it.
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .grown }
-
-        await store.finish()
-        #expect(await haptics.calls.isEmpty)
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
-        ])
-    }
-
-    /// The bar stops at its middle line for the whole of the betta's stage-up there, the
-    /// way the tank's bar stops at every line it reaches, and sets off for the full bar
-    /// only once the stage-up has played. It used to set off on the very beat that
-    /// turned the betta into a sub-adult, so the stage-up played under a bar that was
-    /// already moving on.
-    @Test("page one's bar waits at its middle line until the betta's stage-up there has played")
-    func conceptGrowthWaitsOutTheMiddleStageUp() async throws {
+    /// The page's view starts the wheel, and it turns a slide every `interval` for as long as
+    /// that task runs: nothing lands a moment short of an interval, and past the last slide it
+    /// carries on forward onto the first, as the reference's wheel does.
+    @Test("page one's wheel turns a slide every interval, always forward, noting each slide as seen; not tracked")
+    func conceptCarouselTurnsEveryInterval() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-            $0.hapticsService = RecordingHapticsService()
             $0.continuousClock = clock
         }
-        let growth = OnboardingFeature.ConceptGrowth.self
-        let betta = try #require(OnboardingShowcase.growthSpecies)
-        let adult = try #require(betta.growthStages.last)
+        let interval = OnboardingConceptCarousel.interval
 
-        await store.send(.conceptGrowthBegan) { $0.conceptGrowth = .holding }
-        await clock.advance(by: growth.hold)
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToMiddle }
-        // The bar reaches its middle line, and the betta starts turning into a
-        // sub-adult there.
-        await clock.advance(by: growth.beat)
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .growingAtMiddle }
-
-        // A moment short of the stage-up's end, nothing has set the bar moving again.
-        // The store is exhaustive, so this send fails if an advance has already
-        // arrived; otherwise a second begin changes nothing.
-        await clock.advance(by: growth.stageUpHold - .milliseconds(1))
-        await store.send(.conceptGrowthBegan)
-
-        // Once it has played, the bar climbs on.
+        let task = await store.send(.conceptCarouselStarted)
+        // A moment short of the first turn, nothing has turned. The store is exhaustive, so
+        // this send fails if a turn has already arrived; page one has no back arrow, so the
+        // tap itself changes nothing.
+        await clock.advance(by: interval - .milliseconds(1))
+        await store.send(.backTapped)
         await clock.advance(by: .milliseconds(1))
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToFull }
-        await clock.advance(by: growth.beat)
-        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .grown }
+        await store.receive(\.conceptSlideAdvanced) {
+            $0.conceptTurns = 1
+            $0.conceptSlidesSeen = [.tank, .plan]
+        }
+        await clock.advance(by: interval)
+        await store.receive(\.conceptSlideAdvanced) {
+            $0.conceptTurns = 2
+            $0.conceptSlidesSeen = [.tank, .plan, .collection]
+        }
+        // Round again, still forward: the turn count only grows, and the slide wraps.
+        await clock.advance(by: interval)
+        await store.receive(\.conceptSlideAdvanced) { $0.conceptTurns = 3 }
+        #expect(store.state.conceptSlide == .tank)
+        await clock.advance(by: interval)
+        await store.receive(\.conceptSlideAdvanced) { $0.conceptTurns = 4 }
+        #expect(store.state.conceptSlide == .plan)
 
+        await task.cancel()
         await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .onboardingCreatureGrown, properties: [
-                .step: .string("concept"),
-                .speciesId: .string(betta.id),
-                .creatureStage: .string(adult.id),
-                .creatureStageIndex: .int(betta.growthStages.count - 1),
-                .isReplay: .bool(false),
-            ])),
-        ])
+        #expect(await recorder.commands == [])
     }
 
-    @Test("an advance before the growth has started changes nothing; not tracked")
-    func conceptGrowthWaitsForItsStart() async {
+    /// The task is the page's view's, so it ends as the app goes to the background, as
+    /// VoiceOver comes on and as the page goes, and the wheel stops with it.
+    @Test("page one's wheel stops when the task that started it ends")
+    func conceptCarouselStopsWithItsTask() async {
+        let clock = TestClock()
+        let store = TestStore(initialState: OnboardingFeature.State()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.continuousClock = clock
+        }
+
+        let task = await store.send(.conceptCarouselStarted)
+        await clock.advance(by: OnboardingConceptCarousel.interval)
+        await store.receive(\.conceptSlideAdvanced) {
+            $0.conceptTurns = 1
+            $0.conceptSlidesSeen = [.tank, .plan]
+        }
+
+        await task.cancel()
+        // The store is exhaustive, so a turn landing now fails the test.
+        await clock.advance(by: OnboardingConceptCarousel.interval * 3)
+        await store.finish()
+    }
+
+    /// Every way off page one.
+    enum PageOneExit: String, CaseIterable, Sendable {
+        case getStarted, skipAhead, restoreFound
+    }
+
+    /// The reducer stops the wheel as the page is left rather than waiting for the view's task
+    /// to end: the page slides away over about a third of a second, and a turn landing in it
+    /// would move the phone on a page on its way out.
+    @Test("page one's wheel stops the moment the reader leaves the page, however they leave it",
+          arguments: PageOneExit.allCases)
+    func conceptCarouselStopsWhenPageOneIsLeft(exit: PageOneExit) async {
+        let clock = TestClock()
+        var initial = Self.freeReader()
+        // Skip ahead is drawn only for a reader StoreKit already knows pays.
+        if exit == .skipAhead { initial.$entitlement = Shared(value: .lifetime) }
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubRestoreSubscriptionService(restore: .success(.lifetime))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.continuousClock = clock
+        }
+
+        await store.send(.conceptCarouselStarted)
+        switch exit {
+        case .getStarted:
+            await store.send(.nextTapped) { $0.step = .companion }
+        case .skipAhead:
+            await store.send(.skipAheadTapped) {
+                $0.isReturningSubscriber = true
+                $0.step = .healthKit
+            }
+        case .restoreFound:
+            await store.send(.restoreTapped) { $0.isRestoring = true }
+            await store.receive(\.restoreResponse.success) {
+                $0.isRestoring = false
+                $0.isReturningSubscriber = true
+                $0.step = .healthKit
+            }
+        }
+
+        // The store is exhaustive, so a turn landing now fails the test.
+        await clock.advance(by: OnboardingConceptCarousel.interval * 3)
+        await store.finish()
+    }
+
+    /// The view starts the wheel again each time the app comes back to the foreground, and a
+    /// start replaces the loop already running, so the wheel never turns twice a beat: the
+    /// next turn is a whole interval after the latest start.
+    @Test("starting page one's wheel again replaces the turning one, and counts from the new start")
+    func conceptCarouselRestartReplacesTheLoop() async {
+        let clock = TestClock()
+        let store = TestStore(initialState: OnboardingFeature.State()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.continuousClock = clock
+        }
+        let interval = OnboardingConceptCarousel.interval
+
+        await store.send(.conceptCarouselStarted)
+        await clock.advance(by: interval / 2)
+        let task = await store.send(.conceptCarouselStarted)
+
+        // Where the first start would have turned the wheel, nothing does. The store is
+        // exhaustive, so this send fails if a turn has arrived; page one has no back arrow.
+        await clock.advance(by: interval / 2)
+        await store.send(.backTapped)
+
+        await clock.advance(by: interval / 2)
+        await store.receive(\.conceptSlideAdvanced) {
+            $0.conceptTurns = 1
+            $0.conceptSlidesSeen = [.tank, .plan]
+        }
+
+        await task.cancel()
+        await store.finish()
+    }
+
+    /// Only page one draws the wheel. A start, a turn or a VoiceOver step anywhere else - one
+    /// sent as the page slid away - moves nothing, and a turn landing there ends the loop.
+    @Test("off page one, a start, a turn or a VoiceOver step changes nothing",
+          arguments: [OnboardingFeature.Step.companion, .healthKit, .plan])
+    func conceptCarouselOnlyOnPageOne(step: OnboardingFeature.Step) async {
+        let clock = TestClock()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: step)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.continuousClock = clock
+        }
+
+        await store.send(.conceptCarouselStarted)
+        // Nothing was started, so the store has no turn to receive however long it waits.
+        await clock.advance(by: OnboardingConceptCarousel.interval * 2)
+        await store.send(.conceptSlideAdvanced)
+        await store.send(.conceptSlideStepped(forward: true))
+        await store.send(.conceptSlideStepped(forward: false))
+
+        await store.finish()
+    }
+
+    /// Under VoiceOver the wheel does not turn by itself: the reader swipes up and down on its
+    /// words, one slide at a time, and back from the first slide is the last.
+    @Test("a VoiceOver step turns page one's wheel a slide either way, wrapping round; not tracked")
+    func conceptSlideSteppedUnderVoiceOver() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        await store.send(.conceptGrowthAdvanced)
+
+        await store.send(.conceptSlideStepped(forward: false)) {
+            $0.conceptTurns = -1
+            $0.conceptSlidesSeen = [.tank, .collection]
+        }
+        #expect(store.state.conceptSlide == .collection)
+        await store.send(.conceptSlideStepped(forward: true)) { $0.conceptTurns = 0 }
+        #expect(store.state.conceptSlide == .tank)
+        await store.send(.conceptSlideStepped(forward: true)) {
+            $0.conceptTurns = 1
+            $0.conceptSlidesSeen = [.tank, .plan, .collection]
+        }
+        #expect(store.state.conceptSlide == .plan)
 
         await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
+        #expect(await recorder.commands == [])
+    }
+
+    /// The page's view is new on every arrival, and so is the turning it starts, so the wheel
+    /// starts again on the tank with only that slide seen. Get started's count is this visit's.
+    @Test("an arrival back at page one starts its wheel on the tank, with only the tank seen")
+    func conceptArrivalStartsOnTheFirstSlide() async {
+        var initial = OnboardingFeature.State(startingOn: .companion)
+        initial.conceptTurns = 5
+        initial.conceptSlidesSeen = [.tank, .plan, .collection]
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.backTapped) {
+            $0.step = .concept
+            $0.moveDirection = .back
+            $0.conceptTurns = 0
+            $0.conceptSlidesSeen = [.tank]
+        }
+
+        await store.finish()
+    }
+
+    /// `slides_seen` counts the slides that had been on screen by the tap, the first included
+    /// and a slide seen twice counted once, so it says whether anybody watches the wheel turn
+    /// before moving on. The Settings replay's Get started reports it too.
+    @Test("Get started reports how many of page one's slides were on screen, each counted once",
+          arguments: [
+              Set<OnboardingConceptSlide>([.tank]),
+              [.tank, .plan],
+              [.tank, .collection],
+              [.tank, .plan, .collection],
+          ], [false, true])
+    func getStartedReportsSlidesSeen(seen: Set<OnboardingConceptSlide>, isReplay: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(showsCloseButton: isReplay)
+        initial.conceptSlidesSeen = seen
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // The replay's path has neither the companion page nor any question, so its first
+        // page leads to Health.
+        await store.send(.nextTapped) { $0.step = isReplay ? .healthKit : .companion }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingNextTapped, properties: [
+                .step: .string("concept"), .slidesSeen: .int(seen.count), .isReplay: .bool(isReplay),
+            ])),
+        ])
     }
 
     // MARK: - Page one's restore, and the returning subscriber's path
@@ -404,7 +477,7 @@ struct OnboardingFeatureTests {
                 .restored: .bool(false), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingNextTapped, properties: [
-                .step: .string("concept"), .isReplay: .bool(false),
+                .step: .string("concept"), .slidesSeen: .int(1), .isReplay: .bool(false),
             ])),
         ])
     }
@@ -647,7 +720,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingNextTapped, properties: [
-                .step: .string("concept"), .isReplay: .bool(false),
+                .step: .string("concept"), .slidesSeen: .int(1), .isReplay: .bool(false),
             ])),
         ])
     }
@@ -1550,7 +1623,9 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         #expect(await recorder.commands == [
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [
+                .step: .string("concept"), .slidesSeen: .int(1), .isReplay: .bool(false),
+            ])),
         ])
     }
 
@@ -1661,7 +1736,9 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         #expect(await recorder.commands == [
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(true)])),
+            .track(.init(id: .onboardingNextTapped, properties: [
+                .step: .string("concept"), .slidesSeen: .int(1), .isReplay: .bool(true),
+            ])),
         ])
     }
 
@@ -1694,7 +1771,7 @@ struct OnboardingFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .onboardingNextTapped,
-                properties: [.step: .string("concept"), .isReplay: .bool(isReplay)]
+                properties: [.step: .string("concept"), .slidesSeen: .int(1), .isReplay: .bool(isReplay)]
             )),
         ])
     }
@@ -2537,7 +2614,9 @@ struct OnboardingFeatureTests {
         #expect(await haptics.calls == [.dailyWalkMet])
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [
+                .step: .string("concept"), .slidesSeen: .int(1), .isReplay: .bool(false),
+            ])),
             .track(.init(id: .onboardingCompanionChosen, properties: [
                 .chosenSpeciesId: .string("jellyfish"), .position: .int(1), .isReplay: .bool(false),
             ])),
@@ -3057,9 +3136,9 @@ struct OnboardingFeatureTests {
         #expect(stale.keptCompanion == nil)
     }
 
-    /// The companion answers a tap and a double tap as page one's betta does, and the touches
-    /// count with this page's step and the stage it is drawn at: its first, which is what its
-    /// tank shows on day one.
+    /// The companion answers a tap and a double tap as the tank's creature does, and the
+    /// touches count with this page's step and the stage it is drawn at: its first, which is
+    /// what its tank shows on day one.
     @Test("a touch on the meet page's companion changes no state; tracks tapped or double_tapped with the page and the first stage")
     func meetCreatureTouchesAreCounted() async throws {
         let recorder = RecordingAnalyticsProvider()
@@ -3142,7 +3221,7 @@ struct OnboardingFeatureTests {
         ]))
     }
 
-    /// The companion takes its last stage on the meet page: page one's event, with this page's step.
+    /// The companion takes its last stage on the meet page, reported with this page's step.
     fileprivate static func creatureGrown(_ species: Species) -> AnalyticsCommand {
         let last = species.stageCount - 1
         return .track(.init(id: .onboardingCreatureGrown, properties: [
@@ -3170,7 +3249,7 @@ struct OnboardingFeatureTests {
             $0.hapticsService = haptics
             $0.continuousClock = clock
         }
-        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+        let hold = OnboardingFeature.MeetGrowth.stageUpHold
 
         await store.send(.meetGrowthDragBegan) { $0.meetGrowth.hasDragged = true }
         // A second touch on the bar is the same reader trying it: not counted again.
@@ -3213,7 +3292,7 @@ struct OnboardingFeatureTests {
             $0.hapticsService = haptics
             $0.continuousClock = clock
         }
-        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+        let hold = OnboardingFeature.MeetGrowth.stageUpHold
 
         await store.send(.meetGrowthDragBegan) { $0.meetGrowth.hasDragged = true }
         await store.send(.meetGrowthSegmentReached(2)) {
@@ -3238,8 +3317,8 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [Self.growthDragged(Self.jellyfish)])
     }
 
-    /// The companion growing up is counted as it takes its last stage, the moment page one's
-    /// betta is: once a visit, however often the reader drags it back and up again.
+    /// The companion growing up is counted as it takes its last stage: once a visit, however
+    /// often the reader drags it back and up again.
     @Test("the companion taking its last stage reports onboarding_creature_grown once, not again after a drag back and up")
     func meetGrowthReportsGrowingUpOnce() async {
         let recorder = RecordingAnalyticsProvider()
@@ -3252,7 +3331,7 @@ struct OnboardingFeatureTests {
             $0.hapticsService = haptics
             $0.continuousClock = clock
         }
-        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+        let hold = OnboardingFeature.MeetGrowth.stageUpHold
         let last = Self.jellyfish.stageCount - 1
 
         await store.send(.meetGrowthDragBegan) { $0.meetGrowth.hasDragged = true }
@@ -3310,7 +3389,7 @@ struct OnboardingFeatureTests {
             $0.hapticsService = haptics
             $0.continuousClock = clock
         }
-        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+        let hold = OnboardingFeature.MeetGrowth.stageUpHold
 
         await store.send(.meetGrowthDragBegan) { $0.meetGrowth.hasDragged = true }
         await store.send(.meetGrowthSegmentReached(1)) {
@@ -3360,7 +3439,7 @@ struct OnboardingFeatureTests {
             $0.hapticsService = haptics
             $0.continuousClock = clock
         }
-        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+        let hold = OnboardingFeature.MeetGrowth.stageUpHold
 
         await store.send(.meetGrowthAdjusted(.increment)) {
             $0.meetGrowth.hasDragged = true
@@ -3427,7 +3506,7 @@ struct OnboardingFeatureTests {
             $0.hapticsService = haptics
             $0.continuousClock = clock
         }
-        let hold = OnboardingFeature.ConceptGrowth.stageUpHold
+        let hold = OnboardingFeature.MeetGrowth.stageUpHold
 
         await store.send(.meetGrowthSegmentReached(4)) {
             $0.meetGrowth.targetStage = 4

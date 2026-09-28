@@ -6,8 +6,8 @@ import SwiftUI
 import UIKit
 
 /// A few creatures floating and reacting to touch the way the tank's creature does,
-/// for a surface that shows creatures with no tank behind them - onboarding's pitch
-/// pages.
+/// for a surface that shows creatures with no tank behind them - onboarding's meet and
+/// rating pages, and the tank in page one's drawn iPhone.
 ///
 /// **The motion and the reactions are the tank's, not a copy of them.** Each creature
 /// idles on `TankScene.swimPose` with its species' `SwimParams`; a tap plays a random
@@ -221,6 +221,13 @@ public struct CreatureShowcaseView: View {
     public static func stageUpReach(forCreatureSize size: CGSize, bloom: CGFloat) -> CGFloat {
         CreatureStageTransitionAnimation.ringRadius(for: size) * bloom
             + CreatureStageTransitionAnimation.ringOverhang
+    }
+
+    /// The longest edge the tank draws its creature at on a screen `size` big, for a surface
+    /// that pictures the tank: onboarding's first page, whose drawn iPhone shows the tank's
+    /// creature at the tank's own size rather than at a size of its own.
+    public static func tankCreatureLongestEdge(onScreenOfSize size: CGSize) -> CGFloat {
+        TankScene.creatureLongestEdge(inSceneOfSize: size)
     }
 
     /// The smallest rect holding every creature at rest in a layout of `size` with no
