@@ -2959,6 +2959,66 @@
         }
       }
     },
+    "Onboarding.Concept.Phone.HabitatsComplete" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The caption under the Gallery screen's second count ('5 / 5'): how many habitats - one theme's whole species roster - the reader has completed. Keep identical to the app's own, Gallery.Progress.BiomesComplete.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebensräume komplett"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitats complete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hábitats completos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitats terminés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitat completati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成した生息地"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitats completos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成栖息地"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成棲息地"
+          }
+        }
+      }
+    },
     "Onboarding.Concept.Phone.PlanProgress" : {
       "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The title of the card on the Progress screen that charts the walking plan: the daily step goal on every day since the plan started, and a dashed line for where walking it leads, up to 8,000 steps a day. Keep identical to the app's own, Progress.PlanProgress.Title.",
       "extractionState" : "manual",
@@ -3079,8 +3139,308 @@
         }
       }
     },
+    "Onboarding.Concept.Phone.Section.Amazon" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. A section title on the Gallery screen, over the Amazon River theme's species, beside how many of them are collected ('8/8'). Keep identical to the app's own, Gallery.Section.Amazon.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazonas"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazon River"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazonas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazonie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazzonia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アマゾン川"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazônia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亚马逊河"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亞馬遜河"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Section.DeepSea" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. A section title on the Gallery screen, over the Deep Sea theme's species, beside how many of them are collected ('7/7'). Keep identical to the app's own, Gallery.Section.DeepSea.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefsee"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Sea"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abismo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abysses"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abissi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar Profundo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Section.Freshwater" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. A section title on the Gallery screen, over the Freshwater theme's species, beside how many of them are collected ('3/3'). Keep identical to the app's own, Gallery.Section.Freshwater.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süßwasser"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshwater"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua dulce"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau douce"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acqua dolce"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água Doce"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Section.Satoyama" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. A section title on the Gallery screen, over the Satoyama theme's species, beside how many of them are collected ('7/7'). Keep identical to the app's own, Gallery.Section.Satoyama.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里山"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里山"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里山"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Section.TropicalReef" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. A section title on the Gallery screen, over the Tropical Reef theme's species, beside how many of them are collected ('7/7'). Keep identical to the app's own, Gallery.Section.TropicalReef.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropisches Riff"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropical Reef"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrecife tropical"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récif tropical"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barriera corallina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サンゴ礁"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recife Tropical"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热带珊瑚礁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "熱帶珊瑚礁"
+          }
+        }
+      }
+    },
     "Onboarding.Concept.Phone.SpeciesCollected" : {
-      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The caption under the species count ('11 / 32') on the Gallery screen. Keep identical to the app's own, Gallery.Progress.SpeciesCollected.",
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The caption under the species count ('32 / 32') on the Gallery screen. Keep identical to the app's own, Gallery.Progress.SpeciesCollected.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -3135,6 +3495,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已收集物種"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Stats.CreaturesRaised" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The caption under the Gallery screen's count of every creature the reader has raised ('38'), a species raised three times counting three. The count is always well past one, so this is the plural form. Keep identical to the app's own, Gallery.Stats.CreaturesRaised.Other.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großgezogene Tiere"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creatures raised"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criaturas criadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créatures élevées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creature allevate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "育てた生き物"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criaturas criadas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已养育伙伴"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已養育夥伴"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Stats.DaysActive" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The caption under the Gallery screen's count of the days the reader has been walking toward a creature ('516'). The count is always well past one, so this is the plural form. Keep identical to the app's own, Gallery.Stats.DaysActive.Other.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días activos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours actifs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni attivi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動日数"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias ativos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活跃天数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活躍天數"
           }
         }
       }

@@ -142,7 +142,8 @@ enum OnboardingConceptCarousel {
 // MARK: - What the screens show
 
 /// The numbers the three screens in the phone draw, in one place so the screens tell one story:
-/// an example reader five weeks into their plan, on the ninth day of raising a betta, today.
+/// an example reader five weeks into their plan, on the ninth day of raising a betta, today, with
+/// every species in the catalog raised before it.
 ///
 /// **Only the steps are written down** (`dailySteps`), and every figure on the screens is the
 /// app's own arithmetic on them, which is the rule for any number the tour shows. The tank's
@@ -150,7 +151,9 @@ enum OnboardingConceptCarousel {
 /// the plan started at and every one since, how far it has come and the day it reaches 8,000 are
 /// all worked out by the code the tank and the Progress tab run (`WalkPlanHistory`,
 /// `WalkPlanProjection`, `StageDays`, `DailyWalkProjection`), so the screens agree with each other
-/// and with the app, and change together.
+/// and with the app, and change together. The Gallery adds the one other thing written down, which
+/// creatures the reader raised (`timesRaised`, `latestColours`); its days active are worked out
+/// from those and the steps (`daysActive(creaturesRaised:)`).
 ///
 /// **Dated from the moment the phone is drawn** (`now`), so the days on its screens are the
 /// reader's own - the plan started five weeks before today, the betta became a sub-adult
@@ -220,9 +223,9 @@ struct OnboardingConceptSample: Sendable {
 
     // MARK: The tank
 
-    /// The betta's tank is the one after the eleven creatures the Gallery counts, so it asks for the
+    /// The betta's tank is the one after the 38 creatures the Gallery counts, so it asks for the
     /// 60,000 steps every tank from the third on does.
-    static var tankOrdinal: Int { speciesCollected + 1 }
+    static var tankOrdinal: Int { gallery.creaturesRaised + 1 }
 
     /// How many days ago the betta's tank started: eight, the morning of a long walk, so today is
     /// its day 9.
@@ -266,8 +269,8 @@ struct OnboardingConceptSample: Sendable {
             tank: tank,
             currentLifetimeSteps: tankDays.reduce(0) { $0 + $1.count },
             dailyWalk: walk,
-            creaturesRaised: Self.tankOrdinal - 1,
-            daysActive: Self.dailySteps.count,
+            creaturesRaised: Self.gallery.creaturesRaised,
+            daysActive: Self.gallery.daysActive,
             now: now,
             calendar: calendar
         )
@@ -421,18 +424,102 @@ struct OnboardingConceptSample: Sendable {
 
     // MARK: The Gallery
 
-    /// The Gallery's count: eleven species raised of every one in the catalog.
-    static let speciesCollected = 11
-    static var speciesTotal: Int { BundledSpeciesRepository().allSpecies().count }
+    /// The Gallery as the reader sees it: every species in the catalog in the Gallery's sections,
+    /// each with how many of it they have raised and the colours the latest one wore, and the days
+    /// they have been walking toward a creature.
+    struct Gallery: Equatable, Sendable {
 
-    /// Which of the Gallery's first nine slots have been raised, in the grid's own order.
-    private static let collectedPattern = [true, true, true, true, false, true, false, true, false]
+        /// One slot: a species, how many of it the reader has raised, and the colour morph the
+        /// latest one wore, which the Gallery draws the species in, or `nil` for its own colours.
+        struct Cell: Equatable, Sendable, Identifiable {
+            let species: Species
+            let timesRaised: Int
+            let variantID: String?
 
-    /// The Gallery's first nine slots: the catalog in the grid's order - biome by biome, each
-    /// biome's species in catalog order - and whether each has been raised.
-    static var galleryTiles: [(species: Species, isCollected: Bool)] {
-        let repository = BundledSpeciesRepository()
-        let species = SpeciesTheme.allCases.flatMap { repository.species(in: $0) }
-        return zip(species.prefix(collectedPattern.count), collectedPattern).map { (species: $0, isCollected: $1) }
+            var id: String { species.id }
+            var isCollected: Bool { timesRaised > 0 }
+        }
+
+        /// A biome's species, in catalog order.
+        struct Section: Equatable, Sendable, Identifiable {
+            let theme: SpeciesTheme
+            let cells: [Cell]
+
+            var id: SpeciesTheme { theme }
+            var total: Int { cells.count }
+            var collected: Int { cells.filter(\.isCollected).count }
+            /// Every species in it raised, as a habitat is complete on the Gallery's header.
+            var isComplete: Bool { total > 0 && collected == total }
+        }
+
+        /// In the order every surface draws the biomes (`SpeciesTheme.allCases`).
+        let sections: [Section]
+        /// The days the reader has walked toward a creature (`daysActive(creaturesRaised:)`).
+        let daysActive: Int
+
+        var speciesTotal: Int { sections.reduce(0) { $0 + $1.total } }
+        var speciesCollected: Int { sections.reduce(0) { $0 + $1.collected } }
+        var habitatTotal: Int { sections.count }
+        var habitatsComplete: Int { sections.filter(\.isComplete).count }
+        /// Every creature the reader has raised, a species raised three times counting three.
+        var creaturesRaised: Int {
+            sections.reduce(0) { total, section in total + section.cells.reduce(0) { $0 + $1.timesRaised } }
+        }
+    }
+
+    /// How many of a species the reader has raised, where they raised it more than once: the three
+    /// Freshwater fish they started on and the Amazon's angelfish, the aquarium fish they came back
+    /// to. Every other species once, which is what makes the Gallery read 32 of 32.
+    static let timesRaised: [String: Int] = ["goldfish": 3, "betta": 3, "guppy": 2, "angelfish": 2]
+
+    /// The colours the latest of a species wore, where it wore any: a Shubunkin goldfish and a
+    /// Marble betta, which the Gallery draws those two in. Every other species' latest wore its own,
+    /// the guppy's included.
+    static let latestColours: [String: String] = ["goldfish": "shubunkin", "betta": "marble"]
+
+    /// The reader's Gallery: 32 of 32 species and 5 of 5 habitats, 38 creatures raised over 516 days
+    /// active. The same whenever the phone is drawn: nothing in it counts from today.
+    static let gallery = makeGallery()
+
+    /// The catalog in the Gallery's own sections (`SpeciesCollection`, the join the Gallery grid is
+    /// built on, here with no records, for its biomes and their order), each species with the
+    /// reader's creatures of it.
+    private static func makeGallery() -> Gallery {
+        let catalog = BundledSpeciesRepository().allSpecies()
+        let sections = SpeciesCollection.make(catalog: catalog, records: []).sections.map { section in
+            Gallery.Section(
+                theme: section.theme,
+                cells: section.entries.map { entry in
+                    Gallery.Cell(
+                        species: entry.species,
+                        timesRaised: timesRaised[entry.species.id] ?? 1,
+                        variantID: latestColours[entry.species.id]
+                    )
+                }
+            )
+        }
+        let raised = sections.reduce(0) { total, section in total + section.cells.reduce(0) { $0 + $1.timesRaised } }
+        return Gallery(sections: sections, daysActive: daysActive(creaturesRaised: raised))
+    }
+
+    /// The days active a reader who has raised `creaturesRaised` creatures has, which the Gallery
+    /// counts as every day a tank was running, and the reader's have run back to back.
+    ///
+    /// **Worked out from the steps, like every other number here.** Every day of `dailySteps`
+    /// counts, since the betta's tank and the tanks before it were walked through all of them. Before
+    /// those days, the rest of the steps the creatures took, at the pace of the week before the plan:
+    /// 38 creatures' 2,250,000 steps on the tanks' own budgets, less the 172,420 the history walked
+    /// before the betta's tank, is 473 days at 4,400 a day, so 516 in all. That is about 4,500 steps
+    /// a day over the whole of it, which is how the reader walks.
+    static func daysActive(creaturesRaised: Int) -> Int {
+        let stepsToRaise = (0..<max(0, creaturesRaised)).reduce(0) {
+            $0 + ProgressionBudgets.stepsBudget(forTankOrdinal: $1 + 1)
+        }
+        let daysBeforeTank = dailySteps.count - 1 - tankAgeDays
+        let walkedBeforeTank = dailySteps.prefix(daysBeforeTank).reduce(0, +)
+        let daysBeforePlan = dailySteps.count - 1 - planAgeDays
+        let pace = max(1, dailySteps.prefix(daysBeforePlan).reduce(0, +) / max(1, daysBeforePlan))
+        let stillToWalk = max(0, stepsToRaise - walkedBeforeTank)
+        return dailySteps.count + (stillToWalk + pace - 1) / pace
     }
 }

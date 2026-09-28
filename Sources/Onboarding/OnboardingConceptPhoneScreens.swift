@@ -16,10 +16,11 @@ import TankBackground
 /// **Drawn rather than pictured.** Like the widget how-to's pictures of iOS, the screens are
 /// views, so they follow the reader's language and appearance where a screenshot is one of each.
 ///
-/// **The tank is live, the other two still.** The tank is the app's front door and the thing
-/// the reader will open every day, so it moves as it will: its water drifts and its betta swims
-/// (`OnboardingConceptTankScreen`). The Progress tab and the Gallery are still, as they are
-/// between a reader's taps.
+/// **The tank and the Gallery move as the app's do, the Progress tab is still.** The tank is the
+/// app's front door and the thing the reader will open every day, so it moves as it will: its water
+/// drifts and its betta swims (`OnboardingConceptTankScreen`). The Gallery's bubbles rise through
+/// its water as they do in the app (`OnboardingConceptGalleryWater`). The Progress tab is still, as
+/// it is between a reader's taps.
 ///
 /// **Its glass is drawn, not real** (`OnboardingConceptPhoneGlass`), since real Liquid Glass does
 /// not turn with the wheel. It falls back where the app's glass does, so under Reduce
@@ -30,14 +31,15 @@ struct OnboardingConceptPhoneScreen: View {
     let slide: OnboardingConceptSlide
     /// The example reader, dated from the moment the phone is drawn.
     let sample: OnboardingConceptSample
-    /// The page's Reduce Motion, which the tank's water and creature take as the tank does.
+    /// The page's Reduce Motion, which the tank's water and creature, and the Gallery's bubbles, take
+    /// as the app's do.
     let reduceMotion: Bool
 
     var body: some View {
         switch slide {
         case .tank:       OnboardingConceptTankScreen(sample: sample, reduceMotion: reduceMotion)
         case .plan:       OnboardingConceptProgressScreen(sample: sample)
-        case .collection: OnboardingConceptGalleryScreen()
+        case .collection: OnboardingConceptGalleryScreen(gallery: OnboardingConceptSample.gallery, reduceMotion: reduceMotion)
         }
     }
 }
@@ -610,36 +612,47 @@ struct OnboardingConceptProgressScreen: View {
 }
 
 /// The navigation bar of a tab whose content has scrolled under it: the title in the middle, the
-/// share button in glass at the trailing end, and a hairline under the bar. Measured off a recording
-/// of the app's Progress tab: the bar is 54 pt tall under the status bar, its items centred in its
-/// top 44 pt, and the button 44 pt across and 20 pt in from the screen's edge.
+/// tab's buttons in glass at the trailing end, and a hairline under the bar. Measured off
+/// recordings of the app's Progress tab and Gallery: the bar is 54 pt tall under the status bar, its
+/// items centred in its top 44 pt, and each button 44 pt across, the last 20 pt in from the screen's
+/// edge and the Gallery's two 12 pt apart.
 private struct OnboardingConceptNavigationBar: View {
 
     let title: Text
+    /// The buttons' symbols, leading to trailing: the Progress tab's share button, or the
+    /// Gallery's encyclopedia and share buttons.
+    var symbols: [String] = ["square.and.arrow.up"]
 
     private enum Metrics {
         static let height: CGFloat = 54
         static let itemsHeight: CGFloat = 44
         static let buttonDiameter: CGFloat = 44
         static let buttonInset: CGFloat = 20
+        /// Between two buttons, which the Gallery splits into a glass circle each.
+        static let buttonSpacing: CGFloat = 12
         static let glyphSize: CGFloat = 19
         static let hairline: CGFloat = 0.5
     }
+
+    /// The bar's height under the status bar.
+    static var height: CGFloat { Metrics.height }
 
     var body: some View {
         ZStack {
             title
                 .font(.headline)
                 .lineLimit(1)
-                // Clear of the button on either side, as a bar keeps its title centred.
-                .padding(.horizontal, Metrics.buttonInset + Metrics.buttonDiameter + 8)
-            HStack(spacing: 0) {
+                // Clear of the buttons on either side, as a bar keeps its title centred.
+                .padding(.horizontal, titleClearance)
+            HStack(spacing: Metrics.buttonSpacing) {
                 Spacer(minLength: 0)
-                Image(systemName: "square.and.arrow.up")
-                    .font(.system(size: Metrics.glyphSize, weight: .medium))
-                    .foregroundStyle(.primary)
-                    .frame(width: Metrics.buttonDiameter, height: Metrics.buttonDiameter)
-                    .onboardingConceptPhoneGlass(in: Circle(), .regular)
+                ForEach(symbols, id: \.self) { symbol in
+                    Image(systemName: symbol)
+                        .font(.system(size: Metrics.glyphSize, weight: .medium))
+                        .foregroundStyle(.primary)
+                        .frame(width: Metrics.buttonDiameter, height: Metrics.buttonDiameter)
+                        .onboardingConceptPhoneGlass(in: Circle(), .regular)
+                }
             }
             .padding(.trailing, Metrics.buttonInset)
         }
@@ -651,6 +664,13 @@ private struct OnboardingConceptNavigationBar: View {
                 .fill(Color(.separator))
                 .frame(height: Metrics.hairline)
         }
+    }
+
+    /// How far in from each side the title keeps: past the buttons at the trailing end, and as far
+    /// at the leading end, which keeps it in the middle of the screen.
+    private var titleClearance: CGFloat {
+        let count = CGFloat(symbols.count)
+        return Metrics.buttonInset + count * Metrics.buttonDiameter + max(0, count - 1) * Metrics.buttonSpacing + 8
     }
 }
 
@@ -1011,103 +1031,405 @@ private struct OnboardingConceptCompanionCard: View {
 
 // MARK: - The collection
 
-/// The Gallery: the species collected of every one there is, over the grid of them, raised or
-/// still to raise, on the Gallery's open water.
+/// The Gallery a little way down, every species collected: its title folded into the bar beside the
+/// encyclopedia and share buttons, the header's top under the bar, and the grid's first rows under
+/// it, ending above the tab bar with nothing drawn under it. On the Gallery's own water.
+///
+/// **Drawn to the Gallery's measurements** (`GalleryListView`, `GalleryHeaderView`,
+/// `GallerySectionView`, `GalleryCell`), which live in the Gallery module this one does not link: the
+/// same fonts, spacing and ink, with its glass drawn (`OnboardingConceptPhoneGlass`), and every
+/// number the example reader's (`OnboardingConceptSample.gallery`). When the Gallery's views change,
+/// this is the copy to change with them.
+///
+/// **Tightened a little, so three rows of creatures and their names fit above the tab bar.** On a
+/// phone this size the Gallery runs its third row under the bar, and English wraps "Amazon river
+/// dolphin" onto a second line, which the recording it was measured from, on a phone 10 pt wider,
+/// did not. So the header's cards are 4 pt shorter above and below their words, and the header and
+/// each biome sit 16 pt apart where the Gallery has 24 (`Metrics`).
+///
+/// **It never runs under the tab bar, in any language.** The page rests with the header's top under
+/// the bar, and where its lines run taller - Japanese and Chinese set them in fonts with more room
+/// above and below - it lifts only as far as it must for its last names to stand clear of the tab
+/// bar (`OnboardingConceptGalleryPlacement`). `OnboardingConceptCarouselTests` checks no language
+/// lifts it far enough to take the header's numbers under the bar.
 struct OnboardingConceptGalleryScreen: View {
 
+    let gallery: OnboardingConceptSample.Gallery
+    /// The page's Reduce Motion, which thins the bubbles as the Gallery's does.
+    let reduceMotion: Bool
+
+    enum Metrics {
+        /// The Gallery's margin.
+        static let margin: CGFloat = 20
+        /// Between a biome's title and its grid, between the grid's cells either way, and between the
+        /// header's cards: the Gallery's.
+        static let spacing: CGFloat = 12
+        /// Between the header and each biome, where the Gallery has 24.
+        static let blockSpacing: CGFloat = 16
+        /// Above and below the words in the header's cards, where the Gallery has 16.
+        static let cardPadding: CGFloat = 12
+        /// The grid's columns on a phone this wide: `GallerySectionView`'s adaptive columns, each at
+        /// least 100 pt.
+        static let columns = 3
+        /// How far the header's top runs under the bar's edge, where a recording of the app has it,
+        /// scrolled just past its large title.
+        static let underBar: CGFloat = 7
+        /// The rows of creatures the screen shows, biome by biome: Freshwater's one and the Amazon's
+        /// first two, down to the piranha, the electric eel and the silver arowana.
+        static let drawnRows = 3
+        /// The least room the page leaves above the tab bar, so its last names stand clear of it.
+        static let tabBarClearance: CGFloat = 8
+        /// The most the page may lift, in a language whose lines run taller, before the header's
+        /// numbers would reach the bar: its top slides this much further under the bar at most.
+        static let maxLift: CGFloat = 8
+
+        /// A cell's width, and its tile's side: the grid's share of the screen between the margins.
+        static var cellWidth: CGFloat {
+            let grid = PhoneMockupGeometry.screen.width - 2 * margin
+            return (grid - CGFloat(columns - 1) * spacing) / CGFloat(columns)
+        }
+
+        /// Where the page's top rests on the screen: the bar's foot, less the header's top under it.
+        static var pageTop: CGFloat {
+            OnboardingConceptPhoneMetrics.safeAreaTop + OnboardingConceptNavigationBar.height - underBar
+        }
+
+        /// The height the page has where it rests: from its top to the tab bar's top edge, less the
+        /// clearance. A taller page lifts to fit, by at most `maxLift`.
+        static var pageRoom: CGFloat {
+            let tabBarTop = OnboardingConceptPhoneMetrics.tabBarCentre.y - OnboardingConceptPhoneMetrics.tabBarHeight / 2
+            return tabBarTop - pageTop - tabBarClearance
+        }
+    }
+
     var body: some View {
-        OnboardingConceptPhoneFrame(tab: .gallery) {
-            ZStack {
-                TankWaterGradient(palette: (1...4).map { Color("Scene.OpenWater.Stop\($0)", bundle: .sharedUI) })
-                LightRaysView(style: .twilight)
-            }
+        // The frame keeps the content above the tab bar, so the page's room ends at the bar's top edge.
+        OnboardingConceptPhoneFrame(tab: .gallery, margin: 0) {
+            OnboardingConceptGalleryWater(reduceMotion: reduceMotion)
         } content: {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Onboarding.Concept.Phone.Tab.Gallery", bundle: .module)
-                    .font(.largeTitle.bold())
-                    .padding(.horizontal, 4)
-                header
-                grid
+            ZStack(alignment: .top) {
+                OnboardingConceptGalleryPlacement(
+                    restingTop: OnboardingConceptNavigationBar.height - Metrics.underBar,
+                    clearance: Metrics.tabBarClearance
+                ) {
+                    OnboardingConceptGalleryPage(gallery: gallery)
+                }
+                OnboardingConceptNavigationBar(
+                    title: Text("Onboarding.Concept.Phone.Tab.Gallery", bundle: .module),
+                    symbols: ["books.vertical", "square.and.arrow.up"]
+                )
+                .background(alignment: .bottom) { scrollEdge }
+            }
+            // Dark over the bright water in Light mode and white in Dark, as the Gallery's words are.
+            .sceneOverlayBackdrop(brightInLightMode: true)
+        }
+    }
+
+    /// The bar's ground once the page has scrolled under it: the water again, from the top of the
+    /// screen to the bar's edge and a shade lighter, which hides the header's top as the Gallery's
+    /// bar does rather than showing it through. Its gradient and light shaft only: the bubbles rise
+    /// under the bar and out of sight, as the header's top does.
+    private var scrollEdge: some View {
+        let screen = PhoneMockupGeometry.screen
+        return ZStack {
+            TankWaterGradient(palette: OnboardingConceptGalleryWater.palette)
+            LightRaysView(style: OnboardingConceptGalleryWater.lightRays)
+        }
+        .frame(width: screen.width, height: screen.height)
+        .frame(
+            height: OnboardingConceptPhoneMetrics.safeAreaTop + OnboardingConceptNavigationBar.height,
+            alignment: .top
+        )
+        .clipped()
+        .overlay {
+            Color.white.opacity(0.04)
+                .blendMode(.plusLighter)
+        }
+    }
+}
+
+/// Where the Gallery's page sits in the room above the tab bar, which is this layout's frame: at
+/// `restingTop`, with the header's top under the bar, and lifted only as far as it must be for its
+/// foot to keep `clearance` above the frame's foot, the tab bar's top edge. Never lowered, so a short
+/// page rests where a long one would, and nothing of either is drawn under the tab bar.
+private struct OnboardingConceptGalleryPlacement: Layout {
+
+    let restingTop: CGFloat
+    let clearance: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let page = subviews.first else { return }
+        let height = page.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
+        let top = min(restingTop, bounds.height - clearance - height)
+        page.place(
+            at: CGPoint(x: bounds.minX, y: bounds.minY + top),
+            anchor: .topLeading,
+            proposal: ProposedViewSize(width: bounds.width, height: height)
+        )
+    }
+}
+
+/// The Gallery's page on the phone, in the Gallery's margins: the header, then the grid's first rows
+/// biome by biome, each species in the colours its latest raising wore and counted where it was
+/// raised more than once. A view of its own so the tests can measure it against the room above the
+/// tab bar.
+struct OnboardingConceptGalleryPage: View {
+
+    private typealias Metrics = OnboardingConceptGalleryScreen.Metrics
+
+    let gallery: OnboardingConceptSample.Gallery
+
+    /// A biome the screen reaches, and the rows of it the screen shows.
+    struct DrawnSection: Identifiable {
+        let section: OnboardingConceptSample.Gallery.Section
+        let rows: [[OnboardingConceptSample.Gallery.Cell]]
+
+        var id: SpeciesTheme { section.theme }
+    }
+
+    /// The grid's first `Metrics.drawnRows` rows, three to a row and biome by biome, as the Gallery
+    /// lays them out: the biomes the screen reaches, each cut to the rows of it the screen shows.
+    static func drawnSections(of gallery: OnboardingConceptSample.Gallery) -> [DrawnSection] {
+        var remaining = Metrics.drawnRows
+        var drawn: [DrawnSection] = []
+        for section in gallery.sections where remaining > 0 {
+            let cells = section.cells
+            let rows = stride(from: 0, to: cells.count, by: Metrics.columns).map {
+                Array(cells[$0..<min($0 + Metrics.columns, cells.count)])
+            }
+            let shown = Array(rows.prefix(remaining))
+            drawn.append(DrawnSection(section: section, rows: shown))
+            remaining -= shown.count
+        }
+        return drawn
+    }
+
+    var body: some View {
+        VStack(spacing: Metrics.blockSpacing) {
+            header
+            ForEach(Self.drawnSections(of: gallery)) { drawn in
+                sectionView(drawn)
+            }
+        }
+        .padding(.horizontal, Metrics.margin)
+    }
+
+    // MARK: Header
+
+    /// Species collected and habitats complete in a glass card, and creatures raised and days
+    /// active in two under it (`GalleryHeaderView`). With every habitat complete none is closest to
+    /// done, so the card carries no nudge under its numbers, as the Gallery's does not.
+    private var header: some View {
+        VStack(spacing: Metrics.spacing) {
+            HStack(spacing: Metrics.spacing) {
+                fraction(
+                    gallery.speciesCollected,
+                    of: gallery.speciesTotal,
+                    label: Text("Onboarding.Concept.Phone.SpeciesCollected", bundle: .module)
+                )
+                fraction(
+                    gallery.habitatsComplete,
+                    of: gallery.habitatTotal,
+                    label: Text("Onboarding.Concept.Phone.HabitatsComplete", bundle: .module)
+                )
+            }
+            .padding(.vertical, Metrics.cardPadding)
+            .padding(.horizontal, 16)
+            .onboardingConceptPhoneGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous), .clear)
+            HStack(spacing: Metrics.spacing) {
+                stat(gallery.creaturesRaised, label: Text("Onboarding.Concept.Phone.Stats.CreaturesRaised", bundle: .module))
+                stat(gallery.daysActive, label: Text("Onboarding.Concept.Phone.Stats.DaysActive", bundle: .module))
+            }
+        }
+    }
+
+    /// "32/32" over its caption: the count large, the slash and the total small (`FractionStat`).
+    private func fraction(_ value: Int, of total: Int, label: Text) -> some View {
+        VStack(spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 1) {
+                Text(value, format: .number)
+                    .font(.title.bold())
+                    .monospacedDigit()
+                    .sceneOverlayForegroundStyle()
+                Text(verbatim: "/")
+                    .font(.subheadline)
+                    .sceneOverlayForegroundStyle(secondary: true)
+                Text(total, format: .number)
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .sceneOverlayForegroundStyle(secondary: true)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            caption(label)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// A lifetime count over its caption, in a glass card of its own (`StatPill`). Both counts are
+    /// well past one, so their captions are the plural ones.
+    private func stat(_ value: Int, label: Text) -> some View {
+        VStack(spacing: 4) {
+            Text(value, format: .number)
+                .font(.title2.bold())
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .sceneOverlayForegroundStyle()
+            caption(label)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Metrics.cardPadding)
+        .padding(.horizontal, 8)
+        .onboardingConceptPhoneGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous), .clear)
+    }
+
+    private func caption(_ label: Text) -> some View {
+        label
+            .font(.caption)
+            .sceneOverlayForegroundStyle(secondary: true)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Biomes
+
+    /// A biome's name and how much of it is collected, over the rows of its grid the screen shows
+    /// (`GallerySectionView`).
+    private func sectionView(_ drawn: DrawnSection) -> some View {
+        VStack(alignment: .leading, spacing: Metrics.spacing) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                sectionName(drawn.section.theme)
+                    .font(.title3.bold())
+                    .sceneOverlayForegroundStyle()
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: "\(drawn.section.collected)/\(drawn.section.total)")
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .sceneOverlayForegroundStyle(secondary: true)
                 Spacer(minLength: 0)
             }
+            grid(drawn.rows)
         }
-    }
-
-    /// "11 / 32" over "Species collected", the Gallery's header.
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(OnboardingConceptSample.speciesCollected, format: .number)
-                    .font(.largeTitle.bold().monospacedDigit())
-                Text(verbatim: "/")
-                    .font(.title2)
-                    .foregroundStyle(.secondary)
-                Text(OnboardingConceptSample.speciesTotal, format: .number)
-                    .font(.title2.monospacedDigit())
-                    .foregroundStyle(.secondary)
-            }
-            Text("Onboarding.Concept.Phone.SpeciesCollected", bundle: .module)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.systemBackground).opacity(0.55))
+    }
+
+    /// A biome's name, as the Gallery's section titles have it.
+    private func sectionName(_ theme: SpeciesTheme) -> Text {
+        switch theme {
+        case .freshwater:   Text("Onboarding.Concept.Phone.Section.Freshwater", bundle: .module)
+        case .tropicalReef: Text("Onboarding.Concept.Phone.Section.TropicalReef", bundle: .module)
+        case .deepSea:      Text("Onboarding.Concept.Phone.Section.DeepSea", bundle: .module)
+        case .satoyama:     Text("Onboarding.Concept.Phone.Section.Satoyama", bundle: .module)
+        case .amazon:       Text("Onboarding.Concept.Phone.Section.Amazon", bundle: .module)
         }
     }
 
-    /// Three columns of the Gallery's first slots, each drawn the way the Gallery draws it.
-    private var grid: some View {
-        let tiles = OnboardingConceptSample.galleryTiles
-        let rows = stride(from: 0, to: tiles.count, by: 3).map { Array(tiles[$0..<min($0 + 3, tiles.count)]) }
-        return VStack(alignment: .leading, spacing: 14) {
+    /// The rows, each cell pinned to the top of its row so a caption that wraps hangs below its
+    /// tile without pushing its neighbours down, as the Gallery's grid pins them.
+    private func grid(_ rows: [[OnboardingConceptSample.Gallery.Cell]]) -> some View {
+        VStack(alignment: .leading, spacing: Metrics.spacing) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(row, id: \.species.id) { tile in
-                        cell(species: tile.species, isCollected: tile.isCollected)
+                HStack(alignment: .top, spacing: Metrics.spacing) {
+                    ForEach(row) { cell in
+                        cellView(cell)
+                            .frame(width: Metrics.cellWidth)
                     }
                 }
             }
         }
     }
 
-    /// One slot: the grown creature on its biome's tint, at full strength once raised and dimmed
-    /// before, over its name.
-    private func cell(species: Species, isCollected: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-        return VStack(alignment: .leading, spacing: 8) {
-            ZStack {
-                shape.fill(Color.white.opacity(0.14))
-                LinearGradient(
-                    colors: species.theme.galleryGradientColors,
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .opacity(isCollected ? 0.5 : 0.28)
-                if let mature = species.growthStages.last, let art = species.image(.stage(mature)) {
-                    art
-                        .resizable()
-                        .scaledToFit()
-                        .padding(14)
-                        .opacity(isCollected ? 1 : 0.3)
-                } else {
-                    Image(systemName: species.symbolPlaceholder)
-                        .font(.system(size: 40, weight: .light))
-                        .foregroundStyle(.white)
-                        .opacity(isCollected ? 1 : 0.3)
-                }
-            }
-            .aspectRatio(1, contentMode: .fit)
-            .clipShape(shape)
-            species.displayNameText
-                .font(.caption.weight(isCollected ? .semibold : .regular))
-                .foregroundStyle(isCollected ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
+    // MARK: Cells
+
+    /// One slot, drawn as `GalleryCell` draws it: the grown creature on its biome's tint in clear
+    /// glass, at full strength once raised and dimmed before, a count in the corner once raised more
+    /// than once, and its name under it.
+    private func cellView(_ cell: OnboardingConceptSample.Gallery.Cell) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            tile(cell)
+                .frame(width: Metrics.cellWidth, height: Metrics.cellWidth)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            cell.species.displayNameText
+                .font(.caption.weight(cell.isCollected ? .semibold : .regular))
+                .sceneOverlayForegroundStyle(secondary: !cell.isCollected)
                 .lineLimit(2)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func tile(_ cell: OnboardingConceptSample.Gallery.Cell) -> some View {
+        ZStack {
+            LinearGradient(
+                colors: cell.species.theme.galleryGradientColors,
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .opacity(cell.isCollected ? 0.5 : 0.28)
+            sprite(cell)
+                .opacity(cell.isCollected ? 1 : 0.3)
+            if cell.timesRaised > 1 {
+                countBadge(cell.timesRaised)
+            }
+        }
+        .onboardingConceptPhoneGlass(in: RoundedRectangle(cornerRadius: 14, style: .continuous), .clear)
+    }
+
+    /// The grown creature in the colours its latest raising wore: a Shubunkin, a Marble, or its own.
+    @ViewBuilder
+    private func sprite(_ cell: OnboardingConceptSample.Gallery.Cell) -> some View {
+        if let mature = cell.species.growthStages.last,
+           let art = cell.species.image(.stage(mature), variant: cell.variantID) {
+            art
+                .resizable()
+                .scaledToFit()
+                .padding(14)
+        } else {
+            Image(systemName: cell.species.symbolPlaceholder)
+                .font(.system(size: 40, weight: .light))
+                .foregroundStyle(.white)
+                .symbolRenderingMode(.hierarchical)
+        }
+    }
+
+    /// "×3" in a dark capsule in the tile's bottom-right corner.
+    private func countBadge(_ count: Int) -> some View {
+        Text(verbatim: "×\(count)")
+            .font(.caption2.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.black.opacity(0.35), in: Capsule())
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            .padding(6)
+    }
+}
+
+/// The Gallery's open water (`GalleryBackground`): its gradient and light shaft, and its bubbles
+/// rising through it, the same emitters the Gallery runs at the same standard, thinned under
+/// Reduce Motion as the Gallery's are. A snapshot draws the gradient and the shaft alone, as it
+/// does for every live particle field.
+private struct OnboardingConceptGalleryWater: View {
+
+    static let palette: [Color] = (1...4).map { Color("Scene.OpenWater.Stop\($0)", bundle: .sharedUI) }
+    static let lightRays: LightRays = .twilight
+
+    let reduceMotion: Bool
+
+    var body: some View {
+        TankBackgroundView(
+            palette: Self.palette,
+            particle: ParticleConfig(kind: .bubbles),
+            lightRays: Self.lightRays,
+            reduceMotion: reduceMotion
+        )
     }
 }
 

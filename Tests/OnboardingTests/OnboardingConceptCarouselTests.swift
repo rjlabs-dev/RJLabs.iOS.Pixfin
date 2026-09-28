@@ -224,8 +224,11 @@ struct OnboardingConceptCarouselTests {
         #expect(snapshot.tankStepDelta == tankSteps)
         #expect(snapshot.tankStepDelta == 50_750)
         #expect(ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal) == 60_000)
-        // The creatures raised before it are the Gallery's, one of each species it counts.
-        #expect(snapshot.creaturesRaised == OnboardingConceptSample.speciesCollected)
+        // It is the tank after the creatures the Gallery counts, and carries the Gallery's counts.
+        let gallery = OnboardingConceptSample.gallery
+        #expect(tank.tankOrdinal == gallery.creaturesRaised + 1)
+        #expect(snapshot.creaturesRaised == gallery.creaturesRaised)
+        #expect(snapshot.daysActive == gallery.daysActive)
         for day in sample.tankDays {
             #expect(sample.history.steps(on: day.day) == day.count)
         }
@@ -363,20 +366,133 @@ struct OnboardingConceptCarouselTests {
         #expect(sample.walk.goal == pinned.walk.goal)
     }
 
-    /// The Gallery's grid is the catalog, biome by biome in the order every surface draws them,
-    /// so the phone's first nine tiles are the app's own first nine.
-    @Test("the Gallery on page one's phone is the catalog's first nine, some raised and some not")
-    func sampleGalleryIsTheCatalogsFirstNine() {
-        let repository = BundledSpeciesRepository()
-        let grid = SpeciesTheme.allCases.flatMap { repository.species(in: $0) }
-        let tiles = OnboardingConceptSample.galleryTiles
-        #expect(tiles.count == 9)
-        #expect(tiles.map { $0.species } == Array(grid.prefix(9)))
-        let raised = tiles.filter { $0.isCollected }.count
-        #expect(raised > 0 && raised < tiles.count)
-        #expect(raised <= OnboardingConceptSample.speciesCollected)
-        #expect(OnboardingConceptSample.speciesCollected < OnboardingConceptSample.speciesTotal)
-        #expect(OnboardingConceptSample.speciesTotal == repository.allSpecies().count)
+    /// The Gallery on the phone is the whole catalog in the Gallery's own sections - every biome in
+    /// the order every surface draws them, each biome's species in catalog order - and the reader has
+    /// raised every species in it, so every habitat is complete.
+    @Test("the Gallery on page one's phone is the whole catalog, every species collected")
+    func sampleGalleryHasEverySpecies() {
+        let catalog = BundledSpeciesRepository().allSpecies()
+        let gallery = OnboardingConceptSample.gallery
+        let sections = SpeciesCollection.make(catalog: catalog, records: []).sections
+        #expect(gallery.sections.map(\.theme) == sections.map(\.theme))
+        #expect(gallery.sections.map(\.theme) == SpeciesTheme.allCases)
+        #expect(gallery.sections.map { $0.cells.map(\.species.id) } == sections.map { $0.entries.map(\.species.id) })
+
+        #expect(gallery.speciesTotal == catalog.count)
+        #expect(gallery.speciesCollected == gallery.speciesTotal)
+        #expect(gallery.habitatTotal == SpeciesTheme.allCases.count)
+        #expect(gallery.habitatsComplete == gallery.habitatTotal)
+        #expect(gallery.sections.allSatisfy(\.isComplete))
+    }
+
+    /// The reader came back to a few species - the three Freshwater fish and the angelfish - and the
+    /// Gallery draws each species in the colours its latest raising wore: a Shubunkin goldfish, a
+    /// Marble betta, and every other in its own, the guppy included. Each colour is a morph its
+    /// species really has, drawn for every stage, so the tile shows the morph rather than falling
+    /// back to the species' own art.
+    @Test("the Gallery on page one's phone counts 38 creatures, each species in its latest one's colours")
+    func sampleGalleryCountsAndColours() throws {
+        let gallery = OnboardingConceptSample.gallery
+        let cells = gallery.sections.flatMap(\.cells)
+        func cell(_ id: String) throws -> OnboardingConceptSample.Gallery.Cell {
+            try #require(cells.first { $0.species.id == id }, "no \(id) in the catalog")
+        }
+
+        #expect(try cell("goldfish").timesRaised == 3)
+        #expect(try cell("betta").timesRaised == 3)
+        #expect(try cell("guppy").timesRaised == 2)
+        #expect(try cell("angelfish").timesRaised == 2)
+        #expect(cells.filter { $0.timesRaised > 1 }.count == OnboardingConceptSample.timesRaised.count)
+        #expect(cells.allSatisfy { $0.timesRaised >= 1 })
+        #expect(gallery.creaturesRaised == cells.reduce(0) { $0 + $1.timesRaised })
+        #expect(gallery.creaturesRaised == 38)
+
+        #expect(try cell("goldfish").variantID == "shubunkin")
+        #expect(try cell("betta").variantID == "marble")
+        #expect(try cell("guppy").variantID == nil)
+        #expect(cells.filter { $0.variantID != nil }.count == OnboardingConceptSample.latestColours.count)
+
+        let variants = BundledVariantRepository()
+        for id in OnboardingConceptSample.timesRaised.keys {
+            _ = try cell(id)
+        }
+        for (speciesID, variantID) in OnboardingConceptSample.latestColours {
+            let species = try cell(speciesID).species
+            #expect(variants.variants(forSpeciesID: speciesID).contains { $0.id == variantID }, "\(variantID) is not a \(speciesID) morph")
+            #expect(species.resolvesEveryStage(variant: variantID), "\(variantID) has no art for every stage")
+        }
+    }
+
+    /// Days active are the days the reader has been walking toward a creature: every day of the
+    /// history, and before it the rest of the creatures' steps on the tanks' own budgets, at the pace
+    /// of the week before the plan. Over the whole of it, the creatures and the betta's tank so far
+    /// come to a pace between that week's and today's goal, which is how the reader walks.
+    @Test("the Gallery on page one's phone has 516 days active: its creatures' steps at the reader's pace")
+    func sampleGalleryDaysActiveAreTheReadersPace() {
+        let gallery = OnboardingConceptSample.gallery
+        #expect(gallery.daysActive == 516)
+        #expect(gallery.daysActive == OnboardingConceptSample.daysActive(creaturesRaised: gallery.creaturesRaised))
+
+        let budgets = (1...gallery.creaturesRaised).reduce(0) { $0 + ProgressionBudgets.stepsBudget(forTankOrdinal: $1) }
+        #expect(budgets == 2_250_000)
+        let pace = (budgets + Self.sample.tank.tankStepDelta) / gallery.daysActive
+        #expect(pace >= 4_400, "\(pace) steps a day")
+        #expect(pace <= Self.sample.walk.goal, "\(pace) steps a day")
+
+        // A reader who had raised nothing yet would have been walking the history's days alone.
+        #expect(OnboardingConceptSample.daysActive(creaturesRaised: 0) == OnboardingConceptSample.dailySteps.count)
+    }
+
+    /// The Gallery's cells on the phone are as wide as the Gallery's adaptive grid makes them on a
+    /// phone that wide: as many columns of at least 100 pt as fit between the margins, 12 pt apart.
+    @Test("the Gallery's cells on page one's phone are the app's width on a phone that size")
+    func galleryCellsAreTheAppsWidth() {
+        let metrics = OnboardingConceptGalleryScreen.Metrics.self
+        let width = PhoneMockupGeometry.screen.width - 2 * metrics.margin
+        let columns = Int((width + metrics.spacing) / (100 + metrics.spacing))
+        #expect(columns == metrics.columns)
+        #expect(abs(metrics.cellWidth - (width - CGFloat(columns - 1) * metrics.spacing) / CGFloat(columns)) < 0.001)
+        #expect(abs(metrics.cellWidth - 122) < 0.001)
+    }
+
+    /// The phone shows the grid's first three rows, biome by biome, and nothing past them: the
+    /// Freshwater three, then the Amazon's first six, down to the piranha, the electric eel and the
+    /// silver arowana, whose names are the last thing above the tab bar.
+    @Test("the Gallery on page one's phone shows its first three rows, down to the piranha, eel and arowana")
+    func galleryShowsItsFirstThreeRows() {
+        let gallery = OnboardingConceptSample.gallery
+        let drawn = OnboardingConceptGalleryPage.drawnSections(of: gallery)
+        let rows = drawn.flatMap(\.rows)
+        let columns = OnboardingConceptGalleryScreen.Metrics.columns
+        let grid = gallery.sections.flatMap { section in
+            stride(from: 0, to: section.cells.count, by: columns).map {
+                Array(section.cells[$0..<min($0 + columns, section.cells.count)])
+            }
+        }
+        #expect(rows.count == OnboardingConceptGalleryScreen.Metrics.drawnRows)
+        #expect(rows.map { $0.map(\.id) } == grid.prefix(rows.count).map { $0.map(\.id) })
+        #expect(drawn.map(\.section.theme) == [.freshwater, .amazon])
+        #expect(rows.last?.map(\.id) == ["piranha", "electric-eel", "silver-arowana"])
+    }
+
+    /// The Gallery's page on the phone, header and rows, fits above the tab bar in every language.
+    /// A page taller than the room it rests in lifts to end clear of the bar, sliding the header's
+    /// top further under the nav bar, so what this checks is that no language lifts it past
+    /// `maxLift`, where the header's numbers would reach the bar. The tall ones are English, where
+    /// "Amazon river dolphin" wraps at a cell this narrow, and Japanese and Chinese, whose fonts set
+    /// every line taller.
+    @Test("the Gallery's page on page one's phone fits above the tab bar, in every language",
+          arguments: SnapshotLanguage.allCases)
+    func galleryPageFitsAboveTheTabBar(language: SnapshotLanguage) throws {
+        let height = try #require(Self.idealHeight(width: PhoneMockupGeometry.screen.width, language: language) {
+            OnboardingConceptGalleryPage(gallery: OnboardingConceptSample.gallery)
+                .dynamicTypeSize(.large)
+        })
+        let metrics = OnboardingConceptGalleryScreen.Metrics.self
+        #expect(
+            height <= metrics.pageRoom + metrics.maxLift,
+            "In \(language.label) the Gallery's page is \(height) pt, with \(metrics.pageRoom) pt where it rests"
+        )
     }
 
     /// The line under the tank's walk is the tank's own projection for this tank and walk: the
