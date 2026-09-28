@@ -386,22 +386,33 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
 
 // MARK: - Mock (memory-based, no HealthKit / no storage)
 
-/// In-memory `HealthKitService` for development and tests. Holds a mutable
-/// cumulative step count behind a `Mutex` (no `HKHealthStore`) and never
-/// presents a system permission sheet — `requestAuthorization()` simply
-/// returns `true`. The steps it generates are still written through
+/// In-memory `HealthKitService` for development and tests. Holds the steps it
+/// has "walked" behind a `Mutex` (no `HKHealthStore`) and never presents a
+/// system permission sheet — `requestAuthorization()` simply returns `true`.
+/// The steps it generates are still written through
 /// `@Shared(.currentLifetimeSteps)`, so in a DEBUG build they persist across
 /// relaunch like in any other build. Seed the steps bar in dev via
-/// `setSteps(_:)`.
+/// `setSteps(_:)`, and move a running tank via `setSteps(_:since:)`.
 public final class MockHealthKitService: HealthKitService, Sendable {
 
     // Process-wide mock state (formerly instance state behind a `static let
     // shared`). Static so a fresh `MockHealthKitService()` — the DEBUG liveValue
     // — and the launch-time `setSteps(_:)` seed reach the same store with no
     // singleton.
-    private static let steps = Mutex<Int>(0)
+    private static let walked = Mutex<[WalkedSteps]>([])
     private static let stepsRamp = Mutex<StepsRamp?>(nil)
     private static let curatedHistoryRequested = Mutex<Bool>(false)
+
+    /// A batch of steps the mock has walked, dated when it was written.
+    ///
+    /// Dated so that a read from a start date counts only what was walked after it, which is
+    /// what HealthKit's samples do. The mock used to keep one total and give it back for any
+    /// start at all, so a tank started after a walk - a new tank after a finished one - read the
+    /// whole of a walk it had never seen, and opened with its bar most of the way full.
+    private struct WalkedSteps: Sendable {
+        let date: Date
+        let count: Int
+    }
 
     /// A climb of the step count on a fixed schedule, armed by a marketing-video seed so the steps
     /// bar fills on camera. Scheduled against the clock rather than started by a stream, so an
@@ -424,10 +435,29 @@ public final class MockHealthKitService: HealthKitService, Sendable {
 
     public init() {}
 
-    /// Dev/test seed — sets the in-memory cumulative step count. The next
-    /// `cumulativeSteps` / `stepUpdates` reflects it.
+    /// Dev/test seed - makes `count` the whole of what the mock has walked, dated now. The next
+    /// `cumulativeSteps` / `stepUpdates` reflects it for any tank that started before now, which
+    /// every seed's does: they back-date their tanks.
     public static func setSteps(_ count: Int) {
-        steps.withLock { $0 = count }
+        walked.withLock { $0 = [WalkedSteps(date: Date(), count: count)] }
+    }
+
+    /// Makes the steps walked since `start` come to `count`, keeping what was walked before it -
+    /// an earlier tank's walk, which still counts toward the day. For Settings' DEBUG section,
+    /// which moves the running tank: `start` is when that tank started.
+    public static func setSteps(_ count: Int, since start: Date) {
+        let now = Date()
+        walked.withLock { batches in
+            batches.removeAll { $0.date >= start }
+            batches.append(WalkedSteps(date: max(now, start), count: count))
+        }
+    }
+
+    /// Everything the mock has walked since `start`.
+    private static func walkedSteps(since start: Date) -> Int {
+        walked.withLock { batches in
+            batches.lazy.filter { $0.date >= start }.reduce(0) { $0 + $1.count }
+        }
     }
 
     /// Dev seed - reads the curated history for the rest of the process (`usesCuratedHistory`),
@@ -452,7 +482,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// Marketing-video seed — schedules a climb from the stored count to `target`, starting `delay`
     /// from now and lasting `duration`. Every `stepUpdates` stream opened before it ends follows it.
     public static func rampSteps(to target: Int, after delay: Duration, over duration: Duration) {
-        let from = steps.withLock { $0 }
+        let from = walkedSteps(since: .distantPast)
         stepsRamp.withLock {
             $0 = StepsRamp(from: from, target: target, start: .now + delay, duration: duration)
         }
@@ -495,15 +525,13 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         // wants an essentially-unwalked tank leaves one step rather than none, for
         // exactly this reason (`AppLaunch`'s whole-walk seed says so at its call site).
         guard !UserDefaults.standard.bool(forKey: "uitest-deny-permissions") else { return 0 }
-        return Self.steps.withLock { $0 }
+        return Self.walkedSteps(since: startDate)
     }
 
-    /// Mock semantics: the in-memory store carries a single cumulative
-    /// total, not per-day deltas, so the bar series is honest about what
-    /// the mock knows — every day in the window is zero except today, which
-    /// carries the full cumulative count. The DEBUG ±5,000 step controls
-    /// bump that total via `setSteps(_:)`; only today's bar moves. Walks
-    /// the calendar day-by-day so the returned array length matches
+    /// Mock semantics: each day carries the steps walked on it, which in practice is all of them
+    /// on today - the mock only walks when something writes to it, and nothing back-dates a
+    /// write. So the bar series is honest about what the mock knows: every day in the window is
+    /// zero except today. Walks the calendar day-by-day so the returned array length matches
     /// `(to - from) / 1 day` exactly, mirroring the live impl's contract.
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
@@ -511,46 +539,56 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         if Self.usesCuratedHistory {
             return Self.curatedStepsSeries(from: from, to: to, calendar: calendar)
         }
-        // Deny flag zeroes the series too (see `cumulativeSteps`).
-        let total = UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
-            ? 0
-            : Self.steps.withLock { $0 }
-        let todayStart = calendar.startOfDay(for: Date())
+        return Self.walkedSeries(since: .distantPast, from: from, to: to, calendar: calendar)
+    }
+
+    /// The running tank's days, as the mock knows them: each day's steps walked since `start`,
+    /// so a walk from before the tank - an earlier tank's - is not counted as this one's. The
+    /// curated history is whole days, so there the first day is cut to the part of it after
+    /// `start` (`curatedStepsSeries(since:to:calendar:now:)`).
+    public func dailySteps(since start: Date, to: Date) async throws -> [DayCount] {
+        let calendar = Calendar.current
+        if Self.usesCuratedHistory {
+            return Self.curatedStepsSeries(since: start, to: to, calendar: calendar)
+        }
+        return Self.walkedSeries(
+            since: start,
+            from: calendar.startOfDay(for: start),
+            to: to,
+            calendar: calendar
+        )
+    }
+
+    /// Each day from `from` to `to`, carrying the steps walked on it since `start`. The deny flag
+    /// zeroes the series too (see `cumulativeSteps`).
+    private static func walkedSeries(
+        since start: Date,
+        from: Date,
+        to: Date,
+        calendar: Calendar
+    ) -> [DayCount] {
+        let batches: [WalkedSteps] = UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
+            ? []
+            : walked.withLock { all in all.filter { $0.date >= start } }
         var counts: [DayCount] = []
         var cursor = from
         while cursor < to {
-            let isToday = calendar.isDate(cursor, inSameDayAs: todayStart)
-            counts.append(DayCount(
-                day: DayKey(cursor, calendar: calendar),
-                count: isToday ? total : 0
-            ))
+            let steps = batches.lazy
+                .filter { calendar.isDate($0.date, inSameDayAs: cursor) }
+                .reduce(0) { $0 + $1.count }
+            counts.append(DayCount(day: DayKey(cursor, calendar: calendar), count: steps))
             guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
             cursor = next
         }
         return counts
     }
 
-    /// The running tank's days, as the mock knows them.
-    ///
-    /// Its one total already means "since the tank began" - it is what `cumulativeSteps(since:)`
-    /// answers whatever the start - and it sits on today, so the first day needs no cutting: the
-    /// honest one-day series, from the first day's midnight. The curated history is whole days, so
-    /// there the first day is cut to the part of it after `start` (`curatedStepsSeries(since:to:
-    /// calendar:now:)`).
-    public func dailySteps(since start: Date, to: Date) async throws -> [DayCount] {
-        let calendar = Calendar.current
-        if Self.usesCuratedHistory {
-            return Self.curatedStepsSeries(since: start, to: to, calendar: calendar)
-        }
-        return try await dailySteps(from: calendar.startOfDay(for: start), to: to)
-    }
-
-    /// Yields the stored count once and finishes - unless the `steps-completion` video seed scheduled
-    /// a climb that has not ended yet, in which case the stream stays open and follows it. The
-    /// stored total moves with the climb, so `cumulativeSteps` and the Progress tab's reads agree
-    /// with the bar mid-take.
+    /// Yields the steps walked since `startDate` once and finishes - unless the `steps-completion`
+    /// video seed scheduled a climb that has not ended yet, in which case the stream stays open and
+    /// follows it. The walked steps move with the climb, so `cumulativeSteps` and the Progress
+    /// tab's reads agree with the bar mid-take.
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
-        let current = Self.steps.withLock { $0 }
+        let current = Self.walkedSteps(since: startDate)
         guard let ramp = Self.stepsRamp.withLock({ $0 }), ContinuousClock.now < ramp.end else {
             return AsyncStream { continuation in
                 continuation.yield(current)
@@ -568,7 +606,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
                     let now = clock.now
                     let count = ramp.count(at: now)
                     if count != last {
-                        Self.steps.withLock { $0 = count }
+                        Self.setSteps(count)
                         continuation.yield(count)
                         last = count
                     }

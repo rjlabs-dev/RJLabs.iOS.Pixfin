@@ -539,9 +539,35 @@ public struct TankFeature {
         /// the tank cannot move at all: the steps bar is pinned at 0, and steps are
         /// the only thing that grows the creature or completes the tank. Suppressed
         /// on a completed tank, which has nothing left to gate.
+        ///
+        /// Never shown in the running app of a development build
+        /// (`hidesStepsConnectPromptInDevelopment`), and since every reader of the
+        /// prompt reads it here, its impression is never counted there either.
         public var showsStepsConnectPrompt: Bool {
-            phase == .active && !canReadSteps
+            #if DEBUG
+            if Self.hidesStepsConnectPromptInDevelopment { return false }
+            #endif
+            return phase == .active && !canReadSteps
         }
+
+        #if DEBUG
+        /// Whether this is the running app of a development build, which never shows the
+        /// connect prompt.
+        ///
+        /// A DEBUG build reads Health from `MockHealthKitService`, and the mock's only answer
+        /// to "can steps be read" is whether it holds any. Every process starts it with none,
+        /// so a fresh tank and every relaunch read as no access, and the prompt would sit
+        /// under every tank saying something that is not true of anybody. Steps reach a tank
+        /// there through the DEBUG section at the foot of Settings instead.
+        ///
+        /// Keyed on the dependency context rather than on the build alone, because every test
+        /// builds in DEBUG too: `.test` keeps the prompt where the reducer and snapshot suites
+        /// cover it, and `.live` is the app itself.
+        static var hidesStepsConnectPromptInDevelopment: Bool {
+            @Dependency(\.context) var context
+            return context == .live
+        }
+        #endif
 
         /// Whether the connect prompt is on a tank screen someone is looking at, which is
         /// the condition its impression is counted on when an access answer turns it on.
@@ -849,6 +875,14 @@ public struct TankFeature {
             variantID: String?
         )
 
+        #if DEBUG
+        /// Development builds only: puts the tank back to its first day - the same creature,
+        /// name, colour morph, theme and scene, with no steps and not complete. Sent by the app
+        /// root for the DEBUG section at the foot of Settings, by way of
+        /// `TankNavigationStackFeature.State.debugResetTank()`.
+        case debugResetTank
+        #endif
+
         // Child reducers / presentations
         case progression(ProgressionFeature.Action)
         case simulation(CreatureSimulationFeature.Action)
@@ -1154,6 +1188,44 @@ extension TankFeature {
                 )
             }
             return .none
+
+        #if DEBUG
+        case .debugResetTank:
+            guard let tank = state.currentTank else { return .none }
+            // A new tank carrying the old one's creature, rather than the old one edited in
+            // place, so everything that keys on the tank boundary treats it as a fresh start:
+            // the drawn bar snaps to empty instead of travelling backwards, the scene is rebuilt
+            // around the first stage, progression's crossing memory starts over so every
+            // stage-up plays again, and HealthSync re-anchors at the new start (the app root
+            // sends that). The ordinal is kept, so the budget is the one this tank was walking
+            // toward and the count of tanks started does not move.
+            //
+            // No `tankStarted` delegate, and no `tankReportAlreadyMade`: this view stays
+            // mounted, since there is a tank on both sides, and nobody created a tank.
+            let reset = Tank(
+                id: uuid(),
+                startedAt: now,
+                tankStartStepsSnapshot: 0,
+                tankOrdinal: tank.tankOrdinal,
+                companionSpecies: tank.companionSpecies,
+                journeyID: tank.journeyID,
+                growthSegmentsPerBar: tank.growthSegmentsPerBar,
+                stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
+                companionName: tank.companionName,
+                variantID: tank.variantID
+            )
+            state.$currentTank.withLock { $0 = reset }
+            state.$lifetimeSteps.withLock { $0 = 0 }
+            return .merge(
+                .send(.progression(.tankStarted(reset))),
+                // Ends any transformation still owed to the tank being replaced. A tank
+                // finished from Settings and never looked at has its completion bloom parked,
+                // waiting for the tank to be on screen, and it would otherwise play over the
+                // first stage of this one.
+                .send(.simulation(.stageTransitionFinished)),
+                readDailyWalk(state: state)
+            )
+        #endif
 
         // MARK: Sheet reveals
 

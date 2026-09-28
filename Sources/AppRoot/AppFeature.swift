@@ -14,6 +14,10 @@ import HealthSync
 import Models
 import Paywall
 import Progress
+#if DEBUG
+// `ProgressionBudgets`, for the budget the DEBUG section's "Finish the tank" walks a tank to.
+import Progression
+#endif
 import WhatsNew
 import SharedUI
 import Settings
@@ -229,6 +233,11 @@ public struct AppFeature {
     @Dependency(\.continuousClock)     var clock
     // Only for the day the plan's start is seated on.
     @Dependency(\.date.now)            var now
+    #if DEBUG
+    // Only for Settings' DEBUG section, which keeps the development build's HealthKit mock
+    // holding the steps it hands the tank.
+    @Dependency(\.healthKitService)    var healthKitService
+    #endif
 
     private enum CancelID: Hashable {
         /// The tour's hand-off waiting on the launch restore. Cancelled when the restore
@@ -340,6 +349,33 @@ public struct AppFeature {
             .send(.progress(.refreshStepsAccess))
         )
     }
+
+    #if DEBUG
+    /// Hands `tank` `steps` as its step count, for Settings' DEBUG section, by the path an
+    /// observer delivery takes: into HealthSync, which writes the shared count, reloads the
+    /// widget and tells the tank. So the tank takes it the way it takes a real walk - held while
+    /// nobody is looking at it, and travelled to, stage-ups and all, when somebody comes back.
+    ///
+    /// The development build's HealthKit mock is made to agree first, as the steps walked since
+    /// the tank started. Every read HealthSync makes re-derives from the mock, so a count it
+    /// disagreed with would be read straight back over the one delivered - on the next return
+    /// to the foreground at the latest. Only when the mock is the service in use: it is in the
+    /// app, and never in a test, where its steps would be state shared by the whole process.
+    ///
+    /// Access is asked again afterwards, because the mock answers it from whether it holds any
+    /// steps: a tank that had none so far starts reading as connected, which arms the observer
+    /// and draws today's walk under the bar.
+    private func deliverDebugSteps(_ steps: Int, to tank: Tank) -> Effect<Action> {
+        .concatenate(
+            .run { [healthKitService, start = tank.startedAt] _ in
+                guard healthKitService is MockHealthKitService else { return }
+                MockHealthKitService.setSteps(steps, since: start)
+            },
+            .send(.healthSync(.stepCountReceived(steps))),
+            .send(.healthSync(.refreshAccess))
+        )
+    }
+    #endif
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -739,6 +775,34 @@ public struct AppFeature {
                 state.settings.reduce(stepsAccessible: canReadSteps)
                 return state.tank.tank.reduce(canReadSteps: canReadSteps)
                     .map { .tank(.tank($0)) }
+
+            #if DEBUG
+            // Settings' DEBUG section, which exists only in development builds. Settings can
+            // reach neither the tank nor its step count, so its three rows arrive here as
+            // requests - cross-tab work, which is this reducer's.
+
+            // Back to the tank's first day. Nothing is taken off the mock: it counts only what
+            // was walked after a tank started, and the reset tank starts now, so the observer
+            // HealthSync re-anchors on it reads no steps - while the day keeps the walk it had,
+            // as it would for a real new tank.
+            case .settings(.delegate(.debugResetTankRequested)):
+                guard state.tank.tank.currentTank != nil else { return .none }
+                let reset = state.tank.debugResetTank().map { Action.tank(.tank($0)) }
+                return .concatenate(reset, .send(.healthSync(.reanchor)))
+
+            case let .settings(.delegate(.debugAddStepsRequested(steps))):
+                guard let tank = state.tank.tank.currentTank, !tank.isCompleted else { return .none }
+                return deliverDebugSteps(state.tank.tank.lifetimeSteps + steps, to: tank)
+
+            // To the end of the budget, which the tank takes as it takes any delivery that
+            // fills its bar: it completes. Never below the count it already has, since a
+            // delivery that moved the count back would draw the creature younger.
+            case .settings(.delegate(.debugFinishTankRequested)):
+                guard let tank = state.tank.tank.currentTank, !tank.isCompleted else { return .none }
+                let budget = tank.tankStartStepsSnapshot
+                    + ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
+                return deliverDebugSteps(max(budget, state.tank.tank.lifetimeSteps), to: tank)
+            #endif
 
             default:
                 return .none

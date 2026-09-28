@@ -182,6 +182,15 @@ public struct SettingsFeature {
         case onboarding(PresentationAction<OnboardingFeature.Action>)
         case feedback(PresentationAction<FeedbackFeature.Action>)
 
+        #if DEBUG
+        /// The DEBUG section's three rows (`SettingsDebugSection`). Each is handed to the app
+        /// root as a request, since the tank and its step count belong to features Settings
+        /// cannot reach. Untracked: they exist only in development builds.
+        case debugResetTankTapped
+        case debugAddStepsTapped
+        case debugFinishTankTapped
+        #endif
+
         case delegate(Delegate)
     }
 
@@ -209,6 +218,18 @@ public struct SettingsFeature {
         /// it: the tour can be closed from the notifications page after granting Health,
         /// and a re-read that finds nothing new costs one read and changes nothing.
         case onboardingReplayClosed
+
+        #if DEBUG
+        /// Development builds only: put the running tank back to its first day - the same
+        /// creature, with no steps and not complete.
+        case debugResetTankRequested
+        /// Development builds only: deliver this many more steps to the running tank, the
+        /// way a HealthKit update would.
+        case debugAddStepsRequested(Int)
+        /// Development builds only: walk the running tank to the end of its step budget,
+        /// which completes it.
+        case debugFinishTankRequested
+        #endif
     }
 
     @Dependency(\.healthKitService)     var healthKitService
@@ -390,6 +411,17 @@ public struct SettingsFeature {
 
             case .feedback:
                 return .none
+
+            #if DEBUG
+            case .debugResetTankTapped:
+                return .send(.delegate(.debugResetTankRequested))
+
+            case .debugAddStepsTapped:
+                return .send(.delegate(.debugAddStepsRequested(Self.debugStepsPerTap)))
+
+            case .debugFinishTankTapped:
+                return .send(.delegate(.debugFinishTankRequested))
+            #endif
 
             case .delegate:
                 return .none
@@ -593,6 +625,15 @@ extension SettingsFeature {
     }
 }
 
+#if DEBUG
+extension SettingsFeature {
+
+    /// How many steps the DEBUG section's add-steps row delivers per tap. Its label reads
+    /// this too, so the two cannot disagree.
+    static let debugStepsPerTap = 5_000
+}
+#endif
+
 // MARK: - View
 
 public struct SettingsView: View {
@@ -606,7 +647,21 @@ public struct SettingsView: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
+                #if DEBUG
+                // The last section, and outside `SettingsScreenContent` on purpose: that view is
+                // what the snapshot suites render, and every test builds in DEBUG, so inside it
+                // this section would sit at the foot of every Settings baseline.
+                VStack(spacing: 0) {
+                    SettingsScreenContent(store: store)
+                    // No top padding: the content above already ends on its own 24 pt, which
+                    // is the gap between any two sections.
+                    SettingsDebugSection(store: store)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 24)
+                }
+                #else
                 SettingsScreenContent(store: store)
+                #endif
             }
             .background(.background)
             .accessibilityIdentifier(AccessibilityID.Settings.root)
@@ -920,12 +975,23 @@ struct SettingsScreenContent: View {
 
 struct SettingsSection<Content: View>: View {
 
-    let headerKey: LocalizedStringKey
+    let header: Text
     @ViewBuilder var content: () -> Content
+
+    init(headerKey: LocalizedStringKey, @ViewBuilder content: @escaping () -> Content) {
+        self.init(header: Text(headerKey, bundle: .module), content: content)
+    }
+
+    /// For a header that is not a catalog string: the DEBUG section's, which never ships and so
+    /// is never translated.
+    init(header: Text, @ViewBuilder content: @escaping () -> Content) {
+        self.header = header
+        self.content = content
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(headerKey, bundle: .module)
+            header
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
@@ -970,7 +1036,7 @@ private extension View {
 struct SettingsRow<Trailing: View>: View {
 
     let icon: String
-    let titleKey: LocalizedStringKey
+    let title: Text
     /// When `false`, the row drops its chevron and blocks taps so the
     /// content reads as a read-only status row, for a state with nothing to
     /// act on. Same visual
@@ -987,8 +1053,26 @@ struct SettingsRow<Trailing: View>: View {
         onTap: @escaping () -> Void,
         @ViewBuilder trailing: @escaping () -> Trailing
     ) {
+        self.init(
+            icon: icon,
+            title: Text(titleKey, bundle: .module),
+            isInteractive: isInteractive,
+            onTap: onTap,
+            trailing: trailing
+        )
+    }
+
+    /// For a title that is not a catalog string: the DEBUG section's, which never ships and so
+    /// is never translated.
+    init(
+        icon: String,
+        title: Text,
+        isInteractive: Bool = true,
+        onTap: @escaping () -> Void,
+        @ViewBuilder trailing: @escaping () -> Trailing
+    ) {
         self.icon = icon
-        self.titleKey = titleKey
+        self.title = title
         self.isInteractive = isInteractive
         self.onTap = onTap
         self.trailing = trailing
@@ -1002,7 +1086,7 @@ struct SettingsRow<Trailing: View>: View {
                     .foregroundStyle(.tint)
                     .frame(width: 28)
                     .accessibilityHidden(true)
-                Text(titleKey, bundle: .module)
+                title
                     .font(.body)
                     .foregroundStyle(.primary)
                     .settingsRowTitleWraps()
@@ -1037,6 +1121,20 @@ extension SettingsRow where Trailing == EmptyView {
         self.init(
             icon: icon,
             titleKey: titleKey,
+            isInteractive: isInteractive,
+            onTap: onTap
+        ) { EmptyView() }
+    }
+
+    init(
+        icon: String,
+        title: Text,
+        isInteractive: Bool = true,
+        onTap: @escaping () -> Void
+    ) {
+        self.init(
+            icon: icon,
+            title: title,
             isInteractive: isInteractive,
             onTap: onTap
         ) { EmptyView() }

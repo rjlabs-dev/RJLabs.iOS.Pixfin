@@ -501,6 +501,22 @@ public struct TankNavigationStackFeature {
             tank.morphOffer?.selectedVariantID = variantID
             return tank.morphOffer != nil
         }
+
+        #if DEBUG
+        /// Development builds only: puts the tank back to its first day
+        /// (`TankFeature.Action.debugResetTank`), for the DEBUG section at the foot of Settings.
+        ///
+        /// Closes a new-tank flow left open over the tank first. "Start a new tank" pushes that
+        /// flow over a finished tank, and with the tank running again under it the flow's
+        /// confirm would replace a running tank - the abandonment `openNewTankFlow` refuses to
+        /// open a flow for.
+        public mutating func debugResetTank() -> Effect<TankFeature.Action> {
+            guard tank.currentTank != nil else { return .none }
+            path = StackState()
+            pendingPreferredSpecies = nil
+            return .send(.debugResetTank)
+        }
+        #endif
     }
 
     public enum Action {

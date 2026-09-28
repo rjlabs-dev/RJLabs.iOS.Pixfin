@@ -682,6 +682,14 @@ public enum AccessibilityID {
         /// Its segments carry no ids of their own, so a UI test picks one by index, never by
         /// its label, which is translated.
         public static let widgetGuideTabs = "settings.widget-guide-sheet.tabs"
+
+        #if DEBUG
+        /// The DEBUG section's rows, the last section of Settings in a development build and
+        /// absent from every other. Each is a `Button`.
+        public static let debugResetTank = "settings.debug.reset-tank"
+        public static let debugAddSteps = "settings.debug.add-steps"
+        public static let debugFinishTank = "settings.debug.finish-tank"
+        #endif
     }
 
     /// `FeedbackFeature` — the feedback sheet reached from Settings → Send feedback.
