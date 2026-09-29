@@ -30,7 +30,6 @@ struct OnboardingMeetLayoutTests {
     /// the shell's top band and its pinned bar.
     private static let phonePage: CGFloat = 596
     private static let spacing = MeetLayout.Metrics.spacing
-    private static let barGap = MeetLayout.Metrics.barGap
 
     /// A wide creature and a tall one at their phone sizes, from the shapes of two real first
     /// stages: the goldfish's hatchling, fitted by the box's width, and the jellyfish's polyp,
@@ -234,35 +233,49 @@ struct OnboardingMeetLayoutTests {
 
     // MARK: With the bar
 
-    /// With room to spare the creature keeps its size over the bar, the bar sits its own gap
-    /// under it at its own height, and the headline the page's spacing under the bar. The block
-    /// is centred.
-    @Test("with the bar and room to spare, the creature keeps its size and the bar sits between it and the copy")
-    func barSitsBetweenTheCreatureAndTheCopy() {
+    /// With room to spare the creature keeps its size over the bar, and the page's room is shared
+    /// out in four equal gaps: so the creature is centred between the top of the page and the bar,
+    /// and the copy between the bar and the bottom of the page, which is the top of Let's go.
+    @Test("with the bar, the creature is centred above it and the copy below it")
+    func barCentresTheCreatureAboveAndTheCopyBelow() {
         let plan = Self.plan(barHeight: Self.bar)
         #expect(plan.creature == Self.tall)
-        #expect(plan.barGap == Self.barGap)
         #expect(plan.barHeight == Self.bar)
-        #expect(plan.barWidth == MeetLayout.Metrics.barWidth)
-        #expect(plan.gap == Self.spacing)
         #expect(plan.height == Self.phonePage)
-        let block = plan.creature.height + plan.barGap + plan.barHeight + plan.gap + plan.copyHeight
-        let below = plan.height - plan.blockTop - block
-        #expect(abs(plan.blockTop - below) < 0.001)
+
+        let barTop = plan.blockTop + plan.creature.height + plan.barGap
+        let aboveCreature = plan.blockTop
+        let belowCreature = barTop - plan.blockTop - plan.creature.height
+        #expect(abs(aboveCreature - belowCreature) < 0.001)
+
+        let barBottom = barTop + plan.barHeight
+        let aboveCopy = plan.gap
+        let belowCopy = plan.height - barBottom - plan.gap - plan.copyHeight
+        #expect(abs(aboveCopy - belowCopy) < 0.001)
     }
 
-    /// The creature gives way first: a crowded page shrinks it, at its proportions, while the bar
-    /// and the gaps around it keep their sizes. A bar that shrank would be harder to drag.
+    /// The bar is as wide as Let's go under it: the page less its margins, on a phone, an iPad
+    /// and a Split View column alike.
+    @Test("the bar spans the page less its margins, as Let's go does")
+    func barSpansThePage() {
+        for width: CGFloat in [Self.phoneWidth, 1024, 300] {
+            #expect(MeetLayout.barWidth(forPageWidth: width) == width - 2 * MeetLayout.Metrics.horizontalMargin)
+        }
+        #expect(Self.plan(barHeight: Self.bar).barWidth == Self.phoneWidth - 2 * MeetLayout.Metrics.horizontalMargin)
+    }
+
+    /// The creature gives way first: a crowded page shrinks it, at its proportions, down to the
+    /// room the bar, the copy and four of the page's least gaps leave. The bar keeps its height.
     @Test("a crowded page shrinks the creature over the bar, and the bar keeps its height")
     func crowdedPageShrinksTheCreatureNotTheBar() {
         let room: CGFloat = 150
-        let pageHeight = Self.copy + Self.bar + 3 * Self.spacing + Self.barGap + room
+        let pageHeight = Self.copy + Self.bar + 4 * MeetLayout.Metrics.barPageGap + room
         let plan = Self.plan(pageHeight: pageHeight, barHeight: Self.bar)
         #expect(abs(plan.creature.height - room) < 0.001)
         #expect(abs(plan.creature.width / plan.creature.height - Self.tall.width / Self.tall.height) < 0.001)
         #expect(plan.barHeight == Self.bar)
-        #expect(plan.barGap == Self.barGap)
-        #expect(plan.gap == Self.spacing)
+        #expect(abs(plan.barGap - MeetLayout.Metrics.barPageGap) < 0.001)
+        #expect(abs(plan.gap - MeetLayout.Metrics.barPageGap) < 0.001)
         // Exactly the page, not a rounding hair past it, which would send the meet page to its
         // page without the bar.
         #expect(plan.height == pageHeight)
@@ -275,7 +288,7 @@ struct OnboardingMeetLayoutTests {
     @Test("over the bar, a creature with too little room keeps its smallest size and the page overflows")
     func tooLittleRoomOverTheBarOverflows() {
         let least = MeetLayout.Metrics.minimumLongestEdge
-        let pageHeight = Self.copy + Self.bar + 3 * Self.spacing + Self.barGap + least - 1
+        let pageHeight = Self.copy + Self.bar + 4 * MeetLayout.Metrics.barPageGap + least - 1
         let plan = Self.plan(pageHeight: pageHeight, barHeight: Self.bar)
         #expect(abs(max(plan.creature.width, plan.creature.height) - least) < 0.001)
         #expect(plan.barHeight == Self.bar)
@@ -288,23 +301,12 @@ struct OnboardingMeetLayoutTests {
         #expect(alone.height == pageHeight)
     }
 
-    /// On an iPad the gap between the creature and the bar grows with the creature, as the gap
-    /// above the headline does, and the bar grows wider with the picture; a page narrower than
-    /// that - a Split View column - narrows it to the page's margins. The bar's height is its own.
-    @Test("the bar grows with the picture on an iPad, and narrows to the page's margins")
-    func barGrowsWithThePicture() {
-        #expect(MeetLayout.barWidth(forPageWidth: Self.phoneWidth, pictureScale: 1) == MeetLayout.Metrics.barWidth)
-        #expect(MeetLayout.barWidth(forPageWidth: 1024, pictureScale: 2) == 2 * MeetLayout.Metrics.barWidth)
-        let narrow: CGFloat = 300
-        #expect(
-            MeetLayout.barWidth(forPageWidth: narrow, pictureScale: 2) == narrow - 2 * MeetLayout.Metrics.horizontalMargin
-        )
-
+    /// On an iPad the creature over the bar grows with the picture, as it does alone.
+    @Test("an iPad grows the creature over the bar")
+    func iPadGrowsTheCreatureOverTheBar() {
         let scale: CGFloat = 2.07
         let plan = Self.plan(pageHeight: 1190, copyHeight: 97, width: 1024, pictureScale: scale, barHeight: Self.bar)
         #expect(abs(plan.creature.height - Self.tall.height * scale) < 0.001)
-        #expect(abs(plan.barGap - Self.barGap * scale) < 0.001)
-        #expect(abs(plan.gap - Self.spacing * scale) < 0.001)
         #expect(plan.barHeight == Self.bar)
     }
 

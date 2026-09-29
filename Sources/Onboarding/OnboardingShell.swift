@@ -950,8 +950,8 @@ struct OnboardingConceptControls: View {
 /// pages', the meet page's Let's go, the how-it-helps, different and rating pages' Continue and
 /// the commit page's Let's go.
 ///
-/// **Page one's Get started and the companion and naming pages' Continue play a haptic as they
-/// are pressed** (`forwardPattern` over `forwardImpact`). It is played by the bar rather than by
+/// **Page one's Get started, the companion and naming pages' Continue and the meet page's Let's go
+/// play a haptic as they are pressed** (`forwardPattern` over `forwardImpact`). It is played by the bar rather than by
 /// any of the buttons, since each button goes in the same update as the press that moves the tour
 /// on, and a haptic tied to a view on its way out may never play; the bar stays.
 struct OnboardingStepControls: View {
@@ -963,7 +963,7 @@ struct OnboardingStepControls: View {
     /// The commit page's water, which its hold button moves (`OnboardingScreenContent`).
     @Binding var commitWater: OnboardingCommitWater
 
-    /// What Get started and the companion and naming pages' Continue play, together: iOS's success
+    /// What Get started, the companion and naming pages' Continue and Let's go play, together: iOS's success
     /// pattern with a heavy impact under it, the pair a tank plays as it completes
     /// (`HapticsService.celebrate()`). By product call: a heavy impact alone read as too slight
     /// for the press that moves the tour on.
@@ -1019,12 +1019,13 @@ struct OnboardingStepControls: View {
             }
         case .meet:
             // "Let's go", into the questions: the page asks for nothing, so there is nothing
-            // to wait for. The shell's own id, which every page built for the question tour
+            // to wait for. It plays the forward haptic, as the pages before it do. The shell's own id, which every page built for the question tour
             // takes, whatever its button says.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Meet.LetsGo",
                 accessibilityID: AccessibilityID.Onboarding.continueButton
             ) {
+                forwardTaps += 1
                 store.send(.nextTapped)
             }
         case .goal:

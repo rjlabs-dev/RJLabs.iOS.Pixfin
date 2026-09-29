@@ -2,6 +2,7 @@ import AppDependencies
 import CoreGraphics
 import Models
 import Progression
+import SharedUI
 import Testing
 
 @testable import CreatureSimulation
@@ -57,8 +58,7 @@ struct OnboardingMeetGrowthBarTests {
     }
 
     /// The thumb's centre travels between points half its width in from each end of the track, so
-    /// it never hangs past the track, and the fill's leading edge stays under it; a finger past
-    /// either end holds the fill there.
+    /// it never hangs past the track; a finger past either end holds the fill there.
     @Test("the thumb's place and the steps under it are one mapping, kept on the track")
     func thumbRidesTheTrack() throws {
         let ladder = try Self.ladder("jellyfish")
@@ -80,6 +80,35 @@ struct OnboardingMeetGrowthBarTests {
         // A finger on the bar's icon, or past its count, holds the fill at its end.
         #expect(ladder.steps(atThumbCentre: track.minX - 30, on: track) == .zero)
         #expect(ladder.steps(atThumbCentre: track.maxX + 30, on: track) == Double(ladder.budget))
+    }
+
+    /// The stage-up and its haptic land as the creature on the thumb passes a line: at each
+    /// line's steps the thumb's centre is over the gap the bar draws there, on every creature's
+    /// bar. It used to travel one even stretch between its two ends, which put it a few points
+    /// past the first lines and short of the last ones when they were crossed.
+    @Test("at each line the thumb's centre is over the gap the bar draws there, on every creature's bar")
+    func thumbIsOverEachLineAsItIsCrossed() {
+        let track = CGRect(x: 40, y: 20, width: 251, height: 14)
+        for species in Self.catalog.allSpecies() {
+            let ladder = Ladder(species: species)
+            let lines = SegmentedBarGeometry.lineOffsets(segments: ladder.segments, width: track.width)
+            #expect(lines.count == ladder.segments - 1, "\(species.id)")
+            for (index, offset) in lines.enumerated() {
+                let centre = ladder.thumbCentre(atSteps: ladder.steps(atLine: index + 1), on: track)
+                #expect(abs(centre - (track.minX + offset)) < 0.01, "\(species.id) line \(index + 1)")
+            }
+        }
+    }
+
+    /// A track too short for the lines to sit clear of the thumb's ends still moves the thumb
+    /// forward all the way, evenly, rather than backwards past a line.
+    @Test("on a track too short for its lines, the thumb still only moves forward")
+    func shortTrackKeepsTheThumbMovingForward() throws {
+        let ladder = try Self.ladder("snowflake-moray")
+        let track = CGRect(x: 0, y: 0, width: 100, height: 14)
+        let knots = ladder.thumbKnots(on: track)
+        #expect(knots.count == ladder.segments + 1)
+        #expect(zip(knots, knots.dropFirst()).allSatisfy { $0 < $1 })
     }
 
     /// The companion holds each stage it reaches for as long as the tank's bar stops at a line,

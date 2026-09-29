@@ -224,15 +224,27 @@ struct OnboardingMeetGrowthBar: View {
     /// The invitation until the first drag, then the name of the stage the creature is drawn at.
     /// Every line is laid out in the same place, all but one hidden, so the bar is as tall as the
     /// tallest of them throughout. Part of the bar's element, whose value says the same.
+    ///
+    /// **The invitation shimmers** until the first drag: a band of the headline's brighter ink
+    /// sweeps across the line every few seconds, which reads as "try me" where a still line under
+    /// a bar reads as a caption. Not under Reduce Motion, where it is only the line.
     private var caption: some View {
         ZStack {
             invitation
-                .font(.subheadline)
+                .font(.body)
                 .sceneOverlayForegroundStyle(secondary: true)
+                .overlay {
+                    if !reduceMotion && !growth.hasDragged {
+                        invitation
+                            .font(.body)
+                            .sceneOverlayForegroundStyle()
+                            .mask { ShimmerBand() }
+                    }
+                }
                 .opacity(growth.hasDragged ? 0 : 1)
             ForEach(Array(species.growthStages.enumerated()), id: \.offset) { index, stage in
                 Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.body.weight(.semibold))
                     .sceneOverlayForegroundStyle()
                     .opacity(growth.hasDragged && index == growth.drawnStage ? 1 : 0)
             }
@@ -275,6 +287,41 @@ struct OnboardingMeetGrowthBar: View {
 
 extension OnboardingMeetGrowthBar {
 
+    /// The invitation's shimmer: a soft band sweeping from past the line's leading edge to past
+    /// its trailing one, then a rest, forever. Used as a mask over the line in brighter ink, so
+    /// only the letters under the band light up. The band starts and ends off the line, so the
+    /// jump back to the start at each repeat never shows.
+    struct ShimmerBand: View {
+
+        struct Sweep {
+            var progress: CGFloat = 0
+        }
+
+        /// How long the band takes to cross, and how long the line rests between two sweeps.
+        static let sweepSeconds: Double = 1.4
+        static let restSeconds: Double = 1.2
+        /// The band's width against the line's, and the least it is on a short line.
+        static let widthFraction: CGFloat = 0.35
+        static let minimumWidth: CGFloat = 60
+
+        var body: some View {
+            GeometryReader { proxy in
+                let width = proxy.size.width
+                let band = max(Self.minimumWidth, width * Self.widthFraction)
+                LinearGradient(colors: [.clear, .black, .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: band, height: proxy.size.height)
+                    .keyframeAnimator(initialValue: Sweep(), repeating: true) { content, sweep in
+                        content.offset(x: -band + sweep.progress * (width + band))
+                    } keyframes: { _ in
+                        KeyframeTrack(\.progress) {
+                            CubicKeyframe(1, duration: Self.sweepSeconds)
+                            LinearKeyframe(1, duration: Self.restSeconds)
+                        }
+                    }
+            }
+        }
+    }
+
     /// The bar's arithmetic, for one companion: a first tank's budget over one segment per stage
     /// transition, the tank's own bar for it, and where on the track the thumb sits.
     struct Ladder: Equatable {
@@ -311,22 +358,48 @@ extension OnboardingMeetGrowthBar {
         ///
         /// **The thumb's centre travels between points half its width in from each end**, so it
         /// never hangs past the track - over the bar's icon at one end, past its count at the
-        /// other - and the fill's leading edge is under the thumb all the way.
+        /// other - **and is over each line the moment the fill crosses it**, so the stage-up and
+        /// its haptic land as the creature on the thumb passes the line rather than a few points
+        /// either side of it. Between two of those points the mapping is linear, which keeps the
+        /// fill's leading edge under the thumb all the way.
         func steps(atThumbCentre x: CGFloat, on track: CGRect) -> Double {
-            let radius = OnboardingMeetGrowthBar.Metrics.thumbDiameter / 2
-            let travel = track.width - 2 * radius
-            guard travel > 0 else { return 0 }
-            let fraction = min(1, max(0, (x - track.minX - radius) / travel))
-            return Double(fraction) * Double(budget)
+            let knots = thumbKnots(on: track)
+            guard let first = knots.first, let last = knots.last, last > first else { return 0 }
+            if x <= first { return 0 }
+            if x >= last { return Double(budget) }
+            for index in 1..<knots.count where x <= knots[index] {
+                let start = knots[index - 1]
+                let t = Double((x - start) / (knots[index] - start))
+                return (Double(index - 1) + t) / Double(knots.count - 1) * Double(budget)
+            }
+            return Double(budget)
         }
 
         /// Where the thumb's centre sits on `track` with the fill at `steps`: the inverse of
         /// `steps(atThumbCentre:on:)`.
         func thumbCentre(atSteps steps: Double, on track: CGRect) -> CGFloat {
+            let knots = thumbKnots(on: track)
+            guard knots.count > 1, budget > 0 else { return knots.first ?? track.minX }
+            let position = min(1, max(0, steps / Double(budget))) * Double(knots.count - 1)
+            let index = min(knots.count - 2, Int(position))
+            let t = CGFloat(position - Double(index))
+            return knots[index] + t * (knots[index + 1] - knots[index])
+        }
+
+        /// The thumb centre's place at each line of the bar, the empty and the full ends included:
+        /// half the thumb in from each end, and over the gap the bar draws at each line between.
+        /// A track too short for that - a line within half a thumb of an end - falls back to
+        /// even spacing between the two ends, so the thumb never runs backwards.
+        func thumbKnots(on track: CGRect) -> [CGFloat] {
             let radius = OnboardingMeetGrowthBar.Metrics.thumbDiameter / 2
-            let travel = max(0, track.width - 2 * radius)
-            let fraction = budget > 0 ? min(1, max(0, steps / Double(budget))) : 0
-            return track.minX + radius + CGFloat(fraction) * travel
+            let empty = track.minX + radius
+            let full = max(empty, track.maxX - radius)
+            let lines = SegmentedBarGeometry.lineOffsets(segments: segments, width: track.width)
+                .map { track.minX + $0 }
+            let knots = [empty] + lines + [full]
+            let increasing = zip(knots, knots.dropFirst()).allSatisfy { $0 < $1 }
+            if increasing { return knots }
+            return (0...segments).map { empty + (full - empty) * CGFloat($0) / CGFloat(segments) }
         }
     }
 }

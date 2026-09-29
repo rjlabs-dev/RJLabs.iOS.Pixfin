@@ -30,8 +30,8 @@ import UIKit
 /// snapshots, and is dropped at accessibility text sizes, the bar with it.
 ///
 /// **Laid out like one, too**: the picture, the bar under it, then a centred headline and the
-/// line under that, as one block centred in the page (`OnboardingMeetLayout`), where a pitch
-/// page's two spacers would put it. The creature gives way to the rest first. Unlike a pitch
+/// line under that (`OnboardingMeetLayout`), the creature centred above the bar and the copy
+/// centred below it. The creature gives way to the rest first. Unlike a pitch
 /// page it scrolls where it must: its copy carries a name of up to 32 characters, twice.
 ///
 /// **Its Let's go is the shell's**, in the pinned bar (`OnboardingStepControls`).
@@ -242,6 +242,10 @@ struct OnboardingMeetScreen: View {
 /// room is left for a creature worth drawing, it gives its room up and the copy keeps the
 /// page; where the copy alone outgrows the page, the page grows to hold it, and scrolls.
 ///
+/// **With the bar, the page is two halves rather than one block** (`barPlan`): the creature
+/// centred between the top of the page and the bar, which is as wide as Let's go under it, and
+/// the copy centred between the bar's line and Let's go.
+///
 /// **With the bar, the creature never gives its room up here.** A bar with nothing above it
 /// to grow would be a control for nothing, and a layout cannot take away a view it places.
 /// So below the smallest creature worth drawing it is drawn at that size and the page reports
@@ -279,16 +283,13 @@ struct OnboardingMeetLayout: Layout {
         /// tank fits any sprite into its own box rather than stretching one to fill it.
         static let creatureBox = CGSize(width: 291, height: 220)
         /// Between the creature and the headline, and the least room above the block and
-        /// below it: a pitch page's spacing. With the bar, it is between the bar and the
-        /// headline.
+        /// below it: a pitch page's spacing. The page with the bar shares its room out
+        /// differently (`barPlan`).
         static let spacing: CGFloat = OnboardingPitchArt.Metrics.pageSpacing
-        /// Between the creature and the bar under it: the gap page one kept between its betta
-        /// and its bar while it drew one.
-        static let barGap: CGFloat = 16
-        /// How wide the bar is on a phone: as wide as the creature's box, which is the width
-        /// page one drew its bar at while it drew one. It grows with the picture on an iPad, and
-        /// narrows to the page's margins on a page too narrow for it.
-        static let barWidth: CGFloat = creatureBox.width
+        /// The least room above the creature, between it and the bar, between the bar's line and
+        /// the headline, and under the copy, on the page with the bar, which shares its room out
+        /// in those four equal gaps: a pitch page's spacing.
+        static let barPageGap: CGFloat = OnboardingPitchArt.Metrics.pageSpacing
         /// The headline's clearance from the page's edges, and the creature's: the forward
         /// button's margin, as page one's words keep.
         static let horizontalMargin: CGFloat = OnboardingPitchArt.Metrics.horizontalMargin
@@ -351,11 +352,10 @@ struct OnboardingMeetLayout: Layout {
         }
     }
 
-    /// How wide the bar is on a page `width` points wide whose screen asks the picture to grow
-    /// by `pictureScale`: `Metrics.barWidth`, grown with the picture on an iPad, and narrowed
-    /// to the page's margins.
-    static func barWidth(forPageWidth width: CGFloat, pictureScale: CGFloat) -> CGFloat {
-        min(max(0, width - 2 * Metrics.horizontalMargin), Metrics.barWidth * max(1, pictureScale))
+    /// How wide the bar is on a page `width` points wide: the page less its margins, the room
+    /// the pinned bar gives Let's go under it, so the two line up.
+    static func barWidth(forPageWidth width: CGFloat) -> CGFloat {
+        max(0, width - 2 * Metrics.horizontalMargin)
     }
 
     /// The whole page, from the measured heights of its copy and, when it draws one, its bar.
@@ -366,8 +366,8 @@ struct OnboardingMeetLayout: Layout {
     /// shrunk to the height the rest and the page's spacing leave it - solved with the gaps
     /// under it, which shrink with it back to their phone sizes but no further.
     ///
-    /// - Parameter barHeight: The bar's height at `barWidth(forPageWidth:pictureScale:)`, or
-    ///   `nil` for a page without one.
+    /// - Parameter barHeight: The bar's height at `barWidth(forPageWidth:)`, or `nil` for a
+    ///   page without one, which `barPlan` lays out instead.
     static func plan(
         pageHeight: CGFloat,
         copyHeight: CGFloat,
@@ -376,10 +376,19 @@ struct OnboardingMeetLayout: Layout {
         pictureScale: CGFloat,
         barHeight: CGFloat? = nil
     ) -> Plan {
+        if let barHeight {
+            return barPlan(
+                pageHeight: pageHeight,
+                copyHeight: copyHeight,
+                width: width,
+                creature: creature,
+                pictureScale: pictureScale,
+                barHeight: barHeight
+            )
+        }
         let spacing = Metrics.spacing
-        // The gaps that grow with the creature past its phone size: above the headline, and
-        // between the creature and the bar when there is one.
-        let gaps = spacing + (barHeight == nil ? 0 : Metrics.barGap)
+        // The gap above the headline, which grows with the creature past its phone size.
+        let gaps = spacing
         var scale: CGFloat = 0
         if creature.width > 0, creature.height > 0 {
             let room = max(0, width - 2 * Metrics.horizontalMargin)
@@ -395,18 +404,14 @@ struct OnboardingMeetLayout: Layout {
             scale = max(0, min(byWidth, byHeight))
             let least = Metrics.minimumLongestEdge / max(creature.width, creature.height)
             if scale < least {
-                // Alone, it gives its room up. Over the bar it keeps its smallest size, and
-                // the page reports the room that takes (see the type).
-                scale = barHeight == nil ? 0 : least
+                // Alone, it gives its room up.
+                scale = 0
             }
         }
         let grown = max(1, scale)
         let drawn = CGSize(width: creature.width * scale, height: creature.height * scale)
-        let hasCreature = scale > 0
-        let barGap = hasCreature && barHeight != nil ? Metrics.barGap * grown : 0
-        let bar = hasCreature ? (barHeight ?? 0) : 0
-        let gap = hasCreature ? spacing * grown : 0
-        let block = drawn.height + barGap + bar + gap + copyHeight
+        let gap = scale > 0 ? spacing * grown : 0
+        let block = drawn.height + gap + copyHeight
         // A creature shrunk to the room left fills the page exactly, and rounding can put the
         // block a hair past it. That is not a page that has to scroll, and reporting it as one
         // would send the page to its scrolling branch, which clips the creature's scene.
@@ -414,12 +419,60 @@ struct OnboardingMeetLayout: Layout {
         let height = needed > pageHeight + Self.overflowTolerance ? needed : pageHeight
         return Plan(
             creature: drawn,
-            barGap: barGap,
-            barHeight: bar,
-            barWidth: barHeight == nil ? 0 : Self.barWidth(forPageWidth: width, pictureScale: pictureScale),
+            barGap: 0,
+            barHeight: 0,
+            barWidth: 0,
             gap: gap,
             copyHeight: copyHeight,
             blockTop: (height - block) / 2,
+            height: height
+        )
+    }
+
+    /// The page with the bar: the creature centred between the top of the page and the bar, and
+    /// the copy centred between the bar's line and the bottom of the page, which is the top of
+    /// Let's go. Both hold at once where the page's room left over is shared out in four equal
+    /// gaps - above the creature, under it, under the bar, and under the copy - so the bar sits
+    /// wherever that puts it.
+    ///
+    /// **The creature takes what the rest leaves it**, up to its size on this page, grown on an
+    /// iPad and narrowed to the page's margins, with each gap kept at `Metrics.barPageGap` or
+    /// more. Below the smallest creature worth drawing it keeps that size and the page reports
+    /// the room that takes, which is more than it has (see the type).
+    static func barPlan(
+        pageHeight: CGFloat,
+        copyHeight: CGFloat,
+        width: CGFloat,
+        creature: CGSize,
+        pictureScale: CGFloat,
+        barHeight: CGFloat
+    ) -> Plan {
+        let least = Metrics.barPageGap
+        var scale: CGFloat = 0
+        if creature.width > 0, creature.height > 0 {
+            let room = max(0, width - 2 * Metrics.horizontalMargin)
+            let byWidth = min(max(1, pictureScale), room / creature.width)
+            let byHeight = (pageHeight - copyHeight - barHeight - 4 * least) / creature.height
+            let smallest = Metrics.minimumLongestEdge / max(creature.width, creature.height)
+            scale = max(smallest, min(byWidth, byHeight))
+        }
+        let drawn = CGSize(width: creature.width * scale, height: creature.height * scale)
+        let hasCreature = scale > 0
+        // No creature, no bar to grow it: the copy alone, centred.
+        let bar = hasCreature ? barHeight : 0
+        let gaps: CGFloat = hasCreature ? 4 : 2
+        let content = drawn.height + bar + copyHeight
+        let needed = content + gaps * least
+        let height = needed > pageHeight + Self.overflowTolerance ? needed : pageHeight
+        let gap = (height - content) / gaps
+        return Plan(
+            creature: drawn,
+            barGap: hasCreature ? gap : 0,
+            barHeight: bar,
+            barWidth: hasCreature ? Self.barWidth(forPageWidth: width) : 0,
+            gap: hasCreature ? gap : 0,
+            copyHeight: copyHeight,
+            blockTop: gap,
             height: height
         )
     }
@@ -493,7 +546,7 @@ struct OnboardingMeetLayout: Layout {
     private func plan(width: CGFloat, subviews: Subviews) -> Plan {
         let barHeight: CGFloat? = subviews.count == 3
             ? subviews[1].sizeThatFits(ProposedViewSize(
-                width: Self.barWidth(forPageWidth: width, pictureScale: pictureScale),
+                width: Self.barWidth(forPageWidth: width),
                 height: nil
             )).height
             : nil

@@ -94,6 +94,29 @@ public struct StepsBarTrackAnchorKey: PreferenceKey {
     }
 }
 
+/// Where a steps bar's segment lines fall across its track, for a caller that draws over it:
+/// onboarding's meet page puts its thumb's centre over a line at the moment the fill crosses
+/// it, so the stage-up's haptic lands as the creature on the thumb passes the line.
+public enum SegmentedBarGeometry {
+
+    /// The gap between two segments. It shrinks at higher segment counts so a 10-segment bar
+    /// doesn't overflow on a narrow iPhone: 4 pt at 5 segments, ~2 pt at 10 and more.
+    public static func spacing(segments: Int) -> CGFloat {
+        max(2, 4 - CGFloat(max(1, segments) - 5) * 0.4)
+    }
+
+    /// The centre of each gap between segments, from the track's leading edge, for a track
+    /// `width` wide: `segments - 1` of them, the first line first.
+    public static func lineOffsets(segments: Int, width: CGFloat) -> [CGFloat] {
+        let count = max(1, segments)
+        let gap = spacing(segments: count)
+        let segmentWidth = (width - CGFloat(count - 1) * gap) / CGFloat(count)
+        return (1..<count).map { line in
+            CGFloat(line) * (segmentWidth + gap) - gap / 2
+        }
+    }
+}
+
 /// Variable-width segmented progress bar, drawn by the steps bar.
 ///
 /// Renders `totalSegments` rounded-rectangle segments side-by-side, each
@@ -153,11 +176,7 @@ struct SegmentedBarView: View {
     }
 
     var body: some View {
-        // Spacing scales down at higher segment counts so a 10-segment bar
-        // doesn't overflow horizontal space on iPhone narrow widths. 4pt at
-        // 5 segments, ~2pt at 10+ segments.
-        let spacing: CGFloat = max(2, 4 - CGFloat(clampedTotal - 5) * 0.4)
-        HStack(spacing: spacing) {
+        HStack(spacing: SegmentedBarGeometry.spacing(segments: clampedTotal)) {
             ForEach(0..<clampedTotal, id: \.self) { index in
                 segment(fill: fill(forSegment: index))
             }
