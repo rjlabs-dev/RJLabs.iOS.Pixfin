@@ -455,11 +455,11 @@ struct OnboardingConceptCarouselTests {
         #expect(abs(metrics.cellWidth - 122) < 0.001)
     }
 
-    /// The phone shows the grid's first three rows, biome by biome, and nothing past them: the
-    /// Freshwater three, then the Amazon's first six, down to the piranha, the electric eel and the
-    /// silver arowana, whose names are the last thing above the tab bar.
-    @Test("the Gallery on page one's phone shows its first three rows, down to the piranha, eel and arowana")
-    func galleryShowsItsFirstThreeRows() {
+    /// The phone shows the grid's first four rows, biome by biome, and nothing past them: the
+    /// Freshwater three, then all eight of the Amazon's, down to the arapaima and the mimic poison
+    /// frog, whose names are the last thing above the tab bar.
+    @Test("the Gallery on page one's phone shows its first four rows, down to the arapaima and the frog")
+    func galleryShowsItsFirstFourRows() {
         let gallery = OnboardingConceptSample.gallery
         let drawn = OnboardingConceptGalleryPage.drawnSections(of: gallery)
         let rows = drawn.flatMap(\.rows)
@@ -472,13 +472,13 @@ struct OnboardingConceptCarouselTests {
         #expect(rows.count == OnboardingConceptGalleryScreen.Metrics.drawnRows)
         #expect(rows.map { $0.map(\.id) } == grid.prefix(rows.count).map { $0.map(\.id) })
         #expect(drawn.map(\.section.theme) == [.freshwater, .amazon])
-        #expect(rows.last?.map(\.id) == ["piranha", "electric-eel", "silver-arowana"])
+        #expect(rows.last?.map(\.id) == ["arapaima", "poison-frog"])
     }
 
-    /// The Gallery's page on the phone, header and rows, fits above the tab bar in every language.
-    /// A page taller than the room it rests in lifts to end clear of the bar, sliding the header's
-    /// top further under the nav bar, so what this checks is that no language lifts it past
-    /// `maxLift`, where the header's numbers would reach the bar. The tall ones are English, where
+    /// The Gallery's page on the phone fits between the bars in every language. A page taller than
+    /// the room it rests in lifts to end clear of the tab bar, toward the navigation bar's edge, so
+    /// what this checks is that no language lifts it past `maxLift`, where the navigation bar would
+    /// cut its first title. The tall ones are English, where
     /// "Amazon river dolphin" wraps at a cell this narrow, and Japanese and Chinese, whose fonts set
     /// every line taller.
     @Test("the Gallery's page on page one's phone fits above the tab bar, in every language",

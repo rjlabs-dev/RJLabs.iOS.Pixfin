@@ -377,7 +377,7 @@ private struct OnboardingConceptTankPills: View {
 
 /// The Progress tab scrolled down to the plan, as a reader sees it five weeks into one: the title in
 /// the navigation bar with the share button beside it, Your plan, Plan progress, Your companion, and
-/// the top of Your steps running on under the tab bar.
+/// the top of Your steps, cut above the tab bar with nothing drawn under it.
 ///
 /// **Drawn to the tab's measurements** (`ProgressContent`, `YourPlanCard`, `PlanProgressCard`,
 /// `PlanProgressChart`, `CompanionCard`, `YourStepsCard`), which live in the Progress module this one
@@ -401,9 +401,18 @@ struct OnboardingConceptProgressScreen: View {
         static let cardSpacing: CGFloat = 24
         /// How far under the navigation bar's hairline the first card starts.
         static let cardsTop: CGFloat = 12
-        /// Your steps under its title: its average and its week of bars, which fall past the foot
-        /// of the screen.
-        static let stepsCardRest: CGFloat = 200
+        /// Your steps' week of bars, at the tab's own height (`StepsCardsView.chartHeight`) and
+        /// column width.
+        static let stepsChartHeight: CGFloat = 150
+        static let stepsChartColumnWidth: CGFloat = 40
+        /// The least room the tab leaves above the tab bar, where its content is cut.
+        static let tabBarClearance: CGFloat = 8
+        /// The height the tab's content has: from the top safe area to the tab bar's top edge, less
+        /// the clearance.
+        static var contentRoom: CGFloat {
+            PhoneMockupGeometry.screen.height - OnboardingConceptPhoneMetrics.safeAreaTop
+                - OnboardingConceptPhoneMetrics.safeAreaBottom - tabBarClearance
+        }
     }
 
     @Environment(\.locale) private var locale
@@ -412,7 +421,7 @@ struct OnboardingConceptProgressScreen: View {
 
     var body: some View {
         let plan = sample.plan
-        OnboardingConceptPhoneFrame(tab: .progress, margin: 0, runsUnderTabBar: true) {
+        OnboardingConceptPhoneFrame(tab: .progress, margin: 0) {
             Color(.systemBackground)
         } content: {
             VStack(spacing: 0) {
@@ -428,9 +437,11 @@ struct OnboardingConceptProgressScreen: View {
                 .padding(.horizontal, Metrics.margin)
                 .padding(.top, Metrics.cardsTop)
             }
-            // At its own height, running on past the foot of the screen as the tab's scrolling
-            // content does, rather than squeezed into it.
+            // At its own height rather than squeezed into the screen, cut a little above the tab
+            // bar so nothing of the tab is drawn under it.
             .fixedSize(horizontal: false, vertical: true)
+            .frame(height: Metrics.contentRoom, alignment: .top)
+            .clipped()
         }
     }
 
@@ -571,8 +582,8 @@ struct OnboardingConceptProgressScreen: View {
 
     // MARK: Your steps
 
-    /// The top of Your steps, its title and week menu, which is as far as the screen reaches: the
-    /// tab bar floats over it, and the rest of the card runs on past the foot of the screen.
+    /// Your steps: its title and week menu, the week's average and its bars, of which the screen
+    /// shows the top before it is cut above the tab bar.
     private var stepsCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -587,10 +598,72 @@ struct OnboardingConceptProgressScreen: View {
                 }
                 .foregroundStyle(.tint)
             }
-            Color.clear
-                .frame(height: Metrics.stepsCardRest)
+            let week = stepsWeek
+            VStack(alignment: .leading, spacing: 16) {
+                if let average = stepsAverage(week) {
+                    Text("Onboarding.Concept.Phone.YourSteps.Average \(Self.stepsEmphasized(average))", bundle: .module)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                stepsChart(week)
+            }
         }
         .onboardingConceptCard()
+    }
+
+    /// This week's days, the calendar's first weekday first, each with its steps and, from the
+    /// plan's first day, its goal, as the tab's `ProgressSteps` counts them. Days still to come
+    /// draw no bar.
+    private var stepsWeek: [(day: DayKey, steps: Int, goal: Int?)] {
+        let counting = self.counting
+        let today = sample.today
+        guard let todayStart = today.start(in: counting) else { return [] }
+        let weekday = counting.component(.weekday, from: todayStart)
+        let daysIntoWeek = (weekday - counting.firstWeekday + 7) % 7
+        return (0..<7).compactMap { offset in
+            guard let day = today.adding(days: offset - daysIntoWeek, in: counting) else { return nil }
+            let toCome = day > today
+            let goal = !toCome && day >= sample.planStart ? sample.history.goal(on: day) : nil
+            return (day, toCome ? 0 : sample.history.steps(on: day), goal)
+        }
+    }
+
+    /// The week's average over its finished days, as the tab's headline reads it.
+    private func stepsAverage(_ week: [(day: DayKey, steps: Int, goal: Int?)]) -> Int? {
+        let finished = week.filter { $0.day < sample.today }.map { DayCount(day: $0.day, count: $0.steps) }
+        return StepPace.averageSteps(dailyCounts: finished, atLeast: 1)
+    }
+
+    /// The week's bars against their goals, a met day in green, as `StepsCardsView` draws them.
+    private func stepsChart(_ week: [(day: DayKey, steps: Int, goal: Int?)]) -> some View {
+        let counting = self.counting
+        return BarChartView(
+            items: week.enumerated().map { index, entry in
+                var format = Date.FormatStyle.dateTime.weekday(.abbreviated).locale(locale)
+                format.calendar = counting
+                format.timeZone = timeZone
+                return BarChartItem(
+                    id: index,
+                    value: entry.steps,
+                    valueLabel: entry.steps > 0 ? entry.steps.formatted(.number.locale(locale)) : "",
+                    axisLabel: (entry.day.start(in: counting) ?? sample.now).formatted(format),
+                    goal: entry.goal
+                )
+            },
+            minColumnWidth: Metrics.stepsChartColumnWidth,
+            scrollAnchor: .leading,
+            height: Metrics.stepsChartHeight,
+            animates: false,
+            coloring: .goals
+        )
+    }
+
+    /// The average drawn large inside its phrase, the tab's "5,300 steps a day on average".
+    private static func stepsEmphasized(_ value: Int) -> Text {
+        Text(value, format: .number)
+            .font(.largeTitle.weight(.bold).monospacedDigit())
+            .foregroundStyle(.primary)
     }
 
     // MARK: Pieces
@@ -971,10 +1044,15 @@ private struct OnboardingConceptCompanionCard: View {
         }
     }
 
-    /// Under a stage: the day it was reached, the day walking the plan reaches the next, or nothing.
+    /// Under a stage: today under the stage the creature is at, the day it was reached under an
+    /// earlier one, the day walking the plan reaches the next, or nothing. The ringed stage reads
+    /// today's date, whatever day the phone is drawn on, so the slide always reads as the reader's
+    /// own today rather than as the day the sample's line was crossed.
     @ViewBuilder
     private func caption(_ stage: OnboardingConceptSample.Companion.Stage) -> some View {
         switch stage.status {
+        case .reached where stage.isCurrent:
+            Text(sample.today.start(in: counting) ?? sample.now, format: .dateTime.month(.abbreviated).day())
         case let .reached(day?):
             Text(day.start(in: counting) ?? sample.now, format: .dateTime.month(.abbreviated).day())
         case let .next(days?):
@@ -1032,27 +1110,26 @@ private struct OnboardingConceptCompanionCard: View {
 
 // MARK: - The collection
 
-/// The Gallery a little way down, every species collected: its title folded into the bar beside the
-/// encyclopedia and share buttons, the header's top under the bar, and the grid's first rows under
-/// it, ending above the tab bar with nothing drawn under it. On the Gallery's own water.
+/// The Gallery scrolled past its header, every species collected: its title folded into the bar
+/// beside the encyclopedia and share buttons, then Freshwater and the whole of the Amazon, between
+/// the two bars with nothing drawn under either. On the Gallery's own water, its bubbles rising.
 ///
-/// **Drawn to the Gallery's measurements** (`GalleryListView`, `GalleryHeaderView`,
-/// `GallerySectionView`, `GalleryCell`), which live in the Gallery module this one does not link: the
+/// **Drawn to the Gallery's measurements** (`GallerySectionView`, `GalleryCell`), which live in the Gallery module this one does not link: the
 /// same fonts, spacing and ink, with its glass drawn (`OnboardingConceptPhoneGlass`), and every
 /// number the example reader's (`OnboardingConceptSample.gallery`). When the Gallery's views change,
 /// this is the copy to change with them.
 ///
-/// **Tightened a little, so three rows of creatures and their names fit above the tab bar.** On a
-/// phone this size the Gallery runs its third row under the bar, and English wraps "Amazon river
-/// dolphin" onto a second line, which the recording it was measured from, on a phone 10 pt wider,
-/// did not. So the header's cards are 4 pt shorter above and below their words, and the header and
-/// each biome sit 16 pt apart where the Gallery has 24 (`Metrics`).
+/// **Tightened a little, so four rows of creatures and their names fit between the bars.** On a
+/// phone this size English wraps "Amazon river dolphin" onto a second line, which the recording it
+/// was measured from, on a phone 10 pt wider, did not. So the two biomes sit 16 pt apart where the
+/// Gallery has 24 (`Metrics`).
 ///
-/// **It never runs under the tab bar, in any language.** The page rests with the header's top under
-/// the bar, and where its lines run taller - Japanese and Chinese set them in fonts with more room
-/// above and below - it lifts only as far as it must for its last names to stand clear of the tab
-/// bar (`OnboardingConceptGalleryPlacement`). `OnboardingConceptCarouselTests` checks no language
-/// lifts it far enough to take the header's numbers under the bar.
+/// **Nothing is drawn under either bar, in any language.** The page is cut at the navigation bar's
+/// edge and ends above the tab bar. It rests a little under the navigation bar, and where its lines
+/// run taller - Japanese and Chinese set them in fonts with more room above and below - it lifts only
+/// as far as it must for its last names to stand clear of the tab bar
+/// (`OnboardingConceptGalleryPlacement`). `OnboardingConceptCarouselTests` checks no language lifts
+/// it far enough to cut its first title at the navigation bar.
 struct OnboardingConceptGalleryScreen: View {
 
     let gallery: OnboardingConceptSample.Gallery
@@ -1062,27 +1139,25 @@ struct OnboardingConceptGalleryScreen: View {
     enum Metrics {
         /// The Gallery's margin.
         static let margin: CGFloat = 20
-        /// Between a biome's title and its grid, between the grid's cells either way, and between the
-        /// header's cards: the Gallery's.
+        /// Between a biome's title and its grid, and between the grid's cells either way: the
+        /// Gallery's.
         static let spacing: CGFloat = 12
-        /// Between the header and each biome, where the Gallery has 24.
+        /// Between one biome and the next, where the Gallery has 24.
         static let blockSpacing: CGFloat = 16
-        /// Above and below the words in the header's cards, where the Gallery has 16.
-        static let cardPadding: CGFloat = 12
         /// The grid's columns on a phone this wide: `GallerySectionView`'s adaptive columns, each at
         /// least 100 pt.
         static let columns = 3
-        /// How far the header's top runs under the bar's edge, where a recording of the app has it,
-        /// scrolled just past its large title.
-        static let underBar: CGFloat = 7
-        /// The rows of creatures the screen shows, biome by biome: Freshwater's one and the Amazon's
-        /// first two, down to the piranha, the electric eel and the silver arowana.
-        static let drawnRows = 3
+        /// How far under the navigation bar's edge the first biome's title rests, the page scrolled
+        /// past the header as a recording of the app has it.
+        static let pageInset: CGFloat = 10
+        /// The rows of creatures the screen shows, biome by biome: Freshwater's one and all three of
+        /// the Amazon's, down to the arapaima and the mimic poison frog.
+        static let drawnRows = 4
         /// The least room the page leaves above the tab bar, so its last names stand clear of it.
         static let tabBarClearance: CGFloat = 8
-        /// The most the page may lift, in a language whose lines run taller, before the header's
-        /// numbers would reach the bar: its top slides this much further under the bar at most.
-        static let maxLift: CGFloat = 8
+        /// The most the page may lift, in a language whose lines run taller, before its first
+        /// title would reach the navigation bar's edge and be cut by it.
+        static var maxLift: CGFloat { pageInset }
 
         /// A cell's width, and its tile's side: the grid's share of the screen between the margins.
         static var cellWidth: CGFloat {
@@ -1090,36 +1165,38 @@ struct OnboardingConceptGalleryScreen: View {
             return (grid - CGFloat(columns - 1) * spacing) / CGFloat(columns)
         }
 
-        /// Where the page's top rests on the screen: the bar's foot, less the header's top under it.
-        static var pageTop: CGFloat {
-            OnboardingConceptPhoneMetrics.safeAreaTop + OnboardingConceptNavigationBar.height - underBar
+        /// Where the page's room starts on the screen: the navigation bar's edge.
+        static var roomTop: CGFloat {
+            OnboardingConceptPhoneMetrics.safeAreaTop + OnboardingConceptNavigationBar.height
         }
 
-        /// The height the page has where it rests: from its top to the tab bar's top edge, less the
-        /// clearance. A taller page lifts to fit, by at most `maxLift`.
+        /// The height the page has where it rests: from `pageInset` under the navigation bar to the
+        /// tab bar's top edge, less the clearance. A taller page lifts to fit, by at most `maxLift`.
         static var pageRoom: CGFloat {
             let tabBarTop = OnboardingConceptPhoneMetrics.tabBarCentre.y - OnboardingConceptPhoneMetrics.tabBarHeight / 2
-            return tabBarTop - pageTop - tabBarClearance
+            return tabBarTop - roomTop - pageInset - tabBarClearance
         }
     }
 
     var body: some View {
-        // The frame keeps the content above the tab bar, so the page's room ends at the bar's top edge.
+        // The frame keeps the content above the tab bar, and the page is cut at the navigation
+        // bar's edge, so nothing of it is drawn under either bar.
         OnboardingConceptPhoneFrame(tab: .gallery, margin: 0) {
             OnboardingConceptGalleryWater(reduceMotion: reduceMotion)
         } content: {
-            ZStack(alignment: .top) {
-                OnboardingConceptGalleryPlacement(
-                    restingTop: OnboardingConceptNavigationBar.height - Metrics.underBar,
-                    clearance: Metrics.tabBarClearance
-                ) {
-                    OnboardingConceptGalleryPage(gallery: gallery)
-                }
+            VStack(spacing: 0) {
                 OnboardingConceptNavigationBar(
                     title: Text("Onboarding.Concept.Phone.Tab.Gallery", bundle: .module),
                     symbols: ["books.vertical", "square.and.arrow.up"]
                 )
                 .background(alignment: .bottom) { scrollEdge }
+                OnboardingConceptGalleryPlacement(
+                    restingTop: Metrics.pageInset,
+                    clearance: Metrics.tabBarClearance
+                ) {
+                    OnboardingConceptGalleryPage(gallery: gallery)
+                }
+                .clipped()
             }
             // Dark over the bright water in Light mode and white in Dark, as the Gallery's words are.
             .sceneOverlayBackdrop(brightInLightMode: true)
@@ -1127,9 +1204,8 @@ struct OnboardingConceptGalleryScreen: View {
     }
 
     /// The bar's ground once the page has scrolled under it: the water again, from the top of the
-    /// screen to the bar's edge and a shade lighter, which hides the header's top as the Gallery's
-    /// bar does rather than showing it through. Its gradient and light shaft only: the bubbles rise
-    /// under the bar and out of sight, as the header's top does.
+    /// screen to the bar's edge and a shade lighter, as the Gallery's bar is. Its gradient and light
+    /// shaft only: the bubbles rise under the bar and out of sight.
     private var scrollEdge: some View {
         let screen = PhoneMockupGeometry.screen
         return ZStack {
@@ -1149,8 +1225,8 @@ struct OnboardingConceptGalleryScreen: View {
     }
 }
 
-/// Where the Gallery's page sits in the room above the tab bar, which is this layout's frame: at
-/// `restingTop`, with the header's top under the bar, and lifted only as far as it must be for its
+/// Where the Gallery's page sits in the room between the bars, which is this layout's frame: at
+/// `restingTop` under the navigation bar, and lifted only as far as it must be for its
 /// foot to keep `clearance` above the frame's foot, the tab bar's top edge. Never lowered, so a short
 /// page rests where a long one would, and nothing of either is drawn under the tab bar.
 private struct OnboardingConceptGalleryPlacement: Layout {
@@ -1174,8 +1250,7 @@ private struct OnboardingConceptGalleryPlacement: Layout {
     }
 }
 
-/// The Gallery's page on the phone, in the Gallery's margins: the header, then the grid's first rows
-/// biome by biome, each species in the colours its latest raising wore and counted where it was
+/// The Gallery's page on the phone, in the Gallery's margins: the grid's first rows biome by biome, each species in the colours its latest raising wore and counted where it was
 /// raised more than once. A view of its own so the tests can measure it against the room above the
 /// tab bar.
 struct OnboardingConceptGalleryPage: View {
@@ -1211,90 +1286,11 @@ struct OnboardingConceptGalleryPage: View {
 
     var body: some View {
         VStack(spacing: Metrics.blockSpacing) {
-            header
             ForEach(Self.drawnSections(of: gallery)) { drawn in
                 sectionView(drawn)
             }
         }
         .padding(.horizontal, Metrics.margin)
-    }
-
-    // MARK: Header
-
-    /// Species collected and habitats complete in a glass card, and creatures raised and days
-    /// active in two under it (`GalleryHeaderView`). With every habitat complete none is closest to
-    /// done, so the card carries no nudge under its numbers, as the Gallery's does not.
-    private var header: some View {
-        VStack(spacing: Metrics.spacing) {
-            HStack(spacing: Metrics.spacing) {
-                fraction(
-                    gallery.speciesCollected,
-                    of: gallery.speciesTotal,
-                    label: Text("Onboarding.Concept.Phone.SpeciesCollected", bundle: .module)
-                )
-                fraction(
-                    gallery.habitatsComplete,
-                    of: gallery.habitatTotal,
-                    label: Text("Onboarding.Concept.Phone.HabitatsComplete", bundle: .module)
-                )
-            }
-            .padding(.vertical, Metrics.cardPadding)
-            .padding(.horizontal, 16)
-            .onboardingConceptPhoneGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous), .clear)
-            HStack(spacing: Metrics.spacing) {
-                stat(gallery.creaturesRaised, label: Text("Onboarding.Concept.Phone.Stats.CreaturesRaised", bundle: .module))
-                stat(gallery.daysActive, label: Text("Onboarding.Concept.Phone.Stats.DaysActive", bundle: .module))
-            }
-        }
-    }
-
-    /// "32/32" over its caption: the count large, the slash and the total small (`FractionStat`).
-    private func fraction(_ value: Int, of total: Int, label: Text) -> some View {
-        VStack(spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 1) {
-                Text(value, format: .number)
-                    .font(.title.bold())
-                    .monospacedDigit()
-                    .sceneOverlayForegroundStyle()
-                Text(verbatim: "/")
-                    .font(.subheadline)
-                    .sceneOverlayForegroundStyle(secondary: true)
-                Text(total, format: .number)
-                    .font(.subheadline)
-                    .monospacedDigit()
-                    .sceneOverlayForegroundStyle(secondary: true)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            caption(label)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    /// A lifetime count over its caption, in a glass card of its own (`StatPill`). Both counts are
-    /// well past one, so their captions are the plural ones.
-    private func stat(_ value: Int, label: Text) -> some View {
-        VStack(spacing: 4) {
-            Text(value, format: .number)
-                .font(.title2.bold())
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .sceneOverlayForegroundStyle()
-            caption(label)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Metrics.cardPadding)
-        .padding(.horizontal, 8)
-        .onboardingConceptPhoneGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous), .clear)
-    }
-
-    private func caption(_ label: Text) -> some View {
-        label
-            .font(.caption)
-            .sceneOverlayForegroundStyle(secondary: true)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Biomes
@@ -1438,7 +1434,7 @@ private struct OnboardingConceptGalleryWater: View {
 
 /// Where things sit on the 430 x 932 pt screen, as a 6.7-inch iPhone lays out a tab of the app:
 /// the status bar and Dynamic Island above, and the tab bar floating over the foot of the screen,
-/// where a tab's content stops at its top edge or, scrolling, runs on under it.
+/// where a tab's content stops at its top edge.
 ///
 /// **Measured off a recording of the app** on a Pro Max, whose pills came out at the tank's own
 /// 52 and 38 pt, so the rest could be read in points too.
@@ -1454,8 +1450,6 @@ private enum OnboardingConceptPhoneMetrics {
     static var safeAreaBottom: CGFloat { tabBarHeight + tabBarBottomGap }
     /// The margin every screen's content keeps from the screen's sides, the tank's included.
     static let margin: CGFloat = 20
-    /// How much the tab bar's glass blurs the content that scrolls under it.
-    static let tabBarBlur: CGFloat = 10
 
     /// The tab bar's size and where its centre is.
     static var tabBarSize: CGSize {
@@ -1471,11 +1465,8 @@ private enum OnboardingConceptPhoneMetrics {
 /// A tab of the app on the phone: its background under everything, its content inside the safe
 /// areas, the tab bar floating over the foot of the screen with `tab` selected, and the status bar.
 ///
-/// **A scrolling tab's content runs on under the tab bar** (`runsUnderTabBar`), off the foot of the
-/// screen, and the bar's glass shows it blurred: the page is drawn a second time, blurred and cut to
-/// the bar's shape, under the bar's fill. Real glass blurs whatever is behind it; the drawn glass is
-/// a fill and a rim (`OnboardingConceptPhoneGlass`), which over sharp words would leave them sharp
-/// under the tab names.
+/// **Nothing of a tab is drawn under the tab bar.** The frame stops the content at the bar's top
+/// edge, and a screen taller than that cuts itself above it, as the Progress tab and the Gallery do.
 private struct OnboardingConceptPhoneFrame<Background: View, Content: View>: View {
 
     private typealias Metrics = OnboardingConceptPhoneMetrics
@@ -1484,22 +1475,17 @@ private struct OnboardingConceptPhoneFrame<Background: View, Content: View>: Vie
     /// How far the content keeps from the screen's sides: the tank's margin, or none for a screen
     /// that sets its own.
     let margin: CGFloat
-    /// Whether the content runs on under the tab bar and off the foot of the screen, as a
-    /// scrolling tab's does, rather than stopping at the bar's top edge.
-    let runsUnderTabBar: Bool
     let background: Background
     let content: Content
 
     init(
         tab: OnboardingConceptTabBar.Tab,
         margin: CGFloat = OnboardingConceptPhoneMetrics.margin,
-        runsUnderTabBar: Bool = false,
         @ViewBuilder background: () -> Background,
         @ViewBuilder content: () -> Content
     ) {
         self.tab = tab
         self.margin = margin
-        self.runsUnderTabBar = runsUnderTabBar
         self.background = background()
         self.content = content()
     }
@@ -1508,20 +1494,6 @@ private struct OnboardingConceptPhoneFrame<Background: View, Content: View>: Vie
         let screen = PhoneMockupGeometry.screen
         ZStack(alignment: .topLeading) {
             page
-            if runsUnderTabBar {
-                // Flattened before it is blurred. Without the group SwiftUI hands the blur to each
-                // word and shape on the page separately, and blurred one at a time as opaque the
-                // words under the bar came out as solid boxes of their own colour. As one image
-                // the page's own background keeps the sharp page under it from showing through.
-                page
-                    .compositingGroup()
-                    .blur(radius: Metrics.tabBarBlur)
-                    .mask {
-                        Capsule()
-                            .frame(width: Metrics.tabBarSize.width, height: Metrics.tabBarSize.height)
-                            .position(Metrics.tabBarCentre)
-                    }
-            }
             OnboardingConceptTabBar(selected: tab)
                 .frame(width: Metrics.tabBarSize.width, height: Metrics.tabBarSize.height)
                 .position(Metrics.tabBarCentre)
@@ -1540,7 +1512,7 @@ private struct OnboardingConceptPhoneFrame<Background: View, Content: View>: Vie
             content
                 .padding(.horizontal, margin)
                 .padding(.top, Metrics.safeAreaTop)
-                .padding(.bottom, runsUnderTabBar ? 0 : Metrics.safeAreaBottom)
+                .padding(.bottom, Metrics.safeAreaBottom)
                 .frame(width: screen.width, height: screen.height, alignment: .top)
         }
         .frame(width: screen.width, height: screen.height)

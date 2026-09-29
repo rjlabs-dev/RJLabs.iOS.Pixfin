@@ -2959,66 +2959,6 @@
         }
       }
     },
-    "Onboarding.Concept.Phone.HabitatsComplete" : {
-      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The caption under the Gallery screen's second count ('5 / 5'): how many habitats - one theme's whole species roster - the reader has completed. Keep identical to the app's own, Gallery.Progress.BiomesComplete.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lebensräume komplett"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habitats complete"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hábitats completos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habitats terminés"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habitat completati"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完成した生息地"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habitats completos"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已完成栖息地"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已完成棲息地"
-          }
-        }
-      }
-    },
     "Onboarding.Concept.Phone.PlanProgress" : {
       "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The title of the card on the Progress screen that charts the walking plan: the daily step goal on every day since the plan started, and a dashed line for where walking it leads, up to 8,000 steps a day. Keep identical to the app's own, Progress.PlanProgress.Title.",
       "extractionState" : "manual",
@@ -3435,186 +3375,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "熱帶珊瑚礁"
-          }
-        }
-      }
-    },
-    "Onboarding.Concept.Phone.SpeciesCollected" : {
-      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The caption under the species count ('32 / 32') on the Gallery screen. Keep identical to the app's own, Gallery.Progress.SpeciesCollected.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arten gesammelt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Species collected"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Especies coleccionadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Espèces collectées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Specie raccolte"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "収集した種"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Espécies colecionadas"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已收集物种"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已收集物種"
-          }
-        }
-      }
-    },
-    "Onboarding.Concept.Phone.Stats.CreaturesRaised" : {
-      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The caption under the Gallery screen's count of every creature the reader has raised ('38'), a species raised three times counting three. The count is always well past one, so this is the plural form. Keep identical to the app's own, Gallery.Stats.CreaturesRaised.Other.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Großgezogene Tiere"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creatures raised"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criaturas criadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créatures élevées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creature allevate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "育てた生き物"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criaturas criadas"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已养育伙伴"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已養育夥伴"
-          }
-        }
-      }
-    },
-    "Onboarding.Concept.Phone.Stats.DaysActive" : {
-      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The caption under the Gallery screen's count of the days the reader has been walking toward a creature ('516'). The count is always well past one, so this is the plural form. Keep identical to the app's own, Gallery.Stats.DaysActive.Other.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktive Tage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Days active"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Días activos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jours actifs"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giorni attivi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "活動日数"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dias ativos"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "活跃天数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "活躍天數"
           }
         }
       }
@@ -4275,6 +4035,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的步數"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.YourSteps.Average %@" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The line under the Your steps card's title on the drawn Progress tab: the week's average steps a day. %@ is the number, already formatted with the language's digit grouping and drawn much larger than the words around it. Keep identical to Progress.YourSteps.Average.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Schnitt %@ Schritte am Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steps a day on average"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media de %@ pasos al día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pas par jour en moyenne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passi al giorno in media"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日平均%@歩"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passos por dia em média"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均每天 %@ 步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均每天 %@ 步"
           }
         }
       }
