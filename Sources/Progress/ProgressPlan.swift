@@ -84,6 +84,15 @@ struct ProgressPlan: Equatable {
         start.map { WalkPlanProjection.fractionOfTheWay(fromGoal: $0.goal, toGoal: todayGoal) }
     }
 
+    /// Whether the plan started at 8,000 a day or past it, and so never had a way to go. Your plan
+    /// then draws today's goal against the target on a scale, not a bar from the start: that bar
+    /// would read "Start: 11,100" under its left end and "Target: 8,000" under its right, a fall
+    /// from the one to the other. The share card draws what the tab does. `false` until the start
+    /// is known, while the bar waits.
+    var startedAtOrPastTarget: Bool {
+        start.map { $0.goal >= WalkPlanProjection.targetSteps } ?? false
+    }
+
     /// The day the dashed rise reaches 8,000, counted from the plan's first day, or `nil` once the
     /// goal is there.
     var arrivalIndex: Int? {

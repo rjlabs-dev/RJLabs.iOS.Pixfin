@@ -16,7 +16,8 @@ import Foundation
 /// Health (Paluch et al., 15 studies, 47,471 adults) found the risk of dying early kept
 /// falling with more daily steps until about 6,000 to 8,000 a day for adults aged 60 and
 /// over, and 8,000 to 10,000 for younger adults. The plan page cites it. A goal already at
-/// or past it is not raised further here: the page says to keep it there.
+/// or past it is not raised further here: the page draws it against 8,000 on a scale, and says
+/// the plan is already there.
 ///
 /// **Nothing here leaves the device**: every number is derived from the reader's steps or
 /// from what they said about their days.

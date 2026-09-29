@@ -11155,8 +11155,128 @@
         }
       }
     },
+    "Onboarding.Plan.Where.AtTarget" : {
+      "comment" : "The plan page, title of the card for a plan of exactly 8,000 steps a day, in place of Onboarding.Plan.Where.Title: the plan's pointer on the card's scale sits on the target's. Follow Onboarding.Plan.Where.PastTarget, which says it for a plan past 8,000: the same word for the target, no subject, and no word agreeing with the reader. Short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endziel schon erreicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already at the target"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta ya alcanzada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cible déjà atteinte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traguardo già raggiunto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでにゴールに届いています"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já na linha de chegada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经到达终点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經到達終點"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Where.PastTarget" : {
+      "comment" : "The plan page, title of the card for a plan already past 8,000 steps a day, in place of Onboarding.Plan.Where.Title: the card draws the plan's daily goal against 8,000 on a scale, the plan's pointer past the target's, behind a green check. 'The target' is that 8,000, labelled 'Target: 8,000' under its pointer (WalkPlan.Bar.Target): use the same word for it, so the title and the mark it names read as one. No subject, as a card title needs none: it is the plan that is past the target. No word may agree with the reader, whose gender is unknown. Short: a card title on one line where it can be. Onboarding.Plan.Where.AtTarget says it for a plan of exactly 8,000.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endziel schon übertroffen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already past the target"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta ya superada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cible déjà dépassée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traguardo già superato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでにゴールを超えています"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já passou da linha de chegada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经超过终点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經超過終點"
+          }
+        }
+      }
+    },
     "Onboarding.Plan.Where.Title" : {
-      "comment" : "The plan page, title of the card with a small line chart of the reader's daily step goal rising week by week toward 8,000 steps a day, the plan's destination. Short: a card title on one line. 'It' is the plan.",
+      "comment" : "The plan page, title of the card with a small line chart of the reader's daily step goal rising week by week toward 8,000 steps a day, the plan's destination, for a plan short of it; a plan already there takes Onboarding.Plan.Where.PastTarget or Onboarding.Plan.Where.AtTarget. Short: a card title on one line. 'It' is the plan.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

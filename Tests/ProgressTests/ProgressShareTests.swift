@@ -19,7 +19,7 @@ struct ProgressShareTests {
     /// Today's goal is the number Your plan leads with, and the bar the one Your plan draws: from the
     /// goal on the plan's first day to 8,000, filled as far as the tab fills it.
     @Test("the goal and the bar are Your plan's")
-    func goalAndBarAreYourPlans() throws {
+    func goalAndBarAreYourPlans() {
         // A week at 4,300 a day set the plan's first goal at 4,800; a week at 5,500 since takes
         // today's to 6,000 - 1,200 of the 3,200 to 8,000.
         let values = Self.week(4_300) + Self.week(5_500) + [1_000]
@@ -27,9 +27,9 @@ struct ProgressShareTests {
 
         #expect(share.goal == 6_000)
         #expect(share.goal == plan.todayGoal)
-        let bar = try #require(share.bar)
-        #expect(bar == .init(start: 4_800, target: WalkPlanProjection.targetSteps, fraction: 0.375))
-        #expect(bar.fraction == plan.barFraction)
+        #expect(!plan.startedAtOrPastTarget)
+        #expect(share.bar == ProgressShareData.Bar.fromStart(start: 4_800, target: WalkPlanProjection.targetSteps, fraction: 0.375))
+        #expect(plan.barFraction == 0.375)
     }
 
     /// Before the plan's first day is known - the first seconds of a first launch - the tab's bar
@@ -43,17 +43,33 @@ struct ProgressShareTests {
         #expect(share.rise == nil)
     }
 
-    /// A plan that started past 8,000 draws a full bar under its own start and the target, as the
-    /// tab's does: the card says what the screen says, odd as it reads.
-    @Test("a start already past 8,000: a full bar, its start and the target, as the tab draws them")
-    func barOfAStartPastTheTarget() throws {
+    /// A plan that started past 8,000 never had a way to go, so the tab draws today's goal against
+    /// the target on a scale rather than a bar from its start - which would read "Start: 10,300"
+    /// under its left end and "Target: 8,000" under its right, a fall - and the card draws what the
+    /// tab does.
+    @Test("a start already past 8,000: today's goal against the target, as the tab draws it")
+    func barOfAStartPastTheTarget() {
+        // A week at 9,800 a day set the plan's first goal at 10,300; a week at 9,100 since takes
+        // today's to 9,600.
         let values = Self.week(9_800) + Self.week(9_100) + [4_000]
         let (share, plan) = Self.share(values, startedOn: Self.may(14))
-        let bar = try #require(share.bar)
-        #expect(bar.start == 10_300)
-        #expect(bar.start == plan.start?.goal)
-        #expect(bar.target == 8_000)
-        #expect(bar.fraction == 1.0)
+        #expect(plan.start?.goal == 10_300)
+        #expect(plan.startedAtOrPastTarget)
+        #expect(plan.todayGoal == 9_600)
+        #expect(share.bar == ProgressShareData.Bar.againstTarget(goal: plan.todayGoal, target: WalkPlanProjection.targetSteps))
+    }
+
+    /// A plan that started short of 8,000 and has climbed past it still had a way to go, and went
+    /// it: the card keeps the bar from its start, full, as the tab does.
+    @Test("a plan that climbed past 8,000 keeps its bar from the start, full")
+    func barOfAPlanThatClimbedPastTheTarget() {
+        // A week at 6,300 a day set the plan's first goal at 6,800; a week at 9,000 since takes
+        // today's to 9,500.
+        let values = Self.week(6_300) + Self.week(9_000) + [4_000]
+        let (share, plan) = Self.share(values, startedOn: Self.may(14))
+        #expect(!plan.startedAtOrPastTarget)
+        #expect(plan.todayGoal == 9_500)
+        #expect(share.bar == ProgressShareData.Bar.fromStart(start: 6_800, target: WalkPlanProjection.targetSteps, fraction: 1.0))
     }
 
     // MARK: - The rise

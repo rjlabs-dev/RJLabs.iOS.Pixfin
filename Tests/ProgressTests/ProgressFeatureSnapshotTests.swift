@@ -169,7 +169,8 @@ struct ProgressFeatureSnapshotTests {
         /// 30 days at 6,600 a day, light activity, taken to moderate by the plan's 8,000.
         case allCardsFilled
         /// A plan that has arrived: three weeks from 7,100 a day to 9,500, so 100% of the way,
-        /// the line ending over the target with no rise left to draw, "Keep it there", today's
+        /// the line ending over the target with no rise left to draw, "Your plan is already above
+        /// 8,000 steps a day" under Your plan's full bar from its start, today's
         /// goal met - the twelfth of its three weeks on Goals met - and "How we set it" open. Its
         /// tank has completed too: an angelfish with every stage dated, grown up in 7 days. Your
         /// steps is on last week, so a finished week is drawn: every day under its tick, two of
@@ -185,10 +186,12 @@ struct ProgressFeatureSnapshotTests {
         /// ahead of your plan": the last 30 days at 15,200 a day are very high activity, the You
         /// pointer at the scale's right end with its label held inside the card, and Your plan's
         /// 11,500 a band below, in high. Six goals met since the plan started three weeks ago;
-        /// Your plan at 11,500 a day with about 1 hr, 15 min of today's walk left, a full bar
-        /// under "Start: 16,600 · Target: 8,000", and "Keep it there"; Plan progress's line holding
-        /// near 17,000, then falling through the last week to 11,500, with no pill and no rise - the
-        /// start was past the target. Your steps' finished days are grey under
+        /// Your plan at 11,500 a day with about 1 hr, 15 min of today's walk left, and, since the
+        /// plan started past the target, the scale in its bar's place - "Your plan: 11,500" pointed
+        /// at past "Target: 8,000" - over "Your plan is already above 8,000 steps a day"; Plan
+        /// progress's line holding near 17,000 under "Start: 16,600", then falling through the last
+        /// week to 11,500, over the rule's "Target: 8,000", with no pill and no rise - the start was
+        /// past the target. Your steps' finished days are grey under
         /// their ticks (an average of 10,800 where the week starts on Sunday, 11,000 on Monday).
         /// Changes has three rows, all down: 7 days by 5,300 a day, 30 days by 1,000, and since the
         /// plan started by 5,100, from 16,100 to 11,000. No tank, so no Your companion.

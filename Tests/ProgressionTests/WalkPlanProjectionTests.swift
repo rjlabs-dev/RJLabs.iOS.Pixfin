@@ -22,8 +22,8 @@ struct WalkPlanProjectionTests {
         #expect(WalkPlanProjection.daysToTarget(fromGoal: 7_900) == 2)
     }
 
-    /// A plan already at 8,000 a day, or past it, has nowhere to rise to: the page says to
-    /// keep it there instead of naming a day.
+    /// A plan already at 8,000 a day, or past it, has nowhere to rise to: the page says it is
+    /// already there instead of naming a day.
     @Test("no day for a plan already at the target or past it")
     func noDayAtOrPastTheTarget() {
         #expect(WalkPlanProjection.daysToTarget(fromGoal: WalkPlanProjection.targetSteps) == nil)

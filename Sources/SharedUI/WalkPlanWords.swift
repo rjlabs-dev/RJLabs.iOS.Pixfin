@@ -4,8 +4,8 @@ import SwiftUI
 /// The words about the reader's walking plan that two surfaces say, said one way: where the plan
 /// goes and the day it gets there, and how it is set, which onboarding's plan page says before the
 /// price and the Progress tab's Your plan card again on every day after it; and a day's goal, the
-/// ends of the plan's bar and the goals met so far, which the Progress tab says and its share card
-/// posts.
+/// ends of the plan's bar, the plan's own mark on its scale and the goals met so far, which the
+/// Progress tab says and its share card posts.
 ///
 /// **In SharedUI because both surfaces say them and neither may import the other** - the rule
 /// `StepPace` keeps in `Progression` for the plan's numbers. SharedUI links no `Progression`, so
@@ -33,6 +33,12 @@ public enum WalkPlanWords {
         Text("WalkPlan.Bar.Target \(number)", bundle: .module)
     }
 
+    /// "Your plan: 11,100", over the plan's own pointer on its scale (`WalkPlanTargetScale`): the
+    /// plan's daily goal, `number` set as the caller sets it.
+    public static func barPlan(_ number: Text) -> Text {
+        Text("WalkPlan.Bar.Plan \(number)", bundle: .module)
+    }
+
     /// "12 goals met": the days since the plan started that met their goal, `count` inside its
     /// phrase so the plural can follow it. At least one - before the first, the tab says what earns
     /// one instead and the share card leaves the line out.
@@ -40,17 +46,26 @@ public enum WalkPlanWords {
         Text("WalkPlan.GoalsMet \(count)", bundle: .module)
     }
 
-    /// "8,000 steps a day by Sunday, November 8, if you walk your plan", or, for a plan already at
-    /// the target or past it, "Your plan already reaches 8,000 steps a day. Keep it there."
+    /// "8,000 steps a day by Sunday, November 8, if you walk your plan", or, for a plan already past
+    /// the target, "Your plan is already above 8,000 steps a day. Walk it to stay there." - "already
+    /// at" for a plan of exactly 8,000.
     ///
-    /// `daysToTarget` is how many days from `today` the plan reaches `target` at the goal it has
-    /// today, or `nil` once it has. The day is counted in `calendar` and `timeZone` and written in
-    /// `locale`: the caller's environment, as a `Text` of a date would read them.
+    /// `goal` is the plan's daily goal, which says whether a plan with no day to name is past the
+    /// target or on it. `daysToTarget` is how many days from `today` the plan reaches `target` at the
+    /// goal it has today, or `nil` once it has. The day is counted in `calendar` and `timeZone` and
+    /// written in `locale`: the caller's environment, as a `Text` of a date would read them.
+    ///
+    /// **The plan is the subject once it is there, never the reader.** A plan is the reader's
+    /// average plus a few minutes of walking, so a plan past 8,000 a day does not mean the reader
+    /// walks that much yet. The sentence it replaced, "Your plan already reaches 8,000 steps a day.
+    /// Keep it there.", also read as keeping the plan *at* 8,000, beside a line that seemed to fall
+    /// to it.
     ///
     /// **The day carries its weekday**, so it reads without an article in every language: an
     /// Italian date takes "il" or "l'" by its number ("entro l'8 novembre", "entro il 9
     /// novembre"), which one format cannot choose, and "entro domenica 8 novembre" needs neither.
     public static func targetLine(
+        goal: Int,
         target: Int,
         daysToTarget: Int?,
         from today: Date,
@@ -62,7 +77,9 @@ public enum WalkPlanWords {
         var counting = calendar
         counting.timeZone = timeZone
         guard let arrival = arrival(daysToTarget: daysToTarget, from: today, calendar: counting) else {
-            return Text("WalkPlan.Target.Reached \(targetText)", bundle: .module)
+            return goal > target
+                ? Text("WalkPlan.Target.Above \(targetText)", bundle: .module)
+                : Text("WalkPlan.Target.At \(targetText)", bundle: .module)
         }
         let day = Text(verbatim: arrivalDay(arrival, locale: locale, calendar: counting))
         return Text("WalkPlan.Target.Date \(targetText) \(day)", bundle: .module)
@@ -107,6 +124,14 @@ public enum WalkPlanWords {
     }
 }
 
+/// Which ink the plan's words, its scale and its labels take, on the two grounds they are drawn on.
+public enum WalkPlanInk: Sendable {
+    /// Over a live water scene: the plan page's adaptive white (`sceneOverlayForegroundStyle`).
+    case overWater
+    /// On a plain card: the system's own.
+    case plain
+}
+
 /// "How we set it": how the daily goal is worked out, and the study behind the target it rises
 /// toward - the reference app's "How we make recommendations", open only when the reader opens it.
 /// At the foot of onboarding's plan page, and on the Progress tab's Your plan card.
@@ -116,13 +141,8 @@ public enum WalkPlanWords {
 /// words it shows. Whether it is open is the caller's to hold, so a snapshot can draw it open.
 public struct WalkPlanHowWeSetIt: View {
 
-    /// Which ink the words take.
-    public enum Ink: Sendable {
-        /// Over a live water scene: the plan page's adaptive white (`sceneOverlayForegroundStyle`).
-        case overWater
-        /// On a plain card: the system's own, the row that opens it tinted like any control.
-        case plain
-    }
+    /// Which ink the words take. On a plain card the row that opens it is tinted like any control.
+    public typealias Ink = WalkPlanInk
 
     @Binding private var isExpanded: Bool
     /// The days the goal is averaged over: `StepPace.windowDays`.

@@ -2299,7 +2299,8 @@ struct OnboardingFeatureTests {
     }
 
     /// Where it goes: a plan short of 8,000 a day names the day it gets there, and one already at
-    /// it or past it names none - the page says to keep it there instead.
+    /// it or past it names none - the page draws it against the target on a scale instead, and
+    /// says it is already there.
     @Test("the plan's target day for a plan short of 8,000 a day, and none for one already there")
     func planNamesTheTargetDay() {
         var state = OnboardingFeature.State(startingOn: .plan)
@@ -2307,17 +2308,25 @@ struct OnboardingFeatureTests {
         state.healthKitConnected = true
         state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         #expect(state.plan.daysToTarget == 45)
+        #expect(!state.plan.hasReachedTarget)
 
         // 9,800 a day plans 10,300: past the target already.
         state.stepPace = StepPace(dailyAverage: 9_800, daysToGrowUp: 4)
         #expect(state.plan.dailyGoal == 10_300)
         #expect(state.plan.daysToTarget == nil)
+        #expect(state.plan.hasReachedTarget)
+
+        // 7,500 a day plans exactly 8,000: on the target, with nowhere to rise either.
+        state.stepPace = StepPace(dailyAverage: 7_500, daysToGrowUp: 5)
+        #expect(state.plan.dailyGoal == 8_000)
+        #expect(state.plan.hasReachedTarget)
 
         // A very active reader with no week starts at 10,000: past it from the start.
         state.stepPace = nil
         state.$profile.withLock { $0.activity = .very }
         #expect(state.plan.dailyGoal == 10_000)
         #expect(state.plan.daysToTarget == nil)
+        #expect(state.plan.hasReachedTarget)
     }
 
     /// The page's "8,000 steps a day by …" is the sentence the Progress tab's Your plan card says,
@@ -2342,7 +2351,7 @@ struct OnboardingFeatureTests {
         #expect(WalkPlanWords.arrivalDay(arrival, locale: Locale(identifier: "en_US"), calendar: calendar)
                 == "Sunday, November\u{00A0}8")
 
-        // Already at the target: no day, so the sentence says to keep it there.
+        // Already past the target: no day, so the sentence says the plan is already there.
         state.stepPace = StepPace(dailyAverage: 9_800, daysToGrowUp: 4)
         #expect(WalkPlanWords.arrival(daysToTarget: state.plan.daysToTarget, from: baseline, calendar: calendar) == nil)
     }

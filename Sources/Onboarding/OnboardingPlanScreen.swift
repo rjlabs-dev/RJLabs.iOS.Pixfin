@@ -219,38 +219,83 @@ struct OnboardingPlanScreen: View {
 
     // MARK: Where it goes
 
-    /// The plan's line, and the day it reaches 8,000 a day - or, already there, to keep it
-    /// there.
+    /// Where the plan goes: its line toward 8,000 a day and the day it gets there - or, for a plan
+    /// already at 8,000 a day or past it, the plan against the target on a scale, under "Already
+    /// past the target".
     ///
-    /// **One element to VoiceOver for the chart, read as the line under it**, which says what
-    /// the chart shows in words: the line itself is hidden from VoiceOver, where it would be read
-    /// twice.
+    /// **A plan with no way to go is not drawn as a line.** Its line ran flat over the target's
+    /// dashed rule, its own number at the top left and 8,000 at the bottom right, and a reader
+    /// takes that left to right, as the plan falling to 8,000. On the scale nothing reads as time,
+    /// and the plan's pointer is simply past the target's (`WalkPlanTargetScale`).
+    ///
+    /// **To VoiceOver** the line is one element, read as the words under it, which say what it
+    /// shows; the words are hidden there, where they would be read twice. The scale is one element
+    /// of its own, its two labels, and the words under it follow: the labels say where the plan is,
+    /// and the words what that means.
     private var whereItGoes: some View {
         OnboardingPlanCard {
             VStack(alignment: .leading, spacing: 12) {
-                cardTitle("Onboarding.Plan.Where.Title")
+                if plan.hasReachedTarget {
+                    reachedTitle
 
-                OnboardingPlanChart(dailyGoal: plan.dailyGoal)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(targetLine)
+                    WalkPlanTargetScale(
+                        goal: plan.dailyGoal,
+                        target: WalkPlanProjection.targetSteps,
+                        ink: .overWater
+                    )
+                    .font(.subheadline)
                     .accessibilityIdentifier(AccessibilityID.Onboarding.planChart)
 
-                targetLine
-                    .font(.subheadline)
-                    .sceneOverlayForegroundStyle(secondary: true)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityHidden(true)
+                    targetLine
+                        .font(.subheadline)
+                        .sceneOverlayForegroundStyle(secondary: true)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    cardTitle("Onboarding.Plan.Where.Title")
+
+                    OnboardingPlanChart(dailyGoal: plan.dailyGoal)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(targetLine)
+                        .accessibilityIdentifier(AccessibilityID.Onboarding.planChart)
+
+                    targetLine
+                        .font(.subheadline)
+                        .sceneOverlayForegroundStyle(secondary: true)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(true)
+                }
             }
         }
     }
 
+    /// "Already past the target", or "Already at the target" for a plan of exactly 8,000 a day,
+    /// behind the check today's walk wears on the tank once its goal is met. A header to
+    /// VoiceOver, as the card's other title is; the check is decorative.
+    private var reachedTitle: some View {
+        let title: LocalizedStringKey = plan.dailyGoal > WalkPlanProjection.targetSteps
+            ? "Onboarding.Plan.Where.PastTarget"
+            : "Onboarding.Plan.Where.AtTarget"
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "checkmark.circle.fill")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(Color.white, Color.green)
+                .accessibilityHidden(true)
+            Text(title, bundle: .module)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .font(.title3.bold())
+    }
+
     /// "8,000 steps a day by Sunday, November 8, if you walk your plan", or, for a plan already
-    /// at 8,000 a day or past it, "Your plan already reaches 8,000 steps a day. Keep it there."
+    /// past 8,000 a day, "Your plan is already above 8,000 steps a day. Walk it to stay there." -
+    /// "already at" for a plan of exactly 8,000.
     ///
     /// The Progress tab's Your plan card says the same sentence every day after, so it is one
     /// sentence in `SharedUI` (`WalkPlanWords`), counted here from the day the page is drawn.
     private var targetLine: Text {
         WalkPlanWords.targetLine(
+            goal: plan.dailyGoal,
             target: WalkPlanProjection.targetSteps,
             daysToTarget: plan.daysToTarget,
             from: today,
@@ -468,11 +513,16 @@ struct OnboardingPlanCard<Content: View>: View {
 // MARK: - The line
 
 /// The line on the "Where it goes" card: the reader's daily goal from today, rising 500 a week
-/// to 8,000 a day, or held flat for a plan already there (`WalkPlanProjection.curve`). The
-/// target is a dashed rule, labelled; the plan starts at a labelled point.
+/// to 8,000 a day (`WalkPlanProjection.curve`). The target is a dashed rule, "Target: 8,000", and
+/// the plan starts at a point, "Start: 4,800".
 ///
 /// **No axes.** The line says one thing - up to here, by then - and the words under it say when;
-/// a grid of dates and step counts would only be more numbers to read.
+/// a grid of dates and step counts would only be more numbers to read. **So every number carries
+/// its name** (`WalkPlanBarLabel`): bare, two numbers read as the two ends of one journey.
+///
+/// **For a plan short of the target.** One already there has no line to draw: the page draws it
+/// against the target on a scale instead (`WalkPlanTargetScale`). Handed one anyway, the chart
+/// holds it flat above the rule, with the labels swapped to the sides the line leaves clear.
 struct OnboardingPlanChart: View {
 
     let dailyGoal: Int
@@ -516,9 +566,8 @@ struct OnboardingPlanChart: View {
                 .foregroundStyle(.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .annotation(position: isPastTarget ? .bottom : .top, alignment: .trailing, spacing: 4) {
-                    Text(target, format: .number)
-                        .font(.caption.weight(.semibold))
-                        .sceneOverlayForegroundStyle(secondary: true)
+                    WalkPlanBarLabel(.target, value: target, ink: .overWater)
+                        .font(.caption)
                 }
 
             if let first = points.first {
@@ -529,9 +578,8 @@ struct OnboardingPlanChart: View {
                 .foregroundStyle(Color.accentColor)
                 .symbolSize(Self.pointSize)
                 .annotation(position: isPastTarget ? .top : .bottom, alignment: .leading, spacing: 4) {
-                    Text(first.steps, format: .number)
-                        .font(.caption.weight(.semibold))
-                        .sceneOverlayForegroundStyle()
+                    WalkPlanBarLabel(.start, value: first.steps, ink: .overWater)
+                        .font(.caption)
                 }
             }
 
@@ -607,6 +655,12 @@ extension OnboardingFeature {
         /// there (`WalkPlanProjection.daysToTarget`).
         var daysToTarget: Int? {
             WalkPlanProjection.daysToTarget(fromGoal: dailyGoal)
+        }
+
+        /// Whether the plan is already at 8,000 a day or past it, with nowhere to rise: the page
+        /// draws it against the target on a scale rather than as a line rising toward it.
+        var hasReachedTarget: Bool {
+            daysToTarget == nil
         }
     }
 }

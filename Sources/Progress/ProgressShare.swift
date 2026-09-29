@@ -26,7 +26,15 @@ extension ProgressFeature {
         let bar: ProgressShareData.Bar? = {
             // Both or neither: the bar's fill is the way from the start's goal.
             guard let start = plan.start, let fraction = plan.barFraction else { return nil }
-            return ProgressShareData.Bar(
+            // A plan that started at the target or past it never had a way to go: Your plan draws
+            // today's goal against the target on a scale, and the card draws what the tab does.
+            if plan.startedAtOrPastTarget {
+                return ProgressShareData.Bar.againstTarget(
+                    goal: plan.todayGoal,
+                    target: WalkPlanProjection.targetSteps
+                )
+            }
+            return ProgressShareData.Bar.fromStart(
                 start: start.goal,
                 target: WalkPlanProjection.targetSteps,
                 fraction: fraction

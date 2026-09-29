@@ -236,27 +236,6 @@ struct ScaleMarkerLayout: Layout {
     }
 }
 
-/// A marker's pointer: a small triangle pointing at the bar - down from above it, or up from below.
-struct ScalePointer: Shape {
-
-    let pointsDown: Bool
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        if pointsDown {
-            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        } else {
-            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        }
-        path.closeSubpath()
-        return path
-    }
-}
-
 // MARK: - The legend
 
 /// Each band with its range: "● Light activity" over "5,000 to 7,499". On the card, in as many

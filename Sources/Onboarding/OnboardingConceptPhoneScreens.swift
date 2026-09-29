@@ -448,7 +448,9 @@ struct OnboardingConceptProgressScreen: View {
     // MARK: Your plan
 
     /// "6,300 steps a day" under the title and the time today's walk has left, the plan's bar from
-    /// where it started to 8,000, the day it gets there, and how it is set.
+    /// where it started to 8,000, the day it gets there, and how it is set. The sample's plan started
+    /// short of 8,000, so this is always the tab's bar from the start and never its scale, which the
+    /// tab draws only for a plan that started at the target or past it.
     private func planCard(_ plan: OnboardingConceptSample.Plan) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ViewThatFits(in: .horizontal) {
@@ -518,6 +520,7 @@ struct OnboardingConceptProgressScreen: View {
     /// "8,000 steps a day by Friday, 2 February, if you walk your plan", counted from today.
     private func targetLine(_ plan: OnboardingConceptSample.Plan) -> Text {
         WalkPlanWords.targetLine(
+            goal: plan.todayGoal,
             target: WalkPlanProjection.targetSteps,
             daysToTarget: plan.daysToTarget,
             from: plan.walk.day.start(in: counting) ?? sample.now,
@@ -794,8 +797,9 @@ private struct OnboardingConceptPlanBar: View {
 
 /// The line on Plan progress, drawn as the tab draws it (`PlanProgressChart`): the goal each day from
 /// the plan's first day to today, solid, over a soft fill; from today the rise to 8,000 a day,
-/// dashed; the target as a dashed rule; the start labelled with its number and the rule with its;
-/// and dates only at the start, today and the day the plan arrives.
+/// dashed; the target as a dashed rule; the start and the rule labelled with their names and numbers,
+/// "Start: 4,900" and "Target: 8,000"; and dates only at the start, today and the day the plan
+/// arrives.
 private struct OnboardingConceptPlanChart: View {
 
     /// The goal each day from the plan's first day through today, `day` counted from the first.
@@ -865,9 +869,8 @@ private struct OnboardingConceptPlanChart: View {
                 .foregroundStyle(.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .annotation(position: endsOnTheRule ? .bottom : .top, alignment: .trailing, spacing: 4) {
-                    Text(target, format: .number)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    WalkPlanBarLabel(.target, value: target, ink: .plain)
+                        .font(.caption)
                 }
 
             if let start {
@@ -878,8 +881,8 @@ private struct OnboardingConceptPlanChart: View {
                 .foregroundStyle(Color.accentColor)
                 .symbolSize(Self.pointSize)
                 .annotation(position: startIsPastTarget ? .top : .bottom, alignment: .leading, spacing: 4) {
-                    Text(start.steps, format: .number)
-                        .font(.caption.weight(.semibold))
+                    WalkPlanBarLabel(.start, value: start.steps, ink: .plain)
+                        .font(.caption)
                 }
             }
 

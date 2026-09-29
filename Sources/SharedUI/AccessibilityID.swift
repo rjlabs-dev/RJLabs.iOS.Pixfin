@@ -174,8 +174,9 @@ public enum AccessibilityID {
         public static let planOpenHealth = "onboarding.pace.open-health"
         public static let planNotNow = "onboarding.pace.not-now"
 
-        /// The plan page's line of the daily goal, rising toward 8,000 a day: one element, read as
-        /// the words under it.
+        /// The plan page's picture of where the plan goes: the line of the daily goal rising toward
+        /// 8,000 a day, one element read as the words under it - or, for a plan already there, its
+        /// scale against the target, one element read as its two labels.
         public static let planChart = "onboarding.plan.chart"
         /// The plan page's card for the companion: how soon it grows up, and on a first run the
         /// first three creatures. One element, its lines read together, and the name among them.

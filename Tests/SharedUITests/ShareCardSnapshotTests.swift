@@ -110,7 +110,9 @@ struct ShareCardSnapshotTests {
     }
 
     /// The Progress tab's card, with and without the two lines a reader's post can leave out - the
-    /// rise since the plan started, and the creature - and with neither, on a plan's first day.
+    /// rise since the plan started, and the creature - and with neither, on a plan's first day; and a
+    /// plan that started past 8,000 a day, whose bar is the tab's scale of today's goal against the
+    /// target.
     @Test(arguments: ShareCardFixtures.ProgressSummary.allCases, SnapshotLanguage.allCases)
     func progressSummary(fixture: ShareCardFixtures.ProgressSummary, language: SnapshotLanguage) {
         for appearance in ShareCardFixtures.appearances(for: language) {
@@ -320,11 +322,15 @@ enum ShareCardFixtures {
     /// The Progress tab's card: a plan two weeks along - 6,500 a day, up 1,700 from before it,
     /// seven goals met and a juvenile goldfish in its Shubunkin colours - and the same plan without
     /// the rise, without the creature, and a plan on its first day with neither, nor a goal met.
+    /// And a plan that started at 11,100 a day and is at 11,500, seven goals met and the same
+    /// goldfish: no bar from its start, which would read as a fall to 8,000, but "Your plan: 11,500"
+    /// pointed at past "Target: 8,000" on the tab's scale.
     enum ProgressSummary: String, CaseIterable, Sendable {
         case full
         case withoutRise
         case withoutCompanion
         case firstDay
+        case pastTarget
 
         var label: String { rawValue }
 
@@ -355,14 +361,21 @@ enum ShareCardFixtures {
             case .firstDay:
                 return ProgressShareData(
                     goal: 4_800,
-                    bar: .init(start: 4_800, target: 8_000, fraction: 0)
+                    bar: .fromStart(start: 4_800, target: 8_000, fraction: 0)
+                )
+            case .pastTarget:
+                return ProgressShareData(
+                    goal: 11_500,
+                    bar: .againstTarget(goal: 11_500, target: 8_000),
+                    goalsMet: ShareCardFixtures.goalsMet,
+                    companion: ShareCardFixtures.companion
                 )
             }
         }
     }
 
     /// A plan that started at 4,800 and is at 6,500 today: 1,700 of the 3,200 to 8,000.
-    static let twoWeekBar = ProgressShareData.Bar(start: 4_800, target: 8_000, fraction: 0.53125)
+    static let twoWeekBar = ProgressShareData.Bar.fromStart(start: 4_800, target: 8_000, fraction: 0.53125)
 
     /// Seven goals met, and a week from Monday 18 May 2026: Monday met, Tuesday 60% of the way,
     /// Wednesday met, Thursday - today - 45% so far, and three days to come. Laid out in this order

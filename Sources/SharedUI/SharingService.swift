@@ -193,22 +193,20 @@ public struct ProgressShareData: Equatable, Sendable {
         self.companion = companion
     }
 
-    /// Your plan's bar: from the goal the plan started at to the daily goal it rises toward, filled
-    /// to today's goal.
-    public struct Bar: Equatable, Sendable {
-        /// The goal on the plan's first day: "Start: 4,800".
-        public let start: Int
-        /// The daily goal the plan rises toward: "Target: 8,000".
-        public let target: Int
-        /// How much of the bar is filled, `0...1`: the tab's own share of the way, never below the
+    /// Your plan's bar, in whichever of its two shapes the tab draws it: the way from the plan's
+    /// first goal to the target, or, for a plan that started at the target or past it, today's goal
+    /// against the target on a scale. The tab decides which; the card only draws it.
+    public enum Bar: Equatable, Sendable {
+        /// From the goal the plan started at to the daily goal it rises toward, filled to today's
+        /// goal: "Start: 4,800" under its left end and "Target: 8,000" under its right. `fraction`
+        /// is how much of it is filled, `0...1`: the tab's own share of the way, never below the
         /// start.
-        public let fraction: Double
-
-        public init(start: Int, target: Int, fraction: Double) {
-            self.start = start
-            self.target = target
-            self.fraction = fraction
-        }
+        case fromStart(start: Int, target: Int, fraction: Double)
+        /// Today's goal against the daily goal the plan rises toward, on a scale from nothing:
+        /// "Your plan: 11,100" over the plan's pointer and "Target: 8,000" under the target's
+        /// (`WalkPlanTargetScale`). For a plan that started at the target or past it, which never
+        /// had a way to go: a bar from its start would read as a fall to the target.
+        case againstTarget(goal: Int, target: Int)
     }
 
     /// Goals met: how many days since the plan started met their goal, and this week a day at a

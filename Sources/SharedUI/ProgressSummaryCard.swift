@@ -20,10 +20,12 @@ import SwiftUI
 ///                       Pixfin
 ///
 /// **Every number is the tab's own**, passed in by the tab from what its cards draw
-/// (`ProgressShareData`): today's goal, the plan's bar, the rise since the plan started, the goals
-/// met and this week under the tank's ring, and the creature at today's stage. The card lays them
-/// out and works none of them out again, so it cannot drift from the screen - and it says them in
-/// the tab's own words (`WalkPlanWords`), so it cannot drift in what it says either.
+/// (`ProgressShareData`): today's goal, the plan's bar - or, for a plan that started at 8,000 a day
+/// or past it, the tab's scale of today's goal against the target in its place - the rise since
+/// the plan started, the goals met and this week under the tank's ring, and the creature at today's
+/// stage. The card lays them out and works none of them out again, so it cannot drift from the
+/// screen - and it says them in the tab's own words (`WalkPlanWords`), so it cannot drift in what
+/// it says either.
 ///
 /// **The reader's own post.** First person ("My plan"), and it never states a drop or a zero: the
 /// rise line is there only when they walk more than before their plan, and Goals met only once one
@@ -125,32 +127,46 @@ struct ProgressSummaryCard: View {
         }
     }
 
-    /// Your plan's bar, from the goal the plan started at to the one it rises toward, over "Start:
-    /// 4,800" and "Target: 8,000".
+    /// Your plan's bar, as the tab draws it: from the goal the plan started at to the one it rises
+    /// toward, over "Start: 4,800" and "Target: 8,000" - or, for a plan that started at the target or
+    /// past it, today's goal against the target on the tab's scale.
+    @ViewBuilder
     private func planBar(_ bar: ProgressShareData.Bar) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Capsule()
-                .fill(Color(.tertiarySystemFill))
-                .frame(height: Self.barHeight)
-                .overlay(alignment: .leading) {
-                    if bar.fraction > 0 {
-                        GeometryReader { proxy in
-                            // Never narrower than it is tall, so a plan a few steps along still
-                            // shows a rounded start rather than a sliver - as the tab's bar does.
-                            Capsule()
-                                .fill(Color.accentColor)
-                                .frame(width: max(Self.barHeight, proxy.size.width * min(1, bar.fraction)))
+        switch bar {
+        case let .fromStart(start, target, fraction):
+            VStack(alignment: .leading, spacing: 8) {
+                Capsule()
+                    .fill(Color(.tertiarySystemFill))
+                    .frame(height: Self.barHeight)
+                    .overlay(alignment: .leading) {
+                        if fraction > 0 {
+                            GeometryReader { proxy in
+                                // Never narrower than it is tall, so a plan a few steps along still
+                                // shows a rounded start rather than a sliver - as the tab's bar does.
+                                Capsule()
+                                    .fill(Color.accentColor)
+                                    .frame(width: max(Self.barHeight, proxy.size.width * min(1, fraction)))
+                            }
                         }
                     }
-                }
 
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                WalkPlanWords.barStart(Self.emphasized(bar.start))
-                Spacer(minLength: 0)
-                WalkPlanWords.barTarget(Self.emphasized(bar.target))
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    WalkPlanWords.barStart(Self.emphasized(start))
+                    Spacer(minLength: 0)
+                    WalkPlanWords.barTarget(Self.emphasized(target))
+                }
+                .font(Self.barLabelFont)
+                .foregroundStyle(.secondary)
             }
-            .font(.system(size: 13, weight: .medium, design: .rounded))
-            .foregroundStyle(.secondary)
+        case let .againstTarget(goal, target):
+            WalkPlanTargetScale(
+                goal: goal,
+                target: target,
+                ink: .plain,
+                barHeight: Self.barHeight,
+                numberWeight: .bold
+            )
+            .font(Self.barLabelFont)
         }
     }
 
@@ -162,6 +178,8 @@ struct ProgressSummaryCard: View {
     }
 
     private static let barHeight: CGFloat = 10
+    /// The bar's labels, the numbers in bold over it.
+    private static let barLabelFont = Font.system(size: 13, weight: .medium, design: .rounded)
 
     // MARK: Goals met
 

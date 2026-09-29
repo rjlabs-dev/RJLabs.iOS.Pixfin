@@ -934,11 +934,12 @@ struct OnboardingFeatureSnapshotTests {
     /// The plan page's other states. No steps at all: the plan a sitting reader's answers set,
     /// over the ask for Steps with Open Health and Not now, the iPad's words on the iPad, over the
     /// rosy bitterling's Snow Viewing, bright in Light. The Settings replay of an install whose
-    /// tour never asked, with no tank running: a week that plans past 8,000 a day, so "Keep it
-    /// there" under a flat line, the companion unnamed and undrawn, and the answers card saying
-    /// only what the plan is built on, over Still Water. A week so short the days would pass two
-    /// weeks: the encouragement in their place, under a name at the 32-character cap - the
-    /// longest line the companion's card can have - over the silver arowana's Night Lilies. And
+    /// tour never asked, with no tank running: a week that plans past 8,000 a day, so "Already past
+    /// the target" over the plan's scale, "Your plan: 10,300" pointed at past "Target: 8,000", the
+    /// companion unnamed and undrawn, and the answers card saying only what the plan is built on,
+    /// over Still Water. A week so short the days would pass two weeks: the encouragement in their
+    /// place, under a name at the 32-character cap - the longest line the companion's card can
+    /// have - over the silver arowana's Night Lilies. And
     /// too little of a week: the plan an "on my feet" reader's answers set, every goal ticked, a
     /// reminder at 7:45 PM and "How we set it" open, drawn scrolled to its end - the cards a phone
     /// shows only after scrolling - over the medaka's Maple Fall. The English baselines draw the
@@ -2257,8 +2258,10 @@ private enum PlanVariant: CaseIterable, Sendable {
     /// Viewing.
     case noSteps
     /// The Settings replay of an install whose tour never asked, with no tank running: a week of
-    /// 9,800 a day plans 10,300, past the target, and the fourth tank's 60,000 steps are about six
-    /// days. No name, no creature, no first three and no answers. Over Still Water.
+    /// 9,800 a day plans 10,300, past the target, so the card is "Already past the target" over the
+    /// plan's scale rather than a line, and the fourth tank's 60,000 steps are about six days. No
+    /// name, no creature, no first three and no answers. Over Still Water. Named for the sentence
+    /// the page said before the scale, "Keep it there", so its baselines keep their files.
     case replayKeepItThere
     /// A week of 1,500 a day plans 2,000: the encouragement in place of days, under a name at the
     /// 32-character cap, and the line rising for twelve weeks, to Thursday, 17 December. The habit

@@ -22,6 +22,12 @@ import SwiftUI
 /// today** (`WalkPlanWords`), so it moves as the reader walks, as the reference's "At your goal by"
 /// does. **The bar waits** until the plan's first day is known, the first seconds of a first
 /// launch; the number and the sentence do not need it.
+///
+/// **A plan that started at 8,000 a day or past it gets the plan page's scale instead of the bar**
+/// (`WalkPlanTargetScale`): "Your plan: 11,500" pointed at past "Target: 8,000". A bar from its
+/// start would put the larger number under the left end and 8,000 under the right, and read as a
+/// fall. A plan that started short of 8,000 and climbed past it keeps its bar, full: its start is
+/// still where it began.
 struct YourPlanCard: View {
 
     let plan: ProgressPlan
@@ -143,22 +149,31 @@ struct YourPlanCard: View {
 
     /// The bar from the goal the plan started at to 8,000, filled to today's goal, over "Start:
     /// 4,800" and "Target: 8,000" - the labels the share card's bar carries too (`WalkPlanWords`).
-    /// The start's number is not drawn until its day is known. One element to VoiceOver, the two
+    /// The start's number is not drawn until its day is known. For a plan that started at 8,000 or
+    /// past it, today's goal against 8,000 on the scale instead. One element to VoiceOver, the two
     /// labels: the bar is the same statement drawn.
     private var bar: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PlanBar(fraction: plan.barFraction)
-                .accessibilityHidden(true)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                if let start = plan.start {
-                    WalkPlanWords.barStart(Self.emphasized(start.goal))
+            if plan.startedAtOrPastTarget {
+                WalkPlanTargetScale(
+                    goal: plan.todayGoal,
+                    target: WalkPlanProjection.targetSteps,
+                    ink: .plain
+                )
+            } else {
+                PlanBar(fraction: plan.barFraction)
+                    .accessibilityHidden(true)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    if let start = plan.start {
+                        WalkPlanWords.barStart(Self.emphasized(start.goal))
+                    }
+                    Spacer(minLength: 0)
+                    WalkPlanWords.barTarget(Self.emphasized(WalkPlanProjection.targetSteps))
                 }
-                Spacer(minLength: 0)
-                WalkPlanWords.barTarget(Self.emphasized(WalkPlanProjection.targetSteps))
+                .foregroundStyle(.secondary)
             }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
         }
+        .font(.subheadline)
         .accessibilityElement(children: .combine)
     }
 
@@ -167,6 +182,7 @@ struct YourPlanCard: View {
         var counting = calendar
         counting.timeZone = timeZone
         return WalkPlanWords.targetLine(
+            goal: plan.todayGoal,
             target: WalkPlanProjection.targetSteps,
             daysToTarget: plan.daysToTarget,
             from: plan.walk.day.start(in: counting) ?? Date(),
@@ -191,14 +207,17 @@ struct YourPlanCard: View {
 /// the reference's Weight Progress card, with how far it has come in the pill.
 ///
 ///     Plan progress                           ( ⚑ 35% of the way )
-///     (the goal each day, solid) · (today) - - - (the rise) - - 8,000
+///                                                     Target: 8,000
+///     (the goal each day, solid) · (today) - - - (the rise) - - - -
+///     Start: 4,800
 ///     Sep 12                  Sep 26                        Nov 22
 ///
 /// **The rise always starts from today** (`ProgressPlan.rise`), so a reader behind what the tour
 /// first promised is never drawn a gap for it. **Quiet axes**, like the plan page's chart: the
-/// numbers on the line itself - the start's and the target's - and dates only at the start, today
-/// and the day the plan arrives, the ones that collide giving way. **No range selector**: the line
-/// starts where the plan did, so every range would draw the same line for months.
+/// numbers on the line itself, each with its name - "Start: 4,800", "Target: 8,000" - and dates
+/// only at the start, today and the day the plan arrives, the ones that collide giving way. **No
+/// range selector**: the line starts where the plan did, so every range would draw the same line
+/// for months.
 ///
 /// **One element to VoiceOver**, read as its title, the percentage and the plan's sentence: the
 /// chart says in words what it shows.
@@ -318,6 +337,7 @@ struct PlanProgressCard: View {
         var counting = calendar
         counting.timeZone = timeZone
         return WalkPlanWords.targetLine(
+            goal: plan.todayGoal,
             target: WalkPlanProjection.targetSteps,
             daysToTarget: plan.daysToTarget,
             from: plan.walk.day.start(in: counting) ?? Date(),
@@ -330,7 +350,10 @@ struct PlanProgressCard: View {
 
 /// The line on Plan progress: the goal each day from the plan's first day to today, solid, over a
 /// soft fill; from today the plan page's rise to 8,000 a day, dashed; and the target as a dashed
-/// rule. The start and today are points, the start labelled with its number, the rule with its.
+/// rule. The start and today are points, the start labelled "Start: 4,800" and the rule "Target:
+/// 8,000" - named, as the plan page's line's numbers are (`WalkPlanBarLabel`), because a bare number
+/// at each end of a line reads as where the line goes: for a plan that started past 8,000, a fall
+/// from its start to the target.
 struct PlanProgressChart: View {
 
     /// The goal each day from the plan's first day through today, `day` counted from the first.
@@ -399,9 +422,8 @@ struct PlanProgressChart: View {
                 .foregroundStyle(.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .annotation(position: endsOnTheRule ? .bottom : .top, alignment: .trailing, spacing: 4) {
-                    Text(target, format: .number)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    WalkPlanBarLabel(.target, value: target, ink: .plain)
+                        .font(.caption)
                 }
 
             if let start {
@@ -412,8 +434,8 @@ struct PlanProgressChart: View {
                 .foregroundStyle(Color.accentColor)
                 .symbolSize(Self.pointSize)
                 .annotation(position: startIsPastTarget ? .top : .bottom, alignment: .leading, spacing: 4) {
-                    Text(start.steps, format: .number)
-                        .font(.caption.weight(.semibold))
+                    WalkPlanBarLabel(.start, value: start.steps, ink: .plain)
+                        .font(.caption)
                 }
             }
 

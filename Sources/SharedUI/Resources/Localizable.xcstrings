@@ -14656,8 +14656,68 @@
       }
     },
     "Value": {},
+    "WalkPlan.Bar.Plan %@": {
+      "comment": "The label over the reader's pointer on the plan's scale, which is drawn in place of the plan's rising line or bar for a plan already at the 8,000-steps target or past it, on onboarding's plan page, the Progress tab's Your plan card and its share card: the plan's daily goal is pointed at above the bar, and the target (WalkPlan.Bar.Target) below it. %@ is the plan's daily step goal (11,100), formatted with digit grouping and drawn in bold. Say it the way onboarding's 'Your plan: %@ steps a day' does, without the unit, and in the register of the labels it pairs with ('Start: %@', 'Target: %@'). Short.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Plan: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre plan : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo piano: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのプラン：%@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu plano: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的计划：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的計畫：%@"
+          }
+        }
+      }
+    },
     "WalkPlan.Bar.Start %@": {
-      "comment": "The label under the left end of the walking plan's progress bar, on the Progress tab's Your plan card and on the Progress tab's share card - the daily step goal the plan had on its first day. %@ is that goal, formatted with digit grouping and drawn in bold. Paired with WalkPlan.Bar.Target at the bar's right end, as the two ends of one bar ('Start' and 'Finish', 'Départ' and 'Cible'): use a pair that reads that way. Short.",
+      "comment": "The label of the goal the walking plan had on its first day: under the left end of the plan's progress bar, on the Progress tab's Your plan card and its share card, and beside the first point of the plan's line, on onboarding's plan page and the Progress tab's Plan progress chart. %@ is that goal, formatted with digit grouping and drawn in bold. Paired with WalkPlan.Bar.Target, as the two ends of one bar ('Start' and 'Finish', 'Départ' and 'Cible'): use a pair that reads that way. Short.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -14717,7 +14777,7 @@
       }
     },
     "WalkPlan.Bar.Target %@": {
-      "comment": "The label under the right end of the walking plan's progress bar, on the Progress tab's Your plan card and on the Progress tab's share card - the 8,000 steps a day the plan rises toward. %@ is 8,000, formatted with digit grouping and drawn in bold. Pairs with WalkPlan.Bar.Start at the bar's left end. Must not use the word the app uses for today's goal in 'Goal met' (DailyWalk.GoalMet), which sits on the same card: the 8,000 is the plan's destination, not today's goal.",
+      "comment": "The label of the 8,000 steps a day the walking plan rises toward: under the right end of the plan's progress bar, on the Progress tab's Your plan card and its share card; on the dashed line of the plan's line chart, on onboarding's plan page and the Progress tab's Plan progress chart; and under the target's pointer on the scale a plan already past it is drawn on, where WalkPlan.Bar.Plan labels the plan's own pointer. %@ is 8,000, formatted with digit grouping and drawn in bold. Pairs with WalkPlan.Bar.Start at the bar's left end. Must not use the word the app uses for today's goal in 'Goal met' (DailyWalk.GoalMet), which sits on the same card: the 8,000 is the plan's destination, not today's goal.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -15238,6 +15298,126 @@
         }
       }
     },
+    "WalkPlan.Target.Above %@": {
+      "comment": "In place of WalkPlan.Target.Date when the reader's plan is already past the 8,000-steps target, on onboarding's plan page and on the Progress tab's Your plan card, under the scale that points at the plan past the target: there is nothing to rise to. %@ is 8,000, formatted with the language's digit grouping. The subject is the plan, never the reader: the plan is the reader's average plus a few minutes of walking, so a plan past 8,000 a day does not mean the reader already walks that much. 'Stay there' means staying above 8,000 a day, never coming down to it. Encouraging. A no-break space keeps 'a day' together where the line wraps; the Chinese breaks the line before its last clause. WalkPlan.Target.At says the same for a plan of exactly 8,000.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Plan geht schon über %@ Schritte am Tag hinaus. Folge ihm, dann bleibst du darüber."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan is already above %@ steps a day. Walk it to stay there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan ya supera los %@ pasos al día. Síguelo para mantenerte por encima."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre plan dépasse déjà %@ pas par jour. Suivez-le pour rester au-dessus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo piano va già oltre %@ passi al giorno. Seguilo per restarci."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランはすでに1日%@歩を超えています。プランどおりに歩けば、そのまま保てます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu plano já passa de %@ passos por dia. Siga-o para se manter acima."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的计划已经超过每天 %@ 步，\n按计划走下去就能一直保持。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的計畫已經超過每天 %@ 步，\n照計畫走下去就能一直保持。"
+          }
+        }
+      }
+    },
+    "WalkPlan.Target.At %@": {
+      "comment": "In place of WalkPlan.Target.Date when the reader's plan is exactly at the 8,000-steps target, on onboarding's plan page and on the Progress tab's Your plan card, under the scale that points at the plan on the target: there is nothing to rise to. %@ is 8,000, formatted with the language's digit grouping. Follow WalkPlan.Target.Above, which says it for a plan past the target: the subject is the plan, never the reader. 'Stay there' means staying at 8,000 a day. Encouraging. A no-break space keeps 'a day' together where the line wraps; the Chinese breaks the line before its last clause.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Plan erreicht schon %@ Schritte am Tag. Folge ihm, dann bleibst du dabei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan is already at %@ steps a day. Walk it to stay there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan ya llega a los %@ pasos al día. Síguelo para mantenerte ahí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre plan atteint déjà %@ pas par jour. Suivez-le pour y rester."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo piano arriva già a %@ passi al giorno. Seguilo per restarci."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランはすでに1日%@歩に届いています。プランどおりに歩けば、そのまま保てます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu plano já chega a %@ passos por dia. Siga-o para se manter aí."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的计划已经达到每天 %@ 步，\n按计划走下去就能一直保持。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的計畫已經達到每天 %@ 步，\n照計畫走下去就能一直保持。"
+          }
+        }
+      }
+    },
     "WalkPlan.Target.Date %@ %@": {
       "comment": "Where the reader's walking plan goes, said on two screens: under the chart of the daily step goal on onboarding's plan page, and on the Progress tab's Your plan card. Walking the plan every day lifts the goal about 500 steps a week, and this says the day it reaches the target, counted from the day it is read - so on the Progress tab it moves as the reader walks. %1$@ is the target, 8,000, already formatted with the language's digit grouping; %2$@ is the day, already formatted by the app as a weekday, day and month ('Sunday, November 8', 'dimanche 8 novembre', '11月8日日曜日') - the weekday is there so the date needs no article in any language (Italian would otherwise need 'l’8' or 'il 9'), so do not add one before it. 'If you walk your plan' is the condition, and matters: the date is only true if the plan is walked. Japanese and Chinese break the line after the condition, so the day and the target share the second line; the Japanese ends on へ ('to 8,000 a day by …'), which keeps the longest date on that line.",
       "extractionState": "manual",
@@ -15294,66 +15474,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "照計畫走下去，\n%2$@前就能達到每天 %1$@ 步"
-          }
-        }
-      }
-    },
-    "WalkPlan.Target.Reached %@": {
-      "comment": "In place of WalkPlan.Target.Date when the reader's plan is already at the 8,000-steps target or past it, on onboarding's plan page and on the Progress tab's Your plan card: there is nothing to rise to, so it says to keep it there. %@ is 8,000, formatted with the language's digit grouping. Encouraging, a pat on the back. A no-break space keeps 'a day' together where the line wraps; the Chinese breaks the line before its last clause.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Plan erreicht schon %@ Schritte am Tag. Bleib dabei."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your plan already reaches %@ steps a day. Keep it there."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu plan ya llega a %@ pasos al día. Mantenlo así."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre plan atteint déjà %@ pas par jour. Gardez ce cap."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo piano arriva già a %@ passi al giorno. Continua così."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プランはすでに1日%@歩に届いています。この調子を保ちましょう。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu plano já chega a %@ passos por dia. Mantenha assim."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的计划已经达到每天 %@ 步，\n继续保持。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的計畫已經達到每天 %@ 步，\n繼續保持。"
           }
         }
       }

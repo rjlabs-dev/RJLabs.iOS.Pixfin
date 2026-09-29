@@ -272,6 +272,22 @@ public enum SceneOverlay {
         brightInLightJourneyIDs.contains(journeyID)
     }
 
+    /// Whether over-water words take the system's adaptive `.primary` / `.secondary` rather than
+    /// white: over the opaque snapshot / Reduce Transparency panel, which is light, and over live
+    /// glass on a scene that is bright in Light mode while in Light mode. White otherwise - Dark
+    /// mode, where every scene is dark, or a dark scene in Light mode.
+    ///
+    /// The rule `sceneOverlayForegroundStyle` applies, kept here so a view that has to pick the ink
+    /// for one run of a `Text` - a number in the stronger ink than the words around it - picks the
+    /// same one (`WalkPlanBarLabel`).
+    static func usesAdaptiveInk(
+        liveGlass: Bool,
+        colorScheme: ColorScheme,
+        backdropIsBrightInLight: Bool
+    ) -> Bool {
+        !liveGlass || (colorScheme == .light && backdropIsBrightInLight)
+    }
+
     /// The nav-bar color scheme for over-water chrome: `.dark` to force a white
     /// title + back chevron over the water, and **`nil` for the system's own
     /// adaptive chrome** (a dark title in Light mode - correct over a
@@ -311,13 +327,16 @@ private struct SceneOverlayForegroundModifier: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        let live = glassEnabled && !reduceTransparency
         // Dark (adaptive semantic) text when the opaque fallback is showing
         // (snapshots / Reduce Transparency → a light panel), OR when live glass
         // sits over a scene that's bright in Light mode while in Light mode.
         // Otherwise white: Dark mode (every scene is dark), or a dark scene in
         // Light mode.
-        let useDark = !live || (colorScheme == .light && brightInLight)
+        let useDark = SceneOverlay.usesAdaptiveInk(
+            liveGlass: glassEnabled && !reduceTransparency,
+            colorScheme: colorScheme,
+            backdropIsBrightInLight: brightInLight
+        )
         switch (useDark, secondary) {
         case (true, false):  content.foregroundStyle(.primary)
         case (true, true):   content.foregroundStyle(.secondary)

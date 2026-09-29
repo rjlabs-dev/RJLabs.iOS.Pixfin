@@ -1452,7 +1452,8 @@ struct ProgressFeatureTests {
     }
 
     /// A plan whose goal has reached 8,000 a day has arrived: all of the way, a full bar, and no
-    /// rise left to draw - the sentence says to keep it there.
+    /// rise left to draw - the sentence says it is already past the target. It started short of
+    /// 8,000, so its bar is still the one from its start, not the scale.
     @Test("at 8,000 a day: 100% of the way, a full bar, and no rise")
     func planAtTheTarget() {
         let values = [
@@ -1469,11 +1470,13 @@ struct ProgressFeatureTests {
         #expect(plan.arrivalIndex == nil)
         #expect(plan.rise.isEmpty)
         #expect(!plan.walk.isMet)
+        #expect(!plan.startedAtOrPastTarget)
     }
 
     /// A plan that started at 8,000 a day or more never had a way to go: no percentage for the
-    /// pill, and a bar with nothing left to fill.
-    @Test("a start already past 8,000: no percentage, and a full bar")
+    /// pill, a bar with nothing left to fill - and Your plan draws today's goal against the target
+    /// on the scale instead of that bar, which would read as a fall from the start to 8,000.
+    @Test("a start already past 8,000: no percentage, a full bar, and the scale in its place")
     func planStartedPastTheTarget() {
         let values = [
             9_800, 9_600, 9_700, 9_900, 9_500, 9_800, 9_600,
@@ -1485,6 +1488,18 @@ struct ProgressFeatureTests {
         #expect(plan.percentOfTheWay == nil)
         #expect(plan.barFraction == 1.0)
         #expect(plan.rise.isEmpty)
+        #expect(plan.startedAtOrPastTarget)
+    }
+
+    /// A plan that started at exactly 8,000 a day had no way to go either: the scale, with the plan
+    /// pointed at on the target.
+    @Test("a start of exactly 8,000: the scale too")
+    func planStartedAtTheTarget() {
+        let plan = Self.planState([7_500, 7_500, 7_500, 7_500, 7_500, 7_500, 7_500, 1_000], startedOn: Self.expectedToday).plan
+
+        #expect(plan.start?.goal == 8_000)
+        #expect(plan.percentOfTheWay == nil)
+        #expect(plan.startedAtOrPastTarget)
     }
 
     /// A goal that fell below where the plan started is at the start, not behind it: 0%, an empty
@@ -1517,6 +1532,7 @@ struct ProgressFeatureTests {
         #expect(plan.walked.isEmpty)
         #expect(plan.percentOfTheWay == nil)
         #expect(plan.barFraction == nil)
+        #expect(!plan.startedAtOrPastTarget)
     }
 
     /// A first day after today - a clock put back, or a flight west - is today, so the line never
