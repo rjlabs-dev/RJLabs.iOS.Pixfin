@@ -950,8 +950,8 @@ struct OnboardingConceptControls: View {
 /// pages', the meet page's Let's go, the how-it-helps, different and rating pages' Continue and
 /// the commit page's Let's go.
 ///
-/// **Page one's Get started, the companion and naming pages' Continue and the meet page's Let's go
-/// play a haptic as they are pressed** (`forwardPattern` over `forwardImpact`). It is played by the bar rather than by
+/// **Page one's Get started, every Continue and the meet page's Let's go play a haptic as they
+/// are pressed** (`forwardPattern` over `forwardImpact`). It is played by the bar rather than by
 /// any of the buttons, since each button goes in the same update as the press that moves the tour
 /// on, and a haptic tied to a view on its way out may never play; the bar stays.
 struct OnboardingStepControls: View {
@@ -963,7 +963,7 @@ struct OnboardingStepControls: View {
     /// The commit page's water, which its hold button moves (`OnboardingScreenContent`).
     @Binding var commitWater: OnboardingCommitWater
 
-    /// What Get started, the companion and naming pages' Continue and Let's go play, together: iOS's success
+    /// What Get started, every Continue and the meet page's Let's go play, together: iOS's success
     /// pattern with a heavy impact under it, the pair a tank plays as it completes
     /// (`HapticsService.celebrate()`). By product call: a heavy impact alone read as too slight
     /// for the press that moves the tour on.
@@ -1019,7 +1019,7 @@ struct OnboardingStepControls: View {
             }
         case .meet:
             // "Let's go", into the questions: the page asks for nothing, so there is nothing
-            // to wait for. It plays the forward haptic, as the pages before it do. The shell's own id, which every page built for the question tour
+            // to wait for. It plays the forward haptic, as every Continue does. The shell's own id, which every page built for the question tour
             // takes, whatever its button says.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Meet.LetsGo",
@@ -1035,6 +1035,7 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.goals.isAnswered
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         case .activity:
@@ -1044,6 +1045,7 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.activity.isAnswered
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         case .obstacles:
@@ -1053,6 +1055,7 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.obstacles.isAnswered
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         case .howItHelps, .different:
@@ -1063,6 +1066,7 @@ struct OnboardingStepControls: View {
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton
             ) {
+                forwardTaps += 1
                 store.send(.nextTapped)
             }
         case .otherApps:
@@ -1072,6 +1076,7 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.otherApps.isAnswered
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         case .otherAppsReason:
@@ -1081,6 +1086,7 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.otherAppsReason.isAnswered
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         case .source:
@@ -1090,6 +1096,7 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.source.isAnswered
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         case .placement:
@@ -1100,6 +1107,7 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.offeredPlacements.isAnswered
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         case .healthKit:
@@ -1115,6 +1123,7 @@ struct OnboardingStepControls: View {
                 isEnabled: store.walkTime != nil,
                 isBusy: store.isBusy
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         case .reminders:
@@ -1133,6 +1142,7 @@ struct OnboardingStepControls: View {
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton
             ) {
+                forwardTaps += 1
                 store.send(.nextTapped)
             }
         case .commit:
@@ -1198,6 +1208,7 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isBusy: store.isBusy
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         }
@@ -1243,7 +1254,10 @@ struct OnboardingStepControls: View {
                 // sheet is still answering, and this button must not start a second read on
                 // top of the one that answer starts.
                 isBusy: store.isBusy,
-                action: { store.send(.continueTapped) }
+                action: {
+                    forwardTaps += 1
+                    store.send(.continueTapped)
+                }
             )
         } else if store.healthKitAccessBlocked {
             // Access was decided earlier and steps aren't readable, so the system sheet
@@ -1304,6 +1318,7 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.healthKitConnect,
                 isBusy: store.isBusy
             ) {
+                forwardTaps += 1
                 store.send(.connectHealthTapped)
             }
         }
@@ -1320,6 +1335,7 @@ struct OnboardingStepControls: View {
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.planContinue
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         case .noSteps:
