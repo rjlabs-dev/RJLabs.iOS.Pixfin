@@ -45,9 +45,10 @@ struct OnboardingFeatureSnapshotTests {
                 // `forcedToday` so the day the plan page names, and the days on page one's
                 // phone, are the same whatever day a baseline is recorded on.
                 // `displayScale` pinned to the device the axis models, because the
-                // companion page's carousel and the naming page's tank round their tanks
-                // to whole device pixels, so an unpinned one would lay them out
-                // differently on a 3x host than a 2x one. No other page reads it.
+                // companion page's carousel rounds its tanks to whole device pixels, and
+                // the naming page draws its creature at the size it has in one, so an
+                // unpinned one would lay them out differently on a 3x host than a 2x one.
+                // No other page reads it.
                 // The seven question pages draw the companion's disc at the end of the top
                 // band, since each opens on a companion kept, and every page with the chrome
                 // keeps the disc's room beside its progress bar. The disc is at rest: it hops
@@ -225,9 +226,10 @@ struct OnboardingFeatureSnapshotTests {
     }
 
     /// The naming page with a name of the reader's own, as long as a name may be: the field
-    /// wrapped to a second line, the counter at the cap in its heavier weight, and the tank
-    /// giving up the room the second line takes. The step-by-step test above draws the page
-    /// as it opens, on the creature's own name.
+    /// wrapped to a second line, the counter at the cap in its heavier weight, and the creature
+    /// and the field re-centred as one block around the taller field. The step-by-step test above
+    /// draws the page as it opens, on the creature's own name. Both draw the creature at rest, out
+    /// of its tank.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotNamingStates(language: SnapshotLanguage) {
         for theme in language.themes {

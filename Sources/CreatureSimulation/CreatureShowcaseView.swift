@@ -6,8 +6,8 @@ import SwiftUI
 import UIKit
 
 /// A few creatures floating and reacting to touch the way the tank's creature does,
-/// for a surface that shows creatures with no tank behind them - onboarding's meet and
-/// rating pages, and the tank in page one's drawn iPhone.
+/// for a surface that shows creatures with no tank behind them - onboarding's naming,
+/// meet and rating pages, and the tank in page one's drawn iPhone.
 ///
 /// **The motion and the reactions are the tank's, not a copy of them.** Each creature
 /// idles on `TankScene.swimPose` with its species' `SwimParams`; a tap plays a random

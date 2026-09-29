@@ -235,12 +235,15 @@ struct OnboardingScreenContent: View {
                 onChoose: { store.send(.companionChosen($0), animation: .smooth(duration: Self.moveDuration)) }
             )
         case .naming:
+            // Its creature answers a touch as the meet page's does, and the touch counts with this
+            // page's step.
             OnboardingNamingScreen(
                 name: $store.companionName,
                 companion: store.companion,
                 reduceMotion: reduceMotion,
                 screenHeight: fullScreenHeight,
                 isNameFocused: $isNameFieldFocused,
+                onCreatureGesture: creatureGestureHandler,
                 focusedStep: $focusedStep
             )
         case .meet:
@@ -460,8 +463,8 @@ struct OnboardingScreenContent: View {
         isNameFieldFocused = true
     }
 
-    /// Forwards a touch on the meet or rating page's companion into the reducer, which counts
-    /// it. The reaction itself has already played in the scene.
+    /// Forwards a touch on the naming, meet or rating page's companion into the reducer, which
+    /// counts it. The reaction itself has already played in the scene.
     private func creatureGestureHandler(
         _ creature: CreatureShowcaseView.Creature,
         _ gesture: CreatureShowcaseView.Gesture
@@ -947,10 +950,10 @@ struct OnboardingConceptControls: View {
 /// pages', the meet page's Let's go, the how-it-helps, different and rating pages' Continue and
 /// the commit page's Let's go.
 ///
-/// **Page one's Get started and the companion page's Continue play a haptic as they are
-/// pressed** (`forwardPattern` over `forwardImpact`). It is played by the bar rather than by
-/// either button, since each button goes in the same update as the press that moves the tour on,
-/// and a haptic tied to a view on its way out may never play; the bar stays.
+/// **Page one's Get started and the companion and naming pages' Continue play a haptic as they
+/// are pressed** (`forwardPattern` over `forwardImpact`). It is played by the bar rather than by
+/// any of the buttons, since each button goes in the same update as the press that moves the tour
+/// on, and a haptic tied to a view on its way out may never play; the bar stays.
 struct OnboardingStepControls: View {
 
     let store: StoreOf<OnboardingFeature>
@@ -960,8 +963,8 @@ struct OnboardingStepControls: View {
     /// The commit page's water, which its hold button moves (`OnboardingScreenContent`).
     @Binding var commitWater: OnboardingCommitWater
 
-    /// What Get started and the companion page's Continue play, together: iOS's success pattern
-    /// with a heavy impact under it, the pair a tank plays as it completes
+    /// What Get started and the companion and naming pages' Continue play, together: iOS's success
+    /// pattern with a heavy impact under it, the pair a tank plays as it completes
     /// (`HapticsService.celebrate()`). By product call: a heavy impact alone read as too slight
     /// for the press that moves the tour on.
     static let forwardPattern: SensoryFeedback = .success
@@ -1003,12 +1006,15 @@ struct OnboardingStepControls: View {
             companionControls
         case .naming:
             // Disabled while the name is blank - an empty field, or one of spaces. The
-            // words stay "Continue": the name is on the page above it.
+            // words stay "Continue": the name is on the page above it. It plays the forward
+            // haptic as the companion page's does, and only on a press that keeps the name, since
+            // it takes none while the name is blank.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.committedCompanionName != nil
             ) {
+                forwardTaps += 1
                 store.send(.continueTapped)
             }
         case .meet:

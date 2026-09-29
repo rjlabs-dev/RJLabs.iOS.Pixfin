@@ -313,7 +313,8 @@ public struct OnboardingFeature {
         /// Bound to the field, so it can briefly hold what the field wrote before the reducer
         /// has made it into a name - past the cap, or with a newline - and `committedCompanionName`
         /// is what Continue keeps. A tour opened on a profile that already holds a name opens
-        /// with that name in the field.
+        /// with that name in the field, unless it is another creature's species name
+        /// (`openingName`).
         var companionName: String = ""
         /// The goals ticked on the goal page, which is what enables its Continue. Nothing is
         /// ticked for the reader.
@@ -435,7 +436,7 @@ public struct OnboardingFeature {
             self.advancesAfterErrorAlert = false
             self.showsCloseButton = showsCloseButton
             self.companion = profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
-            self.companionName = profile.companionName ?? companion?.defaultCompanionName ?? ""
+            self.companionName = Self.openingName(kept: profile.companionName, companion: companion)
             self.goals = OnboardingSelection(profile.goals ?? [])
             self.activity = OnboardingSelection(profile.activity)
             self.obstacles = OnboardingSelection(profile.obstacles ?? [])
@@ -476,10 +477,10 @@ public struct OnboardingFeature {
         /// back arrow moves the tour backwards and an arrival from behind is not a funnel
         /// stage.
         case stepAppeared(from: Step, to: Step)
-        /// The companion on the meet or rating page answered a tap or a double tap, reported by
-        /// the page's showcase. It changes no state - the reaction plays in the scene - and exists
-        /// so the touch can be counted: whether anyone plays with the creature before they have a
-        /// tank is the question the living pictures raise.
+        /// The companion on the naming, meet or rating page answered a tap or a double tap,
+        /// reported by the page's showcase. It changes no state - the reaction plays in the
+        /// scene - and exists so the touch can be counted: whether anyone plays with the creature
+        /// before they have a tank is the question the living pictures raise.
         case pitchCreatureTouched(species: Species, stage: GrowthStage, gesture: CreatureShowcaseView.Gesture)
         /// Page one's wheel starts turning on by itself, every `OnboardingConceptCarousel.interval`:
         /// sent by the page's view as it appears in the foreground with VoiceOver off, and held for
@@ -2752,6 +2753,29 @@ extension OnboardingFeature.State {
         let current = companionName.trimmingCharacters(in: .whitespaces)
         guard current.isEmpty || current == previous?.defaultCompanionName else { return }
         companionName = species.defaultCompanionName
+    }
+
+    /// What the name field holds when the tour opens on the answers: `kept`, the name they hold,
+    /// or with none kept `companion`'s own species name, the seed its Continue would give it.
+    ///
+    /// **A kept name that is another creature's species name is a seed left behind, and gives
+    /// way to the kept creature's own.** The companion page's Continue keeps the creature and
+    /// only the naming page's keeps the name, so a tour that kept the guppy under "Guppy", then
+    /// chose the jellyfish and was closed before naming it, reopens on the jellyfish and "Guppy".
+    /// Taken as it was, that named the jellyfish "Guppy" on the naming page: the companion page
+    /// re-seeds only the seed of the creature it replaces (`reseedCompanionName`), and on the
+    /// reopened tour that creature is the jellyfish itself. A reader who really named their
+    /// jellyfish after another species loses the name to a tour reopened before the naming page,
+    /// which is far rarer than the seed it clears.
+    static func openingName(kept: String?, companion: Species?) -> String {
+        let seed = companion?.defaultCompanionName ?? ""
+        guard let kept else { return seed }
+        let name = kept.trimmingCharacters(in: .whitespaces)
+        guard
+            name != seed,
+            BundledSpeciesRepository().allSpecies().contains(where: { $0.defaultCompanionName == name })
+        else { return kept }
+        return seed
     }
 
     func makeResult() -> OnboardingFeature.OnboardingResult {

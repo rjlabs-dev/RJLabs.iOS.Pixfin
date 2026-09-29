@@ -113,7 +113,8 @@ extension OnboardingPitchArt {
         ///
         /// **It does not grow with the picture.** A dart, a plume and an idle bob are
         /// all measured in points, so a bigger creature needs no more room for them. The
-        /// meet and rating pages size their own from the creature (`OnboardingMeetLayout`).
+        /// naming, meet and rating pages size their own from the creature
+        /// (`OnboardingMeetLayout.motionRoom`).
         static let motionRoom = EdgeInsets(top: 150, leading: 96, bottom: 44, trailing: 96)
 
         /// The smallest the watch's glance is drawn, as a share of the size it was
@@ -191,8 +192,8 @@ extension OnboardingPitchArt {
 
 // MARK: - Which creatures
 
-/// The creatures the meet and rating pages draw, where each one floats, page one's betta, and the
-/// tank on the placement page's tile and watch.
+/// The creatures the naming, meet and rating pages draw, where each one floats, page one's betta,
+/// and the tank on the placement page's tile and watch.
 ///
 /// Frames are unit rects of each picture's canvas, origin top-left.
 enum OnboardingShowcase {
@@ -209,6 +210,21 @@ enum OnboardingShowcase {
     static let pageOneSpeciesID = "betta"
 
     static var pageOneSpecies: Species? { catalog.species(id: pageOneSpeciesID) }
+
+    // MARK: Naming page
+
+    /// The naming page's creature: the companion the reader has just chosen, grown up - its last
+    /// growth stage, the one the carousel drew it at, so the creature they tapped is the one they
+    /// name. The meet page after it shows the same companion on its first day.
+    /// `nil` for a species with no stages, which the catalog does not have.
+    ///
+    /// **It fills its canvas**, which the page sizes to the creature (`OnboardingNamingLayout`),
+    /// so its frame is the whole of it.
+    @MainActor
+    static func namingCreature(for species: Species) -> CreatureShowcaseView.Creature? {
+        guard let stage = species.growthStages.last else { return nil }
+        return CreatureShowcaseView.Creature(species: species, stage: stage, frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
 
     // MARK: Meet page
 
@@ -390,7 +406,7 @@ struct OnboardingPitchArtView: View {
     }
 }
 
-/// Creatures in the page's water: the companion on the meet and rating pages.
+/// Creatures in the page's water: the companion on the naming, meet and rating pages.
 ///
 /// **The canvas stays the laid-out footprint; the scene spills past it by `room`**, and lays
 /// the creatures out inside the footprint again, so they rest where the page reserved space

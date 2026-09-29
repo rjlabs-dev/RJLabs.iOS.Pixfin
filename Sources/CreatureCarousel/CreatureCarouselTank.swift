@@ -5,7 +5,9 @@ import TankBackground
 
 /// One creature's tank, as the carousel draws it: its water, and its adult-stage sprite
 /// in its own colouring. For a page that shows the creature the reader chose on its own -
-/// the tour's naming page draws it above the name field.
+/// the tour's plan page draws it beside the days walking grows it up in, and the paywall's
+/// prices page beside the headline that names it. The tour's naming page drew it too, until
+/// its creature came out of the tank to swim in the page's water.
 ///
 /// **The carousel's tank, less what belongs to the row.** The same water at the same point
 /// in its journey, with the same trimmed particles and light, the same rounded corners and
@@ -17,12 +19,12 @@ import TankBackground
 ///
 /// **It carries the chosen creature's disc's white rim** (`ChosenCreatureDisc`), which the
 /// row's tanks do not: they sit over Still Water, and a tank drawn alone usually sits over
-/// its own water - the tour's backdrop is the companion's journey from the naming page on -
-/// where nothing else would mark where the tank ends.
+/// its own water - the tour's backdrop is the companion's journey from the companion page's
+/// Continue on - where nothing else would mark where the tank ends.
 ///
 /// **A page can put its own creature in it** (`init(species:reduceMotion:fill:inhabitant:)`):
 /// the paywall's trial offer draws the companion at its first stage, swimming, in the tank the
-/// reader chose, where the naming page draws the still adult. The water, the corners and the
+/// reader chose, where the carousel draws the still adult. The water, the corners and the
 /// rim stay the tank's, so the two cannot drift apart.
 ///
 /// **And a page can draw it part-full** (`CreatureCarouselTankFill`): the tour's commit page,

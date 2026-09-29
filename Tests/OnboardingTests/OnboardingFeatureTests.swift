@@ -2896,6 +2896,7 @@ struct OnboardingFeatureTests {
     // MARK: - The naming page
 
     fileprivate static let goldfish = CreatureCarouselRoster.species(id: "goldfish")!
+    fileprivate static let guppy = CreatureCarouselRoster.species(id: "guppy")!
 
     /// The naming page as the companion page's Continue leaves it: the creature chosen and
     /// kept, and the field holding `name`.
@@ -3113,6 +3114,116 @@ struct OnboardingFeatureTests {
 
         $profile.withLock { $0.companionName = nil }
         #expect(OnboardingFeature.State().companionName == Self.betta.defaultCompanionName)
+    }
+
+    /// The companion page's Continue keeps the creature and only the naming page's keeps the
+    /// name, so the answers can hold one creature and another's species name. That name is a
+    /// seed the creature it came with left behind, and the field opens on the kept creature's own
+    /// instead. A name of the reader's own is theirs, whatever creature it goes to.
+    @Test("a tour opened on a profile holding another creature's species name opens its field on the kept creature's own")
+    func anotherCreaturesSeedGivesWay() {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        $profile.withLock {
+            $0.companionSpeciesID = "jellyfish"
+            $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "jellyfish")
+            $0.companionName = Self.guppy.defaultCompanionName
+        }
+        #expect(OnboardingFeature.State().companionName == Self.jellyfish.defaultCompanionName)
+
+        $profile.withLock { $0.companionName = Self.jellyfish.defaultCompanionName }
+        #expect(OnboardingFeature.State().companionName == Self.jellyfish.defaultCompanionName)
+
+        $profile.withLock { $0.companionName = "Pip" }
+        #expect(OnboardingFeature.State().companionName == "Pip")
+
+        // With no creature kept - one the carousel no longer carries - a species name is still a
+        // seed left behind, and the field opens empty for the companion page to seed.
+        #expect(OnboardingFeature.State.openingName(kept: Self.guppy.defaultCompanionName, companion: nil) == "")
+        #expect(OnboardingFeature.State.openingName(kept: "Pip", companion: nil) == "Pip")
+    }
+
+    /// The bug the rule above fixes, walked through: the guppy kept under its own name, then the
+    /// jellyfish chosen in its place, and the tour closed before the naming page kept a name for
+    /// it. Reopened, it used to name the jellyfish "Guppy", since the companion page's re-seeding
+    /// takes only the seed of the creature it replaces and the answers no longer held the guppy.
+    @Test("a tour closed after choosing another creature and reopened names the creature it kept, not the one before")
+    func reopenedTourNamesTheKeptCreature() async {
+        var initial = OnboardingFeature.State(startingOn: .companion)
+        initial.companion = Self.guppy
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock {
+                $0.companionSpeciesID = "guppy"
+                $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "guppy")
+            }
+            $0.companionName = Self.guppy.defaultCompanionName
+            $0.step = .naming
+        }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.companionName = Self.guppy.defaultCompanionName }
+            $0.step = .meet
+        }
+        await store.send(.backTapped) {
+            $0.step = .naming
+            $0.moveDirection = .back
+        }
+        await store.send(.backTapped) { $0.step = .companion }
+        await store.send(.companionChosen(Self.jellyfish)) { $0.companion = Self.jellyfish }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock {
+                $0.companionSpeciesID = "jellyfish"
+                $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "jellyfish")
+            }
+            $0.companionName = Self.jellyfish.defaultCompanionName
+            $0.step = .naming
+            $0.moveDirection = .forward
+        }
+        await store.finish()
+        // Closed here, before the naming page kept a name for the jellyfish.
+        #expect(store.state.profile.companionName == Self.guppy.defaultCompanionName)
+
+        let reopened = OnboardingFeature.State()
+        #expect(reopened.companion == Self.jellyfish)
+        #expect(reopened.companionName == Self.jellyfish.defaultCompanionName)
+    }
+
+    /// The companion answers a tap and a double tap as the tank's creature does, and the touches
+    /// count as the meet page's do, with this page's step and the stage it is drawn at: grown up,
+    /// as the carousel drew it.
+    @Test("a touch on the naming page's companion changes no state; tracks tapped or double_tapped with the page and the last stage")
+    func namingCreatureTouchesAreCounted() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.namingPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        let creature = try #require(OnboardingShowcase.namingCreature(for: Self.jellyfish))
+        let grownUp = try #require(Self.jellyfish.growthStages.last)
+        #expect(creature.species == Self.jellyfish)
+        #expect(creature.stage == grownUp)
+
+        // No state closure: the reaction plays in the scene, and the reducer only counts.
+        await store.send(.pitchCreatureTouched(species: creature.species, stage: creature.stage, gesture: .tap))
+        await store.send(.pitchCreatureTouched(species: creature.species, stage: creature.stage, gesture: .doubleTap))
+
+        await store.finish()
+        let properties: [AnalyticsParameterId: AnalyticsValue] = [
+            .step: .string("naming"),
+            .speciesId: .string(Self.jellyfish.id),
+            .creatureStage: .string(grownUp.id),
+            .creatureStageIndex: .int(Self.jellyfish.growthStages.count - 1),
+            .isReplay: .bool(false),
+        ]
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCreatureTapped, properties: properties)),
+            .track(.init(id: .onboardingCreatureDoubleTapped, properties: properties)),
+        ])
     }
 
     /// The naming page's only forward control is its Continue, and it has no way past, so a

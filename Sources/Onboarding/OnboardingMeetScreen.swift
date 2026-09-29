@@ -275,7 +275,7 @@ struct OnboardingMeetLayout: Layout {
     enum Metrics {
         /// The box a creature is fitted into on a phone, at its own proportions: as wide as
         /// page one drew its betta before its phone replaced it, and about as tall as the
-        /// naming page draws the adult in its tank. A wide larva fills the width and a tall one the height, the way the
+        /// carousel draws the adult in its tank. A wide larva fills the width and a tall one the height, the way the
         /// tank fits any sprite into its own box rather than stretching one to fill it.
         static let creatureBox = CGSize(width: 291, height: 220)
         /// Between the creature and the headline, and the least room above the block and

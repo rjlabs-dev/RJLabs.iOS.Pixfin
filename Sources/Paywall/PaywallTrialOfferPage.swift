@@ -17,7 +17,7 @@ import SwiftUI
 ///
 /// **The picture is the tank the purchase starts, on its first day.** The companion is at its
 /// first growth stage, as the tank draws it on day one, in the tank the reader tapped on the
-/// carousel (`CreatureCarouselTank`), at the carousel's size - where the naming page drew the
+/// carousel (`CreatureCarouselTank`), at the carousel's size - where the carousel drew the
 /// grown-up animal. It swims, and answers a tap and a double tap, on the tank's own motion and
 /// reactions (`CreatureShowcaseView`), as the tour's meet page draws it; the taps report
 /// nothing, since they are a delight rather than a step of the funnel. With no companion - a
