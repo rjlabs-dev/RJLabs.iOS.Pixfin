@@ -279,7 +279,7 @@ private struct QueuedReminder: NotificationsService {
 
     func authorizationStatus() async -> NotificationAuthorization { .authorized }
 
-    func scheduleReminders(_ reminders: [WalkReminder], title: String, body: String) async throws {
+    func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {
         Issue.record("The launch withdrawal never queues walk reminders")
     }
 

@@ -3788,7 +3788,7 @@ extension TankFeatureTests {
             let haptics = RecordingHapticsService()
             let store = Self.makeStore(
                 currentTank: Self.activeTank(),
-                // The goal the walk carries, so landing it re-queues nothing.
+                // The goal the walk carries, so landing it leaves the goal as it was.
                 dailyWalkGoal: 4_800,
                 dailyWalkCheeredDay: cheered,
                 hapticsService: haptics,
@@ -3808,35 +3808,83 @@ extension TankFeatureTests {
         }
     }
 
-    /// The reminders state the goal in text fixed when they are queued, so a goal that moved
-    /// re-queues them with the new one - and an unchanged goal, the usual answer, queues nothing.
-    @Test("a moved goal re-queues the walk reminders stating it; an unchanged one queues nothing")
-    func movedGoalRequeuesReminders() async {
-        for (storedGoal, expectsRequeue) in [(0, true), (4_800, false)] {
-            let notifications = CapturingReminderNotificationsService()
-            let store = Self.makeStore(
-                currentTank: Self.activeTank(),
-                dailyWalkGoal: storedGoal,
-                healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_200)),
-                notificationsService: notifications,
-                configureState: { _ = $0.reduce(canReadSteps: true) }
-            )
-            store.exhaustivity = .off(showSkippedAssertions: false)
+    /// The reminders' words are fixed when they are queued, so the first reading of the walk
+    /// queues them for what they now say: the running tank's creature by name, today's goal,
+    /// and what walking it buys the creature - the line under the bar. Switched-off reminders
+    /// are left out.
+    @Test("reading the walk queues the reminders naming the creature, the goal and the next stage")
+    func readingTheWalkQueuesPersonalReminders() async {
+        let notifications = CapturingReminderNotificationsService()
+        let tank = Self.activeTank()
+        let store = Self.makeStore(
+            currentTank: tank,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_200)),
+            notificationsService: notifications,
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
 
-            await store.send(.refreshDailyWalk)
-            await store.receive(\.dailyWalkLoaded)
-            await store.finish()
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        await store.finish()
 
-            let body = await notifications.lastBody
-            if expectsRequeue {
-                #expect(body == WalkRemindersFeature.notificationBody(goal: 4_800))
-                // The whole schedule, switched-off reminders included: the service is what
-                // drops those, exactly as it does for the sheet.
-                #expect(await notifications.lastCount == 3)
-            } else {
-                #expect(body == nil)
-            }
-        }
+        let companion = WalkReminderCompanion(tank: tank, lifetimeSteps: 0)
+        // 1,200 of 4,800 walked, and the first stage line 10,000 steps into a first tank:
+        // 3,600 today and 6,400 after, two more days at the goal.
+        let projection = DailyWalkProjection(milestone: .nextStage, daysFromToday: 2)
+        #expect(companion != nil)
+        #expect(await notifications.lastTitle == WalkReminderPlan.title(companion: companion))
+        #expect(await notifications.lastBody == WalkReminderPlan.body(
+            goal: 4_800,
+            companion: companion,
+            projection: projection,
+            now: Self.fixedNow
+        ))
+        #expect(await notifications.lastReminderIDs.count == 2)
+    }
+
+    /// A reading that changes nothing a reminder says - the usual one - queues nothing.
+    @Test("a second identical reading of the walk queues nothing")
+    func identicalReadingQueuesNothing() async {
+        let notifications = CapturingReminderNotificationsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_200)),
+            notificationsService: notifications,
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        await store.finish()
+
+        #expect(await notifications.calls == 1)
+    }
+
+    /// A reminder to walk, arriving after the walk, is a nag: once a reading finds today's goal
+    /// met, the reminders are queued again without today's.
+    @Test("a met goal re-queues the reminders without today's")
+    func metGoalDropsTodaysReminders() async {
+        let notifications = CapturingReminderNotificationsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 5_000)),
+            notificationsService: notifications,
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        await store.finish()
+
+        let calendar = Calendar.current
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: Self.fixedNow)!
+        let first = await notifications.lastRequests?.first
+        #expect(first?.fireDate.day == calendar.component(.day, from: tomorrow))
     }
 
     /// Nothing to re-queue without a reminder that fires.
@@ -3910,7 +3958,7 @@ extension TankFeatureTests {
         defer { observation.cancel() }
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            // The goal the read sets, so landing it re-queues nothing.
+            // The goal the read sets, so landing it leaves the goal as it was.
             dailyWalkGoal: 4_800,
             dailyWalkShared: slice,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 2_900)),
@@ -3958,7 +4006,7 @@ extension TankFeatureTests {
         let haptics = RecordingHapticsService()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            // The goal the kept walk carries, so a read after the answer re-queues nothing.
+            // The goal the kept walk carries, so a read after the answer leaves it as it was.
             dailyWalkGoal: 4_800,
             dailyWalk: DailyWalk(day: Self.walkToday, steps: 5_200, goal: 4_800),
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 5_200)),
@@ -4541,11 +4589,7 @@ private struct StubVariantRepository: VariantRepository {
 private struct PassthroughNotificationsService: NotificationsService {
     func requestAuthorization() async throws -> Bool { true }
     func isAuthorized() async -> Bool { true }
-    func scheduleReminders(
-        _ reminders: [WalkReminder],
-        title: String,
-        body: String
-    ) async throws {}
+    func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {}
     func cancelAllReminders() async {}
 }
 
@@ -4582,18 +4626,20 @@ private struct StubWalkHealthKitService: HealthKitService, Sendable {
 /// Records the last schedule it was asked to queue, so a test can assert what a re-queued
 /// reminder says and that one was queued at all.
 private actor CapturingReminderNotificationsService: NotificationsService {
-    private(set) var lastBody: String?
-    private(set) var lastCount = 0
+    private(set) var lastRequests: [WalkReminderRequest]?
+    private(set) var calls = 0
+
+    /// The first request's words - the next reminder to fire.
+    var lastTitle: String? { lastRequests?.first?.title }
+    var lastBody: String? { lastRequests?.first?.body }
+    /// The reminders the requests belong to, each once.
+    var lastReminderIDs: Set<UUID> { Set(lastRequests?.map(\.reminderID) ?? []) }
 
     func requestAuthorization() async throws -> Bool { true }
     func isAuthorized() async -> Bool { true }
-    func scheduleReminders(
-        _ reminders: [WalkReminder],
-        title: String,
-        body: String
-    ) async throws {
-        lastBody = body
-        lastCount = reminders.count
+    func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {
+        lastRequests = requests
+        calls += 1
     }
     func cancelAllReminders() async {}
 }

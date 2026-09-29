@@ -388,6 +388,8 @@ struct OnboardingScreenContent: View {
             let time = store.keptWalkTimeOfDay ?? (hour: 12, minute: 30)
             OnboardingRemindersScreen(
                 name: store.keptCompanionName,
+                companion: store.reminderCompanion,
+                todaySteps: store.todaySteps,
                 hour: time.hour,
                 minute: time.minute,
                 focusedStep: $focusedStep

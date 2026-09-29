@@ -13,6 +13,41 @@ public enum NotificationAuthorization: Sendable, Hashable {
     case authorized
 }
 
+/// One walk reminder on one day, fully written: the reminder it belongs to, the minute it
+/// fires, what it says, and the picture it carries.
+///
+/// **Dated, never repeating.** A repeating calendar notification says the same thing every
+/// day and cannot be skipped for one of them, so it could not name today's next stage or stay
+/// quiet once today's goal is met. The reminders are queued as a rolling window of these
+/// instead, re-queued whenever what they would say changes.
+public struct WalkReminderRequest: Equatable, Sendable {
+    /// The `WalkReminder` this is one day of.
+    public let reminderID: UUID
+    /// Year, month, day, hour and minute, in the calendar it was planned in.
+    public let fireDate: DateComponents
+    public let title: String
+    public let body: String
+    /// PNG bytes for an image attachment - the companion - or `nil` for none. Bytes rather
+    /// than a file, because the system moves an attachment's file into its own store, so every
+    /// request needs a copy of its own.
+    public let attachmentPNG: Data?
+
+    public init(reminderID: UUID, fireDate: DateComponents, title: String, body: String, attachmentPNG: Data? = nil) {
+        self.reminderID = reminderID
+        self.fireDate = fireDate
+        self.title = title
+        self.body = body
+        self.attachmentPNG = attachmentPNG
+    }
+
+    /// The request's identifier suffix: the reminder and the day, so two days of one reminder
+    /// never replace each other.
+    public var identifierSuffix: String {
+        let y = fireDate.year ?? 0, m = fireDate.month ?? 0, d = fireDate.day ?? 0
+        return "\(reminderID.uuidString).\(y)-\(m)-\(d)"
+    }
+}
+
 public protocol NotificationsService: Sendable {
     func requestAuthorization() async throws -> Bool
     func isAuthorized() async -> Bool
@@ -20,11 +55,10 @@ public protocol NotificationsService: Sendable {
     /// yes/no; this distinguishes "never asked" (can still prompt) from "denied"
     /// (must send the user to iOS Settings — `requestAuthorization()` would no-op).
     func authorizationStatus() async -> NotificationAuthorization
-    func scheduleReminders(
-        _ reminders: [WalkReminder],
-        title: String,
-        body: String
-    ) async throws
+    /// Replaces every queued walk reminder with `requests`: one notification each, on its own
+    /// day, with its own words. What they say and when is `WalkRemindersFeature`'s decision;
+    /// this only queues them.
+    func scheduleReminders(_ requests: [WalkReminderRequest]) async throws
     func cancelAllReminders() async
 
     /// Queues the trial reminder, the one push a free week's reader is promised before the
@@ -119,36 +153,40 @@ public struct NotificationsServiceImpl: NotificationsService {
         }
     }
 
-    public func scheduleReminders(
-        _ reminders: [WalkReminder],
-        title: String,
-        body: String
-    ) async throws {
+    public func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {
         let center = UNUserNotificationCenter.current()
         await cancelAllReminders()
 
-        for reminder in reminders where reminder.isEnabled {
-            var components = DateComponents()
-            components.hour = reminder.hour
-            components.minute = reminder.minute
-
-            let trigger = UNCalendarNotificationTrigger(
-                dateMatching: components,
-                repeats: true
-            )
+        for reminder in requests {
+            let trigger = UNCalendarNotificationTrigger(dateMatching: reminder.fireDate, repeats: false)
 
             let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
+            content.title = reminder.title
+            content.body = reminder.body
             content.sound = .default
+            if let png = reminder.attachmentPNG, let attachment = Self.attachment(png) {
+                content.attachments = [attachment]
+            }
 
             let request = UNNotificationRequest(
-                identifier: Self.reminderIdentifierPrefix + reminder.id.uuidString,
+                identifier: Self.reminderIdentifierPrefix + reminder.identifierSuffix,
                 content: content,
                 trigger: trigger
             )
             try await center.add(request)
         }
+    }
+
+    /// The companion's picture as an attachment, or `nil` if it cannot be made - in which case
+    /// the reminder goes without it rather than not at all.
+    ///
+    /// Written to a file of its own each time: the system validates an attachment's file and
+    /// then moves it into its own store, so one file cannot serve two requests.
+    private static func attachment(_ png: Data) -> UNNotificationAttachment? {
+        let url = FileManager.default.temporaryDirectory
+            .appending(path: "walk-reminder-\(UUID().uuidString).png")
+        guard (try? png.write(to: url, options: .atomic)) != nil else { return nil }
+        return try? UNNotificationAttachment(identifier: "companion", url: url, options: nil)
     }
 
     public func cancelAllReminders() async {
@@ -239,11 +277,7 @@ public struct MockNotificationsService: NotificationsService {
         return .authorized
     }
 
-    public func scheduleReminders(
-        _ reminders: [WalkReminder],
-        title: String,
-        body: String
-    ) async throws {}
+    public func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {}
 
     public func cancelAllReminders() async {}
 

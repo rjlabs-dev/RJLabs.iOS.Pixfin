@@ -962,6 +962,186 @@
         }
       }
     },
+    "WalkReminders.Notification.Body.Steps %@" : {
+      "comment" : "Body of a walk reminder that names the creature in its title: the day's step goal, then a short line of encouragement. %@ is the goal, formatted with the language's digit grouping (4,800). It sits under the title 'Time for a walk with <name>', so it never says the creature's name, and nothing in it may describe the creature: a noun phrase about the stage, never an adjective or participle, since the creature has no grammatical gender. Keep it short: a banner shows two lines. Fixed when the reminder is scheduled, so it must stay true all day - it states the goal, never steps left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute %@ Schritte. Jeder Schritt zählt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steps today. Every step counts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pasos hoy. Cada paso cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pas aujourd’hui. Chaque pas compte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passi oggi. Ogni passo conta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日は%@歩。一歩一歩が力になります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passos hoje. Cada passo conta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天走 %@ 步，每一步都算数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天走 %@ 步，每一步都算數。"
+          }
+        }
+      }
+    },
+    "WalkReminders.Notification.Body.Steps.FinalStage %@ %@" : {
+      "comment" : "Like WalkReminders.Notification.Body.Steps.NextStage, when the next stage is the creature's last: reaching it grows the creature up and completes the tank. %1$@ is the goal, %2$@ a WalkReminders.Notification.When phrase. It sits under the title 'Time for a walk with <name>', so it never says the creature's name, and nothing in it may describe the creature: a noun phrase about the stage, never an adjective or participle, since the creature has no grammatical gender. Keep it short: a banner shows two lines. Fixed when the reminder is scheduled, so it must stay true all day - it states the goal, never steps left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute %1$@ Schritte. Letzte Phase %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ steps today. Final stage %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pasos hoy. Última etapa %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pas aujourd’hui. Dernier stade %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ passi oggi. Ultima fase %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日は%1$@歩。%2$@最後のステージへ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ passos hoje. Última fase %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天走 %1$@ 步，%2$@进入最后阶段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天走 %1$@ 步，%2$@進入最後階段。"
+          }
+        }
+      }
+    },
+    "WalkReminders.Notification.Body.Steps.NextStage %@ %@" : {
+      "comment" : "Body of the day's walk reminder: the step goal, then when walking it every day brings the creature's next growth stage - the arithmetic of the line under the tank's steps bar. %1$@ is the goal, formatted with the language's digit grouping (4,800). %2$@ is one of WalkReminders.Notification.When.Today, .Tomorrow or .Weekday - a complete time phrase, preposition included ('by Thursday'). It sits under the title 'Time for a walk with <name>', so it never says the creature's name, and nothing in it may describe the creature: a noun phrase about the stage, never an adjective or participle, since the creature has no grammatical gender. Keep it short: a banner shows two lines. Fixed when the reminder is scheduled, so it must stay true all day - it states the goal, never steps left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute %1$@ Schritte. Nächste Phase %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ steps today. Next stage %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pasos hoy. Siguiente etapa %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pas aujourd’hui. Stade suivant %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ passi oggi. Fase successiva %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日は%1$@歩。%2$@次のステージへ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ passos hoje. Próxima fase %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天走 %1$@ 步，%2$@进入下一阶段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天走 %1$@ 步，%2$@進入下一階段。"
+          }
+        }
+      }
+    },
     "WalkReminders.Notification.Title" : {
       "comment" : "Title of the notification fired by a scheduled walk reminder. Short and warm; it is the banner's first line. Onboarding's reminders page also draws it, in a picture of the reminder as it lands on the Lock Screen.",
       "extractionState" : "manual",
@@ -1018,6 +1198,246 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "該去散步啦"
+          }
+        }
+      }
+    },
+    "WalkReminders.Notification.Title.Named %@" : {
+      "comment" : "Title of a walk reminder naming the user's creature: the banner's first line, beside the creature's picture. %@ is the creature's name. The name is the user's own text of up to 32 characters, with no grammatical gender, so no adjective or participle may agree with it. Keep it short, since a long name is cut off. WalkReminders.Notification.Title is the same title without a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit für einen Spaziergang mit %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time for a walk with %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de caminar con %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est l’heure de marcher avec %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È ora di camminare con %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@と散歩の時間です"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de caminhar com %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该和%@去散步啦"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該和%@去散步啦"
+          }
+        }
+      }
+    },
+    "WalkReminders.Notification.When.Today" : {
+      "comment" : "Time phrase slotted into WalkReminders.Notification.Body.Steps.NextStage and .FinalStage when finishing today's walk reaches the next stage. Same as Tank.Walk.When.Today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のうちに"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "WalkReminders.Notification.When.Tomorrow" : {
+      "comment" : "Time phrase slotted into WalkReminders.Notification.Body.Steps.NextStage and .FinalStage when the next stage arrives tomorrow at the daily goal. Same as Tank.Walk.When.Tomorrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "morgen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mañana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "demain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "domani"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日には"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "amanhã"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
+        }
+      }
+    },
+    "WalkReminders.Notification.When.Weekday %@" : {
+      "comment" : "Time phrase slotted into WalkReminders.Notification.Body.Steps.NextStage and .FinalStage when the next stage arrives two to six days from now. %@ is a weekday name the system formats in the language ('Thursday', 'jeudi'). Means 'no later than that day'. Same as Tank.Walk.When.Weekday.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para el %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d’ici %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entro %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@までに"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "até %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@前"
           }
         }
       }

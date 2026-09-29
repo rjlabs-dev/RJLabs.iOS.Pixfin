@@ -252,6 +252,10 @@ public struct OnboardingFeature {
         /// the page reads it afresh, so a page gone back to and returned to says what iOS says
         /// then.
         var notificationAuthorization: NotificationAuthorization?
+        /// Today's steps, read from Health on the way to the reminders page when steps are
+        /// readable, for its picture of a reminder: "2,340 steps today". `nil` without access,
+        /// where the picture shows a stand-in number. Drawn and dropped: never stored, never sent.
+        var todaySteps: Int?
         /// True while that answer is read: on the way to the reminders page from the walk-time
         /// page, which waits for it rather than show the page offering something it cannot do,
         /// and on the reader's return from iOS Settings, which leads on.
@@ -616,7 +620,9 @@ public struct OnboardingFeature {
         /// Whether notifications are allowed has been read, on the way to the reminders page
         /// from the walk-time page's Continue. The tour moves when it lands, so the page arrives
         /// offering what it can do.
-        case remindersLoaded(NotificationAuthorization)
+        /// Carries today's steps too, read in the same trip when steps are readable, so the page
+        /// arrives with its picture of a reminder already saying them.
+        case remindersLoaded(NotificationAuthorization, todaySteps: Int? = nil)
         /// What Apple's notification prompt answered, from the reminders page's Continue. Every
         /// answer leads on: a grant sets the reader's reminder first.
         case remindersAuthResponse(Result<Bool, Error>)
@@ -1303,13 +1309,21 @@ public struct OnboardingFeature {
             case let .paceLoaded(stepsReadable, pace):
                 state.isRequestingPermission = false
                 state.isLoadingPace = false
+                let reminderGoalBefore = state.reminderGoal
                 state.stepPace = pace
                 state.noteHealthAnswer(stepsReadable: stepsReadable)
+                // The reminder the reminders page set was queued with the goal the answers
+                // gave, before the week had been read. The week sets the plan's goal, and the
+                // reminder states the plan's goal, so a week that moved it queues it again.
+                let requeue: Effect<Action> =
+                    state.remindersGranted == true && state.reminderGoal != reminderGoalBefore
+                    ? queueTourReminders(state: state)
+                    : .none
                 // On the loader the read is its last row's to wait on, and the loader moves the
                 // tour itself: the row ticks now if the clock is already through it, and
                 // otherwise the clock ticks it when it gets there.
                 if state.step == .building {
-                    return finishPlanLoaderIfReady(&state)
+                    return .merge(requeue, finishPlanLoaderIfReady(&state))
                 }
                 // Anywhere else it only moves the tour if the reader is still on the page the
                 // read started from: the page before the plan page on their path, which is the
@@ -1319,7 +1333,7 @@ public struct OnboardingFeature {
                 if OnboardingFlow.page(after: state.step, on: state.path) == .plan {
                     state.move(to: .plan, .forward)
                 }
-                return .none
+                return requeue
 
             case .planLoaderAdvanced:
                 // Only on the loader, and only while it runs: a beat arriving anywhere else, or
@@ -1412,9 +1426,10 @@ public struct OnboardingFeature {
                     _ = await openURL(url)
                 }
 
-            case let .remindersLoaded(authorization):
+            case let .remindersLoaded(authorization, todaySteps):
                 state.isLoadingNotifications = false
                 state.notificationAuthorization = authorization
+                state.todaySteps = todaySteps
                 // Only moves the tour if the reader is still on the page the read started from:
                 // the page before the reminders page on their path, the walk-time page. Nothing
                 // moves them off it while the read is out, but a read landing anywhere else must
@@ -2141,8 +2156,15 @@ public struct OnboardingFeature {
     private func openRemindersPage(_ state: inout State) -> Effect<Action> {
         state.isLoadingNotifications = true
         state.awaitsNotificationSettings = false
-        return .run { [notificationsService] send in
-            await send(.remindersLoaded(await notificationsService.authorizationStatus()))
+        // Today's steps for the page's picture of a reminder, only where steps are readable: a
+        // denied read answers zero, which would draw a stand-in as the reader's own count.
+        let readsToday = state.healthKitConnected
+        let startOfToday = Calendar.current.startOfDay(for: now)
+        return .run { [notificationsService, healthKitService] send in
+            let todaySteps: Int? = readsToday
+                ? try? await healthKitService.cumulativeSteps(since: startOfToday)
+                : nil
+            await send(.remindersLoaded(await notificationsService.authorizationStatus(), todaySteps: todaySteps))
         }
     }
 
@@ -2158,10 +2180,11 @@ public struct OnboardingFeature {
 
     /// Sets the reader's walk reminder at the time the walk-time page kept, in the schedule the
     /// reminders sheet keeps, and queues the schedule through `WalkRemindersFeature.schedule`, the
-    /// one function that queues a reminder - so it carries the reminders' own title, and the body
-    /// for the day's goal the tank last read. On a first launch the tank has read none, so the
-    /// body says what every step does, the one the reminders page's picture shows; the tank
-    /// re-queues it with the goal once it has one, and launch re-queues it every time.
+    /// one function that queues a reminder: named for the companion, and stating the plan's daily
+    /// goal (`reminderGoal`), the number the plan page is about to show. The week has not been
+    /// read yet, so that goal comes from the answers; the read after this page queues it again
+    /// if the week moves it (`paceLoaded`), and the tank re-queues with its own reading once it
+    /// runs.
     ///
     /// **Enabled, under the tour's own id** (`tourReminderID`): a tour run again moves the
     /// reminder it set rather than adding a second.
@@ -2173,11 +2196,24 @@ public struct OnboardingFeature {
         state.$reminderSchedule.withLock {
             $0 = Self.schedule($0, withTourReminderAt: time.hour, time.minute)
         }
+        return queueTourReminders(state: state)
+    }
+
+    /// Queues the schedule the tour's reminder is in, saying what it would say now: the
+    /// companion's name, and the goal `reminderGoal` gives.
+    private func queueTourReminders(state: State) -> Effect<Action> {
         let reminders = state.reminderSchedule
-        @Shared(.dailyWalkGoal) var dailyWalkGoal: Int
-        let goal = dailyWalkGoal
+        let goal = state.reminderGoal
+        let companion = state.reminderCompanion
+        let now = self.now
         return .run { [notificationsService] _ in
-            try? await WalkRemindersFeature.schedule(reminders, goal: goal, using: notificationsService)
+            try? await WalkRemindersFeature.schedule(
+                reminders,
+                goal: goal,
+                companion: companion,
+                now: now,
+                using: notificationsService
+            )
         }
     }
 
@@ -2685,6 +2721,23 @@ extension OnboardingFeature.State {
     /// all, where the answers keep the name made from it.
     var keptCompanionName: String? {
         profile.companionName.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// The goal the reader's walk reminder states: the one the tank last read, or before it has
+    /// read any - every first run - the plan's own daily goal, the number the plan page shows,
+    /// from the reader's week once it is read and from their answers until then.
+    var reminderGoal: Int {
+        @Shared(.dailyWalkGoal) var dailyWalkGoal: Int
+        return dailyWalkGoal > 0 ? dailyWalkGoal : plan.dailyGoal
+    }
+
+    /// The creature the reader's walk reminder speaks for: the companion the tour kept, under
+    /// the name it kept or its species' own. `nil` before a companion is kept. No tank runs
+    /// yet, so there is no next stage to state; the tank re-queues the reminder with one once
+    /// the purchase starts it.
+    var reminderCompanion: WalkReminderCompanion? {
+        guard let species = keptCompanion else { return nil }
+        return WalkReminderCompanion(name: keptCompanionName ?? species.defaultCompanionName, species: species)
     }
 
     /// The companion's name on a page the Settings replay shares with the tour: the Health

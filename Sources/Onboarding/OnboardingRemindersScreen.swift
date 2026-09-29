@@ -13,8 +13,9 @@ import WalkReminders
 /// asking for a push the app had stopped sending.
 ///
 /// **The picture is the real reminder**, as it lands on the Lock Screen: the app icon, the
-/// reminder's own title and the body it carries before the tank has read a goal, drawn from the
-/// reminders sheet's catalog (`OnboardingReminderPreview`). Not a picture of Apple's prompt, which
+/// reminder's own title naming the companion, a body with the reader's steps today and the next
+/// stage, and the companion's picture beside them, drawn from the reminders sheet's catalog
+/// (`OnboardingReminderPreview`). Not a picture of Apple's prompt, which
 /// is the reference app's, and which would put a second, fake prompt in front of the real one.
 ///
 /// **It scrolls only when it must**, the Health page's rule: the title carries a name of up to 32
@@ -23,6 +24,10 @@ struct OnboardingRemindersScreen: View {
 
     /// The name to say, or `nil` for the page's no-name copy.
     let name: String?
+    /// The creature the reminder speaks for, which the picture of it names and shows.
+    let companion: WalkReminderCompanion?
+    /// Today's steps from Health, or `nil` without access.
+    let todaySteps: Int?
     /// The time the walk-time page kept, which the reminder is set for.
     let hour: Int
     let minute: Int
@@ -47,13 +52,11 @@ struct OnboardingRemindersScreen: View {
     }
 
     private var page: some View {
-        VStack(spacing: 24) {
-            Spacer()
-
+        OnboardingRemindersLayout(spacing: 24) {
             // Dropped at accessibility sizes, where the page needs every point for its copy -
             // the plan page drops its glyph and the pitch pages their pictures on the same rule.
             if !dynamicTypeSize.isAccessibilitySize {
-                OnboardingReminderPreview()
+                OnboardingReminderPreview(companion: companion, todaySteps: todaySteps)
                     .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
                     // A picture of what the title promises. The title and the line under it
                     // say it in words, so VoiceOver reads them rather than the picture.
@@ -77,8 +80,6 @@ struct OnboardingRemindersScreen: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
-
-            Spacer()
         }
     }
 
@@ -111,12 +112,16 @@ struct OnboardingRemindersScreen: View {
 }
 
 /// The walk reminder as it lands on the Lock Screen: the app icon, the reminder's title in bold
-/// with "now" beside it, and its body under them.
+/// with "now" beside it, its body under them, and the companion's picture at the trailing edge,
+/// where a notification draws its image attachment.
 ///
-/// **Drawn from the reminder's own strings** (`WalkRemindersFeature.notificationTitleText` and
-/// `notificationBodyWithoutGoalText`), the catalog entries the reminder itself is queued with, so
-/// the picture cannot promise words the reminder does not say. The body is the one a reminder
-/// carries before the tank has read a goal, which is the one a reminder set here is queued with.
+/// **Drawn from the reminder's own strings** (`WalkRemindersFeature.notificationTitleText(name:)`
+/// and `notificationBodyText(steps:nextStageBy:)`), the catalog entries the reminder itself is
+/// queued with, with the name in the title only. **The body is made personal rather than
+/// literal**: the reader's own steps today from Health, or a stand-in 4,800 without access, and
+/// the next stage by tomorrow's weekday - the shape a reminder on a running tank takes, since no
+/// tank runs yet to project. **The picture is the attachment's art**, the companion's hero
+/// (`WalkReminderPlan.attachmentPNG(for:)`).
 ///
 /// **"now" is the system's own relative time**, formatted against this moment, so it is the word
 /// a banner that has just arrived says in every language, with no string of the app's.
@@ -128,6 +133,13 @@ struct OnboardingRemindersScreen: View {
 /// **Held to the default text size**, as the tour holds its pictures: it is a picture of a
 /// banner, not text to read, and a banner at a larger size would not look like one.
 struct OnboardingReminderPreview: View {
+
+    let companion: WalkReminderCompanion?
+    /// Today's steps from Health, or `nil` without access, where `placeholderSteps` stands in.
+    let todaySteps: Int?
+
+    /// The number a reader without step access sees: the example the rest of the tour uses.
+    static let placeholderSteps = 4_800
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -143,7 +155,7 @@ struct OnboardingReminderPreview: View {
 
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    WalkRemindersFeature.notificationTitleText
+                    WalkRemindersFeature.notificationTitleText(name: companion?.name)
                         .font(.subheadline.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
@@ -152,11 +164,22 @@ struct OnboardingReminderPreview: View {
                         .sceneOverlayForegroundStyle(secondary: true)
                 }
 
-                WalkRemindersFeature.notificationBodyWithoutGoalText
+                WalkRemindersFeature.notificationBodyText(
+                    steps: todaySteps ?? Self.placeholderSteps,
+                    nextStageBy: Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+                )
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let companion, let art = companion.species.image(.hero, variant: companion.variantID) {
+                art
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 38, height: 38)
+            }
         }
         .sceneOverlayForegroundStyle()
         .padding(14)
@@ -168,5 +191,54 @@ struct OnboardingReminderPreview: View {
             shape.strokeBorder(Color.secondary.opacity(0.2), lineWidth: 0.5)
         }
         .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+}
+
+/// The reminders page's layout: the title block where the page always had it, and the picture of
+/// a reminder centred between the top of the page - the navigation bar's bottom edge - and the
+/// title's top edge.
+///
+/// **The title keeps its place** from when the two were one stack centred on the page with
+/// `spacing` between them, so adding or dropping the picture's centring moves nothing the reader
+/// reads. Only the picture moves: up into the middle of the space above the title, where the
+/// stack left it butted against the title with empty water above it.
+///
+/// Subviews are the picture then the title block, or the title block alone at accessibility
+/// sizes, which is centred on the page as before. Where the page is too short for both - a
+/// proposal smaller than their stack - they stack from the top, `spacing` apart, and the page's
+/// scroll view takes over.
+struct OnboardingRemindersLayout: Layout {
+
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width
+        let sizes = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
+        let content = sizes.map(\.height).reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1))
+        let widest = sizes.map(\.width).max() ?? 0
+        return CGSize(
+            width: width ?? widest,
+            height: max(content, proposal.height ?? content)
+        )
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let width = ProposedViewSize(width: bounds.width, height: nil)
+        let sizes = subviews.map { $0.sizeThatFits(width) }
+        let content = sizes.map(\.height).reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1))
+        // Where the centred stack would start.
+        let stackTop = bounds.minY + max(0, (bounds.height - content) / 2)
+
+        guard subviews.count == 2 else {
+            if let only = subviews.first {
+                only.place(at: CGPoint(x: bounds.midX, y: stackTop), anchor: .top, proposal: width)
+            }
+            return
+        }
+        let titleTop = stackTop + sizes[0].height + spacing
+        // Centred in the space above the title, never above the page's top.
+        let pictureTop = bounds.minY + max(0, (titleTop - bounds.minY - sizes[0].height) / 2)
+        subviews[0].place(at: CGPoint(x: bounds.midX, y: pictureTop), anchor: .top, proposal: width)
+        subviews[1].place(at: CGPoint(x: bounds.midX, y: titleTop), anchor: .top, proposal: width)
     }
 }

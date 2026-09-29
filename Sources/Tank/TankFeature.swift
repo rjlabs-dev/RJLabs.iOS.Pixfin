@@ -94,6 +94,12 @@ public struct TankFeature {
         /// states it (`WalkRemindersFeature`). Written here, when a read moves it.
         @Shared public var dailyWalkGoal: Int
 
+        /// What the walk reminders were last queued saying, in this process
+        /// (`WalkReminderPlan.Signature`). `nil` until the first reading of the walk queues
+        /// them, which every process does once: launch has queued them already, but from
+        /// slices this feature may since have moved.
+        var queuedWalkReminderSignature: WalkReminderPlan.Signature?
+
         /// The day the met goal was last cheered on screen, as `DayKey.compactValue`. What
         /// keeps the cheer to once a day across relaunches.
         @Shared public var dailyWalkCheeredDay: Int
@@ -680,6 +686,12 @@ public struct TankFeature {
         /// arrives - or `nil` when there is nothing honest to say (`DailyWalkProjection`).
         /// Read off the live count, like every other statement about the tank rather than
         /// about the frame the bar happens to be drawing.
+        /// The creature the walk reminders speak for: the running tank's, or `nil` once it has
+        /// finished.
+        var walkReminderCompanion: WalkReminderCompanion? {
+            WalkReminderCompanion(tank: currentTank, lifetimeSteps: progression.lifetimeSteps)
+        }
+
         var dailyWalkProjection: DailyWalkProjection? {
             guard let walk = dailyWalk, let tank = currentTank, !tank.isCompleted else { return nil }
             return DailyWalkProjection(
@@ -1255,7 +1267,9 @@ extension TankFeature {
             // schedule would otherwise reach the pill and not the sheet.
             state.walkReminders = WalkRemindersFeature.State(
                 reminders: state.$reminderSchedule,
-                dailyWalkGoal: state.$dailyWalkGoal
+                dailyWalkGoal: state.$dailyWalkGoal,
+                dailyWalk: state.dailyWalk,
+                companion: state.walkReminderCompanion
             )
             return .none
 
@@ -1657,12 +1671,22 @@ extension TankFeature {
             if walk != state.dailyWalk {
                 state.$dailyWalk.withLock { $0 = walk }
             }
-            // The reminders state the goal in their text, and that text is fixed when they
-            // are queued - so a goal that moved re-queues them. Unchanged is the usual
-            // answer, and costs nothing.
-            guard walk.goal != state.dailyWalkGoal else { return .none }
-            state.$dailyWalkGoal.withLock { $0 = walk.goal }
-            return requeueWalkReminders(state: state, goal: walk.goal)
+            if walk.goal != state.dailyWalkGoal {
+                state.$dailyWalkGoal.withLock { $0 = walk.goal }
+            }
+            // The reminders' words are fixed when they are queued - the goal, the companion,
+            // what today's walk buys it - and a met goal takes today's off the queue. So a
+            // reading that changes any of that re-queues them. Unchanged is the usual answer,
+            // and costs nothing.
+            let signature = WalkReminderPlan.signature(
+                goal: walk.goal,
+                walk: walk,
+                companion: state.walkReminderCompanion,
+                now: now
+            )
+            guard signature != state.queuedWalkReminderSignature else { return .none }
+            state.queuedWalkReminderSignature = signature
+            return requeueWalkReminders(state: state)
 
         // MARK: The widget how-to
 
@@ -1740,14 +1764,25 @@ extension TankFeature {
         .cancellable(id: CancelID.dailyWalk, cancelInFlight: true)
     }
 
-    /// Re-queues the walk reminders for a goal that moved. Nothing to do without a reminder
-    /// that fires. A failure is left alone rather than surfaced: the reminders still fire,
-    /// with the goal they were queued with, and the next launch queues them again.
-    private func requeueWalkReminders(state: State, goal: Int) -> Effect<Action> {
+    /// Re-queues the walk reminders for what they would now say. Nothing to do without a
+    /// reminder that fires. A failure is left alone rather than surfaced: the reminders already
+    /// queued still fire, and the next launch queues them again.
+    private func requeueWalkReminders(state: State) -> Effect<Action> {
         let reminders = state.reminderSchedule
         guard reminders.contains(where: \.isEnabled) else { return .none }
+        let goal = state.dailyWalkGoal
+        let walk = state.dailyWalk
+        let companion = state.walkReminderCompanion
+        let now = self.now
         return .run { [notificationsService] _ in
-            try? await WalkRemindersFeature.schedule(reminders, goal: goal, using: notificationsService)
+            try? await WalkRemindersFeature.schedule(
+                reminders,
+                goal: goal,
+                walk: walk,
+                companion: companion,
+                now: now,
+                using: notificationsService
+            )
         }
     }
 

@@ -19,10 +19,13 @@ import UIKit
 /// sends nudging a habit the app no longer rewards. A walk reminder delivers the day's goal
 /// at the moment the user can act on it.
 ///
-/// **Each reminder states the day's goal, and it is fixed when it is queued.** A repeating
-/// calendar notification carries plain text, so it cannot say how many steps are left - it
-/// says the goal ("Today's goal is 4,800 steps"), read from `@Shared(.dailyWalkGoal)`, which
-/// the tank keeps current and re-queues the reminders against when it moves.
+/// **Each reminder speaks for the companion and states the day's goal, and its words are fixed
+/// when it is queued.** "Time for a walk with Sunny" over "Today's goal is 4,800 steps. Sunny
+/// reaches the next stage by Thursday.", with the creature's picture attached. They are queued as
+/// a rolling window of dated reminders rather than one repeating each (`WalkReminderPlan`), so a
+/// day's can say what is true that day and today's can be left out once its goal is met. The
+/// tank re-queues them whenever a reading of the walk changes what they would say, and launch
+/// lays the window out again every time.
 ///
 /// **A scheduled notification is not the one the app removed.** The tank-completion push
 /// could only fire from a process iOS had to relaunch in the background, and never reliably
@@ -39,6 +42,11 @@ public struct WalkRemindersFeature {
         /// The day's walking goal the tank last worked out, `0` before it has one. Read
         /// only to put it in the text of the reminders this sheet queues.
         @Shared public var dailyWalkGoal: Int
+        /// Today's walk and the creature the reminders speak for, as the tank had them when it
+        /// opened the sheet - what the reminders this sheet queues say. `nil` when the sheet
+        /// is opened with no running tank, or in a test that does not care.
+        var dailyWalk: DailyWalk?
+        var companion: WalkReminderCompanion?
         /// Three-valued because the card has two different jobs. `.notDetermined` can
         /// still be asked, so it offers "Allow". `.denied` cannot: once a user has
         /// declined, iOS silently no-ops `requestAuthorization()`, so an "Allow" there is
@@ -59,12 +67,16 @@ public struct WalkRemindersFeature {
                 .fileStorage(URL.walkReminders)
             ),
             dailyWalkGoal: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkGoal),
+            dailyWalk: DailyWalk? = nil,
+            companion: WalkReminderCompanion? = nil,
             authorization: NotificationAuthorization = .notDetermined,
             isCheckingAuth: Bool = false,
             isRequestingAuth: Bool = false
         ) {
             self._reminders = reminders
             self._dailyWalkGoal = dailyWalkGoal
+            self.dailyWalk = dailyWalk
+            self.companion = companion
             self.authorization = authorization
             self.isCheckingAuth = isCheckingAuth
             self.isRequestingAuth = isRequestingAuth
@@ -481,9 +493,23 @@ public struct WalkRemindersFeature {
     }
 
     private func scheduleEffect(state: State) -> Effect<Action> {
-        .run { [reminders = state.reminders, goal = state.dailyWalkGoal, notificationsService] send in
+        .run { [
+            reminders = state.reminders,
+            goal = state.dailyWalkGoal,
+            walk = state.dailyWalk,
+            companion = state.companion,
+            now,
+            notificationsService
+        ] send in
             do {
-                try await Self.schedule(reminders, goal: goal, using: notificationsService)
+                try await Self.schedule(
+                    reminders,
+                    goal: goal,
+                    walk: walk,
+                    companion: companion,
+                    now: now,
+                    using: notificationsService
+                )
                 await send(.scheduleSucceeded)
             } catch {
                 await send(.scheduleFailed)
@@ -533,35 +559,46 @@ extension WalkRemindersFeature {
 
     /// The title as a `Text`, for a picture of a reminder rather than the reminder itself:
     /// onboarding's reminders page draws one as it lands on the Lock Screen. The same catalog
-    /// entry `notificationTitle` resolves, so the picture cannot say something the reminder
-    /// does not - but resolved through the environment's locale, as anything drawn is, where
-    /// the reminder's own copy is resolved in-process to be baked into the request.
-    @MainActor public static var notificationTitleText: Text {
-        Text("WalkReminders.Notification.Title", bundle: .module)
+    /// entries `WalkReminderPlan.title(companion:)` resolves, so the picture cannot say something
+    /// the reminder does not - but resolved through the environment's locale, as anything drawn
+    /// is, where the reminder's own copy is resolved in-process to be baked into the request.
+    @MainActor public static func notificationTitleText(name: String?) -> Text {
+        guard let name else { return Text("WalkReminders.Notification.Title", bundle: .module) }
+        return Text("WalkReminders.Notification.Title.Named \(name)", bundle: .module)
     }
 
-    /// The body a reminder carries without a goal, as a `Text`, for the same picture. It is the
-    /// one a reminder set during onboarding is queued with: the tank has read no goal yet, and
-    /// re-queues the reminder with one once it has.
-    @MainActor public static var notificationBodyWithoutGoalText: Text {
-        Text("WalkReminders.Notification.Body", bundle: .module)
+    /// A reminder's body as a `Text`, for the same picture: "2,340 steps today. Next stage by
+    /// Wednesday." The catalog entries `WalkReminderPlan.body` resolves for a reminder on a
+    /// running tank, drawn through the environment's locale.
+    @MainActor public static func notificationBodyText(steps: Int, nextStageBy date: Date) -> Text {
+        let when = Text("WalkReminders.Notification.When.Weekday \(date, format: .dateTime.weekday(.wide))", bundle: .module)
+        return Text("WalkReminders.Notification.Body.Steps.NextStage \(Text(steps, format: .number)) \(when)", bundle: .module)
     }
 
-    /// Queues `reminders` with the copy they should carry for `goal`.
+    /// Queues `reminders` as the rolling window of dated reminders `WalkReminderPlan` lays
+    /// out: each naming `companion` and carrying its picture, today's stating what today's walk
+    /// buys it, and none today once `walk` says today's goal is met.
     ///
     /// The one way a reminder is scheduled, so the places that do it - this sheet, the tank
-    /// when the goal moves, launch, and onboarding's reminders page - cannot queue different
-    /// text for the same schedule.
+    /// when what the reminders would say changes, launch, and onboarding's reminders page -
+    /// cannot queue different text for the same schedule.
     public static func schedule(
         _ reminders: [WalkReminder],
         goal: Int,
+        walk: DailyWalk? = nil,
+        companion: WalkReminderCompanion? = nil,
+        now: Date,
         using notificationsService: any NotificationsService
     ) async throws {
-        try await notificationsService.scheduleReminders(
-            reminders,
-            title: notificationTitle,
-            body: notificationBody(goal: goal)
+        let requests = WalkReminderPlan.requests(
+            reminders: reminders,
+            goal: goal,
+            walk: walk,
+            companion: companion,
+            attachmentPNG: WalkReminderPlan.attachmentPNG(for: companion),
+            now: now
         )
+        try await notificationsService.scheduleReminders(requests)
     }
 }
 

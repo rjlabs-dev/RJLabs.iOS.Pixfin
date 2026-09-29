@@ -2571,10 +2571,12 @@ struct OnboardingFeatureTests {
             $0.$profile.withLock { $0.walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0) }
             $0.isLoadingNotifications = true
         }
-        // Never asked, so the reminders page arrives offering Apple's prompt.
+        // Never asked, so the reminders page arrives offering Apple's prompt. Steps are readable,
+        // so it arrives with today's too, for its picture of a reminder.
         await store.receive(\.remindersLoaded) {
             $0.isLoadingNotifications = false
             $0.notificationAuthorization = .notDetermined
+            $0.todaySteps = 5_000
             $0.step = .reminders
         }
         // "Pip will remind you at 1:00 PM".
@@ -2607,7 +2609,7 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         // The reminder reached the schedule the tank's reminders sheet keeps, and was queued.
-        #expect(notifications.scheduled.value.map(\.reminders) == [[Self.tourReminder]])
+        #expect(notifications.scheduled.value.last?.reminderIDs == [Self.tourReminder.id])
         // Asked for once, before any price.
         #expect(await reviewPrompt.requests == 1)
         // The payoff once, as the tank filled.
@@ -5872,6 +5874,30 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    /// Without step access nothing is read on the way to the reminders page - a denied read
+    /// answers zero, which the picture would draw as the reader's own count - so the picture keeps
+    /// its stand-in number.
+    @Test("without step access the reminders page reads no steps for its picture")
+    func remindersPageWithoutStepAccessReadsNoSteps() async {
+        let walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0)
+        let store = TestStore(initialState: Self.walkTimePage(chosen: walkTime, connected: false)) {
+            OnboardingFeature()
+        } withDependencies: {
+            // Any Health call fails the test.
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = StubNotificationsService(status: .notDetermined)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.continueTapped)
+        await store.receive(\.remindersLoaded)
+        await store.finish()
+
+        #expect(store.state.step == .reminders)
+        #expect(store.state.todaySteps == nil)
+    }
+
     /// Continue after a time keeps the answer - the option, and the time the picker holds - and
     /// moves on to the reminders page, which never arrives without knowing what it can offer:
     /// whether notifications are allowed is read first, and the tour moves when the read lands.
@@ -5883,11 +5909,13 @@ struct OnboardingFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         // A time row's picker moved off its suggestion, so the time kept is the reader's own.
         let walkTime = try #require(OnboardingProfile.WalkTime.suggested(option).at(hour: 6, minute: 45))
+        let health = StubHealthKitService(cumulativeStepsValue: 2_340)
         let store = TestStore(initialState: Self.walkTimePage(chosen: walkTime)) {
             OnboardingFeature()
         } withDependencies: {
-            // The week is read later, on the way off the reminders page: any call fails the test.
-            $0.healthKitService = UnimplementedHealthKitService()
+            // Today's steps are read on the way to the reminders page, for its picture; the week is
+            // read later, on the way off it (`requestedWindows` stays empty).
+            $0.healthKitService = health
             $0.notificationsService = StubNotificationsService(status: .notDetermined)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -5899,8 +5927,10 @@ struct OnboardingFeatureTests {
         await store.receive(\.remindersLoaded) {
             $0.isLoadingNotifications = false
             $0.notificationAuthorization = .notDetermined
+            $0.todaySteps = 2_340
             $0.step = .reminders
         }
+        #expect(health.requestedWindows.value.isEmpty)
         // The reminder the page offers is at the reader's own time.
         #expect(store.state.keptWalkTimeOfDay?.hour == 6)
         #expect(store.state.keptWalkTimeOfDay?.minute == 45)
@@ -6226,13 +6256,18 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         #expect(notifications.requests.value == 1)
-        #expect(notifications.scheduled.value == [
-            StubNotificationsService.Scheduled(
-                reminders: [Self.tourReminder],
-                title: WalkRemindersFeature.notificationTitle,
-                body: WalkRemindersFeature.notificationBody(goal: 0)
-            ),
-        ])
+        // Queued first with the goal the answers give, then again with the goal the week gives,
+        // if the week moved it: the last one is what the reader gets, the plan page's goal.
+        #expect(notifications.scheduled.value.last == StubNotificationsService.Scheduled(
+            reminderIDs: [Self.tourReminder.id],
+            title: WalkReminderPlan.title(companion: store.state.reminderCompanion),
+            body: WalkReminderPlan.body(
+                goal: store.state.plan.dailyGoal,
+                companion: store.state.reminderCompanion,
+                projection: nil,
+                now: Self.fixedNow
+            )
+        ))
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingRemindersPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingRemindersResolved, properties: [
@@ -6382,9 +6417,14 @@ struct OnboardingFeatureTests {
         #expect(notifications.requests.value == 0)
         #expect(notifications.scheduled.value == [
             StubNotificationsService.Scheduled(
-                reminders: [Self.tourReminder, own],
-                title: WalkRemindersFeature.notificationTitle,
-                body: WalkRemindersFeature.notificationBody(goal: 4_800)
+                reminderIDs: [Self.tourReminder.id, own.id],
+                title: WalkReminderPlan.title(companion: store.state.reminderCompanion),
+                body: WalkReminderPlan.body(
+                    goal: 4_800,
+                    companion: store.state.reminderCompanion,
+                    projection: nil,
+                    now: Self.fixedNow
+                )
             ),
         ])
         #expect(await recorder.commands == [
@@ -6537,7 +6577,7 @@ struct OnboardingFeatureTests {
         let settingsURL = try #require(WalkRemindersFeature.notificationSettingsURL)
         #expect(opened.value == [settingsURL])
         #expect(notifications.requests.value == 0)
-        #expect(notifications.scheduled.value.map(\.reminders) == (turnedOn ? [[Self.tourReminder]] : []))
+        #expect(notifications.scheduled.value.last?.reminderIDs == (turnedOn ? [Self.tourReminder.id] : nil))
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingRemindersSettingsOpened, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("plan"), .isReplay: .bool(false)])),
@@ -6666,7 +6706,7 @@ struct OnboardingFeatureTests {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = notifications
-            $0.healthKitService = UnimplementedHealthKitService()
+            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -6684,6 +6724,7 @@ struct OnboardingFeatureTests {
         await store.receive(\.remindersLoaded) {
             $0.isLoadingNotifications = false
             $0.notificationAuthorization = .authorized
+            $0.todaySteps = 2_340
             $0.step = .reminders
             $0.moveDirection = .forward
         }
@@ -7840,11 +7881,13 @@ private struct StubHealthKitService: HealthKitService {
 /// test can turn notifications on in Settings while the reader is away.
 private struct StubNotificationsService: NotificationsService {
 
-    /// One call to `scheduleReminders`.
+    /// One call to `scheduleReminders`: the reminders its requests belong to, and the words of
+    /// the first - the next to fire. A reminder is queued as a request per day, so the reminders
+    /// are a set.
     struct Scheduled: Equatable, Sendable {
-        let reminders: [WalkReminder]
-        let title: String
-        let body: String
+        let reminderIDs: Set<UUID>
+        let title: String?
+        let body: String?
     }
 
     let status: LockIsolated<NotificationAuthorization>
@@ -7876,8 +7919,14 @@ private struct StubNotificationsService: NotificationsService {
 
     func authorizationStatus() async -> NotificationAuthorization { status.value }
 
-    func scheduleReminders(_ reminders: [WalkReminder], title: String, body: String) async throws {
-        scheduled.withValue { $0.append(Scheduled(reminders: reminders, title: title, body: body)) }
+    func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {
+        scheduled.withValue {
+            $0.append(Scheduled(
+                reminderIDs: Set(requests.map(\.reminderID)),
+                title: requests.first?.title,
+                body: requests.first?.body
+            ))
+        }
     }
 
     func cancelAllReminders() async {}

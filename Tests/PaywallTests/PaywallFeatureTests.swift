@@ -3573,7 +3573,7 @@ private struct StubNotifications: NotificationsService {
 
     func authorizationStatus() async -> NotificationAuthorization { authorization }
 
-    func scheduleReminders(_ reminders: [WalkReminder], title: String, body: String) async throws {
+    func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {
         Issue.record("The paywall never queues walk reminders")
     }
 

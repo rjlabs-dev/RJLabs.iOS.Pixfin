@@ -72,11 +72,7 @@ public struct InertNotificationsService: NotificationsService {
     public func authorizationStatus() async -> NotificationAuthorization {
         await withCheckedContinuation { (_: CheckedContinuation<NotificationAuthorization, Never>) in }
     }
-    public func scheduleReminders(
-        _ reminders: [WalkReminder],
-        title: String,
-        body: String
-    ) async throws {
+    public func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
     }
     public func cancelAllReminders() async {

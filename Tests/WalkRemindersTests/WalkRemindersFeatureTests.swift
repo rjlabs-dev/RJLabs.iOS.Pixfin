@@ -912,11 +912,7 @@ private struct StubNotificationsService: NotificationsService {
 
     func authorizationStatus() async -> NotificationAuthorization { status }
 
-    func scheduleReminders(
-        _ reminders: [WalkReminder],
-        title: String,
-        body: String
-    ) async throws {
+    func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {
         switch scheduleResult {
         case .success: return
         case .failure(let error): throw error
@@ -936,14 +932,13 @@ private actor CapturingNotificationsService: NotificationsService {
 
     func isAuthorized() async -> Bool { true }
 
-    func scheduleReminders(
-        _ reminders: [WalkReminder],
-        title: String,
-        body: String
-    ) async throws {
-        lastScheduledIDs = reminders.map(\.id)
-        lastTitle = title
-        lastBody = body
+    /// A reminder is queued as one request per day, so the IDs are the reminders the requests
+    /// belong to, each once, and the words are the first request's.
+    func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {
+        var seen = Set<UUID>()
+        lastScheduledIDs = requests.map(\.reminderID).filter { seen.insert($0).inserted }
+        lastTitle = requests.first?.title
+        lastBody = requests.first?.body
     }
 
     func cancelAllReminders() async {

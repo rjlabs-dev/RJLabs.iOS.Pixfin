@@ -361,6 +361,9 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Analytics",
+                // Today's walk projection - the line under the tank's bar - which a reminder
+                // queued for today states. A rules leaf, so no cycle.
+                "Progression",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -837,6 +840,7 @@ let package = Package(
             dependencies: [
                 "WalkReminders",
                 "Models",
+                "Progression",
                 "SharedUI",
                 "AppDependencies",
                 "AppTesting",

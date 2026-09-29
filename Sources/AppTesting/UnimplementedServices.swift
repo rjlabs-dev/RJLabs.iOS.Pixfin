@@ -90,11 +90,7 @@ public struct UnimplementedNotificationsService: NotificationsService {
         Issue.record("NotificationsService.authorizationStatus should not be called in this test")
         return .denied
     }
-    public func scheduleReminders(
-        _ reminders: [WalkReminder],
-        title: String,
-        body: String
-    ) async throws {
+    public func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {
         Issue.record("NotificationsService.scheduleReminders should not be called in this test")
     }
     public func cancelAllReminders() async {

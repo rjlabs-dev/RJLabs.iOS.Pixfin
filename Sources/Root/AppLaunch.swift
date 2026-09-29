@@ -84,6 +84,13 @@ public enum AppLaunch {
     /// reminders: the same schedule, re-queued with walk copy, while the cancel clears
     /// the water requests an older build left repeating in the system queue.
     ///
+    /// It is also what keeps the reminders' window moving. They are queued as dated
+    /// reminders a few weeks ahead rather than one repeating each (`WalkReminderPlan`), so
+    /// each launch - a background one on a step delivery included - lays the window out
+    /// again from today, naming the running tank's creature and what today's walk buys it.
+    /// The first launch after that change clears the repeating ones an older build left,
+    /// which share the walk reminders' identifier prefix.
+    ///
     /// Cheap and idempotent: it cancels and re-adds the same requests, and does
     /// nothing at all when no reminders are set.
     private static func rescheduleWalkReminders() {
@@ -98,9 +105,21 @@ public enum AppLaunch {
         ).wrappedValue
         guard !reminders.isEmpty else { return }
         let goal = Shared(wrappedValue: 0, .dailyWalkGoal).wrappedValue
+        let walk = Shared<DailyWalk?>(wrappedValue: nil, .dailyWalk).wrappedValue
+        let companion = WalkReminderCompanion(
+            tank: Shared<Tank?>(wrappedValue: nil, .currentTank).wrappedValue,
+            lifetimeSteps: Shared(wrappedValue: 0, .currentLifetimeSteps).wrappedValue
+        )
         @Dependency(\.notificationsService) var notificationsService
         Task {
-            try? await WalkRemindersFeature.schedule(reminders, goal: goal, using: notificationsService)
+            try? await WalkRemindersFeature.schedule(
+                reminders,
+                goal: goal,
+                walk: walk,
+                companion: companion,
+                now: Date(),
+                using: notificationsService
+            )
         }
     }
 
