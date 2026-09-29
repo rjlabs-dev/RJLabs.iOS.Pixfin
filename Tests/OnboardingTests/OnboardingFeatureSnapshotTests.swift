@@ -1675,7 +1675,7 @@ private enum DifferentVariant: CaseIterable, Sendable {
             activity: .someWalking,
             obstacles: [.forget, .weather],
             triedOtherApps: triedOtherApps,
-            otherAppsReason: reason
+            otherAppsReasons: reason.map { [$0] }
         ))
         state.companion = companion
         state.companionName = name ?? ""
@@ -1735,7 +1735,7 @@ private enum SourceVariant: CaseIterable, Sendable {
             activity: .someWalking,
             obstacles: [.forget, .weather],
             triedOtherApps: .yes,
-            otherAppsReason: .streak
+            otherAppsReasons: [.streak]
         ))
         state.companion = companion
         state.companionName = "Pip"
@@ -1813,7 +1813,7 @@ private enum PlacementVariant: CaseIterable, Sendable {
             activity: .someWalking,
             obstacles: [.forget, .weather],
             triedOtherApps: .yes,
-            otherAppsReason: .streak,
+            otherAppsReasons: [.streak],
             source: .tiktok
         ))
         state.companion = companion
@@ -1878,7 +1878,7 @@ private enum HealthKitVariant: CaseIterable, Sendable {
             activity: .someWalking,
             obstacles: [.forget, .weather],
             triedOtherApps: .yes,
-            otherAppsReason: .streak,
+            otherAppsReasons: [.streak],
             source: .tiktok,
             placements: [.homeScreen]
         ))
@@ -1958,7 +1958,7 @@ private enum WalkTimeVariant: CaseIterable, Sendable {
             activity: .someWalking,
             obstacles: [.forget, .weather],
             triedOtherApps: .yes,
-            otherAppsReason: .streak,
+            otherAppsReasons: [.streak],
             source: .tiktok,
             placements: [.homeScreen]
         ))
@@ -2044,7 +2044,7 @@ private enum RemindersVariant: CaseIterable, Sendable {
             activity: .someWalking,
             obstacles: [.forget, .weather],
             triedOtherApps: .yes,
-            otherAppsReason: .streak,
+            otherAppsReasons: [.streak],
             source: .tiktok,
             placements: [.homeScreen],
             walkTime: walkTime
@@ -2146,7 +2146,7 @@ private enum BuildingVariant: CaseIterable, Sendable {
             activity: .someWalking,
             obstacles: [.forget, .weather],
             triedOtherApps: .yes,
-            otherAppsReason: .streak,
+            otherAppsReasons: [.streak],
             source: .tiktok,
             placements: [.homeScreen],
             walkTime: walkTime

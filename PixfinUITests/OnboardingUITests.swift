@@ -442,17 +442,19 @@ final class OnboardingUITests: PixfinUITestCase {
 
         let meaning = otherAppsReasonRow(.meaning)
         meaning.tap()
-        XCTAssertTrue(waitUntilSelected(meaning, timeout: 5), "Another reason tapped should be chosen")
-        XCTAssertTrue(waitUntilSelected(streak, false, timeout: 5), "It should replace the reason before it")
+        XCTAssertTrue(waitUntilSelected(meaning, timeout: 5), "Another reason tapped should be ticked")
+        XCTAssertTrue(streak.isSelected, "It should join the reason before it, not replace it")
+        streak.tap()
+        XCTAssertTrue(waitUntilSelected(streak, false, timeout: 5), "A ticked reason tapped again should come off")
         continueButton.tap()
 
         XCTAssertTrue(differentPage.waitForExistence(timeout: 5),
-                      "Continue should keep the reason and move on to the page answering it")
+                      "Continue should keep the reasons and move on to the page answering them")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsReasonPage.waitForExistence(timeout: 5),
                       "The back arrow should return to the page asking what made the reader stop")
-        XCTAssertTrue(waitUntilSelected(meaning, timeout: 5), "The reason chosen should still be chosen")
+        XCTAssertTrue(waitUntilSelected(meaning, timeout: 5), "The reason ticked should still be ticked")
         XCTAssertTrue(differentPage.waitForNonExistence(timeout: 5), "The different page did not leave")
 
         backArrow.tap()

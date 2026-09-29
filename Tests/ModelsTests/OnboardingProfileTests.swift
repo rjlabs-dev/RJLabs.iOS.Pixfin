@@ -17,7 +17,7 @@ struct OnboardingProfileTests {
         #expect(profile.activity == nil)
         #expect(profile.obstacles == nil)
         #expect(profile.triedOtherApps == nil)
-        #expect(profile.otherAppsReason == nil)
+        #expect(profile.otherAppsReasons == nil)
         #expect(profile.source == nil)
         #expect(profile.placements == nil)
         #expect(profile.walkTime == nil)
@@ -33,7 +33,7 @@ struct OnboardingProfileTests {
             activity: .onFeet,
             obstacles: [.forget, .weather],
             triedOtherApps: .yes,
-            otherAppsReason: .streak,
+            otherAppsReasons: [.streak, .boring],
             source: .appStore,
             placements: [.homeScreen, .watch],
             walkTime: OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 30)
@@ -67,6 +67,23 @@ struct OnboardingProfileTests {
 
         let read = try JSONDecoder().decode(OnboardingProfile.self, from: Data(#"{"triedOtherApps":"yes"}"#.utf8))
         #expect(read == OnboardingProfile(triedOtherApps: .yes))
+    }
+
+    /// The reasons page took one answer before it took several, and saved its reason as a single
+    /// value under the same key. A profile saved then reads back with that reason as a set of one,
+    /// rather than failing to decode and losing every other answer with it; one saved now keeps
+    /// the key and stores the set.
+    @Test("a single other-apps reason saved by the one-answer page reads back as a set of it")
+    func singleOtherAppsReasonReadsBackAsASet() throws {
+        let old = try JSONDecoder().decode(
+            OnboardingProfile.self,
+            from: Data(#"{"triedOtherApps":"yes","otherAppsReason":"forgot","source":"tiktok"}"#.utf8)
+        )
+        #expect(old == OnboardingProfile(triedOtherApps: .yes, otherAppsReasons: [.forgot], source: .tiktok))
+
+        let data = try JSONEncoder().encode(OnboardingProfile(otherAppsReasons: [.effort]))
+        let json = try #require(String(data: data, encoding: .utf8))
+        #expect(json == #"{"otherAppsReason":["effort"]}"#)
     }
 
     /// A time the reader can walk at is stored with its option; "it changes day to day"

@@ -4,8 +4,8 @@ import SwiftUI
 
 /// The tour's eleventh page: "Pixfin works differently", then two cards - what most step apps
 /// do, and what Pixfin does instead - with three matching lines on each. The reference app's
-/// without-and-with block on its results page, made the reader's own: the reason they gave for
-/// stopping another app leads both cards, set in the heavier weight.
+/// without-and-with block on its results page, made the reader's own: the reasons they gave for
+/// stopping another app lead both cards, set in the heavier weight.
 ///
 /// **Every line on Pixfin's card is something the app does**: no streak to lose, since a day
 /// missed takes nothing away; every step growing the companion; a walk reminder at a time the
@@ -13,11 +13,11 @@ import SwiftUI
 /// growth stage and a new place to swim as the steps come in. A line for something the app
 /// does not do does not belong here.
 ///
-/// **Which three** (`OnboardingProfile.OtherAppsReason.differentRows`): the reason the reader
-/// gave leads, then the first two others in the page's order; without one - a reader who
-/// answered no, whose reason page never came - the first three, none set apart. The reason is
-/// read back from the answers only while the yes that asked for it stands
-/// (`OnboardingFeature.State.keptOtherAppsReason`).
+/// **Which rows** (`OnboardingProfile.OtherAppsReason.differentRows`): every reason the reader
+/// gave leads, in the page's order, topped up with the first others to three; without one - a
+/// reader who answered no, whose reason page never came - the first three, none set apart. The
+/// reasons are read back from the answers only while the yes that asked for them stands
+/// (`OnboardingFeature.State.keptOtherAppsReasons`).
 ///
 /// **Laid out like the how-it-helps page**: the title at the top leading edge
 /// (`OnboardingPageHeader`), then the two cards centred in the room left, and scrolling when
@@ -25,9 +25,9 @@ import SwiftUI
 /// asks for nothing (`OnboardingStepControls`).
 struct OnboardingDifferentScreen: View {
 
-    /// The reason the reader gave for stopping, which leads both cards in the heavier weight, or
-    /// `nil` for the page's first three, none of them set apart.
-    let reason: OnboardingProfile.OtherAppsReason?
+    /// The reasons the reader gave for stopping, in the reason page's order, which lead both
+    /// cards in the heavier weight, or none for the page's first three, none of them set apart.
+    let reasons: [OnboardingProfile.OtherAppsReason]
     /// The name the tour kept, or `nil` for the page's no-name copy.
     let name: String?
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
@@ -65,13 +65,13 @@ struct OnboardingDifferentScreen: View {
     }
 
     private var cards: some View {
-        let rows = OnboardingProfile.OtherAppsReason.differentRows(leadingWith: reason)
+        let rows = OnboardingProfile.OtherAppsReason.differentRows(leadingWith: reasons)
         return VStack(spacing: OnboardingQuestionMetrics.rowSpacing) {
             OnboardingDifferentCard(
                 side: .mostApps,
                 title: Text("Onboarding.Different.MostApps", bundle: .module),
                 lines: rows.map { row in
-                    OnboardingDifferentCard.Line(id: row, text: row.mostAppsLine, isEmphasised: row == reason)
+                    OnboardingDifferentCard.Line(id: row, text: row.mostAppsLine, isEmphasised: reasons.contains(row))
                 }
             )
             .accessibilityIdentifier(AccessibilityID.Onboarding.differentMostApps)
@@ -82,7 +82,7 @@ struct OnboardingDifferentScreen: View {
                 side: .pixfin,
                 title: Text(verbatim: "Pixfin"),
                 lines: rows.map { row in
-                    OnboardingDifferentCard.Line(id: row, text: row.pixfinLine(name: name), isEmphasised: row == reason)
+                    OnboardingDifferentCard.Line(id: row, text: row.pixfinLine(name: name), isEmphasised: reasons.contains(row))
                 }
             )
             .accessibilityIdentifier(AccessibilityID.Onboarding.differentPixfin)
@@ -197,12 +197,13 @@ extension OnboardingProfile.OtherAppsReason {
 
     /// The reasons whose pairs the different page draws, in order.
     ///
-    /// **The reader's reason leads**, then the first two others in the page's order, so the
-    /// page answers what they said before anything else. **Without one, the first three**: a
-    /// reader who answered no on the other-apps page, and a tour that never asked.
-    static func differentRows(leadingWith reason: Self?) -> [Self] {
-        guard let reason else { return Array(allCases.prefix(3)) }
-        return [reason] + allCases.filter { $0 != reason }.prefix(2)
+    /// **The reader's reasons lead**, in the order given, then the first others in the page's
+    /// order until there are three, so the page answers what they said before anything else and
+    /// every reason they gave gets its pair. **Without one, the first three**: a reader who
+    /// answered no on the other-apps page, and a tour that never asked.
+    static func differentRows(leadingWith reasons: [Self]) -> [Self] {
+        let others = allCases.filter { !reasons.contains($0) }
+        return reasons + others.prefix(max(0, 3 - reasons.count))
     }
 
     /// What most step apps do: the reason's line on the first card.

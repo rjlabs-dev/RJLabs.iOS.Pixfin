@@ -47,12 +47,16 @@ public struct OnboardingProfile: Codable, Hashable, Sendable {
     /// Whether the reader has tried other step or habit apps: `yes`, or `no` when Pixfin is
     /// their first.
     public var triedOtherApps: OtherApps?
-    /// What made the reader stop using them. Asked only after a yes.
+    /// What made the reader stop using them. Asked only after a yes. Several may be chosen.
     ///
-    /// **It counts only while `triedOtherApps` is `yes`.** A reader who kept a reason, went
-    /// back and answered no keeps it here, since each page writes only its own field; answering
-    /// yes again finds it chosen. Whatever reads it has to check the yes as well.
-    public var otherAppsReason: OtherAppsReason?
+    /// **It counts only while `triedOtherApps` is `yes`.** A reader who kept reasons, went
+    /// back and answered no keeps them here, since each page writes only its own field;
+    /// answering yes again finds them chosen. Whatever reads it has to check the yes as well.
+    ///
+    /// **Stored under its old key, `otherAppsReason`**, from when the page took one answer, and
+    /// a profile saved then, holding a single reason there, reads back as a set of that one
+    /// (`init(from:)`).
+    public var otherAppsReasons: Set<OtherAppsReason>?
     /// Where the reader heard about Pixfin.
     public var source: Source?
     /// Where the reader wants their companion to live. Several may be chosen.
@@ -68,7 +72,7 @@ public struct OnboardingProfile: Codable, Hashable, Sendable {
         activity: Activity? = nil,
         obstacles: Set<Obstacle>? = nil,
         triedOtherApps: OtherApps? = nil,
-        otherAppsReason: OtherAppsReason? = nil,
+        otherAppsReasons: Set<OtherAppsReason>? = nil,
         source: Source? = nil,
         placements: Set<Placement>? = nil,
         walkTime: WalkTime? = nil
@@ -80,10 +84,39 @@ public struct OnboardingProfile: Codable, Hashable, Sendable {
         self.activity = activity
         self.obstacles = obstacles
         self.triedOtherApps = triedOtherApps
-        self.otherAppsReason = otherAppsReason
+        self.otherAppsReasons = otherAppsReasons
         self.source = source
         self.placements = placements
         self.walkTime = walkTime
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case companionSpeciesID, companionJourneyID, companionName, goals, activity, obstacles
+        case triedOtherApps
+        case otherAppsReasons = "otherAppsReason"
+        case source, placements, walkTime
+    }
+
+    /// Written out for the reasons alone, which were one answer before the page took several:
+    /// a saved single reason reads back as a set of it, where the synthesized decoder would
+    /// fail on it and lose the whole profile. Every other field decodes as it always has.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        companionSpeciesID = try container.decodeIfPresent(String.self, forKey: .companionSpeciesID)
+        companionJourneyID = try container.decodeIfPresent(String.self, forKey: .companionJourneyID)
+        companionName = try container.decodeIfPresent(String.self, forKey: .companionName)
+        goals = try container.decodeIfPresent(Set<Goal>.self, forKey: .goals)
+        activity = try container.decodeIfPresent(Activity.self, forKey: .activity)
+        obstacles = try container.decodeIfPresent(Set<Obstacle>.self, forKey: .obstacles)
+        triedOtherApps = try container.decodeIfPresent(OtherApps.self, forKey: .triedOtherApps)
+        if let reasons = try? container.decodeIfPresent(Set<OtherAppsReason>.self, forKey: .otherAppsReasons) {
+            otherAppsReasons = reasons
+        } else {
+            otherAppsReasons = try container.decodeIfPresent(OtherAppsReason.self, forKey: .otherAppsReasons).map { [$0] }
+        }
+        source = try container.decodeIfPresent(Source.self, forKey: .source)
+        placements = try container.decodeIfPresent(Set<Placement>.self, forKey: .placements)
+        walkTime = try container.decodeIfPresent(WalkTime.self, forKey: .walkTime)
     }
 }
 
@@ -135,7 +168,7 @@ extension OnboardingProfile {
     }
 
     /// What made the reader stop using another step or habit app, asked after a yes. The page
-    /// after it answers the reason with how Pixfin works differently.
+    /// after it answers the reasons with how Pixfin works differently.
     public enum OtherAppsReason: String, Codable, CaseIterable, Hashable, Sendable {
         case streak
         case meaning

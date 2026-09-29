@@ -6,10 +6,11 @@ import SwiftUI
 /// page (`OnboardingFlow.isOnPath`), so the page after it can answer their reason with how
 /// Pixfin works differently.
 ///
-/// **One answer, which may leave the device.** Why somebody gave up an app is not data about
-/// their body, so the page reports which reason was chosen, and no count, which on a page
-/// taking one answer would always be 1 (`OnboardingFeature.questionAnswered`): which reason is
-/// most common is worth knowing.
+/// **Several answers, which may leave the device.** People give up an app for more than one
+/// reason, so the page takes every one that fits. Why somebody gave up an app is not data about
+/// their body, so the page reports which reasons were ticked, in the page's own order, as well
+/// as how many (`OnboardingFeature.questionAnswered`): which reason is most common is worth
+/// knowing.
 ///
 /// **Every row is the reader speaking**, as the obstacles page's rows are, and none describes
 /// the reader with a word that agrees with them: in the languages where "bored" would, the
@@ -20,7 +21,7 @@ import SwiftUI
 extension OnboardingProfile.OtherAppsReason: OnboardingQuestion {
 
     static let questionID = "other_apps_reason"
-    static let mode = OnboardingQuestionMode.single
+    static let mode = OnboardingQuestionMode.multiple
     static let answersLeaveTheDevice = true
 
     var symbol: String {

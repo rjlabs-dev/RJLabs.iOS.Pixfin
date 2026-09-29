@@ -313,22 +313,22 @@ struct OnboardingScreenContent: View {
                 onTap: { store.send(.otherAppsTapped($0)) }
             )
         case .otherAppsReason:
-            // One answer, so the line under the title asks for the reason that fits best rather
-            // than saying how many to pick: a reader may have stopped for more than one.
+            // Several answers, as the obstacles page takes: a reader may have stopped for more
+            // than one reason, so the line under the title is that page's.
             OnboardingQuestionScreen(
                 title: Text("Onboarding.OtherAppsReason.Title", bundle: .module),
-                subtitle: Text("Onboarding.OtherAppsReason.Subtitle", bundle: .module),
+                subtitle: Text("Onboarding.Common.PickAllThatApply", bundle: .module),
                 selection: store.otherAppsReason,
                 step: .otherAppsReason,
                 focusedStep: $focusedStep,
                 onTap: { store.send(.otherAppsReasonTapped($0)) }
             )
         case .different:
-            // The reason and the name as the tour kept them, read back from the answers, as the
-            // how-it-helps page reads its obstacles: the reason only while the yes that asked
-            // for it stands.
+            // The reasons and the name as the tour kept them, read back from the answers, as the
+            // how-it-helps page reads its obstacles: the reasons only while the yes that asked
+            // for them stands.
             OnboardingDifferentScreen(
-                reason: store.keptOtherAppsReason,
+                reasons: store.keptOtherAppsReasons,
                 name: store.keptCompanionName,
                 focusedStep: $focusedStep
             )

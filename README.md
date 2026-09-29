@@ -917,8 +917,8 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 |   7 | `obstacles`         | What gets in the way of walking more?    | Question, several answers                                                          |
 |   8 | `how_it_helps`      | Here's how {name} helps                  | A card per obstacle, each something the app really does                            |
 |   9 | `other_apps`        | Have you tried other step or habit apps? | Question                                                                           |
-|  10 | `other_apps_reason` | What made you stop?                      | Question, after a yes only                                                         |
-|  11 | `different`         | Pixfin works differently                 | Most step apps against Pixfin, led by the reader's reason                          |
+|  10 | `other_apps_reason` | What made you stop?                      | Question, several answers, after a yes only                                        |
+|  11 | `different`         | Pixfin works differently                 | Most step apps against Pixfin, led by the reader's reasons                         |
 |  12 | `source`            | Where did you hear about Pixfin?         | Question                                                                           |
 |  13 | `placement`         | Where should {name} live?                | Question, several answers                                                          |
 |  14 | `health_kit`        | Let {name} see your steps                | Permission: Apple's Health sheet                                                   |
@@ -967,7 +967,7 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 | `activity`           | `activity`          | `plan`; the tank's starting goal (§3.7.3)                          | Never: fitness data                 |
 | `obstacles`          | `obstacles`         | `how_it_helps`                                                     | Yes                                 |
 | `triedOtherApps`     | `other_apps`        | `other_apps_reason`; `different`                                   | Yes                                 |
-| `otherAppsReason`    | `other_apps_reason` | `different`, only while the yes stands                             | Yes                                 |
+| `otherAppsReasons`   | `other_apps_reason` | `different`, only while the yes stands                             | Yes                                 |
 | `source`             | `source`            | `onboarding_completed` and every `paywall_*` event                 | Yes, as `acquisition_source`        |
 | `placements`         | `placement`         | the widget how-to once the purchased tank first shows (§3.17)      | Yes                                 |
 | `walkTime`           | `walk_time`         | `reminders`; `building`; `plan`; the trial reminder's hour (§3.16) | The option only, never the time     |

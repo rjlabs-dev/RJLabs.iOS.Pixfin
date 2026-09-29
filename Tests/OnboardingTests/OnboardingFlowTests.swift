@@ -93,8 +93,8 @@ struct OnboardingFlowTests {
         #expect(!OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile()))
         #expect(OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile(triedOtherApps: .yes)))
         #expect(!OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile(triedOtherApps: .no)))
-        #expect(!OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile(triedOtherApps: .no, otherAppsReason: .streak)))
-        #expect(!OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile(otherAppsReason: .streak)))
+        #expect(!OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile(triedOtherApps: .no, otherAppsReasons: [.streak])))
+        #expect(!OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile(otherAppsReasons: [.streak])))
     }
 
     /// The reminders page says when the reader will be reminded, so it is on the path once the

@@ -394,11 +394,11 @@ struct OnboardingQuestionTests {
     /// about their body. Its rows are named for XCUITest by the reason's stored value, in the
     /// page's own order. Forgetting and boredom wear the obstacles page's own symbols, since they
     /// mean the same thing there.
-    @Test("the other-apps-reason question takes one answer, lets it leave the device, and names its rows")
+    @Test("the other-apps-reason question takes several answers, lets them leave the device, and names its rows")
     func otherAppsReasonQuestion() {
         typealias Reason = OnboardingProfile.OtherAppsReason
         #expect(Reason.questionID == "other_apps_reason")
-        #expect(Reason.mode == .single)
+        #expect(Reason.mode == .multiple)
         #expect(Reason.answersLeaveTheDevice)
         #expect(Reason.allCases.map(\.accessibilityID) == [
             "onboarding.other-apps-reason.option.streak",
@@ -414,9 +414,9 @@ struct OnboardingQuestionTests {
         #expect(Reason.boring.symbol == OnboardingProfile.Obstacle.boring.symbol)
     }
 
-    /// Whichever reason was chosen, the answer reports the question and that reason, and no
-    /// count, which on a page taking one answer would always be 1.
-    @Test("an other-apps-reason answer reports the question and the reason, with no count",
+    /// Whichever reason was ticked, the answer reports the question, that reason and a count of
+    /// one, as the obstacles page reports its own.
+    @Test("an other-apps-reason answer reports the question, the reason and a count",
           arguments: OnboardingProfile.OtherAppsReason.allCases)
     func otherAppsReasonAnswerLeavesTheDevice(reason: OnboardingProfile.OtherAppsReason) {
         var selection = OnboardingSelection<OnboardingProfile.OtherAppsReason>()
@@ -426,6 +426,25 @@ struct OnboardingQuestionTests {
             properties: [
                 .question: .string("other_apps_reason"),
                 .answer: .string(reason.rawValue),
+                .answerCount: .int(1),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
+
+    /// Several reasons ticked in any order report in the page's own order, with how many.
+    @Test("several other-apps reasons report in the page's order, with their count")
+    func otherAppsReasonsReportInThePagesOrder() {
+        var selection = OnboardingSelection<OnboardingProfile.OtherAppsReason>()
+        selection.tap(.boring)
+        selection.tap(.streak)
+        selection.tap(.forgot)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("other_apps_reason"),
+                .answer: .string("streak,forgot,boring"),
+                .answerCount: .int(3),
                 .isReplay: .bool(false),
             ]
         )))

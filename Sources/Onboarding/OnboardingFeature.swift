@@ -57,7 +57,7 @@ public struct OnboardingFeature {
     /// once a yes is kept there (`OnboardingFlow.isOnPath`).
     ///
     /// `different` follows them: how Pixfin works differently from most step apps, three pairs
-    /// of lines led by the reason the reader gave for stopping, or the page's first three after
+    /// of lines led by the reasons the reader gave for stopping, or the page's first three after
     /// a no. Every new reader walks it.
     ///
     /// `source` follows `different`: where the reader heard about Pixfin, the one question that
@@ -441,7 +441,7 @@ public struct OnboardingFeature {
             self.activity = OnboardingSelection(profile.activity)
             self.obstacles = OnboardingSelection(profile.obstacles ?? [])
             self.otherApps = OnboardingSelection(profile.triedOtherApps)
-            self.otherAppsReason = OnboardingSelection(profile.otherAppsReason)
+            self.otherAppsReason = OnboardingSelection(profile.otherAppsReasons ?? [])
             self.source = OnboardingSelection(profile.source)
             self.placements = OnboardingSelection(profile.placements ?? [])
             self.walkTime = profile.walkTime
@@ -1145,11 +1145,12 @@ public struct OnboardingFeature {
                     state.advance()
                     return .none
                 case .otherAppsReason:
-                    // Disabled until a reason is chosen, and refused here as well.
-                    guard let reason = state.otherAppsReason.chosenOption else { return .none }
+                    // Disabled until a reason is ticked, and refused here as well.
+                    guard state.otherAppsReason.isAnswered else { return .none }
                     // What made the reader stop, which the page after this one answers. The
-                    // page keeps its answer, so one the reader comes back to shows it.
-                    state.$profile.withLock { $0.otherAppsReason = reason }
+                    // page keeps its ticks, so one the reader comes back to shows them.
+                    let reasons = state.otherAppsReason.chosen
+                    state.$profile.withLock { $0.otherAppsReasons = reasons }
                     state.advance()
                     return .none
                 case .source:
@@ -2715,17 +2716,18 @@ extension OnboardingFeature.State {
         return OnboardingProfile.Obstacle.allCases.filter(kept.contains)
     }
 
-    /// The reason the other-apps-reason page's Continue kept, while the yes that asked for it
-    /// stands: what the different page leads with. `nil` after a no, or before either is kept,
-    /// when that page leads with its first three instead.
+    /// The reasons the other-apps-reason page's Continue kept, in that page's order, while the
+    /// yes that asked for them stands: what the different page leads with. Empty after a no, or
+    /// before either is kept, when that page shows its first three instead.
     ///
     /// **Only while the kept answer is yes.** Each page writes only its own field, so a reader
-    /// who gave a reason, went back and answered no keeps the reason in the answers, off the
-    /// path. Read without the yes, it would lead the page for a reader who has just said they
-    /// never used another app.
-    var keptOtherAppsReason: OnboardingProfile.OtherAppsReason? {
-        guard profile.triedOtherApps == .yes else { return nil }
-        return profile.otherAppsReason
+    /// who gave reasons, went back and answered no keeps them in the answers, off the path. Read
+    /// without the yes, they would lead the page for a reader who has just said they never used
+    /// another app.
+    var keptOtherAppsReasons: [OnboardingProfile.OtherAppsReason] {
+        guard profile.triedOtherApps == .yes else { return [] }
+        let kept = profile.otherAppsReasons ?? []
+        return OnboardingProfile.OtherAppsReason.allCases.filter(kept.contains)
     }
 
     /// The rows the placement page draws, in its order: every place, less the Apple Watch
