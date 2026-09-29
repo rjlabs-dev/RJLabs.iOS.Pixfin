@@ -33,6 +33,7 @@ public struct TankBackgroundView: View {
     let progress: Double
     let reduceMotion: Bool
     let showsDepthLayer: Bool
+    let clip: SceneClip?
 
     /// The primitive initializer — everything resolved by the caller.
     ///
@@ -52,6 +53,12 @@ public struct TankBackgroundView: View {
     ///     creature). Off by default — the active/completed tank already gets
     ///     this from its creature scene, so only creature-less screens that want
     ///     the depth cue (onboarding) opt in, and no screen doubles it.
+    ///   - clip: Where the water is cut off (`SceneClip`), for a tank drawn
+    ///     part-full: the tour's commit page, whose water rises every frame.
+    ///     `nil`, as every other surface draws it, cuts nothing off. **Hand it
+    ///     here rather than putting a `clipShape` round this view**: SwiftUI clips
+    ///     the gradient by a moving path exactly and the particle layer not at
+    ///     all correctly, so the particles take it as a mask on their own view.
     public init(
         palette: [Color],
         hueShiftDegrees: Double = 0,
@@ -59,7 +66,8 @@ public struct TankBackgroundView: View {
         lightRays: LightRays? = nil,
         progress: Double = 0,
         reduceMotion: Bool = false,
-        showsDepthLayer: Bool = false
+        showsDepthLayer: Bool = false,
+        clip: SceneClip? = nil
     ) {
         self.palette = palette
         self.hueShiftDegrees = hueShiftDegrees
@@ -68,6 +76,7 @@ public struct TankBackgroundView: View {
         self.progress = progress
         self.reduceMotion = reduceMotion
         self.showsDepthLayer = showsDepthLayer
+        self.clip = clip
     }
 
     /// Snapshot seam — `false` (set via `snapshotTankParticlesDisabled()`) drops
@@ -144,46 +153,57 @@ public struct TankBackgroundView: View {
 
     public var body: some View {
         ZStack {
-            TankWaterGradient(palette: palette, hueShiftDegrees: hueShiftDegrees)
-            // Crepuscular light shafts filtering through the water — moonlight
-            // on the moonlit reef, cool downwelling twilight on the deep-sea
-            // descent. Layered over the gradient but under the particle field.
-            // Pure SwiftUI (Canvas), so it renders on device AND through the
-            // offscreen snapshot path.
-            if let lightRays {
-                LightRaysView(style: lightRays)
-            }
-            // The surface the weather is falling into. Above the rays and below
-            // the particles: light arrives through the surface, and a drop that
-            // has entered the water is in front of the top edge it came through.
-            if let depth = surfaceShimmerDepth {
-                if animatesWeather {
-                    // Anchored to a fixed date rather than `.now`, so the
-                    // schedule survives a body re-evaluation instead of
-                    // restarting the breathe on every state change upstream.
-                    TimelineView(
-                        .periodic(from: Self.surfaceShimmerEpoch, by: Self.surfaceShimmerTick)
-                    ) { context in
-                        SurfaceShimmerView(
-                            depthFraction: depth,
-                            time: context.date.timeIntervalSince(Self.surfaceShimmerEpoch)
-                        )
+            // What SwiftUI draws under the particles, cut off at `clip` by
+            // SwiftUI itself, which clips its own drawing exactly.
+            ZStack {
+                TankWaterGradient(palette: palette, hueShiftDegrees: hueShiftDegrees)
+                // Crepuscular light shafts filtering through the water — moonlight
+                // on the moonlit reef, cool downwelling twilight on the deep-sea
+                // descent. Layered over the gradient but under the particle field.
+                // Pure SwiftUI (Canvas), so it renders on device AND through the
+                // offscreen snapshot path.
+                if let lightRays {
+                    LightRaysView(style: lightRays)
+                }
+                // The surface the weather is falling into. Above the rays and below
+                // the particles: light arrives through the surface, and a drop that
+                // has entered the water is in front of the top edge it came through.
+                if let depth = surfaceShimmerDepth {
+                    if animatesWeather {
+                        // Anchored to a fixed date rather than `.now`, so the
+                        // schedule survives a body re-evaluation instead of
+                        // restarting the breathe on every state change upstream.
+                        TimelineView(
+                            .periodic(from: Self.surfaceShimmerEpoch, by: Self.surfaceShimmerTick)
+                        ) { context in
+                            SurfaceShimmerView(
+                                depthFraction: depth,
+                                time: context.date.timeIntervalSince(Self.surfaceShimmerEpoch)
+                            )
+                        }
+                    } else {
+                        SurfaceShimmerView(depthFraction: depth)
                     }
-                } else {
-                    SurfaceShimmerView(depthFraction: depth)
                 }
             }
+            .clipped(to: clip)
             #if canImport(SpriteKit)
             // Mount the SpriteKit layer when there's a particle field OR the
             // far-plane depth blobs are wanted (or both). Both live behind the
             // `particlesEnabled` snapshot seam, so offscreen captures render
             // gradient (+ light rays) only — same as before.
+            //
+            // Outside the SwiftUI clip above, with the clip handed to it instead:
+            // SwiftUI does not clip a `SpriteView` by a path that moves, so the
+            // layer masks its own view (`SceneClip`). Its place among its siblings
+            // never changes with the clip, so a tank that fills keeps its scene.
             if particlesEnabled, particle != nil || rendersDepthLayer {
                 TankParticleLayer(
                     config: particle,
                     progress: progress,
                     reduceMotion: reduceMotion,
-                    showsDepthLayer: rendersDepthLayer
+                    showsDepthLayer: rendersDepthLayer,
+                    clip: clip
                 )
             }
             #endif
@@ -203,6 +223,7 @@ public struct TankBackgroundView: View {
                         time: context.date.timeIntervalSince(Self.surfaceShimmerEpoch)
                     )
                 }
+                .clipped(to: clip)
             }
         }
         .accessibilityHidden(true)

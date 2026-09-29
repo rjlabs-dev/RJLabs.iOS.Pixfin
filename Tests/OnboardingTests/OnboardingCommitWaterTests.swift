@@ -1,5 +1,6 @@
 import CreatureCarousel
 import Foundation
+import SwiftUI
 import Testing
 
 @testable import Onboarding
@@ -7,8 +8,9 @@ import Testing
 /// The commit page's water (`OnboardingCommitWater`): held, it fills an empty tank in two
 /// seconds; let go, it drains twice as fast, from wherever it got to; held again, it rises from
 /// wherever that is. The hold button's default action raises it to the top in about half a second
-/// from anywhere. And the companion fades in once the water passes the middle of the tank, where
-/// it rests.
+/// from anywhere. And a hold ticks under the finger at every twentieth of the tank the water
+/// passes, firmer as it fills, short of the brim. (What of the companion shows is the water's own
+/// clip, `CreatureCarouselTankFill.clip`, tested with the tank.)
 ///
 /// Levels are compared within a hair, since they are worked out from times.
 struct OnboardingCommitWaterTests {
@@ -118,21 +120,67 @@ struct OnboardingCommitWaterTests {
         #expect(water.level(at: Self.at(-3)) == 0.0)
     }
 
-    @Test("the companion rests in the middle of its tank")
-    func theCompanionRestsInTheMiddle() {
-        #expect(Self.close(OnboardingCommitScreen.creatureRestingLevel, 0.5))
+    // MARK: The ticks
+
+    @Test("the marks fall at every twentieth of the tank, and the brim is none of them")
+    func marksFallAtEveryTwentieth() {
+        #expect(OnboardingCommitWater.ticksPerTank == 20)
+        #expect(OnboardingCommitWater.tick(forLevel: 0) == 0)
+        #expect(OnboardingCommitWater.tick(forLevel: 0.04) == 0)
+        #expect(OnboardingCommitWater.tick(forLevel: 0.06) == 1)
+        #expect(OnboardingCommitWater.tick(forLevel: 0.5) == 10)
+        #expect(OnboardingCommitWater.tick(forLevel: 0.96) == 19)
+        // The brim is left to the full tank's payoff.
+        #expect(OnboardingCommitWater.tick(forLevel: 1) == 19)
+        // Past either end the level reads as that end.
+        #expect(OnboardingCommitWater.tick(forLevel: -0.3) == 0)
+        #expect(OnboardingCommitWater.tick(forLevel: 1.4) == 19)
     }
 
-    /// Nothing of the companion shows until the water passes the middle of the tank, where it
-    /// rests; then it fades in, and is all there by the time the water covers most of it.
-    @Test("the companion is hidden until the water passes its resting level, then fades in over a stretch of rising water")
-    func theCompanionFadesInPastTheMiddle() {
-        let rest = OnboardingCommitScreen.creatureRestingLevel
-        let rise = OnboardingCommitScreen.Metrics.creatureFadeRise
-        #expect(OnboardingCommitScreen.creatureOpacity(forLevel: 0) == 0.0)
-        #expect(OnboardingCommitScreen.creatureOpacity(forLevel: rest) == 0.0)
-        #expect(Self.close(OnboardingCommitScreen.creatureOpacity(forLevel: rest + rise / 2), 0.5))
-        #expect(Self.close(OnboardingCommitScreen.creatureOpacity(forLevel: rest + rise), 1))
-        #expect(OnboardingCommitScreen.creatureOpacity(forLevel: 1) == 1.0)
+    /// Drawn frame by frame at 120 a second, as a ProMotion screen draws the hold button, an empty
+    /// tank held to the top passes each mark once and in order, on its way to the payoff.
+    @Test("a hold filling an empty tank ticks once at every mark but the brim, in order")
+    func aHoldTicksAtEveryMark() {
+        var water = OnboardingCommitWater.empty
+        water.rise(at: Self.start)
+        var ticks: [Int] = []
+        var last = OnboardingCommitWater.tick(forLevel: water.level(at: Self.start))
+        for frame in 1...240 {
+            let level = water.level(at: Self.at(Double(frame) / 120))
+            let tick = OnboardingCommitWater.tick(forLevel: level)
+            if OnboardingCommitWater.tickFeedback(from: last, to: tick, motion: water.motion, level: level) != nil {
+                ticks.append(tick)
+            }
+            last = tick
+        }
+        #expect(ticks == Array(1...19))
+    }
+
+    @Test("only a hold ticks: not the water draining, not the default action's rise, not still water")
+    func onlyAHoldTicks() {
+        #expect(OnboardingCommitWater.tickFeedback(from: 3, to: 4, motion: .rising, level: 0.2) != nil)
+        #expect(OnboardingCommitWater.tickFeedback(from: 4, to: 3, motion: .draining, level: 0.19) == nil)
+        #expect(OnboardingCommitWater.tickFeedback(from: 3, to: 4, motion: .risingQuickly, level: 0.2) == nil)
+        #expect(OnboardingCommitWater.tickFeedback(from: 3, to: 4, motion: .still, level: 0.2) == nil)
+        // The same mark again is no mark passed.
+        #expect(OnboardingCommitWater.tickFeedback(from: 4, to: 4, motion: .rising, level: 0.21) == nil)
+    }
+
+    @Test("the ticks firm up evenly as the tank fills, from the floor's firmness to full at the brim")
+    func ticksFirmUpAsTheTankFills() {
+        let floor = OnboardingCommitWater.floorTickIntensity
+        #expect(OnboardingCommitWater.tickIntensity(atLevel: 0) == floor)
+        #expect(Self.close(OnboardingCommitWater.tickIntensity(atLevel: 0.5), floor + (1 - floor) / 2))
+        #expect(OnboardingCommitWater.tickIntensity(atLevel: 1) == 1.0)
+        // Past either end the level reads as that end.
+        #expect(OnboardingCommitWater.tickIntensity(atLevel: -0.3) == floor)
+        #expect(OnboardingCommitWater.tickIntensity(atLevel: 1.4) == 1.0)
+
+        let halfway = OnboardingCommitWater.tickIntensity(atLevel: 0.5)
+        #expect(OnboardingCommitWater.tickFeedback(atLevel: 0.5) == .impact(weight: .heavy, intensity: halfway))
+        #expect(
+            OnboardingCommitWater.tickFeedback(from: 9, to: 10, motion: .rising, level: 0.5)
+                == .impact(weight: .heavy, intensity: halfway)
+        )
     }
 }

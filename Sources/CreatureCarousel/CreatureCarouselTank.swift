@@ -29,9 +29,15 @@ import TankBackground
 ///
 /// **And a page can draw it part-full** (`CreatureCarouselTankFill`): the tour's commit page,
 /// whose reader holds a button to fill the tank the trial offer then opens on. Below full, its
-/// water - creature and all - is cut off at the fill's level under a surface that waves, and
-/// the rest of the tank is clear glass over whatever is behind it, inside the same rim. Full,
-/// it is the tank every other page draws.
+/// water is cut off at the fill's level under a surface that waves, and the rest of the tank is
+/// clear glass over whatever is behind it, inside the same rim. Full, it is the tank every other
+/// page draws.
+///
+/// **The water's clip is handed in, not put round it** (`CreatureCarouselTankFill.clip`), because
+/// the water's particles and a creature in it are SpriteKit, and SwiftUI does not clip a
+/// `SpriteView` by a path that moves every frame: the commit page's companion kept a cut of its
+/// own at a line that never moved, and showed above the surface. So the tank hands the clip to
+/// its water, and a page that puts a creature in a part-full tank hands it to the creature.
 ///
 /// **Square, and as large as it is offered**: it takes the largest square that fits the
 /// space its page gives it and centres itself there. A tank offered no room draws nothing,
@@ -52,7 +58,8 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
     /// water, across the whole tank and clipped to its corners, so a creature that moves has
     /// the tank's width to move in; `CreatureCarouselRoster.creatureFrame` is where the
     /// carousel rests its own creature, for a caller that wants its creature at the carousel's
-    /// size. Below a full `fill`, the inhabitant is cut off at the water's surface with it.
+    /// size. Below a full `fill` the tank does not cut the inhabitant off at the water: hand it
+    /// `fill.clip`, as the commit page hands its creature's scene.
     public init(
         species: Species,
         reduceMotion: Bool,
@@ -78,26 +85,28 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
                             .glassSurface(in: Self.shape(side: side), clear: true)
                     }
 
-                    ZStack {
-                        TankBackgroundView(
-                            palette: entry.palette,
-                            hueShiftDegrees: entry.hueShiftDegrees,
-                            particle: entry.particle,
-                            lightRays: entry.lightRays,
-                            reduceMotion: reduceMotion
-                        )
+                    // Cut off at the fill's level by the clip it is handed, never by a
+                    // `clipShape` round it: its particles are SpriteKit, which SwiftUI does not
+                    // clip by a path that moves every frame (`SceneClip`). Neither the water nor
+                    // the creature changes place as the tank fills and the glass goes, so
+                    // filling restarts neither scene.
+                    TankBackgroundView(
+                        palette: entry.palette,
+                        hueShiftDegrees: entry.hueShiftDegrees,
+                        particle: entry.particle,
+                        lightRays: entry.lightRays,
+                        reduceMotion: reduceMotion,
+                        clip: fill.clip
+                    )
 
-                        if let inhabitant {
-                            inhabitant
-                        } else {
-                            CreatureCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
-                                .padding(side * CreatureCarouselRoster.creatureInsetFraction)
-                        }
+                    // Not cut off by the water here, for the same reason: a page drawing a
+                    // part-full tank hands its creature the fill's `clip` itself.
+                    if let inhabitant {
+                        inhabitant
+                    } else {
+                        CreatureCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
+                            .padding(side * CreatureCarouselRoster.creatureInsetFraction)
                     }
-                    // Always applied, a whole square when full, rather than only below full: a
-                    // clip that came and went would rebuild the water and the creature under
-                    // it, restarting both scenes at the moment the tank fills.
-                    .clipShape(CreatureCarouselWaterShape(fill: fill))
                 }
                 .frame(width: side, height: side)
                 .clipShape(Self.shape(side: side))
@@ -177,6 +186,17 @@ public struct CreatureCarouselTankFill: Equatable, Sendable {
         let level = min(1, max(0, level))
         let fromAnEnd = min(level, 1 - level)
         return max(0, waveHeight) * min(1, fromAnEnd / Self.waveTaper)
+    }
+
+    /// The water as a clip for what is drawn in the tank (`SceneClip`): `nil` for a full tank,
+    /// which cuts nothing off, and a region with nothing in it for an empty one.
+    ///
+    /// **Handed to the views in the tank, never put round them.** The water's particles and a
+    /// creature swimming in it are SpriteKit, which SwiftUI does not clip by a path that moves
+    /// every frame. The tank hands it to its water, and the commit page to its creature.
+    public var clip: SceneClip? {
+        guard level < 1 else { return nil }
+        return SceneClip(unitPath: CreatureCarouselWaterShape(fill: self).path(in: SceneClip.unitSquare))
     }
 }
 

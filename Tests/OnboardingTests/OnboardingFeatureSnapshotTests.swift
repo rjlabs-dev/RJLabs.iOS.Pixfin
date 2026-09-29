@@ -988,10 +988,10 @@ struct OnboardingFeatureSnapshotTests {
 
     /// The commit page's other states, the water pinned through the shell's `forcedFillFraction`
     /// rather than caught wherever a hold had got it to: held half way, the water at the middle of
-    /// the tank - flat, under the suite's Reduce Motion - just short of where the jellyfish starts
-    /// to fade in, and the ring round the hold button half full; full, the jellyfish in its full
-    /// tank, "Let's go!" over "Your first walk with Pip starts today.", and Let's go in the hold
-    /// button's place; and no name kept, the page's no-name copy over the empty tank. The
+    /// the tank - flat, under the suite's Reduce Motion - with the jellyfish's lower half in it
+    /// and the rest not yet, and the ring round the hold button half full; full, the jellyfish in
+    /// its full tank, "Let's go!" over "Your first walk with Pip starts today.", and Let's go in
+    /// the hold button's place; and no name kept, the page's no-name copy over the empty tank. The
     /// step-by-step test draws the page as it opens, the tank empty under "Pip". Snapshots draw the
     /// jellyfish at rest, and glass as its opaque stand-in, so the empty part of the tank is the
     /// stand-in's panel.
@@ -1158,8 +1158,8 @@ private enum CommitVariant: CaseIterable, Sendable {
     /// edge over the jellyfish's water - and the ring round the hold button empty. Drawn by the
     /// step-by-step test rather than here.
     case opening
-    /// Held half way: the water at the middle of the tank, where the jellyfish rests, so it has
-    /// not started to fade in, and the ring half full.
+    /// Held half way: the water at the middle of the tank, where the jellyfish rests, so the half
+    /// of it below the surface shows and the rest does not yet, and the ring half full.
     case halfway
     /// Full, after one hold: the jellyfish in its full tank, the page's copy for a full tank, and
     /// Let's go in the hold button's place.

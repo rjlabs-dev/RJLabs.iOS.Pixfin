@@ -69,6 +69,13 @@ import UIKit
 /// offscreen capture, so with `pixfinCreatureScenesEnabled` off this lays the same
 /// sprites out at rest in SwiftUI, from `CreatureShowcaseLayout`, which the scene
 /// lays them out from too.
+///
+/// **A clip is handed in, not put round it** (`clip`), for a surface that cuts its
+/// creatures off by a path that moves: the tour's commit page, whose rising water
+/// hides the companion's top until it is under the surface. SwiftUI does not clip a
+/// `SpriteView` by a moving path - the companion kept a cut of its own at a line that
+/// never moved, and showed above the surface - so the scene masks its own view to it
+/// (`SceneClip`), and the resting pose takes it as a plain SwiftUI clip.
 public struct CreatureShowcaseView: View {
 
     /// One creature and where it floats.
@@ -113,6 +120,7 @@ public struct CreatureShowcaseView: View {
     private let reduceMotion: Bool
     private let stageTransitionTimeScale: Double
     private let cue: Cue?
+    private let clip: SceneClip?
     private let onReady: @MainActor () -> Void
     private let onGesture: @MainActor (Creature, Gesture) -> Void
 
@@ -134,6 +142,9 @@ public struct CreatureShowcaseView: View {
     ///   - cue: A reaction to play once on every creature, again whenever its id
     ///     changes. `nil` plays nothing. Ignored on the snapshot path, which draws the
     ///     creatures at rest.
+    ///   - clip: Where the view is cut off (`SceneClip`), in unit coordinates of the
+    ///     whole view, insets included. `nil` cuts nothing off. For a clip that moves,
+    ///     hand it here rather than putting a `clipShape` round this view.
     ///   - onReady: Called once, on the scene's first frame with its creatures laid
     ///     out, so a caller timing something against them starts when they are on
     ///     screen rather than when the view was built. A cold launch can put a few
@@ -148,6 +159,7 @@ public struct CreatureShowcaseView: View {
         reduceMotion: Bool,
         stageTransitionTimeScale: Double = 1,
         cue: Cue? = nil,
+        clip: SceneClip? = nil,
         onReady: @escaping @MainActor () -> Void = {},
         onGesture: @escaping @MainActor (Creature, Gesture) -> Void = { _, _ in }
     ) {
@@ -156,6 +168,7 @@ public struct CreatureShowcaseView: View {
         self.reduceMotion = reduceMotion
         self.stageTransitionTimeScale = stageTransitionTimeScale
         self.cue = cue
+        self.clip = clip
         self.onReady = onReady
         self.onGesture = onGesture
     }
@@ -169,15 +182,22 @@ public struct CreatureShowcaseView: View {
                 // `CreatureSimulationView` records: set later, the view renders opaque.
                 options: [.shouldCullNonVisibleNodes, .allowsTransparency]
             )
-            .onAppear { configureScene() }
+            .onAppear {
+                configureScene()
+                scene.clip = clip
+            }
             .onChange(of: creatures) { configureScene() }
             // A caller can size the room from its own layout, as onboarding's growth
             // page does, so the insets can settle after the scene first appears.
             .onChange(of: contentInsets) { configureScene() }
             .onChange(of: reduceMotion) { configureScene() }
             .onChange(of: cue) { configureScene() }
+            // Straight onto the scene's view, in the pass that moved it, so the creature
+            // is cut off where the SwiftUI drawing beside it is on the same frame.
+            .onChange(of: clip) { scene.clip = clip }
         } else {
             restingPose
+                .clipped(to: clip)
         }
     }
 
@@ -317,6 +337,19 @@ final class CreatureShowcaseScene: SKScene {
     /// The id of the last cue played or queued, so a cue plays once however often the view
     /// configures the scene with it.
     private var lastCueID: Int?
+
+    /// Where the scene is cut off (`SceneClip`), put on its view's layer as it is set
+    /// rather than on the next frame, so it lands on the frame the SwiftUI drawing it
+    /// follows does.
+    var clip: SceneClip? {
+        didSet {
+            guard clip != oldValue, let view else { return }
+            applyClip(on: view)
+        }
+    }
+    /// The bounds the clip was last put on at, so a view that resizes has it put on
+    /// again at its new size.
+    private var clipBounds: CGRect?
 
     private var swimmers: [Swimmer] = []
     private var needsRebuild = false
@@ -504,6 +537,7 @@ final class CreatureShowcaseScene: SKScene {
         anchorPoint = CGPoint(x: 0.5, y: 0.5)
         backgroundColor = .clear
         installRecognizers(on: view)
+        applyClip(on: view)
     }
 
     override func willMove(from view: SKView) {
@@ -520,6 +554,9 @@ final class CreatureShowcaseScene: SKScene {
 
         if let view, size != view.bounds.size {
             size = view.bounds.size
+        }
+        if clip != nil, let view, view.bounds != clipBounds {
+            applyClip(on: view)
         }
         if needsRebuild {
             rebuildSwimmers()
@@ -549,6 +586,12 @@ final class CreatureShowcaseScene: SKScene {
             didReportReady = true
             onReady?()
         }
+    }
+
+    /// Puts `clip` on the view's layer at its bounds, or takes it off.
+    private func applyClip(on view: SKView) {
+        SceneClip.apply(clip, to: view)
+        clipBounds = view.bounds
     }
 
     // MARK: Nodes

@@ -116,6 +116,61 @@ struct OnboardingCommitWater: Hashable, Sendable {
     }
 }
 
+// MARK: - The ticks
+
+/// What the phone plays while the hold button is down: a tick each time the water passes
+/// another mark on its way up, and one as the finger lands, each firmer than the last as the
+/// tank fills, so the hold is felt all the way to the payoff the full tank plays.
+///
+/// **Only under a hold.** The water draining plays nothing, and neither does the default
+/// action's rise to the top, which is not a hold and would run twenty ticks into half a second.
+///
+/// **Not at the brim**: the last mark is short of it, where the tank filling plays the payoff
+/// instead, a heavier cue than any tick.
+///
+/// Worked out here, on the water, rather than on the button, whose statics are the main
+/// actor's; these are anyone's, and the tests read them.
+extension OnboardingCommitWater {
+
+    /// How many marks the water passes on its way from the floor to the brim: every twentieth of
+    /// the tank, a tenth of a second apart under a hold, which fills an empty tank in two seconds.
+    static let ticksPerTank = 20
+
+    /// How firm a tick is at an empty tank, as an impact's intensity. They firm up from here to
+    /// full as the tank fills: soft enough at the floor to build from, and never so soft that a
+    /// finger misses it.
+    static let floorTickIntensity = 0.5
+
+    /// The last mark the water at `level` has passed: 0 at the floor, one more at each twentieth,
+    /// and never the brim.
+    static func tick(forLevel level: Double) -> Int {
+        let level = min(1, max(0, level))
+        return min(ticksPerTank - 1, Int((level * Double(ticksPerTank)).rounded(.down)))
+    }
+
+    /// How firm a tick is with the water at `level`: `floorTickIntensity` at the floor, rising
+    /// evenly to full at the brim.
+    static func tickIntensity(atLevel level: Double) -> Double {
+        let level = min(1, max(0, level))
+        return floorTickIntensity + (1 - floorTickIntensity) * level
+    }
+
+    /// A tick with the water at `level`: a heavy impact at `tickIntensity(atLevel:)`. Heavy, as
+    /// the tour's other taps are - its forward buttons' and its typing words' - by product call:
+    /// a medium one read as slight beside them.
+    static func tickFeedback(atLevel level: Double) -> SensoryFeedback {
+        .impact(weight: .heavy, intensity: tickIntensity(atLevel: level))
+    }
+
+    /// What the phone plays as the last mark passed goes from `old` to `new`, with the water at
+    /// `level` and moving as `motion` says: a tick when a hold has raised it past a mark, and
+    /// nothing otherwise.
+    static func tickFeedback(from old: Int, to new: Int, motion: Motion, level: Double) -> SensoryFeedback? {
+        guard motion == .rising, new > old else { return nil }
+        return tickFeedback(atLevel: level)
+    }
+}
+
 // MARK: - The page
 
 /// The tour's last page for a new reader: "Ready to walk with Pip?" over the companion's tank,
@@ -130,10 +185,20 @@ struct OnboardingCommitWater: Hashable, Sendable {
 ///
 /// **Empty, it is the tank's shape and edge as clear glass** over the tour's water. Held, its
 /// water rises from the floor, masked up to the level under a surface that waves
-/// (`CreatureCarouselTankFill`), and the companion fades in once the water passes the middle of
-/// the tank, where it rests. Let go, the water drains twice as fast as it rose; held again, it
-/// rises from wherever it got to. The level is the page's (`OnboardingCommitWater`); the reducer
-/// learns only that the button went down, came up, and that the tank is full.
+/// (`CreatureCarouselTankFill`), and the companion shows wherever the water has reached, cut off
+/// at the surface by the same mask: it rises into view with the water from its lowest part up,
+/// and is all there once the tank is full. Let go, the water drains twice as fast as it rose,
+/// taking the companion down with it; held again, it rises from wherever it got to. The level is
+/// the page's (`OnboardingCommitWater`); the reducer learns only that the button went down, came
+/// up, and that the tank is full.
+///
+/// **No fade on top of the water.** The companion used to wait for the water to pass the middle
+/// of the tank, where it rests, and fade in over the next stretch of it, so everything below the
+/// surface arrived at once instead of rising with the water.
+///
+/// **The phone ticks while the button is held**: once as the finger lands, then each time the
+/// water passes another mark on its way up, firmer as the tank fills (`OnboardingCommitWater`'s
+/// ticks), and the tank's payoff when it is full, which the reducer plays. Draining is silent.
 ///
 /// **Reduce Motion**: the water rises and drains flat, with no wave on its surface, and the
 /// tank's particles are still.
@@ -172,24 +237,6 @@ struct OnboardingCommitScreen: View {
         static let waveHeight = 0.025
         /// How long the wave takes to run across the surface, in seconds.
         static let wavePeriod = 1.6
-        /// How far past the middle of the tank the water rises while the companion fades in, as
-        /// a share of the tank's height: it is all there by the time the water covers most of it.
-        static let creatureFadeRise = 0.15
-    }
-
-    /// The level the water passes as the companion starts to fade in: the middle of the tank,
-    /// where the companion rests (`CreatureCarouselRoster.creatureFrame`), measured up from the
-    /// floor.
-    static var creatureRestingLevel: Double {
-        1 - Double(CreatureCarouselRoster.creatureFrame.midY)
-    }
-
-    /// How much of the companion shows with the water at `level`: none until the water passes
-    /// the middle of the tank, where it rests, then fading in over `Metrics.creatureFadeRise`. The
-    /// water it is in cuts it off at the surface as well, so it seems to appear in the water
-    /// rather than over it.
-    static func creatureOpacity(forLevel level: Double) -> Double {
-        min(1, max(0, (level - creatureRestingLevel) / Metrics.creatureFadeRise))
     }
 
     var body: some View {
@@ -229,10 +276,11 @@ struct OnboardingCommitScreen: View {
         if let companion, let stage = companion.growthStages.first {
             TimelineView(.animation(paused: isFull || !water.isMoving)) { context in
                 let level = isFull ? 1 : water.level(at: context.date)
+                let tankFill = fill(level: level, at: context.date)
                 CreatureCarouselTank(
                     species: companion,
                     reduceMotion: reduceMotion,
-                    fill: fill(level: level, at: context.date)
+                    fill: tankFill
                 ) {
                     CreatureShowcaseView(
                         creatures: [
@@ -242,9 +290,15 @@ struct OnboardingCommitScreen: View {
                                 frame: CreatureCarouselRoster.creatureFrame
                             ),
                         ],
-                        reduceMotion: reduceMotion
+                        reduceMotion: reduceMotion,
+                        // Shown wherever the water has reached and nowhere else, by the
+                        // water's own clip, so the companion rises into view with the water from
+                        // its lowest part up. Handed to the scene rather than put round it:
+                        // SwiftUI does not clip a `SpriteView` by a path that moves
+                        // (`SceneClip`), and left the companion showing above the surface with
+                        // the foot of its stalk cut off at a line that never moved.
+                        clip: tankFill.clip
                     )
-                    .opacity(Self.creatureOpacity(forLevel: level))
                 }
             }
         } else {
@@ -410,9 +464,14 @@ struct OnboardingCommitControls: View {
 /// **The tour's one forward control that is not a capsule**, because it is held rather than
 /// tapped. It carries no attention pulse: the filling ring is progress, not a cue.
 ///
+/// **The phone ticks under the finger for as long as the water rises**: once as the finger lands,
+/// then at every twentieth of the tank the water passes, each tick firmer than the last
+/// (`OnboardingCommitWater`'s ticks), up to the payoff the full tank plays. A hold felt through
+/// its whole length rather than only at its end. Draining is silent.
+///
 /// **Nothing is a lock.** Its default action fills the tank at once, the rise playing over about
 /// half a second, and that is what VoiceOver's double tap, Switch Control, Voice Control and a
-/// keyboard use. It is not a press, so it counts none.
+/// keyboard use. It is not a press, so it counts none, and ticks none: only the payoff plays.
 ///
 /// **A backgrounded app counts as a release**, and so does any move away from the foreground: a
 /// hold does not go on filling a tank nobody is looking at.
@@ -431,6 +490,10 @@ struct OnboardingCommitHoldButton: View {
     /// Whether a finger is down on the button. Reset by the system whenever the touch ends or is
     /// cancelled, which is what makes a release reliable.
     @GestureState private var isPressed = false
+
+    /// Counts the presses that set the water rising, each of which plays a tick as the finger
+    /// lands, so the hold answers at once rather than at the first mark.
+    @State private var holds = 0
 
     @Environment(\.scenePhase) private var scenePhase
 
@@ -467,7 +530,17 @@ struct OnboardingCommitHoldButton: View {
 
     var body: some View {
         TimelineView(.animation(paused: !water.isMoving)) { context in
-            face(level: water.level(at: context.date))
+            let level = water.level(at: context.date)
+            face(level: level)
+                // A tick each time the held water passes another mark on its way up, on the
+                // frame it does, firmer as the tank fills (`OnboardingCommitWater`'s ticks).
+                .sensoryFeedback(trigger: OnboardingCommitWater.tick(forLevel: level)) { old, new in
+                    OnboardingCommitWater.tickFeedback(from: old, to: new, motion: water.motion, level: level)
+                }
+        }
+        // And one as the finger lands and the water starts to rise, at the water's firmness.
+        .sensoryFeedback(trigger: holds) { _, _ in
+            OnboardingCommitWater.tickFeedback(atLevel: water.level(at: .now))
         }
         .frame(width: Metrics.outerDiameter, height: Metrics.outerDiameter)
         // The whole control takes the touch, ring included: a thumb that lands a little wide
@@ -532,6 +605,7 @@ struct OnboardingCommitHoldButton: View {
     private func press() {
         guard water.motion == .still || water.motion == .draining else { return }
         water.rise(at: .now)
+        holds += 1
         onPressBegan()
     }
 

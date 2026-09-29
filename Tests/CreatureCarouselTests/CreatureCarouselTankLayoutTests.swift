@@ -202,4 +202,56 @@ struct CreatureCarouselTankFillTests {
         #expect(water.minX == Self.square.minX)
         #expect(water.maxX == Self.square.maxX)
     }
+
+    /// The water as a clip, handed to what is drawn in the tank rather than put round it, because
+    /// SwiftUI does not clip SpriteKit by a path that moves: none for a full tank, which cuts
+    /// nothing off, and one that hides everything for an empty tank.
+    @Test("a full tank's water is no clip at all, and an empty tank's hides everything")
+    func fullAndEmptyClips() throws {
+        #expect(CreatureCarouselTankFill.full.clip == nil)
+        #expect(CreatureCarouselTankFill(level: 1, waveHeight: 0.05).clip == nil)
+        #expect(CreatureCarouselTankFill(level: 1.4, waveHeight: 0.05).clip == nil)
+
+        let empty = try #require(CreatureCarouselTankFill(level: 0, waveHeight: 0.05).clip)
+        #expect(empty.path(in: Self.square).isEmpty)
+        let belowTheFloor = try #require(CreatureCarouselTankFill(level: -0.2).clip)
+        #expect(belowTheFloor.path(in: Self.square).isEmpty)
+    }
+
+    /// Part-full, the clip is the water itself, at whatever size it is drawn - so a scene masked to
+    /// it is cut off exactly where the water SwiftUI draws beside it is.
+    @Test("a part-full tank's clip is its water, stretched over whatever it clips")
+    func partFullClipIsTheWater() throws {
+        let flat = try #require(CreatureCarouselTankFill(level: 0.5).clip)
+        let flatWater = flat.path(in: Self.square)
+        #expect(flatWater.boundingRect == CGRect(x: 0, y: 100, width: 200, height: 100))
+        #expect(flatWater.contains(CGPoint(x: 100, y: 150)))
+        #expect(!flatWater.contains(CGPoint(x: 100, y: 50)))
+
+        let fill = CreatureCarouselTankFill(level: 0.5, waveHeight: 0.05, wavePhase: 0.7)
+        let clip = try #require(fill.clip)
+        let water = CreatureCarouselWaterShape(fill: fill).path(in: Self.square).boundingRect
+        let clipped = clip.path(in: Self.square).boundingRect
+        #expect(abs(clipped.minY - water.minY) < 0.000_1)
+        #expect(abs(clipped.maxY - water.maxY) < 0.000_1)
+        #expect(abs(clipped.minX - water.minX) < 0.000_1)
+        #expect(abs(clipped.maxX - water.maxX) < 0.000_1)
+    }
+
+    /// What the clip lets through rises from the floor with the water, which is how the commit
+    /// page's companion comes into view: its lowest part first, and nothing above the surface until
+    /// the water gets there.
+    @Test("the clip rises from the floor with the water, and lets nothing through above the surface")
+    func clipRisesFromTheFloor() throws {
+        let nearTheFloor = CGPoint(x: 100, y: 190)
+        let middle = CGPoint(x: 100, y: 100)
+
+        let low = try #require(CreatureCarouselTankFill(level: 0.2).clip).path(in: Self.square)
+        #expect(low.contains(nearTheFloor))
+        #expect(!low.contains(middle))
+
+        let high = try #require(CreatureCarouselTankFill(level: 0.7).clip).path(in: Self.square)
+        #expect(high.contains(nearTheFloor))
+        #expect(high.contains(middle))
+    }
 }

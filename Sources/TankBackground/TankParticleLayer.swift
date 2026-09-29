@@ -1,5 +1,6 @@
 #if canImport(SpriteKit)
 import Models
+import SharedUI
 import SpriteKit
 import SwiftUI
 
@@ -14,7 +15,8 @@ import SwiftUI
 /// the scene on appear and whenever they change; the scene reads them each
 /// `update(_:)` tick and drives the emitter through `TankParticleDriver` (the
 /// particle standard, which reads no progress) plus the far-plane slide, which
-/// is the one thing `progress` still moves.
+/// is the one thing `progress` still moves. The one prop that does not wait for a
+/// tick is `clip`, which goes onto the view's layer as it changes.
 ///
 /// Metal doesn't render through the offscreen snapshot path, so this layer is
 /// intentionally absent from snapshot baselines — the gradient (`TankWaterGradient`)
@@ -33,6 +35,10 @@ struct TankParticleLayer: View {
     /// water depth (the same "huge bubble" the live tank's creature scene
     /// draws). Off by default so only screens that opt in (onboarding) get it.
     let showsDepthLayer: Bool
+    /// Where the layer is cut off, as a mask on its own view (`SceneClip`), or `nil` for all
+    /// of it. Never a `clipShape` round the layer: SwiftUI does not clip a `SpriteView` by a
+    /// path that moves, and a part-full tank's water moves every frame.
+    let clip: SceneClip?
 
     /// `@State` holds the scene across redraws so we don't recreate the
     /// SpriteKit world on every SwiftUI update — `SpriteView(scene:)` receives
@@ -55,6 +61,9 @@ struct TankParticleLayer: View {
         .onChange(of: progress) { _, _ in push() }
         .onChange(of: reduceMotion) { _, _ in push() }
         .onChange(of: showsDepthLayer) { _, _ in push() }
+        // Straight onto the scene's view, in the pass that moved it, so the particles are cut
+        // off where the SwiftUI water beside them is on the same frame.
+        .onChange(of: clip) { _, clip in scene.clip = clip }
         .allowsHitTesting(false)
     }
 
@@ -68,6 +77,7 @@ struct TankParticleLayer: View {
         scene.stepsFraction = progress
         scene.reduceMotion = reduceMotion
         scene.showsDepthLayer = showsDepthLayer
+        scene.clip = clip
     }
 }
 
@@ -83,6 +93,18 @@ final class TankParticleScene: SKScene {
     /// Built lazily on the first tick it's `true`, torn down when it flips
     /// back to `false` (see `updateFarPlane`).
     var showsDepthLayer: Bool = false
+    /// Where the scene is cut off (`SceneClip`), put on its view's layer as it
+    /// is set rather than on the next tick, so it lands on the frame the SwiftUI
+    /// water it follows does.
+    var clip: SceneClip? {
+        didSet {
+            guard clip != oldValue, let view else { return }
+            applyClip(on: view)
+        }
+    }
+    /// The bounds the clip was last put on at, so a view that resizes has it put
+    /// on again at its new size.
+    private var clipBounds: CGRect?
 
     private let driver = TankParticleDriver()
 
@@ -119,6 +141,7 @@ final class TankParticleScene: SKScene {
         // SpriteView options (set above), not here.
         backgroundColor = .clear
         physicsWorld.gravity = .zero
+        applyClip(on: view)
     }
 
     override func update(_ currentTime: TimeInterval) {
@@ -132,8 +155,17 @@ final class TankParticleScene: SKScene {
         if let view, size != view.bounds.size {
             size = view.bounds.size
         }
+        if clip != nil, let view, view.bounds != clipBounds {
+            applyClip(on: view)
+        }
         updateFarPlane(elapsed: elapsed)
         driver.apply(config, reduceMotion: reduceMotion, in: self)
+    }
+
+    /// Puts `clip` on the view's layer at its bounds, or takes it off.
+    private func applyClip(on view: SKView) {
+        SceneClip.apply(clip, to: view)
+        clipBounds = view.bounds
     }
 
     // MARK: - Far-plane depth layer
