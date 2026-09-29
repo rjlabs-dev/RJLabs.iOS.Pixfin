@@ -21,6 +21,13 @@ import SwiftUI
 ///
 /// **Its Continue is the shell's**, in the pinned bar, disabled until a tank is chosen and
 /// carrying the chosen creature's disc once one is (`OnboardingStepControls`).
+///
+/// **Its words type themselves in as it arrives**, as Brainrot's second page's do: the title a
+/// letter at a time once the push has landed, then the line under it, each letter with a heavy
+/// tap (`OnboardingTypedPageHeader`). The row is there throughout and can be tapped while they
+/// type, but holds still until a second after the last letter lands and only then starts to
+/// drift (`CreatureCarouselView.waitsToDrift`). On the way back to the page, and under Reduce Motion or
+/// VoiceOver, the words are simply there and the row keeps its own hold.
 struct OnboardingCompanionScreen: View {
 
     /// The creature chosen, whose tank wears the ring.
@@ -31,24 +38,58 @@ struct OnboardingCompanionScreen: View {
     /// passed rather than assumed because the carousel takes it from both pages that
     /// draw it, and the paywall's pager keeps its neighbours alive.
     let isActive: Bool
+    /// Whether the title and the line under it type in on this arrival, or are simply there
+    /// (`OnboardingTypewriter.typesOnArrival`), which the shell decides from the way the reader
+    /// came and their settings.
+    let typesHeader: Bool
     /// The height of the whole screen the tour fills, safe areas included, which the
     /// row's tanks are a third of.
     let screenHeight: CGFloat
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
     let onChoose: @MainActor (Species) -> Void
 
+    /// Whether the words are all there, which the row waits on before it drifts: from the start on
+    /// an arrival that draws them whole, and once the last letter lands on one that types them.
+    @State private var wordsTyped: Bool
+
+    /// Spelled out because the private state above would otherwise make the memberwise
+    /// initializer private, out of reach of the shell that builds the page.
+    init(
+        chosenSpeciesID: Species.ID?,
+        reduceMotion: Bool,
+        isActive: Bool,
+        typesHeader: Bool,
+        screenHeight: CGFloat,
+        focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding,
+        onChoose: @escaping @MainActor (Species) -> Void
+    ) {
+        self.chosenSpeciesID = chosenSpeciesID
+        self.reduceMotion = reduceMotion
+        self.isActive = isActive
+        self.typesHeader = typesHeader
+        self.screenHeight = screenHeight
+        self.focusedStep = focusedStep
+        self.onChoose = onChoose
+        self._wordsTyped = State(initialValue: !typesHeader)
+    }
+
     var body: some View {
         GeometryReader { viewport in
             ScrollView {
                 VStack(spacing: 0) {
-                    OnboardingPageHeader(
-                        title: Text("Onboarding.Companion.Title", bundle: .module),
-                        subtitle: Text("Onboarding.Companion.Subtitle", bundle: .module),
+                    OnboardingTypedPageHeader(
+                        titleKey: "Onboarding.Companion.Title",
+                        subtitleKey: "Onboarding.Companion.Subtitle",
                         step: .companion,
                         focusedStep: focusedStep,
                         // "Tap" is the wrong instruction for someone who double-taps: the
                         // row tells VoiceOver how to choose itself.
-                        hidesSubtitleFromVoiceOver: true
+                        hidesSubtitleFromVoiceOver: true,
+                        // A size up from the other pages' lines, by product call: it is the
+                        // one line telling the reader the tanks can be tapped.
+                        subtitleFont: .title3,
+                        types: typesHeader,
+                        onTyped: { wordsTyped = true }
                     )
                     .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
 
@@ -58,6 +99,7 @@ struct OnboardingCompanionScreen: View {
                         screenHeight: screenHeight,
                         reduceMotion: reduceMotion,
                         isActive: isActive,
+                        waitsToDrift: !wordsTyped,
                         chosenSpeciesID: chosenSpeciesID,
                         accessibilityID: AccessibilityID.Onboarding.companionCarousel,
                         onChoose: onChoose

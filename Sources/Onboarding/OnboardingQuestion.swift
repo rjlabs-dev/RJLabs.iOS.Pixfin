@@ -358,6 +358,9 @@ extension OnboardingQuestionRows where Detail == EmptyView {
 ///
 /// **The title is a header, and takes VoiceOver focus when its page arrives**, so a move
 /// announces the new page instead of leaving focus behind on the old one.
+///
+/// **It can draw its words only as far as they have typed in**, for a page that types them
+/// (`OnboardingTypedPageHeader`); every other page's are drawn whole, through no renderer at all.
 struct OnboardingPageHeader: View {
 
     let title: Text
@@ -368,6 +371,19 @@ struct OnboardingPageHeader: View {
     /// For a line that tells a sighted reader to tap, which is the wrong instruction for
     /// someone who double-taps: the control it points at tells VoiceOver how to use it.
     var hidesSubtitleFromVoiceOver = false
+    /// The line under the title's text style: `.body`, but on the companion page, which sets it a
+    /// size up.
+    var subtitleFont: Font = .body
+    /// How far the words have typed in on a page that types them, or `nil` to draw them whole.
+    var typing: Typing? = nil
+
+    /// How much of the title and the line under it to draw: the characters typed of each, of
+    /// how many each has.
+    struct Typing: Equatable {
+        let typed: OnboardingTypewriter.Typed
+        let titleCount: Int
+        let subtitleCount: Int
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -375,14 +391,18 @@ struct OnboardingPageHeader: View {
                 .font(.largeTitle.bold())
                 .sceneOverlayForegroundStyle()
                 .fixedSize(horizontal: false, vertical: true)
+                .onboardingTyped(typing.map { OnboardingTypedTextRenderer(typed: $0.typed.title, count: $0.titleCount) })
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused(focusedStep, equals: step)
 
             if let subtitle {
                 subtitle
-                    .font(.body)
+                    .font(subtitleFont)
                     .sceneOverlayForegroundStyle(secondary: true)
                     .fixedSize(horizontal: false, vertical: true)
+                    .onboardingTyped(typing.map {
+                        OnboardingTypedTextRenderer(typed: $0.typed.subtitle, count: $0.subtitleCount)
+                    })
                     .accessibilityHidden(hidesSubtitleFromVoiceOver)
             }
         }

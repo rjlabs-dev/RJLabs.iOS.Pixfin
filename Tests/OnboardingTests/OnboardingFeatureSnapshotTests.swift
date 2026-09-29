@@ -180,11 +180,11 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
-    /// The companion page with a creature chosen: its tank's ring and check, and the creature
-    /// on the Continue button, which is enabled now. The step-by-step test above draws the
-    /// page as it opens, with nothing chosen and Continue dimmed. The row is at rest under
-    /// the suite's Reduce Motion, so the jellyfish's tank - the loop's first - is the one in
-    /// view.
+    /// The companion page with a creature chosen: its tank's ring and check, the creature on
+    /// the Continue button, which is enabled now, and the creature's own water behind the page,
+    /// which follows the tap. The step-by-step test above draws the page as it opens, with
+    /// nothing chosen, Continue dimmed and Still Water behind it. The row is at rest under the
+    /// suite's Reduce Motion, so the jellyfish's tank - the loop's first - is the one in view.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotCompanionStates(language: SnapshotLanguage) {
         for theme in language.themes {

@@ -295,11 +295,12 @@ public struct OnboardingFeature {
         /// the app gave on the reader's behalf.
         ///
         /// **Held here until Continue, which writes it to the profile** - the tour's rule for
-        /// every answer. So the water changes as the reader moves on rather than on each tap
-        /// (the shell's backdrop reads the profile), and a change of mind on a page they came
-        /// back to is theirs until they leave it again. A tour that opens on a profile which
-        /// already holds a companion - one relaunched after its companion page - opens on
-        /// that choice, since it is the reader's own and the water already shows it.
+        /// every answer - so a change of mind on a page they came back to is theirs until they
+        /// leave it again. The water does not wait for it, though: it follows each tap
+        /// (`backdropJourneyID`), so a tank tapped shows the water it swims in, and page one
+        /// keeps showing it if the reader goes back. A tour that opens on a profile which
+        /// already holds a companion - one relaunched after its companion page - opens on that
+        /// choice, since it is the reader's own and the water already shows it.
         var companion: Species?
         /// What is in the naming page's field, which is what enables its Continue.
         ///
@@ -2651,10 +2652,27 @@ extension OnboardingFeature.State {
     ///
     /// **Read from the answers rather than from `companion`**, which holds whatever the
     /// companion page last had tapped. The two agree on every page after it, since only
-    /// Continue leads on; the answers are what the water follows, so they are what the
-    /// creature follows too.
+    /// Continue leads on; the answers are what the purchase starts the tank from, so they are
+    /// what the creature follows.
     var keptCompanion: Species? {
         profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
+    }
+
+    /// The water the tour draws behind its pages (`OnboardingBackdrop`), `nil` for Still Water:
+    /// the chosen companion's. So it changes with each tank tapped on the companion page, and
+    /// page one shows the same water if the reader goes back to it, since the choice is still
+    /// theirs to keep there.
+    ///
+    /// **The kept water wherever the choice is the kept one**, which is every page after the
+    /// companion page: the answers' (`OnboardingProfile.companionJourneyID`), the water the tank
+    /// the purchase starts swims in, even if a later release draws that creature's carousel tank
+    /// in another. A choice not kept yet takes its carousel tank's water, and Continue keeps that
+    /// same water, so the move on to naming the creature changes nothing behind it.
+    var backdropJourneyID: String? {
+        guard let companion, companion.id != profile.companionSpeciesID else {
+            return profile.companionJourneyID
+        }
+        return CreatureCarouselRoster.journeyID(of: companion.id)
     }
 
     /// The name the naming page's Continue kept, trimmed: the name the pages after it say.

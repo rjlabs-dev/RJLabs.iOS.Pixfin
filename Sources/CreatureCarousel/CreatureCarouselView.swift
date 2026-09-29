@@ -65,7 +65,8 @@ struct CreatureCarouselEntry: Identifiable, Sendable {
 }
 
 /// The carousel of every creature: every creature in the catalog, one row, holding
-/// still for a second and then drifting left until the reader touches it, then theirs
+/// still for four seconds - on the tour's companion page, until a second after its
+/// words have typed in - and then drifting left until the reader touches it, then theirs
 /// to scroll. It loops.
 ///
 /// **Two pages draw it, and it belongs to neither.** The tour's companion page is where
@@ -447,11 +448,18 @@ struct CreatureCarouselMotion: Equatable, Sendable {
     /// screen's bigger cells move at the same pace relative to themselves.
     static let driftRate = 0.1
 
-    /// How long the row holds still once a drift starts, before it moves: a second,
-    /// by product call. It holds on every start, a resume included, so the row is
-    /// still whenever its page arrives - on the first open, back from the plans
-    /// page, or back from outside the app - and only then moves off.
-    static let startDelay: TimeInterval = 1
+    /// How long the row holds still once a drift starts, before it moves: four
+    /// seconds, by product call (it was one). It holds on every start, a resume
+    /// included, so the row is still whenever its page arrives - on the first open,
+    /// back from the plans page, or back from outside the app - and only then moves
+    /// off. A start that is its page letting go of it holds for `releaseDelay`
+    /// instead, since the page has held it still already (`conditionsChanged`).
+    static let startDelay: TimeInterval = 4
+
+    /// How long the row holds still once its page lets go of it, before it moves: a
+    /// second, by product call. The page has kept it still for as long as it needed,
+    /// so this is only the beat between what the page showed and the row setting off.
+    static let releaseDelay: TimeInterval = 1
 
     /// The position the row rests at while nothing moves it. Advanced whenever a
     /// drift stops, so a pause and a resume continue from where the row was.
@@ -481,6 +489,29 @@ struct CreatureCarouselMotion: Equatable, Sendable {
         pageShowing && appActive && !reduceMotion && !isHandedOver
     }
 
+    /// What the drift answers to at one moment: whether the row should be drifting,
+    /// and whether its page is holding it still (`CreatureCarouselView.waitsToDrift`).
+    /// Handed over in one piece, so a page letting go and the drift starting with it
+    /// are read as the one change they are.
+    struct Conditions: Equatable, Sendable {
+        let drifts: Bool
+        let pageHolds: Bool
+    }
+
+    /// Starts or stops the drift as its conditions go from `old` to `new`. A drift
+    /// starts with its hold, and one that starts because the page let go with the
+    /// shorter `releaseDelay`: the row has been still for as long as the page held it
+    /// already. A page that lets go while the row cannot move - the app away - has
+    /// nothing to start, so the drift that starts when it can is a resume, and holds.
+    mutating func conditionsChanged(from old: Conditions, to new: Conditions, at date: Date) {
+        guard new.drifts else {
+            stopDrifting(at: date)
+            return
+        }
+        let pageLetGo = old.pageHolds && !new.pageHolds
+        startDrifting(at: date, holding: pageLetGo ? Self.releaseDelay : Self.startDelay)
+    }
+
     /// The row's position in cells: how far it has moved left since it appeared.
     func position(at date: Date, pitch: CGFloat) -> Double {
         if let driftStart {
@@ -493,9 +524,10 @@ struct CreatureCarouselMotion: Equatable, Sendable {
         return resting
     }
 
-    mutating func startDrifting(at date: Date) {
+    /// Starts the drift, which moves the row once `hold` has passed.
+    mutating func startDrifting(at date: Date, holding hold: TimeInterval = Self.startDelay) {
         guard !isHandedOver, driftStart == nil else { return }
-        driftStart = date.addingTimeInterval(Self.startDelay)
+        driftStart = date.addingTimeInterval(hold)
     }
 
     /// Stops the row where it is. A stop inside the hold leaves it where it rested,
@@ -635,8 +667,11 @@ struct CreatureCarouselMorphSchedule: TimelineSchedule, Sendable {
 /// the scroll view starting to track or scroll, or a tap. The drift also pauses -
 /// and picks up where it stopped - while the page is not the one showing or the
 /// app is not active, so it is never spending frames on a row nobody can see.
-/// Every start, a resume included, holds the row still for a second before it
-/// moves (`CreatureCarouselMotion.startDelay`).
+/// Every start, a resume included, holds the row still for four seconds before it
+/// moves (`CreatureCarouselMotion.startDelay`). A page can hold it still for as long
+/// as it needs first (`waitsToDrift`) - the tour's companion page does while its words
+/// type in - and the row moves off a second after the page lets go
+/// (`CreatureCarouselMotion.releaseDelay`).
 ///
 /// **Reduce Motion stops the drift and keeps everything else.** A row of tanks
 /// sliding across the screen is coherent, full-width optical flow, which is what
@@ -659,6 +694,11 @@ public struct CreatureCarouselView: View {
     let reduceMotion: Bool
     /// Whether the carousel's page is the one showing.
     let isActive: Bool
+    /// Whether the page is holding the row still while it shows something first: the
+    /// tour's companion page, while its words type in. The row rests while it holds,
+    /// and moves off a second after it lets go rather than after its full hold
+    /// (`CreatureCarouselMotion.releaseDelay`).
+    let waitsToDrift: Bool
     /// The creature the reader has chosen, whose tank wears the ring - `nil`
     /// until they choose one.
     let chosenSpeciesID: Species.ID?
@@ -692,6 +732,7 @@ public struct CreatureCarouselView: View {
         screenHeight: CGFloat,
         reduceMotion: Bool,
         isActive: Bool,
+        waitsToDrift: Bool = false,
         chosenSpeciesID: Species.ID? = nil,
         accessibilityID: String,
         onChoose: @escaping @MainActor (Species) -> Void = { _ in }
@@ -699,6 +740,7 @@ public struct CreatureCarouselView: View {
         self.screenHeight = screenHeight
         self.reduceMotion = reduceMotion
         self.isActive = isActive
+        self.waitsToDrift = waitsToDrift
         self.chosenSpeciesID = chosenSpeciesID
         self.accessibilityID = accessibilityID
         self.onChoose = onChoose
@@ -706,8 +748,15 @@ public struct CreatureCarouselView: View {
         _accessibilityIndex = State(initialValue: chosenPosition.map { $0 - 1 } ?? 0)
     }
 
-    private var drifts: Bool {
-        motion.shouldDrift(pageShowing: isActive, appActive: scenePhase == .active, reduceMotion: reduceMotion)
+    /// What the drift answers to: whether the row should be drifting - its page
+    /// showing and holding it no longer, the app in front, Reduce Motion off, the
+    /// reader not in charge of it - and whether the page is holding it.
+    private var driftConditions: CreatureCarouselMotion.Conditions {
+        CreatureCarouselMotion.Conditions(
+            drifts: !waitsToDrift
+                && motion.shouldDrift(pageShowing: isActive, appActive: scenePhase == .active, reduceMotion: reduceMotion),
+            pageHolds: waitsToDrift
+        )
     }
 
     /// The creature VoiceOver is on, or `nil` for an empty loop, which the
@@ -762,12 +811,8 @@ public struct CreatureCarouselView: View {
             onChoose(entry.species)
         }
         .accessibilityIdentifier(accessibilityID)
-        .onChange(of: drifts, initial: true) { _, shouldDrift in
-            if shouldDrift {
-                motion.startDrifting(at: .now)
-            } else {
-                motion.stopDrifting(at: .now)
-            }
+        .onChange(of: driftConditions, initial: true) { old, new in
+            motion.conditionsChanged(from: old, to: new, at: .now)
         }
     }
 

@@ -2716,12 +2716,17 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
+        // Nothing tapped yet: Still Water.
+        #expect(store.state.backdropJourneyID == nil)
         await store.send(.companionChosen(Self.jellyfish)) { $0.companion = Self.jellyfish }
+        // The water follows the tap, before anything is kept.
+        #expect(store.state.backdropJourneyID == CreatureCarouselRoster.journeyID(of: "jellyfish"))
         await store.send(.companionChosen(Self.jellyfish))
         await store.send(.companionChosen(Self.betta)) { $0.companion = Self.betta }
+        #expect(store.state.backdropJourneyID == CreatureCarouselRoster.journeyID(of: "betta"))
 
         await store.finish()
-        // Held on the page until Continue: the profile - and so the water - waits for it.
+        // Held on the page until Continue: the profile waits for it, though the water has not.
         #expect(store.state.profile.companionSpeciesID == nil)
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingCompanionChosen, properties: [
@@ -2734,9 +2739,10 @@ struct OnboardingFeatureTests {
     }
 
     /// Continue keeps the choice: the creature and the water its carousel tank is drawn in,
-    /// which the shell's backdrop reads - so the next page swims in that water, and so does
-    /// the rest of the tour. Continue reports nothing of its own: the choice already did.
-    @Test("Continue keeps the companion and its water, and moves on to naming it; the backdrop takes that water from the next page on")
+    /// which the backdrop has drawn since the tap - so the next page swims on in that water,
+    /// and so does the rest of the tour. Continue reports nothing of its own: the choice
+    /// already did.
+    @Test("Continue keeps the companion and the water its tap already brought in, and moves on to naming it")
     func continueKeepsTheCompanion() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(startingOn: .companion)
@@ -2746,8 +2752,12 @@ struct OnboardingFeatureTests {
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        // Still Water until the choice is kept, which takes white text in either appearance.
-        #expect(!OnboardingBackdrop.isBrightInLightMode(journeyID: store.state.profile.companionJourneyID))
+        // Tapped, not kept: the answers wait for Continue, while the water has followed the tap
+        // already - the frog's flooded forest, bright in Light mode, so the chrome over the page
+        // is dark there.
+        #expect(store.state.profile.companionJourneyID == nil)
+        #expect(store.state.backdropJourneyID == "flooded-forest")
+        #expect(OnboardingBackdrop.isBrightInLightMode(journeyID: store.state.backdropJourneyID))
 
         await store.send(.continueTapped) {
             $0.$profile.withLock {
@@ -2760,11 +2770,63 @@ struct OnboardingFeatureTests {
         }
 
         await store.finish()
-        // The frog's flooded forest, which is bright in Light mode: the chrome over the
-        // next page follows the water it now draws.
+        // Kept now, and the naming page draws the water the tap brought in: the move changes
+        // nothing behind the page.
         #expect(store.state.profile.companionJourneyID == "flooded-forest")
-        #expect(OnboardingBackdrop.isBrightInLightMode(journeyID: store.state.profile.companionJourneyID))
+        #expect(store.state.backdropJourneyID == "flooded-forest")
         #expect(await recorder.commands == [])
+    }
+
+    /// A reader who chose a creature and goes back to page one without Continue has not kept
+    /// it, but it is still their choice, so page one swims in its water too; forward again, the
+    /// companion page opens on it, in the same water.
+    @Test("a choice made on the companion page is page one's water as well when the reader goes back, before Continue keeps it")
+    func goingBackKeepsTheChosenWater() async {
+        var initial = OnboardingFeature.State(startingOn: .companion)
+        initial.companion = Self.betta
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+        let bettasWater = CreatureCarouselRoster.journeyID(of: "betta")
+        #expect(store.state.backdropJourneyID == bettasWater)
+
+        await store.send(.backTapped) {
+            $0.step = .concept
+            $0.moveDirection = .back
+        }
+        // Not kept, and still the water.
+        #expect(store.state.profile.companionJourneyID == nil)
+        #expect(store.state.backdropJourneyID == bettasWater)
+
+        await store.send(.nextTapped) {
+            $0.step = .companion
+            $0.moveDirection = .forward
+        }
+        #expect(store.state.companion == Self.betta)
+        #expect(store.state.backdropJourneyID == bettasWater)
+
+        await store.finish()
+    }
+
+    /// Where the creature chosen is the one kept, the water is the kept one, which is what the
+    /// tank the purchase starts swims in, even when that creature's carousel tank is drawn in
+    /// other water - one kept by an earlier release. Another creature tapped takes its own
+    /// carousel water until Continue keeps it.
+    @Test("the kept companion keeps its kept water, and another creature tapped brings in its own")
+    func keptCompanionKeepsItsKeptWater() {
+        var state = OnboardingFeature.State(startingOn: .concept)
+        state.$profile.withLock {
+            $0.companionSpeciesID = "betta"
+            $0.companionJourneyID = "night-lilies"
+        }
+        state.companion = Self.betta
+        #expect(CreatureCarouselRoster.journeyID(of: "betta") != "night-lilies")
+        #expect(state.backdropJourneyID == "night-lilies")
+
+        state.companion = Self.jellyfish
+        #expect(state.backdropJourneyID == CreatureCarouselRoster.journeyID(of: "jellyfish"))
     }
 
     /// A reader who goes back finds the choice they made, ready to keep or change, rather

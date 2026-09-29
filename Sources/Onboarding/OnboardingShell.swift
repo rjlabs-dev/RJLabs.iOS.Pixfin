@@ -20,8 +20,9 @@ import TankBackground
 /// (`OnboardingPushTransition`), and a cross-fade under Reduce Motion.
 ///
 /// **One backdrop, owned here rather than by the pages**: Still Water until the reader has
-/// a companion, then the water that creature's carousel tank was drawn in. The pages used
-/// to draw a journey each.
+/// a companion, then the water that creature's carousel tank was drawn in. It changes with
+/// each tank tapped on the companion page, and page one keeps it if the reader goes back
+/// (`OnboardingFeature.State.backdropJourneyID`). The pages used to draw a journey each.
 ///
 /// Extracted from `OnboardingView` so snapshot tests can render it with
 /// `reduceMotion: true` and still the water: `accessibilityReduceMotion` is read-only, so
@@ -80,8 +81,10 @@ struct OnboardingScreenContent: View {
 
     /// How long a move between pages takes: the push, or the cross-fade under Reduce Motion.
     /// What the rating page waits out before it cheers, so the cheer plays on a page that has
-    /// landed.
-    static let moveDuration: Double = 0.35
+    /// landed, and the companion page before its words type in (`OnboardingTypewriter.leadIn`).
+    /// `nonisolated` because a view's statics are on the main actor and the typewriter's timing,
+    /// which reads this one, is not.
+    nonisolated static let moveDuration: Double = 0.35
 
     /// Spelled out rather than left to the memberwise init: Swift makes that one `private`
     /// when any stored property is, and the two wrappers above are - so without this the
@@ -129,14 +132,14 @@ struct OnboardingScreenContent: View {
             )
         }
         .background {
-            OnboardingBackdrop(journeyID: store.profile.companionJourneyID, reduceMotion: reduceMotion)
+            OnboardingBackdrop(journeyID: store.backdropJourneyID, reduceMotion: reduceMotion)
                 .ignoresSafeArea()
         }
         // Declares the water's brightness so the over-water text on every page and in both
         // bars adapts: white over Still Water in either appearance, and dark in Light mode
         // over a companion's journey that is bright there.
         .sceneOverlayBackdrop(
-            brightInLightMode: OnboardingBackdrop.isBrightInLightMode(journeyID: store.profile.companionJourneyID)
+            brightInLightMode: OnboardingBackdrop.isBrightInLightMode(journeyID: store.backdropJourneyID)
         )
         // Every move animates: the page pushes (or fades), the progress bar fills, and the
         // bars swap their controls.
@@ -214,13 +217,22 @@ struct OnboardingScreenContent: View {
                 onStep: { store.send(.conceptSlideStepped(forward: $0)) }
             )
         case .companion:
+            // Its words type in on the way forward, as the reader's first look at the page. A
+            // return from the naming page, Reduce Motion and VoiceOver get them whole.
             OnboardingCompanionScreen(
                 chosenSpeciesID: store.companion?.id,
                 reduceMotion: reduceMotion,
                 isActive: store.step == .companion,
+                typesHeader: OnboardingTypewriter.typesOnArrival(
+                    direction: store.moveDirection,
+                    reduceMotion: reduceMotion,
+                    voiceOverEnabled: voiceOverEnabled
+                ),
                 screenHeight: fullScreenHeight,
                 focusedStep: $focusedStep,
-                onChoose: { store.send(.companionChosen($0)) }
+                // Animated, so the water the tap brings in and the ink over it change together,
+                // the ink easing as the water cross-fades (`OnboardingBackdrop`).
+                onChoose: { store.send(.companionChosen($0), animation: .smooth(duration: Self.moveDuration)) }
             )
         case .naming:
             OnboardingNamingScreen(
@@ -485,6 +497,11 @@ struct OnboardingScreenContent: View {
 /// reason - and then that companion's water, the journey its carousel tank was drawn in,
 /// which is also the tank the purchase starts.
 ///
+/// **A change of water cross-fades whole.** Each journey is its own view, so the old water,
+/// particles and light included, fades out as the new fades in, rather than its colours easing
+/// under particles that switch in a frame. It changes with each tank tapped on the companion
+/// page, and nowhere else: every later page keeps the water the choice brought in.
+///
 /// Both carry the far-plane depth blob the live tank draws behind its creature (the
 /// background leaves it out wherever a scene draws light rays). A journey is drawn at
 /// `progress: 0`, a just-started tank's keyframe; its particles are the standard, as
@@ -497,16 +514,20 @@ struct OnboardingBackdrop: View {
     let reduceMotion: Bool
 
     var body: some View {
-        if let journey = Self.journey(id: journeyID) {
-            TankBackgroundView(
-                journey: journey,
-                progress: 0,
-                reduceMotion: reduceMotion,
-                showsDepthLayer: true
-            )
-        } else {
-            StillWaterBackground(reduceMotion: reduceMotion, showsDepthLayer: true)
+        Group {
+            if let journey = Self.journey(id: journeyID) {
+                TankBackgroundView(
+                    journey: journey,
+                    progress: 0,
+                    reduceMotion: reduceMotion,
+                    showsDepthLayer: true
+                )
+                .id(journey.id)
+            } else {
+                StillWaterBackground(reduceMotion: reduceMotion, showsDepthLayer: true)
+            }
         }
+        .animation(.smooth(duration: OnboardingScreenContent.moveDuration), value: journeyID)
     }
 
     /// Whether the water is bright enough in Light mode to need dark text over it. Still
@@ -925,6 +946,11 @@ struct OnboardingConceptControls: View {
 /// (`AccessibilityID.Onboarding.continueButton`), and so are the companion and naming
 /// pages', the meet page's Let's go, the how-it-helps, different and rating pages' Continue and
 /// the commit page's Let's go.
+///
+/// **Page one's Get started and the companion page's Continue play a haptic as they are
+/// pressed** (`forwardPattern` over `forwardImpact`). It is played by the bar rather than by
+/// either button, since each button goes in the same update as the press that moves the tour on,
+/// and a haptic tied to a view on its way out may never play; the bar stays.
 struct OnboardingStepControls: View {
 
     let store: StoreOf<OnboardingFeature>
@@ -934,14 +960,42 @@ struct OnboardingStepControls: View {
     /// The commit page's water, which its hold button moves (`OnboardingScreenContent`).
     @Binding var commitWater: OnboardingCommitWater
 
+    /// What Get started and the companion page's Continue play, together: iOS's success pattern
+    /// with a heavy impact under it, the pair a tank plays as it completes
+    /// (`HapticsService.celebrate()`). By product call: a heavy impact alone read as too slight
+    /// for the press that moves the tour on.
+    static let forwardPattern: SensoryFeedback = .success
+    static let forwardImpact: SensoryFeedback = .impact(weight: .heavy)
+
+    /// Counts the presses that play it: each one plays the next.
+    @State private var forwardTaps = 0
+
+    /// Spelled out because the private state above would otherwise make the memberwise
+    /// initializer private, out of reach of the shell that builds the bar.
+    init(store: StoreOf<OnboardingFeature>, reduceMotion: Bool, commitWater: Binding<OnboardingCommitWater>) {
+        self.store = store
+        self.reduceMotion = reduceMotion
+        self._commitWater = commitWater
+    }
+
     var body: some View {
+        controls
+            .sensoryFeedback(Self.forwardPattern, trigger: forwardTaps)
+            .sensoryFeedback(Self.forwardImpact, trigger: forwardTaps)
+    }
+
+    @ViewBuilder
+    private var controls: some View {
         switch store.step {
         case .concept:
             OnboardingConceptControls(
                 link: store.conceptLink,
                 isRestoring: store.isRestoring,
                 restoreMessage: store.restoreMessage,
-                onGetStarted: { store.send(.nextTapped) },
+                onGetStarted: {
+                    forwardTaps += 1
+                    store.send(.nextTapped)
+                },
                 onRestore: { store.send(.restoreTapped) },
                 onSkipAhead: { store.send(.skipAheadTapped) }
             )
@@ -1150,7 +1204,10 @@ struct OnboardingStepControls: View {
         OnboardingForwardButton(
             accessibilityID: AccessibilityID.Onboarding.continueButton,
             isEnabled: store.companion != nil,
-            action: { store.send(.continueTapped) }
+            action: {
+                forwardTaps += 1
+                store.send(.continueTapped)
+            }
         ) {
             ChosenCreatureLabel(
                 species: store.companion,

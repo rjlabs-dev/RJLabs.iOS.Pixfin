@@ -559,7 +559,7 @@ struct CreatureCarouselTests {
         #expect(isClose(resumed, 2 * Self.tenSeconds), "\(resumed)")
     }
 
-    @Test("the row holds still for a second before it drifts, on a resume as on the first start")
+    @Test("the row holds still for four seconds before it drifts, on a resume as on the first start")
     func holdBeforeDrifting() {
         var motion = CreatureCarouselMotion()
         motion.startDrifting(at: Self.start)
@@ -595,6 +595,62 @@ struct CreatureCarouselTests {
         #expect(!touched.isDrifting)
         let afterTouch = touched.position(at: Self.start.addingTimeInterval(30), pitch: Self.pitch)
         #expect(isClose(afterTouch, 0), "\(afterTouch)")
+    }
+
+    @Test("a row its page holds still stays still, and moves off a second after the page lets go rather than after its full hold")
+    func pageLettingGoStartsAfterASecond() {
+        let held = CreatureCarouselMotion.Conditions(drifts: false, pageHolds: true)
+        let letGo = CreatureCarouselMotion.Conditions(drifts: true, pageHolds: false)
+        var motion = CreatureCarouselMotion()
+        // The view's first report hands over the same conditions twice.
+        motion.conditionsChanged(from: held, to: held, at: Self.start)
+        #expect(!motion.isDrifting)
+        let stillHeld = motion.position(at: Self.start.addingTimeInterval(30), pitch: Self.pitch)
+        #expect(isClose(stillHeld, 0), "\(stillHeld)")
+
+        // The tour's companion page letting go as its last letter lands.
+        let release = Self.start.addingTimeInterval(3.6)
+        motion.conditionsChanged(from: held, to: letGo, at: release)
+        #expect(motion.isDrifting)
+        let releaseHold = CreatureCarouselMotion.releaseDelay
+        let aSecond: TimeInterval = 1
+        #expect(releaseHold == aSecond)
+        #expect(releaseHold < Self.hold)
+        let beat = motion.position(at: release.addingTimeInterval(releaseHold), pitch: Self.pitch)
+        #expect(isClose(beat, 0), "\(beat)")
+        let moved = motion.position(at: release.addingTimeInterval(releaseHold + 1), pitch: Self.pitch)
+        #expect(isClose(moved, CreatureCarouselMotion.driftRate), "\(moved)")
+    }
+
+    @Test("a drift that starts for any other reason holds first: its page arriving, the app coming back, or a page that let go while the row could not move")
+    func otherStartsHold() {
+        let still = CreatureCarouselMotion.Conditions(drifts: false, pageHolds: false)
+        let drifting = CreatureCarouselMotion.Conditions(drifts: true, pageHolds: false)
+
+        // A page that never holds it: the view's first report hands over the same conditions twice.
+        var arrival = CreatureCarouselMotion()
+        arrival.conditionsChanged(from: drifting, to: drifting, at: Self.start)
+        let arrivalHeld = arrival.position(at: Self.start.addingTimeInterval(Self.hold), pitch: Self.pitch)
+        #expect(isClose(arrivalHeld, 0), "\(arrivalHeld)")
+        let arrivalMoved = arrival.position(at: Self.start.addingTimeInterval(Self.hold + 1), pitch: Self.pitch)
+        #expect(isClose(arrivalMoved, CreatureCarouselMotion.driftRate), "\(arrivalMoved)")
+
+        // Back in front after a pause.
+        var resumed = CreatureCarouselMotion()
+        resumed.conditionsChanged(from: still, to: drifting, at: Self.start)
+        let resumedHeld = resumed.position(at: Self.start.addingTimeInterval(Self.hold), pitch: Self.pitch)
+        #expect(isClose(resumedHeld, 0), "\(resumedHeld)")
+
+        // The page let go with the app away, so nothing started then; the start when it comes back
+        // is a resume.
+        var away = CreatureCarouselMotion()
+        let heldAway = CreatureCarouselMotion.Conditions(drifts: false, pageHolds: true)
+        away.conditionsChanged(from: heldAway, to: still, at: Self.start)
+        #expect(!away.isDrifting)
+        let back = Self.start.addingTimeInterval(10)
+        away.conditionsChanged(from: still, to: drifting, at: back)
+        let awayHeld = away.position(at: back.addingTimeInterval(Self.hold), pitch: Self.pitch)
+        #expect(isClose(awayHeld, 0), "\(awayHeld)")
     }
 
     @Test("a touch stops the drift for good, and from then the row follows the scroll view")
