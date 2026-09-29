@@ -35,6 +35,14 @@ public enum AccessibilityID {
         public static let settings = "tab.settings"
     }
 
+    /// `HealthAccessGuideSheet` - how to turn on Steps for Pixfin in iOS Settings, presented
+    /// by every Open Health prompt: onboarding's, the tank's and the Progress tab's.
+    public enum HealthAccessGuide {
+        public static let root = "health-access-guide"
+        public static let goToSettings = "health-access-guide.go-to-settings"
+        public static let close = "health-access-guide.close"
+    }
+
     /// `OnboardingFeature` - the first-run tour: one page at a time inside the tour's
     /// shell, which draws a back arrow and a progress bar above the page and a pinned
     /// bar of controls below it.

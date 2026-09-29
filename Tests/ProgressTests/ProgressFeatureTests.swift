@@ -953,7 +953,7 @@ struct ProgressFeatureTests {
     /// The tier rides along because the tap and its impression share one payload, so the tap
     /// rate splits the way its denominator does.
     @Test(
-        "connectAppleHealthTapped tracks progress_connect_health_tapped with the tier, and changes nothing",
+        "connectAppleHealthTapped puts up the Health access guide and tracks progress_connect_health_tapped with the tier",
         arguments: [false, true]
     )
     func connectAppleHealthTappedTracks(isPremium: Bool) async {
@@ -974,11 +974,41 @@ struct ProgressFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.connectAppleHealthTapped)
+        await store.send(.connectAppleHealthTapped) {
+            $0.showsHealthAccessGuide = true
+        }
 
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .progressConnectHealthTapped, properties: [.isPremium: .bool(isPremium)])),
+        ])
+    }
+
+    @Test(
+        "the Health access guide's Go to Settings takes it down and tracks progress_health_guide_settings_tapped with the tier",
+        arguments: [false, true]
+    )
+    func healthAccessGuideGoToSettingsTracks(isPremium: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = ProgressFeature.State()
+        // Value-backed for the reason `connectAppleHealthTappedTracks` gives.
+        initial.$entitlement = Shared(value: isPremium ? .lifetime : .notSubscribed)
+        initial.stepsAccess = .denied
+        initial.showsHealthAccessGuide = true
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.healthAccessGuideGoToSettingsTapped) {
+            $0.showsHealthAccessGuide = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .progressHealthGuideSettingsTapped, properties: [.isPremium: .bool(isPremium)])),
         ])
     }
 

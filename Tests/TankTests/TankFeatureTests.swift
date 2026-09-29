@@ -2192,17 +2192,18 @@ struct TankFeatureTests {
         #expect(state.showsStepsConnectPrompt == false)
     }
 
-    @Test("connectAppleHealthTapped tracks tankConnectHealthTapped with the prompt's payload and mutates nothing")
+    @Test("connectAppleHealthTapped puts up the Health access guide and tracks tankConnectHealthTapped with the prompt's payload")
     func connectAppleHealthTapTracks() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder)
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        // No state change on purpose: iOS offers no in-app route to grant access
-        // once it is decided, so the view opens the Health app and the reducer
-        // only records the tap.
+        // iOS offers no in-app route to grant access once it is decided, so the tap
+        // explains the switch in Settings rather than asking again.
         await store.send(.connectAppleHealthTapped)
-        #expect(store.state.canReadSteps == true)
+        #expect(store.state.showsHealthAccessGuide == true)
+        // A sheet over the tank, so nothing waiting for an uncovered tank plays behind it.
+        #expect(store.state.isTankUncovered == false)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -2211,6 +2212,23 @@ struct TankFeatureTests {
         #expect(recorded == [
             .track(.init(id: .tankConnectHealthTapped, properties: Self.stepsConnectPromptPayload)),
         ])
+    }
+
+    @Test("the Health access guide's Go to Settings takes it down and tracks tankHealthGuideSettingsTapped with the prompt's payload")
+    func healthAccessGuideGoToSettingsTracks() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.connectAppleHealthTapped)
+        await store.send(.healthAccessGuideGoToSettingsTapped)
+        #expect(store.state.showsHealthAccessGuide == false)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains(
+            .track(.init(id: .tankHealthGuideSettingsTapped, properties: Self.stepsConnectPromptPayload))
+        ))
     }
 
     /// The payload the connect prompt's impression and tap share, for `activeTank()` -

@@ -128,6 +128,11 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingHealthKitSkipped        = "onboarding_health_kit_skipped"
     /// "Open Health" on the same two screens, carrying `step` for the same reason.
     case onboardingHealthKitSettingsOpened = "onboarding_health_kit_settings_opened"
+    /// Go to Settings in the Health access guide that "Open Health" puts up, carrying `step`.
+    /// "Open Health" opened the Health app until the guide arrived, so rows of
+    /// `onboarding_health_kit_settings_opened` before it are trips to Health, and rows after it
+    /// are opens of the guide; this is what counts a trip to Settings.
+    case onboardingHealthGuideSettingsTapped = "onboarding_health_guide_settings_tapped"
     /// Steps became readable on a return to the tour, after it had offered the Health
     /// app: the reader went, turned Steps on and came back. The number the plan page's
     /// ask exists to raise - against `settings_opened` it says whether the route works,
@@ -420,6 +425,9 @@ public enum AnalyticsEventId: String, Sendable {
     // nothing in the app can see that sheet opened from iOS Settings.
 
     case settingsHealthKitTapped           = "settings_health_kit_tapped"
+    /// Go to Settings in the Health access guide the Apple Health row puts up while steps
+    /// cannot be read. Read over `settings_health_kit_tapped` with `granted: false`.
+    case settingsHealthGuideSettingsTapped = "settings_health_guide_settings_tapped"
     case settingsNotificationsTapped       = "settings_notifications_tapped"
     case settingsWidgetGuideTapped         = "settings_widget_guide_tapped"
     case settingsAppearanceChanged         = "settings_appearance_changed"
@@ -611,6 +619,10 @@ public enum AnalyticsEventId: String, Sendable {
     /// `tank_connect_health_viewed`, and the two carry the same payload so they split the
     /// same way.
     case tankConnectHealthTapped           = "tank_connect_health_tapped"
+    /// Go to Settings in the Health access guide the prompt now opens, with the prompt's
+    /// payload. Read over `tank_connect_health_tapped`: the share of guides that sent somebody
+    /// to Settings.
+    case tankHealthGuideSettingsTapped     = "tank_health_guide_settings_tapped"
     /// The connect-Health prompt was on a tank screen someone was looking at - the
     /// impression `tank_connect_health_tapped` is divided by.
     ///
@@ -772,6 +784,9 @@ public enum AnalyticsEventId: String, Sendable {
     /// Counted per tap, where the impression counts once per visit, so a second trip to the
     /// Health app in one visit counts again: taps over impressions is taps per prompted visit.
     case progressConnectHealthTapped       = "progress_connect_health_tapped"
+    /// Go to Settings in the Health access guide the prompt now opens. Read over
+    /// `progress_connect_health_tapped`.
+    case progressHealthGuideSettingsTapped = "progress_health_guide_settings_tapped"
     /// The tab showed the connect-Health prompt - the tab's counterpart of
     /// `tank_connect_health_viewed`, and for the same reason: `progress_viewed` cannot say the
     /// prompt was up, because the tab reports itself from its load and the steps check that

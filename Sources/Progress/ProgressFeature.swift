@@ -105,6 +105,10 @@ public struct ProgressFeature {
         /// come from. Opened by the card's info button (`activityLevelInfoTapped`), which is
         /// tracked, and closed through the binding, by its close button or a swipe.
         var showsActivityLevelInfo: Bool
+        /// Whether the Health access guide is up: how to turn on Steps for Pixfin in iOS
+        /// Settings, opened by the connect prompt (`connectAppleHealthTapped`) and closed by its
+        /// Go to Settings, its close button or a swipe.
+        var showsHealthAccessGuide: Bool
         /// Your steps' week, counted back from this one: `0` this week, up to three weeks ago
         /// (`ProgressSteps.weeksShown`). Moving to another week reads nothing: every week is a
         /// slice of `stepHistory`. Back on this week on a first load, as the calendar is back on
@@ -170,6 +174,7 @@ public struct ProgressFeature {
             self.isInFront = false
             self.showsHowWeSetIt = false
             self.showsActivityLevelInfo = false
+            self.showsHealthAccessGuide = false
             self.stepsWeeksAgo = 0
             self.companionSteps = nil
         }
@@ -485,6 +490,9 @@ public struct ProgressFeature {
 
         case shareTapped
         case connectAppleHealthTapped
+        /// The Health access guide's Go to Settings: takes the guide down, and the view opens
+        /// Settings.
+        case healthAccessGuideGoToSettingsTapped
         /// The connect prompt is in front of someone for the first time in this visit to the
         /// tab. Analytics only, sent by the reducer once it has marked the count, which the
         /// analytics closure could not do: it runs before the reducer (see
@@ -717,8 +725,15 @@ public struct ProgressFeature {
                 }
 
             case .connectAppleHealthTapped:
-                // State-free: the view opens the Health app via `@Environment(\.openURL)`,
-                // and the analytics closure records the tap as `progress_connect_health_tapped`.
+                // Puts up the guide to the switch in iOS Settings; the analytics closure records
+                // the tap as `progress_connect_health_tapped`.
+                state.showsHealthAccessGuide = true
+                return .none
+
+            case .healthAccessGuideGoToSettingsTapped:
+                // The view opens Settings; the return to the foreground re-reads access
+                // (`refreshStepsAccess`), as it did after a trip to Health.
+                state.showsHealthAccessGuide = false
                 return .none
 
             case .connectPromptAppeared:
@@ -787,6 +802,9 @@ public struct ProgressFeature {
 
             case .connectAppleHealthTapped:
                 return [Self.connectHealthCommand(.progressConnectHealthTapped, state: state)]
+
+            case .healthAccessGuideGoToSettingsTapped:
+                return [Self.connectHealthCommand(.progressHealthGuideSettingsTapped, state: state)]
 
             // A tap that shares, and nothing about what it shares: the card's numbers are Health
             // measurements of the reader. A tap refused for want of a plan posts nothing, and
@@ -1211,6 +1229,7 @@ public struct ProgressTabView: View {
 struct ProgressContent: View {
 
     @Bindable var store: StoreOf<ProgressFeature>
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
@@ -1240,6 +1259,15 @@ struct ProgressContent: View {
         .sheet(isPresented: $store.showsActivityLevelInfo) {
             ActivityLevelInfoSheet()
         }
+        // How to turn on Steps in iOS Settings, from any card's connect prompt.
+        .sheet(isPresented: $store.showsHealthAccessGuide) {
+            HealthAccessGuideSheet {
+                store.send(.healthAccessGuideGoToSettingsTapped)
+                if let url = HealthAccessGuideSheet.settingsURL {
+                    openURL(url)
+                }
+            }
+        }
     }
 }
 
@@ -1260,7 +1288,6 @@ struct ProgressScreenContent: View {
     static let maxColumnWidth: CGFloat = 720
 
     @Bindable var store: StoreOf<ProgressFeature>
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         // Worked out once for every card that draws the plan, from one build of its history.
@@ -1404,13 +1431,10 @@ struct ProgressScreenContent: View {
         .statCardSurface()
     }
 
-    /// Opens the Health app (where the Steps toggle lives) and logs the tap.
-    /// Shared by every steps surface that can hit a denied read.
+    /// Puts up the Health access guide and logs the tap. Shared by every steps surface that
+    /// can hit a denied read.
     private func openAppleHealth() {
         store.send(.connectAppleHealthTapped)
-        if let url = URL(string: "x-apple-health://") {
-            openURL(url)
-        }
     }
 }
 

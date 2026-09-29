@@ -3726,61 +3726,61 @@
       }
     },
     "Progress.ConnectHealth.Message" : {
-      "comment" : "Body copy explaining the Health app path to turn on steps access",
+      "comment" : "Body copy under 'Steps need Apple Health', above the Open Health button (Progress.ConnectHealth.CTA), which puts up a step-by-step guide to the switch in iOS Settings",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktiviere „Schritte“ in Health > Profil > Apps > Pixfin."
+            "value" : "Aktiviere Schritte für Pixfin. „Health öffnen“ zeigt dir, wie."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn on Steps in Health > Profile > Apps > Pixfin."
+            "value" : "Turn on Steps for Pixfin. Open Health shows you how."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activa «Pasos» en Salud > Perfil > Apps > Pixfin."
+            "value" : "Activa los pasos para Pixfin. «Abrir Salud» te enseña cómo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez « Pas » dans Santé > Profil > Apps > Pixfin."
+            "value" : "Activez les pas pour Pixfin. « Ouvrir Santé » vous montre comment."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attiva «Passi» in Salute > Profilo > App > Pixfin."
+            "value" : "Attiva i passi per Pixfin. «Apri Salute» ti mostra come."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「ヘルスケア」＞「プロフィール」＞「App」＞「Pixfin」で歩数をオンにしてください。"
+            "value" : "Pixfin の歩数をオンにしてください。方法は「ヘルスケアを開く」で確認できます。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ative Passos em Saúde > Perfil > Apps > Pixfin."
+            "value" : "Ative os passos para o Pixfin. Abrir o Saúde mostra como."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在「健康」>「个人资料」>「App」> Pixfin 中开启步数。"
+            "value" : "为 Pixfin 打开步数。轻点下方按钮查看方法。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「健康」>「個人資料」>「App」> Pixfin 中開啟步數。"
+            "value" : "為 Pixfin 開啟步數。點一下下方按鈕查看方法。"
           }
         }
       }

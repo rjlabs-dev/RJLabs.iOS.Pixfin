@@ -424,6 +424,12 @@ public struct TankFeature {
         /// binding clears on the way down.
         public var widgetGuide: WidgetGuide?
 
+        /// Whether the Health access guide (`HealthAccessGuideSheet`) is up: how to turn on
+        /// Steps for Pixfin in iOS Settings, opened by the connect prompt under the steps bar.
+        /// Health's own sheet shows once, so once it has been answered the guide is the only
+        /// way forward this screen can offer.
+        public var showsHealthAccessGuide = false
+
         /// The how-to the tour's answers asked for, waiting for the tank to be in front of
         /// somebody (`isWidgetGuideShowable`). Owed by the purchase that started the tour's
         /// companion's tank (`reduce(widgetGuideOwed:)`), and paid - moved into `widgetGuide`
@@ -710,6 +716,7 @@ public struct TankFeature {
                 && paywall == nil
                 && morphOffer == nil
                 && widgetGuide == nil
+                && !showsHealthAccessGuide
                 && !simulation.isPresentingCreatureDetail
         }
 
@@ -784,10 +791,13 @@ public struct TankFeature {
         /// The Reminders pill was tapped - presents the walk-reminders schedule,
         /// which this pill is the only door to.
         case remindersPillTapped
-        /// The connect prompt under the steps bar was tapped. The reducer only
-        /// records the event; opening the Health app is the view's job via
-        /// `@Environment(\.openURL)`, matching how the Progress tab and Settings do it.
+        /// The connect prompt under the steps bar was tapped: puts up the Health access
+        /// guide, which explains the switch in iOS Settings before sending the user there.
         case connectAppleHealthTapped
+        /// The Health access guide's Go to Settings was tapped. Takes the guide down; opening
+        /// Settings is the view's job via `@Environment(\.openURL)`. The return to the
+        /// foreground is what re-reads access, as it always has.
+        case healthAccessGuideGoToSettingsTapped
         /// A steps-access answer turned the connect prompt on while the tank was in front of
         /// someone. Analytics only - sent by the effect `State.reduce(canReadSteps:)` returns,
         /// because the answer arrives as a push from the parent rather than as an action this
@@ -1393,10 +1403,14 @@ extension TankFeature {
             return .none
 
         case .connectAppleHealthTapped:
-            // State-free: the view opens the Health app via `openURL` and the
-            // analytics closure records the tap. Nothing here can grant access -
-            // iOS offers no in-app route once it is decided, which is the whole
-            // reason the prompt sends the user to Health.
+            // Nothing here can grant access - iOS offers no in-app route once it is
+            // decided - so the prompt explains the switch in Settings and sends the
+            // user there.
+            state.showsHealthAccessGuide = true
+            return .none
+
+        case .healthAccessGuideGoToSettingsTapped:
+            state.showsHealthAccessGuide = false
             return .none
 
         // MARK: Completion celebration
@@ -2692,6 +2706,12 @@ extension TankFeature {
                 properties: Self.stepsConnectPromptProperties(state: state)
             ))]
 
+        case .healthAccessGuideGoToSettingsTapped:
+            return [.track(.init(
+                id: .tankHealthGuideSettingsTapped,
+                properties: Self.stepsConnectPromptProperties(state: state)
+            ))]
+
         // The cheer is what gets counted, so the goal is reported met exactly when somebody
         // saw it met - once a day, on screen - and never from a background delivery. The
         // connect prompt's shape, which is the tank and the day of it: the goal and the steps
@@ -3307,6 +3327,9 @@ public struct TankView: View {
     /// stop when the app backgrounds and resume when it returns.
     @Environment(\.scenePhase) private var scenePhase
 
+    /// Opens Pixfin's page in iOS Settings from the Health access guide.
+    @Environment(\.openURL) private var openURL
+
     public init(store: StoreOf<TankFeature>) {
         self.store = store
     }
@@ -3395,6 +3418,15 @@ public struct TankView: View {
         // sheet, on the places the reader picked on the tour's placement page.
         .sheet(item: $store.widgetGuide) { guide in
             WidgetGuideSheet(guide: guide)
+        }
+        // How to turn on Steps in iOS Settings, from the connect prompt under the bar.
+        .sheet(isPresented: $store.showsHealthAccessGuide) {
+            HealthAccessGuideSheet {
+                store.send(.healthAccessGuideGoToSettingsTapped)
+                if let url = HealthAccessGuideSheet.settingsURL {
+                    openURL(url)
+                }
+            }
         }
         .onChange(of: reduceMotion, initial: true) { _, new in
             store.send(.reduceMotionChanged(new))
@@ -3568,11 +3600,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// images would flip depending on which simulator happened to run them.
     let forcedIsPad: Bool?
     let scene: Scene
-
-    /// Opens the Health app from the steps-access notice. iOS exposes no deep
-    /// link to the per-app Health pane, so this lands on Health's root and the
-    /// notice's copy names the path from there.
-    @Environment(\.openURL) private var openURL
 
     // The water band's two edges, in global points: the bottom of the top row and
     // the top of the steps bar's panel. `pushCreatureBand()` reports their
@@ -4012,9 +4039,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
             if store.showsStepsConnectPrompt {
                 StepsAccessNoticeView(forcedIsPad: forcedIsPad) {
                     store.send(.connectAppleHealthTapped)
-                    if let url = URL(string: "x-apple-health://") {
-                        openURL(url)
-                    }
                 }
             } else if let walk = store.dailyWalk, walk.day == DayKey(now) {
                 // Today's walk, in the place the connect prompt takes when there is no

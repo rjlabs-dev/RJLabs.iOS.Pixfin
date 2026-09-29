@@ -2004,9 +2004,9 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    @Test("openHealthSettingsTapped opens the Health app and tracks the event with the step; does not complete the tour",
+    @Test("openHealthSettingsTapped puts up the Health access guide, opens nothing yet and tracks the event with the step",
           arguments: [OnboardingFeature.Step.healthKit, .plan])
-    func openHealthSettingsOpensHealthApp(step: OnboardingFeature.Step) async {
+    func openHealthSettingsPutsUpTheGuide(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
         let captured = LockIsolated<[URL]>([])
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: step)) {
@@ -2019,12 +2019,44 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.openHealthSettingsTapped)
+        await store.send(.openHealthSettingsTapped) {
+            $0.showsHealthAccessGuide = true
+        }
 
         await store.finish()
-        #expect(captured.value == [URL(string: "x-apple-health://")!])
+        #expect(captured.value == [])
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(id: .onboardingHealthKitSettingsOpened, properties: [
+            .step: .string(step.analyticsName), .isReplay: .bool(false),
+        ]))])
+    }
+
+    @Test("the guide's Go to Settings takes it down, opens Pixfin's page in Settings and tracks the step; does not complete the tour",
+          arguments: [OnboardingFeature.Step.healthKit, .plan])
+    func healthAccessGuideGoToSettingsOpensSettings(step: OnboardingFeature.Step) async {
+        let recorder = RecordingAnalyticsProvider()
+        let captured = LockIsolated<[URL]>([])
+        var initial = OnboardingFeature.State(startingOn: step)
+        initial.showsHealthAccessGuide = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.openURL = OpenURLEffect { url in
+                captured.withValue { $0.append(url) }
+                return true
+            }
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.healthAccessGuideGoToSettingsTapped) {
+            $0.showsHealthAccessGuide = false
+        }
+
+        await store.finish()
+        #expect(captured.value == [HealthAccessGuideSheet.settingsURL].compactMap { $0 })
+        #expect(!captured.value.isEmpty)
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .onboardingHealthGuideSettingsTapped, properties: [
             .step: .string(step.analyticsName), .isReplay: .bool(false),
         ]))])
     }

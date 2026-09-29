@@ -1030,59 +1030,6 @@ private struct ResizeHandleArc: Shape {
     }
 }
 
-/// A finger on a point: a ring where it touches, and a pointing hand whose fingertip is at the
-/// ring's centre. The same mark stands for a tap and for touching and holding; the step's own
-/// words say which.
-///
-/// Place it with `.position` at the point being touched.
-struct TouchMark: View {
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(.white.opacity(0.3))
-                .overlay { Circle().strokeBorder(.white.opacity(0.8), lineWidth: 2) }
-                .frame(width: 48, height: 48)
-
-            PointingHand()
-                .offset(
-                    x: PointingHand.size.width * (0.5 - PointingHand.fingertip.x),
-                    y: PointingHand.size.height * (0.5 - PointingHand.fingertip.y)
-                )
-        }
-    }
-}
-
-/// A white pointing hand with a dark edge all round it, so it stands out on light and dark
-/// alike.
-///
-/// **The edge is four hard shadows, not the outline symbol.** Drawing `hand.point.up.left`
-/// under `hand.point.up.left.fill` is the obvious way to outline it, and it comes out lopsided:
-/// the two symbols have different frames (100 x 111 against 103 x 117 at 100 pt), so the outline
-/// sits thick on one side and vanishes on the other.
-struct PointingHand: View {
-
-    /// The hand's frame, in the symbol's own proportions.
-    static let size = CGSize(width: 62, height: 62 * 111 / 100)
-
-    /// Where the fingertip is, as a share of the frame's width and height, measured off
-    /// `hand.point.up.left.fill`.
-    static let fingertip = CGPoint(x: 0.2, y: 0.09)
-
-    var body: some View {
-        Image(systemName: "hand.point.up.left.fill")
-            .resizable()
-            .scaledToFit()
-            .foregroundStyle(.white)
-            .frame(width: Self.size.width, height: Self.size.height)
-            .shadow(color: .black.opacity(0.85), radius: 0, x: 1.5, y: 0)
-            .shadow(color: .black.opacity(0.85), radius: 0, x: -1.5, y: 0)
-            .shadow(color: .black.opacity(0.85), radius: 0, x: 0, y: 1.5)
-            .shadow(color: .black.opacity(0.85), radius: 0, x: 0, y: -1.5)
-            .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
-    }
-}
-
 /// The glass of the Home Screen's own chrome, drawn plainly: a pale fill and a rim brighter at
 /// the top.
 ///

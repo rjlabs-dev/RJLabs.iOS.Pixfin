@@ -253,6 +253,24 @@ final class SettingsUITests: PixfinUITestCase {
         assertLabel(notifications, contains: "Disabled")
     }
 
+    /// With steps not readable, the Apple Health row puts up the Health access guide rather than
+    /// leaving for the Health app, and the guide's close button takes it down onto Settings.
+    /// (Go to Settings isn't tapped: it would background the app to Settings.)
+    func testHealthRowShowsTheHealthAccessGuideWhenDenied() {
+        openSettings(denyPermissions: true)
+
+        let healthKit = app.buttons[AccessibilityID.Settings.healthKitRow]
+        XCTAssertTrue(healthKit.waitForExistence(timeout: 5), "HealthKit permission row missing")
+        assertLabel(healthKit, contains: "Not connected")
+        healthKit.tap()
+
+        let guide = element(AccessibilityID.HealthAccessGuide.root)
+        XCTAssertTrue(guide.waitForExistence(timeout: 5), "The Apple Health row should put up the Health access guide")
+        app.buttons[AccessibilityID.HealthAccessGuide.close].tap()
+        XCTAssertTrue(guide.waitForNonExistence(timeout: 5), "The guide's close button should take it down")
+        XCTAssertTrue(healthKit.exists, "Closing the guide should leave the reader on Settings")
+    }
+
     // MARK: - Helpers
 
     /// Waits until `element` reports the `.isSelected` accessibility trait — selection settles

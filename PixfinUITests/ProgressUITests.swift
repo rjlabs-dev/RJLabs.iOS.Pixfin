@@ -134,6 +134,13 @@ final class ProgressUITests: PixfinUITestCase {
         let share = app.buttons[AccessibilityID.Progress.share]
         XCTAssertTrue(share.exists, "Share button missing from the Progress tab")
         XCTAssertFalse(share.isEnabled, "Share should have nothing to post without steps")
+
+        // The prompt explains the switch in iOS Settings before going there.
+        prompt.tap()
+        let guide = element(AccessibilityID.HealthAccessGuide.root)
+        XCTAssertTrue(guide.waitForExistence(timeout: 5), "The prompt should put up the Health access guide")
+        app.buttons[AccessibilityID.HealthAccessGuide.close].tap()
+        XCTAssertTrue(guide.waitForNonExistence(timeout: 5), "The guide's close button should take it down")
     }
 
     // MARK: - Helpers

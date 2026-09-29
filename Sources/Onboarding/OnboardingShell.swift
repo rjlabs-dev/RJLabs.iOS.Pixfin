@@ -169,6 +169,12 @@ struct OnboardingScreenContent: View {
             if newPhase == .active { store.send(.refreshPermissionStatus) }
         }
         .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
+        // How to turn on Steps in iOS Settings, from "Open Health".
+        .sheet(isPresented: $store.showsHealthAccessGuide) {
+            HealthAccessGuideSheet {
+                store.send(.healthAccessGuideGoToSettingsTapped)
+            }
+        }
         .onLoad { store.send(.onLoad) }
     }
 

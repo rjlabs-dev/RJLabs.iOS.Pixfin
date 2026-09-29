@@ -1022,66 +1022,6 @@
         }
       }
     },
-    "Settings.Permissions.HealthKit.Guidance" : {
-      "comment" : "Footnote under the Apple Health row when access isn't fully granted - explains the Health app path to enable it",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erlaube den Zugriff unter Health > Profil > Apps > Pixfin."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow access in Health > Profile > Apps > Pixfin."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriza el acceso en Salud > Perfil > Apps > Pixfin."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autorisez l’accès dans Santé > Profil > Apps > Pixfin."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autorizza l’accesso in Salute > Profilo > App > Pixfin."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「ヘルスケア」＞「プロフィール」＞「App」＞「Pixfin」でアクセスを許可してください。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autorize o acesso em Saúde > Perfil > Apps > Pixfin."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请在「健康」>「个人资料」>「App」> Pixfin 中允许访问。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請在「健康」>「個人資料」>「App」> Pixfin 中允許存取。"
-          }
-        }
-      }
-    },
     "Settings.Permissions.HealthKit.NotConnected" : {
       "comment" : "Apple Health row - single status shown when neither steps read nor water write is allowed",
       "extractionState" : "manual",

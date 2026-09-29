@@ -1060,7 +1060,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// When Health access was previously denied, the system sheet won't reappear — so the
     /// HealthKit screen replaces "Connect" with "Open Health" (the Health app is the only place
     /// to re-enable). `denyPermissions` makes the mock report `.unnecessary` + not-readable.
-    /// (The button isn't tapped: it would background the app to the Health app.) The "Not now"
+    /// (Its guide is `testOpenHealthShowsTheHealthAccessGuide`'s.) The "Not now"
     /// beside it leads on rather than ending the tour, as every way off the Health page does - to
     /// the walk-time page, and past it, after "It changes day to day", which sets no reminder,
     /// through the loader to the plan page - and that page's own "Not now" is the rest of the way
@@ -1093,6 +1093,25 @@ final class OnboardingUITests: PixfinUITestCase {
         passRating()
         passCommit()
         assertOnboardingDismissed()
+    }
+
+    /// "Open Health" puts up the guide to the switch in iOS Settings, over the page, and its
+    /// close button takes it down onto the same page. (Go to Settings isn't tapped: it would
+    /// background the app to Settings.)
+    func testOpenHealthShowsTheHealthAccessGuide() {
+        launch(onboardingSeen: false, denyPermissions: true)
+        walkPitchScreens()
+
+        tapButton(AccessibilityID.Onboarding.healthKitOpenHealth)
+        let guide = element(AccessibilityID.HealthAccessGuide.root)
+        XCTAssertTrue(guide.waitForExistence(timeout: 5), "Open Health should put up the Health access guide")
+        XCTAssertTrue(app.buttons[AccessibilityID.HealthAccessGuide.goToSettings].exists,
+                      "The guide should offer Go to Settings")
+
+        app.buttons[AccessibilityID.HealthAccessGuide.close].tap()
+        XCTAssertTrue(guide.waitForNonExistence(timeout: 5), "The guide's close button should take it down")
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.healthKitOpenHealth].exists,
+                      "Closing the guide should leave the reader on the Health page")
     }
 
     /// A Health request that **throws** must not strand the user: the tour still moves on.

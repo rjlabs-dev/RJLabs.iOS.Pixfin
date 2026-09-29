@@ -403,8 +403,10 @@ struct SettingsFeatureTests {
 
     // MARK: - Permission row deep-links
 
-    @Test("healthKitRowTapped opens the Health app; tracks with granted=false")
-    func healthKitRowTappedOpensHealthApp() async {
+    /// Steps known to be unreadable: the switch is six taps into iOS Settings, so the row puts
+    /// up the guide to them rather than opening the Health app.
+    @Test("healthKitRowTapped with steps not readable puts up the Health access guide, opens nothing yet; tracks with granted=false")
+    func healthKitRowTappedWhileDeniedPutsUpTheGuide() async {
         let recorder = RecordingAnalyticsProvider()
         let captured = LockIsolated<[URL]>([])
         var initial = SettingsFeature.State()
@@ -423,17 +425,73 @@ struct SettingsFeatureTests {
             }
         }
 
+        await store.send(.healthKitRowTapped) {
+            $0.healthAccessGuidePresented = true
+        }
+
+        await store.finish()
+        #expect(captured.value == [])
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsHealthKitTapped, properties: [.granted: .bool(false)])),
+        ])
+    }
+
+    @Test("healthKitRowTapped with steps readable opens the Health app; tracks with granted=true")
+    func healthKitRowTappedWhileConnectedOpensHealthApp() async {
+        let recorder = RecordingAnalyticsProvider()
+        let captured = LockIsolated<[URL]>([])
+        var initial = SettingsFeature.State()
+        initial.stepsAccessible = true
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in
+                captured.withValue { $0.append(url) }
+                return true
+            }
+        }
+
         await store.send(.healthKitRowTapped)
 
         await store.finish()
         #expect(captured.value == [URL(string: "x-apple-health://")!])
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .settingsHealthKitTapped,
-                properties: [.granted: .bool(false)]
-            )),
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsHealthKitTapped, properties: [.granted: .bool(true)])),
         ])
+    }
+
+    @Test("the Health access guide's Go to Settings takes it down, opens Pixfin's page in Settings and tracks the tap")
+    func healthAccessGuideGoToSettingsOpensSettings() async {
+        let recorder = RecordingAnalyticsProvider()
+        let captured = LockIsolated<[URL]>([])
+        var initial = SettingsFeature.State()
+        initial.stepsAccessible = false
+        initial.healthAccessGuidePresented = true
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in
+                captured.withValue { $0.append(url) }
+                return true
+            }
+        }
+
+        await store.send(.healthAccessGuideGoToSettingsTapped) {
+            $0.healthAccessGuidePresented = false
+        }
+
+        await store.finish()
+        #expect(captured.value == [HealthAccessGuideSheet.settingsURL].compactMap { $0 })
+        #expect(!captured.value.isEmpty)
+        #expect(await recorder.commands == [.track(.init(id: .settingsHealthGuideSettingsTapped))])
     }
 
     @Test("notificationsRowTapped opens system Settings URL; tracks with granted state")

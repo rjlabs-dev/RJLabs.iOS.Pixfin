@@ -56,6 +56,10 @@ public struct SettingsFeature {
         /// The feedback sheet (bug report / idea → support email), or `nil`.
         @Presents var feedback: FeedbackFeature.State?
         var widgetGuidePresented: Bool
+        /// Whether the Health access guide (`HealthAccessGuideSheet`) is up: how to turn on
+        /// Steps for Pixfin in iOS Settings, from the Apple Health row while steps cannot be
+        /// read.
+        var healthAccessGuidePresented = false
         /// The legal screen currently pushed on the Settings stack, or `nil`.
         /// Privacy Policy / Terms of Service render in an in-app `WebView`
         /// loading the unlisted rjlabs.app/pixfin pages. Set by `.privacyTapped`
@@ -154,6 +158,9 @@ public struct SettingsFeature {
         case statusResolved(stepsAccess: StepsReadAccess, notifications: Bool)
 
         case healthKitRowTapped
+        /// The guide's Go to Settings: takes it down and opens Pixfin's page in Settings.
+        /// `refreshStatus` on the return re-reads the Apple Health row.
+        case healthAccessGuideGoToSettingsTapped
         case notificationsRowTapped
 
         /// The screen behind a sheet is showing again, so it announces itself.
@@ -280,13 +287,24 @@ public struct SettingsFeature {
                 return .none
 
             case .healthKitRowTapped:
-                // Opens the Health app — the only sanctioned destination that
-                // actually reaches the permission toggles (Health > Profile >
-                // Apps > Pixfin). iOS exposes no deep link to that pane, and the
-                // app's own iOS Settings page has no Health section, so the
-                // row's guidance text spells out the in-Health path.
+                // With steps known to be unreadable, the Health access guide: the
+                // switch is six taps into iOS Settings, and the guide shows each one
+                // before sending the user there. Otherwise the Health app, as it
+                // always has - where a connected user manages what Pixfin reads,
+                // and where an unknown answer (a locked store) is best checked.
+                if state.stepsAccessible == false {
+                    state.healthAccessGuidePresented = true
+                    return .none
+                }
                 return .run { [openURL] _ in
                     guard let url = URL(string: "x-apple-health://") else { return }
+                    _ = await openURL(url)
+                }
+
+            case .healthAccessGuideGoToSettingsTapped:
+                state.healthAccessGuidePresented = false
+                return .run { [openURL] _ in
+                    guard let url = await HealthAccessGuideSheet.settingsURL else { return }
                     _ = await openURL(url)
                 }
 
@@ -461,6 +479,9 @@ public struct SettingsFeature {
                     properties[.granted] = .bool(granted)
                 }
                 return [.track(.init(id: .settingsHealthKitTapped, properties: properties))]
+
+            case .healthAccessGuideGoToSettingsTapped:
+                return [.track(.init(id: .settingsHealthGuideSettingsTapped))]
 
             case .notificationsRowTapped:
                 return [.track(.init(
@@ -718,6 +739,13 @@ public struct SettingsView: View {
         .sheet(item: $store.scope(\.feedback, action: \.feedback)) { childStore in
             FeedbackView(store: childStore)
         }
+        // How to turn on Steps in iOS Settings, from the Apple Health row while steps
+        // cannot be read.
+        .sheet(isPresented: $store.healthAccessGuidePresented) {
+            HealthAccessGuideSheet {
+                store.send(.healthAccessGuideGoToSettingsTapped)
+            }
+        }
     }
 
     /// The how-to the Help row opens: both kinds of widget, the Home Screen's and the Lock
@@ -780,23 +808,6 @@ struct SettingsScreenContent: View {
                 }
             }
             .accessibilityIdentifier(AccessibilityID.Settings.healthKitRow)
-
-            // Multi-step path guidance, hidden once steps are allowed (the row
-            // shows "Connected"), and while steps access is still unknown: it
-            // tells the user to allow access, which is only advice once we know
-            // something is off. iOS exposes no deep link to the Health pane.
-            if store.stepsAccessible == false {
-                Text("Settings.Permissions.HealthKit.Guidance", bundle: .module)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    // Fits one line in English but not in every language;
-                    // without this it collapses to one and tail-truncates,
-                    // cutting off the app name the path is there to give.
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
-            }
 
             SettingsRow(
                 icon: "bell.fill",

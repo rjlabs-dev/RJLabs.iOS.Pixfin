@@ -6260,61 +6260,61 @@
       }
     },
     "Onboarding.HealthKit.Disabled" : {
-      "comment" : "Explanation shown on the HealthKit screen when access was already decided and the system sheet won't reappear - the user must enable it in the Health app",
+      "comment" : "Explanation shown on the HealthKit screen when access was already decided and the system sheet won't reappear. The Open Health button under it (Onboarding.HealthKit.OpenHealth) puts up a step-by-step guide to the switch in iOS Settings, so this names the button rather than a path",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Zugriff auf Apple Health ist deaktiviert. Öffne Health und erlaube den Zugriff unter Profil > Apps > Pixfin."
+            "value" : "Der Zugriff auf Apple Health ist deaktiviert. Tippe auf „Health öffnen“, um zu sehen, wie du Schritte für Pixfin aktivierst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health access is off. Open Health, then allow access under Profile > Apps > Pixfin."
+            "value" : "Apple Health access is off. Tap Open Health to see how to turn on Steps for Pixfin."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El acceso a la app Salud está desactivado. Abre Salud y autoriza el acceso en Perfil > Apps > Pixfin."
+            "value" : "El acceso a la app Salud está desactivado. Toca «Abrir Salud» para ver cómo activar los pasos para Pixfin."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accès à Apple Santé est désactivé. Ouvrez Santé, puis autorisez l’accès dans Profil > Apps > Pixfin."
+            "value" : "L’accès à Apple Santé est désactivé. Touchez « Ouvrir Santé » pour voir comment activer les pas pour Pixfin."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accesso a Salute è disattivato. Apri Salute e autorizza l’accesso in Profilo > App > Pixfin."
+            "value" : "L’accesso a Salute è disattivato. Tocca «Apri Salute» per vedere come attivare i passi per Pixfin."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ヘルスケアへのアクセスがオフです。ヘルスケアを開き、「プロフィール」＞「App」＞「Pixfin」でアクセスを許可してください。"
+            "value" : "ヘルスケアへのアクセスがオフです。「ヘルスケアを開く」をタップすると、Pixfin の歩数をオンにする方法が表示されます。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O acesso ao Apple Saúde está desativado. Abra o app Saúde e autorize o acesso em Perfil > Apps > Pixfin."
+            "value" : "O acesso ao Apple Saúde está desativado. Toque em Abrir o Saúde para ver como ativar os passos para o Pixfin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 健康的访问权限已关闭。请打开「健康」，在「个人资料」>「App」>「Pixfin」中允许访问。"
+            "value" : "Apple 健康的访问权限已关闭。轻点下方按钮，看看如何为 Pixfin 打开步数。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 健康的存取權限已關閉。請打開「健康」，然後在「個人資料」>「App」>「Pixfin」中允許存取。"
+            "value" : "Apple 健康的存取權限已關閉。點一下下方按鈕，看看如何為 Pixfin 開啟步數。"
           }
         }
       }
@@ -10736,61 +10736,61 @@
       }
     },
     "Onboarding.Plan.NoSteps.Subtitle" : {
-      "comment" : "The plan page on iPhone, under 'Pixfin can't see your steps yet'. First why it matters - the creature grows only with steps - then the exact place to turn Steps on in the Health app, then the reward: the page will show how fast their creature would grow at the pace they walk. Use each locale's own names for the Health app and its Profile > Apps screens, as Onboarding.HealthKit.Disabled does, and the companion word from Paywall.Benefit.Species.Title. An 'Open Health' button and a quiet 'Not now' follow.",
+      "comment" : "The plan page on iPhone, under 'Pixfin can't see your steps yet'. First why it matters - the creature grows only with steps - then that Steps has to be turned on for Pixfin, then the reward: the page will show how fast their creature would grow at the pace they walk. No path: the 'Open Health' button under it puts up a step-by-step guide. Use the companion word from Paywall.Benefit.Species.Title. An 'Open Health' button and a quiet 'Not now' follow.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Begleiter wächst nur mit deinen Schritten. Aktiviere Schritte unter Health > Profil > Apps > Pixfin, dann zeigen wir dir, wie schnell er in deinem Tempo wachsen würde."
+            "value" : "Dein Begleiter wächst nur mit deinen Schritten. Aktiviere Schritte für Pixfin, dann zeigen wir dir, wie schnell er in deinem Tempo wachsen würde."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your companion only grows as you walk. Turn on Steps in Health > Profile > Apps > Pixfin, and we'll show you how fast it would grow at your pace."
+            "value" : "Your companion only grows as you walk. Turn on Steps for Pixfin, and we'll show you how fast it would grow at your pace."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero solo crece cuando caminas. Activa Pasos en Salud > Perfil > Apps > Pixfin y te mostraremos lo rápido que crecería a tu ritmo."
+            "value" : "Tu compañero solo crece cuando caminas. Activa los pasos para Pixfin y te mostraremos lo rápido que crecería a tu ritmo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre compagnon ne grandit que lorsque vous marchez. Activez les pas dans Santé > Profil > Apps > Pixfin, et nous vous montrerons à quelle vitesse il grandirait à votre rythme."
+            "value" : "Votre compagnon ne grandit que lorsque vous marchez. Activez les pas pour Pixfin, et nous vous montrerons à quelle vitesse il grandirait à votre rythme."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo compagno cresce solo quando cammini. Attiva i passi in Salute > Profilo > App > Pixfin e ti mostreremo quanto velocemente crescerebbe al tuo ritmo."
+            "value" : "Il tuo compagno cresce solo quando cammini. Attiva i passi per Pixfin e ti mostreremo quanto velocemente crescerebbe al tuo ritmo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相棒は歩いた分だけ育ちます。「ヘルスケア」＞「プロフィール」＞「App」＞「Pixfin」で歩数をオンにすると、あなたのペースで相棒がどれくらいで大人になるかをお見せします。"
+            "value" : "相棒は歩いた分だけ育ちます。Pixfin の歩数をオンにすると、あなたのペースで相棒がどれくらいで大人になるかをお見せします。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu companheiro só cresce quando você caminha. Ative Passos em Saúde > Perfil > Apps > Pixfin e mostraremos com que rapidez ele cresceria no seu ritmo."
+            "value" : "Seu companheiro só cresce quando você caminha. Ative os passos para o Pixfin e mostraremos com que rapidez ele cresceria no seu ritmo."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的伙伴只会随着你走路而成长。在「健康」>「个人资料」>「App」>「Pixfin」中打开步数，我们就会告诉你，按你的节奏，伙伴多久能长大。"
+            "value" : "你的伙伴只会随着你走路而成长。为 Pixfin 打开步数，我们就会告诉你，按你的节奏，伙伴多久能长大。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的夥伴只會隨著你走路而成長。在「健康」>「個人資料」>「App」>「Pixfin」中開啟步數，我們就會告訴你，照你的節奏，夥伴多久能長大。"
+            "value" : "你的夥伴只會隨著你走路而成長。為 Pixfin 開啟步數，我們就會告訴你，照你的節奏，夥伴多久能長大。"
           }
         }
       }

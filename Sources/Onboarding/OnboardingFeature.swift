@@ -222,6 +222,11 @@ public struct OnboardingFeature {
         /// the appear/foreground probe (Apple hides read-auth, so it can't be read directly —
         /// `requestStatusForAuthorization` reports whether the sheet would appear).
         var healthKitAccessBlocked: Bool
+        /// Whether the Health access guide (`HealthAccessGuideSheet`) is up, over the blocked
+        /// Health page or the plan page's no-steps ask: how to turn on Steps for Pixfin in iOS
+        /// Settings. Put up by "Open Health", taken down by its Go to Settings, its close button
+        /// or a swipe. The foreground re-read on the way back is what moves the page on.
+        var showsHealthAccessGuide = false
         var isRequestingPermission: Bool
         /// The reader's last week of walking, once read. `nil` until then, and after a
         /// read with nothing honest to say (see `StepPace`), when the plan page sets the plan
@@ -613,10 +618,14 @@ public struct OnboardingFeature {
         /// The building page has held at 100% for `PlanLoader.finishHold`, every row ticked:
         /// the tour moves on to the plan page.
         case planLoaderFinished
-        /// Health access was previously decided, so `requestAuthorization()` can't re-prompt —
-        /// open the Health app (the only place to re-enable; iOS Settings has no Health pane).
-        /// Sent from the blocked Health screen and from the plan page when no steps came back.
+        /// Health access was previously decided, so `requestAuthorization()` can't re-prompt -
+        /// "Open Health" puts up the guide to the switch in iOS Settings (Pixfin's own page there
+        /// carries a Health row). Sent from the blocked Health screen and from the plan page when
+        /// no steps came back.
         case openHealthSettingsTapped
+        /// The Health access guide's Go to Settings: takes the guide down and opens Pixfin's page
+        /// in iOS Settings.
+        case healthAccessGuideGoToSettingsTapped
         /// Whether notifications are allowed has been read, on the way to the reminders page
         /// from the walk-time page's Continue. The tour moves when it lands, so the page arrives
         /// offering what it can do.
@@ -1418,11 +1427,17 @@ public struct OnboardingFeature {
                 return leaveHealthKitPage(&state, readable: state.healthKitConnected)
 
             case .openHealthSettingsTapped:
-                // Access is already decided, so the sheet won't reappear — send the user to the
-                // Health app (iOS Settings has no per-app Health pane). The foreground refresh
-                // re-checks readability and clears the blocked state if they grant it and return.
+                // Access is already decided, so Health's sheet won't reappear - explain the
+                // switch in iOS Settings before sending the reader there.
+                state.showsHealthAccessGuide = true
+                return .none
+
+            case .healthAccessGuideGoToSettingsTapped:
+                // The foreground refresh re-checks readability and clears the blocked state if
+                // they turn Steps on and return.
+                state.showsHealthAccessGuide = false
                 return .run { [openURL] _ in
-                    guard let url = URL(string: "x-apple-health://") else { return }
+                    guard let url = await HealthAccessGuideSheet.settingsURL else { return }
                     _ = await openURL(url)
                 }
 
@@ -1842,6 +1857,11 @@ public struct OnboardingFeature {
 
             case .openHealthSettingsTapped:
                 return [Self.event(.onboardingHealthKitSettingsOpened, state: state, [
+                    .step: .string(state.step.analyticsName),
+                ])]
+
+            case .healthAccessGuideGoToSettingsTapped:
+                return [Self.event(.onboardingHealthGuideSettingsTapped, state: state, [
                     .step: .string(state.step.analyticsName),
                 ])]
 
