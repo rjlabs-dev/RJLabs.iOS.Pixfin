@@ -14,7 +14,8 @@ import SwiftUI
 /// page's pitch in under two seconds; a question cannot be skimmed.
 ///
 /// **Laid out like a question page, with the picture above the rows**: the title at the top
-/// leading edge (`OnboardingPageHeader`), then the tile and the rows centred in the room left,
+/// leading edge (`OnboardingPageHeader`), then the tile and the rows with the room left shared
+/// evenly above the tile, between it and the rows, and under them,
 /// scrolling when there is none - which, by estimate, is every phone short of the 6.9-inch
 /// ones. The tile takes the page's whole width, as it did on the widget page, and keeps the
 /// forward button's margins inside it (`OnboardingPitchArt.canvasSize`).
@@ -115,17 +116,21 @@ struct OnboardingPlacementScreen: View {
 
                 Spacer(minLength: OnboardingQuestionMetrics.headerGap)
 
-                VStack(spacing: Metrics.artGap) {
-                    if showsPicture {
-                        tile(pictureScale: pictureScale)
-                    }
-                    rows
+                if showsPicture {
+                    tile(pictureScale: pictureScale)
+
+                    // A spacer of its own rather than a fixed gap, so the tile is centred in
+                    // the water between the title and the rows instead of sitting on the rows
+                    // with the spare room all above it, which on an iPad was most of the page.
+                    Spacer(minLength: Metrics.artGap)
                 }
+
+                rows
 
                 Spacer(minLength: OnboardingQuestionMetrics.bottomGap)
             }
-            // At least as tall as the page, so the two spacers share out the room left under
-            // the title and the tile and the rows sit in the middle of it.
+            // At least as tall as the page, so the spacers share out the room left under the
+            // title: the same water above the tile, between it and the rows, and under them.
             .frame(minHeight: viewportHeight, alignment: .top)
         }
         .scrollBounceBehavior(.basedOnSize)
