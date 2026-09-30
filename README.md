@@ -936,6 +936,8 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 
 **Page three's companion is out of its tank**: the adult the carousel drew, at the size it drew it, floating in its own water on the tank's swim and answering a tap and a double tap as the tank's creature does, counted as the meet and rating pages' touches are. It shrinks as the keyboard rises, and gives its room up where too little is left.
 
+**On an iPad the Health page says where the steps come from**, under its line and before the request: an iPad has no step counter, so the reader needs an iPhone or Apple Watch on the same Apple Account, which the Health app syncs to the iPad (`Onboarding.HealthKit.Pad`). The plan page's no-steps ask says the same after it.
+
 **The meet page's bar** is a first tank's own steps bar under the reader's companion: dragging it grows the companion a stage at a time, each stage-up waiting for the last as on the tank (§3.7.2), a drag back swaps the earlier stage in at once, and nothing is kept.
 
 **The plan page's *"8,000 steps a day by …"* and its *How we set it* are the Progress tab's too**: one sentence and one disclosure in `SharedUI` (`WalkPlanWords`), which the tab's Your plan card (§3.19) says every day after, counted from the day it is read.

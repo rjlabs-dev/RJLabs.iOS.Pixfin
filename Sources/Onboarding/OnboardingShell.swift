@@ -36,7 +36,7 @@ struct OnboardingScreenContent: View {
     /// and on page one holds its phone still, crossfading its screen instead of swinging it.
     let reduceMotion: Bool
 
-    /// Forces the plan page's iPad wording in snapshots. `nil` reads the real device,
+    /// Forces the Health and plan pages' iPad wording in snapshots. `nil` reads the real device,
     /// which is what ships - the simulator running the suite must not decide which string
     /// is under test.
     let forcedIsPad: Bool?
@@ -368,7 +368,11 @@ struct OnboardingScreenContent: View {
         case .healthKit:
             // The name the tour kept, or in the Settings replay the running tank's creature's,
             // which is the one the steps would grow there.
-            OnboardingHealthKitScreen(name: store.readersCompanionName, focusedStep: $focusedStep)
+            OnboardingHealthKitScreen(
+                name: store.readersCompanionName,
+                focusedStep: $focusedStep,
+                forcedIsPad: forcedIsPad
+            )
         case .walkTime:
             // One answer, and a time with it: the chosen row draws the time picker in its
             // caption's place, set to the time the reader keeps. The line under the title says

@@ -6379,6 +6379,66 @@
         }
       }
     },
+    "Onboarding.HealthKit.Pad" : {
+      "comment" : "Onboarding, the Health page on iPad only - a line under 'We'll read your steps from Apple Health...' (Onboarding.HealthKit.Subtitle %@), beside an iPad icon, before the reader is asked for access. An iPad has no step counter of its own, so the reader needs an iPhone or Apple Watch that counts their steps, on the same Apple Account, and the Health app syncs those steps to the iPad. Say that plainly. Use each locale's own name for the Health app and for 'Apple Account', and match Onboarding.Plan.NoSteps.Pad in wording where the two overlap.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das iPad kann selbst keine Schritte zählen. Du brauchst ein iPhone oder eine Apple Watch, die deine Schritte zählt und mit demselben Apple Account angemeldet ist – die Health-App synchronisiert sie auf dieses iPad."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad can't count steps on its own. You'll need an iPhone or Apple Watch that counts your steps, signed in to the same Apple Account - the Health app syncs them to this iPad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El iPad no puede contar pasos por sí solo. Necesitarás un iPhone o un Apple Watch que cuente tus pasos, con la misma cuenta de Apple: la app Salud los sincroniza con este iPad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’iPad ne peut pas compter vos pas lui-même. Il vous faut un iPhone ou une Apple Watch qui compte vos pas, connecté au même compte Apple : l’app Santé les synchronise avec cet iPad."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’iPad non può contare i passi da solo. Ti serve un iPhone o un Apple Watch che conti i tuoi passi, con lo stesso Apple Account: l’app Salute li sincronizza su questo iPad."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad だけでは歩数を計測できません。同じ Apple Account でサインインした、歩数を計測する iPhone または Apple Watch が必要です。歩数は「ヘルスケア」App からこの iPad に同期されます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iPad não conta passos sozinho. Você vai precisar de um iPhone ou Apple Watch que conte seus passos, com a mesma Conta Apple: o app Saúde os sincroniza com este iPad."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 本身无法计步。你需要一部登录同一 Apple 账户、能记录步数的 iPhone 或 Apple Watch，「健康」App 会把步数同步到这台 iPad。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 本身無法計步。你需要一部登入同一 Apple 帳號、能記錄步數的 iPhone 或 Apple Watch，「健康」App 會把步數同步到這台 iPad。"
+          }
+        }
+      }
+    },
     "Onboarding.HealthKit.Subtitle %@" : {
       "comment" : "Onboarding, the Health page - the line under its title 'Let %@ see your steps' (Onboarding.HealthKit.Title %@). %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. It reads them for two things, in this order: to set the reader's daily step plan - the plan the first page promises ('A plan made for you', Onboarding.Concept.Plan.Label) and the plan page shows as 'Your plan: 4,800 steps a day' (Onboarding.Plan.Title %@), so use those lines' word for 'plan' - and to grow the companion the title names. Use each locale's own name for the Health app, as the other Health strings do. The name has no grammatical gender, so nothing may agree with it. In Japanese and Chinese, keep a space between the name and the characters beside it. Onboarding.HealthKit.Subtitle.NoName is the same line with 'your creature' in the name's place: keep the two the same apart from that.",
       "extractionState" : "manual",

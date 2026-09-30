@@ -2914,6 +2914,11 @@ public struct OnboardingView: View {
 /// "your creature". Apple's own sheet after it cannot say the name either way: its purpose
 /// string is fixed in the app's Info.plist.
 ///
+/// **On an iPad it says where the steps come from.** An iPad has no step counter, so a reader
+/// on one gets steps only from an iPhone or Apple Watch on the same Apple Account, synced
+/// through Health. Said here, before the request, rather than only on the plan page after it,
+/// so the reader knows what Allow will and will not bring.
+///
 /// **It scrolls only when it must**, the meet page's rule: its copy carries a name of up to
 /// 32 characters, twice, which a larger text size can push past the page.
 struct OnboardingHealthKitScreen: View {
@@ -2921,6 +2926,8 @@ struct OnboardingHealthKitScreen: View {
     /// The name to say, or `nil` for the page's no-name copy.
     let name: String?
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
+    /// Forces the iPad line in snapshots. `nil` reads the real device, which is what ships.
+    var forcedIsPad: Bool? = nil
 
     var body: some View {
         ViewThatFits(in: .vertical) {
@@ -2959,10 +2966,58 @@ struct OnboardingHealthKitScreen: View {
                     .sceneOverlayForegroundStyle(secondary: true)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
+
+                if isPad {
+                    padNote
+                        .padding(.horizontal, 32)
+                        .padding(.top, 8)
+                }
             }
 
             Spacer()
         }
+    }
+
+    /// The iPad line, on a clear glass card drawn as the "how it helps" cards are
+    /// (`OnboardingHowItHelpsCard`): the icon in the question rows' disc, the words semibold
+    /// and at full brightness. The card sets it apart from the subtitle by shape and weight
+    /// rather than by colour, since an accent colour's contrast rises and falls with the water
+    /// behind it. Capped in width so it reads as a note, not a banner, on the widest iPad.
+    private var padNote: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        return HStack(spacing: 12) {
+            Image(systemName: "ipad")
+                .font(.title3)
+                .symbolRenderingMode(.hierarchical)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(.quaternary))
+                .accessibilityHidden(true)
+
+            Text("Onboarding.HealthKit.Pad", bundle: .module)
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .sceneOverlayForegroundStyle()
+        .padding(16)
+        .frame(maxWidth: 560)
+        .glassSurface(in: shape, clear: true)
+        .overlay {
+            shape.strokeBorder(Color.secondary.opacity(0.2), lineWidth: 0.5)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The iPad line's device check, read here rather than threaded through state because it is
+    /// a device constant, as the plan page's is.
+    private var isPad: Bool {
+        if let forcedIsPad { return forcedIsPad }
+        #if os(iOS)
+        return UIDevice.current.userInterfaceIdiom == .pad
+        #else
+        return false
+        #endif
     }
 
     /// "Let Pip see your steps", or "Connect Health" with no name. The name is the reader's own
