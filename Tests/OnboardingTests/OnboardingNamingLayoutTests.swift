@@ -111,6 +111,24 @@ struct OnboardingNamingLayoutTests {
         #expect(abs(plan.gapAboveBlock - below) < 0.001)
     }
 
+    /// The block decides where the field goes, and the creature is drawn midway between the
+    /// header and the field, rather than sitting on the field with the spare room above it.
+    @Test("the creature is centred between the header and the field")
+    func creatureCentredBetweenHeaderAndField() {
+        let plan = NamingLayout.plan(
+            pageHeight: 1_000,
+            headerHeight: Self.header,
+            fieldHeight: Self.field,
+            width: Self.width,
+            creature: Self.round
+        )
+        let fieldTop = plan.gapAboveBlock + plan.creature.height + NamingLayout.Metrics.creatureGap
+        let below = fieldTop - plan.gapAboveCreature - plan.creature.height
+        #expect(plan.creature == Self.round)
+        #expect(abs(plan.gapAboveCreature - below) < 0.001)
+        #expect(plan.gapAboveCreature > NamingLayout.Metrics.creatureGap)
+    }
+
     /// A creature shrunk to the room left fills the page exactly, and rounding can put the block
     /// a hair past it. That is not a page with anything to scroll, and a page that scrolls clips
     /// the creature's bubbles at the top band.
@@ -142,6 +160,7 @@ struct OnboardingNamingLayoutTests {
         )
         #expect(plan.creature == .zero)
         #expect(plan.gapAboveBlock == NamingLayout.Metrics.headerGap)
+        #expect(plan.gapAboveCreature == plan.gapAboveBlock)
         #expect(plan.height == NamingLayout.Metrics.topPadding + 400 + NamingLayout.Metrics.headerGap + 90 + NamingLayout.Metrics.bottomGap)
         #expect(NamingLayout.scrolls(contentHeight: plan.height, pageHeight: 344))
     }

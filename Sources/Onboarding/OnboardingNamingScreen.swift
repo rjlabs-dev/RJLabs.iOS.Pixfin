@@ -24,7 +24,7 @@ import SwiftUI
 ///
 /// **Laid out like a question page**: the title at the top leading edge and the line under
 /// it (`OnboardingPageHeader`), then the creature and the field as one block, centred in the
-/// room left. Its Continue is the shell's, in the pinned bar, which rides above the
+/// room left, and the creature centred between the header and the field. Its Continue is the shell's, in the pinned bar, which rides above the
 /// keyboard. The keyboard itself is raised by the shell a beat after the page arrives, and
 /// taken down when it leaves (`OnboardingScreenContent`), since the focus it moves is the
 /// shell's.
@@ -175,8 +175,11 @@ struct OnboardingNamingScreen: View {
 /// drawing - a small phone with the keyboard up - it gives its room up altogether, and the
 /// field and the title keep theirs.
 ///
-/// **The block hugs the creature**, as the meet page's does: the picture is exactly the
-/// creature's size, so a long, flat animal sits as close to its field as a round one.
+/// **The block places the field; the creature is centred above it.** The creature and the
+/// field are centred as one block to decide where the field goes, and the creature is then
+/// drawn midway between the header and the field, so the water above it matches the water
+/// below. Centring the block alone left the creature sitting on its field with the page's
+/// spare room all above it, which on an iPad was most of the screen.
 ///
 /// **A layout of its own because of the order the room is worked out in.** The creature's size
 /// depends on how tall the header and the field turn out at this width and text size, and
@@ -214,8 +217,12 @@ struct OnboardingNamingLayout: Layout {
         /// The creature as the page draws it; `.zero` once it has given its room up.
         var creature: CGSize
         var fieldHeight: CGFloat
-        /// The room between the header and the creature (or the field, with no creature).
+        /// The room between the header and the creature (or the field, with no creature), were
+        /// the two drawn as one block. It decides where the field goes.
         var gapAboveBlock: CGFloat
+        /// The room between the header and the creature as drawn: half the room between the
+        /// header and the field that the creature leaves, so it is centred between the two.
+        var gapAboveCreature: CGFloat
         /// The page's height: the viewport's, or more where its content needs more, and
         /// then it scrolls.
         var height: CGFloat
@@ -281,11 +288,15 @@ struct OnboardingNamingLayout: Layout {
         // rounding error, so the room holds both.
         let room = height - Metrics.topPadding - headerHeight - block
         let above = min(max(room / 2, Metrics.headerGap), room - Metrics.bottomGap)
+        // Between the header and the field the creature leaves `above` plus `creatureGap`,
+        // shared evenly on either side of it.
+        let aboveCreature = drawn.height > 0 ? (above + Metrics.creatureGap) / 2 : above
         return Plan(
             headerHeight: headerHeight,
             creature: drawn,
             fieldHeight: fieldHeight,
             gapAboveBlock: above,
+            gapAboveCreature: aboveCreature,
             height: height
         )
     }
@@ -314,13 +325,14 @@ struct OnboardingNamingLayout: Layout {
             at: CGPoint(x: bounds.minX, y: y),
             proposal: ProposedViewSize(width: bounds.width, height: page.headerHeight)
         )
-        y += page.headerHeight + page.gapAboveBlock
+        y += page.headerHeight
 
         picture.place(
-            at: CGPoint(x: bounds.midX, y: y),
+            at: CGPoint(x: bounds.midX, y: y + page.gapAboveCreature),
             anchor: .top,
             proposal: ProposedViewSize(page.creature)
         )
+        y += page.gapAboveBlock
         if page.creature.height > 0 {
             y += page.creature.height + Metrics.creatureGap
         }
