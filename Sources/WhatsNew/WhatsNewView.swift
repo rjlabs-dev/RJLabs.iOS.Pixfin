@@ -214,9 +214,14 @@ private struct Illustration: View {
     /// Roughly the widest phone, and a cap rather than a width: on a phone the
     /// card is narrower than this and the figure simply fills it, while on an
     /// iPad the card runs past 900pt and an uncapped figure would be a poster
-    /// rather than an illustration. Leading rather than centred, because every
-    /// other thing in the card is leading-aligned and a lone centred block
-    /// reads as a different kind of content.
+    /// rather than an illustration.
+    ///
+    /// Centred in the card once the cap binds. It was leading first, on the
+    /// argument that everything else in the card is leading-aligned, but on an
+    /// iPad that put the figure against the card's edge with more than half the
+    /// card empty beside it, which reads as a layout that failed to stretch
+    /// rather than a picture placed on purpose. On a phone the two are the same,
+    /// since the figure fills the card either way.
     private static let maxWidth: CGFloat = 420
 
     var body: some View {
@@ -230,7 +235,7 @@ private struct Illustration: View {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(Color.black.opacity(0.08))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity)
             // Decorative: the row's own title and description say what the
             // change is, in every language, which a screenshot cannot.
             .accessibilityHidden(true)
