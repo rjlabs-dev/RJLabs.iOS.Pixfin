@@ -3661,7 +3661,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// that actually span the screen, so every creature rests in the same place on
     /// every tank.
     ///
-    /// **What that accepts:** the button is a 56pt circle pinned to the leading
+    /// **What that accepts:** the button is a 56pt circle pinned to the trailing
     /// edge with open water either side of it, so the creature can now pass behind
     /// it - a tall one at rest, or any of them on a dart, which travels 80pt. If
     /// that reads badly on device, the fix is to shrink the band by the button's
@@ -3694,11 +3694,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 } action: { pillsBottomY = $0; pushCreatureBand() }
             Spacer(minLength: 8)
             // The morph button sits on its own row above the steps bar,
-            // leading-aligned, rather than floating beside the creature. It used
-            // to balance the water FAB on the far side of this row; with the FAB
-            // gone the row holds it alone, and a species with no morph on offer
-            // has no row at all.
-            VStack(alignment: .leading, spacing: 24) {
+            // trailing-aligned, rather than floating beside the creature. It sat
+            // at the leading end while the water FAB held the trailing one, and
+            // took the FAB's corner once the row held it alone. A species with no
+            // morph on offer has no row at all.
+            VStack(alignment: .trailing, spacing: 24) {
                 if store.showsMorphButton {
                     // The creature in the tank, morph and all - the same
                     // `variantID` the scene draws its sprite from.

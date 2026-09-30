@@ -80,7 +80,7 @@ struct TankFeatureSnapshotTests {
     ///
     /// A fixed 56pt circle now, so it cannot overflow the way the labelled
     /// capsule it replaced could - what the baseline pins is that it is there at
-    /// all, that it sits leading-aligned on its own row above the bar, and that
+    /// all, that it sits trailing-aligned on its own row above the bar, and that
     /// the art differs between the two states, since the art is the only thing
     /// left saying which morph this is.
     ///

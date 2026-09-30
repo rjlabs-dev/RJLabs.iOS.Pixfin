@@ -152,7 +152,7 @@ struct OnboardingConceptTankScreen: View {
         VStack(spacing: 12) {
             topRow
             Spacer(minLength: 8)
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .trailing, spacing: 24) {
                 morphButton
                 panel
             }
