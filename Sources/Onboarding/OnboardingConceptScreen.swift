@@ -10,6 +10,12 @@ import UIKit
 /// wheel, three dots under it, and a label and headline under those that crossfade as it turns.
 /// Get started and the way out for somebody who already pays are in the shell's pinned bar below.
 ///
+/// **On an iPad it is an iPad** (`device`): the reader's own kind of device, drawn round the app's
+/// iPad layouts - its tab bar across the top, the Progress tab and the Gallery at their tops under
+/// their large titles - and under the iPad's status bar, with today's date in it. Everything that
+/// differs by device goes through `MockupDevice` and `OnboardingConceptChrome`, which is where the
+/// next device joins.
+///
 /// **The reference app's first page, measured off its recording.** The phone stands on a wheel
 /// whose hub is far below it and turns every two and a half seconds, always the same way round:
 /// the phone swings out down and to the left while the next swings in from the right and settles
@@ -38,13 +44,17 @@ struct OnboardingConceptScreen: View {
 
     /// How many times the wheel has turned on this visit (`OnboardingFeature.State.conceptTurns`).
     let turns: Int
-    /// Holds the phone still, crossfading its screen instead of swinging it.
+    /// Holds the device still, crossfading its screen instead of swinging it.
     let reduceMotion: Bool
-    /// The moment the phone's screens are dated from: the clock, or a snapshot's pinned day
+    /// The moment the device's screens are dated from: the clock, or a snapshot's pinned day
     /// (`OnboardingScreenContent.forcedToday`).
     let now: Date
-    /// The whole screen's height, safe areas included: the most the phone may take is half of it,
-    /// and the ground runs this far on under the page, past the pinned bar and the home indicator.
+    /// The device drawn: the reader's own (`MockupDevice.current`), or a snapshot's pinned one
+    /// (`OnboardingScreenContent.forcedDevice`).
+    let device: MockupDevice
+    /// The whole screen's height, safe areas included: the most the device may take is half of
+    /// it, and the ground runs this far on under the page, past the pinned bar and the home
+    /// indicator.
     let fullScreenHeight: CGFloat
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
     /// Turns the wheel for as long as the call lasts. The page's task holds it, so it ends with
@@ -62,9 +72,9 @@ struct OnboardingConceptScreen: View {
             if dynamicTypeSize.isAccessibilitySize {
                 wordsOnly
             } else {
-                OnboardingConceptLayout(fullScreenHeight: fullScreenHeight) {
+                OnboardingConceptLayout(fullScreenHeight: fullScreenHeight, device: device) {
                     OnboardingConceptGround()
-                    OnboardingConceptWheel(turns: turns, reduceMotion: reduceMotion, now: now)
+                    OnboardingConceptWheel(turns: turns, reduceMotion: reduceMotion, now: now, device: device)
                     OnboardingConceptDots(turns: turns)
                     OnboardingConceptCopy(turns: turns, focusedStep: focusedStep, onStep: onStep)
                 }
@@ -105,20 +115,26 @@ struct OnboardingConceptScreen: View {
 // MARK: - The layout
 
 /// Page one's layout, from the bottom up: the words just above the pinned bar, the dots above
-/// them, and the phone in what is left, centred there and allowed up into the empty band at the
-/// top of the tour, which page one draws no chrome in. The ground's crest crosses the phone a
+/// them, and the device in what is left, centred there and allowed up into the empty band at the
+/// top of the tour, which page one draws no chrome in. The ground's crest crosses the device a
 /// quarter of the way up from its foot, and the ground runs on below the page.
 ///
 /// **Its subviews, in order**: the ground, the wheel, the dots and the words. That is also the
-/// order they are drawn in, back to front, so a swinging phone passes over the ground and behind
+/// order they are drawn in, back to front, so a swinging device passes over the ground and behind
 /// the words.
 ///
-/// **The phone is dropped rather than squeezed** below `Metrics.minimumPhoneHeight`: the wheel and
-/// the dots are offered no height at all, which each of them draws as nothing.
+/// **The device is dropped rather than squeezed** below `Metrics.minimumDeviceHeight`: the wheel
+/// and the dots are offered no height at all, which each of them draws as nothing.
+///
+/// **Sized by the device's own proportions** (`MockupDevice.size`): the same share of the screen
+/// and the same margins whatever it is, so an iPad's squarer drawing comes out as tall as a phone's
+/// would on that screen, and wider.
 struct OnboardingConceptLayout: Layout {
 
     /// The whole screen's height, safe areas included (`OnboardingConceptScreen.fullScreenHeight`).
     let fullScreenHeight: CGFloat
+    /// The device drawn, whose proportions the wheel's room is shaped to.
+    let device: MockupDevice
 
     enum Metrics {
         /// The space between the words and the pinned bar's first control.
@@ -126,24 +142,24 @@ struct OnboardingConceptLayout: Layout {
         /// The dots, and the space between them and the words.
         static let dotsHeight: CGFloat = 8
         static let dotsGap: CGFloat = 18
-        /// The least space between the phone's foot and the dots.
-        static let phoneGap: CGFloat = 28
-        /// How far above the page the phone may rise: into the tour's top band, which page one
+        /// The least space between the device's foot and the dots.
+        static let deviceGap: CGFloat = 28
+        /// How far above the page the device may rise: into the tour's top band, which page one
         /// draws nothing in, to a little below the status bar - the reference's phone starts just
         /// under it.
         static let topRise: CGFloat = 30
-        /// The margin either side of a phone as wide as the page allows.
+        /// The margin either side of a device as wide as the page allows.
         static let sideMargin: CGFloat = 24
-        /// The most of the whole screen's height the phone takes: a little more than the
+        /// The most of the whole screen's height the device takes: a little more than the
         /// reference's, whose phone is 46% of its screen.
         static let screenShare: CGFloat = 0.5
-        /// Below this the phone is too small to show a screen anybody could read, and the page
+        /// Below this the device is too small to show a screen anybody could read, and the page
         /// shows the words alone.
-        static let minimumPhoneHeight: CGFloat = 220
-        /// Where the ground's crest crosses the phone, as a share of the phone's height from its
+        static let minimumDeviceHeight: CGFloat = 220
+        /// Where the ground's crest crosses the device, as a share of the device's height from its
         /// top: a quarter of the way up from its foot, as the reference's does.
         static let crestShare: CGFloat = 0.74
-        /// Where the crest is with no phone above it, above the dots.
+        /// Where the crest is with no device above it, above the dots.
         static let crestAboveDots: CGFloat = 40
         /// Where the crest is at accessibility text sizes, where the page is the words alone.
         static let wordsOnlyCrestTop: CGFloat = 16
@@ -151,11 +167,11 @@ struct OnboardingConceptLayout: Layout {
 
     /// Where everything goes on a page `pageSize` big, with words `copyHeight` tall.
     struct Plan: Equatable {
-        /// The phone's top edge, from the page's top - negative where it rises into the band.
-        var phoneTop: CGFloat
-        var phoneHeight: CGFloat
-        /// Whether the phone and the dots are drawn at all.
-        var showsPhone: Bool
+        /// The device's top edge, from the page's top - negative where it rises into the band.
+        var deviceTop: CGFloat
+        var deviceHeight: CGFloat
+        /// Whether the device and the dots are drawn at all.
+        var showsDevice: Bool
         var dotsTop: CGFloat
         var copyTop: CGFloat
         /// The top of the ground's crest, at the middle of the page.
@@ -164,26 +180,26 @@ struct OnboardingConceptLayout: Layout {
         var groundHeight: CGFloat
     }
 
-    static func plan(pageSize: CGSize, copyHeight: CGFloat, fullScreenHeight: CGFloat) -> Plan {
+    static func plan(pageSize: CGSize, copyHeight: CGFloat, fullScreenHeight: CGFloat, device: MockupDevice) -> Plan {
         let copyTop = pageSize.height - Metrics.bottomGap - copyHeight
         let dotsTop = copyTop - Metrics.dotsGap - Metrics.dotsHeight
-        let lowest = dotsTop - Metrics.phoneGap
+        let lowest = dotsTop - Metrics.deviceGap
         let highest = -Metrics.topRise
         let available = max(0, lowest - highest)
-        let drawing = PhoneMockupGeometry.size
+        let drawing = device.size
         let byWidth = max(0, pageSize.width - 2 * Metrics.sideMargin) * drawing.height / drawing.width
         let height = min(available, fullScreenHeight * Metrics.screenShare, byWidth, drawing.height)
-        let showsPhone = height >= Metrics.minimumPhoneHeight
+        let showsDevice = height >= Metrics.minimumDeviceHeight
         // Centred in the room it has, so a tall screen's spare height goes above it and below it
         // alike rather than all into the water over it.
-        let phoneTop = highest + (available - height) / 2
-        let crestTop = showsPhone
-            ? phoneTop + height * Metrics.crestShare
+        let deviceTop = highest + (available - height) / 2
+        let crestTop = showsDevice
+            ? deviceTop + height * Metrics.crestShare
             : dotsTop - Metrics.crestAboveDots
         return Plan(
-            phoneTop: phoneTop,
-            phoneHeight: showsPhone ? height : 0,
-            showsPhone: showsPhone,
+            deviceTop: deviceTop,
+            deviceHeight: showsDevice ? height : 0,
+            showsDevice: showsDevice,
             dotsTop: dotsTop,
             copyTop: copyTop,
             crestTop: crestTop,
@@ -202,7 +218,12 @@ struct OnboardingConceptLayout: Layout {
         let dots = subviews[2]
         let copy = subviews[3]
         let copyHeight = copy.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
-        let plan = Self.plan(pageSize: bounds.size, copyHeight: copyHeight, fullScreenHeight: fullScreenHeight)
+        let plan = Self.plan(
+            pageSize: bounds.size,
+            copyHeight: copyHeight,
+            fullScreenHeight: fullScreenHeight,
+            device: device
+        )
 
         func place(_ subview: LayoutSubview, top: CGFloat, height: CGFloat) {
             subview.place(
@@ -212,8 +233,8 @@ struct OnboardingConceptLayout: Layout {
             )
         }
         place(ground, top: plan.crestTop, height: plan.groundHeight)
-        place(wheel, top: plan.phoneTop, height: plan.phoneHeight)
-        place(dots, top: plan.dotsTop, height: plan.showsPhone ? Metrics.dotsHeight : 0)
+        place(wheel, top: plan.deviceTop, height: plan.deviceHeight)
+        place(dots, top: plan.dotsTop, height: plan.showsDevice ? Metrics.dotsHeight : 0)
         place(copy, top: plan.copyTop, height: copyHeight)
     }
 }
@@ -228,7 +249,7 @@ struct OnboardingConceptLayout: Layout {
 /// any wider would paint over the page coming in beside it.
 ///
 /// **Not quite the page's background in Dark mode**: a shade up from black
-/// (`secondarySystemBackground`), so the drawn phone, whose body is black, keeps an edge where it
+/// (`secondarySystemBackground`), so the drawn device, whose body is black, keeps an edge where it
 /// stands on the ground.
 struct OnboardingConceptGround: View {
 
@@ -279,35 +300,39 @@ struct OnboardingConceptCrest: Shape {
 
 // MARK: - The wheel
 
-/// The phones on their wheel: the one on screen and one either side of it, each rotated about the
+/// The devices on their wheel: the one on screen and one either side of it, each rotated about the
 /// hub far below, so a turn swings the one on screen out to the left and the next in from the
-/// right. Under Reduce Motion, one upright phone whose screen crossfades instead.
+/// right. Under Reduce Motion, one upright device whose screen crossfades instead.
 ///
-/// **Clipped to the page's width and nothing else**, so a phone swinging down past the dots stays
-/// drawn, while the phones either side, off the page at rest, can never show over the page beside
+/// **Each is `device` drawn round its screen** (`DeviceMockup`): an iPhone, or on an iPad an iPad,
+/// its screens laid out the way the app lays them out there (`MockupDevice.conceptChrome`).
+///
+/// **Clipped to the page's width and nothing else**, so a device swinging down past the dots stays
+/// drawn, while the devices either side, off the page at rest, can never show over the page beside
 /// it as the pages slide.
 struct OnboardingConceptWheel: View {
 
     let turns: Int
     let reduceMotion: Bool
-    /// The moment the phones' screens are dated from.
+    /// The moment the devices' screens are dated from.
     let now: Date
+    let device: MockupDevice
 
     var body: some View {
         GeometryReader { proxy in
-            // Offered no height, the wheel draws nothing: the layout has dropped the phone.
+            // Offered no height, the wheel draws nothing: the layout has dropped the device.
             if proxy.size.height > 1 {
-                let phone = OnboardingConceptCarousel.phoneSize(forHeight: proxy.size.height)
-                // One reader for every phone on the wheel, so the three agree on the day.
+                let size = OnboardingConceptCarousel.deviceSize(forHeight: proxy.size.height, device: device)
+                // One reader for every device on the wheel, so the three agree on the day.
                 let sample = OnboardingConceptSample(now: now)
                 Group {
                     if reduceMotion {
-                        stillPhone(sample: sample)
+                        stillDevice(sample: sample)
                     } else {
-                        turningPhones(phone: phone, pageWidth: proxy.size.width, sample: sample)
+                        turningDevices(size: size, pageWidth: proxy.size.width, sample: sample)
                     }
                 }
-                .frame(width: phone.width, height: phone.height)
+                .frame(width: size.width, height: size.height)
                 .frame(width: proxy.size.width, height: proxy.size.height)
             }
         }
@@ -316,15 +341,20 @@ struct OnboardingConceptWheel: View {
         .accessibilityHidden(true)
     }
 
-    /// Three phones on the wheel, each keyed by the turn it belongs to, so a turn moves the two on
+    /// Three devices on the wheel, each keyed by the turn it belongs to, so a turn moves the two on
     /// screen round the hub and adds and drops the two off it where nobody can see.
-    private func turningPhones(phone: CGSize, pageWidth: CGFloat, sample: OnboardingConceptSample) -> some View {
-        let hub = OnboardingConceptCarousel.hubDistance(phone: phone, pageWidth: pageWidth)
-        let anchor = OnboardingConceptCarousel.hubAnchor(phone: phone, hubDistance: hub)
+    private func turningDevices(size: CGSize, pageWidth: CGFloat, sample: OnboardingConceptSample) -> some View {
+        let hub = OnboardingConceptCarousel.hubDistance(device: size, pageWidth: pageWidth)
+        let anchor = OnboardingConceptCarousel.hubAnchor(device: size, hubDistance: hub)
         return ZStack {
             ForEach(Array(OnboardingConceptCarousel.renderedTurns(around: turns)), id: \.self) { turn in
-                PhoneMockup {
-                    OnboardingConceptPhoneScreen(slide: OnboardingConceptSlide(turns: turn), sample: sample, reduceMotion: reduceMotion)
+                DeviceMockup(device) {
+                    OnboardingConceptDeviceScreen(
+                        slide: OnboardingConceptSlide(turns: turn),
+                        sample: sample,
+                        reduceMotion: reduceMotion,
+                        chrome: device.conceptChrome
+                    )
                 }
                 .rotationEffect(OnboardingConceptCarousel.angle(ofTurn: turn, at: turns), anchor: anchor)
                 .transition(.identity)
@@ -333,21 +363,27 @@ struct OnboardingConceptWheel: View {
         .animation(OnboardingConceptCarousel.turnAnimation, value: turns)
     }
 
-    /// The phone under Reduce Motion: upright and still, its screen crossfading to the next slide's.
-    private func stillPhone(sample: OnboardingConceptSample) -> some View {
+    /// The device under Reduce Motion: upright and still, its screen crossfading to the next
+    /// slide's.
+    private func stillDevice(sample: OnboardingConceptSample) -> some View {
         let slide = OnboardingConceptSlide(turns: turns)
-        return PhoneMockup {
+        return DeviceMockup(device) {
             ZStack {
-                OnboardingConceptPhoneScreen(slide: slide, sample: sample, reduceMotion: reduceMotion)
-                    .id(slide)
-                    .transition(.opacity)
+                OnboardingConceptDeviceScreen(
+                    slide: slide,
+                    sample: sample,
+                    reduceMotion: reduceMotion,
+                    chrome: device.conceptChrome
+                )
+                .id(slide)
+                .transition(.opacity)
             }
         }
         .animation(OnboardingConceptCarousel.screenFade, value: turns)
     }
 }
 
-/// A clip as wide as the frame and as tall as anything the wheel draws: it cuts the phones off at
+/// A clip as wide as the frame and as tall as anything the wheel draws: it cuts the devices off at
 /// the page's sides and nowhere else.
 private struct PageWideClip: Shape {
 
@@ -358,7 +394,7 @@ private struct PageWideClip: Shape {
 
 // MARK: - The dots
 
-/// Three dots under the phone, the slide on screen's in the accent colour. They change with the
+/// Three dots under the device, the slide on screen's in the accent colour. They change with the
 /// words, and say nothing to VoiceOver, whose element for the slides is the words.
 struct OnboardingConceptDots: View {
 
@@ -369,7 +405,7 @@ struct OnboardingConceptDots: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // Offered no height, the dots draw nothing: the layout has dropped the phone.
+            // Offered no height, the dots draw nothing: the layout has dropped the device.
             if proxy.size.height > 1 {
                 HStack(spacing: Self.spacing) {
                     ForEach(OnboardingConceptSlide.allCases, id: \.self) { slide in
@@ -388,7 +424,7 @@ struct OnboardingConceptDots: View {
 
 // MARK: - The words
 
-/// The label and headline under the phone, for the slide on screen: every slide's words laid out
+/// The label and headline under the device, for the slide on screen: every slide's words laid out
 /// in one place, the others transparent, so the block is always the tallest slide's height and a
 /// turn crossfades the old words into the new where they stand, the reference's way.
 ///

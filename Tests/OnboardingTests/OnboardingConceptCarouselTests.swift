@@ -10,14 +10,15 @@ import Testing
 
 @testable import Onboarding
 
-/// Page one's drawn iPhone as numbers: the slides it turns through, the wheel it turns on, the
-/// layout that sizes it, and the example reader its screens show.
+/// Page one's drawn device as numbers - an iPhone, or on an iPad an iPad: the slides it turns
+/// through, the wheel it turns on, the layout that sizes it, the chrome its screens are laid out
+/// in, and the example reader its screens show.
 ///
-/// The turning itself is an effect the reducer tests drive on a test clock, and what the phone
-/// looks like is the snapshot suite's. What neither can say is that the phones either side of
-/// the one on screen are off the page on every screen the tour runs on, or that the words and
-/// the buttons still leave the phone room on the smallest phone in every language. Those are
-/// the assertions here.
+/// The turning itself is an effect the reducer tests drive on a test clock, and what the device
+/// looks like is the snapshot suite's. What neither can say is that the devices either side of
+/// the one on screen are off the page on every screen the tour runs on, that the words and the
+/// buttons still leave the phone room on the smallest phone in every language, or that the iPad's
+/// screens sit where the app's do. Those are the assertions here.
 @MainActor
 struct OnboardingConceptCarouselTests {
 
@@ -54,61 +55,68 @@ struct OnboardingConceptCarouselTests {
         #expect(OnboardingConceptCarousel.angle(ofTurn: 6, at: 6).degrees == 0.0)
     }
 
-    /// The phones either side of the one on screen are drawn all the time, so at rest they have
+    /// The devices either side of the one on screen are drawn all the time, so at rest they have
     /// to be clear of the page, with a margin, on every screen the tour runs on: the phones, an
-    /// SE's short one, the iPads either way up, and an iPad's sheet. Checked with the phone at
-    /// the smallest the layout draws it and at the largest the page's width allows.
+    /// SE's short one among them, with an iPhone on the wheel, and the iPads either way up and an
+    /// iPad's sheet, with an iPad on it. Checked with the device at the smallest the layout draws
+    /// it and at the largest the page's width allows.
     @Test(
-        "at rest, the phones either side of the one on screen are off the page",
-        arguments: [CGFloat(375), 390, 402, 440, 540, 704, 744, 834, 1024, 1032, 1210, 1376]
+        "at rest, the devices either side of the one on screen are off the page",
+        arguments: MockupDevice.allCases
     )
-    func neighboursRestOffThePage(pageWidth: CGFloat) {
+    func neighboursRestOffThePage(device: MockupDevice) {
         let margin = OnboardingConceptCarousel.edgeMargin
-        for height in [OnboardingConceptLayout.Metrics.minimumPhoneHeight, Self.largestPhoneHeight(pageWidth: pageWidth)] {
-            let phone = OnboardingConceptCarousel.phoneSize(forHeight: height)
-            let next = Self.neighbourSpan(phone: phone, pageWidth: pageWidth, clockwise: true)
-            let last = Self.neighbourSpan(phone: phone, pageWidth: pageWidth, clockwise: false)
-            #expect(next.lowerBound >= pageWidth + margin - 0.001, "the next phone shows on a \(pageWidth) pt page at \(height) pt")
-            #expect(last.upperBound <= -margin + 0.001, "the last phone shows on a \(pageWidth) pt page at \(height) pt")
+        for pageWidth in Self.pageWidths(for: device) {
+            let heights = [
+                OnboardingConceptLayout.Metrics.minimumDeviceHeight,
+                Self.largestDeviceHeight(pageWidth: pageWidth, device: device),
+            ]
+            for height in heights {
+                let size = OnboardingConceptCarousel.deviceSize(forHeight: height, device: device)
+                let next = Self.neighbourSpan(device: size, pageWidth: pageWidth, clockwise: true)
+                let last = Self.neighbourSpan(device: size, pageWidth: pageWidth, clockwise: false)
+                #expect(next.lowerBound >= pageWidth + margin - 0.001, "the next \(device) shows on a \(pageWidth) pt page at \(height) pt")
+                #expect(last.upperBound <= -margin + 0.001, "the last \(device) shows on a \(pageWidth) pt page at \(height) pt")
+            }
         }
     }
 
-    /// The hub sits `hubRatio` phone heights below the phone, which is the reference's swing,
+    /// The hub sits `hubRatio` device heights below the device, which is the reference's swing,
     /// and only goes further down where that would leave a neighbour on the page.
-    @Test("the hub stays at the reference's depth on a phone tall for its page, and goes deeper on an iPad")
+    @Test("the hub stays at the reference's depth on a phone tall for its page, and goes deeper for an iPad")
     func hubMovesOnlyWhereItMust() {
         let ratio = OnboardingConceptCarousel.hubRatio
 
         // A 6.3-inch phone, its phone half its screen: the reference's swing.
-        let tall = OnboardingConceptCarousel.phoneSize(forHeight: 437)
-        #expect(abs(OnboardingConceptCarousel.hubDistance(phone: tall, pageWidth: 402) - ratio * tall.height) < 0.001)
+        let tall = OnboardingConceptCarousel.deviceSize(forHeight: 437, device: .iPhone)
+        #expect(abs(OnboardingConceptCarousel.hubDistance(device: tall, pageWidth: 402) - ratio * tall.height) < 0.001)
 
-        // A 13-inch iPad in portrait, the phone half its screen: deeper, to clear the edge.
-        let iPad = OnboardingConceptCarousel.phoneSize(forHeight: 688)
-        #expect(OnboardingConceptCarousel.hubDistance(phone: iPad, pageWidth: 1032) > ratio * iPad.height)
+        // A 13-inch iPad in portrait, its iPad half its screen: deeper, to clear the edge.
+        let iPad = OnboardingConceptCarousel.deviceSize(forHeight: 688, device: .iPad)
+        #expect(OnboardingConceptCarousel.hubDistance(device: iPad, pageWidth: 1032) > ratio * iPad.height)
 
         // Never shallower than the ratio, however narrow the page.
-        let narrow = OnboardingConceptCarousel.phoneSize(forHeight: 300)
-        #expect(OnboardingConceptCarousel.hubDistance(phone: narrow, pageWidth: 100) >= ratio * narrow.height)
+        let narrow = OnboardingConceptCarousel.deviceSize(forHeight: 300, device: .iPhone)
+        #expect(OnboardingConceptCarousel.hubDistance(device: narrow, pageWidth: 100) >= ratio * narrow.height)
     }
 
-    @Test("the hub is centred across the phone, its distance below the phone's middle")
-    func hubAnchorSitsBelowThePhone() {
-        let phone = OnboardingConceptCarousel.phoneSize(forHeight: 400)
-        let anchor = OnboardingConceptCarousel.hubAnchor(phone: phone, hubDistance: 480)
+    @Test("the hub is centred across the device, its distance below the device's middle")
+    func hubAnchorSitsBelowTheDevice() {
+        let size = OnboardingConceptCarousel.deviceSize(forHeight: 400, device: .iPhone)
+        let anchor = OnboardingConceptCarousel.hubAnchor(device: size, hubDistance: 480)
         #expect(anchor.x == 0.5)
         #expect(abs(anchor.y - (0.5 + 480.0 / 400)) < 0.000_1)
-        // No phone: rotate about its middle rather than divide by nothing.
-        #expect(OnboardingConceptCarousel.hubAnchor(phone: .zero, hubDistance: 480) == .center)
+        // No device: rotate about its middle rather than divide by nothing.
+        #expect(OnboardingConceptCarousel.hubAnchor(device: .zero, hubDistance: 480) == .center)
     }
 
-    @Test("the phone keeps the drawn iPhone's proportions at any height")
-    func phoneKeepsItsProportions() {
-        let drawing = PhoneMockupGeometry.size
+    @Test("the device keeps its drawing's proportions at any height", arguments: MockupDevice.allCases)
+    func deviceKeepsItsProportions(device: MockupDevice) {
+        let drawing = device.size
         for height in [CGFloat(220), 327, 478, 688] {
-            let phone = OnboardingConceptCarousel.phoneSize(forHeight: height)
-            #expect(phone.height == height)
-            #expect(abs(phone.width / phone.height - drawing.width / drawing.height) < 0.000_1)
+            let size = OnboardingConceptCarousel.deviceSize(forHeight: height, device: device)
+            #expect(size.height == height)
+            #expect(abs(size.width / size.height - drawing.width / drawing.height) < 0.000_1)
         }
     }
 
@@ -122,13 +130,14 @@ struct OnboardingConceptCarouselTests {
         let plan = OnboardingConceptLayout.plan(
             pageSize: CGSize(width: 402, height: 640),
             copyHeight: 118,
-            fullScreenHeight: 874
+            fullScreenHeight: 874,
+            device: .iPhone
         )
-        #expect(plan.showsPhone)
+        #expect(plan.showsDevice)
         #expect(plan.copyTop == 640 - metrics.bottomGap - 118)
         #expect(plan.dotsTop == plan.copyTop - metrics.dotsGap - metrics.dotsHeight)
-        let above = plan.phoneTop + metrics.topRise
-        let below = plan.dotsTop - metrics.phoneGap - (plan.phoneTop + plan.phoneHeight)
+        let above = plan.deviceTop + metrics.topRise
+        let below = plan.dotsTop - metrics.deviceGap - (plan.deviceTop + plan.deviceHeight)
         #expect(abs(above - below) < 0.001, "\(above) pt above the phone, \(below) pt below it")
         #expect(above >= -0.001)
     }
@@ -140,45 +149,69 @@ struct OnboardingConceptCarouselTests {
         let tallPhone = OnboardingConceptLayout.plan(
             pageSize: CGSize(width: 440, height: 720),
             copyHeight: 110,
-            fullScreenHeight: 956
+            fullScreenHeight: 956,
+            device: .iPhone
         )
-        #expect(tallPhone.phoneHeight == 956 * OnboardingConceptLayout.Metrics.screenShare)
+        #expect(tallPhone.deviceHeight == 956 * OnboardingConceptLayout.Metrics.screenShare)
 
         let window = OnboardingConceptLayout.plan(
             pageSize: CGSize(width: 1600, height: 2400),
             copyHeight: 110,
-            fullScreenHeight: 2600
+            fullScreenHeight: 2600,
+            device: .iPhone
         )
-        #expect(window.phoneHeight == PhoneMockupGeometry.size.height)
+        #expect(window.deviceHeight == MockupDevice.iPhone.size.height)
+    }
+
+    /// On a 13-inch iPad the page draws an iPad at half the screen's height, the phone's share,
+    /// and in the iPad's own proportions: wider than a phone of that height, and inside the page's
+    /// margins.
+    @Test("an iPad's page draws an iPad at half the screen, in the iPad's own proportions")
+    func padIsDrawnAtHalfTheScreen() {
+        let metrics = OnboardingConceptLayout.Metrics.self
+        let plan = OnboardingConceptLayout.plan(
+            pageSize: CGSize(width: 1032, height: 1180),
+            copyHeight: 120,
+            fullScreenHeight: 1376,
+            device: .iPad
+        )
+        #expect(plan.showsDevice)
+        #expect(plan.deviceHeight == 1376 * metrics.screenShare)
+        let pad = OnboardingConceptCarousel.deviceSize(forHeight: plan.deviceHeight, device: .iPad)
+        let phone = OnboardingConceptCarousel.deviceSize(forHeight: plan.deviceHeight, device: .iPhone)
+        #expect(pad.width > phone.width)
+        #expect(pad.width <= 1032 - 2 * metrics.sideMargin)
     }
 
     /// Too little room for a phone anybody could read, and the page shows the words alone, with
     /// the ground's crest above the dots' place rather than across a phone.
-    @Test("below its minimum the phone is dropped, not squeezed")
-    func phoneDropsBelowItsMinimum() {
+    @Test("below its minimum the device is dropped, not squeezed")
+    func deviceDropsBelowItsMinimum() {
         let metrics = OnboardingConceptLayout.Metrics.self
         let plan = OnboardingConceptLayout.plan(
             pageSize: CGSize(width: 375, height: 330),
             copyHeight: 118,
-            fullScreenHeight: 667
+            fullScreenHeight: 667,
+            device: .iPhone
         )
-        #expect(!plan.showsPhone)
-        #expect(plan.phoneHeight.isZero)
+        #expect(!plan.showsDevice)
+        #expect(plan.deviceHeight.isZero)
         #expect(plan.crestTop == plan.dotsTop - metrics.crestAboveDots)
     }
 
     /// The crest crosses the phone a quarter of the way up from its foot, and the ground runs on
     /// from there past the foot of the screen, under the pinned bar and the home indicator.
-    @Test("the ground's crest crosses the phone near its foot, and the ground runs past the screen's foot")
-    func groundCrossesThePhone() {
+    @Test("the ground's crest crosses the device near its foot, and the ground runs past the screen's foot")
+    func groundCrossesTheDevice() {
         let plan = OnboardingConceptLayout.plan(
             pageSize: CGSize(width: 402, height: 640),
             copyHeight: 118,
-            fullScreenHeight: 874
+            fullScreenHeight: 874,
+            device: .iPhone
         )
-        #expect(plan.crestTop > plan.phoneTop)
-        #expect(plan.crestTop < plan.phoneTop + plan.phoneHeight)
-        #expect(abs(plan.crestTop - (plan.phoneTop + plan.phoneHeight * OnboardingConceptLayout.Metrics.crestShare)) < 0.001)
+        #expect(plan.crestTop > plan.deviceTop)
+        #expect(plan.crestTop < plan.deviceTop + plan.deviceHeight)
+        #expect(abs(plan.crestTop - (plan.deviceTop + plan.deviceHeight * OnboardingConceptLayout.Metrics.crestShare)) < 0.001)
         #expect(abs(plan.crestTop + plan.groundHeight - (640 + 874)) < 0.001)
     }
 
@@ -443,16 +476,26 @@ struct OnboardingConceptCarouselTests {
         #expect(OnboardingConceptSample.daysActive(creaturesRaised: 0) == OnboardingConceptSample.dailySteps.count)
     }
 
-    /// The Gallery's cells on the phone are as wide as the Gallery's adaptive grid makes them on a
-    /// phone that wide: as many columns of at least 100 pt as fit between the margins, 12 pt apart.
-    @Test("the Gallery's cells on page one's phone are the app's width on a phone that size")
-    func galleryCellsAreTheAppsWidth() {
+    /// The Gallery's cells in the device are as wide as the Gallery's adaptive grid makes them on
+    /// a screen that wide: as many columns of at least 100 pt as fit between the margins, 12 pt
+    /// apart. Three of 122 pt on the phone, eight of 113.5 pt on the iPad.
+    @Test(
+        "the Gallery's cells on page one's device are the app's width on a screen that size",
+        arguments: [
+            (MockupDevice.iPhone, 3, CGFloat(122)),
+            (MockupDevice.iPad, 8, CGFloat(113.5)),
+        ]
+    )
+    func galleryCellsAreTheAppsWidth(device: MockupDevice, columns: Int, cellWidth: CGFloat) {
         let metrics = OnboardingConceptGalleryScreen.Metrics.self
-        let width = PhoneMockupGeometry.screen.width - 2 * metrics.margin
-        let columns = Int((width + metrics.spacing) / (100 + metrics.spacing))
-        #expect(columns == metrics.columns)
-        #expect(abs(metrics.cellWidth - (width - CGFloat(columns - 1) * metrics.spacing) / CGFloat(columns)) < 0.001)
-        #expect(abs(metrics.cellWidth - 122) < 0.001)
+        let chrome = device.conceptChrome
+        let width = chrome.screen.width - 2 * metrics.margin
+        let fitting = Int((width + metrics.spacing) / (metrics.minimumCellWidth + metrics.spacing))
+        #expect(metrics.columns(in: chrome) == fitting)
+        #expect(metrics.columns(in: chrome) == columns)
+        let shared = (width - CGFloat(fitting - 1) * metrics.spacing) / CGFloat(fitting)
+        #expect(abs(metrics.cellWidth(in: chrome) - shared) < 0.001)
+        #expect(abs(metrics.cellWidth(in: chrome) - cellWidth) < 0.001)
     }
 
     /// The phone shows the grid's first four rows, biome by biome, and nothing past them: the
@@ -461,18 +504,29 @@ struct OnboardingConceptCarouselTests {
     @Test("the Gallery on page one's phone shows its first four rows, down to the arapaima and the frog")
     func galleryShowsItsFirstFourRows() {
         let gallery = OnboardingConceptSample.gallery
-        let drawn = OnboardingConceptGalleryPage.drawnSections(of: gallery)
+        let grid = OnboardingConceptGalleryScreen.Metrics.grid(in: .phone)
+        let drawn = OnboardingConceptGalleryPage.drawnSections(of: gallery, grid: grid)
         let rows = drawn.flatMap(\.rows)
-        let columns = OnboardingConceptGalleryScreen.Metrics.columns
-        let grid = gallery.sections.flatMap { section in
-            stride(from: 0, to: section.cells.count, by: columns).map {
-                Array(section.cells[$0..<min($0 + columns, section.cells.count)])
-            }
-        }
+        #expect(grid.rows == OnboardingConceptGalleryScreen.Metrics.drawnRows)
         #expect(rows.count == OnboardingConceptGalleryScreen.Metrics.drawnRows)
-        #expect(rows.map { $0.map(\.id) } == grid.prefix(rows.count).map { $0.map(\.id) })
+        #expect(rows.map { $0.map(\.id) } == Self.rows(of: gallery, columns: grid.columns).prefix(rows.count).map { $0.map(\.id) })
         #expect(drawn.map(\.section.theme) == [.freshwater, .amazon])
         #expect(rows.last?.map(\.id) == ["arapaima", "poison-frog"])
+    }
+
+    /// An iPad's Gallery opens at its top, and its grid is wide enough to give every biome a row
+    /// of its own: eight to a row, which the Amazon's eight fill, so all five biomes are drawn,
+    /// every species of each, in the Gallery's order.
+    @Test("the Gallery on page one's iPad shows every biome, a row each")
+    func padGalleryShowsEveryBiome() {
+        let gallery = OnboardingConceptSample.gallery
+        let grid = OnboardingConceptGalleryScreen.Metrics.grid(in: .pad)
+        let drawn = OnboardingConceptGalleryPage.drawnSections(of: gallery, grid: grid)
+        #expect(grid.rows == nil)
+        #expect(drawn.map(\.section.theme) == gallery.sections.map(\.theme))
+        #expect(drawn.allSatisfy { $0.rows.count == 1 }, "\(drawn.map { $0.rows.count }) rows")
+        #expect(drawn.flatMap(\.rows).map { $0.map(\.id) } == Self.rows(of: gallery, columns: grid.columns).map { $0.map(\.id) })
+        #expect(drawn.flatMap(\.rows).joined().count == gallery.speciesTotal)
     }
 
     /// The Gallery's page on the phone fits between the bars in every language. A page taller than
@@ -484,15 +538,36 @@ struct OnboardingConceptCarouselTests {
     @Test("the Gallery's page on page one's phone fits above the tab bar, in every language",
           arguments: SnapshotLanguage.allCases)
     func galleryPageFitsAboveTheTabBar(language: SnapshotLanguage) throws {
-        let height = try #require(Self.idealHeight(width: PhoneMockupGeometry.screen.width, language: language) {
-            OnboardingConceptGalleryPage(gallery: OnboardingConceptSample.gallery)
+        let metrics = OnboardingConceptGalleryScreen.Metrics.self
+        let chrome = OnboardingConceptChrome.phone
+        let height = try #require(Self.idealHeight(width: chrome.screen.width, language: language) {
+            OnboardingConceptGalleryPage(gallery: OnboardingConceptSample.gallery, grid: metrics.grid(in: chrome))
                 .dynamicTypeSize(.large)
         })
-        let metrics = OnboardingConceptGalleryScreen.Metrics.self
+        let room = metrics.pageRoom(in: chrome)
         #expect(
-            height <= metrics.pageRoom + metrics.maxLift,
-            "In \(language.label) the Gallery's page is \(height) pt, with \(metrics.pageRoom) pt where it rests"
+            height <= room + metrics.maxLift,
+            "In \(language.label) the Gallery's page is \(height) pt, with \(room) pt where it rests"
         )
+    }
+
+    /// Goals met, which only an iPad's Progress tab has the room to show, is the tab's own count
+    /// over the sample's plan: its days from the first through today, each measured against the
+    /// goal it had then, 23 of them met. Today is not among them - its morning is short of its goal,
+    /// as the tank's walk says.
+    @Test("goals met on page one's iPad is the Progress tab's count: 23, and not yet today")
+    func sampleGoalsMetIsTheTabsCount() throws {
+        let sample = Self.sample
+        var days: [DayKey] = []
+        var day = sample.planStart
+        while day <= sample.today {
+            days.append(day)
+            day = try #require(day.adding(days: 1, in: sample.calendar))
+        }
+        #expect(days.count == OnboardingConceptSample.planAgeDays + 1)
+        #expect(sample.goalsMet == days.filter { sample.history.isGoalMet(on: $0) }.count)
+        #expect(sample.goalsMet == 23)
+        #expect(!sample.history.isGoalMet(on: sample.today))
     }
 
     /// The line under the tank's walk is the tank's own projection for this tank and walk: the
@@ -505,20 +580,80 @@ struct OnboardingConceptCarouselTests {
     }
 
     /// The betta rests where the tank would rest it on this screen: halfway down the water
-    /// between the top row and the steps panel, at the tank's own size, centred across.
-    @Test("the betta on page one's phone rests in the tank's band, at the tank's size")
-    func tankCreatureRestsInTheBand() {
-        let screen = PhoneMockupGeometry.screen
-        let frame = OnboardingConceptTankScreen.creatureFrame
+    /// between the top row and the steps panel, at the tank's own size for a screen that big,
+    /// centred across.
+    @Test("the betta on page one's device rests in the tank's band, at the tank's size", arguments: MockupDevice.allCases)
+    func tankCreatureRestsInTheBand(device: MockupDevice) {
+        let chrome = device.conceptChrome
+        let screen = chrome.screen
+        let frame = OnboardingConceptTankScreen.creatureFrame(in: chrome)
         let side = CreatureShowcaseView.tankCreatureLongestEdge(onScreenOfSize: screen)
-        let chrome = OnboardingConceptTankScreen.Chrome.self
+        let tank = OnboardingConceptTankScreen.TankChrome.self
+        let topRowBottom = tank.topRowBottom(in: chrome)
+        let panelTop = tank.panelTop(in: chrome)
         #expect(abs(frame.width * screen.width - side) < 0.000_1)
         #expect(abs(frame.height * screen.height - side) < 0.000_1)
         #expect(abs(frame.midX - 0.5) < 0.000_1)
-        #expect(abs(frame.midY * screen.height - (chrome.topRowBottom + chrome.panelTop) / 2) < 0.000_1)
+        #expect(abs(frame.midY * screen.height - (topRowBottom + panelTop) / 2) < 0.000_1)
         // The whole square is water: below the top row and above the panel.
-        #expect(frame.minY * screen.height > chrome.topRowBottom)
-        #expect(frame.maxY * screen.height < chrome.panelTop)
+        #expect(frame.minY * screen.height > topRowBottom)
+        #expect(frame.maxY * screen.height < panelTop)
+    }
+
+    // MARK: Devices
+
+    /// Each device is drawn in its own layout under its own status bar, on its own screen.
+    @Test("each device's screens take the device's own screen, layout and status bar")
+    func chromeFollowsTheDevice() {
+        let phone = MockupDevice.iPhone.conceptChrome
+        #expect(phone.screen == MockupDevice.iPhone.screen)
+        #expect(phone.layout == .compact)
+        #expect(phone.statusBar == .phone)
+        #expect(phone.homeIndicator == nil)
+
+        let pad = MockupDevice.iPad.conceptChrome
+        #expect(pad.screen == MockupDevice.iPad.screen)
+        #expect(pad.layout == .regular)
+        #expect(pad.statusBar == .pad)
+        #expect(pad.homeIndicator != nil)
+    }
+
+    /// The tank on an iPad is laid out where screenshots of the app on the Simulator's iPad Pro
+    /// 13-inch (M5) put it: the top row ending 160 pt down, under the tab bar's row, the steps
+    /// panel starting 1,211 pt down, 50 pt above the foot of the screen, and the creature resting
+    /// within a point of 684.6 pt down, where the screenshots have it. On the phone the top row
+    /// still ends 136 pt down, as it did before an iPad was drawn.
+    @Test("the tank on page one's iPad is laid out where the app lays it out")
+    func padTankIsLaidOutAsTheAppsIs() {
+        let tank = OnboardingConceptTankScreen.TankChrome.self
+        let padTopRowBottom: CGFloat = 160
+        let padPanelTop: CGFloat = 1_211
+        let phoneTopRowBottom: CGFloat = 136
+        #expect(tank.topRowBottom(in: .pad) == padTopRowBottom)
+        #expect(tank.panelTop(in: .pad) == padPanelTop)
+        #expect(tank.topRowBottom(in: .phone) == phoneTopRowBottom)
+
+        let screen = OnboardingConceptChrome.pad.screen
+        let restingY = OnboardingConceptTankScreen.creatureFrame(in: .pad).midY * screen.height
+        #expect(abs(restingY - 684.6) < 1.0, "the creature rests \(restingY) pt down")
+    }
+
+    /// The iPad's tab bar sits in the middle of the row across the top of its screen, and the
+    /// Gallery's two buttons at the row's right end: in every language the bar's names are short
+    /// enough to keep the bar clear of them.
+    @Test("the iPad's tab bar keeps clear of the Gallery's buttons, in every language", arguments: SnapshotLanguage.allCases)
+    func padTabBarClearsTheButtons(language: SnapshotLanguage) throws {
+        let bar = try #require(Self.idealSize(language: language) {
+            OnboardingConceptTopTabBar(selected: .gallery)
+        })
+        let screen = OnboardingConceptChrome.pad.screen
+        let buttons = OnboardingConceptToolbarButtons.width(count: OnboardingConceptGalleryScreen.Metrics.toolbarSymbols.count)
+        let buttonsLeading = screen.width - OnboardingConceptChrome.TopRow.buttonInset - buttons
+        let barTrailing = (screen.width + bar.width) / 2
+        #expect(
+            barTrailing + 12 <= buttonsLeading,
+            "In \(language.label) the tab bar is \(bar.width) pt wide and ends \(barTrailing) pt across, the buttons start \(buttonsLeading) pt across"
+        )
     }
 
     // MARK: Fit
@@ -548,38 +683,65 @@ struct OnboardingConceptCarouselTests {
         let column = CGSize(width: screen.width, height: screen.height - 20)
         let page = try #require(Self.pageSize(column: column, language: language))
         let copy = try #require(Self.idealHeight(width: page.width, language: language) { ConceptCopyHost(turns: 0) })
-        let plan = OnboardingConceptLayout.plan(pageSize: page, copyHeight: copy, fullScreenHeight: screen.height)
+        let plan = OnboardingConceptLayout.plan(
+            pageSize: page,
+            copyHeight: copy,
+            fullScreenHeight: screen.height,
+            device: .iPhone
+        )
         #expect(
-            plan.showsPhone,
-            "In \(language.label) the page is \(page.height) pt and its words \(copy) pt, which leaves the phone \(plan.phoneHeight) pt"
+            plan.showsDevice,
+            "In \(language.label) the page is \(page.height) pt and its words \(copy) pt, which leaves the phone \(plan.deviceHeight) pt"
         )
     }
 
     // MARK: Helpers
 
-    /// The tallest the layout draws the phone on a page `pageWidth` wide: the drawing's own
+    /// The widths of the pages the tour runs on with `device` on its wheel: the phones', an SE's
+    /// among them, or the iPads' either way up, their sheets' and their Split View's.
+    private static func pageWidths(for device: MockupDevice) -> [CGFloat] {
+        switch device {
+        case .iPhone: [375, 390, 402, 440]
+        case .iPad:   [540, 704, 744, 820, 834, 1024, 1032, 1133, 1180, 1210, 1366, 1376]
+        }
+    }
+
+    /// The tallest the layout draws `device` on a page `pageWidth` wide: the drawing's own
     /// height, or what the page's margins leave for its width.
-    private static func largestPhoneHeight(pageWidth: CGFloat) -> CGFloat {
-        let drawing = PhoneMockupGeometry.size
+    private static func largestDeviceHeight(pageWidth: CGFloat, device: MockupDevice) -> CGFloat {
+        let drawing = device.size
         let byWidth = (pageWidth - 2 * OnboardingConceptLayout.Metrics.sideMargin) * drawing.height / drawing.width
         return min(drawing.height, byWidth)
     }
 
-    /// How far across the wheel's frame the phone `spacing` round the wheel reaches at rest,
-    /// clockwise for the next phone and counterclockwise for the last: its corners, turned about
-    /// the hub straight below the middle of the phone on screen, which is centred on the page.
-    private static func neighbourSpan(phone: CGSize, pageWidth: CGFloat, clockwise: Bool) -> ClosedRange<CGFloat> {
-        let hub = OnboardingConceptCarousel.hubDistance(phone: phone, pageWidth: pageWidth)
+    /// How far across the wheel's frame the device `spacing` round the wheel reaches at rest,
+    /// clockwise for the next device and counterclockwise for the last: its corners, turned about
+    /// the hub straight below the middle of the device on screen, which is centred on the page.
+    private static func neighbourSpan(device: CGSize, pageWidth: CGFloat, clockwise: Bool) -> ClosedRange<CGFloat> {
+        let hub = OnboardingConceptCarousel.hubDistance(device: device, pageWidth: pageWidth)
         let angle = CGFloat((clockwise ? 1.0 : -1.0) * OnboardingConceptCarousel.spacing.radians)
         let corners: [(CGFloat, CGFloat)] = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
         let xs = corners.map { corner -> CGFloat in
-            // The corner from the hub, which is `hub` below the phone's middle.
-            let dx = corner.0 * phone.width / 2
-            let dy = corner.1 * phone.height / 2 - hub
+            // The corner from the hub, which is `hub` below the device's middle.
+            let dx = corner.0 * device.width / 2
+            let dy = corner.1 * device.height / 2 - hub
             // Clockwise on a screen whose y runs down.
             return pageWidth / 2 + dx * cos(angle) - dy * sin(angle)
         }
         return xs.min()!...xs.max()!
+    }
+
+    /// The Gallery's grid, `columns` to a row and biome by biome, every row of it: what the Gallery
+    /// lays out, which the device draws all or the first rows of.
+    private static func rows(
+        of gallery: OnboardingConceptSample.Gallery,
+        columns: Int
+    ) -> [[OnboardingConceptSample.Gallery.Cell]] {
+        gallery.sections.flatMap { section in
+            stride(from: 0, to: section.cells.count, by: columns).map {
+                Array(section.cells[$0..<min($0 + columns, section.cells.count)])
+            }
+        }
     }
 
     /// The page page one gets inside the shell's column on a screen `column` big, in `language`:
@@ -620,6 +782,23 @@ struct OnboardingConceptCarouselTests {
         _ = renderer.uiImage
         return recorder.size?.height
     }
+
+    /// The size `content` asks for with nothing to go by in either direction, in `language`: what
+    /// a view that sizes itself to its words, as the iPad's tab bar does, is drawn at.
+    private static func idealSize<Content: View>(
+        language: SnapshotLanguage,
+        @ViewBuilder content: () -> Content
+    ) -> CGSize? {
+        let recorder = SizeRecorder()
+        let renderer = ImageRenderer(
+            content: IdealSizeProbe(recorder: recorder) {
+                content()
+            }
+            .snapshotLanguage(language)
+        )
+        _ = renderer.uiImage
+        return recorder.size
+    }
 }
 
 // MARK: - Measuring
@@ -647,6 +826,25 @@ private struct IdealHeightProbe: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
         let size = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        recorder.size = size
+        return size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        for subview in subviews {
+            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+        }
+    }
+}
+
+/// Offers its content nothing to go by in either direction and keeps the size it asks for: the
+/// question a view that sizes itself to its words answers.
+private struct IdealSizeProbe: Layout {
+
+    let recorder: SizeRecorder
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        let size = subviews.first?.sizeThatFits(.unspecified) ?? .zero
         recorder.size = size
         return size
     }

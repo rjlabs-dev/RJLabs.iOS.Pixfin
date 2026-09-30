@@ -6,19 +6,19 @@ import SwiftUI
 
 // MARK: - The slides
 
-/// The three screens page one's phone turns through, each with the label and headline under it:
+/// The three screens page one's device turns through, each with the label and headline under it:
 /// the tank, the plan and the collection - what walking grows, what it asks of the reader, and
 /// where the creatures go once they are grown.
 ///
-/// **The reference app's first page, with Pixfin's screens in the phone.** A drawn iPhone on a
-/// wheel whose hub is far below it: every `OnboardingConceptCarousel.interval` it swings out to
-/// the left and the next slide's phone swings in from the right, while the words under it
-/// crossfade in place. Always the same way round, so the last slide turns on to the first rather
-/// than back through the middle.
+/// **The reference app's first page, with Pixfin's screens in the device.** A drawn iPhone, or on
+/// an iPad a drawn iPad, on a wheel whose hub is far below it: every
+/// `OnboardingConceptCarousel.interval` it swings out to the left and the next slide's device
+/// swings in from the right, while the words under it crossfade in place. Always the same way
+/// round, so the last slide turns on to the first rather than back through the middle.
 enum OnboardingConceptSlide: Int, CaseIterable, Hashable, Sendable {
     case tank, plan, collection
 
-    /// The slide on the phone after `turns` turns from the first. A VoiceOver swipe can turn the
+    /// The slide on the device after `turns` turns from the first. A VoiceOver swipe can turn the
     /// wheel back past the first, so the remainder is taken the way that wraps a negative count
     /// round to the last slide, where Swift's own `%` would leave it negative.
     init(turns: Int) {
@@ -58,6 +58,10 @@ enum OnboardingConceptSlide: Int, CaseIterable, Hashable, Sendable {
 /// upright. Only three phones are ever drawn: the one on screen and one either side of it, and
 /// the two either side sit off the page at rest (`hubDistance`), so the one a turn adds and the
 /// one it drops appear and go where nobody can see them.
+///
+/// **An iPad turns iPads on the same wheel.** Everything here is in the device's own size
+/// (`deviceSize(forHeight:device:)`), so a squarer drawing only moves the hub further down, where
+/// its wider neighbours still clear the page's edges.
 enum OnboardingConceptCarousel {
 
     /// How long a slide stays before the wheel turns on: from one turn starting to the next.
@@ -94,9 +98,10 @@ enum OnboardingConceptCarousel {
     /// highlight nor the anti-aliasing of its corner shows along the edge.
     static let edgeMargin: CGFloat = 12
 
-    /// The phone's size at `height`: the drawn iPhone's own proportions.
-    static func phoneSize(forHeight height: CGFloat) -> CGSize {
-        let size = PhoneMockupGeometry.size
+    /// The device's size at `height`: the drawing's own proportions, a tall iPhone's or a squarer
+    /// iPad's.
+    static func deviceSize(forHeight height: CGFloat, device: MockupDevice) -> CGSize {
+        let size = device.size
         return CGSize(width: height * size.width / size.height, height: height)
     }
 
@@ -112,36 +117,37 @@ enum OnboardingConceptCarousel {
         .degrees(spacingDegrees * Double(turn - turns))
     }
 
-    /// How far below the phone's centre the hub is: `hubRatio` phone heights, or more where that
-    /// would leave a neighbouring phone at rest on a page `pageWidth` wide.
+    /// How far below the device's centre the hub is: `hubRatio` device heights, or more where that
+    /// would leave a neighbouring device at rest on a page `pageWidth` wide.
     ///
-    /// **Only a page wide for its phone moves it.** A neighbour is `spacing` round the wheel, so
-    /// its centre is `sin(spacing)` hub distances across from the phone on screen, less half the
+    /// **Only a page wide for its device moves it.** A neighbour is `spacing` round the wheel, so
+    /// its centre is `sin(spacing)` hub distances across from the device on screen, less half the
     /// width of the neighbour turned that far. On most phones `hubRatio` already carries it past
     /// the edge. An SE-sized phone's short screen holds its phone down to about 330 pt, and an
-    /// iPad's page is twice as wide for a phone not twice as tall; on both the hub goes further
-    /// down until the neighbours clear the edge too, which flattens the swing a little.
-    static func hubDistance(phone: CGSize, pageWidth: CGFloat) -> CGFloat {
+    /// iPad's drawing is squarer than a phone's, so turned that far it reaches further across; on
+    /// both the hub goes further down until the neighbours clear the edge too, which flattens the
+    /// swing a little.
+    static func hubDistance(device: CGSize, pageWidth: CGFloat) -> CGFloat {
         let sine = sin(spacing.radians)
         let cosine = cos(spacing.radians)
-        // Half the width of a phone turned `spacing`: its bounding box, which is what reaches
+        // Half the width of a device turned `spacing`: its bounding box, which is what reaches
         // across towards the page.
-        let turnedHalfWidth = (phone.width * cosine + phone.height * sine) / 2
+        let turnedHalfWidth = (device.width * cosine + device.height * sine) / 2
         let clearing = (pageWidth / 2 + turnedHalfWidth + edgeMargin) / sine
-        return max(hubRatio * phone.height, clearing)
+        return max(hubRatio * device.height, clearing)
     }
 
-    /// The hub as a point in the phone's own frame, for `rotationEffect(_:anchor:)`: centred
+    /// The hub as a point in the device's own frame, for `rotationEffect(_:anchor:)`: centred
     /// across it, and `hubDistance` below its middle, well past its bottom edge.
-    static func hubAnchor(phone: CGSize, hubDistance: CGFloat) -> UnitPoint {
-        guard phone.height > 0 else { return .center }
-        return UnitPoint(x: 0.5, y: 0.5 + hubDistance / phone.height)
+    static func hubAnchor(device: CGSize, hubDistance: CGFloat) -> UnitPoint {
+        guard device.height > 0 else { return .center }
+        return UnitPoint(x: 0.5, y: 0.5 + hubDistance / device.height)
     }
 }
 
 // MARK: - What the screens show
 
-/// The numbers the three screens in the phone draw, in one place so the screens tell one story:
+/// The numbers the three screens in the device draw, in one place so the screens tell one story:
 /// an example reader five weeks into their plan, on the ninth day of raising a betta, today, with
 /// every species in the catalog raised before it.
 ///
@@ -155,7 +161,7 @@ enum OnboardingConceptCarousel {
 /// creatures the reader raised (`timesRaised`, `latestColours`); its days active are worked out
 /// from those and the steps (`daysActive(creaturesRaised:)`).
 ///
-/// **Dated from the moment the phone is drawn** (`now`), so the days on its screens are the
+/// **Dated from the moment the device is drawn** (`now`), so the days on its screens are the
 /// reader's own - the plan started five weeks before today, the betta became a sub-adult
 /// yesterday, and the plan reaches 8,000 on a day still to come - rather than a fixed calendar
 /// that ages with the build. The steps are kept by how many days ago they were walked, so the
@@ -165,7 +171,7 @@ enum OnboardingConceptCarousel {
 /// **Shaped to read as somebody's real weeks**, since a plan that climbs in a straight line from
 /// round number to round number reads as a demo: a short day or two every week and a long walk
 /// most weeks, two quiet days in a row that pull the goal back for a week and a long walk that
-/// lifts it again, and a morning's steps by the phone's 9:41. So the goal climbs unevenly from
+/// lifts it again, and a morning's steps by the device's 9:41. So the goal climbs unevenly from
 /// 4,900 a day to 6,300, 45% of the way to 8,000, and the betta is a stage short of grown on day
 /// 9, with a day's walk to go.
 struct OnboardingConceptSample: Sendable {
@@ -188,7 +194,8 @@ struct OnboardingConceptSample: Sendable {
     /// How many days ago the plan started: five weeks, the day after the first row.
     static let planAgeDays = 35
 
-    /// The moment the phone shows: the day its screens are dated from.
+    /// The moment the device shows: the day its screens are dated from, and on an iPad the day
+    /// its status bar shows.
     let now: Date
     /// The calendar the reader's days are counted in, as the tank and the Progress tab count them.
     let calendar: Calendar
@@ -231,7 +238,7 @@ struct OnboardingConceptSample: Sendable {
     /// its day 9.
     static let tankAgeDays = 8
 
-    /// The same tank whenever the phone is drawn, rather than a new one each time.
+    /// The same tank whenever the device is drawn, rather than a new one each time.
     private static let tankID = UUID(uuidString: "5A3B7C1E-9D24-4F6A-8B0E-2C7D1F4E6A93") ?? UUID()
 
     /// When it started: 7:52 that morning, before any of the day's steps.
@@ -295,8 +302,16 @@ struct OnboardingConceptSample: Sendable {
 
     // MARK: The Progress tab
 
+    /// Goals met, at the top of the Progress tab, which an iPad's screen shows: the days from the
+    /// plan's first through today that met their goal, as the tab counts them (`ProgressGoalsMet`,
+    /// which the device cannot link). 23 of the plan's 36 days - most of the reader's walks and
+    /// none of their short days - and not yet today, whose morning is short of its goal.
+    var goalsMet: Int {
+        history.goalsMet(from: planStart, through: today)
+    }
+
     /// Your plan and Plan progress, worked out as the Progress tab works them out (`ProgressPlan`,
-    /// which the phone cannot link): today's goal, the goal on the plan's first day, the goal on
+    /// which the device cannot link): today's goal, the goal on the plan's first day, the goal on
     /// every day since, and where walking the plan leads from today.
     struct Plan: Equatable, Sendable {
         /// Today's walk, whose goal is the number Your plan leads with.
@@ -478,7 +493,7 @@ struct OnboardingConceptSample: Sendable {
     static let latestColours: [String: String] = ["goldfish": "shubunkin", "betta": "marble"]
 
     /// The reader's Gallery: 32 of 32 species and 5 of 5 habitats, 38 creatures raised over 516 days
-    /// active. The same whenever the phone is drawn: nothing in it counts from today.
+    /// active. The same whenever the device is drawn: nothing in it counts from today.
     static let gallery = makeGallery()
 
     /// The catalog in the Gallery's own sections (`SpeciesCollection`, the join the Gallery grid is

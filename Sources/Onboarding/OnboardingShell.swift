@@ -33,15 +33,16 @@ struct OnboardingScreenContent: View {
     @Bindable var store: StoreOf<OnboardingFeature>
 
     /// Stills the backdrop's particles and turns the push between pages into a cross-fade,
-    /// and on page one holds its phone still, crossfading its screen instead of swinging it.
+    /// and on page one holds its device still, crossfading its screen instead of swinging it.
     let reduceMotion: Bool
 
-    /// Forces the Health and plan pages' iPad wording in snapshots. `nil` reads the real device,
-    /// which is what ships - the simulator running the suite must not decide which string
+    /// Pins the device the tour is drawn for in snapshots: the device page one draws, and whether
+    /// the Health and plan pages take their iPad wording. `nil` reads the real device, which is
+    /// what ships - the simulator running the suite must not decide which device, or which string,
     /// is under test.
-    let forcedIsPad: Bool?
+    let forcedDevice: MockupDevice?
 
-    /// Pins the day the plan page counts its target's day from, and the day page one's phone is
+    /// Pins the day the plan page counts its target's day from, and the day page one's device is
     /// dated from, in snapshots. `nil` reads the clock, which is what ships - a baseline must not
     /// change with the day it is recorded on.
     let forcedToday: Date?
@@ -96,23 +97,42 @@ struct OnboardingScreenContent: View {
     init(
         store: StoreOf<OnboardingFeature>,
         reduceMotion: Bool,
-        forcedIsPad: Bool? = nil,
+        forcedDevice: MockupDevice? = nil,
         forcedToday: Date? = nil,
         forcedPlanScrollAnchor: UnitPoint? = nil,
         forcedFillFraction: Double? = nil
     ) {
         self.store = store
         self.reduceMotion = reduceMotion
-        self.forcedIsPad = forcedIsPad
+        self.forcedDevice = forcedDevice
         self.forcedToday = forcedToday
         self.forcedPlanScrollAnchor = forcedPlanScrollAnchor
         self._commitWater = State(initialValue: OnboardingCommitWater(still: forcedFillFraction ?? 0))
     }
 
+    /// The device page one draws: the one a snapshot pins, or the reader's own. Asked of the view
+    /// on every render rather than kept, so a device whose kind can change under the tour - an iPhone
+    /// that unfolds - can be told apart here when one joins `MockupDevice`.
+    private var conceptDevice: MockupDevice {
+        if let forcedDevice { return forcedDevice }
+        return .current
+    }
+
+    /// The Health and plan pages' iPad wording, as `forcedDevice` pins it: an iPad has no step
+    /// counter. `nil` where nothing is pinned, and each page reads the real device.
+    private var forcedIsPad: Bool? {
+        forcedDevice.map { device in
+            switch device {
+            case .iPhone: false
+            case .iPad:   true
+            }
+        }
+    }
+
     var body: some View {
         // The width is what a page slides across, and the height is the whole screen the
         // tour gets, which grows the pictures on an iPad. The full screen's height, safe areas
-        // included, is what the companion page's tanks are a third of and page one's phone is
+        // included, is what the companion page's tanks are a third of and page one's device is
         // at most half of - and how far page one's ground runs on under the pinned bar.
         GeometryReader { container in
             OnboardingShellColumn(
@@ -210,13 +230,15 @@ struct OnboardingScreenContent: View {
     ) -> some View {
         switch step {
         case .concept:
-            // The drawn iPhone turning through the tank, the plan and the Gallery. Its turning is
-            // held by the page's view, which lives while the page is up: the store sends turns
-            // until the view's task ends, whichever way the page goes.
+            // The drawn device - the reader's own kind, an iPhone or an iPad - turning through the
+            // tank, the plan and the Gallery. Its turning is held by the page's view, which lives
+            // while the page is up: the store sends turns until the view's task ends, whichever way
+            // the page goes.
             OnboardingConceptScreen(
                 turns: store.conceptTurns,
                 reduceMotion: reduceMotion,
                 now: forcedToday ?? Date(),
+                device: conceptDevice,
                 fullScreenHeight: fullScreenHeight,
                 focusedStep: $focusedStep,
                 runCarousel: { await store.send(.conceptCarouselStarted).finish() },

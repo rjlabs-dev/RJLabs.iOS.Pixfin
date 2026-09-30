@@ -40,10 +40,10 @@ struct OnboardingFeatureSnapshotTests {
                 // than `OnboardingView` and passes the flag as a value. (It used to
                 // freeze the CTAs' attention pulse as well; that pulse is gone from
                 // this flow.)
-                // `forcedIsPad` so the iPad capture draws the plan page's iPad wording
-                // rather than whatever idiom the simulator running the suite has, and
-                // `forcedToday` so the day the plan page names, and the days on page one's
-                // phone, are the same whatever day a baseline is recorded on.
+                // `forcedDevice` so the iPad capture draws page one's iPad and the plan page's
+                // iPad wording rather than whatever idiom the simulator running the suite has,
+                // and `forcedToday` so the day the plan page names, and the days on page one's
+                // device, are the same whatever day a baseline is recorded on.
                 // `displayScale` pinned to the device the axis models, because the
                 // companion page's carousel rounds its tanks to whole device pixels, and
                 // the naming page draws its creature at the size it has in one, so an
@@ -57,7 +57,7 @@ struct OnboardingFeatureSnapshotTests {
                     rootView: OnboardingScreenContent(
                         store: store,
                         reduceMotion: true,
-                        forcedIsPad: device == .iPad,
+                        forcedDevice: device.mockupDevice,
                         forcedToday: PlanVariant.today
                     )
                         .snapshotLanguage(language)
@@ -140,6 +140,8 @@ struct OnboardingFeatureSnapshotTests {
     /// above. The suite's Reduce Motion draws the phone upright, as a reader with it on sees it.
     /// The phone's screens are dated from `PlanVariant.today`, as the step-by-step test's are,
     /// so the plan's dates and the companion's do not change with the day a baseline is recorded.
+    /// The iPad capture pins the device to an iPad, so its slides are the drawn iPad's: the tab bar
+    /// across the top, the Progress tab from Goals met down, and the Gallery from its header.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotConceptStates(language: SnapshotLanguage) {
         for theme in language.themes {
@@ -158,7 +160,12 @@ struct OnboardingFeatureSnapshotTests {
                         Store(initialState: state, reducer: { OnboardingFeature() })
                     }
                     let host = UIHostingController(
-                        rootView: OnboardingScreenContent(store: store, reduceMotion: true, forcedToday: PlanVariant.today)
+                        rootView: OnboardingScreenContent(
+                            store: store,
+                            reduceMotion: true,
+                            forcedDevice: device.mockupDevice,
+                            forcedToday: PlanVariant.today
+                        )
                             .snapshotLanguage(language)
                             .preferredColorScheme(theme.colorScheme)
                             .snapshotGlassDisabled()
@@ -960,7 +967,7 @@ struct OnboardingFeatureSnapshotTests {
                         rootView: OnboardingScreenContent(
                             store: store,
                             reduceMotion: true,
-                            forcedIsPad: device == .iPad,
+                            forcedDevice: device.mockupDevice,
                             forcedToday: PlanVariant.today,
                             forcedPlanScrollAnchor: variant.scrollAnchor
                         )

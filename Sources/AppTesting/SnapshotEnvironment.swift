@@ -1,4 +1,5 @@
 #if os(iOS)
+import SharedUI
 import SnapshotTesting
 import SwiftUI
 import Testing
@@ -65,6 +66,15 @@ public enum DeviceConfig: String, CaseIterable, Sendable {
     }
 
     public var label: String { rawValue }
+
+    /// The device a picture of this class of device draws (`MockupDevice`), for a suite that pins
+    /// the device onboarding's first page draws (`OnboardingScreenContent.forcedDevice`).
+    public var mockupDevice: MockupDevice {
+        switch self {
+        case .iPhone: .iPhone
+        case .iPad:   .iPad
+        }
+    }
 }
 
 /// Language axis for snapshot test parameterization.

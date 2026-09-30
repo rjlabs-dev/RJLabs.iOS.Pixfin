@@ -2959,6 +2959,306 @@
         }
       }
     },
+    "Onboarding.Concept.Phone.Gallery.CreaturesRaised" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPad, which shows the app's own screens. In the Gallery screen's header, the caption under the lifetime count of creatures raised ('38'), always more than one here, so the plural form. Only the iPad's screen shows the header. Keep identical to the app's own, Gallery.Stats.CreaturesRaised.Other.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großgezogene Tiere"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creatures raised"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criaturas criadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créatures élevées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creature allevate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "育てた生き物"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criaturas criadas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已养育伙伴"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已養育夥伴"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Gallery.DaysActive" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPad, which shows the app's own screens. In the Gallery screen's header, the caption under the lifetime count of days active ('516'), always more than one here, so the plural form. Only the iPad's screen shows the header. Keep identical to the app's own, Gallery.Stats.DaysActive.Other.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días activos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours actifs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni attivi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動日数"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias ativos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活跃天数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活躍天數"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Gallery.HabitatsComplete" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPad, which shows the app's own screens. In the Gallery screen's header, the caption under how many habitats are complete ('5/5'), a habitat being one theme's whole species roster. Only the iPad's screen shows the header. Keep identical to the app's own, Gallery.Progress.BiomesComplete.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebensräume komplett"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitats complete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hábitats completos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitats terminés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitat completati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成した生息地"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitats completos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成栖息地"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成棲息地"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Gallery.SpeciesCollected" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPad, which shows the app's own screens. In the Gallery screen's header, the caption under how many species are collected ('32/32'). Only the iPad's screen shows the header. Keep identical to the app's own, Gallery.Progress.SpeciesCollected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arten gesammelt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Species collected"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Especies coleccionadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espèces collectées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specie raccolte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収集した種"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espécies colecionadas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收集物种"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收集物種"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.GoalsMet.Line" : {
+      "comment" : "Onboarding screen 1 - on the drawn iPad, which shows the app's own screens. On the Progress screen's first card, under its count of daily step goals met ('23 goals met'): the app keeps no streak, so every day the reader walks their plan counts for good and none is ever taken away. Only the iPad's screen has room for this card. Keep identical to the app's own, Progress.GoalsMet.Line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Tag, an dem du deinem Plan folgst, zählt – und keiner geht je verloren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every day you walk your plan counts, and none are ever lost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada día que sigues tu plan cuenta, y ninguno se pierde nunca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque jour où vous suivez votre plan compte, et aucun n’est jamais perdu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni giorno in cui segui il tuo piano conta, e nessuno va mai perso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランどおりに歩いた日はすべて記録され、消えることはありません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada dia em que você segue seu plano conta, e nenhum se perde nunca."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按计划走完的每一天都会算数，一天也不会丢。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照計畫走完的每一天都會算數，一天也不會丟。"
+          }
+        }
+      }
+    },
     "Onboarding.Concept.Phone.PlanProgress" : {
       "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The title of the card on the Progress screen that charts the walking plan: the daily step goal on every day since the plan started, and a dashed line for where walking it leads, up to 8,000 steps a day. Keep identical to the app's own, Progress.PlanProgress.Title.",
       "extractionState" : "manual",
