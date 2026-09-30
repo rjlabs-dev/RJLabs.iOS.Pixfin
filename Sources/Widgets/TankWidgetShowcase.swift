@@ -3,7 +3,8 @@ import SwiftUI
 import WidgetKit
 
 /// The tank widget composed for rendering **outside** WidgetKit - onboarding's
-/// home-screen page and the App Store screenshot deck's widget mock.
+/// home-screen page, the widgets at the top of Settings, the widget how-to's
+/// pictures and the App Store screenshot deck's widget mock.
 ///
 /// `TankWidgetView.body` hands its background to `.containerBackground(for: .widget)`,
 /// which only draws inside a real widget container, so a plain mount of the view

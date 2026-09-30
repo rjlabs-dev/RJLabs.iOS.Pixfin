@@ -2,7 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "WidgetGuide.HomeScreen.Step1": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 1: touch and hold an empty spot until the apps jiggle.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 1: touch and hold an empty spot until the apps jiggle.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -62,7 +62,7 @@
       }
     },
     "WidgetGuide.HomeScreen.Step2": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 2: jiggle mode's top-left button is a paintbrush icon; tap it, then Add Widget in the menu it opens. Name the icon as a paintbrush, and quote the system's own button name the way your language's other steps do.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 2: jiggle mode's top-left button is a paintbrush icon; tap it, then Add Widget in the menu it opens. Name the icon as a paintbrush, and quote the system's own button name the way your language's other steps do.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -122,7 +122,7 @@
       }
     },
     "WidgetGuide.HomeScreen.Step3": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 3: in the sheet Add Widget opens, search for Pixfin and tap it in the results. Picking a size and tapping Add Widget are step 4.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 3: in the sheet Add Widget opens, search for Pixfin and tap it in the results. Picking a size and tapping Add Widget are step 4.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -182,7 +182,7 @@
       }
     },
     "WidgetGuide.HomeScreen.Step3.Pad": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps on an iPad, in order. Step 3 on an iPad: Add Widget opens a widget gallery with the apps that have widgets listed in a sidebar on its left, so the reader taps Pixfin in that list (on an iPhone the same step searches for Pixfin instead, WidgetGuide.HomeScreen.Step3). Picking a size and tapping Add Widget are step 4. Never translate 'Pixfin'.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps on an iPad, in order. Step 3 on an iPad: Add Widget opens a widget gallery with the apps that have widgets listed in a sidebar on its left, so the reader taps Pixfin in that list (on an iPhone the same step searches for Pixfin instead, WidgetGuide.HomeScreen.Step3). Picking a size and tapping Add Widget are step 4. Never translate 'Pixfin'.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -242,7 +242,7 @@
       }
     },
     "WidgetGuide.HomeScreen.Step4": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 4: in Pixfin's widget sheet, swipe through the widget's sizes, then tap Add Widget. Quote the system's own button name the way your language's other steps do.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 4: in Pixfin's widget sheet, swipe through the widget's sizes, then tap Add Widget. Quote the system's own button name the way your language's other steps do.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -302,7 +302,7 @@
       }
     },
     "WidgetGuide.HomeScreen.Step5": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 5: jiggle mode's top-right button is a checkmark icon; tap it to leave jiggle mode with the widget in place. Name the icon as a checkmark.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 5: jiggle mode's top-right button is a checkmark icon; tap it to leave jiggle mode with the widget in place. Name the icon as a checkmark.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -362,7 +362,7 @@
       }
     },
     "WidgetGuide.LockScreen.Step1": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 1: touch and hold an empty spot on the Lock Screen until the Customize button appears at the bottom.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 1: touch and hold an empty spot on the Lock Screen until the Customize button appears at the bottom.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -422,7 +422,7 @@
       }
     },
     "WidgetGuide.LockScreen.Step2": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 2: tap the Customize button at the bottom of the screen, which opens the Lock Screen's editor.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 2: tap the Customize button at the bottom of the screen, which opens the Lock Screen's editor.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -482,7 +482,7 @@
       }
     },
     "WidgetGuide.LockScreen.Step3": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 3: in the editor, tap the Add Widgets box under the clock, which lists the apps that have Lock Screen widgets.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 3: in the editor, tap the Add Widgets box under the clock, which lists the apps that have Lock Screen widgets.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -542,7 +542,7 @@
       }
     },
     "WidgetGuide.LockScreen.Step3.Pad": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps on an iPad, in order: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets near the bottom of the screen, tap Pixfin in the list on the left, tap one of Pixfin's widgets, close the widget list and tap Done. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2). Step 3 on an iPad: in the editor, tap the Add Widgets box, which on an iPad sits near the bottom of the screen rather than under the clock as on an iPhone (WidgetGuide.LockScreen.Step3). Say where it is the way WidgetGuide.LockScreen.Step2 says where Customize is.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps on an iPad, in order: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets near the bottom of the screen, tap Pixfin in the list on the left, tap one of Pixfin's widgets, close the widget list and tap Done. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2). Step 3 on an iPad: in the editor, tap the Add Widgets box, which on an iPad sits near the bottom of the screen rather than under the clock as on an iPhone (WidgetGuide.LockScreen.Step3). Say where it is the way WidgetGuide.LockScreen.Step2 says where Customize is.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -602,7 +602,7 @@
       }
     },
     "WidgetGuide.LockScreen.Step4": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 4: scroll down that alphabetical list of apps to Pixfin and tap it. Never translate 'Pixfin'.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 4: scroll down that alphabetical list of apps to Pixfin and tap it. Never translate 'Pixfin'.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -662,7 +662,7 @@
       }
     },
     "WidgetGuide.LockScreen.Step4.Pad": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps on an iPad, in order: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets near the bottom of the screen, tap Pixfin in the list on the left, tap one of Pixfin's widgets, close the widget list and tap Done. Step 4 on an iPad: Add Widgets opens a widget gallery with the apps that have Lock Screen widgets listed in a sidebar on its left; tap Pixfin in that list. Word it as WidgetGuide.HomeScreen.Step3.Pad is worded. Never translate 'Pixfin'.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps on an iPad, in order: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets near the bottom of the screen, tap Pixfin in the list on the left, tap one of Pixfin's widgets, close the widget list and tap Done. Step 4 on an iPad: Add Widgets opens a widget gallery with the apps that have Lock Screen widgets listed in a sidebar on its left; tap Pixfin in that list. Word it as WidgetGuide.HomeScreen.Step3.Pad is worded. Never translate 'Pixfin'.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -722,7 +722,7 @@
       }
     },
     "WidgetGuide.LockScreen.Step5": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 5: in the sheet of Pixfin's widgets, tap one to add it to the Lock Screen. Never translate 'Pixfin'.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 5: in the sheet of Pixfin's widgets, tap one to add it to the Lock Screen. Never translate 'Pixfin'.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -782,7 +782,7 @@
       }
     },
     "WidgetGuide.LockScreen.Step6": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 6, the last: close the widget lists (the close button on Pixfin's, then the list of apps), then tap Done in the top-right corner of the editor.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps, in order, as iOS 27 names them: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets under the time, scroll down the list of apps to Pixfin and tap it, tap one of Pixfin's widgets, close the widget lists and tap Done, which saves the widget and ends the steps. Quote the system's own button names the way the Home Screen steps in your language do (WidgetGuide.HomeScreen.Step2), and use your platform's own words for them. Step 6, the last: close the widget lists (the close button on Pixfin's, then the list of apps), then tap Done in the top-right corner of the editor.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -842,7 +842,7 @@
       }
     },
     "WidgetGuide.LockScreen.Step6.Pad": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps on an iPad, in order: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets near the bottom of the screen, tap Pixfin in the list on the left, tap one of Pixfin's widgets, close the widget list and tap Done. Step 6 on an iPad, the last: close the widget gallery, which on an iPad is one sheet with one close button (so 'list' is singular, where the iPhone's WidgetGuide.LockScreen.Step6 closes two), then tap Done in the top-right corner of the editor. Word it as WidgetGuide.LockScreen.Step6 is worded, with the list singular.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps on an iPad, in order: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets near the bottom of the screen, tap Pixfin in the list on the left, tap one of Pixfin's widgets, close the widget list and tap Done. Step 6 on an iPad, the last: close the widget gallery, which on an iPad is one sheet with one close button (so 'list' is singular, where the iPhone's WidgetGuide.LockScreen.Step6 closes two), then tap Done in the top-right corner of the editor. Word it as WidgetGuide.LockScreen.Step6 is worded, with the list singular.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -902,7 +902,7 @@
       }
     },
     "WidgetGuide.Picture.AddWidget": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Add Widget, its first item and the one the step taps. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Add Widget, its first item and the one the step taps. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -962,7 +962,7 @@
       }
     },
     "WidgetGuide.Picture.Customize": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Customize, its second item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Customize, its second item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1022,7 +1022,7 @@
       }
     },
     "WidgetGuide.Picture.EditPages": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Edit Pages, its last item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Edit Pages, its last item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1082,7 +1082,7 @@
       }
     },
     "WidgetGuide.Picture.EditWallpaper": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Edit Wallpaper, its third item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen's edit menu, the one the paintbrush in the top-left corner opens: Edit Wallpaper, its third item. A menu item exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1142,7 +1142,7 @@
       }
     },
     "WidgetGuide.Picture.LockScreen.AddWidgets": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Add Widgets, the words in the empty box under the clock that opens the list of apps with Lock Screen widgets, beside a + in a circle, and the one the step taps. The picture shows them in capitals. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Add Widgets, the words in the empty box under the clock that opens the list of apps with Lock Screen widgets, beside a + in a circle, and the one the step taps. The picture shows them in capitals. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1202,7 +1202,7 @@
       }
     },
     "WidgetGuide.Picture.LockScreen.Cancel": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Cancel, the small button at the top left that leaves the editor without saving. It is narrow, which is why iOS abbreviates it in some languages. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Cancel, the small button at the top left that leaves the editor without saving. It is narrow, which is why iOS abbreviates it in some languages. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1262,7 +1262,7 @@
       }
     },
     "WidgetGuide.Picture.LockScreen.Collections": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's gallery of wallpapers, which touching and holding the Lock Screen opens: the name of the collection the wallpaper comes from, above its card, which iOS shows in capitals; write it in its usual case and the picture capitalises it. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's gallery of wallpapers, which touching and holding the Lock Screen opens: the name of the collection the wallpaper comes from, above its card, which iOS shows in capitals; write it in its usual case and the picture capitalises it. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1322,7 +1322,7 @@
       }
     },
     "WidgetGuide.Picture.LockScreen.Customize": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's gallery of wallpapers, which touching and holding the Lock Screen opens: Customize, the button under the card that opens the Lock Screen's editor and the one the step taps. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's gallery of wallpapers, which touching and holding the Lock Screen opens: Customize, the button under the card that opens the Lock Screen's editor and the one the step taps. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1382,7 +1382,7 @@
       }
     },
     "WidgetGuide.Picture.LockScreen.Done": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Done, the small button at the top right that saves the Lock Screen and leaves the editor. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Done, the small button at the top right that saves the Lock Screen and leaves the editor. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1442,7 +1442,7 @@
       }
     },
     "WidgetGuide.Picture.LockScreen.Focus": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's gallery of wallpapers, which touching and holding the Lock Screen opens: Focus, the small button on the card that links the Lock Screen to a Focus, beside a link glyph. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's gallery of wallpapers, which touching and holding the Lock Screen opens: Focus, the small button on the card that links the Lock Screen to a Focus, beside a link glyph. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1502,7 +1502,7 @@
       }
     },
     "WidgetGuide.Picture.LockScreen.TapOrDrag": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of Pixfin's own sheet in the Lock Screen's widget gallery, which tapping Pixfin in the list of apps opens: the line under the widgets that says how to add one. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of Pixfin's own sheet in the Lock Screen's widget gallery, which tapping Pixfin in the list of apps opens: the line under the widgets that says how to add one. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1562,7 +1562,7 @@
       }
     },
     "WidgetGuide.Picture.Other": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of an iPad's widget gallery, which Add Widget opens on the Home Screen: the last row of its sidebar, under the list of apps, for widgets that fit no app. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of an iPad's widget gallery, which Add Widget opens on the Home Screen: the last row of its sidebar, under the list of apps, for widgets that fit no app. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1622,7 +1622,7 @@
       }
     },
     "WidgetGuide.Picture.SearchWidgets": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its pictures of an iPad's widget gallery, which Add Widget opens on the Home Screen and Add Widgets on the Lock Screen: the placeholder in the search field at the top of its sidebar, over the list of apps. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its pictures of an iPad's widget gallery, which Add Widget opens on the Home Screen and Add Widgets on the Lock Screen: the placeholder in the search field at the top of its sidebar, over the list of apps. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1682,7 +1682,7 @@
       }
     },
     "WidgetGuide.Picture.Suggestions": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its pictures of an iPad's widget gallery, which Add Widget opens on the Home Screen and Add Widgets on the Lock Screen: the first row of its sidebar, above the list of apps, which shows suggested widgets. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its pictures of an iPad's widget gallery, which Add Widget opens on the Home Screen and Add Widgets on the Lock Screen: the first row of its sidebar, above the list of apps, which shows suggested widgets. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1742,7 +1742,7 @@
       }
     },
     "WidgetGuide.Picture.Watch.AppName": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen for the Apple Watch section's first step: the name under the Watch app's icon, the app the step opens. Exactly as iOS names the app on the Home Screen in your language: it is 'Watch' in every language Pixfin ships, so keep the system's name rather than translating it.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Home Screen for the Apple Watch section's first step: the name under the Watch app's icon, the app the step opens. Exactly as iOS names the app on the Home Screen in your language: it is 'Watch' in every language Pixfin ships, so keep the system's name rather than translating it.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1802,7 +1802,7 @@
       }
     },
     "WidgetGuide.Picture.Watch.Apps": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Watch app's My Watch tab, scrolled to its foot: Apps, the last row there, which opens the list of the apps the watch has and the ones it can install, and the one the step taps. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Watch app's My Watch tab, scrolled to its foot: Apps, the last row there, which opens the list of the apps the watch has and the ones it can install, and the one the step taps. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1862,7 +1862,7 @@
       }
     },
     "WidgetGuide.Picture.Watch.AvailableApps": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the list Apps opens in the Watch app, scrolled to its foot: Available Apps, the heading over the apps on the iPhone that the watch does not have yet, Pixfin among them. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the list Apps opens in the Watch app, scrolled to its foot: Available Apps, the heading over the apps on the iPhone that the watch does not have yet, Pixfin among them. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1922,7 +1922,7 @@
       }
     },
     "WidgetGuide.Picture.Watch.Discover": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its pictures of the Watch app on the iPhone show its tab bar at the foot of the screen, with My Watch picked out in orange, since both steps happen on that tab: Discover, its third tab. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its pictures of the Watch app on the iPhone show its tab bar at the foot of the screen, with My Watch picked out in orange, since both steps happen on that tab: Discover, its third tab. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1982,7 +1982,7 @@
       }
     },
     "WidgetGuide.Picture.Watch.FaceGallery": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its pictures of the Watch app on the iPhone show its tab bar at the foot of the screen, with My Watch picked out in orange, since both steps happen on that tab: Face Gallery, its second tab. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its pictures of the Watch app on the iPhone show its tab bar at the foot of the screen, with My Watch picked out in orange, since both steps happen on that tab: Face Gallery, its second tab. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2042,7 +2042,7 @@
       }
     },
     "WidgetGuide.Picture.Watch.Install": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its picture of the list Apps opens in the Watch app, scrolled to Available Apps: Install, the button in an orange outline beside each app there, and the one the step taps beside Pixfin. The Watch app writes it in capitals; write it as the app does in your language. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the list Apps opens in the Watch app, scrolled to Available Apps: Install, the button in an orange outline beside each app there, and the one the step taps beside Pixfin. The Watch app writes it in capitals; write it as the app does in your language. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2102,7 +2102,7 @@
       }
     },
     "WidgetGuide.Picture.Watch.MyWatch": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its pictures of the Watch app on the iPhone show its tab bar at the foot of the screen, with My Watch picked out in orange, since both steps happen on that tab: My Watch, its first tab, the one picked out. The Italian app calls this tab 'Apple Watch', with a no-break space. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its pictures of the Watch app on the iPhone show its tab bar at the foot of the screen, with My Watch picked out in orange, since both steps happen on that tab: My Watch, its first tab, the one picked out. The Italian app calls this tab 'Apple Watch', with a no-break space. Exactly as the Watch app shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2162,7 +2162,7 @@
       }
     },
     "WidgetGuide.Section.HomeScreen": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. A section heading, above that place's numbered steps. Use the name the system gives the place in your language. This one: the Home Screen.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. A section heading, above that place's numbered steps. Use the name the system gives the place in your language. This one: the Home Screen.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2222,7 +2222,7 @@
       }
     },
     "WidgetGuide.Section.LockScreen": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. A section heading, above that place's numbered steps. Use the name the system gives the place in your language. This one: the Lock Screen.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. A section heading, above that place's numbered steps. Use the name the system gives the place in your language. This one: the Lock Screen.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2282,7 +2282,7 @@
       }
     },
     "WidgetGuide.Section.Watch": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. A section heading, above that place's numbered steps. Use the name the system gives the place in your language. This one: the Apple Watch, a product name, never translated.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. A section heading, above that place's numbered steps. Use the name the system gives the place in your language. This one: the Apple Watch, a product name, never translated.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2342,7 +2342,7 @@
       }
     },
     "WidgetGuide.Title": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its navigation title when every section is a widget: the Home Screen's, the Lock Screen's, or both. WidgetGuide.Title.Watch replaces it when the sheet also explains the Apple Watch app.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its navigation title when every section is a widget: the Home Screen's, the Lock Screen's, or both. WidgetGuide.Title.Watch replaces it when the sheet also explains the Apple Watch app.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2402,7 +2402,7 @@
       }
     },
     "WidgetGuide.Title.Watch": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. Its navigation title when the sheet explains the Apple Watch app as well as, or instead of, a widget: shown from Settings on an iPhone, and after the tour to a reader who picked 'On my Apple Watch' there. It says Pixfin can come with the reader, wherever they have it: the Home Screen, the Lock Screen, the wrist. An inline navigation title beside a close button: keep it short. Never translate 'Pixfin'; put the article your language gives an app's name where it takes one ('o Pixfin' in Portuguese).",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its navigation title when the sheet explains the Apple Watch app as well as, or instead of, a widget: shown from Settings on an iPhone, and after the tour to a reader who picked 'On my Apple Watch' there. It says Pixfin can come with the reader, wherever they have it: the Home Screen, the Lock Screen, the wrist. An inline navigation title beside a close button: keep it short. Never translate 'Pixfin'; put the article your language gives an app's name where it takes one ('o Pixfin' in Portuguese).",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2462,7 +2462,7 @@
       }
     },
     "WidgetGuide.Watch.Step1": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's steps, in order, as the Watch app on the iPhone has them in iOS 27: open the Watch app, scroll My Watch to its foot and tap Apps, then scroll that list to Available Apps and tap Install beside Pixfin. A watch set to install apps automatically already has Pixfin, hence 'if it isn't there yet' in step 1. Quote the Watch app's own names for its tab, its rows and its button the way the Home Screen steps in your language quote button names (WidgetGuide.HomeScreen.Step2), and use the words the pictures show (WidgetGuide.Picture.Watch.MyWatch, .Apps, .AvailableApps and .Install). Never translate 'Pixfin', 'Apple Watch' or 'iPhone'. Step 1: if Pixfin is not on the Apple Watch yet, open the Watch app on the iPhone.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's steps, in order, as the Watch app on the iPhone has them in iOS 27: open the Watch app, scroll My Watch to its foot and tap Apps, then scroll that list to Available Apps and tap Install beside Pixfin. A watch set to install apps automatically already has Pixfin, hence 'if it isn't there yet' in step 1. Quote the Watch app's own names for its tab, its rows and its button the way the Home Screen steps in your language quote button names (WidgetGuide.HomeScreen.Step2), and use the words the pictures show (WidgetGuide.Picture.Watch.MyWatch, .Apps, .AvailableApps and .Install). Never translate 'Pixfin', 'Apple Watch' or 'iPhone'. Step 1: if Pixfin is not on the Apple Watch yet, open the Watch app on the iPhone.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2522,7 +2522,7 @@
       }
     },
     "WidgetGuide.Watch.Step2": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's steps, in order, as the Watch app on the iPhone has them in iOS 27: open the Watch app, scroll My Watch to its foot and tap Apps, then scroll that list to Available Apps and tap Install beside Pixfin. A watch set to install apps automatically already has Pixfin, hence 'if it isn't there yet' in step 1. Quote the Watch app's own names for its tab, its rows and its button the way the Home Screen steps in your language quote button names (WidgetGuide.HomeScreen.Step2), and use the words the pictures show (WidgetGuide.Picture.Watch.MyWatch, .Apps, .AvailableApps and .Install). Never translate 'Pixfin', 'Apple Watch' or 'iPhone'. Step 2: on the My Watch tab, scroll to the bottom and tap Apps, the last row there.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's steps, in order, as the Watch app on the iPhone has them in iOS 27: open the Watch app, scroll My Watch to its foot and tap Apps, then scroll that list to Available Apps and tap Install beside Pixfin. A watch set to install apps automatically already has Pixfin, hence 'if it isn't there yet' in step 1. Quote the Watch app's own names for its tab, its rows and its button the way the Home Screen steps in your language quote button names (WidgetGuide.HomeScreen.Step2), and use the words the pictures show (WidgetGuide.Picture.Watch.MyWatch, .Apps, .AvailableApps and .Install). Never translate 'Pixfin', 'Apple Watch' or 'iPhone'. Step 2: on the My Watch tab, scroll to the bottom and tap Apps, the last row there.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2582,7 +2582,7 @@
       }
     },
     "WidgetGuide.Watch.Step3": {
-      "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's steps, in order, as the Watch app on the iPhone has them in iOS 27: open the Watch app, scroll My Watch to its foot and tap Apps, then scroll that list to Available Apps and tap Install beside Pixfin. A watch set to install apps automatically already has Pixfin, hence 'if it isn't there yet' in step 1. Quote the Watch app's own names for its tab, its rows and its button the way the Home Screen steps in your language quote button names (WidgetGuide.HomeScreen.Step2), and use the words the pictures show (WidgetGuide.Picture.Watch.MyWatch, .Apps, .AvailableApps and .Install). Never translate 'Pixfin', 'Apple Watch' or 'iPhone'. Step 3: scroll down the list Apps opens to Available Apps, and tap Install beside Pixfin, which installs it on the watch.",
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Apple Watch section's steps, in order, as the Watch app on the iPhone has them in iOS 27: open the Watch app, scroll My Watch to its foot and tap Apps, then scroll that list to Available Apps and tap Install beside Pixfin. A watch set to install apps automatically already has Pixfin, hence 'if it isn't there yet' in step 1. Quote the Watch app's own names for its tab, its rows and its button the way the Home Screen steps in your language quote button names (WidgetGuide.HomeScreen.Step2), and use the words the pictures show (WidgetGuide.Picture.Watch.MyWatch, .Apps, .AvailableApps and .Install). Never translate 'Pixfin', 'Apple Watch' or 'iPhone'. Step 3: scroll down the list Apps opens to Available Apps, and tap Install beside Pixfin, which installs it on the watch.",
       "extractionState": "manual",
       "localizations": {
         "de": {

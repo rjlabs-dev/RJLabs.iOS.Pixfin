@@ -3,7 +3,6 @@ import AppDependencies
 import ComposableArchitecture
 import Models
 import SharedUI
-import Sharing
 import SwiftUI
 
 /// The last section of Settings in a development build, and absent from every other: three rows
@@ -22,14 +21,10 @@ struct SettingsDebugSection: View {
 
     let store: StoreOf<SettingsFeature>
 
-    /// Read here rather than carried in `SettingsFeature.State`: they only decide which rows can
-    /// act and show the count the add-steps row moves. Nothing on this screen changes them.
-    @SharedReader(.currentTank) private var tank: Tank?
-    @SharedReader(.currentLifetimeSteps) private var steps: Int
-
-    init(store: StoreOf<SettingsFeature>) {
-        self.store = store
-    }
+    /// The tank and its steps, which the state reads for the widgets at the top of the screen.
+    /// Here they only decide which rows can act and show the count the add-steps row moves.
+    private var tank: Tank? { store.currentTank }
+    private var steps: Int { store.currentLifetimeSteps }
 
     var body: some View {
         SettingsSection(header: Text(verbatim: "Debug")) {

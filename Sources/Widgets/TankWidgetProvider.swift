@@ -95,7 +95,10 @@ public struct TankWidgetProvider: TimelineProvider {
     /// seconds, because in a zone that shifts its clocks at midnight that day has
     /// no 00:00 at all and a naive day's worth of seconds schedules the roll-over
     /// a whole day late.
-    static func nextLocalMidnight(after date: Date, calendar: Calendar = .current) -> Date {
+    ///
+    /// Public for Settings, whose picture of the widget turns its day over where
+    /// this timeline does.
+    public static func nextLocalMidnight(after date: Date, calendar: Calendar = .current) -> Date {
         calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: date) ?? date)
     }
 

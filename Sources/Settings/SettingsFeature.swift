@@ -52,6 +52,17 @@ public struct SettingsFeature {
         /// the `.appearanceMode` key so the write here reaches `RootFeature`,
         /// which applies it via `.preferredColorScheme` at the window root.
         @Shared var appearanceMode: AppearanceMode
+        /// What the home-screen widget draws, read for the widgets at the top of the screen
+        /// (`SettingsWidgetsSection`): the running tank, its steps and today's walk. Read and
+        /// never written here.
+        ///
+        /// The three slices `WatchSyncFeature` builds the widget's own snapshot from, so the
+        /// widgets here and the one on the Home Screen cannot disagree. Observed, so a step
+        /// delivery, a stage-up, a rename or a finished tank reaches them while Settings is on
+        /// screen.
+        @SharedReader(.currentTank) var currentTank: Tank?
+        @SharedReader(.currentLifetimeSteps) var currentLifetimeSteps: Int
+        @SharedReader(.dailyWalk) var dailyWalk: DailyWalk?
         @Presents var onboarding: OnboardingFeature.State?
         /// The feedback sheet (bug report / idea → support email), or `nil`.
         @Presents var feedback: FeedbackFeature.State?
@@ -171,7 +182,12 @@ public struct SettingsFeature {
         /// which stamped `onboarding_completed` with `settings` instead of `onboarding`. A
         /// follow-up action always lands after the child is finished.
         case screenReappeared
-        case widgetGuideRowTapped
+        /// "How to add" beside the Widgets header at the top of the screen, which opens the
+        /// widget how-to.
+        case widgetsHowToAddTapped
+        /// One of the widgets at the top of the screen tapped. It opens the how-to too, since
+        /// nothing inside an app can put a widget on the Home Screen.
+        case widgetPreviewTapped(WidgetFamilyKind)
         case replayOnboardingRowTapped
         case feedbackRowTapped
 
@@ -327,7 +343,8 @@ public struct SettingsFeature {
                     _ = await openURL(url)
                 }
 
-            case .widgetGuideRowTapped:
+            case .widgetsHowToAddTapped, .widgetPreviewTapped:
+                // The one how-to, from either door: "How to add" or a widget.
                 state.widgetGuidePresented = true
                 return .none
 
@@ -523,8 +540,14 @@ public struct SettingsFeature {
                     )),
                 ]
 
-            case .widgetGuideRowTapped:
-                return [.track(.init(id: .settingsWidgetGuideTapped))]
+            case .widgetsHowToAddTapped:
+                return [.track(.init(id: .settingsWidgetsHowToAddTapped))]
+
+            case let .widgetPreviewTapped(family):
+                return [.track(.init(
+                    id: .settingsWidgetPreviewTapped,
+                    properties: [.family: .string(family.rawValue)]
+                ))]
 
             case let .appearanceModeSelected(mode):
                 return [.track(.init(
@@ -677,7 +700,7 @@ public struct SettingsView: View {
                     // No top padding: the content above already ends on its own 24 pt, which
                     // is the gap between any two sections.
                     SettingsDebugSection(store: store)
-                        .padding(.horizontal, 20)
+                        .padding(.horizontal, SettingsScreenContent.horizontalMargin)
                         .padding(.bottom, 24)
                 }
                 #else
@@ -748,7 +771,7 @@ public struct SettingsView: View {
         }
     }
 
-    /// The how-to the Help row opens: both kinds of widget, the Home Screen's and the Lock
+    /// The how-to the Widgets section opens: both kinds of widget, the Home Screen's and the Lock
     /// Screen's, and on an iPhone the watch app as well. An iPad has no Watch app to install it
     /// from.
     private var widgetGuide: WidgetGuide {
@@ -763,6 +786,14 @@ public struct SettingsView: View {
 struct SettingsScreenContent: View {
 
     let store: StoreOf<SettingsFeature>
+    /// The day the widgets at the top are drawn for. `nil` in the app, where they keep the
+    /// clock; the snapshot tests pin it, so a baseline's day counter never depends on the day
+    /// it was recorded.
+    var widgetDate: Date? = nil
+
+    /// Between the content and the screen's edges. The widgets at the top scroll out to the
+    /// edges through it.
+    static let horizontalMargin: CGFloat = 20
 
     var body: some View {
         // No subscription block. The screen used to open on a Pixfin Premium
@@ -770,13 +801,23 @@ struct SettingsScreenContent: View {
         // paywall is the one place the app sells or restores, and a
         // subscription is managed in Apple's own settings.
         VStack(spacing: 24) {
+            // First, so the reader's tank as their widget draws it is on screen the moment
+            // the tab opens, the smallest iPhone's included.
+            SettingsWidgetsSection(
+                tank: store.currentTank,
+                currentLifetimeSteps: store.currentLifetimeSteps,
+                dailyWalk: store.dailyWalk,
+                pinnedDate: widgetDate,
+                onHowToAdd: { store.send(.widgetsHowToAddTapped) },
+                onWidgetTapped: { store.send(.widgetPreviewTapped($0)) }
+            )
             permissionsSection
             appearanceSection
             soundSection
             helpSection
             aboutSection
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Self.horizontalMargin)
         .padding(.vertical, 24)
     }
 
@@ -891,13 +932,9 @@ struct SettingsScreenContent: View {
     // MARK: Help
 
     private var helpSection: some View {
+        // No "How to add a widget" row: the Widgets section at the top opens that how-to, from
+        // "How to add" and from its widgets, and a row down here opened the same sheet again.
         SettingsSection(headerKey: "Settings.Section.Help") {
-            SettingsRow(
-                icon: "square.grid.2x2.fill",
-                titleKey: "Settings.Help.WidgetGuide.Row",
-                onTap: { store.send(.widgetGuideRowTapped) }
-            )
-            .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideRow)
             SettingsRow(
                 icon: "play.circle.fill",
                 titleKey: "Settings.Help.Onboarding.Row",
@@ -1002,11 +1039,7 @@ struct SettingsSection<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            header
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .textCase(.uppercase)
-                .accessibilityAddTraits(.isHeader)
+            SettingsSectionHeader(text: header)
                 .padding(.horizontal, 16)
 
             VStack(spacing: 0) {
@@ -1017,6 +1050,21 @@ struct SettingsSection<Content: View>: View {
                     .fill(.regularMaterial)
             }
         }
+    }
+}
+
+/// A section's header: small, uppercase and secondary, and a heading to VoiceOver. Its own view
+/// for the Widgets section, whose header has "How to add" beside it and no card under it.
+struct SettingsSectionHeader: View {
+
+    let text: Text
+
+    var body: some View {
+        text
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .textCase(.uppercase)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

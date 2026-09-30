@@ -126,7 +126,8 @@ public enum Changelog {
         // walk, a ring that closes today, where the ring there used to be the tank's, which took
         // days. And one for the tank's own water behind the home-screen widget and the Apple
         // Watch app, its colours, light and particles, where they drew the biome's flat colour
-        // and plain black.
+        // and plain black. And one for the widgets at the top of Settings: the reader's own tank
+        // as the home-screen widget draws it, live, with a link to how to add it.
         ChangelogRelease(
             version: "2.3.0",
             entries: [

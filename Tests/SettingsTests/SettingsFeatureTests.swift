@@ -557,8 +557,10 @@ struct SettingsFeatureTests {
 
     // MARK: - Widget guide
 
-    @Test("widgetGuideRowTapped flips widgetGuidePresented; tracks tap")
-    func widgetGuideRowTappedFlipsBinding() async {
+    /// "How to add" beside the Widgets header opens the widget how-to, which no Help row opens
+    /// any more.
+    @Test("widgetsHowToAddTapped opens the widget how-to; tracks the tap")
+    func widgetsHowToAddOpensTheGuide() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: SettingsFeature.State()) {
             SettingsFeature()
@@ -569,13 +571,42 @@ struct SettingsFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.widgetGuideRowTapped) {
+        await store.send(.widgetsHowToAddTapped) {
             $0.widgetGuidePresented = true
         }
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .settingsWidgetGuideTapped))])
+        #expect(recorded == [.track(.init(id: .settingsWidgetsHowToAddTapped))])
+    }
+
+    /// A widget at the top of the screen opens the how-to as well - nothing inside an app can
+    /// put one on the Home Screen - and says which size the reader reached for.
+    @Test(
+        "widgetPreviewTapped opens the widget how-to; tracks the size that was tapped",
+        arguments: [WidgetFamilyKind.systemSmall, .systemMedium]
+    )
+    func widgetPreviewTappedOpensTheGuide(family: WidgetFamilyKind) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.widgetPreviewTapped(family)) {
+            $0.widgetGuidePresented = true
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(
+            id: .settingsWidgetPreviewTapped,
+            properties: [.family: .string(family.rawValue)]
+        ))])
     }
 
     // MARK: - Replay onboarding

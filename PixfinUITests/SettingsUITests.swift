@@ -2,8 +2,9 @@ import SharedUI
 import UIKit
 import XCTest
 
-/// End-to-end tests for the **Settings tab** — the permission rows, the ambient-sound toggle,
-/// the help sheets (widget guide, replay onboarding, feedback), and the pushed legal screens.
+/// End-to-end tests for the **Settings tab** - the widgets at its top and the widget guide they
+/// open, the permission rows, the ambient-sound toggle, the help sheets (replay onboarding,
+/// feedback), and the pushed legal screens.
 /// Every row is a `Button` tagged via `AccessibilityID.Settings.*`, so the suite drives each
 /// without matching localized titles.
 ///
@@ -111,16 +112,16 @@ final class SettingsUITests: PixfinUITestCase {
                       "Did not return to Settings after the deep link")
     }
 
-    /// The "How to add widget" row opens the instructional sheet with a tab for each kind of
-    /// widget and, on an iPhone, one for the watch app; an iPad has no Watch app to install it
-    /// from. It opens on the Home Screen's steps, the second tab switches to the Lock Screen's,
-    /// the third to the watch app's, and the close button dismisses it.
+    /// "How to add" beside the Widgets header opens the instructional sheet with a tab for each
+    /// kind of widget and, on an iPhone, one for the watch app; an iPad has no Watch app to
+    /// install it from. It opens on the Home Screen's steps, the second tab switches to the Lock
+    /// Screen's, the third to the watch app's, and the close button dismisses it.
     func testWidgetGuideOpensAndCloses() {
         openSettings()
 
-        tapButton(AccessibilityID.Settings.widgetGuideRow)
+        tapButton(AccessibilityID.Settings.widgetsHowToAdd)
         let sheet = element(AccessibilityID.Settings.widgetGuideSheet)
-        XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Widget guide row did not open the sheet")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5), "How to add did not open the sheet")
 
         let homeScreen = element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.homeScreen.accessibilityName))
         let lockScreen = element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.lockScreen.accessibilityName))
@@ -151,6 +152,42 @@ final class SettingsUITests: PixfinUITestCase {
 
         tapButton(AccessibilityID.Settings.widgetGuideClose)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Close did not dismiss the widget guide")
+    }
+
+    /// Settings opens on the reader's own tank as the home-screen widget draws it, the medium
+    /// widget and then the small one, the medium one whole on screen the moment the tab appears
+    /// with nothing scrolled: the iPhone 12 mini is the phone that asks this hardest. A tap on a
+    /// widget opens the widget how-to, as "How to add" does (`testWidgetGuideOpensAndCloses`).
+    func testWidgetsAreOnScreenWhenSettingsOpens() {
+        openSettings()
+
+        let medium = app.buttons[AccessibilityID.Settings.widgetPreviewMedium]
+        XCTAssertTrue(medium.waitForExistence(timeout: 5), "The medium widget is missing from the top of Settings")
+        // Past the screen's edge on a phone until the row is scrolled, so only its presence.
+        XCTAssertTrue(app.buttons[AccessibilityID.Settings.widgetPreviewSmall].exists,
+                      "The small widget is missing from the top of Settings")
+
+        // Before anything scrolls: the whole medium widget is in the window and, on an iPhone,
+        // above the tab bar along its foot. An iPad's tab bar is at the top.
+        let window = app.windows.firstMatch.frame
+        XCTAssertTrue(medium.isHittable, "The medium widget should be on screen as Settings opens")
+        XCTAssertGreaterThanOrEqual(medium.frame.minX, window.minX, "The medium widget should start inside the window")
+        XCTAssertLessThanOrEqual(medium.frame.maxX, window.maxX,
+                                 "The medium widget should fit the window's width without scrolling the row")
+        XCTAssertLessThanOrEqual(medium.frame.maxY, window.maxY,
+                                 "The medium widget should be on screen without scrolling")
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            let tabBar = app.tabBars.firstMatch
+            XCTAssertTrue(tabBar.exists, "Tab bar missing")
+            XCTAssertLessThanOrEqual(medium.frame.maxY, tabBar.frame.minY,
+                                     "The medium widget should sit above the tab bar without scrolling")
+        }
+
+        let sheet = element(AccessibilityID.Settings.widgetGuideSheet)
+        medium.tap()
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5), "A tap on the widget should open the widget how-to")
+        tapButton(AccessibilityID.Settings.widgetGuideClose)
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Close did not dismiss the widget how-to")
     }
 
     /// "Replay onboarding tour" re-presents the first-run onboarding pager. Replayed from Settings

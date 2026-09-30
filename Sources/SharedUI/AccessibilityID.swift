@@ -641,6 +641,14 @@ public enum AccessibilityID {
     public enum Settings {
         /// Root anchor (on the list `ScrollView`); assert visible to confirm the Settings tab.
         public static let root = "settings"
+        /// The Widgets section at the top of the screen: "How to add" beside its header, and
+        /// the medium and small widgets drawn with the reader's own tank. Each is a `Button`
+        /// opening the widget how-to (`widgetGuideSheet`). The widgets sit in a horizontal
+        /// scroll view, medium first, so on a phone the small one runs past the screen's edge
+        /// and is not hittable until scrolled to.
+        public static let widgetsHowToAdd = "settings.widgets.how-to-add"
+        public static let widgetPreviewSmall = "settings.widgets.small"
+        public static let widgetPreviewMedium = "settings.widgets.medium"
         /// Permissions-section rows showing connection status. Each is a `Button` whose accessibility
         /// label combines its title with the status text ("Apple Health, Not connected" /
         /// "Notifications, Disabled") — a denied-permission test asserts that suffix. Tapping
@@ -657,8 +665,9 @@ public enum AccessibilityID {
         /// Language row — deep-links to the system per-app Settings pane, where iOS
         /// surfaces "Preferred Language" for any build shipping 2+ localizations.
         public static let languageRow = "settings.language"
-        /// Help-section rows.
-        public static let widgetGuideRow = "settings.widget-guide"
+        /// Help-section rows. The widget how-to has no row here any more: the Widgets section at
+        /// the top opens it (`widgetsHowToAdd`, `widgetPreviewMedium`, `widgetPreviewSmall`), and
+        /// the row's `settings.widget-guide` went with it, not to be reused.
         public static let replayOnboardingRow = "settings.replay-onboarding"
         public static let feedbackRow = "settings.feedback"
         /// "Website" row, and the in-app web screen it pushes (a `HostedWebPageView` over the

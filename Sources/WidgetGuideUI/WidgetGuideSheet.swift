@@ -27,8 +27,9 @@ import Widgets
 /// to `SharedUI`, where both could reach it, and grew the Lock Screen's steps and the watch
 /// app's. It has its own target now, because its pictures draw the real widget and `Widgets`
 /// depends on `SharedUI`; what the guide explains, `WidgetGuide`, stays in `SharedUI`, where
-/// the placement page and the UI tests read it. Settings opens it on every place on an iPhone,
-/// the watch app's included, and on the two kinds of widget on an iPad, which has no Watch app.
+/// the placement page and the UI tests read it. Settings opens it from the Widgets section at
+/// the top of its screen, no longer from a Help row, on every place on an iPhone, the watch
+/// app's included, and on the two kinds of widget on an iPad, which has no Watch app.
 ///
 /// **Every step carries a picture of the screen it happens on**: an iPhone drawn in code
 /// (`PhoneMockup`) around the system screen at that moment, in a card above the step's words.

@@ -8,10 +8,11 @@ import Models
 /// own, `WidgetGuideUI`, because its pictures draw the real widget; this stays in `SharedUI`,
 /// where the tank decides which guide to open and the UI tests name its sections.
 ///
-/// **Two ways in.** Settings' Help row opens it on every place on an iPhone (`everyPlace`) and
-/// on both kinds of widget on an iPad (`widgets`), and the tank opens it once, after the
-/// purchase the onboarding tour led to, on the places the reader picked on the tour's placement
-/// page (`init(placements:)`) - which is what that page's "We'll show you how" promises.
+/// **Two ways in.** The Widgets section at the top of Settings opens it on every place on an
+/// iPhone (`everyPlace`) and on both kinds of widget on an iPad (`widgets`), and the tank opens
+/// it once, after the purchase the onboarding tour led to, on the places the reader picked on
+/// the tour's placement page (`init(placements:)`) - which is what that page's "We'll show you
+/// how" promises.
 public struct WidgetGuide: Hashable, Identifiable, Sendable {
 
     /// A place Pixfin can live outside the app, declared in the order the sheet explains

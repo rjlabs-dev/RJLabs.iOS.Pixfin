@@ -321,6 +321,9 @@ let package = Package(
                 "Feedback",
                 "WhatsNew",
                 "WidgetGuideUI",
+                // The widgets at the top of the screen are the shipped widget view, drawn in
+                // the app with the reader's own tank (`TankWidgetShowcase`).
+                "Widgets",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],

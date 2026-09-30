@@ -429,7 +429,25 @@ public enum AnalyticsEventId: String, Sendable {
     /// cannot be read. Read over `settings_health_kit_tapped` with `granted: false`.
     case settingsHealthGuideSettingsTapped = "settings_health_guide_settings_tapped"
     case settingsNotificationsTapped       = "settings_notifications_tapped"
-    case settingsWidgetGuideTapped         = "settings_widget_guide_tapped"
+
+    // One id retired with the Help section's "How to add a widget" row, on the same
+    // never-to-be-reused rule:
+    //
+    //   settings_widget_guide_tapped
+    //
+    // The Widgets section at the top of Settings opens the same how-to, from "How to add"
+    // beside its header and from its widgets, and counts each on an id of its own below. A
+    // count of Settings' doors to the how-to across the change reads the retired id before it
+    // and the two below after it.
+
+    /// "How to add" beside the Widgets header at the top of Settings, which opens the widget
+    /// how-to.
+    case settingsWidgetsHowToAddTapped     = "settings_widgets_how_to_add_tapped"
+    /// One of the widgets drawn at the top of Settings tapped, which opens the how-to as well:
+    /// nothing inside an app can put a widget on the Home Screen. Carries `family`
+    /// (`system_small` / `system_medium`), the size the reader reached for. Its denominator is
+    /// `settings_viewed`, since the widgets are on screen whenever Settings is.
+    case settingsWidgetPreviewTapped       = "settings_widget_preview_tapped"
     case settingsAppearanceChanged         = "settings_appearance_changed"
     case settingsLanguageTapped            = "settings_language_tapped"
     case settingsSoundToggled              = "settings_sound_toggled"

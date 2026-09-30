@@ -3,10 +3,10 @@ import Testing
 
 @testable import SharedUI
 
-/// Which sections the widget how-to explains, for the two ways it opens: Settings' Help row,
-/// and the tank after the purchase the onboarding tour led to, on the places the reader picked
-/// on the tour's placement page. The sheet itself holds no state; what could be undone without
-/// a baseline noticing is which places it explains, and in what order.
+/// Which sections the widget how-to explains, for the two ways it opens: the Widgets section at
+/// the top of Settings, and the tank after the purchase the onboarding tour led to, on the
+/// places the reader picked on the tour's placement page. The sheet itself holds no state; what
+/// could be undone without a baseline noticing is which places it explains, and in what order.
 struct WidgetGuideTests {
 
     @Test("the places picked on the tour's placement page become the guide's sections, in the page's order")
@@ -31,9 +31,9 @@ struct WidgetGuideTests {
         #expect(WidgetGuide(placements: []) == nil)
     }
 
-    /// Settings' Help row reads "How to add a widget", so its guide is both kinds of widget and
-    /// never the watch app's install step.
-    @Test("Settings' guide is both kinds of widget, without the watch")
+    /// On an iPad, which has no Watch app to install the watch app from, Settings' guide is both
+    /// kinds of widget and never the watch app's install step.
+    @Test("Settings' guide on an iPad is both kinds of widget, without the watch")
     func settingsGuideIsTheWidgets() {
         #expect(WidgetGuide.widgets.places == [.homeScreen, .lockScreen])
         #expect(!WidgetGuide.widgets.includesWatch)
