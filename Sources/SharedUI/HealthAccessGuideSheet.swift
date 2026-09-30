@@ -23,6 +23,13 @@ import UIKit
 /// strings in each language, because a step that names a row the reader cannot find is worse
 /// than none.
 ///
+/// **On an iPad the pictures are of an iPad** (`PadMockup`), around iPadOS 27's Settings measured
+/// off a recording of the Simulator's iPad Pro 13-inch (`PadHealthSettingsMockup`). Settings keeps
+/// its sections in a list down the left there, so the first step taps Apps in that list, where
+/// the phone goes back from Pixfin's page, and its words change with it (their `.Pad` key); the
+/// other five say the same on both. Each picture names the device it draws (`Picture.device`), and
+/// the sheet takes the steps for the reader's own (`MockupDevice.current`).
+///
 /// **Store-less**, like the widget how-to: it has nothing to decide. The presenter owns the one
 /// thing it does - `onGoToSettings`, which reports the tap, takes the sheet down and opens
 /// Settings - so each surface counts its own. Coming back needs no help from here: every
@@ -31,9 +38,18 @@ public struct HealthAccessGuideSheet: View {
 
     let onGoToSettings: () -> Void
 
+    /// The device the steps are for: the reader's own, whose screens the pictures draw.
+    let device: MockupDevice
+
     @Environment(\.dismiss) private var dismiss
 
     public init(onGoToSettings: @escaping () -> Void) {
+        self.init(device: .current, onGoToSettings: onGoToSettings)
+    }
+
+    /// The sheet with its steps for `device`, whatever the device it runs on.
+    init(device: MockupDevice, onGoToSettings: @escaping () -> Void) {
+        self.device = device
         self.onGoToSettings = onGoToSettings
     }
 
@@ -42,15 +58,10 @@ public struct HealthAccessGuideSheet: View {
         URL(string: UIApplication.openSettingsURLString)
     }
 
-    /// The steps, in order: what to do, and the screen it happens on.
-    private static let steps: [(textKey: LocalizedStringKey, moment: HealthSettingsMockup.Moment)] = [
-        ("HealthAccessGuide.Step.Back", .pixfinSettings),
-        ("HealthAccessGuide.Step.Search", .appsSearch),
-        ("HealthAccessGuide.Step.DataAccess", .healthSettings),
-        ("HealthAccessGuide.Step.App", .sources),
-        ("HealthAccessGuide.Step.Steps", .pixfinHealth),
-        ("HealthAccessGuide.Step.FullAccess", .stepsAccess),
-    ]
+    /// The steps on the reader's device.
+    private var deviceSteps: [Step] {
+        Self.steps(on: device)
+    }
 
     public var body: some View {
         NavigationStack {
@@ -68,15 +79,11 @@ public struct HealthAccessGuideSheet: View {
                     }
                     .padding(.bottom, 4)
 
-                    ForEach(Self.steps.indices, id: \.self) { index in
-                        HealthAccessGuideStepCard(
-                            number: index + 1,
-                            textKey: Self.steps[index].textKey,
-                            moment: Self.steps[index].moment
-                        )
+                    ForEach(deviceSteps.indices, id: \.self) { index in
+                        HealthAccessGuideStepCard(number: index + 1, step: deviceSteps[index])
                     }
 
-                    HealthAccessGuideReturnCard(number: Self.steps.count + 1)
+                    HealthAccessGuideReturnCard(number: deviceSteps.count + 1)
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -118,16 +125,104 @@ public struct HealthAccessGuideSheet: View {
     }
 }
 
-/// A step with a picture of the screen it happens on: the phone above the step's words, in a
+extension HealthAccessGuideSheet {
+
+    /// One step: what to do, under a picture of the screen it happens on.
+    struct Step {
+
+        /// The step's words: their key in this target's catalog.
+        let key: String
+        let picture: Picture
+
+        var textKey: LocalizedStringKey {
+            LocalizedStringKey(key)
+        }
+    }
+
+    /// A picture of the screen a step happens on: Settings at one moment of the path, on an iPhone
+    /// (`HealthSettingsMockup`) or on an iPad (`PadHealthSettingsMockup`).
+    enum Picture: Hashable, CaseIterable {
+        case phone(HealthSettingsMockup.Moment)
+        case pad(PadHealthSettingsMockup.Moment)
+
+        static var allCases: [Picture] {
+            HealthSettingsMockup.Moment.allCases.map(Picture.phone)
+                + PadHealthSettingsMockup.Moment.allCases.map(Picture.pad)
+        }
+
+        /// The device the picture draws.
+        var device: MockupDevice {
+            switch self {
+            case .phone: .iPhone
+            case .pad:   .iPad
+            }
+        }
+
+        /// The stretch of the device's height the picture keeps, as shares of it from the top.
+        var visibleRange: ClosedRange<CGFloat> {
+            switch self {
+            case .phone(let moment): moment.visibleRange
+            case .pad(let moment):   moment.visibleRange
+            }
+        }
+
+        /// Where the picture's finger is, on the device's screen.
+        var touchPoint: CGPoint {
+            switch self {
+            case .phone(let moment): moment.touchPoint
+            case .pad(let moment):   moment.touchPoint
+            }
+        }
+
+        /// The screen, laid out at the device's own size.
+        @MainActor @ViewBuilder
+        var screen: some View {
+            switch self {
+            case .phone(let moment): HealthSettingsMockup(moment: moment)
+            case .pad(let moment):   PadHealthSettingsMockup(moment: moment)
+            }
+        }
+    }
+
+    /// The steps on `device`, in order, one action each.
+    ///
+    /// **An iPad's differ in their pictures and in the first step's words**: Settings keeps its
+    /// sections in a list on the left there, so the reader taps Apps in it (`.Pad` on step 1)
+    /// where a phone goes back to it from Pixfin's own page. The other five say the same on both.
+    static func steps(on device: MockupDevice) -> [Step] {
+        switch device {
+        case .iPhone:
+            [
+                Step(key: "HealthAccessGuide.Step.Back", picture: .phone(.pixfinSettings)),
+                Step(key: "HealthAccessGuide.Step.Search", picture: .phone(.appsSearch)),
+                Step(key: "HealthAccessGuide.Step.DataAccess", picture: .phone(.healthSettings)),
+                Step(key: "HealthAccessGuide.Step.App", picture: .phone(.sources)),
+                Step(key: "HealthAccessGuide.Step.Steps", picture: .phone(.pixfinHealth)),
+                Step(key: "HealthAccessGuide.Step.FullAccess", picture: .phone(.stepsAccess)),
+            ]
+        case .iPad:
+            [
+                Step(key: "HealthAccessGuide.Step.Back.Pad", picture: .pad(.landing)),
+                Step(key: "HealthAccessGuide.Step.Search", picture: .pad(.appsSearch)),
+                Step(key: "HealthAccessGuide.Step.DataAccess", picture: .pad(.healthSettings)),
+                Step(key: "HealthAccessGuide.Step.App", picture: .pad(.sources)),
+                Step(key: "HealthAccessGuide.Step.Steps", picture: .pad(.pixfinHealth)),
+                Step(key: "HealthAccessGuide.Step.FullAccess", picture: .pad(.stepsAccess)),
+            ]
+        }
+    }
+}
+
+/// A step with a picture of the screen it happens on: the device above the step's words, in a
 /// card with the step's number in its corner.
 ///
-/// **The widget how-to's card**, at its proportions: the phone takes 46% of the sheet's width,
-/// at most 240 pt, which keeps a row of Settings readable without the phone crowding the words.
+/// **The widget how-to's card, at its proportions** (`MockupDevice.guidePictureWidth(in:)`): a
+/// phone takes 46% of the sheet's width, at most 240 pt, which keeps a row of Settings readable
+/// without the phone crowding the words, and an iPad 72%, at most 520 pt.
 private struct HealthAccessGuideStepCard: View {
 
     let number: Int
-    let textKey: LocalizedStringKey
-    let moment: HealthSettingsMockup.Moment
+    let step: HealthAccessGuideSheet.Step
 
     var body: some View {
         // The number comes first so VoiceOver reads it before the step's words.
@@ -136,14 +231,14 @@ private struct HealthAccessGuideStepCard: View {
                 .padding(16)
 
             VStack(spacing: 20) {
-                PhoneMockup(visibleRange: moment.visibleRange) {
-                    HealthSettingsMockup(moment: moment)
+                DeviceMockup(step.picture.device, visibleRange: step.picture.visibleRange) {
+                    step.picture.screen
                 }
                 .containerRelativeFrame(.horizontal) { length, _ in
-                    min(length * 0.46, 240)
+                    step.picture.device.guidePictureWidth(in: length)
                 }
 
-                Text(textKey, bundle: .module)
+                Text(step.textKey, bundle: .module)
                     .font(.body)
                     .foregroundStyle(.primary)
                     .multilineTextAlignment(.center)
@@ -157,7 +252,7 @@ private struct HealthAccessGuideStepCard: View {
             Color(uiColor: .secondarySystemBackground),
             in: RoundedRectangle(cornerRadius: 24, style: .continuous)
         )
-        // One element, read as "1, <instruction>". The phone is hidden.
+        // One element, read as "1, <instruction>". The device is hidden.
         .accessibilityElement(children: .combine)
     }
 }

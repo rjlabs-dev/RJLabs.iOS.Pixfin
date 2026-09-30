@@ -253,14 +253,8 @@ private struct WidgetGuideSection: View {
 /// A step with a picture of the screen it happens on: the device above the step's words, in a
 /// card with the step's number in its corner.
 ///
-/// **A phone takes 46% of the sheet's width, at most 240 pt**: about the share of the screen
-/// the guides this one follows give theirs, which keeps a Home Screen's icons recognisable, and
-/// no wider on an iPad, where a wider phone would only be a bigger picture of the same thing.
-///
-/// **An iPad takes 72% of it, at most 520 pt**: an iPad's screen is 2.4 times a phone's width
-/// with icons the same size, so its picture has to be wider for them to be as big, and for the
-/// words its menus and sheets carry to be read. 72% still leaves the sheet's and the card's
-/// padding either side in the narrowest window an iPad gives an app, 320 pt.
+/// **A phone takes 46% of the sheet's width, at most 240 pt, and an iPad 72%, at most 520 pt**
+/// (`MockupDevice.guidePictureWidth(in:)`), which the Health access guide's cards share.
 private struct WidgetGuideStepCard: View {
 
     let number: Int
@@ -305,17 +299,6 @@ private struct WidgetGuideStepCard: View {
         .onScrollVisibilityChange(threshold: 0.01) { isOnScreen = $0 }
         // One element, read as "1, <instruction>". The device is hidden.
         .accessibilityElement(children: .combine)
-    }
-}
-
-extension MockupDevice {
-
-    /// How wide a step's picture of this device is in a sheet `length` wide (`WidgetGuideStepCard`).
-    func guidePictureWidth(in length: CGFloat) -> CGFloat {
-        switch self {
-        case .iPhone: min(length * 0.46, 240)
-        case .iPad:   min(length * 0.72, 520)
-        }
     }
 }
 

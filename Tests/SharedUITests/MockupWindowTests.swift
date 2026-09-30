@@ -50,5 +50,24 @@ struct MockupWindowTests {
         #expect(MockupDevice.iPad.topFadeFraction == MockupDevice.iPhone.topFadeFraction)
         #expect(MockupDevice.iPad.bottomFadeFraction == MockupDevice.iPhone.bottomFadeFraction)
     }
+
+    /// An iPad's screen is 2.4 times a phone's width with icons and rows the same size, so a
+    /// how-to step's picture of it is wider than a phone's in any sheet, never wider than the
+    /// device it shrinks, and in the narrowest window an iPad gives an app it still leaves the
+    /// sheet's and the card's 20 pt either side. Both guides size their pictures by it.
+    @Test("an iPad's picture is wider than a phone's and still fits the narrowest sheet")
+    func pictureWidths() {
+        for length in stride(from: CGFloat(320), through: 1_400, by: 40) {
+            let phone = MockupDevice.iPhone.guidePictureWidth(in: length)
+            let pad = MockupDevice.iPad.guidePictureWidth(in: length)
+            #expect(pad > phone, "\(length) pt")
+        }
+        for device in MockupDevice.allCases {
+            #expect(device.guidePictureWidth(in: 4_000) <= device.size.width, "\(device)")
+        }
+        let narrowest: CGFloat = 320
+        let padding: CGFloat = 4 * 20
+        #expect(MockupDevice.iPad.guidePictureWidth(in: narrowest) <= narrowest - padding)
+    }
 }
 #endif

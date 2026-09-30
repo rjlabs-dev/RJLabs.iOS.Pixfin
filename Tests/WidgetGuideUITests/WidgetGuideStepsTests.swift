@@ -230,26 +230,5 @@ struct WidgetGuideStepsTests {
             #expect(abs(screen.height - layout.sheet.maxY - gap) < 0.01)
         }
     }
-
-    // MARK: The picture's size
-
-    /// An iPad's screen is 2.4 times a phone's width with icons the same size, so its picture is
-    /// wider than a phone's in any sheet, never wider than the iPad it shrinks, and in the
-    /// narrowest window an iPad gives an app it still leaves the sheet's and the card's 20 pt
-    /// either side.
-    @Test("an iPad's picture is wider than a phone's and still fits the narrowest sheet")
-    func pictureWidths() {
-        for length in stride(from: CGFloat(320), through: 1_400, by: 40) {
-            let phone = MockupDevice.iPhone.guidePictureWidth(in: length)
-            let pad = MockupDevice.iPad.guidePictureWidth(in: length)
-            #expect(pad > phone, "\(length) pt")
-        }
-        for device in MockupDevice.allCases {
-            #expect(device.guidePictureWidth(in: 4_000) <= device.size.width, "\(device)")
-        }
-        let narrowest: CGFloat = 320
-        let padding: CGFloat = 4 * 20
-        #expect(MockupDevice.iPad.guidePictureWidth(in: narrowest) <= narrowest - padding)
-    }
 }
 #endif

@@ -3303,6 +3303,66 @@
         }
       }
     },
+    "HealthAccessGuide.Picture.Apps": {
+      "comment": "iOS's own word in the Health access guide's drawn picture of iOS Settings on an iPad, taken from the iOS 27 runtime: Settings' Apps row in its sidebar, and the title of the list it opens. Keep it identical to what iOS shows",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      }
+    },
     "HealthAccessGuide.Picture.AppsHeader": {
       "comment": "iOS's own word in the Health access guide's drawn picture of iOS Settings, taken from the iOS 27 runtime. Keep it identical to what iOS shows",
       "extractionState": "manual",
@@ -3723,6 +3783,66 @@
         }
       }
     },
+    "HealthAccessGuide.Picture.Settings": {
+      "comment": "iOS's own name for the Settings app, which an iPad's status bar shows after the date in the Health access guide's drawn picture of iPadOS Settings, taken from the iOS 27 runtime. Keep it identical to what iOS shows",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        }
+      }
+    },
     "HealthAccessGuide.Picture.Sources": {
       "comment": "iOS's own word in the Health access guide's drawn picture of iOS Settings, taken from the iOS 27 runtime. Keep it identical to what iOS shows",
       "extractionState": "manual",
@@ -3904,7 +4024,7 @@
       }
     },
     "HealthAccessGuide.Step.Back": {
-      "comment": "Health access guide step 1, under a picture of Pixfin's page in iOS Settings with a finger on its back button. The first bold words are the guide's own button, HealthAccessGuide.CTA; the second are iOS Settings' Apps list, in iOS's own words",
+      "comment": "Health access guide step 1, under a picture of Pixfin's page in iOS Settings with a finger on its back button. The first bold words are the guide's own button, HealthAccessGuide.CTA; the second are iOS Settings' Apps list, in iOS's own words. On an iPad the first step is HealthAccessGuide.Step.Back.Pad instead",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -3959,6 +4079,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "點一下下方的「**前往設定**」，然後返回「**App**」。"
+          }
+        }
+      }
+    },
+    "HealthAccessGuide.Step.Back.Pad": {
+      "comment": "Health access guide step 1 on an iPad, under a picture of iPadOS Settings with a finger on Apps in its sidebar. On an iPad, Settings keeps its sections in a list down the left of the screen, so the reader taps Apps there, where on an iPhone the same step goes back to Apps from Pixfin's page (HealthAccessGuide.Step.Back). The first bold words are the guide's own button, HealthAccessGuide.CTA; the second are Settings' Apps row, in iOS's own words (HealthAccessGuide.Picture.Apps). Say where the list is the way the widget how-to's iPad steps do: 'Tap Pixfin in the list on the left.'",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe unten auf **Einstellungen öffnen** und dann in der Liste links auf **Apps**."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap **Go to Settings** below, then tap **Apps** in the list on the left."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca **Ir a Ajustes** abajo y luego **Apps** en la lista de la izquierda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez **Ouvrir Réglages** ci-dessous, puis **Apps** dans la liste à gauche."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca **Vai a Impostazioni** qui sotto, poi **App** nell’elenco a sinistra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下の「**設定を開く**」をタップし、左側のリストで「**アプリ**」をタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque em **Abrir Ajustes** abaixo e depois em **Apps** na lista à esquerda."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点下方的「**前往设置**」，然后轻点左侧列表中的「**App**」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下下方的「**前往設定**」，然後點一下左側列表中的「**App**」。"
           }
         }
       }
