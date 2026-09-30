@@ -19,9 +19,12 @@ import SwiftUI
 /// 14 pt, the app's name in 14 pt semibold, their figures standing on a line 20.6 pt down from 25.5
 /// pt in; the Wi-Fi fan 13.8 pt wide, 6.8 pt from a 26.1 x 13.1 pt battery whose terminal ends
 /// 26.8 pt from the screen's right edge. There is no signal: the Simulator's iPad is a Wi-Fi one.
+///
+/// **The Lock Screen's has no left end** (`lockScreen(ink:)`): its clock and date are under it.
 public struct PadStatusBarMockup: View {
 
-    let date: Date
+    /// The day the left end shows, or `nil` for the Lock Screen, whose left end is empty.
+    let date: Date?
     let appName: Text?
     let ink: Color
 
@@ -36,17 +39,30 @@ public struct PadStatusBarMockup: View {
     ///     Screen, which has none.
     ///   - ink: What it is drawn in: white over wallpaper, `.primary` over an app's screen.
     public init(date: Date, appName: Text? = nil, ink: Color = .white) {
-        self.date = date
+        self.init(day: date, appName: appName, ink: ink)
+    }
+
+    /// The Lock Screen's status bar: the Wi-Fi fan and the battery alone.
+    ///
+    /// - Parameter ink: What it is drawn in: white over the Lock Screen's wallpaper.
+    public static func lockScreen(ink: Color = .white) -> PadStatusBarMockup {
+        PadStatusBarMockup(day: nil, appName: nil, ink: ink)
+    }
+
+    private init(day: Date?, appName: Text?, ink: Color) {
+        self.date = day
         self.appName = appName
         self.ink = ink
     }
 
     public var body: some View {
         ZStack(alignment: .topLeading) {
-            leading
-                .fixedSize()
-                .padding(.leading, Metrics.leadingInset)
-                .frame(height: 2 * Metrics.textCentreY)
+            if let date {
+                leading(date)
+                    .fixedSize()
+                    .padding(.leading, Metrics.leadingInset)
+                    .frame(height: 2 * Metrics.textCentreY)
+            }
 
             trailing
                 .fixedSize()
@@ -58,7 +74,7 @@ public struct PadStatusBarMockup: View {
     }
 
     /// The time, the date and the app's name, on one baseline.
-    private var leading: some View {
+    private func leading(_ date: Date) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Metrics.itemSpacing) {
             Text(verbatim: PadMockupClock.time(in: locale))
             Text(verbatim: PadMockupClock.day(date, locale: locale, calendar: calendar, timeZone: timeZone))

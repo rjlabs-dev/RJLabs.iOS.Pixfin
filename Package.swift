@@ -995,6 +995,15 @@ let package = Package(
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
+        // The widget how-to's steps on each device: which pictures they draw, their words in
+        // every language, and where each picture's finger lands.
+        .testTarget(
+            name: "WidgetGuideUITests",
+            dependencies: [
+                "WidgetGuideUI",
+                "SharedUI",
+            ]
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

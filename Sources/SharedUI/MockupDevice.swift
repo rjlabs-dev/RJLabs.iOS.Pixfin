@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// A device a picture draws its screen in: the iPhone every picture of a phone has drawn, and the
-/// iPad onboarding's first page draws on an iPad.
+/// iPad onboarding's first page and the widget how-to draw on an iPad.
 ///
 /// **One switch for everything that differs by device.** Each case knows its drawing and the
 /// screen inside it, and every place a picture changes with the device switches over this enum,
@@ -37,27 +37,54 @@ public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
         case .iPad:   PadMockupGeometry.size
         }
     }
+
+    /// Where the screen's top-left corner is in the drawing: both drawings centre it.
+    public var screenOrigin: CGPoint {
+        CGPoint(x: (size.width - screen.width) / 2, y: (size.height - screen.height) / 2)
+    }
+
+    /// The shares of a cropped picture's height that fade out where its window cuts through the
+    /// drawing, at the top and at the foot.
+    public var topFadeFraction: CGFloat {
+        switch self {
+        case .iPhone: PhoneMockupGeometry.topFadeFraction
+        case .iPad:   PadMockupGeometry.topFadeFraction
+        }
+    }
+
+    public var bottomFadeFraction: CGFloat {
+        switch self {
+        case .iPhone: PhoneMockupGeometry.bottomFadeFraction
+        case .iPad:   PadMockupGeometry.bottomFadeFraction
+        }
+    }
 }
 
 /// `device` drawn in code around `screen`, laid out at `device.screen`: the phone's drawing
-/// (`PhoneMockup`) or the iPad's (`PadMockup`), whole. Like both, it takes the width it is offered
-/// and the height that width implies.
+/// (`PhoneMockup`) or the iPad's (`PadMockup`), cut to `visibleRange` of its height, whole by
+/// default. Like both, it takes the width it is offered and the height that width implies.
 public struct DeviceMockup<Screen: View>: View {
 
     private let device: MockupDevice
+    private let visibleRange: ClosedRange<CGFloat>
     private let screen: Screen
 
-    public init(_ device: MockupDevice, @ViewBuilder screen: () -> Screen) {
+    public init(
+        _ device: MockupDevice,
+        visibleRange: ClosedRange<CGFloat> = 0...1,
+        @ViewBuilder screen: () -> Screen
+    ) {
         self.device = device
+        self.visibleRange = visibleRange
         self.screen = screen()
     }
 
     public var body: some View {
         switch device {
         case .iPhone:
-            PhoneMockup { screen }
+            PhoneMockup(visibleRange: visibleRange) { screen }
         case .iPad:
-            PadMockup { screen }
+            PadMockup(visibleRange: visibleRange) { screen }
         }
     }
 }

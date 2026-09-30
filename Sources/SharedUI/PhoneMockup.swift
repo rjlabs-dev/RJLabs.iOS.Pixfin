@@ -24,7 +24,8 @@ import SwiftUI
 /// is about the part of the screen where something happens: the top of the phone for the Home
 /// Screen's steps, the bottom for a button at the foot of a sheet. A whole phone is drawn with no
 /// mask at all, which is the one a picture that moves wants: a mask is an offscreen pass, and
-/// the first page turns three phones at once.
+/// the first page turns three phones at once. The crop is `MockupWindow`'s, which the iPad's
+/// drawing (`PadMockup`) shares.
 ///
 /// **Held at the default text size.** The screen's own text is sized in points, but a real
 /// widget drawn inside it follows Dynamic Type, and a picture of a phone at a large size would
@@ -42,58 +43,17 @@ public struct PhoneMockup<Screen: View>: View {
     ///     top. `0...1` is the whole phone, with no fade.
     ///   - screen: The display's content, laid out at `PhoneMockupGeometry.screen`.
     public init(visibleRange: ClosedRange<CGFloat> = 0...1, @ViewBuilder screen: () -> Screen) {
-        let lower = min(max(visibleRange.lowerBound, 0), 0.9)
-        let upper = min(max(visibleRange.upperBound, lower + 0.1), 1)
-        self.visibleRange = lower...upper
+        self.visibleRange = MockupWindowRange.clamped(visibleRange)
         self.screen = screen()
     }
 
     public var body: some View {
-        let size = PhoneMockupGeometry.size
-        let share = visibleRange.upperBound - visibleRange.lowerBound
-        let picture = Color.clear
-            .aspectRatio(size.width / (size.height * share), contentMode: .fit)
-            .overlay(alignment: .topLeading) {
-                GeometryReader { proxy in
-                    let scale = proxy.size.width / size.width
-                    PhoneMockupDrawing(screen: screen)
-                        .dynamicTypeSize(.large)
-                        .scaleEffect(scale, anchor: .topLeading)
-                        .offset(y: -visibleRange.lowerBound * size.height * scale)
-                }
-            }
-            .clipped()
-        Group {
-            if isCropped {
-                picture.mask { fade }
-            } else {
-                picture
-            }
-        }
-        // A picture of a phone: the words beside it say what it shows.
-        .accessibilityHidden(true)
-    }
-
-    /// Whether the window cuts through the phone at either end. Fixed for the life of the
-    /// picture, so the two branches in `body` never swap under it.
-    private var isCropped: Bool {
-        visibleRange.lowerBound > 0 || visibleRange.upperBound < 1
-    }
-
-    /// Fades each edge the window cuts through the phone into what is behind it. An edge of
-    /// the phone itself is left alone.
-    private var fade: LinearGradient {
-        let cutsTop = visibleRange.lowerBound > 0
-        let cutsBottom = visibleRange.upperBound < 1
-        return LinearGradient(
-            stops: [
-                .init(color: cutsTop ? .clear : .black, location: 0),
-                .init(color: .black, location: cutsTop ? PhoneMockupGeometry.topFadeFraction : 0),
-                .init(color: .black, location: cutsBottom ? 1 - PhoneMockupGeometry.bottomFadeFraction : 1),
-                .init(color: cutsBottom ? .clear : .black, location: 1),
-            ],
-            startPoint: .top,
-            endPoint: .bottom
+        MockupWindow(
+            size: PhoneMockupGeometry.size,
+            visibleRange: visibleRange,
+            topFadeFraction: PhoneMockupGeometry.topFadeFraction,
+            bottomFadeFraction: PhoneMockupGeometry.bottomFadeFraction,
+            drawing: PhoneMockupDrawing(screen: screen)
         )
     }
 }

@@ -14,12 +14,15 @@ public struct TouchMark: View {
 
     public init() {}
 
+    /// The ring's width across, where the finger touches.
+    public static let ringDiameter: CGFloat = 48
+
     public var body: some View {
         ZStack {
             Circle()
                 .fill(.white.opacity(0.3))
                 .overlay { Circle().strokeBorder(.white.opacity(0.8), lineWidth: 2) }
-                .frame(width: 48, height: 48)
+                .frame(width: Self.ringDiameter, height: Self.ringDiameter)
 
             PointingHand()
                 .offset(

@@ -2,7 +2,8 @@
 import SwiftUI
 
 /// An iPad drawn in code, holding a screen laid out at a real iPad's size: the Pixfin screens
-/// onboarding's first page turns through, on an iPad.
+/// onboarding's first page turns through, and the widget how-to's pictures of iPadOS's own
+/// screens, on an iPad.
 ///
 /// **The iPhone's drawing, redrawn for an iPad** (`PhoneMockup`): black glass inside a band that
 /// catches the light, the screen laid out at full size and the whole drawing scaled to the width
@@ -11,35 +12,36 @@ import SwiftUI
 /// every side and no Dynamic Island, the top button on the top edge near the right, and the
 /// volume buttons on the right edge near the top.
 ///
-/// **No window to crop to**, unlike the phone's picture: no picture has wanted part of an iPad's
-/// screen yet, so the whole iPad is always drawn, with no mask.
+/// **Cropped to a window, as the phone's is** (`MockupWindow`): `visibleRange` keeps that stretch
+/// of the iPad's height and fades each edge it cuts through, which is what the widget how-to's
+/// steps show, the part of the screen where something happens. Onboarding's first page draws the
+/// whole iPad, with no mask.
 ///
 /// **Width is the caller's.** The picture takes the width it is offered and the height that width
 /// implies, so a caller sizes it with a frame and nothing else, and keeps it at or under
 /// `PadMockupGeometry.size`.
 public struct PadMockup<Screen: View>: View {
 
+    private let visibleRange: ClosedRange<CGFloat>
     private let screen: Screen
 
-    /// - Parameter screen: The display's content, laid out at `PadMockupGeometry.screen`.
-    public init(@ViewBuilder screen: () -> Screen) {
+    /// - Parameters:
+    ///   - visibleRange: The stretch of the iPad's height to show, as shares of it from the top.
+    ///     `0...1` is the whole iPad, with no fade.
+    ///   - screen: The display's content, laid out at `PadMockupGeometry.screen`.
+    public init(visibleRange: ClosedRange<CGFloat> = 0...1, @ViewBuilder screen: () -> Screen) {
+        self.visibleRange = MockupWindowRange.clamped(visibleRange)
         self.screen = screen()
     }
 
     public var body: some View {
-        let size = PadMockupGeometry.size
-        Color.clear
-            .aspectRatio(size.width / size.height, contentMode: .fit)
-            .overlay(alignment: .topLeading) {
-                GeometryReader { proxy in
-                    PadMockupDrawing(screen: screen)
-                        .dynamicTypeSize(.large)
-                        .scaleEffect(proxy.size.width / size.width, anchor: .topLeading)
-                }
-            }
-            .clipped()
-            // A picture of an iPad: the words beside it say what it shows.
-            .accessibilityHidden(true)
+        MockupWindow(
+            size: PadMockupGeometry.size,
+            visibleRange: visibleRange,
+            topFadeFraction: PadMockupGeometry.topFadeFraction,
+            bottomFadeFraction: PadMockupGeometry.bottomFadeFraction,
+            drawing: PadMockupDrawing(screen: screen)
+        )
     }
 }
 
@@ -96,6 +98,12 @@ public enum PadMockupGeometry {
         EdgeButton(centre: 126, length: 50),
         EdgeButton(centre: 189, length: 50),
     ]
+
+    /// The share of a cropped picture's height that fades out where it cuts through the iPad: the
+    /// phone's, a fifth at the foot and half that at the top, for the phone's reasons
+    /// (`PhoneMockupGeometry.bottomFadeFraction`).
+    static let bottomFadeFraction: CGFloat = 0.2
+    static let topFadeFraction: CGFloat = 0.1
 }
 
 /// The iPad itself, at full size: buttons, body, and the display inside it.

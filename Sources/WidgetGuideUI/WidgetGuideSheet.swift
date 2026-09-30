@@ -44,6 +44,15 @@ import Widgets
 /// My Watch at its foot with the finger on Apps, and the Apps list at its foot with the finger
 /// on Install beside Pixfin under Available Apps.
 ///
+/// **On an iPad the pictures are of an iPad** (`PadMockup`), around its own screens, measured off
+/// recordings of iPadOS 27 (`PadHomeScreenMockup`, `PadLockScreenMockup`), since an iPad adds a
+/// widget its own way: Add Widget opens a gallery with the apps in a sidebar
+/// (`PadWidgetGallery`), where Pixfin is tapped rather than searched for, and the Lock Screen's
+/// Add Widgets waits near the foot of the screen rather than under the clock. Four steps' words
+/// change with the pictures (their `.Pad` keys). The watch's steps stay an iPhone's on any device,
+/// since the Watch app is on the iPhone. Each picture names the device it draws
+/// (`Picture.device`), and the sheet takes the steps for the reader's own (`MockupDevice.current`).
+///
 /// **The pictures and the words are iOS 27's**, and only iOS 27's. On the Home Screen, jiggle
 /// mode's two buttons are a paintbrush and a checkmark. On the Lock Screen, Customize opens its
 /// editor straight away, the widget lists stay open after a widget is added, and the steps end
@@ -63,6 +72,9 @@ public struct WidgetGuideSheet: View {
 
     let guide: WidgetGuide
 
+    /// The device the steps are for: the reader's own, whose screens the pictures draw.
+    let device: MockupDevice
+
     @Environment(\.dismiss) private var dismiss
 
     /// What Pixfin's widget draws right now, for the pictures that show it. `nil` until read.
@@ -75,7 +87,13 @@ public struct WidgetGuideSheet: View {
     @State private var scrollPosition = ScrollPosition(edge: .top)
 
     public init(guide: WidgetGuide) {
+        self.init(guide: guide, device: .current)
+    }
+
+    /// The sheet with its steps for `device`, whatever the device it runs on.
+    init(guide: WidgetGuide, device: MockupDevice) {
         self.guide = guide
+        self.device = device
         // A guide always has a place; the fallback only keeps this free of a force unwrap.
         _selectedPlace = State(initialValue: guide.places.first ?? .homeScreen)
     }
@@ -83,7 +101,12 @@ public struct WidgetGuideSheet: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
-                WidgetGuideSection(place: selectedPlace, showsHeader: !tabsNamePlaces, widgetEntry: widgetEntry)
+                WidgetGuideSection(
+                    place: selectedPlace,
+                    device: device,
+                    showsHeader: !tabsNamePlaces,
+                    widgetEntry: widgetEntry
+                )
                     .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideSection(selectedPlace.accessibilityName))
                     // A new place is a new list of steps, not the last one's cards relabelled.
                     .id(selectedPlace)
@@ -111,6 +134,9 @@ public struct WidgetGuideSheet: View {
                 }
             }
         }
+        // iPad: full-page card instead of the small default sheet (iPhone unaffected). Applied
+        // here so both presenters, Settings and the tank, inherit it.
+        .presentationSizing(.page)
         .task {
             widgetEntry = await Task.detached(priority: .userInitiated) {
                 TankWidgetProvider.currentEntry()
@@ -187,6 +213,9 @@ private struct WidgetGuideSection: View {
 
     let place: WidgetGuide.Place
 
+    /// The device the steps are for.
+    let device: MockupDevice
+
     /// Whether the place's name heads the steps: only when no tab says it, which is with no
     /// tabs at all or with three, whose tabs show symbols.
     let showsHeader: Bool
@@ -207,7 +236,7 @@ private struct WidgetGuideSection: View {
                 .accessibilityAddTraits(.isHeader)
             }
 
-            ForEach(Array(place.steps.enumerated()), id: \.offset) { index, step in
+            ForEach(Array(place.steps(on: device).enumerated()), id: \.offset) { index, step in
                 WidgetGuideStepCard(
                     number: index + 1,
                     picture: step.picture,
@@ -221,12 +250,17 @@ private struct WidgetGuideSection: View {
     }
 }
 
-/// A step with a picture of the screen it happens on: the phone above the step's words, in a
+/// A step with a picture of the screen it happens on: the device above the step's words, in a
 /// card with the step's number in its corner.
 ///
-/// **The phone takes 46% of the sheet's width, at most 240 pt**: about the share of the screen
+/// **A phone takes 46% of the sheet's width, at most 240 pt**: about the share of the screen
 /// the guides this one follows give theirs, which keeps a Home Screen's icons recognisable, and
 /// no wider on an iPad, where a wider phone would only be a bigger picture of the same thing.
+///
+/// **An iPad takes 72% of it, at most 520 pt**: an iPad's screen is 2.4 times a phone's width
+/// with icons the same size, so its picture has to be wider for them to be as big, and for the
+/// words its menus and sheets carry to be read. 72% still leaves the sheet's and the card's
+/// padding either side in the narrowest window an iPad gives an app, 320 pt.
 private struct WidgetGuideStepCard: View {
 
     let number: Int
@@ -247,11 +281,11 @@ private struct WidgetGuideStepCard: View {
                 .padding(16)
 
             VStack(spacing: 20) {
-                PhoneMockup(visibleRange: picture.visibleRange) {
+                DeviceMockup(picture.device, visibleRange: picture.visibleRange) {
                     picture.screen(moving: !reduceMotion && isOnScreen, widgetEntry: widgetEntry)
                 }
                 .containerRelativeFrame(.horizontal) { length, _ in
-                    min(length * 0.46, 240)
+                    picture.device.guidePictureWidth(in: length)
                 }
 
                 Text(textKey, bundle: .module)
@@ -269,8 +303,19 @@ private struct WidgetGuideStepCard: View {
             in: RoundedRectangle(cornerRadius: 24, style: .continuous)
         )
         .onScrollVisibilityChange(threshold: 0.01) { isOnScreen = $0 }
-        // One element, read as "1, <instruction>". The phone is hidden.
+        // One element, read as "1, <instruction>". The device is hidden.
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension MockupDevice {
+
+    /// How wide a step's picture of this device is in a sheet `length` wide (`WidgetGuideStepCard`).
+    func guidePictureWidth(in length: CGFloat) -> CGFloat {
+        switch self {
+        case .iPhone: min(length * 0.46, 240)
+        case .iPad:   min(length * 0.72, 520)
+        }
     }
 }
 
@@ -291,16 +336,22 @@ private struct WidgetGuideStepNumber: View {
     }
 }
 
-private extension WidgetGuide.Place {
+extension WidgetGuide.Place {
 
     /// One step: what to do, under a picture of the screen it happens on.
     struct Step {
-        let textKey: LocalizedStringKey
+
+        /// The step's words: their key in this target's catalog.
+        let key: String
         let picture: Picture
+
+        var textKey: LocalizedStringKey {
+            LocalizedStringKey(key)
+        }
     }
 
     /// A picture of the screen a step happens on.
-    enum Picture {
+    enum Picture: CaseIterable, Sendable {
         /// The Home Screen with its apps jiggling, a finger holding an empty spot.
         case homeScreenHolding
         /// The paintbrush's menu open over the jiggling Home Screen, a finger on Add Widget.
@@ -331,10 +382,50 @@ private extension WidgetGuide.Place {
         case watchMyWatch
         /// The list Apps opens, scrolled to Available Apps, a finger on Install beside Pixfin.
         case watchAvailableApps
+        /// An iPad's Home Screen with its apps jiggling, a finger holding an empty spot.
+        case padHomeScreenHolding
+        /// The paintbrush's menu open from the iPad's top-left corner, a finger on Add Widget.
+        case padHomeScreenEditMenu
+        /// The widget gallery Add Widget opens on an iPad, a finger on Pixfin in its sidebar.
+        case padHomeScreenWidgetList
+        /// Pixfin picked in the gallery, its extra-large widget over the sizes' dots, a finger on
+        /// Add Widget.
+        case padHomeScreenWidgetSizes
+        /// The extra-large widget at the top of the iPad's Home Screen, a finger on the checkmark.
+        case padHomeScreenWidgetAdded
+        /// An iPad's Lock Screen, a finger holding an empty spot below its tall clock.
+        case padLockScreenHolding
+        /// The iPad's gallery of wallpapers, a finger on Customize.
+        case padLockScreenGallery
+        /// The iPad's editor, a finger on Add Widgets near the foot of the screen.
+        case padLockScreenEditor
+        /// The widget gallery Add Widgets opens on an iPad, a finger on Pixfin in its sidebar.
+        case padLockScreenWidgetList
+        /// Pixfin picked in that gallery, a finger on its rectangular widget.
+        case padLockScreenWidgetSheet
+        /// The iPad's editor with Pixfin's rectangular widget in its box, a finger on Done.
+        case padLockScreenWidgetAdded
 
-        /// The stretch of the phone's height the picture keeps, as shares of it from the top:
-        /// the part of the screen the step is about, and the same share of the phone on every
-        /// step, so the cards are all one height.
+        /// The device the picture draws: an iPad for an iPad's screens, and an iPhone for the
+        /// rest, the watch's steps included, since the Watch app is on the iPhone.
+        var device: MockupDevice {
+            switch self {
+            case .homeScreenHolding, .homeScreenEditMenu, .homeScreenWidgetSearch, .homeScreenWidgetSizes,
+                 .homeScreenWidgetAdded, .lockScreenHolding, .lockScreenGallery, .lockScreenEditor,
+                 .lockScreenWidgetList, .lockScreenWidgetSheet, .lockScreenWidgetAdded, .watchAppIcon,
+                 .watchMyWatch, .watchAvailableApps:
+                .iPhone
+            case .padHomeScreenHolding, .padHomeScreenEditMenu, .padHomeScreenWidgetList,
+                 .padHomeScreenWidgetSizes, .padHomeScreenWidgetAdded, .padLockScreenHolding,
+                 .padLockScreenGallery, .padLockScreenEditor, .padLockScreenWidgetList,
+                 .padLockScreenWidgetSheet, .padLockScreenWidgetAdded:
+                .iPad
+            }
+        }
+
+        /// The stretch of the device's height the picture keeps, as shares of it from the top:
+        /// the part of the screen the step is about, and the same share of the device on every
+        /// step, so a device's cards are all one height.
         ///
         /// The Home Screen's pictures stop below the third row of apps' place, which holds the
         /// finger in the first, clears the menu in the second, the search result in the third
@@ -355,6 +446,19 @@ private extension WidgetGuide.Place {
         /// with the Watch app in the third row. Its other two keep the bottom, where each step
         /// leaves the Watch app scrolled: My Watch's last cards with Apps above the tab bar, and
         /// Available Apps with Pixfin's Install above it.
+        ///
+        /// **An iPad's keep 70% of it.** An iPad is barely taller than it is wide, so it takes a
+        /// larger share than a phone for a step's picture to hold the whole of the step, and the
+        /// Lock Screen's first decides how much: the date over the tall clock has to clear the
+        /// fade at the top, and the finger holding the wallpaper under the clock, hand and all,
+        /// the fade at the foot, and 70% is about the least that fits both. The Home Screen's keep
+        /// the top, where the apps, the menu and the gallery's list with Pixfin sixth in it are,
+        /// and the widget once added, but for Pixfin's page, whose Add Widget is at the foot of
+        /// the screen, with the extra-large widget over it and Pixfin picked in the list beside
+        /// it. The Lock Screen's first starts just under the status bar; the gallery, the editor
+        /// and both of the widget gallery's keep the foot of the screen, where Customize, Add
+        /// Widgets and the gallery are; and the last keeps the top, with Done, since the widget
+        /// it adds sits near the foot, out of reach of any window that holds Done.
         var visibleRange: ClosedRange<CGFloat> {
             switch self {
             case .homeScreenHolding, .homeScreenEditMenu, .homeScreenWidgetSearch, .homeScreenWidgetAdded: 0...0.58
@@ -363,6 +467,42 @@ private extension WidgetGuide.Place {
             case .lockScreenGallery, .lockScreenWidgetList, .lockScreenWidgetSheet: 0.42...1
             case .watchAppIcon: 0...0.58
             case .watchMyWatch, .watchAvailableApps: 0.42...1
+            case .padHomeScreenHolding, .padHomeScreenEditMenu, .padHomeScreenWidgetList, .padHomeScreenWidgetAdded: 0...0.7
+            case .padHomeScreenWidgetSizes: 0.3...1
+            case .padLockScreenHolding: 0.04...0.74
+            case .padLockScreenGallery, .padLockScreenEditor, .padLockScreenWidgetList, .padLockScreenWidgetSheet: 0.3...1
+            case .padLockScreenWidgetAdded: 0...0.7
+            }
+        }
+
+        /// Where the picture's finger is, on the device's screen.
+        var touchPoint: CGPoint {
+            switch self {
+            case .homeScreenHolding:        HomeScreenMockup.Moment.holding.touchPoint
+            case .homeScreenEditMenu:       HomeScreenMockup.Moment.editMenu.touchPoint
+            case .homeScreenWidgetSearch:   HomeScreenMockup.Moment.widgetSearch.touchPoint
+            case .homeScreenWidgetSizes:    HomeScreenMockup.Moment.widgetSizes.touchPoint
+            case .homeScreenWidgetAdded:    HomeScreenMockup.Moment.widgetAdded.touchPoint
+            case .lockScreenHolding:        LockScreenMockup.Moment.holding.touchPoint
+            case .lockScreenGallery:        LockScreenMockup.Moment.gallery.touchPoint
+            case .lockScreenEditor:         LockScreenMockup.Moment.editor.touchPoint
+            case .lockScreenWidgetList:     LockScreenMockup.Moment.widgetList.touchPoint
+            case .lockScreenWidgetSheet:    LockScreenMockup.Moment.widgetSheet.touchPoint
+            case .lockScreenWidgetAdded:    LockScreenMockup.Moment.widgetAdded.touchPoint
+            case .watchAppIcon:             HomeScreenMockup.Moment.watchApp.touchPoint
+            case .watchMyWatch:             WatchAppMockup.Moment.myWatch.touchPoint
+            case .watchAvailableApps:       WatchAppMockup.Moment.availableApps.touchPoint
+            case .padHomeScreenHolding:     PadHomeScreenMockup.Moment.holding.touchPoint
+            case .padHomeScreenEditMenu:    PadHomeScreenMockup.Moment.editMenu.touchPoint
+            case .padHomeScreenWidgetList:  PadHomeScreenMockup.Moment.widgetList.touchPoint
+            case .padHomeScreenWidgetSizes: PadHomeScreenMockup.Moment.widgetSizes.touchPoint
+            case .padHomeScreenWidgetAdded: PadHomeScreenMockup.Moment.widgetAdded.touchPoint
+            case .padLockScreenHolding:     PadLockScreenMockup.Moment.holding.touchPoint
+            case .padLockScreenGallery:     PadLockScreenMockup.Moment.gallery.touchPoint
+            case .padLockScreenEditor:      PadLockScreenMockup.Moment.editor.touchPoint
+            case .padLockScreenWidgetList:  PadLockScreenMockup.Moment.widgetList.touchPoint
+            case .padLockScreenWidgetSheet: PadLockScreenMockup.Moment.widgetSheet.touchPoint
+            case .padLockScreenWidgetAdded: PadLockScreenMockup.Moment.widgetAdded.touchPoint
             }
         }
 
@@ -399,6 +539,28 @@ private extension WidgetGuide.Place {
                 WatchAppMockup(moment: .myWatch)
             case .watchAvailableApps:
                 WatchAppMockup(moment: .availableApps)
+            case .padHomeScreenHolding:
+                PadHomeScreenMockup(moment: .holding, jiggles: moving)
+            case .padHomeScreenEditMenu:
+                PadHomeScreenMockup(moment: .editMenu, jiggles: moving)
+            case .padHomeScreenWidgetList:
+                PadHomeScreenMockup(moment: .widgetList, jiggles: moving)
+            case .padHomeScreenWidgetSizes:
+                PadHomeScreenMockup(moment: .widgetSizes, jiggles: moving, widget: widgetEntry)
+            case .padHomeScreenWidgetAdded:
+                PadHomeScreenMockup(moment: .widgetAdded, jiggles: moving, widget: widgetEntry)
+            case .padLockScreenHolding:
+                PadLockScreenMockup(moment: .holding)
+            case .padLockScreenGallery:
+                PadLockScreenMockup(moment: .gallery)
+            case .padLockScreenEditor:
+                PadLockScreenMockup(moment: .editor)
+            case .padLockScreenWidgetList:
+                PadLockScreenMockup(moment: .widgetList)
+            case .padLockScreenWidgetSheet:
+                PadLockScreenMockup(moment: .widgetSheet, widget: widgetEntry)
+            case .padLockScreenWidgetAdded:
+                PadLockScreenMockup(moment: .widgetAdded, widget: widgetEntry)
             }
         }
     }
@@ -422,34 +584,58 @@ private extension WidgetGuide.Place {
         }
     }
 
-    /// The steps, in order, iOS 27's, one action each. The watch's install the watch app, which
-    /// is all a watch needs before the tank reaches it, the way the recording of iOS 27 does:
-    /// open the Watch app, tap Apps at the foot of My Watch, then Install beside Pixfin at the
-    /// foot of that list.
-    var steps: [Step] {
-        switch self {
-        case .homeScreen:
+    /// The steps on `device`, in order, iOS 27's, one action each.
+    ///
+    /// **An iPad's differ in their pictures and in four steps' words**: Pixfin is tapped in the
+    /// gallery's sidebar rather than searched for on the Home Screen (`.Pad` on step 3) and found
+    /// in the same sidebar on the Lock Screen (step 4), whose Add Widgets is near the foot of the
+    /// screen (step 3) and whose one sheet has one close button (step 6). The watch's steps are
+    /// the iPhone's on either device, since the Watch app is on the iPhone.
+    ///
+    /// The watch's install the watch app, which is all a watch needs before the tank reaches it,
+    /// the way the recording of iOS 27 does: open the Watch app, tap Apps at the foot of My
+    /// Watch, then Install beside Pixfin at the foot of that list.
+    func steps(on device: MockupDevice) -> [Step] {
+        switch (self, device) {
+        case (.homeScreen, .iPhone):
             [
-                Step(textKey: "WidgetGuide.HomeScreen.Step1", picture: .homeScreenHolding),
-                Step(textKey: "WidgetGuide.HomeScreen.Step2", picture: .homeScreenEditMenu),
-                Step(textKey: "WidgetGuide.HomeScreen.Step3", picture: .homeScreenWidgetSearch),
-                Step(textKey: "WidgetGuide.HomeScreen.Step4", picture: .homeScreenWidgetSizes),
-                Step(textKey: "WidgetGuide.HomeScreen.Step5", picture: .homeScreenWidgetAdded),
+                Step(key: "WidgetGuide.HomeScreen.Step1", picture: .homeScreenHolding),
+                Step(key: "WidgetGuide.HomeScreen.Step2", picture: .homeScreenEditMenu),
+                Step(key: "WidgetGuide.HomeScreen.Step3", picture: .homeScreenWidgetSearch),
+                Step(key: "WidgetGuide.HomeScreen.Step4", picture: .homeScreenWidgetSizes),
+                Step(key: "WidgetGuide.HomeScreen.Step5", picture: .homeScreenWidgetAdded),
             ]
-        case .lockScreen:
+        case (.homeScreen, .iPad):
             [
-                Step(textKey: "WidgetGuide.LockScreen.Step1", picture: .lockScreenHolding),
-                Step(textKey: "WidgetGuide.LockScreen.Step2", picture: .lockScreenGallery),
-                Step(textKey: "WidgetGuide.LockScreen.Step3", picture: .lockScreenEditor),
-                Step(textKey: "WidgetGuide.LockScreen.Step4", picture: .lockScreenWidgetList),
-                Step(textKey: "WidgetGuide.LockScreen.Step5", picture: .lockScreenWidgetSheet),
-                Step(textKey: "WidgetGuide.LockScreen.Step6", picture: .lockScreenWidgetAdded),
+                Step(key: "WidgetGuide.HomeScreen.Step1", picture: .padHomeScreenHolding),
+                Step(key: "WidgetGuide.HomeScreen.Step2", picture: .padHomeScreenEditMenu),
+                Step(key: "WidgetGuide.HomeScreen.Step3.Pad", picture: .padHomeScreenWidgetList),
+                Step(key: "WidgetGuide.HomeScreen.Step4", picture: .padHomeScreenWidgetSizes),
+                Step(key: "WidgetGuide.HomeScreen.Step5", picture: .padHomeScreenWidgetAdded),
             ]
-        case .watch:
+        case (.lockScreen, .iPhone):
             [
-                Step(textKey: "WidgetGuide.Watch.Step1", picture: .watchAppIcon),
-                Step(textKey: "WidgetGuide.Watch.Step2", picture: .watchMyWatch),
-                Step(textKey: "WidgetGuide.Watch.Step3", picture: .watchAvailableApps),
+                Step(key: "WidgetGuide.LockScreen.Step1", picture: .lockScreenHolding),
+                Step(key: "WidgetGuide.LockScreen.Step2", picture: .lockScreenGallery),
+                Step(key: "WidgetGuide.LockScreen.Step3", picture: .lockScreenEditor),
+                Step(key: "WidgetGuide.LockScreen.Step4", picture: .lockScreenWidgetList),
+                Step(key: "WidgetGuide.LockScreen.Step5", picture: .lockScreenWidgetSheet),
+                Step(key: "WidgetGuide.LockScreen.Step6", picture: .lockScreenWidgetAdded),
+            ]
+        case (.lockScreen, .iPad):
+            [
+                Step(key: "WidgetGuide.LockScreen.Step1", picture: .padLockScreenHolding),
+                Step(key: "WidgetGuide.LockScreen.Step2", picture: .padLockScreenGallery),
+                Step(key: "WidgetGuide.LockScreen.Step3.Pad", picture: .padLockScreenEditor),
+                Step(key: "WidgetGuide.LockScreen.Step4.Pad", picture: .padLockScreenWidgetList),
+                Step(key: "WidgetGuide.LockScreen.Step5", picture: .padLockScreenWidgetSheet),
+                Step(key: "WidgetGuide.LockScreen.Step6.Pad", picture: .padLockScreenWidgetAdded),
+            ]
+        case (.watch, _):
+            [
+                Step(key: "WidgetGuide.Watch.Step1", picture: .watchAppIcon),
+                Step(key: "WidgetGuide.Watch.Step2", picture: .watchMyWatch),
+                Step(key: "WidgetGuide.Watch.Step3", picture: .watchAvailableApps),
             ]
         }
     }

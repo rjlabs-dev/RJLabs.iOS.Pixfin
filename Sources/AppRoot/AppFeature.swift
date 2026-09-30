@@ -992,6 +992,10 @@ public struct AppView: View {
                         }
                     }
             }
+            // iPad: full-page card instead of the small default sheet (iPhone
+            // unaffected). On the presenter rather than in WhatsNewView, because
+            // Settings pushes that view too, and a pushed screen has no sheet to size.
+            .presentationSizing(.page)
         }
         // `initial: true`, so the phase the view appears in is delivered too. Without it a
         // view built by a background relaunch reported nothing until the phase next

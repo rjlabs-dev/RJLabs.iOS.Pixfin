@@ -196,6 +196,13 @@
         "identifier": "WidgetsTests",
         "name": "WidgetsTests"
       }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "WidgetGuideUITests",
+        "name": "WidgetGuideUITests"
+      }
     }
   ],
   "version": 1

@@ -804,14 +804,20 @@ struct LockScreenMockup: View {
 
         /// The handle's outline: the line it is laid along, 13.3 pt thick with round ends.
         static var clockHandleOutline: Path {
-            clockHandlePath.strokedPath(StrokeStyle(lineWidth: clockHandleThickness, lineCap: .round))
+            clockHandleOutline(round: clockBox)
         }
 
-        /// The line the handle is laid along: the middle of the clock box's line, round its
-        /// lower right corner.
-        static var clockHandlePath: Path {
+        /// The outline of the handle on the lower right corner of `box`, a clock's box: this
+        /// phone's, or the iPad's (`PadLockScreenMockup`).
+        static func clockHandleOutline(round box: CGRect) -> Path {
+            clockHandlePath(round: box).strokedPath(StrokeStyle(lineWidth: clockHandleThickness, lineCap: .round))
+        }
+
+        /// The line the handle is laid along: the middle of `box`'s line, round its lower right
+        /// corner.
+        static func clockHandlePath(round box: CGRect) -> Path {
             let inset = editingBoxLineWidth / 2
-            let line = clockBox.insetBy(dx: inset, dy: inset)
+            let line = box.insetBy(dx: inset, dy: inset)
             let radius = editingBoxCornerRadius - inset
             let centre = CGPoint(x: line.maxX - radius, y: line.maxY - radius)
             var path = Path()
@@ -966,7 +972,7 @@ struct LockScreenMockup: View {
 
 /// A wallpaper standing in for one the reader has set up: one of the app's waters, top to
 /// bottom.
-private struct StandInWallpaper: View {
+struct StandInWallpaper: View {
 
     /// The water's colour set, without its stop: `Journey.MapleFall`.
     let palette: String
@@ -985,7 +991,7 @@ private struct StandInWallpaper: View {
 ///
 /// **Not `MockGlass`**, whose pale fill is the glass of a button over a wallpaper; on black,
 /// iOS's glass reads as a dark lens with a bright edge.
-private struct DarkGlass<S: InsettableShape>: View {
+struct DarkGlass<S: InsettableShape>: View {
 
     let shape: S
 
@@ -1007,7 +1013,7 @@ private struct DarkGlass<S: InsettableShape>: View {
 
 /// The pale glass of the editor's Cancel and Done: far lighter than `MockGlass`, lightened onto
 /// the wallpaper, with a rim that catches the light along the top and the foot.
-private struct PaleGlass<S: InsettableShape>: View {
+struct PaleGlass<S: InsettableShape>: View {
 
     let shape: S
 

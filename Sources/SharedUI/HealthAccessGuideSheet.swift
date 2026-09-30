@@ -112,6 +112,9 @@ public struct HealthAccessGuideSheet: View {
                 }
             }
         }
+        // iPad: full-page card instead of the small default sheet (iPhone unaffected). Applied
+        // here so every presenter - onboarding, the tank, Progress and Settings - inherits it.
+        .presentationSizing(.page)
     }
 }
 

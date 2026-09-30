@@ -350,7 +350,7 @@ struct HomeScreenMockup: View {
     /// One of the menu's items: its glyph centred in the leading column, then its name.
     private func menuRow(_ item: EditMenuItem) -> some View {
         HStack(spacing: 0) {
-            EditMenuGlyph(item: item)
+            EditMenuGlyph(item: item, device: .iPhone)
                 .font(.system(size: 17))
                 .frame(width: Metrics.menuGlyphColumnWidth)
                 .padding(.leading, Metrics.menuGlyphColumnLeading)
@@ -847,17 +847,21 @@ enum EditMenuItem: CaseIterable {
 /// (`apps.iphone.badge.paintbrush` and `apps.iphone.on.rectangle.portrait`), and Edit
 /// Wallpaper's flower is in neither the public catalogue nor the private one. A phone with a
 /// paintbrush over its corner, a phone with a page behind it and eight petals round a centre
-/// are what the three show, at a size where nobody can tell them from the originals.
-private struct EditMenuGlyph: View {
+/// are what the three show, at a size where nobody can tell them from the originals. On an iPad
+/// Customize's is an iPad under the paintbrush (`apps.ipad`), as iPadOS draws it.
+struct EditMenuGlyph: View {
 
     let item: EditMenuItem
+
+    /// The device whose menu it is: Customize shows that device with a paintbrush over it.
+    let device: MockupDevice
 
     var body: some View {
         switch item {
         case .addWidget:
             Image(systemName: "widget.small.badge.plus")
         case .customize:
-            Image(systemName: "apps.iphone")
+            Image(systemName: customizeSymbol)
                 .overlay(alignment: .bottomLeading) {
                     Image(systemName: "paintbrush.fill")
                         .font(.system(size: 9, weight: .bold))
@@ -867,6 +871,14 @@ private struct EditMenuGlyph: View {
             FlowerGlyph()
         case .editPages:
             PagesGlyph()
+        }
+    }
+
+    /// The device under Customize's paintbrush: a phone's apps on a phone, an iPad's on an iPad.
+    private var customizeSymbol: String {
+        switch device {
+        case .iPhone: "apps.iphone"
+        case .iPad:   "apps.ipad"
         }
     }
 }
@@ -933,7 +945,7 @@ private struct PagesGlyph: View {
 
 /// An app's icon: the icon, a hairline of light round its edge as iOS 26 draws one, and in
 /// jiggle mode the minus badge over its top-left corner.
-private struct HomeScreenIcon: View {
+struct HomeScreenIcon: View {
 
     let icon: HomeScreenMockup.Icon
 
@@ -972,7 +984,7 @@ private struct HomeScreenIcon: View {
 }
 
 /// The badge jiggle mode puts on every app: a pale glass disc with a dark minus in it.
-private struct MinusBadge: View {
+struct MinusBadge: View {
 
     var body: some View {
         let diameter = HomeScreenMockup.Metrics.badgeDiameter
@@ -991,7 +1003,7 @@ private struct MinusBadge: View {
 /// The handle iOS 27 puts round a widget's bottom-right corner in jiggle mode, to drag it to
 /// another size: a short, thick glass arc that follows the corner just outside it. Laid over
 /// the widget's own frame.
-private struct ResizeHandle: View {
+struct ResizeHandle: View {
 
     let cornerRadius: CGFloat
 
