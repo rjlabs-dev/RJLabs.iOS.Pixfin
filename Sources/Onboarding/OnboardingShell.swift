@@ -413,12 +413,18 @@ struct OnboardingScreenContent: View {
             )
         case .plan:
             // The plan as the tour has it now: the week's, or the answers'. The name and the
-            // creature are the tour's, or in the Settings replay the running tank's.
+            // creature are the tour's, or in the Settings replay the running tank's. Its line
+            // draws itself in on the way forward, as the reader's first look at where the plan
+            // goes; a return from the rating page and Reduce Motion get it drawn.
             OnboardingPlanScreen(
                 content: store.planContent,
                 plan: store.plan,
                 today: forcedToday ?? Date(),
                 reduceMotion: reduceMotion,
+                drawsLine: OnboardingPlanDrawing.drawsOnArrival(
+                    direction: store.moveDirection,
+                    reduceMotion: reduceMotion
+                ),
                 showsHowWeSetIt: $store.showsHowWeSetIt,
                 focusedStep: $focusedStep,
                 forcedIsPad: forcedIsPad,

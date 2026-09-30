@@ -39,6 +39,9 @@ import UIKit
 ///
 /// **It scrolls**, the reference's results page's way: a phone shows the plan and where it goes,
 /// and the rest is below.
+///
+/// **Where it goes draws itself in** on the way forward: the line climbs from the plan's start to
+/// 8,000 a day and the day it gets there fades in under it (`OnboardingPlanDrawing`).
 struct OnboardingPlanScreen: View {
 
     /// Which of the three plans the page draws: the week's, the answers' with Health readable,
@@ -50,6 +53,9 @@ struct OnboardingPlanScreen: View {
     let today: Date
     /// Stills the particles in the companion's tank.
     let reduceMotion: Bool
+    /// Whether the line on "Where it goes" draws itself in as the page arrives, or is simply there
+    /// (`OnboardingPlanDrawing.drawsOnArrival`).
+    let drawsLine: Bool
     /// Whether "How we set it" is open.
     @Binding var showsHowWeSetIt: Bool
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
@@ -80,6 +86,7 @@ struct OnboardingPlanScreen: View {
         plan: OnboardingFeature.Plan,
         today: Date,
         reduceMotion: Bool,
+        drawsLine: Bool,
         showsHowWeSetIt: Binding<Bool>,
         focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding,
         forcedIsPad: Bool? = nil,
@@ -89,6 +96,7 @@ struct OnboardingPlanScreen: View {
         self.plan = plan
         self.today = today
         self.reduceMotion = reduceMotion
+        self.drawsLine = drawsLine
         self._showsHowWeSetIt = showsHowWeSetIt
         self.focusedStep = focusedStep
         self.forcedIsPad = forcedIsPad
@@ -229,9 +237,13 @@ struct OnboardingPlanScreen: View {
     /// and the plan's pointer is simply past the target's (`WalkPlanTargetScale`).
     ///
     /// **To VoiceOver** the line is one element, read as the words under it, which say what it
-    /// shows; the words are hidden there, where they would be read twice. The scale is one element
-    /// of its own, its two labels, and the words under it follow: the labels say where the plan is,
-    /// and the words what that means.
+    /// shows; the words are hidden there, where they would be read twice (`OnboardingPlanLine`).
+    /// The scale is one element of its own, its two labels, and the words under it follow: the
+    /// labels say where the plan is, and the words what that means.
+    ///
+    /// **The line draws itself in** as the page arrives, the reference's chart's way, and the words
+    /// under it fade in once it gets there (`OnboardingPlanDrawing`). The scale is simply there:
+    /// nothing on it climbs.
     private var whereItGoes: some View {
         OnboardingPlanCard {
             VStack(alignment: .leading, spacing: 12) {
@@ -253,16 +265,7 @@ struct OnboardingPlanScreen: View {
                 } else {
                     cardTitle("Onboarding.Plan.Where.Title")
 
-                    OnboardingPlanChart(dailyGoal: plan.dailyGoal)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(targetLine)
-                        .accessibilityIdentifier(AccessibilityID.Onboarding.planChart)
-
-                    targetLine
-                        .font(.subheadline)
-                        .sceneOverlayForegroundStyle(secondary: true)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityHidden(true)
+                    OnboardingPlanLine(dailyGoal: plan.dailyGoal, words: targetLine, drawsIn: drawsLine)
                 }
             }
         }
@@ -523,9 +526,17 @@ struct OnboardingPlanCard<Content: View>: View {
 /// **For a plan short of the target.** One already there has no line to draw: the page draws it
 /// against the target on a scale instead (`WalkPlanTargetScale`). Handed one anyway, the chart
 /// holds it flat above the rule, with the labels swapped to the sides the line leaves clear.
+///
+/// **Drawn a frame at a time while the page draws it in** (`OnboardingPlanDrawing.Frame`): the
+/// line as far as the tip has got, its fill under it at the strength it keeps
+/// (`OnboardingPlanDrawing.fillStrength`), each point as far as it has popped, and the ring the end
+/// sends out. The rule and its label are there throughout, as what the line climbs to. Days and
+/// steps are plotted as fractions, since the tip lands between the plan's days.
 struct OnboardingPlanChart: View {
 
     let dailyGoal: Int
+    /// How much of the chart is drawn: all of it, but while the page draws the line in.
+    var frame: OnboardingPlanDrawing.Frame = .drawn
 
     var body: some View {
         let points = WalkPlanProjection.curve(startingAt: dailyGoal)
@@ -536,11 +547,19 @@ struct OnboardingPlanChart: View {
         let low = min(dailyGoal, target)
         let high = max(dailyGoal, target)
         let margin = max(Self.minimumMargin, (high - low) / 4)
-        let bottom = max(0, low - margin)
-        let lastDay = points.last?.day ?? WalkPlanProjection.flatDays
+        let bottom = Double(max(0, low - margin))
+        let lastDay = Double(points.last?.day ?? WalkPlanProjection.flatDays)
+        let line = OnboardingPlanDrawing.line(of: points, drawnTo: frame.line)
+        let fillTop = Self.fillTopOpacity(
+            strength: OnboardingPlanDrawing.fillStrength(
+                atTop: line.map(\.steps).max() ?? bottom,
+                of: Double(points.map(\.steps).max() ?? 0),
+                over: bottom
+            )
+        )
 
         Chart {
-            ForEach(points, id: \.day) { point in
+            ForEach(line, id: \.day) { point in
                 AreaMark(
                     x: .value("Day", point.day),
                     yStart: .value("Floor", bottom),
@@ -548,7 +567,7 @@ struct OnboardingPlanChart: View {
                 )
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color.accentColor.opacity(0.35), Color.accentColor.opacity(0.02)],
+                        colors: [Color.accentColor.opacity(fillTop), Color.accentColor.opacity(Self.fillFloorOpacity)],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -562,7 +581,7 @@ struct OnboardingPlanChart: View {
                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             }
 
-            RuleMark(y: .value("Target", target))
+            RuleMark(y: .value("Target", Double(target)))
                 .foregroundStyle(.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .annotation(position: isPastTarget ? .bottom : .top, alignment: .trailing, spacing: 4) {
@@ -570,36 +589,74 @@ struct OnboardingPlanChart: View {
                         .font(.caption)
                 }
 
+            // Always a mark, even before it pops, so its label keeps its place: the label fades
+            // in where it will stay.
             if let first = points.first {
                 PointMark(
-                    x: .value("Day", first.day),
-                    y: .value("Steps", first.steps)
+                    x: .value("Day", Double(first.day)),
+                    y: .value("Steps", Double(first.steps))
                 )
                 .foregroundStyle(Color.accentColor)
-                .symbolSize(Self.pointSize)
+                .symbolSize(Self.symbolSize(popped: frame.start))
+                .opacity(frame.start > 0 ? 1 : 0)
                 .annotation(position: isPastTarget ? .top : .bottom, alignment: .leading, spacing: 4) {
                     WalkPlanBarLabel(.start, value: first.steps, ink: .overWater)
                         .font(.caption)
+                        .opacity(frame.startLabel)
                 }
             }
 
             if !isPastTarget, let last = points.last {
                 PointMark(
-                    x: .value("Day", last.day),
-                    y: .value("Steps", last.steps)
+                    x: .value("Day", Double(last.day)),
+                    y: .value("Steps", Double(last.steps))
                 )
                 .foregroundStyle(Color.accentColor)
-                .symbolSize(Self.pointSize)
+                .symbolSize(Self.symbolSize(popped: frame.end))
+                .opacity(frame.end > 0 ? 1 : 0)
             }
         }
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
         // Room at both ends for the points, which would otherwise be cut in half at the edges.
         .chartXScale(domain: 0...lastDay, range: .plotDimension(padding: 8))
-        .chartYScale(domain: bottom...(high + margin))
+        .chartYScale(domain: bottom...Double(high + margin))
+        // The ring the end sends out as the line reaches it. Behind the chart, so the target's
+        // label stays readable over it, and outside it, so nothing clips it at the chart's edge.
+        .chartBackground { proxy in
+            if let spread = frame.ring, !isPastTarget, let last = points.last {
+                GeometryReader { geometry in
+                    if let plot = proxy.plotFrame,
+                       let x = proxy.position(forX: Double(last.day)),
+                       let y = proxy.position(forY: Double(last.steps)) {
+                        let origin = geometry[plot].origin
+                        OnboardingPlanRing(spread: spread)
+                            .position(x: origin.x + x, y: origin.y + y)
+                    }
+                }
+            }
+        }
         .sceneOverlayForegroundStyle()
         .frame(height: Self.height)
     }
+
+    /// A point's symbol size as it pops: `pointSize` at rest, and nothing before it starts. The
+    /// size is an area, so it grows with the square of how far the point has popped.
+    private static func symbolSize(popped: Double) -> CGFloat {
+        pointSize * CGFloat(popped * popped)
+    }
+
+    /// How strong the accent is at the top of the fill, for a fill `strength` of the way up to
+    /// the top of the whole line (`OnboardingPlanDrawing.fillStrength`): `fillFullOpacity` for
+    /// the finished line.
+    private static func fillTopOpacity(strength: Double) -> Double {
+        guard strength < 1 else { return fillFullOpacity }
+        return fillFloorOpacity + (fillFullOpacity - fillFloorOpacity) * strength
+    }
+
+    /// The fill's accent at the top of the finished line, fading to `fillFloorOpacity` at the floor.
+    private static let fillFullOpacity = 0.35
+    private static let fillFloorOpacity = 0.02
 
     static let height: CGFloat = 120
     /// The least room above and below the line and the rule, in steps: a plan a hundred steps
