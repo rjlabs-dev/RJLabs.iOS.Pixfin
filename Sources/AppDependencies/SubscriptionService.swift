@@ -366,25 +366,50 @@ public final class SubscriptionServiceImpl: SubscriptionService {
             let product = try? await Product.products(for: [SubscriptionPlan.yearly.productID]).first,
             let statuses = try? await product.subscription?.status
         else { return .unknown }
+        return Self.freeTrialRenewal(of: statuses.map { TrialRenewalRecord($0) })
+    }
+
+    /// The rule `freeTrialRenewal()` applies to the group's status records, on their fields:
+    /// `Product.SubscriptionInfo.Status` has no public initializer, so this is what the tests
+    /// drive. Its "no" is the one thing that takes a queued trial reminder down, and nothing
+    /// queues that reminder again.
+    static func freeTrialRenewal(of records: [TrialRenewalRecord]) -> FreeTrialRenewal {
         // "No" only when every record that could be the free trial has said so. One that
         // is still subscribed but does not verify could be it, and is no answer.
         var answer = FreeTrialRenewal.wontRenew
-        for status in statuses where status.state == .subscribed {
-            guard case .verified(let transaction) = status.transaction else {
+        for record in records where record.state == .subscribed {
+            guard let transaction = record.transaction else {
                 answer = .unknown
                 continue
             }
             guard
-                transaction.revocationDate == nil,
-                transaction.offer?.paymentMode == .freeTrial
+                !transaction.isRevoked,
+                transaction.offerPaymentMode == .freeTrial
             else { continue }
-            guard case .verified(let renewal) = status.renewalInfo else {
+            guard let willAutoRenew = record.willAutoRenew else {
                 answer = .unknown
                 continue
             }
-            if renewal.willAutoRenew { return .willRenew }
+            if willAutoRenew { return .willRenew }
         }
         return answer
+    }
+
+    /// One record of the subscription group's status, cut down to the fields the free-trial
+    /// question reads. A half that did not verify is `nil`: it could be the free trial, so it
+    /// is no answer rather than a "no".
+    struct TrialRenewalRecord: Sendable {
+
+        /// The record's latest transaction: how its period was paid for, and whether it was
+        /// taken back.
+        struct LatestTransaction: Sendable {
+            var offerPaymentMode: Transaction.Offer.PaymentMode?
+            var isRevoked: Bool
+        }
+
+        var state: Product.SubscriptionInfo.RenewalState
+        var transaction: LatestTransaction?
+        var willAutoRenew: Bool?
     }
 
     /// A trial is available only when both halves hold: the product is
@@ -461,11 +486,27 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     /// app version doesn't know). A subscription period bought through a
     /// free intro offer reads as the trial.
     private static func entitlementStatus(for transaction: Transaction) -> Entitlement.Status? {
+        entitlementStatus(
+            productID: transaction.productID,
+            expirationDate: transaction.expirationDate,
+            offerPaymentMode: transaction.offer?.paymentMode,
+            isRevoked: transaction.revocationDate != nil
+        )
+    }
+
+    /// The rule `entitlementStatus(for:)` applies, on the transaction's fields: `Transaction`
+    /// has no public initializer, so this is what the tests drive. It is the one place that
+    /// decides whether a purchase started a free trial, and the trial reminder is queued on
+    /// nothing else: a purchase read here as paid gets no reminder at all.
+    static func entitlementStatus(
+        productID: String,
+        expirationDate: Date?,
+        offerPaymentMode: Transaction.Offer.PaymentMode?,
+        isRevoked: Bool
+    ) -> Entitlement.Status? {
         guard
-            transaction.revocationDate == nil,
-            let plan = SubscriptionPlan.allCases.first(where: {
-                $0.productID == transaction.productID
-            })
+            !isRevoked,
+            let plan = SubscriptionPlan.allCases.first(where: { $0.productID == productID })
         else { return nil }
 
         switch plan {
@@ -473,12 +514,34 @@ public final class SubscriptionServiceImpl: SubscriptionService {
             return .lifetime
 
         case .monthly, .yearly, .yearlyDiscount:
-            guard let expiry = transaction.expirationDate else {
+            guard let expiry = expirationDate else {
                 return .subscribed(renewsOn: nil)
             }
-            return transaction.offer?.paymentMode == .freeTrial
+            return offerPaymentMode == .freeTrial
                 ? .trialActive(until: expiry)
                 : .subscribed(renewsOn: expiry)
+        }
+    }
+}
+
+extension SubscriptionServiceImpl.TrialRenewalRecord {
+
+    /// The fields of one status record StoreKit returned. A half that did not verify reads
+    /// as `nil`, which the rule takes as no answer.
+    init(_ status: Product.SubscriptionInfo.Status) {
+        state = status.state
+        if case .verified(let latest) = status.transaction {
+            transaction = LatestTransaction(
+                offerPaymentMode: latest.offer?.paymentMode,
+                isRevoked: latest.revocationDate != nil
+            )
+        } else {
+            transaction = nil
+        }
+        if case .verified(let renewal) = status.renewalInfo {
+            willAutoRenew = renewal.willAutoRenew
+        } else {
+            willAutoRenew = nil
         }
     }
 }
