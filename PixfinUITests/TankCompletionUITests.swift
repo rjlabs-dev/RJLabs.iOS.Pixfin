@@ -83,6 +83,9 @@ final class TankCompletionUITests: PixfinUITestCase {
     ///
     /// A free user is only here at all because an unfinished tank granted them grace;
     /// this is the tap that ends it.
+    ///
+    /// It is also the one paywall with a page to go back to - the walk page, after the
+    /// carousel - so the back arrow is checked here: there, and nowhere on the prices.
     func testStartNewTankOnTheFreeTierOpensTheGate() {
         launch(onboardingSeen: true, premium: false,
                seedNearCompleteTank: true, nearCompleteTankOrdinal: 1)
@@ -104,8 +107,26 @@ final class TankCompletionUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilHittable(carouselContinue),
                       "Asking for another tank should open on the carousel, to choose who it will be")
         carouselContinue.tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
-                      "The walk page should follow the carousel")
+        let walkContinue = app.buttons[AccessibilityID.Paywall.walkContinue]
+        XCTAssertTrue(waitUntilHittable(walkContinue), "The walk page should follow the carousel")
+
+        // The walk page after the carousel is the paywall's one page with a way back.
+        let back = app.buttons[AccessibilityID.Paywall.back]
+        XCTAssertTrue(waitUntilHittable(back), "The walk page should have a way back to the carousel")
+        back.tap()
+        XCTAssertTrue(waitUntilHittable(carouselContinue), "The back arrow should return to the carousel")
+        XCTAssertTrue(back.waitForNonExistence(timeout: 5), "Back on the first page, the arrow goes")
+
+        // The prices have none: a reader who has seen the plans goes forward or nowhere, and
+        // Restore stands at the bar's trailing end.
+        carouselContinue.tap()
+        XCTAssertTrue(waitUntilHittable(walkContinue))
+        walkContinue.tap()
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                      "The walk page should lead to the prices")
+        XCTAssertFalse(back.exists, "There is no way back from the prices")
+        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.restore].isHittable,
+                      "Restore should be in the navigation bar")
     }
 
     // MARK: - The whole walk, arriving at once

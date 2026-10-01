@@ -67,9 +67,9 @@ public struct TankBackgroundView: View {
     ///     `1 / particleScale` times this view's size, seen at this one's: each
     ///     particle that much smaller and slower, and as many as the larger tank
     ///     carries. For a tank drawn smaller than the one it pictures - the
-    ///     paywall's walk page draws the trial offer's tank on its card - whose
-    ///     particles would otherwise keep the bigger tank's size, and so price to
-    ///     less than one in a tank that small.
+    ///     paywall's walk page draws the companion's carousel tank on its card -
+    ///     whose particles would otherwise keep the bigger tank's size, and so
+    ///     price to less than one in a tank that small.
     ///   - minimumMarks: The fewest particles the ambient field shows lit,
     ///     however few the standard prices (`TankParticleDriver.onScreenCount`).
     ///     0, as every full-size surface draws it, is the standard alone. A

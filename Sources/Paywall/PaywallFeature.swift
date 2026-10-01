@@ -8,62 +8,7 @@ import Progression
 import SharedUI
 import SwiftUI
 import TankBackground
-
-/// The rows of the paywall's benefit list, **in the order they are drawn**.
-///
-/// The order is the case order, so there is exactly one place it lives: the list
-/// is built by mapping `allCases`, and `position` on the analytics event is the
-/// index. It has moved four times already (the morph row from fifth to fourth,
-/// the whole set reordered when it replaced the comparison cards, every row below
-/// the biomes up three when the journeys, colour-morph and unlimited-roster rows
-/// went, and everything down a place or two when walking took the top and the
-/// widget and watch came back), which is why nothing gets to keep a second copy of
-/// it.
-///
-/// **`journeys`, `morphs` and `roster` are retired rather than free.** The roster
-/// row sold an uncapped gallery against the free tier's three-creature cap, and
-/// the hard paywall left no free tier for a cap to exist in - so it was a benefit
-/// measured against nothing a reader could have. The journeys and colour-morph
-/// rows went by product call. Their analytics values stay in the rows recorded
-/// before; nothing reuses the names.
-///
-/// **Walking leads, and the creature follows it.** The list opens on what the
-/// reader is paying for - walking more, every day - rather than on the creature,
-/// which is how the app gets them there. Species used to lead, on the argument that
-/// the named-creature collection is the product's moat. That argument says what
-/// makes Pixfin different from every other step app, not what anybody buys one
-/// for, and a list that never named the second read as a pet for sale. Species
-/// comes straight after, as the reason the walking sticks.
-///
-/// **The widget and watch are back, and the reason they went is gone.** They were
-/// the headline of the old Free comparison card (widget, Apple Watch and iCloud
-/// sync, free forever) and left with it, on the argument that a paywall listing
-/// what the reader already has spends its best rows on something it is not
-/// selling. The hard paywall inverted that: nothing is free any more, so they are
-/// part of what the subscription buys, and they are the most practical part of it.
-///
-/// A colour-morph row, if one ever comes back, sits below species and biomes:
-/// morphs justify the subscription and never the other way round.
-///
-/// **The indie-developer row closes the list, and nothing goes below it.** It is
-/// the one row that is not something the subscription unlocks: everything above
-/// it is what the money buys, and this is who it goes to. Last is the only place
-/// that reads as a sign-off rather than as another feature.
-///
-/// Raw values are the analytics `benefit` property, so they are frozen once
-/// shipped - the same rule `PaywallEntryPoint` is under.
-public enum PaywallBenefit: String, Sendable, Hashable, CaseIterable {
-    case walking
-    case species
-    case widgetAndWatch = "widget_and_watch"
-    case themes
-    case encyclopedias
-    case stats
-    case indieDeveloper = "indie_developer"
-
-    /// 1-based place in the list, for the scroll-depth curve.
-    var position: Int { (Self.allCases.firstIndex(of: self) ?? 0) + 1 }
-}
+import UIKit
 
 /// Why the hard paywall is in front of the user. Carried on
 /// `PaywallFeature.State` and attached to every step of the conversion funnel.
@@ -232,7 +177,7 @@ public struct PaywallFeature {
     /// showed what that left: the one event that could be split by presentation
     /// was the depth profile, while the impression, the plan pick, the purchase
     /// and the dismissal it would be compared against could not. The two shapes
-    /// are different sales - the guided flow walks a reader past the roster
+    /// are different sales - the guided flow walks a reader past the walk page
     /// before any price, the standard sheet opens on the
     /// prices - so their conversion rates are different quantities, and summing
     /// them hides whichever is the weaker. The entry point separates them
@@ -283,21 +228,21 @@ public struct PaywallFeature {
     }
 
     /// Which shape the sheet takes. `.guided` is the flow of pages - the reader's walk,
-    /// the free week and its reminder, then prices, after the creatures on the new-tank
-    /// gate - and it is what all
+    /// then the prices, after the creatures on the new-tank gate - and it is what all
     /// three of the hard gate's moments use: value before price is the whole
     /// design of a screen somebody cannot walk past, and there is no longer a
     /// reader who arrived already knowing what they were being sold.
     ///
-    /// `.standard`, the single scrollable screen that opened on the prices, is
-    /// what the freemium gates used: a user who had just hit a lock wanted the
-    /// price and nothing else. No entry point constructs it any more, so it
-    /// survives as the shape rather than a live route - the view still draws it
-    /// and the analytics property still reports it, which is what keeps the
-    /// historical series readable. It stays the *default* on `State.init`
-    /// deliberately, so the shape and its tests do not rot; every production
-    /// call site passes `.guided` explicitly. Fixed at presentation, like the
-    /// entry point: a sheet never changes shape while it is up.
+    /// `.standard` opens straight on the prices, which is what the freemium gates
+    /// used: a user who had just hit a lock wanted the price and nothing else. It
+    /// draws the guided flow's prices page alone now, the one page it has
+    /// (`State.guidedSteps`). No entry point constructs it any more, so it
+    /// survives as the shape rather than a live route - the analytics property
+    /// still reports it, which is what keeps the historical series readable. It
+    /// stays the *default* on `State.init` deliberately, so the shape and its
+    /// tests do not rot; every production call site passes `.guided` explicitly.
+    /// Fixed at presentation, like the entry point: a sheet never changes shape
+    /// while it is up.
     /// Raw values are the analytics `presentation` property, so they are frozen
     /// once shipped - the same rule every other analytics-bearing enum here is
     /// under.
@@ -306,30 +251,26 @@ public struct PaywallFeature {
         case guided
     }
 
-    /// The pages of the guided flow, in order: the carousel, the walk page, the trial
-    /// offer, the trial reminder, then the prices. Raw values are the analytics `step`
-    /// property. A presentation shows the ones in `State.guidedSteps`, which draws the
-    /// carousel on the new-tank gate alone and both trial pages only while the trial is on
-    /// offer. The walk page is on every presentation: the first page, and the second on the
-    /// new-tank gate, after the carousel.
+    /// The pages of the guided flow, in order: the carousel, the walk page, then the prices.
+    /// Raw values are the analytics `step` property. A presentation shows the ones in
+    /// `State.guidedSteps`, which draws the carousel on the new-tank gate alone. The walk page
+    /// is on every guided presentation: the first page, and the second on the new-tank gate,
+    /// after the carousel. The prices are always last, and there is no way back from them.
     ///
     /// **`value` stays the carousel's, and the walk page has a name of its own.** The walk
     /// page is the value pitch Brainrot opens its paywall on, so `value` would have been the
     /// obvious name for it, but the rows recorded before it name the carousel `value`, and a
     /// frozen name moved to another page would make one series mean two things.
     ///
-    /// **There was a trial page before, `trial`** - a Today / Days 1-6 / Day 7
-    /// timeline of the free week between the carousel and the prices - removed by
-    /// product call. The trial offer and the trial reminder are different pages under
-    /// names of their own, `trial_offer` and `trial_reminder`: the old value stays in
-    /// the rows recorded before, and nothing reuses it. The reminder page's timeline
-    /// is not that one coming back: it states when the reminder comes, which is a
-    /// promise the app now keeps, where the old one only described the week.
+    /// **Three ids are retired and never reused**: `trial`, a Today / Days 1-6 / Day 7
+    /// timeline of the free week, and `trial_offer` and `trial_reminder`, the free week's
+    /// offer and the promise of a reminder before it ends, which sat between the walk page
+    /// and the prices in the 3.0.0 TestFlight builds. The paywall is two pages now,
+    /// Brainrot's shape, and the reminder's promise lives on the prices page as one stop of
+    /// its timeline (`State.plansTimeline`). Rows recorded before keep the old values.
     public enum GuidedStep: String, Hashable, CaseIterable, Sendable {
         case value
         case walk
-        case trialOffer = "trial_offer"
-        case trialReminder = "trial_reminder"
         case plans
     }
 
@@ -343,20 +284,35 @@ public struct PaywallFeature {
         case back
     }
 
-    /// What the prices page's hero says (`PaywallPlansHero`): the free week while the yearly
-    /// plan's trial is on offer, and walking with the companion once this Apple ID has used it -
-    /// by the name the tour gave it, or without one.
+    /// The three stops under the prices page's plans, where Brainrot quotes a review: what the
+    /// picked plan does once the button is tapped (`State.plansTimeline`).
     ///
-    /// **Only a name the tour gave, never the species'.** A species name is a common noun, which
-    /// needs an article that agrees with it in five of the nine languages, so a reader who chose
-    /// on the new-tank gate's carousel - or whose tour chose nobody - gets the line without a
-    /// name at all.
-    enum PlansHeadline: Equatable, Sendable {
-        /// "Start your free week with Pip", or "Start your free week".
-        case freeWeek(name: String?)
-        /// "Walk with Pip", or "Walk with your companion".
-        case walkWith(name: String?)
+    /// **A timeline rather than a review, because Pixfin has no review to quote.** The listing
+    /// had no ratings at all on 2026-10-01, and the README allows only a real review quoted
+    /// word for word. The free week's stops keep the promise the trial reminder page used to
+    /// make, in one row; a genuine review can take the slot once there is one.
+    enum PlansTimeline: Equatable, Sendable {
+        /// The yearly plan's free week: today everything unlocks, in 5 days a reminder - or,
+        /// with notifications off, in 6 days the last day to cancel for nothing - and in 7 days
+        /// the year's price.
+        case freeWeek(remindsYou: Bool)
+        /// A plan without a free week: today its price, every period it renews, any day it can
+        /// be cancelled in Settings.
+        case renewing(Period)
+
+        enum Period: Equatable, Sendable {
+            case month
+            case year
+        }
     }
+
+    /// The plans the prices page sells, in the order it draws them: Yearly on top, the
+    /// preselected plan under the banner, then Monthly - Brainrot's order.
+    ///
+    /// **Lifetime is not sold any more** (3.0.0, by product call). `SubscriptionPlan.lifetime`
+    /// stays, because a reader who bought it before is premium for good and the entitlement
+    /// path still restores it; it is only never offered.
+    static let offeredPlans: [SubscriptionPlan] = [.yearly, .monthly]
 
     /// Page one's betta, which the pages drawing the reader's companion draw when nobody has
     /// been chosen: the tour's own creature, and so the companion a reader who never chose one
@@ -364,7 +320,7 @@ public struct PaywallFeature {
     /// is drawn in.
     static let standInSpeciesID: Species.ID = "betta"
 
-    /// A yearly price as twelve months of it - "$2.50" for $29.99 - formatted by the product's
+    /// A yearly price as twelve months of it - "$3.75" for $44.99 - formatted by the product's
     /// own StoreKit style, so it follows the storefront's conventions the way `displayPrice`
     /// does. Rounded by that style, to the nearest of the currency's smallest unit.
     static func monthlyEquivalent(of yearly: SubscriptionProductInfo) -> String {
@@ -387,17 +343,11 @@ public struct PaywallFeature {
         /// already. Fixed at presentation, like the entry point. Meaningless under
         /// `.standard`.
         let showsCarousel: Bool
-        /// Whether the tank a free week would start is the reader's first: nobody has
-        /// started one on this install. The trial offer says "your first tank" or "your
-        /// next tank" by it when it has no name to say - a reader stopped at a later gate
-        /// has raised creatures before. Read once, at presentation.
-        let startsFirstTank: Bool
         /// The guided flow's current page, which starts on the first of
-        /// `guidedSteps`. Meaningless under `.standard`, where nothing reads it.
+        /// `guidedSteps`. Always the prices under `.standard`, its only page.
         var step: GuidedStep = .value
         /// Which way the flow last moved (`MoveDirection`): forward until the back arrow is
-        /// tapped, and forward again on the next page's button, or when a withdrawn trial
-        /// page moves the reader on.
+        /// tapped, and forward again on the next page's button.
         var moveDirection: MoveDirection = .forward
         /// The creature the reader chose - on the tour's companion page before the
         /// paywall opened, or on the new-tank gate's carousel, by tapping its tank - and
@@ -420,8 +370,8 @@ public struct PaywallFeature {
         /// creature chosen here, on the carousel, which nobody has named yet: its tank
         /// starts under the pet name its species suggests (`Species.defaultCompanionName`).
         ///
-        /// The two trial pages say it, and so does the reminder a free week's purchase queues.
-        /// Never reported - it is the reader's own text.
+        /// The walk page's headline says it, and so does the reminder a free week's purchase
+        /// queues. Never reported - it is the reader's own text.
         var chosenName: String?
         /// Where the tour's reader said they want their companion to live, on its placement
         /// page, handed back in `Outcome` so the tank the purchase starts can open the widget
@@ -434,8 +384,7 @@ public struct PaywallFeature {
         var tourPlacements: Set<OnboardingProfile.Placement>?
         /// The reader's own last week of steps, read from Health on `.onLoad`: `nil` until
         /// that read lands, and for good when there is nothing honest to say
-        /// (`PaywallWeek`). The walk page draws it beside the plan it sets, and the prices
-        /// page's hero says that plan under its headline.
+        /// (`PaywallWeek`). The walk page draws it beside the plan it sets.
         var week: PaywallWeek?
         /// Whether Health has answered the week's read, with a week or without one. The walk
         /// page draws its comparison as a placeholder until it has, so its first frame is never
@@ -450,8 +399,9 @@ public struct PaywallFeature {
         /// at presentation. Never reported - it is an answer about the reader's body.
         let starterGoal: Int
         /// Whether notifications are allowed, read on the guided flow's `.onLoad` for the
-        /// trial reminder page, whose reminder only shows while they are. `nil` until the
-        /// read lands, and on the standard sheet, which has no such page.
+        /// prices page's timeline, whose reminder only shows while they are. `nil` until the
+        /// read lands, and on the standard sheet, which no gate opens and which keeps the
+        /// optimistic answer (`plansTimeline`).
         var notificationAuthorization: NotificationAuthorization?
         var selectedPlan: SubscriptionPlan
         /// Whether `.onLoad` has already run for this presentation.
@@ -470,21 +420,11 @@ public struct PaywallFeature {
         /// correct whatever rebuilds the view. `.onLoad` is genuinely once-per-presentation;
         /// re-fetching prices is `retryProductsTapped`'s job and is unaffected.
         var didLoad: Bool = false
-        /// Which benefit rows have already been seen, for the life of this
-        /// presentation. Scrolling back up and down again is the same reader
-        /// seeing the same row, so each fires once.
-        ///
-        /// **Recorded the moment a row reports itself, on both presentations.** The guided
-        /// flow used to hold a row that reported itself before the prices page arrived and
-        /// flush it on arrival, because a paged `TabView` laid that page out off-screen beside
-        /// the one in front, and its top rows said they were visible two pages early. The
-        /// guided flow draws only the page in front now, so a row can only report itself from
-        /// a page the reader is looking at, and the hold went with the pager.
-        var viewedBenefits: Set<PaywallBenefit> = []
 
         /// The transaction-abandonment offer is on screen: the user reached
         /// Apple's payment sheet from the yearly plan and backed out, and the
-        /// sheet is now offering the monthly plan instead of a dead end.
+        /// sheet is now offering the monthly plan instead of a dead end. It takes
+        /// the timeline's place on the prices page, so nothing else moves.
         var showsRecovery: Bool = false
         /// Latched the first time the offer is made, for the life of this
         /// presentation. A second cancel gets the plain message, never a
@@ -534,9 +474,8 @@ public struct PaywallFeature {
         /// they never touch species would have had to stop asserting it.
         let speciesCount: Int
 
-        /// Whether the yearly plan's free-trial copy renders: the plan row's
-        /// caption, the CTA's relief line, and the guided flow's two trial pages.
-        /// Every mention withdraws together.
+        /// Whether the yearly plan's free week is offered, which the prices page's timeline is the
+        /// one place to say.
         ///
         /// Optimistic until the product fetch lands. The trial is the shipped
         /// offer, so the only thing that can take it away is a positive answer
@@ -552,89 +491,73 @@ public struct PaywallFeature {
             return yearly.isTrialAvailable
         }
 
-        /// Whether the trial reminder page says "As long as notifications are on": only
-        /// once the read has said they are not - never asked, or declined - since the
-        /// reminder is queued either way and shows only if they are on when it comes due.
-        /// Nothing before the read lands, which is well before the reader reaches the page:
-        /// the tour's page 16 is where most readers allow them, so the line is the
-        /// exception rather than a caveat everybody reads.
-        var showsNotificationsOffCaption: Bool {
-            guard let notificationAuthorization else { return false }
-            return notificationAuthorization != .authorized
+        /// What the prices page's timeline says - see `PlansTimeline`. The free week while the
+        /// yearly plan is picked and its trial is on offer, and otherwise how the picked plan
+        /// renews, so a reader who picks Monthly is never shown a free week it does not have.
+        ///
+        /// **The reminder stop says what the app will do, so it follows the permission.** The
+        /// reminder is queued whatever the answer and shows only if notifications are on when
+        /// it comes due, so once the read has said they are not - never asked, or declined -
+        /// the stop names the last day to cancel for nothing instead of a reminder that would
+        /// never appear. Before the read lands it promises the reminder, which is what most
+        /// readers get: the tour's reminders page is where they allow notifications.
+        var plansTimeline: PlansTimeline {
+            plansTimeline(for: selectedPlan)
         }
 
-        /// What the prices page's hero says - see `PlansHeadline`. It follows `showsTrial`,
-        /// as every mention of the free week does, so an Apple ID that has used its week is
-        /// never invited to start one.
-        var plansHeadline: PlansHeadline {
-            showsTrial ? .freeWeek(name: chosenName) : .walkWith(name: chosenName)
+        /// The timeline `plan` would show if it were picked. The page lays out every offered
+        /// plan's, hidden behind the picked one, so the slot keeps the tallest one's height and
+        /// picking a plan changes the words and nothing else on the page.
+        func plansTimeline(for plan: SubscriptionPlan) -> PlansTimeline {
+            guard plan == .yearly, showsTrial else {
+                return .renewing(plan == .monthly ? .month : .year)
+            }
+            let remindsYou = notificationAuthorization.map { $0 == .authorized } ?? true
+            return .freeWeek(remindsYou: remindsYou)
         }
 
-        /// The creature the walk page, the trial offer and the prices page's hero draw for the
-        /// reader's companion: the one chosen - on the tour's companion page or on the new-tank
-        /// gate's carousel - or page one's betta when nobody has been
-        /// (`PaywallFeature.standInSpeciesID`). `nil` only for a catalog that has lost both,
-        /// which draws no tank.
+        /// The creature the walk page draws for the reader's companion: the one chosen - on the
+        /// tour's companion page or on the new-tank gate's carousel - or page one's betta when
+        /// nobody has been (`PaywallFeature.standInSpeciesID`). `nil` only for a catalog that
+        /// has lost both, which draws no tank.
+        ///
+        /// The prices page's wall draws `chosenSpecies` instead, with no stand-in: a creature
+        /// held still in the middle of the wall is somebody the reader picked, and with nobody
+        /// picked the whole wall drifts.
         var drawnCompanion: Species? {
             chosenSpecies ?? CreatureCarouselRoster.species(id: PaywallFeature.standInSpeciesID)
         }
 
-        /// What twelve months at the monthly rate would cost - the struck-through figure on
-        /// the yearly row.
+        /// The yearly plan's price a month - "$3.75" for $44.99 - drawn as the yearly card's
+        /// big figure, or `nil` until the yearly product lands.
+        ///
+        /// **The big figure, with the billed amount under the plan's name, by product call.**
+        /// The plan cards copy Brainrot's, which were A/B tested at length: a big price per
+        /// period beside "12mo • $44.99". Apple's guidance asks for the billed amount to be the
+        /// most prominent price, so this is the one thing on the page App Review could flag;
+        /// if it does, the fix is swapping the two figures' sizes, not the layout.
         ///
         /// **Derived from the fetched product, never written down.** Prices differ by
-        /// storefront (and Apple re-prices tiers), so a literal would be wrong in most of the
-        /// world within a release or two. It multiplies StoreKit's numeric `price` by twelve;
-        /// it never parses `displayPrice`, which is already formatted in the buyer's locale and
-        /// would mean undoing a decimal comma to get a number back.
-        ///
-        /// `nil` until the monthly product lands, so the row shows no comparison rather than a
-        /// made-up one - which also covers the price-fetch failure and the loading skeleton for
-        /// free.
-        ///
-        /// **It formats with StoreKit's own `priceFormatStyle`, not `.currency(code:)`.** That
-        /// style carries the *storefront's* locale; building one from the code alone falls back
-        /// to the device's, which formats the storefront's currency with the wrong conventions -
-        /// a US-storefront price on a European device came out `US$59,88` beside StoreKit's own
-        /// `$29.99`, disagreeing on both the symbol and the decimal separator in a row whose
-        /// whole job is comparing two numbers.
-        var yearlyComparisonPrice: String? {
-            guard let monthly = productInfos[.monthly] else { return nil }
-            return (monthly.price * 12).formatted(monthly.priceFormatStyle)
-        }
-
-        /// The yearly plan's price a month - "$2.50" for $29.99 - on the line under its price,
-        /// or `nil` until the yearly product lands.
-        ///
-        /// **Under the billed price, and smaller than it.** Apple's guidance for subscriptions
-        /// wants the amount actually billed to be the most prominent price, with a per-month
-        /// figure subordinate to it, so the row keeps "$29.99 / year" as its figure and puts
-        /// this beneath. It is the honest comparison besides: the Monthly row directly above
-        /// states its own price a month.
-        ///
-        /// Composed by `PaywallFeature.monthlyEquivalent(of:)`, through the product's own style,
-        /// for `yearlyComparisonPrice`'s reason.
+        /// storefront, so a literal would be wrong in most of the world. It divides StoreKit's
+        /// numeric `price` by twelve and never parses `displayPrice`, which is already
+        /// formatted in the buyer's locale. Composed by `PaywallFeature.monthlyEquivalent(of:)`,
+        /// through the product's own `priceFormatStyle`, which carries the storefront's locale:
+        /// a style built from the currency code alone falls back to the device's, and once drew
+        /// `US$59,88` beside StoreKit's own `$29.99`.
         var yearlyPerMonthPrice: String? {
             productInfos[.yearly].map(PaywallFeature.monthlyEquivalent(of:))
         }
 
-        /// The guided flow's pages for this presentation, in order, each shown only
-        /// while its condition holds: the carousel when `showsCarousel`, the walk page
-        /// always, the trial offer and the trial reminder while `showsTrial`, and the
-        /// prices always. Meaningless under `.standard`.
-        ///
-        /// **Worked out rather than fixed at presentation, because the trial pages
-        /// can go.** They open optimistic, as every mention of the trial does, and the
-        /// product fetch is the moment StoreKit can say this Apple ID has used its
-        /// trial; `leaveWithdrawnStep()` moves on a reader who was standing on one.
+        /// The flow's pages for this presentation, in order: the carousel on the new-tank
+        /// gate, the walk page, then the prices. The standard sheet, which opens straight on
+        /// the prices, has them alone.
         public var guidedSteps: [GuidedStep] {
-            GuidedStep.allCases.filter { page in
+            guard presentation == .guided else { return [.plans] }
+            return GuidedStep.allCases.filter { page in
                 switch page {
-                case .value:         showsCarousel
-                case .walk:          true
-                case .trialOffer:    showsTrial
-                case .trialReminder: showsTrial
-                case .plans:         true
+                case .value: showsCarousel
+                case .walk:  true
+                case .plans: true
                 }
             }
         }
@@ -648,12 +571,19 @@ public struct PaywallFeature {
         }
 
         /// The page before the current one on this presentation, which the back arrow
-        /// returns to, or `nil` on the first - which draws no arrow, since there is
-        /// nothing behind it and the gate has no way out but a purchase.
+        /// returns to, or `nil` where the bar draws no arrow: on the first page, where there
+        /// is nothing behind it and the gate has no way out but a purchase, and on the
+        /// prices, by product call. The prices end the flow as Brainrot's do: a reader who has
+        /// seen the plans goes forward or nowhere.
+        ///
+        /// A consequence worth knowing: on the new-tank gate, the creature chosen on the
+        /// carousel is fixed once the prices are up, so the walk page's arrow is the last way
+        /// back to change it.
         var previousGuidedStep: GuidedStep? {
-            guard let index = guidedSteps.firstIndex(of: step), index > guidedSteps.startIndex else {
-                return nil
-            }
+            guard step != .plans,
+                  let index = guidedSteps.firstIndex(of: step),
+                  index > guidedSteps.startIndex
+            else { return nil }
             return guidedSteps[guidedSteps.index(before: index)]
         }
 
@@ -663,39 +593,15 @@ public struct PaywallFeature {
             PaywallWalkComparison(week: week, starterGoal: starterGoal)
         }
 
-        /// Moves a reader standing on a page this presentation no longer shows onto
-        /// the next one it does, in the same update that withdrew it - forward, so the
-        /// page they are moved to slides in the way a Continue would bring it.
-        ///
-        /// The two trial pages are the only ones that can go while a presentation is
-        /// up, and a flow left on a page it no longer has would draw nothing it can
-        /// move on from. On the carousel and the walk page the withdrawal goes unseen -
-        /// the reader's Continue simply leads to the prices sooner. A reader quick
-        /// enough to have tapped on to a trial page before the fetch lands sees it until
-        /// then, and is moved on to the prices: the one correction the optimism exists
-        /// to make.
-        mutating func leaveWithdrawnStep() {
-            guard presentation == .guided else { return }
-            let shown = guidedSteps
-            let current = step
-            guard !shown.contains(current) else { return }
-            moveDirection = .forward
-            step = GuidedStep.allCases
-                .drop { $0 != current }
-                .first { shown.contains($0) } ?? shown.last ?? .plans
-        }
-
         /// `speciesCount` is defaulted rather than fixed so a test can still
-        /// pin it to a known number and prove the feature list is not carrying
-        /// a literal.
+        /// pin it to a known number and prove the walk page's collection row is not
+        /// carrying a literal.
         ///
         /// **The companion the tour chose is read here**, for the one presentation
         /// the tour opens (`PaywallFeature.tourCompanion`), so every way the gate
         /// seats a paywall gets it without any presenter having to know about it.
-        /// So is whether the tank a free week starts would be the reader's first
-        /// (`PaywallFeature.startsFirstTank()`), for the trial offer's line, and the
-        /// goal the tour's answers set (`PaywallFeature.starterGoal()`), for the walk
-        /// page of a reader Health has no week for.
+        /// So is the goal the tour's answers set (`PaywallFeature.starterGoal()`),
+        /// for the walk page of a reader Health has no week for.
         public init(
             entryPoint: PaywallEntryPoint,
             presentation: Presentation = .standard,
@@ -706,7 +612,6 @@ public struct PaywallFeature {
                 presentation: presentation,
                 companion: PaywallFeature.tourCompanion(entryPoint: entryPoint, presentation: presentation),
                 speciesCount: speciesCount,
-                startsFirstTank: PaywallFeature.startsFirstTank(),
                 starterGoal: PaywallFeature.starterGoal()
             )
         }
@@ -727,14 +632,12 @@ public struct PaywallFeature {
             presentation: Presentation,
             companion: TourCompanion?,
             speciesCount: Int = BundledSpeciesRepository.catalogCount,
-            startsFirstTank: Bool = true,
             starterGoal: Int = DailyWalkGoal.starterSteps(for: nil)
         ) {
             self.speciesCount = speciesCount
             self.entryPoint = entryPoint
             self.presentation = presentation
             self.showsCarousel = presentation == .guided && entryPoint == .newTankGate
-            self.startsFirstTank = startsFirstTank
             self.starterGoal = starterGoal
             self.chosenSpecies = companion?.species
             self.chosenJourneyID = companion?.journeyID
@@ -878,11 +781,11 @@ public struct PaywallFeature {
             .outcome(entitlement)
     }
 
-    /// Whether nobody has started a tank on this install, so the tank a free week starts
-    /// would be the reader's first. True on a fresh install; a reader stopped at the launch
-    /// or new-tank gate has usually raised creatures before. Read from the counter the
-    /// prices page's plan projects its budget from, which is nought on a reinstall until
-    /// CloudKit has brought it back - the gap the tour's plan page shares.
+    /// Whether nobody has started a tank on this install. True on a fresh install; a reader
+    /// stopped at the launch or new-tank gate has usually raised creatures before, which is
+    /// what decides whether the launch gate follows the tour (`tourCompanion`). Read from the
+    /// counter the walk page's plan projects its budget from, which is nought on a reinstall
+    /// until CloudKit has brought it back - the gap the tour's plan page shares.
     static func startsFirstTank() -> Bool {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         return lifetimeTanksStarted == 0
@@ -939,10 +842,6 @@ public struct PaywallFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
-        /// A benefit row scrolled into view. Sent by the view on the transition
-        /// into visibility, and reduced to nothing but the seen-set - the event is
-        /// the whole point of the action.
-        case benefitViewed(PaywallBenefit)
         case entitlementResolved(Entitlement)
         /// Health answered the read of the reader's last week: the week, when it had enough
         /// in it to say something (`PaywallWeek`), and `nil` when it had not - no access, no
@@ -957,8 +856,8 @@ public struct PaywallFeature {
         /// payment sheet, so accepting is one tap rather than pick-then-tap.
         case recoveryAccepted
         case restoreTapped
-        /// "Have a code? Redeem it" - under Continue on the guided flow's carousel and walk
-        /// page, and under Restore on both presentations.
+        /// "Have a code? Redeem it" under Continue on the guided flow's carousel, and "Redeem a
+        /// code" in the small print, on the walk page or under the standard sheet's prices.
         case redeemCodeTapped
         /// Apple's offer-code sheet closed, whether or not a code went through. Sent by
         /// the view's bridge, the only thing that sees the sheet go.
@@ -969,13 +868,12 @@ public struct PaywallFeature {
         case termsTapped
         case privacyTapped
         /// Guided flow only: the button that moves a page on - Continue on the
-        /// carousel and the walk page, "Try it free" on the trial offer and "Continue
-        /// for free" on the trial reminder, none of which buys anything. The only way
+        /// carousel and the walk page, neither of which buys anything. The only way
         /// forward: there is no swipe.
         case nextTapped
-        /// Guided flow only: the back arrow, in the navigation bar on every page but
-        /// the first, to the page before this one. Untracked, since the arrival reports
-        /// itself through `stepAppeared` with its direction.
+        /// Guided flow only: the back arrow, in the navigation bar on the walk page when
+        /// the carousel came before it, to the page before this one. Untracked, since the
+        /// arrival reports itself through `stepAppeared` with its direction.
         case backTapped
         /// Guided flow only: a page came on screen, by its button or by the back
         /// arrow. Sent from the view's `onChange(of: step)` so both routes report,
@@ -986,11 +884,11 @@ public struct PaywallFeature {
         /// choice; tapping the chosen one again changes nothing.
         case creatureChosen(Species)
         /// Whether notifications are allowed, read on the guided flow's `.onLoad` for the
-        /// trial reminder page's caption. Never reported.
+        /// prices page's timeline (`State.plansTimeline`). Never reported.
         case notificationAuthorizationResolved(NotificationAuthorization)
         case purchaseComplete(Result<Entitlement, Error>)
-        /// A purchase that started the free week has queued the reminder the trial
-        /// reminder page promised, with notifications allowed or not. Sent before the
+        /// A purchase that started the free week has queued the reminder the prices page's
+        /// timeline promised, with notifications allowed or not. Sent before the
         /// purchase hands back (`delegate(.subscribed)`), since the presenter takes the
         /// sheet down on that, and the effects with it. Analytics only.
         case trialReminderScheduled(authorized: Bool)
@@ -1026,8 +924,8 @@ public struct PaywallFeature {
         public let chosenJourneyID: Journey.ID?
         /// The name the tour gave that creature on its naming page, which the tank
         /// the presenter starts carries. `nil` whenever `chosenSpecies` is, and for a
-        /// creature chosen on the paywall itself: that tank starts under its species
-        /// name.
+        /// creature chosen on the paywall itself: that tank starts under the pet name
+        /// its species suggests.
         public let chosenName: String?
         /// Where the tour's reader said they want their companion to live, on its
         /// placement page. The presenter opens the widget how-to for it once the tank
@@ -1062,9 +960,9 @@ public struct PaywallFeature {
     static let redemptionRecheckDelay: Duration = .seconds(1)
 
     /// Whether a purchase failure earns the transaction-abandonment offer.
-    /// Only a cancel, only from the yearly plan, and only once: Lifetime has
-    /// no monthly to fall back to, a cancel from monthly has already declined
-    /// the fallback, and a second cancel from yearly has answered the offer.
+    /// Only a cancel, only from the yearly plan, and only once: a cancel from
+    /// monthly has already declined the fallback, and a second cancel from
+    /// yearly has answered the offer.
     /// Shared by the reducer and the analytics map so the two can never
     /// disagree about whether the offer went up.
     static func offersRecovery(after error: Error, state: State) -> Bool {
@@ -1108,12 +1006,6 @@ public struct PaywallFeature {
             case .binding:
                 return .none
 
-            case let .benefitViewed(benefit):
-                // Pure bookkeeping - the analytics closure below reads the pre-base
-                // set and is the only consumer.
-                state.viewedBenefits.insert(benefit)
-                return .none
-
             case .onLoad:
                 // Once per presentation. A second delivery is a duplicated view, never a
                 // reason to fetch StoreKit again.
@@ -1126,15 +1018,17 @@ public struct PaywallFeature {
                 @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
                 let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: lifetimeTanksStarted + 1)
                 let window = StepPace.window(endingBefore: now, calendar: .current)
-                // Only the guided flow has the trial reminder page whose caption this
-                // answers, so only it asks - and the dependency is only reached there.
+                // The prices page's timeline promises a reminder only while this says
+                // notifications are on. Only the guided flow asks - the standard sheet, which
+                // no gate opens, keeps the optimistic answer - and the dependency is only
+                // reached there.
                 let notifications: (any NotificationsService)? = state.presentation == .guided
                     ? notificationsService
                     : nil
                 // The reader's own week first, then the localized prices, the entitlement
                 // and whether notifications are on. The week is the first thing the guided
                 // flow draws, on its walk page, and Health answers it from the device in
-                // moments, where the prices are a StoreKit round trip two pages away. It
+                // moments, where the prices are a StoreKit round trip a page away. It
                 // used to come last, behind the prices, when the prices were the first thing
                 // on screen and the week only a line under their headline. One sequential
                 // effect keeps the action order deterministic. None of them gates the
@@ -1176,11 +1070,6 @@ public struct PaywallFeature {
                 // An empty result is a soft failure (StoreKit returned nothing) —
                 // surface retry rather than stranding the cards on skeletons.
                 state.priceLoadState = infos.isEmpty ? .failed : .loaded
-                // The moment StoreKit can say the trial is used up, which takes the
-                // trial pages out of the flow - and a reader standing on one moves on
-                // in this same update, before the flow can be left on a page it no
-                // longer has.
-                state.leaveWithdrawnStep()
                 return .none
 
             case .productsResponse(.failure):
@@ -1200,6 +1089,9 @@ public struct PaywallFeature {
                 }
 
             case .planSelected(let plan):
+                // Only a plan the page draws can be picked: Lifetime is still a plan the
+                // entitlement knows, and never one this sheet sells.
+                guard Self.offeredPlans.contains(plan) else { return .none }
                 state.selectedPlan = plan
                 // Picking any plan by hand means the user has moved on from
                 // the offer, whether or not they took it.
@@ -1318,7 +1210,7 @@ public struct PaywallFeature {
                 else {
                     return .send(.delegate(.subscribed(outcome)))
                 }
-                // The free week just started, so the reminder the trial reminder page
+                // The free week just started, so the reminder the prices page's timeline
                 // promised is queued now - and **before** the purchase hands back, not
                 // beside it. The presenter takes the sheet down on `.subscribed`, and a
                 // presentation's effects go with it, so a reminder queued in parallel
@@ -1468,24 +1360,6 @@ public struct PaywallFeature {
                     .track(.init(id: .paywallViewed, properties: funnel)),
                 ]
 
-            // Guarded on the pre-base set, so the reducer's own bookkeeping is what
-            // makes this once-per-row and the view can send on every transition into
-            // visibility without deduplicating anything itself.
-            //
-            // `presentation` arrives through `attributed`, as it does on every other step.
-            // This event carried it first, written in here, because the rows are on both
-            // presentations and a reader reaches them in a different frame of mind on each;
-            // the whole funnel carries it now for the same reason.
-            case let .benefitViewed(benefit):
-                guard !state.viewedBenefits.contains(benefit) else { return [] }
-                return [.track(.init(
-                    id: .paywallBenefitViewed,
-                    properties: attributed([
-                        .benefit:  .string(benefit.rawValue),
-                        .position: .int(benefit.position),
-                    ])
-                ))]
-
             // These two were the only events on this screen carrying no
             // attribution, which made the one failure mode that can empty the
             // paywall the one thing not splittable by the surface that opened it.
@@ -1513,8 +1387,10 @@ public struct PaywallFeature {
             // Entry point here too: it sits between the impression and the
             // subscribe tap, which both carry it, so without it the funnel has
             // a hole exactly where "which surface makes people reach for
-            // Lifetime rather than Yearly" would be answered.
+            // Monthly rather than Yearly" would be answered. Guarded like the
+            // reducer, so a plan the page does not sell is never reported picked.
             case let .planSelected(plan):
+                guard Self.offeredPlans.contains(plan) else { return [] }
                 return [.track(.init(
                     id: .paywallPlanSelected,
                     properties: attributed([.plan: .string(plan.rawValue)])
@@ -1702,10 +1578,10 @@ public struct PaywallFeature {
 
             // A code is the third way a session on this sheet can end with the person
             // premium, beside a purchase and a restore, so it carries the funnel like
-            // both. `step` says which of the guided flow's links was used - the carousel's,
-            // the walk page's, or the one under Restore - and is absent on the standard
-            // sheet, which has no pages. Guarded like the reducer, so a tap that changes
-            // nothing is not counted.
+            // both. `step` says which of the guided flow's links was used - the carousel's or
+            // the one in the walk page's small print; rows from before the small print moved
+            // also carry the prices' - and is absent on the standard sheet, which has no pages.
+            // Guarded like the reducer, so a tap that changes nothing is not counted.
             case .redeemCodeTapped:
                 guard !state.isLoading, !state.isRestoring, !state.isPresentingRedeemCode else {
                     return []
@@ -1800,11 +1676,11 @@ extension PaywallFeature {
 public struct PaywallView: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
-    // Observed once here and passed down to the purchase bar and the guided
-    // flow, which own every animated control on the sheet. The
+    // Observed once here and passed down to the guided flow's pages, which own
+    // every animated control on the sheet. The
     // accessibilityReduceMotion environment value is read-only, so passing it as a
     // value (rather than having the child read the environment) is what lets snapshot
-    // tests inject it - mirrors the tank's own pulsed CTA.
+    // tests inject it.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(store: StoreOf<PaywallFeature>) {
@@ -1812,728 +1688,107 @@ public struct PaywallView: View {
     }
 
     public var body: some View {
+        let insets = Self.windowSafeArea
         NavigationStack {
-            Group {
-                switch store.presentation {
-                case .standard:
-                    // The scroll view ends where the purchase bar begins rather
-                    // than running under it, which is why this composes a VStack
-                    // instead of `.safeAreaInset(edge: .bottom)`. The inset is the
-                    // more idiomatic modifier and its whole purpose is to let
-                    // content scroll *behind* the pinned control - and this CTA is
-                    // clear glass, so a plan card sliding under it shows through as
-                    // doubled, mirrored text. The two ways out are an opaque scrim
-                    // across the water or ending the scroll view at the bar; the
-                    // new-tank flow took the second and so does this.
-                    VStack(spacing: 0) {
-                        ScrollView {
-                            PaywallScreenContent(store: store, reduceMotion: reduceMotion)
-                        }
-                        .accessibilityIdentifier(AccessibilityID.Paywall.root)
-
-                        PaywallPurchaseBar(store: store, reduceMotion: reduceMotion)
+            // Both presentations draw their pages here: the guided flow's carousel, walk page
+            // and prices, and the standard sheet's prices alone (`State.guidedSteps`).
+            PaywallGuidedContent(
+                store: store,
+                reduceMotion: reduceMotion,
+                statusBarHeight: insets.top,
+                homeIndicatorHeight: insets.bottom
+            )
+                // Its bar holds the back arrow on the walk page after the carousel, and Restore
+                // on the prices, over the same water, so it declares the over-water chrome.
+                .sceneOverlayNavigationBarStyle()
+                .background(PaywallBackdrop())
+                // The reef scene is bright in Light mode, so declare it: the over-water
+                // glass CTA's label flips to dark in Light mode (and stays white in Dark)
+                // instead of washing out on the pale turquoise.
+                .sceneOverlayBackdrop(brightInLightMode: true)
+                // **No close button, and that is the whole of the "hard" in hard
+                // paywall.** A full-screen cover has no dismissal gesture either, so
+                // with the ✕ gone there is nothing on this screen that takes the gate
+                // down but a purchase.
+                //
+                // It was drawn and *inert* for one release - the reducer ignored its
+                // delegate - which is worse than either state it sits between: a
+                // control that visibly does nothing reads as a bug, and a gate that
+                // looks closable invites the tap that proves it isn't. The nav bar is
+                // kept rather than hidden, holding nothing but the walk page's back
+                // arrow and the prices page's Restore: toolbar visibility set on a
+                // stack's root can carry down to what is pushed from it, and the Terms /
+                // Privacy screens the footer pushes need the system back chevron to be
+                // escapable at all.
+                .overlay {
+                    if store.isLoading || store.isRestoring {
+                        ProgressView()
+                            .controlSize(.large)
+                            .padding(24)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                     }
-                    // The old hero block went and this title replaced it: the
-                    // sheet's framing costs one 44pt bar instead of a third of the
-                    // viewport. It names the product rather than the benefit,
-                    // because a 17pt inline title beside a close button has about
-                    // 278pt on a phone and no value proposition survives that in
-                    // the long locales - the benefit is in the hero band over the
-                    // prices, which is a band rather than a block, and the rows
-                    // under them.
-                    .navigationTitle(Text("Paywall.NavTitle", bundle: .module))
-                    .navigationBarTitleDisplayMode(.inline)
-                    // Resolves to the default adaptive chrome in both appearances
-                    // over this particular backdrop (dark title in Light over the
-                    // bright reef, white in Dark). Declared anyway rather than left
-                    // to that coincidence: the bar genuinely is over-water chrome,
-                    // and a future backdrop change should move the title with it.
-                    .sceneOverlayNavigationBarStyle()
-                case .guided:
-                    PaywallGuidedContent(store: store, reduceMotion: reduceMotion)
-                        // Its bar holds the back arrow after the first page, over the same
-                        // water, so it declares the same over-water chrome as the standard
-                        // sheet's title.
-                        .sceneOverlayNavigationBarStyle()
                 }
-            }
-            .background(PaywallBackdrop())
-            // The reef scene is bright in Light mode, so declare it: the over-water
-            // glass CTA's label flips to dark in Light mode (and stays white in Dark)
-            // instead of washing out on the pale turquoise.
-            .sceneOverlayBackdrop(brightInLightMode: true)
-            // **No close button, and that is the whole of the "hard" in hard
-            // paywall.** A full-screen cover has no dismissal gesture either, so
-            // with the ✕ gone there is nothing on this screen that takes the gate
-            // down but a purchase.
-            //
-            // It was drawn and *inert* for one release - the reducer ignored its
-            // delegate - which is worse than either state it sits between: a
-            // control that visibly does nothing reads as a bug, and a gate that
-            // looks closable invites the tap that proves it isn't. The nav bar is
-            // kept rather than hidden, holding nothing but the guided flow's back
-            // arrow: toolbar visibility set on a stack's root can carry down to
-            // what is pushed from it, and the Terms / Privacy screens the footer
-            // pushes need the system back chevron to be escapable at all.
-            .overlay {
-                if store.isLoading || store.isRestoring {
-                    ProgressView()
-                        .controlSize(.large)
-                        .padding(24)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                // Footer Terms / Privacy push the shared legal screen onto the
+                // paywall's own stack - an in-app WebView loading the unlisted
+                // rjlabs.app/pixfin pages.
+                .navigationDestination(item: $store.legalDocument) { document in
+                    LegalDocumentView(document: document)
                 }
-            }
-            // Footer Terms / Privacy push the shared legal screen onto the
-            // paywall's own stack — an in-app WebView loading the unlisted
-            // rjlabs.app/pixfin pages.
-            .navigationDestination(item: $store.legalDocument) { document in
-                LegalDocumentView(document: document)
-            }
         }
         // On iPad the sheet presents as a centered card; size it to a full page
-        // so the plan rows + benefit rows aren't cramped. No effect on
-        // the iPhone bottom sheet, which sizes via detents. Applied here (once)
-        // so all paywall entry points inherit it.
+        // so the prices aren't cramped. No effect on the iPhone bottom sheet,
+        // which sizes via detents. Applied here (once) so all paywall entry points
+        // inherit it.
         .presentationSizing(.page)
-        // Apple's offer-code sheet, over the paywall. Both redeem links drive the one
-        // flag, so the guided flow's first page and the plans page share this.
+        // Apple's offer-code sheet, over the paywall. Every redeem link drives the one
+        // flag, so the carousel's, the walk page's and the standard sheet's share this.
         .offerCodeRedemptionSheet(isRequested: store.isPresentingRedeemCode) {
             store.send(.redeemCodeDismissed)
         }
         .onLoad { store.send(.onLoad) }
     }
-}
 
-/// The full vertical stack of paywall sections — extracted from `PaywallView` so
-/// snapshot tests can render it via `.image(layout: .sizeThatFits)` without fighting
-/// `ScrollView`'s lack of intrinsic content size. Marked `internal` so `@testable
-/// import Paywall` exposes it to tests.
-struct PaywallScreenContent: View {
-
-    @Bindable var store: StoreOf<PaywallFeature>
-    /// Stills the hero's water. Observed once by `PaywallView` and passed down as a
-    /// value, as the purchase bar's is.
-    let reduceMotion: Bool
-    /// The guided flow's focus, which the hero's headline takes when the prices page
-    /// arrives. `nil` on the standard sheet, which has no pages.
-    var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding?
-
-    /// **The companion, then the prices, justification under them, and the CTA
-    /// pinned outside this view entirely.** Both presentations draw all of it: the guided flow's
-    /// last page used to drop the benefit rows, on the reasoning that its first
-    /// two pages had already made the pitch and repeating it under the prices is
-    /// what value-before-price exists to avoid. What that actually produced was a
-    /// screen of prices over half a viewport of empty water, and a reader who
-    /// moved past the pitch pages with nothing to come back to. The rows are the
-    /// only answer on either presentation to *"what am I buying?"*, so both get
-    /// them.
+    /// The safe-area insets of the window the paywall covers. **Its top is the status bar's
+    /// height** - 62 pt on an iPhone Pro Max, 50 on a 12 mini, 20 on an SE, 24 on an iPad - where
+    /// the prices page's wall of creatures starts. **Its bottom is the home indicator's strip** -
+    /// 34 pt on an iPhone with Face ID, none on an SE, 20 on an iPad - which the prices page's
+    /// purchase button stands clear of, as Brainrot's does.
     ///
-    /// It used to open on a full-bleed hero - a `largeTitle` headline plus a
-    /// two-line subhead - and the cost of that was the whole screen: the plan
-    /// rows sat below a comparison table and a preview grid, so a user arrived
-    /// at an emotional claim and had to scroll past everything the sheet knows
-    /// to reach a price or a button. That hero went, and the purchase controls
-    /// live in `PaywallPurchaseBar` where they can be pinned.
+    /// **Read off the window, because no geometry inside the paywall can say where either is.**
+    /// Inside the navigation stack the safe area counts the navigation bar in with the status
+    /// bar, and the guided flow's reader, which ignores the safe area to measure the whole
+    /// screen, reads both as nothing: the prices page is laid out from the screen's top edge to
+    /// its bottom one. An earlier cut reached a fixed 44 pt up past the page's top, reckoning that
+    /// the page started under the bar, which on a Pro Max ran the wall under the status bar and
+    /// gave it the height for a fourth row.
     ///
-    /// **The hero is back as a band** (`PaywallPlansHero`): the reader's
-    /// companion in its tank beside a headline in its name - "Start your free
-    /// week with Pip" - and the plan the reader will walk, from the walking card
-    /// that stood here before. Beside rather than above, so it costs about the
-    /// tank's height and all three plan rows stay above the pinned bar on an
-    /// SE-sized phone. The gap under it is tighter than the page's other
-    /// sections', because the band and the prices are one statement: this
-    /// companion, at these prices.
-    ///
-    /// **Three plan rows in one stack, Yearly in the middle.** Lifetime used to
-    /// sit under a "Prefer to pay once?" header and Yearly used to lead; the
-    /// recommended plan's hierarchy now comes from the centre position and from
-    /// being the only row that is pre-selected, accent-bordered, badged and
-    /// carrying a struck comparison, rather than from a heading and an ordinal.
-    ///
-    /// **Restore comes directly under the prices**, which looks like a
-    /// demotion of the feature list and is the opposite: a returning user who
-    /// just reinstalled needs exactly one control on this screen and should not
-    /// have to read a pitch aimed at somebody who has never paid to find it.
-    /// Apple wants it prominent; above the fold is prominent - from a 6.1-inch
-    /// phone up, now that the hero stands over the prices. The redeem link sits
-    /// directly under it for the same reason: someone who was given a code is the
-    /// other person who should not be reading prices to find their way in.
-    ///
-    /// **The auto-renewal disclosure stays in the scroll rather than riding the
-    /// pinned bar.** It runs to four lines in the long locales, which would take
-    /// a third of a phone's height away from the thing the screen sells. What
-    /// the bar carries instead is the one-line relief copy - the consumer-facing
-    /// half of the same terms - and the three facts Apple requires on a purchase
-    /// screen (plan name, price, period) stay at the top of it, directly under a
-    /// hero band that costs about a tank's height.
-    ///
-    /// **The reader's own walking stays above the prices**, as the hero's plan
-    /// lines, when Health has a week of it to give: it answers the question every
-    /// price below it is weighed against - what this would actually do for them.
-    var body: some View {
-        VStack(spacing: 28) {
-            VStack(spacing: 20) {
-                PaywallPlansHero(
-                    species: store.drawnCompanion,
-                    headline: store.plansHeadline,
-                    pace: store.stepPace,
-                    name: store.chosenName,
-                    reduceMotion: reduceMotion,
-                    focusedStep: focusedStep
-                )
-                subscriptionPlanCards
-            }
-            priceLoadRetry
-            // The two ways in for someone who should not be paying here: they already
-            // did, or they were given a code. One block, so the section rhythm above and
-            // below is unchanged.
-            VStack(spacing: 12) {
-                restoreButton
-                PaywallRedeemCodeButton(
-                    store: store,
-                    accessibilityIdentifier: AccessibilityID.Paywall.redeemCode
-                )
-            }
-            benefitRows
-            disclosure
-            legalLinks
-        }
-        .padding(.horizontal, 20)
-        // Less over the hero than under the footer: every point the band starts lower
-        // is a point of the Lifetime row pushed under the pinned bar on a small phone.
-        .padding(.top, 16)
-        .padding(.bottom, 24)
-    }
-
-    /// What the subscription buys, one benefit per row: a picture of the thing,
-    /// its name, and a sentence.
-    ///
-    /// **This replaces two sections that were saying the same things twice.** A
-    /// "What's Included?" comparison stacked three cards - Free, Monthly, Yearly -
-    /// each carrying a single `·`-separated run of eight or nine inclusions, and a
-    /// "A peek at what's inside" grid then previewed six of those same inclusions
-    /// as art. The comparison's inclusions line is the densest paragraph in the
-    /// app: it is unreadable at a glance, it is the same list three times over with
-    /// the second two saying "everything in the one above", and the grid beneath it
-    /// was the same list a third time with pictures. Merging them gives each
-    /// benefit one row that carries both halves - the art the grid had and the
-    /// words the card had - which is the arrangement the reference this was rebuilt
-    /// against uses, and the one a reader can actually skim.
-    ///
-    /// **The Free card went with it, and its headline has since come back as a
-    /// row.** It listed what stayed free forever - home-screen widget, Apple Watch,
-    /// iCloud sync - and a paywall listing what the reader already has spends its
-    /// best rows on something it is not selling. The hard paywall ended the free
-    /// tier, so the widget and the watch are now things the subscription buys, and
-    /// they have a row of their own.
-    ///
-    /// **Order lives on `PaywallBenefit`**, whose case order is the render order
-    /// and the analytics `position` alike - walking first because it is what the
-    /// reader is paying for, the creature second because it is how the walking
-    /// sticks. That type's doc carries the rule; this view just draws what it is
-    /// handed.
-    ///
-    /// Each row reports itself the first time it scrolls into view, which is how
-    /// far down the sheet anyone actually gets.
-    ///
-    /// **No header.** It had one - "By subscribing you'll also unlock:", in
-    /// uppercase - and the rows already say what they are, so it was a line to
-    /// read before the content rather than a label the content needed.
-    private var benefitRows: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(benefits) { benefit in
-                PaywallBenefitRow(
-                    content: benefit.content,
-                    title: Text(benefit.titleKey, bundle: .module),
-                    detail: benefit.detail
-                )
-                .accessibilityIdentifier(Self.accessibilityID(for: benefit.id))
-                // How far down the sheet a reader actually travels, one row at a
-                // time. **Visibility rather than `.onAppear`**: the list is a
-                // plain `VStack`, not a lazy one, so every row is created on the
-                // first layout pass and would "appear" at once whether or not
-                // anyone scrolled - `.onAppear` here would report every row seen
-                // on every impression and answer nothing.
-                //
-                // Half the row on screen counts as seen. Lower would count a row
-                // peeking over the fold, which is a weaker claim than the event
-                // makes; the reducer's seen-set is what makes it fire once, so
-                // this sends freely on every transition.
-                .onScrollVisibilityChange(threshold: 0.5) { isVisible in
-                    guard isVisible else { return }
-                    store.send(.benefitViewed(benefit.id))
-                }
-            }
-        }
-    }
-
-    /// The list's two UI-test anchors. The first row stands in for the section as a
-    /// whole, which the header used to; the indie-developer row is the one a test
-    /// checks the list runs to. The rows between carry none - they are not
-    /// interactive, and their content is covered by snapshot baselines.
-    ///
-    /// On the row rather than the `VStack` around them: a container's identifier
-    /// overwrites its descendants'. Each row is a combined accessibility element, so
-    /// it holds the identifier itself.
-    private static func accessibilityID(for benefit: PaywallBenefit) -> String {
-        if benefit == .indieDeveloper { return AccessibilityID.Paywall.indieDeveloper }
-        if benefit == PaywallBenefit.allCases.first { return AccessibilityID.Paywall.benefits }
-        return ""
-    }
-
-    private var benefits: [PaywallBenefitSpec] {
-        let creatures = PaywallShowcase.speciesSprites
-        // Mapped over `PaywallBenefit.allCases` rather than written in order here,
-        // so the order lives in exactly one place - the enum's case order, which is
-        // also what the analytics `position` indexes into. An exhaustive switch
-        // means a row added to the enum is a compile error until it is drawn.
-        //
-        // Each row's art is a real preview - creature sprites, the theme palettes,
-        // a chart motif, the steps bar, a widget - rather than a bare SF Symbol,
-        // because "show, don't tell" is the strongest thing this screen has and the
-        // creatures are the product's moat. The indie-developer row is the one
-        // exception, and its case says why. The tile is small, so a row's art is
-        // **one** sprite, or at most a 2x2: a 3x3 renders at eleven points a cell
-        // and is mush.
-        return PaywallBenefit.allCases.map { benefit in
-            switch benefit {
-            // What the reader is paying for, so it leads. Its tile is the app's one
-            // mechanic in miniature: somebody walking over a steps bar partway full.
-            case .walking:
-                return .init(
-                    id: benefit,
-                    content: .walking,
-                    titleKey: "Paywall.Benefit.Walking.Title",
-                    detail: Text("Paywall.Benefit.Walking.Body", bundle: .module)
-                )
-
-            case .species:
-                return .init(
-                    id: benefit,
-                    content: .creatures(Array(creatures.prefix(1)), columns: 1),
-                    titleKey: "Paywall.Benefit.Species.Title",
-                    detail: Text("Paywall.Benefit.Species.Body \(store.speciesCount)", bundle: .module)
-                )
-
-            // A widget tile with a creature on the theme water the real widget draws,
-            // and a watch beside it - the two places the walking shows up without the
-            // app being opened.
-            case .widgetAndWatch:
-                return .init(
-                    id: benefit,
-                    content: .glance(PaywallShowcase.glanceSprite, theme: .freshwater),
-                    titleKey: "Paywall.Benefit.WidgetAndWatch.Title",
-                    detail: Text("Paywall.Benefit.WidgetAndWatch.Body", bundle: .module)
-                )
-
-            // Every biome, Freshwater included: nothing is free any more, so the
-            // strip draws one band per theme, in the order the sentence beside it
-            // lists them.
-            case .themes:
-                return .init(
-                    id: benefit,
-                    content: .gradientBands(SpeciesTheme.allCases.map(\.galleryGradientColors)),
-                    titleKey: "Paywall.Benefit.Themes.Title",
-                    detail: Text("Paywall.Benefit.Themes.Body", bundle: .module)
-                )
-
-            case .encyclopedias:
-                return .init(
-                    id: benefit,
-                    content: .creatures(Array(creatures.dropFirst().prefix(1)), columns: 1),
-                    titleKey: "Paywall.Benefit.Encyclopedias.Title",
-                    detail: Text("Paywall.Benefit.Encyclopedias.Body", bundle: .module)
-                )
-
-            case .stats:
-                return .init(
-                    id: benefit,
-                    content: .miniBars,
-                    titleKey: "Paywall.Benefit.Stats.Title",
-                    detail: Text("Paywall.Benefit.Stats.Body", bundle: .module)
-                )
-
-            // The one tile that is a symbol rather than a preview, and the one row
-            // that is not something the subscription unlocks - the two go together.
-            // There is nothing in the app to show for "who the money goes to", so the
-            // honest picture is the heart.
-            case .indieDeveloper:
-                return .init(
-                    id: benefit,
-                    content: .heart,
-                    titleKey: "Paywall.Benefit.IndieDeveloper.Title",
-                    detail: Text("Paywall.Benefit.IndieDeveloper.Body", bundle: .module)
-                )
-            }
-        }
-    }
-
-    /// The composed figures - the struck comparison and the price a month - are the
-    /// yearly row's alone, and are worked out on `State` from StoreKit's numbers
-    /// (`yearlyComparisonPrice`, `yearlyPerMonthPrice`).
-    private var subscriptionPlanCards: some View {
-        VStack(spacing: 10) {
-            ForEach([SubscriptionPlan.monthly, .yearly, .lifetime], id: \.self) { plan in
-                PlanCard(
-                    plan: plan,
-                    displayPrice: store.productInfos[plan]?.displayPrice,
-                    comparisonPrice: plan == .yearly ? store.yearlyComparisonPrice : nil,
-                    perMonthPrice: plan == .yearly ? store.yearlyPerMonthPrice : nil,
-                    showsTrial: store.showsTrial,
-                    isSelected: store.selectedPlan == plan,
-                    onTap: { store.send(.planSelected(plan)) }
-                )
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var priceLoadRetry: some View {
-        if store.priceLoadState == .failed {
-            Button {
-                store.send(.retryProductsTapped)
-            } label: {
-                Label {
-                    Text("Paywall.Price.LoadFailed", bundle: .module)
-                } icon: {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .font(.footnote)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .accessibilityIdentifier(AccessibilityID.Paywall.retryPrices)
-        }
-    }
-
-    private var restoreButton: some View {
-        Button {
-            store.send(.restoreTapped)
-        } label: {
-            Text("Paywall.CTA.Restore", bundle: .module)
-                .font(.subheadline)
-        }
-        .buttonStyle(.plain)
-        // Tinted rather than `.secondary` since the move above the fold. At the
-        // foot of the sheet a grey label read as an ancillary action, which it
-        // was; directly under a stack of cards it would read as a caption on
-        // them, which it is not.
-        .foregroundStyle(.tint)
-        .disabled(store.isLoading || store.isRestoring)
-        .accessibilityIdentifier(AccessibilityID.Paywall.restore)
-    }
-
-    private var disclosure: some View {
-        Text(disclosureKey, bundle: .module)
-            .font(.caption2)
-            // .secondary rather than .tertiary, which washes out over the reef
-            // backdrop. (It used to be phrased as matching Restore Purchases;
-            // that label is tinted since it moved above the fold.)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 8)
-    }
-
-    private var disclosureKey: LocalizedStringKey {
-        store.selectedPlan.isRecurring
-            ? "Paywall.Disclosure.AutoRenewal"
-            : "Paywall.Disclosure.OneTime"
-    }
-
-    private var legalLinks: some View {
-        HStack(spacing: 16) {
-            Button {
-                store.send(.termsTapped)
-            } label: {
-                Text("Paywall.CTA.Terms", bundle: .module)
-                    .font(.footnote)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.tint)
-            .accessibilityIdentifier(AccessibilityID.Paywall.terms)
-
-            Text(verbatim: "·")
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
-
-            Button {
-                store.send(.privacyTapped)
-            } label: {
-                Text("Paywall.CTA.Privacy", bundle: .module)
-                    .font(.footnote)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.tint)
-            .accessibilityIdentifier(AccessibilityID.Paywall.privacy)
-        }
+    /// A plain read rather than an observed one: the paywall is a full-screen cover, an iPhone
+    /// stays in portrait, and an iPad's insets are the same either way up.
+    @MainActor
+    static var windowSafeArea: (top: CGFloat, bottom: CGFloat) {
+        #if os(iOS)
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        // The scene in front, and any scene during a launch in the background, which builds the
+        // views as well.
+        let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+        let window = scene?.windows.first(where: \.isKeyWindow) ?? scene?.windows.first
+        return (window?.safeAreaInsets.top ?? 0, window?.safeAreaInsets.bottom ?? 0)
+        #else
+        return (0, 0)
+        #endif
     }
 }
 
-/// The pinned purchase controls: whatever the last action had to say, the
-/// transaction-abandonment offer, the CTA, and the one-line relief copy under
-/// it. Split out of `PaywallScreenContent` so both presentations can pin it
-/// below their scroll view - a button parked at the end of a sheet this long is
-/// a button most readers never reach, which is what the screenshot that
-/// prompted this showed.
-///
-/// **The feedback line rides the bar rather than sitting beside the control it
-/// answers.** Restore now lives above the fold and the CTA is pinned, so a
-/// message left inline could land off-screen in either direction; in the bar it
-/// is always where the user just tapped.
-///
-/// Marked `internal` so the snapshot suite can compose it under
-/// `PaywallScreenContent`, the same way it renders that view directly.
-struct PaywallPurchaseBar: View {
-
-    @Bindable var store: StoreOf<PaywallFeature>
-
-    /// Freezes the CTA's attention pulse to its static rim. Observed once by
-    /// `PaywallView` and passed down as a value rather than read here, because
-    /// the `accessibilityReduceMotion` environment key is read-only and a
-    /// snapshot suite could not otherwise override it.
-    let reduceMotion: Bool
-
-    var body: some View {
-        VStack(spacing: 12) {
-            feedbackArea
-            recoveryCard
-            primaryAction
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-    }
-
-    @ViewBuilder
-    private var feedbackArea: some View {
-        if let errorMessage = store.errorMessage {
-            Text(errorMessage.textKey, bundle: .module)
-                .font(.footnote)
-                .foregroundStyle(.red)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .accessibilityIdentifier(AccessibilityID.Paywall.errorMessage)
-        }
-        if let restoreMessage = store.restoreMessage {
-            Text(restoreMessage.textKey, bundle: .module)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    /// The transaction-abandonment offer: shown once, after a cancel at
-    /// Apple's sheet from the yearly plan. It offers the other recurring plan
-    /// and nothing else - no discount (there is no discounted product to
-    /// offer), no countdown - and the close button above still works. It sits
-    /// directly above the CTA so the year just backed out of and the month
-    /// are one glance apart.
-    @ViewBuilder
-    private var recoveryCard: some View {
-        if store.showsRecovery {
-            VStack(alignment: .leading, spacing: 10) {
-                // The card's visibility anchor sits on the title rather than on the
-                // VStack around it. An identifier on a bare container propagates down
-                // and overwrites every descendant's own - which took the accept
-                // button's away, leaving the card queryable and its one action not.
-                Text("Paywall.Recovery.Title", bundle: .module)
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier(AccessibilityID.Paywall.recovery)
-                Text("Paywall.Recovery.Body", bundle: .module)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                // No accent wash, since the CTA below took the tint: two filled
-                // blue capsules one above the other read as a wall of blue with no
-                // hierarchy between them.
-                //
-                // **An accent outline instead, because clear on its own was nearly
-                // invisible here.** This is the one clear capsule in the app that
-                // sits on a glass card rather than on water, and clear glass takes
-                // its colour from what is behind it - a frosted card already close
-                // to white - so it came out a shade dimmer than the card and read as
-                // disabled. Under Reduce Transparency the card and capsule fall back
-                // to the same grey, which hid its edge outright. Estimated from a
-                // device screenshot, this stroke - the card's own border, on the
-                // same background - separates from the card by about ΔE2000 34. An
-                // outline beside a filled button is also the standard
-                // secondary/primary pair, so the bar still has exactly one filled
-                // control, and it is the screen's.
-                //
-                // **The white wash rides on top of the outline, not instead of it.**
-                // On its own it separates from a card that pale by only about
-                // ΔE2000 4, so it is not what makes the button findable. What it
-                // does is turn the capsule the right way round: brighter than its
-                // card, which reads as raised, rather than a shade dimmer, which
-                // read as disabled. The colorset's Dark variant carries 0.4, which
-                // the style halves to a 20% lift, because the label is white there
-                // and a full-strength wash would put mid-grey behind it at under 4:1.
-                Button {
-                    store.send(.recoveryAccepted)
-                } label: {
-                    recoveryCTA
-                }
-                .glassButtonStyle(
-                    tint: Color("Paywall.RecoveryWash", bundle: .module),
-                    outline: .accentColor
-                )
-                .disabled(store.isLoading || store.isRestoring)
-                .accessibilityIdentifier(AccessibilityID.Paywall.recoveryAccept)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Color.accentColor, lineWidth: 2)
-            }
-        }
-    }
-
-    /// Names the price on the button when StoreKit has supplied it, so the
-    /// offer is a complete sentence - "Switch to monthly · 4,99 € / month" -
-    /// and falls back to the plain switch when the fetch failed (purchase
-    /// re-reads the product on its own, and Apple's sheet states the price).
-    private var recoveryCTA: Text {
-        if let price = store.productInfos[.monthly]?.displayPrice {
-            return Text("Paywall.Recovery.CTA \(price)", bundle: .module)
-        }
-        return Text("Paywall.Recovery.CTA.NoPrice", bundle: .module)
-    }
-
-    private var primaryAction: some View {
-        VStack(spacing: 10) {
-            // **The same capsule every over-water CTA uses, tinted.** Untinted it
-            // was near-invisible: clear glass takes its colour from what is behind
-            // it, and behind this is the pale turquoise reef, so the one button in
-            // the product that has to out-compete everything around it had no
-            // figure against its ground.
-            //
-            // `.buttonStyle(.glassProminent)` was the obvious fix and is the wrong
-            // one - it is Apple's *filled* prominent variant and renders as a solid
-            // accent capsule with a faint sheen. It stands out and it stops being
-            // glass, on a screen whose whole surface is a live water scene. Tinting
-            // the glass keeps both: the water still moves through the capsule, and
-            // the capsule is blue.
-            //
-            // **The boundary for the tint is the screen, not the button's role.**
-            // Every primary control inside the paywall presentation takes it,
-            // including the guided flow's Continue button - a flow whose
-            // pages disagreed about what a primary button looks like is worse
-            // than either answer on its own. Outside it nothing does: onboarding's
-            // Next, the empty tank's Create and the new-tank flow's steps sit on
-            // screens where the water *is* the content, and a control that recedes
-            // into it is correct there.
-            Button {
-                store.send(.subscribeTapped)
-            } label: {
-                // The plain label beside the companion chosen before the prices - on the
-                // tour, or on the new-tank gate's carousel - so the purchase is about
-                // someone in particular without naming them in it - see
-                // `ChosenCreatureLabel`.
-                ChosenCreatureLabel(
-                    species: store.chosenSpecies,
-                    title: Text(primaryCTAKey, bundle: .module),
-                    reduceMotion: reduceMotion
-                )
-            }
-            .glassButtonStyle(tint: .accentColor)
-            // Green over accent-blue, which is the contrast a pulse wants. Tinting
-            // it to the accent would make the halo the same hue as the button and
-            // leave it invisible, and this is the app-wide standard preset besides.
-            .attentionPulse(reduceMotion: reduceMotion)
-            .disabled(store.isLoading || store.isRestoring)
-            // The creature the button carries, in words, for VoiceOver: the disc is
-            // decorative. Empty, and so silent, when nothing was chosen.
-            .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
-            .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)
-
-            Text(reliefKey, bundle: .module)
-                .font(.caption)
-                // .secondary rather than .tertiary, which washes out over the
-                // reef backdrop.
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier(AccessibilityID.Paywall.relief)
-        }
-    }
-
-    /// **The button says what the tap does, and nothing else.** "Start my free
-    /// week" while the yearly plan's trial is on offer, "Subscribe" on a recurring
-    /// plan without one, and "Buy Lifetime access" on Lifetime.
-    ///
-    /// It carried the feeling for a release - "Bring my companion home", and on
-    /// Lifetime "Give my companion a forever home" - and that was the problem with
-    /// it: a label that names an emotional moment says nothing about what the
-    /// person gets or what happens when they tap, and on the one button that costs
-    /// money that is the only thing it has to say. The feeling lives on the first
-    /// page, where the reader chooses a companion, and the chosen creature still
-    /// rides this button as a picture. Before that the label was "Unlock every
-    /// creature", and "Start free trial" before that.
-    ///
-    /// **The trial label follows `showsTrial`, exactly as the plan row and the
-    /// relief line do**, so an Apple ID that has used its free week is never
-    /// offered one on the button while the row above has already withdrawn it.
-    private var primaryCTAKey: LocalizedStringKey {
-        switch store.selectedPlan {
-        case .yearly:   return store.showsTrial ? "Paywall.CTA.Subscribe.Trial" : "Paywall.CTA.Subscribe.Recurring"
-        case .monthly:  return "Paywall.CTA.Subscribe.Recurring"
-        case .lifetime: return "Paywall.CTA.Subscribe.Lifetime"
-        }
-    }
-
-    /// The line under the button answers the objection the tap is actually
-    /// about. On a recurring plan that objection is commitment, so the line
-    /// says there is none; when a trial is on offer the free week leads it.
-    /// Lifetime buyers are the anti-subscription cohort by definition, so
-    /// theirs says the one thing they came for. It tracks `showsTrial` the
-    /// same way the plan row does, so an ineligible Apple ID is never promised
-    /// a trial here that the row above has already withdrawn.
-    private var reliefKey: LocalizedStringKey {
-        switch store.selectedPlan {
-        case .yearly:   return store.showsTrial ? "Paywall.CTA.Relief.Trial" : "Paywall.CTA.Relief.Recurring"
-        case .monthly:  return "Paywall.CTA.Relief.Recurring"
-        case .lifetime: return "Paywall.CTA.Relief.Lifetime"
-        }
-    }
-}
-
-/// The bundled-catalog showcase the benefit rows' tiles draw from. Fixed content,
+/// The bundled-catalog showcase the walk page's collection row draws from. Fixed content,
 /// not user data, so one instance for the file.
 ///
-/// The guided flow's opening page used to draw a 3×3 of these creatures too. It
-/// runs the whole roster past in a carousel now (`CreatureCarouselRoster`), so this is
-/// the benefit rows' alone - the prices page's, and the walk page's collection row.
+/// The prices page's benefit rows drew from it too, until the prices became Brainrot's two
+/// cards under a wall of every creature (`CreatureWall`).
 enum PaywallShowcase {
 
-    /// One bundled-catalog instance for resolving the benefit rows' fixed
+    /// One bundled-catalog instance for resolving the collection row's fixed
     /// showcase creatures (not dynamic user data).
     static let speciesRepo = BundledSpeciesRepository()
-
-    /// The creatures the benefit rows' tiles show, sliced by position: the first
-    /// is the species row's single sprite and the second the encyclopedias
-    /// row's. Chosen for square-cell fit - compact, round shapes, measured by
-    /// hero aspect ratio; a long body like the viperfish's (2.6:1) shrinks to
-    /// nothing in a 48pt tile.
-    static let species: [Species] = [
-        "octopus",
-        "giant-squid",
-    ].compactMap { speciesRepo.species(id: $0) }
-
-    /// `species` as tile cells, which the benefit rows slice.
-    static let speciesSprites: [PaywallSpriteSpec] = species.map { PaywallSpriteSpec(species: $0) }
-
-    /// The creature in the widget-and-watch tile: the betta, which is what the tour's
-    /// home-screen page puts on its widget, so the tile is a widget the reader has
-    /// already seen. Freshwater's water behind it, for the same reason.
-    static let glanceSprite: PaywallSpriteSpec? = speciesRepo.species(id: "betta").map {
-        PaywallSpriteSpec(species: $0)
-    }
 
     /// The creatures the walk page's collection row draws in its 2×2, from four biomes and four
     /// animal classes, so the tile reads as a collection rather than four of one thing. One more
@@ -2556,25 +1811,30 @@ enum PaywallShowcase {
     }
 }
 
-/// The guided shape of the sheet: sell the creature, show the reader's walk against their plan,
-/// offer the free week, promise the reminder before it ends, then show the prices - leaving the
-/// carousel out after a tour that chose its companion on its own page, and both trial pages out
-/// where the free week cannot be started (`State.guidedSteps`). The `.plans` page is the standard
-/// content under the same purchase bar, so the two shapes share every card, every price line and
-/// the CTA. Marked `internal` so the snapshot suite can render it, as it does
-/// `PaywallScreenContent`.
+/// The pages of the sheet: on the guided flow, sell the creature on the new-tank gate, show the
+/// reader's walk against their plan, then show the prices - Brainrot's two pages, with the
+/// carousel ahead of them on that one gate (`State.guidedSteps`). The standard sheet draws the
+/// prices page alone. Marked `internal` so the snapshot suite can render it.
 ///
-/// **One page at a time, moved only by its own button, and back by the arrow.** It was a paged
-/// `TabView` with dots under every page and a swipe between them, and the swipe and the dots went
-/// together: a reader moves on by the button that says what the next page is for, as they did
-/// through the whole tour before it, and the page ends where its button is instead of above a row
-/// of dots it had to leave room for. A page arrives with a horizontal push, a cross-fade under
-/// Reduce Motion (`PaywallPushTransition`), and every page but the first carries a back arrow in
-/// the navigation bar. VoiceOver's focus moves to each page's title as it arrives.
+/// **One page at a time, moved only by its own button.** It was a paged `TabView` with dots under
+/// every page and a swipe between them, and the swipe and the dots went together: a reader moves
+/// on by the button that says what the next page is for, as they did through the whole tour
+/// before it, and the page ends where its button is instead of above a row of dots it had to
+/// leave room for. A page arrives with a horizontal push, a cross-fade under Reduce Motion
+/// (`PaywallPushTransition`). The walk page carries a back arrow in the navigation bar when the
+/// carousel came before it; the prices carry Restore there instead, and no way back. VoiceOver's
+/// focus moves to each page's title as it arrives.
 struct PaywallGuidedContent: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
     let reduceMotion: Bool
+    /// How tall the status bar is (`PaywallView.windowSafeArea`): the prices page's wall starts
+    /// where it ends. The snapshot suites pass their device's top safe-area inset in its place.
+    let statusBarHeight: CGFloat
+    /// How tall the home indicator's strip is (`PaywallView.windowSafeArea`): the prices page's
+    /// purchase button stands clear of it. The snapshot suites pass their device's bottom
+    /// safe-area inset in its place.
+    let homeIndicatorHeight: CGFloat
     @AccessibilityFocusState private var focusedStep: PaywallFeature.GuidedStep?
 
     /// How long a move between pages takes: the push, or the cross-fade under Reduce Motion. The
@@ -2584,13 +1844,21 @@ struct PaywallGuidedContent: View {
     var body: some View {
         // The carousel is sized off the height of the whole screen the paywall fills, so this
         // reader ignores the container's safe area to measure all of it, and pads the pages back
-        // in by exactly the insets it ignored.
+        // in by the insets it reports. Inside the navigation stack those come to nothing, so the
+        // pages run from the screen's top edge to its bottom one, which is why the prices page
+        // is told where the status bar ends and how much of the home indicator's strip it
+        // covers (`statusBarBottom(in:)`, `homeIndicatorOverlap(in:)`) rather than finding out.
         GeometryReader { proxy in
             // The page in front, and only that one: keyed by its step, so a move replaces the
             // page rather than updating it in place, and that replacement is what the push
             // animates.
             ZStack {
-                page(store.step, screenHeight: proxy.size.height)
+                page(
+                    store.step,
+                    screenHeight: proxy.size.height,
+                    statusBarBottom: statusBarBottom(in: proxy),
+                    homeIndicatorOverlap: homeIndicatorOverlap(in: proxy)
+                )
                     .id(store.step)
                     .transition(PaywallPushTransition(
                         store: store,
@@ -2612,9 +1880,9 @@ struct PaywallGuidedContent: View {
             // **In the navigation bar, which the flow keeps and leaves empty** (see `PaywallView`),
             // so the arrow costs the pages no room and sits where a back button is looked for:
             // where the system's own sits on the Terms and Privacy screens pushed from the
-            // prices. It stays put while the pages move under it. **Not on the first page**:
-            // there is nothing behind it, and the gate has no way out but a purchase, a restore
-            // or a redeemed code.
+            // prices. It stays put while the pages move under it. **Only where there is a page
+            // behind** (`State.previousGuidedStep`): never on the first page, where the gate has
+            // no way out but a purchase, a restore or a redeemed code, and never on the prices.
             //
             // A plain button, which the bar puts in its own glass.
             if store.previousGuidedStep != nil {
@@ -2631,6 +1899,21 @@ struct PaywallGuidedContent: View {
                     .accessibilityIdentifier(AccessibilityID.Paywall.back)
                 }
             }
+            // **Restore at the bar's trailing end, on the prices**, over the wall of creatures.
+            // For a returning subscriber it is the way out, so it sits in the bar rather than in
+            // the small print. It stood at the leading end, Brainrot's top-left, until a product
+            // call moved it across; the leading end stays empty, with no way back from here.
+            if store.step == .plans {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        store.send(.restoreTapped)
+                    } label: {
+                        Text("Paywall.Plans.Restore", bundle: .module)
+                    }
+                    .disabled(store.isLoading || store.isRestoring)
+                    .accessibilityIdentifier(AccessibilityID.Paywall.restore)
+                }
+            }
         }
         .onChange(of: store.step) { _, newStep in
             // Move VoiceOver focus to the newly shown page's title on page change.
@@ -2644,8 +1927,28 @@ struct PaywallGuidedContent: View {
         }
     }
 
+    /// Where the status bar ends, measured down from the top of the page in front: its height,
+    /// less what the page was padded in by. The reader's own top is the screen's, since it
+    /// ignores the safe area, so whatever that padding comes to, the page learns where the bar
+    /// ends relative to itself.
+    private func statusBarBottom(in proxy: GeometryProxy) -> CGFloat {
+        statusBarHeight - proxy.safeAreaInsets.top
+    }
+
+    /// How much of the home indicator's strip the page in front runs over at its bottom: the
+    /// strip's height, less what the page was padded in by. Nothing where the padding already
+    /// keeps the page clear of it.
+    private func homeIndicatorOverlap(in proxy: GeometryProxy) -> CGFloat {
+        max(0, homeIndicatorHeight - proxy.safeAreaInsets.bottom)
+    }
+
     @ViewBuilder
-    private func page(_ step: PaywallFeature.GuidedStep, screenHeight: CGFloat) -> some View {
+    private func page(
+        _ step: PaywallFeature.GuidedStep,
+        screenHeight: CGFloat,
+        statusBarBottom: CGFloat,
+        homeIndicatorOverlap: CGFloat
+    ) -> some View {
         switch step {
         case .value:
             PaywallGuidedValuePage(
@@ -2661,27 +1964,14 @@ struct PaywallGuidedContent: View {
                 reduceMotion: reduceMotion,
                 screenHeight: screenHeight
             )
-        case .trialOffer:
-            PaywallTrialOfferPage(
+        case .plans:
+            PaywallPlansPage(
                 store: store,
                 focusedStep: $focusedStep,
                 reduceMotion: reduceMotion,
-                screenHeight: screenHeight
+                statusBarBottom: statusBarBottom,
+                homeIndicatorOverlap: homeIndicatorOverlap
             )
-        case .trialReminder:
-            PaywallTrialReminderPage(store: store, focusedStep: $focusedStep)
-        case .plans:
-            // The standard sheet exactly, under the same pinned bar. The scroll view stops at
-            // the bar rather than running under it, for the reason the standard sheet composes
-            // a VStack. The hero's headline is this page's title, so it is what takes
-            // VoiceOver's focus on arrival.
-            VStack(spacing: 0) {
-                ScrollView {
-                    PaywallScreenContent(store: store, reduceMotion: reduceMotion, focusedStep: $focusedStep)
-                }
-
-                PaywallPurchaseBar(store: store, reduceMotion: reduceMotion)
-            }
         }
     }
 }
@@ -2723,11 +2013,10 @@ struct PaywallPushTransition: Transition {
     }
 }
 
-/// "Have a code? Redeem it" - opens Apple's offer-code sheet. Drawn in three places,
-/// under Continue on the carousel and on the walk page and under Restore, and styled
-/// like Restore so they read as the same kind of control: a quiet way in for
-/// someone who should not be paying here. A text link rather than a button with
-/// weight of its own, so it does not suggest a discount to anyone without a code.
+/// "Have a code? Redeem it" - opens Apple's offer-code sheet. Drawn under Continue on the
+/// carousel; the walk page has its own, shorter, in its small print (`PaywallSmallPrint`). A
+/// text link rather than a button with weight of its own, so it does not suggest a discount to
+/// anyone without a code.
 struct PaywallRedeemCodeButton: View {
 
     let store: StoreOf<PaywallFeature>
@@ -2744,6 +2033,88 @@ struct PaywallRedeemCodeButton: View {
         .foregroundStyle(.tint)
         .disabled(store.isLoading || store.isRestoring)
         .accessibilityIdentifier(accessibilityIdentifier)
+    }
+}
+
+/// The paywall's small print: Terms, Privacy and a code, on one line where it fits and two where
+/// it does not. **On the walk page, under its Continue**, rather than under the prices: every
+/// gate passes through the walk page on its way to the purchase button, so the links Apple asks
+/// the purchase flow for - working links to the Terms and the Privacy Policy - are met before the
+/// price, and the prices page ends on its button as Brainrot's does. The standard sheet, which
+/// draws the prices alone, carries it under them.
+///
+/// The terms of the plans need no paragraph here: Apple asks for each plan's name, length and
+/// price where it is sold, which the plan cards carry.
+struct PaywallSmallPrint: View {
+
+    let store: StoreOf<PaywallFeature>
+    /// The redeem link's: the walk page's and the standard sheet's are told apart, since both
+    /// pages can be in the tree while the flow moves between them.
+    let redeemAccessibilityIdentifier: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                termsLink
+                separator
+                privacyLink
+                separator
+                redeemLink
+            }
+            VStack(spacing: 6) {
+                HStack(spacing: 8) {
+                    termsLink
+                    separator
+                    privacyLink
+                }
+                redeemLink
+            }
+        }
+        .font(.footnote)
+        .lineLimit(1)
+    }
+
+    /// The catalog's, so each language gets its own mark: Japanese writes its own middle dot.
+    private var separator: some View {
+        Text("Paywall.Footer.Separator", bundle: .module)
+            .sceneOverlayForegroundStyle(secondary: true)
+            .accessibilityHidden(true)
+    }
+
+    private var termsLink: some View {
+        Button {
+            store.send(.termsTapped)
+        } label: {
+            Text("Paywall.Footer.Terms", bundle: .module)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.tint)
+        .accessibilityIdentifier(AccessibilityID.Paywall.terms)
+    }
+
+    private var privacyLink: some View {
+        Button {
+            store.send(.privacyTapped)
+        } label: {
+            Text("Paywall.Footer.Privacy", bundle: .module)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.tint)
+        .accessibilityIdentifier(AccessibilityID.Paywall.privacy)
+    }
+
+    /// Apple's offer-code sheet: a quiet link, so it does not hint to everyone else that a
+    /// discount exists.
+    private var redeemLink: some View {
+        Button {
+            store.send(.redeemCodeTapped)
+        } label: {
+            Text("Paywall.Footer.RedeemCode", bundle: .module)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.tint)
+        .disabled(store.isLoading || store.isRestoring)
+        .accessibilityIdentifier(redeemAccessibilityIdentifier)
     }
 }
 
@@ -2765,10 +2136,8 @@ struct PaywallRedeemCodeButton: View {
 /// **One headline, on purpose.** It used to carry a headline, a subtitle explaining
 /// the mechanic and a trial line. Everyone who reaches this page has been through
 /// onboarding or has raised a creature already, so the mechanic was news to
-/// nobody, and the fewer words there are, the more of them get read. The trial has
-/// a page to itself after the walk page (`PaywallTrialOfferPage`), and is promised again
-/// on the prices page, on the yearly plan's row and in the line under the purchase
-/// button.
+/// nobody, and the fewer words there are, the more of them get read. The free week is
+/// on the prices page, in its timeline.
 ///
 /// **The second line is not a subtitle creeping back.** The tanks became choices -
 /// tap one and it is the creature the purchase brings home - and a control nobody
@@ -2871,11 +2240,11 @@ private struct PaywallGuidedValuePage: View {
                 .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
                 .accessibilityIdentifier(AccessibilityID.Paywall.guidedValueNext)
 
-                // On this page as well as under Restore, because the first page is where
-                // most people leave: of the first twelve real installs to see this flow after
-                // onboarding, when it opened here, seven closed it before reaching the plans.
-                // Anyone holding a code is shown this flow, since it only skips people who are
-                // already premium, so a link on the last page alone would miss most of them.
+                // On this page as well as in the walk page's small print, because the first
+                // page is where most people leave: of the first twelve real installs to see this
+                // flow after onboarding, when it opened here, seven closed it before reaching the
+                // plans. Anyone holding a code is shown this flow, since it only skips people who
+                // are already premium, so a link on a later page alone would miss most of them.
                 PaywallRedeemCodeButton(
                     store: store,
                     accessibilityIdentifier: AccessibilityID.Paywall.guidedRedeemCode
@@ -2892,14 +2261,11 @@ private struct PaywallGuidedValuePage: View {
 
 /// Soft depth wash behind the whole paywall. The paywall is the one screen
 /// deliberately *not* over the live water scene, so this is a lightweight bespoke
-/// backdrop: an opaque system-background
-/// floor with a gentle reef-tinted glow up top that fades out before the dense
-/// comparison + legal copy. It stays light enough that the existing dark/white
-/// content text reads unchanged in both appearances, and it gives the glass cards
-/// near the top some color to refract — so they read as glass rather than flat
-/// panels over plain white. Applied at the `PaywallView` level (behind the
-/// `ScrollView`), so it's pinned to the viewport and the content scrolls over it,
-/// exactly like a system sheet's fixed backdrop.
+/// backdrop: an opaque system-background floor with the reef's water over it, richest
+/// at the top and eased under the words below. It stays light enough that the dark/white
+/// text reads unchanged in both appearances, and it gives the glass cards some color to
+/// refract, so they read as glass rather than flat panels over plain white. Applied at
+/// the `PaywallView` level, behind every page, so it stays put while the pages push.
 /// Marked `internal` rather than `private` so the guided flow's snapshot suite
 /// can compose it behind `PaywallGuidedContent` the way `PaywallView` does.
 struct PaywallBackdrop: View {
@@ -2909,23 +2275,22 @@ struct PaywallBackdrop: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The Tropical Reef Swim journey scene (turquoise gradient + rising bubble
-    /// particles), resolved once from the bundled catalog — pure in-app data, the
-    /// same way the benefit rows resolve their showcase species.
+    /// particles), resolved once from the bundled catalog - pure in-app data, the
+    /// same way the walk page's collection row resolves its showcase species.
     private static let reefSwim = BundledJourneyRepository().defaultJourney(for: .tropicalReef)
 
     var body: some View {
         ZStack {
-            // Opaque floor — nothing behind the sheet ever bleeds through, so the
-            // dense comparison text + legal fine print stay fully legible. Same
-            // `.background` ShapeStyle the paywall used before.
+            // Opaque floor - nothing behind the sheet ever bleeds through, so the
+            // plans and the small print stay fully legible.
             Rectangle().fill(.background)
 
             // The live reef-swim scene (turquoise gradient + swimming bubbles),
             // full-screen behind the sheet. The mask holds its alpha below 1
-            // everywhere — richest behind the hero, eased (but still present) over
-            // the dense content — so the bright turquoise never overwhelms the text:
-            // the glass cards frost the scene beneath them, and the bare hero /
-            // section / legal text stays legible over the knocked-back wash.
+            // everywhere - richest at the top, eased (but still present) under the
+            // words - so the bright turquoise never overwhelms the text: the glass
+            // cards frost the scene beneath them, and the bare headline, timeline
+            // and small print stay legible over the knocked-back wash.
             // progress 0.6 picks the keyframe (the hue) the new-tank pickers
             // render at; the particles are the standard at any progress. Tune the
             // stops to taste (raise all three toward 1 for a fully uniform, more
@@ -2948,25 +2313,19 @@ struct PaywallBackdrop: View {
     }
 }
 
+/// What a walk page row's tile draws.
 enum PaywallTileContent {
-    /// A grid of creature hero sprites. The prices page's rows draw one; the walk
-    /// page's collection row draws a 2×2, which is the cap.
+    /// A grid of creature hero sprites: the collection row's 2×2, which is the cap.
     case creatures([PaywallSpriteSpec], columns: Int)
-    /// Stacked lit theme bands, one per biome.
-    case gradientBands([[Color]])
-    /// A decorative bar motif for the advanced-stats tile.
-    case miniBars
-    /// Somebody walking over a steps bar partway full, for the walking row.
+    /// Somebody walking over a steps bar partway full, for a growing row with no creature to
+    /// draw.
     case walking
     /// A creature's first stage and its last, for the walk page's growing row.
     case growth(Species)
     /// A small widget with a creature on it and a watch beside it, on the water
-    /// of `theme`, for the widget-and-watch rows. `nil` falls back to the
+    /// of `theme`, for the widget-and-watch row. `nil` falls back to the
     /// widget's water alone.
     case glance(PaywallSpriteSpec?, theme: SpeciesTheme)
-    /// A heart, for the indie-developer row - the only row with nothing in the app
-    /// to preview.
-    case heart
 }
 
 /// One cell of a `PaywallCreatureGrid`: a species, in its own colouring.
@@ -2976,26 +2335,12 @@ struct PaywallSpriteSpec: Identifiable {
     var id: String { species.id }
 }
 
-private struct PaywallBenefitSpec: Identifiable {
-    let id: PaywallBenefit
-    let content: PaywallTileContent
-    let titleKey: LocalizedStringKey
-    /// Already a `Text` rather than a key, because the species row interpolates
-    /// a catalog count - read from the bundled catalog so no number on this
-    /// screen can drift from its source.
-    let detail: Text
-}
-
-/// One benefit: a 60pt preview tile, its name, and a sentence.
+/// One of the walk page's rows: a preview tile, its name, and a sentence.
 ///
-/// The tile is where the old "A peek at what's inside" grid's art went, so the
-/// row carries both halves of what used to be two sections. Its art is capped at
-/// one sprite or a 2×2 for a reason the grid did not have: 48pt of drawable area
-/// puts a 3×3 at eleven points a cell.
-///
-/// **The walk page draws its three rows with it too**, at a 52pt tile, so the two
-/// pages' rows are one kind of thing. Its title is a `Text` rather than a key for
-/// that page, whose rows name the reader's companion.
+/// Its art is capped at a 2×2 because 48pt of drawable area puts a 3×3 at eleven
+/// points a cell. Its title is a `Text` rather than a key, because the rows name the
+/// reader's companion. The prices page drew its benefit list with it until the prices
+/// became Brainrot's two cards; the name stayed.
 struct PaywallBenefitRow: View {
 
     let content: PaywallTileContent
@@ -3045,31 +2390,19 @@ struct PaywallBenefitRow: View {
         switch content {
         case let .creatures(sprites, columns):
             PaywallCreatureGrid(sprites: sprites, columns: columns)
-        case let .gradientBands(bands):
-            PaywallGradientBands(bands: bands)
-        case .miniBars:
-            PaywallMiniBars()
         case .walking:
             PaywallWalkingTile()
         case let .growth(species):
             PaywallGrowthTile(species: species)
         case let .glance(sprite, theme):
             PaywallGlanceTile(sprite: sprite, theme: theme)
-        case .heart:
-            Image(systemName: "heart.fill")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(.pink)
-                // Inset past the tile's own padding, so the heart sits at about the
-                // size of a single creature sprite rather than filling the tile.
-                .padding(8)
         }
     }
 }
 
 /// A grid of creature hero sprites - the "show, don't tell" preview of the
-/// species roster and the encyclopedias. Falls back to a
-/// species' SF Symbol when its hero imageset hasn't shipped.
+/// collection on the walk page's last row. Falls back to a species' SF Symbol
+/// when its hero imageset hasn't shipped.
 private struct PaywallCreatureGrid: View {
 
     let sprites: [PaywallSpriteSpec]
@@ -3116,73 +2449,9 @@ private struct PaywallCreatureGrid: View {
     }
 }
 
-/// Stacked underwater-scene bands, one per biome - the biomes row's tile. Each
-/// band lifts a real palette out of a flat swatch with a surface light + drifting
-/// bubbles, so it reads as a lit scene rather than a dull rectangle.
-private struct PaywallGradientBands: View {
-
-    let bands: [[Color]]
-
-    var body: some View {
-        // 3pt gaps where the four-band strip had 4pt. Five bands at 4pt would be
-        // 6.4pt each in the tile's 48pt; at 3pt they are 7.2pt, which keeps the
-        // band-to-gap proportion the strip had with four.
-        VStack(spacing: 3) {
-            ForEach(Array(bands.enumerated()), id: \.offset) { _, colors in
-                PaywallEnvironmentBand(colors: colors)
-            }
-        }
-    }
-}
-
-private struct PaywallEnvironmentBand: View {
-
-    let colors: [Color]
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
-            .overlay(alignment: .top) {
-                // A soft light from the surface lifts the flat gradient into a lit scene.
-                LinearGradient(
-                    colors: [.white.opacity(0.3), .clear],
-                    startPoint: .top,
-                    endPoint: .center
-                )
-            }
-            .overlay { bubbles }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-    }
-
-    private var bubbles: some View {
-        GeometryReader { geo in
-            ForEach(Self.spots) { spot in
-                Circle()
-                    .fill(.white.opacity(spot.opacity))
-                    .frame(width: spot.size, height: spot.size)
-                    .position(x: geo.size.width * spot.x, y: geo.size.height * spot.y)
-            }
-        }
-    }
-
-    private struct Bubble: Identifiable {
-        let id: Int
-        let x, y, size, opacity: CGFloat
-    }
-
-    // Fixed positions — deterministic (no RNG), so snapshots stay stable.
-    private static let spots: [Bubble] = [
-        .init(id: 0, x: 0.22, y: 0.30, size: 4, opacity: 0.55),
-        .init(id: 1, x: 0.70, y: 0.20, size: 3, opacity: 0.45),
-        .init(id: 2, x: 0.52, y: 0.60, size: 5, opacity: 0.40),
-        .init(id: 3, x: 0.84, y: 0.74, size: 3, opacity: 0.50),
-        .init(id: 4, x: 0.34, y: 0.82, size: 4, opacity: 0.35),
-    ]
-}
-
 /// The walking row's tile: a walking figure over a steps bar partway full - the
 /// tank's own bar, which is the one thing walking fills. Decorative, not the
-/// reader's data; their own numbers are in the hero over the prices.
+/// reader's data; their own numbers are on the walk page's card.
 private struct PaywallWalkingTile: View {
 
     var body: some View {
@@ -3207,14 +2476,13 @@ private struct PaywallWalkingTile: View {
     }
 }
 
-/// The widget-and-watch rows' tile: a widget - a creature on the theme water the
+/// The widget-and-watch row's tile: a widget - a creature on the theme water the
 /// real widget draws - with a watch beside it. Drawn rather than rendered from the
 /// widget's own view, which lives in a target this leaf does not link, and at 48pt
 /// a picture of a widget is all the tile can hold anyway.
 ///
-/// **The water is the creature's biome's**: Freshwater's behind the prices page's
-/// betta, and on the walk page the companion's own, so the tile is the widget that
-/// reader would really place.
+/// **The water is the creature's biome's**: the companion's own, so the tile is the widget
+/// that reader would really place.
 private struct PaywallGlanceTile: View {
 
     let sprite: PaywallSpriteSpec?
@@ -3249,422 +2517,6 @@ private struct PaywallGlanceTile: View {
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(.white)
-        }
-    }
-}
-
-/// A small bar motif evoking the premium Stats charts. Decorative — not real data.
-private struct PaywallMiniBars: View {
-
-    private let fractions: [CGFloat] = [0.45, 0.7, 0.35, 0.95, 0.6]
-
-    var body: some View {
-        GeometryReader { geo in
-            HStack(alignment: .bottom, spacing: 6) {
-                ForEach(Array(fractions.enumerated()), id: \.offset) { _, fraction in
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(Color.accentColor.opacity(0.85))
-                        .frame(height: max(4, geo.size.height * fraction))
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        }
-    }
-}
-
-private struct PlanCard: View {
-
-    let plan: SubscriptionPlan
-    /// StoreKit's localized price for this plan, or `nil` while it loads.
-    let displayPrice: String?
-    /// The struck-through tier comparison - twelve months at the monthly rate,
-    /// on the yearly row only. `nil` on every other plan, and on yearly until
-    /// the monthly product has been fetched. Computed by the caller from
-    /// StoreKit's numbers, never a literal: it differs per storefront.
-    let comparisonPrice: String?
-    /// The yearly price a month - "$2.50" - on the line under the yearly price.
-    /// `nil` on every other plan, and on yearly until its product has been
-    /// fetched. Composed from StoreKit's numbers, like `comparisonPrice`.
-    let perMonthPrice: String?
-    /// Whether the yearly row may promise its trial - `State.showsTrial`.
-    /// Read only by the yearly branch; the other plans never carry one.
-    let showsTrial: Bool
-    let isSelected: Bool
-    let onTap: () -> Void
-
-    /// Three columns: the radio, the plan's name over its terms, and the price
-    /// over its period. The saving badge sits between the name and the price, and
-    /// the yearly row carries a struck-through tier comparison above its term.
-    ///
-    /// It used to be two: name and badge on one line, and the whole price
-    /// sentence ("12,99 € / year · 7-day free trial") underneath as one grey
-    /// subheadline. The price was therefore the *smallest* thing in a row whose
-    /// entire job is to carry a price, and comparing two plans meant reading two
-    /// sentences rather than two numbers. Splitting it puts the number where the
-    /// eye goes and leaves the terms as the caption they always were.
-    ///
-    /// **The yearly card carries the free week across its top** while it is on
-    /// offer (`trialStrip`), and under its price what it comes to a month - see
-    /// `priceBlock`.
-    ///
-    /// **The badge has three placements and `ViewThatFits` picks** (`BadgePlacement`).
-    /// Inline, the reference arrangement, needs the title, the struck comparison, the
-    /// badge and the price side by side: by estimate a 6.9-inch phone has room for it
-    /// in English, Spanish and Chinese, a 6.3-inch one in Japanese, and no phone in
-    /// German, French, Italian or Portuguese. Beside the title is the second choice,
-    /// and what most phones get: the shorter languages on every phone, the four long
-    /// ones from a 6.3-inch phone up. Under the caption is the floor, which the long
-    /// languages take on the narrower phones. The radio stays left and the price
-    /// right in all three, so the row never stops reading as a plan row.
-    ///
-    /// **The struck comparison is in the fit query, and that is a fix.** It was taken
-    /// out of it with the caption, but the caption wraps and the comparison cannot -
-    /// it is `fixedSize`, a price may not wrap - so the query chose the inline
-    /// arrangement on a 375 pt phone with the comparison 25 pt wider than the column
-    /// it was put in, and it ran under the badge. The price a month widened the price
-    /// column by another 16 pt, which would have done the same on the commonest
-    /// phones. The caption stays out of the query (`idealWidth: 0`): it is meant to
-    /// wrap, and the title and the comparison, which must not, are what the query
-    /// should measure.
-    var body: some View {
-        Button(action: onTap) {
-            VStack(spacing: 0) {
-                // Holds the strip's room inside the card, so the row sits under it -
-                // the strip itself is drawn over the button, below.
-                if showsTrialStrip {
-                    trialStrip
-                        .hidden()
-                        .accessibilityHidden(true)
-                }
-
-                ViewThatFits(in: .horizontal) {
-                    row(.inline)
-                    row(.besideTitle)
-                    row(.underCaption)
-                }
-                .padding(16)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // The selected row takes an accent wash *under* the glass, which is
-            // where a selection tint belongs. The snapshot / Reduce-Transparency
-            // fallback replaces that whole layer with an opaque fill and so hides
-            // it - acceptable, and not a coverage regression, because the 2pt
-            // accent border below is the appearance-independent cue and is what
-            // the baselines have always shown.
-            .background {
-                RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                    .fill(Color.accentColor.opacity(isSelected ? 0.12 : 0))
-            }
-            // Liquid Glass card (iOS 26); the selection stroke overlay below
-            // marks the chosen plan.
-            .glassSurface(in: RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous), interactive: true)
-            .overlay {
-                RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        isSelected ? Color.accentColor : Color.secondary.opacity(0.2),
-                        lineWidth: isSelected ? 2 : 0.5
-                    )
-            }
-            // Full-card hit region — the glass fill (unlike the old opaque
-            // material background) isn't hit-testable across the empty part of
-            // the full-width frame, so a tap off the text would otherwise miss.
-            .contentShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        // On the button itself, before the strip's overlay: an identifier on the two
-        // together would be handed down and replace the strip's.
-        .accessibilityIdentifier(AccessibilityID.Paywall.plan(plan))
-        // Announce selection as a trait (VoiceOver: "…, selected") rather than reading the
-        // decorative circle glyph, which is hidden above.
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        // **Over the button rather than inside it**, so the strip is an element of its own
-        // that a test can find by its id: a button reads its whole label as one element, and
-        // an identifier inside it is lost. Taps fall through to the button, so the whole card
-        // still selects the plan and its glass still answers the press. Like the selection
-        // stroke, it is drawn over the glass rather than in it, so that press moves the card
-        // under it and not the strip.
-        .overlay(alignment: .top) {
-            if showsTrialStrip {
-                trialStrip
-                    .allowsHitTesting(false)
-                    .accessibilityIdentifier(AccessibilityID.Paywall.plansTrialStrip)
-                    // Read before the row it heads.
-                    .accessibilitySortPriority(1)
-            }
-        }
-    }
-
-    private static let cornerRadius: CGFloat = 16
-
-    /// Where the saving badge sits - see `body`. Rows without a badge draw the same
-    /// in all three, so the first always fits.
-    private enum BadgePlacement {
-        /// Between the leading column and the price, centred on the row.
-        case inline
-        /// On the title's line.
-        case besideTitle
-        /// Under the caption.
-        case underCaption
-    }
-
-    private func row(_ placement: BadgePlacement) -> some View {
-        // No `Spacer` between the columns: the caption is greedy, so the leading
-        // column already absorbs the slack, and a Spacer would only add another
-        // of the HStack's gaps to the width the fit query has to clear.
-        HStack(spacing: 12) {
-            Image(systemName: isSelected ? "circle.inset.filled" : "circle")
-                .font(.title2)
-                .foregroundStyle(isSelected ? Color.accentColor : .secondary)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 3) {
-                if placement == .besideTitle, let badgeKey {
-                    HStack(spacing: 8) {
-                        title
-                        badge(badgeKey)
-                    }
-                } else {
-                    title
-                }
-
-                comparisonLine
-
-                Text(captionKey, bundle: .module)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    // Greedy for layout, invisible to the fit query: it is longer
-                    // than the title in every locale and is meant to wrap, so left
-                    // in the query it would choose the arrangement on how long a
-                    // term happens to be.
-                    .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
-
-                if placement == .underCaption, let badgeKey {
-                    badge(badgeKey)
-                }
-            }
-
-            if placement == .inline, let badgeKey {
-                badge(badgeKey)
-            }
-
-            priceBlock
-        }
-    }
-
-    private var title: some View {
-        Text(titleKey, bundle: .module)
-            .font(.title3.bold())
-            .foregroundStyle(.primary)
-            // Naturally sized and unwrappable, so it is one of the things the fit
-            // query is actually asking about. It still truncates in the floor
-            // arrangement, which is the floor rather than a bug.
-            .lineLimit(1)
-    }
-
-    /// Whether this card carries the free week across its top: the yearly plan, while
-    /// the trial is on offer.
-    private var showsTrialStrip: Bool {
-        plan == .yearly && showsTrial
-    }
-
-    /// "7 DAYS FREE" across the top of the yearly card - the reference app's strip, in the
-    /// accent where it draws black, so it reads as the card's own rather than as a banner
-    /// laid over it. It is what carries the free week on the row now, which is why the
-    /// caption under the plan's name says how it is billed instead.
-    ///
-    /// **Uppercased by the view, not in the catalog**, so VoiceOver reads the words rather
-    /// than letters. The accent whether or not the card is selected, as the saving badge
-    /// is: it says what the plan offers, not which plan is picked.
-    private var trialStrip: some View {
-        Text("Paywall.Plan.Yearly.TrialStrip", bundle: .module)
-            .font(.caption.bold())
-            .textCase(.uppercase)
-            .kerning(0.6)
-            .foregroundStyle(.white)
-            .lineLimit(1)
-            .padding(.vertical, 5)
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity)
-            .background {
-                UnevenRoundedRectangle(
-                    topLeadingRadius: Self.cornerRadius,
-                    topTrailingRadius: Self.cornerRadius,
-                    style: .continuous
-                )
-                .fill(Color.accentColor)
-            }
-    }
-
-    /// Twelve months at the monthly rate struck through, an arrow, and what the
-    /// yearly plan actually costs.
-    ///
-    /// **Both numbers are formatted by StoreKit** - the struck one through the
-    /// monthly product's own `priceFormatStyle`, the second being `displayPrice`
-    /// verbatim - so the pair cannot disagree on symbol, separator or placement
-    /// the way a device-locale format does. The arrow is a glyph rather than a
-    /// localized string: it is punctuation between two numerals, and every shipped
-    /// locale is left-to-right.
-    ///
-    /// **It carried a "billed monthly" label and now stands alone - a deliberate
-    /// call, with a risk worth writing down rather than losing.** A struck price
-    /// with an arrow reads as *"this used to cost more"*, and the yearly plan
-    /// never did cost this; what the figure is is the price of the row directly
-    /// above. In the five EU locales this ships to, a strikethrough presented as a
-    /// **price reduction** is a claim with rules attached, and a monthly-equivalent
-    /// is not a former price. Without the label the reading rests on the reader
-    /// connecting it to the Monthly row above and the "Save ~50%" badge beside it.
-    /// If this is ever challenged, restoring a short qualifier is the fix - not
-    /// removing the comparison.
-    ///
-    /// `fixedSize` throughout because a truncated price is the one thing this line
-    /// may not do - and, for that reason, measured by the fit query (`body`).
-    @ViewBuilder
-    private var comparisonLine: some View {
-        if let comparisonPrice, let displayPrice {
-            HStack(spacing: 4) {
-                Text(verbatim: comparisonPrice)
-                    .strikethrough()
-                Text(verbatim: "→")
-                    // The glyph is punctuation; the spoken form is on the line.
-                    .accessibilityHidden(true)
-                Text(verbatim: displayPrice)
-            }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .fixedSize()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // One phrase rather than two numerals and a hidden glyph. It says the
-            // actual price first, because that is the one a listener needs.
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(
-                Text("Paywall.Plan.Yearly.CompareAccessibility \(displayPrice) \(comparisonPrice)", bundle: .module)
-            )
-        }
-    }
-
-    /// The price and its period, right-aligned, and on the yearly row what the year
-    /// comes to a month. `fixedSize` horizontally because this is the one thing in the
-    /// row that may never compress or wrap - a truncated price is worse than a
-    /// truncated anything else here.
-    ///
-    /// **The billed price stays the larger figure.** Apple's guidance for
-    /// subscriptions wants the amount actually billed to be the most prominent price,
-    /// with a per-month figure subordinate, so "$2.50 / month" sits under "/ year" in
-    /// the footnote size rather than taking the price's place, as the reference app's
-    /// row does.
-    private var priceBlock: some View {
-        VStack(alignment: .trailing, spacing: 1) {
-            priceText
-
-            if let periodKey, let periodAccessibilityKey {
-                Text(periodKey, bundle: .module)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    // "/ year" is read aloud as "slash year". The spoken form is
-                    // its own string rather than a reworded visible one, because
-                    // the slash is what the reference layout reads as at a glance.
-                    .accessibilityLabel(Text(periodAccessibilityKey, bundle: .module))
-            }
-
-            if let perMonthPrice {
-                Text("Paywall.Plan.Yearly.PerMonth \(perMonthPrice)", bundle: .module)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .padding(.top, 2)
-                    // "/ month" is read as "slash month" too.
-                    .accessibilityLabel(
-                        Text("Paywall.Plan.Yearly.PerMonth.Accessibility \(perMonthPrice)", bundle: .module)
-                    )
-            }
-        }
-        .fixedSize(horizontal: true, vertical: false)
-    }
-
-    /// The real StoreKit-localized price, or a redacted skeleton of the same
-    /// line while it loads (or awaits a retry). Never a hardcoded currency, and
-    /// never a `LocalizedStringKey`: the price is data, so it goes through
-    /// `Text(verbatim:)` rather than being looked up as a key.
-    @ViewBuilder
-    private var priceText: some View {
-        if let displayPrice {
-            Text(verbatim: displayPrice)
-                .font(.title3.bold())
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-        } else {
-            Text(verbatim: Self.skeletonPrice)
-                .font(.title3.bold())
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .redacted(reason: .placeholder)
-                .accessibilityLabel(Text("Paywall.Price.Loading", bundle: .module))
-        }
-    }
-
-    private func badge(_ key: LocalizedStringKey) -> some View {
-        Text(key, bundle: .module)
-            .font(.caption2.bold())
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(.tint, in: Capsule())
-            .foregroundStyle(.white)
-            // Never wraps or truncates: a two-line capsule reads as a mistake,
-            // and the arrangement fallbacks exist so it never has to.
-            .fixedSize()
-    }
-
-    /// Width-representative filler for the redacted skeleton — masked by
-    /// redaction, so only its rendered width matters, not the characters.
-    private static let skeletonPrice = "$00.00"
-
-    private var titleKey: LocalizedStringKey {
-        switch plan {
-        case .monthly:  return "Paywall.Plan.Monthly.Title"
-        case .yearly:   return "Paywall.Plan.Yearly.Title"
-        case .lifetime: return "Paywall.Plan.Lifetime.Title"
-        }
-    }
-
-    /// The one-line term under the plan's name. **The yearly row's says how it is
-    /// billed, trial or not**: it said "7-day free trial." while the trial was on offer,
-    /// and the strip across the card's top says that now - "7 DAYS FREE" over "7-day free
-    /// trial." was the same words twice, one line apart. The row still carries its trial on
-    /// its own, in the strip, and drops it the moment StoreKit says the Apple ID is no longer
-    /// eligible, exactly as every other mention does.
-    private var captionKey: LocalizedStringKey {
-        switch plan {
-        case .monthly:  return "Paywall.Plan.Monthly.Caption"
-        case .yearly:   return "Paywall.Plan.Yearly.Caption"
-        case .lifetime: return "Paywall.Plan.Lifetime.Caption"
-        }
-    }
-
-    /// `nil` for Lifetime, which has no period - that absence is the whole
-    /// difference the row is drawing.
-    private var periodKey: LocalizedStringKey? {
-        switch plan {
-        case .monthly:  return "Paywall.Plan.Monthly.Period"
-        case .yearly:   return "Paywall.Plan.Yearly.Period"
-        case .lifetime: return nil
-        }
-    }
-
-    private var periodAccessibilityKey: LocalizedStringKey? {
-        switch plan {
-        case .monthly:  return "Paywall.Plan.Monthly.Period.Accessibility"
-        case .yearly:   return "Paywall.Plan.Yearly.Period.Accessibility"
-        case .lifetime: return nil
-        }
-    }
-
-    private var badgeKey: LocalizedStringKey? {
-        switch plan {
-        case .monthly:  return nil
-        case .yearly:   return "Paywall.Plan.Yearly.Badge"
-        case .lifetime: return nil
         }
     }
 }

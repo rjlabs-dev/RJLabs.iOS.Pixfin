@@ -36,7 +36,7 @@ public struct SubscriptionProductInfo: Hashable, Sendable, Identifiable {
     /// device's.
     ///
     /// It exists because the paywall composes one figure StoreKit never supplies:
-    /// twelve months at the monthly rate, struck through on the yearly row.
+    /// the yearly price over twelve months, the big figure on the yearly card.
     /// Formatting that from `code` alone falls back to
     /// `Locale.autoupdatingCurrent`, which formats the *storefront's* currency
     /// with the *device's* conventions - so a US-storefront price on a European
@@ -103,16 +103,19 @@ extension SubscriptionProductInfo {
     /// the US storefront so deterministic test surfaces read naturally.
     ///
     /// `priceFormatStyle` is left to default here, so the composed yearly
-    /// comparison follows whatever locale the test machine is in. That is the
+    /// price a month follows whatever locale the test machine is in. That is the
     /// same latitude the numbers already have (a snapshot's grouping separator
     /// comes from the recording machine's Region), so it is consistent rather
     /// than newly loose.
+    ///
+    /// **No Lifetime row**, because Lifetime is no longer sold: the live fetch
+    /// still asks for it, so a storefront that has it on sale returns it, but no
+    /// surface draws it.
     public static let mocks: [SubscriptionProductInfo] = [
-        .init(plan: .monthly,  displayPrice: "$4.99",  price: 4.99,  currencyCode: "USD"),
+        .init(plan: .monthly, displayPrice: "$9.99",  price: 9.99,  currencyCode: "USD"),
         // Only the yearly plan carries an introductory offer, and the fixture
         // models a first-time buyer who is eligible for it.
-        .init(plan: .yearly,   displayPrice: "$29.99", price: 29.99, currencyCode: "USD", isTrialAvailable: true),
-        .init(plan: .lifetime, displayPrice: "$79.99", price: 79.99, currencyCode: "USD"),
+        .init(plan: .yearly,  displayPrice: "$44.99", price: 44.99, currencyCode: "USD", isTrialAvailable: true),
     ]
 
     /// `mocks` indexed by plan — the shape the paywall stores in state.

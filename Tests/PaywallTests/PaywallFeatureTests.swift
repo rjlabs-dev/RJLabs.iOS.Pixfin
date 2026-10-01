@@ -24,7 +24,6 @@ struct PaywallFeatureTests {
     fileprivate static let euroProducts = [
         SubscriptionProductInfo(plan: .monthly,  displayPrice: "5,99 €",  price: 5.99,  currencyCode: "EUR"),
         SubscriptionProductInfo(plan: .yearly,   displayPrice: "34,99 €", price: 34.99, currencyCode: "EUR"),
-        SubscriptionProductInfo(plan: .lifetime, displayPrice: "89,99 €", price: 89.99, currencyCode: "EUR"),
     ]
 
     init() {
@@ -40,8 +39,8 @@ struct PaywallFeatureTests {
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         $currentTank.withLock { $0 = nil }
         $galleryRecords.withLock { $0 = [] }
-        // The plan under the prices' headline projects onto the next tank's budget,
-        // read from this counter; a new install's is zero.
+        // The walk page's plan projects onto the next tank's budget, read from this
+        // counter; a new install's is zero.
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         $lifetimeTanksStarted.withLock { $0 = 0 }
         // The paywall the tour opens reads the companion the tour chose from the
@@ -97,7 +96,7 @@ struct PaywallFeatureTests {
 
     // MARK: - Plan selection
 
-    @Test("planSelected switches the highlighted plan across recurring + lifetime")
+    @Test("planSelected switches between the two plans the page sells")
     func planSelectedUpdatesState() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
@@ -107,9 +106,8 @@ struct PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.planSelected(.monthly))  { $0.selectedPlan = .monthly }
-        await store.send(.planSelected(.lifetime)) { $0.selectedPlan = .lifetime }
-        await store.send(.planSelected(.yearly))   { $0.selectedPlan = .yearly }
+        await store.send(.planSelected(.monthly)) { $0.selectedPlan = .monthly }
+        await store.send(.planSelected(.yearly))  { $0.selectedPlan = .yearly }
 
         await store.finish()
         // Entry point on every step of the funnel, this one included: it sits
@@ -125,13 +123,33 @@ struct PaywallFeatureTests {
             )),
             .track(.init(
                 id: .paywallPlanSelected,
-                properties: [.plan: .string("lifetime"), .entryPoint: entryPoint, .presentation: presentation]
-            )),
-            .track(.init(
-                id: .paywallPlanSelected,
                 properties: [.plan: .string("yearly"), .entryPoint: entryPoint, .presentation: presentation]
             )),
         ])
+    }
+
+    /// Lifetime is no longer sold. `SubscriptionPlan.lifetime` stays, because a reader who
+    /// bought it before is premium for good, but the page draws no card for it: a pick of it
+    /// that got through anyway changes nothing and reports nothing, and the offer of the
+    /// monthly plan stays up.
+    @Test("planSelected ignores Lifetime, which the page no longer sells")
+    func planSelectedIgnoresLifetime() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
+        initial.showsRecovery = true
+        initial.hasOfferedRecovery = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.planSelected(.lifetime))
+
+        await store.finish()
+        #expect(store.state.selectedPlan == .yearly)
+        #expect(await recorder.commands == [])
     }
 
     // MARK: - onLoad → products + entitlement resolution
@@ -156,8 +174,8 @@ struct PaywallFeatureTests {
         } withDependencies: {
             // `.onLoad` reads the last week of steps first. None here, so no week to show.
             $0.healthKitService = StubStepHistory()
-            // And, on the guided flow, whether notifications are on, for the trial
-            // reminder page.
+            // And, on the guided flow, whether notifications are on, for the prices
+            // page's timeline.
             $0.notificationsService = StubNotifications()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
@@ -312,7 +330,7 @@ struct PaywallFeatureTests {
                 .tankOrdinal:    .int(3),
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
-                .revenue:        .decimal(4.99),
+                .revenue:        .decimal(9.99),
                 .currency:       .string("USD"),
             ])),
         ])
@@ -352,8 +370,8 @@ struct PaywallFeatureTests {
         #expect(PaywallFeature.dismissedCommand(state: store.state) == dismissed)
     }
 
-    /// Which shape the sheet took, on every step rather than the benefit rows alone. It rode
-    /// `paywall_benefit_viewed` only at first, and a device log showed what that left: the
+    /// Which shape the sheet took, on every step. It rode the old benefit rows'
+    /// `paywall_benefit_viewed` alone at first, and a device log showed what that left: the
     /// depth profile could be split by presentation while the impression, the plan pick, the
     /// purchase and the dismissal it is weighed against could not. The guided flow and the
     /// standard sheet are different sales, so a conversion rate summed across them hides
@@ -374,7 +392,7 @@ struct PaywallFeatureTests {
         } withDependencies: {
             // `.onLoad` reads the last week of steps first. None here, so no week to show.
             $0.healthKitService = StubStepHistory()
-            // Read on the guided flow's `.onLoad`, for the trial reminder page.
+            // Read on the guided flow's `.onLoad`, for the prices page's timeline.
             $0.notificationsService = StubNotifications()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(
@@ -436,7 +454,7 @@ struct PaywallFeatureTests {
         } withDependencies: {
             // `.onLoad` reads the last week of steps first. None here, so no week to show.
             $0.healthKitService = StubStepHistory()
-            // Read on the guided flow's `.onLoad`, for the trial reminder page.
+            // Read on the guided flow's `.onLoad`, for the prices page's timeline.
             $0.notificationsService = StubNotifications()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(
@@ -480,22 +498,6 @@ struct PaywallFeatureTests {
         )))
     }
 
-    /// What gated the user, on every step of the funnel rather than the
-    /// impression alone - a gate on the view gives a count of views per biome
-    /// and no rate, and the locked-tap event that names the same biome and
-    /// creature fires milliseconds earlier on a different event that nothing
-    /// can stitch to this presentation, because analytics runs with person
-    /// profiles off.
-    ///
-    /// Both halves, on the one entry point that has both: the locked-biome cell
-    /// is gated by a creature, and its biome is read off that creature rather
-    /// than passed beside it. A theme-only gate carries just the theme, a locked
-    /// Stats card carries a `card` instead, and the rest carry none of them -
-    /// every other test in this suite leaves all of them nil and asserts an
-    /// exact payload, which is what pins that half.
-
-
-
     @Test("onLoad keys each plan's StoreKit-localized price into state (non-USD currency threads through verbatim)")
     func onLoadThreadsLocalizedCurrency() async {
         let euroPrices = Self.euroProducts
@@ -514,9 +516,8 @@ struct PaywallFeatureTests {
         await store.receive(\.weekRead, nil) { $0.hasReadWeek = true }
         await store.receive(\.productsResponse.success) {
             $0.productInfos = [
-                .monthly:  euroPrices[0],
-                .yearly:   euroPrices[1],
-                .lifetime: euroPrices[2],
+                .monthly: euroPrices[0],
+                .yearly:  euroPrices[1],
             ]
             $0.priceLoadState = .loaded
         }
@@ -603,159 +604,6 @@ struct PaywallFeatureTests {
         ])
     }
 
-    @Test("benefitViewed tracks each row once, with its id and 1-based position")
-    func benefitViewedTracksOncePerRow() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.benefitViewed(.walking)) {
-            $0.viewedBenefits = [.walking]
-        }
-        // Scrolling the same row back into view is the same reader seeing the same
-        // thing: silent, and the set is already what it would be set to.
-        await store.send(.benefitViewed(.walking))
-        // The last row is as close to "read the whole sheet" as this screen can
-        // report, and its position is what a depth curve is drawn against.
-        await store.send(.benefitViewed(.indieDeveloper)) {
-            $0.viewedBenefits = [.walking, .indieDeveloper]
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .paywallBenefitViewed,
-                properties: [
-                    .entryPoint:   .string("launch_gate"),
-                    .benefit:      .string("walking"),
-                    .position:     .int(1),
-                    .presentation: .string("standard"),
-                ]
-            )),
-            .track(.init(
-                id: .paywallBenefitViewed,
-                properties: [
-                    .entryPoint:   .string("launch_gate"),
-                    .benefit:      .string("indie_developer"),
-                    .position:     .int(7),
-                    .presentation: .string("standard"),
-                ]
-            )),
-        ])
-    }
-
-    @Test("benefitViewed from the guided flow reports its own presentation")
-    func benefitViewedCarriesGuidedPresentation() async {
-        // The rows render on the guided flow's last page too, and a reader arrives
-        // at them there having already been past the pages before it - so
-        // the depth curves are not comparable summed and the event has to say which
-        // it came from.
-        let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
-        // The reader is on the plans page, the one page of the guided flow that draws the rows.
-        initial.step = .plans
-        let store = TestStore(initialState: initial) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.benefitViewed(.stats)) {
-            $0.viewedBenefits = [.stats]
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .paywallBenefitViewed,
-                properties: [
-                    .entryPoint:   .string("onboarding_completed"),
-                    .benefit:      .string("stats"),
-                    .position:     .int(6),
-                    .presentation: .string("guided"),
-                ]
-            )),
-        ])
-    }
-
-    /// The guided flow draws only the page in front of the reader, so a row can only report
-    /// itself from the prices page the reader is on, and it counts the moment it does. It used
-    /// to be held until that page arrived, because a paged `TabView` laid the prices out beside
-    /// the page before them and their top rows reported themselves two pages early; the hold
-    /// went with the pager. A reader who goes back and returns meets the same rows again, drawn
-    /// afresh, and they report nothing the second time.
-    @Test("a guided row counts the moment it is seen, and once")
-    func guidedBenefitCountsWhenSeen() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = Self.guided()
-        initial.step = .plans
-        let store = TestStore(initialState: initial) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.benefitViewed(.species)) {
-            $0.viewedBenefits = [.species]
-        }
-        await store.send(.backTapped) {
-            $0.moveDirection = .back
-            $0.step = .trialReminder
-        }
-        await store.send(.nextTapped) {
-            $0.moveDirection = .forward
-            $0.step = .plans
-        }
-        await store.send(.benefitViewed(.species))
-
-        await store.finish()
-        #expect(await recorder.commands == [
-            .track(.init(
-                id: .paywallBenefitViewed,
-                properties: [
-                    .entryPoint:   Self.entryPoint,
-                    .benefit:      .string("species"),
-                    .position:     .int(2),
-                    .presentation: .string("guided"),
-                ]
-            )),
-        ])
-    }
-
-    @Test("every benefit reports a distinct 1-based position in render order")
-    func benefitPositionsMatchRenderOrder() {
-        // The enum's case order IS the render order and the analytics position, so
-        // this pins the contract the depth curve is read against - and fails if a
-        // row is inserted without the README's ordering rule being revisited.
-        #expect(PaywallBenefit.allCases.map(\.position) == Array(1...PaywallBenefit.allCases.count))
-        // What the reader is paying for leads, and the creature that makes it stick
-        // follows it.
-        #expect(PaywallBenefit.allCases.first == .walking)
-        #expect(PaywallBenefit.allCases.dropFirst().first == .species)
-        // The one row that is not something the subscription unlocks closes the
-        // list, so nothing may be appended below it.
-        #expect(PaywallBenefit.allCases.last == .indieDeveloper)
-        // Snake case, like every other analytics value; the case name alone would
-        // have sent "indieDeveloper".
-        #expect(PaywallBenefit.indieDeveloper.rawValue == "indie_developer")
-        #expect(PaywallBenefit.widgetAndWatch.rawValue == "widget_and_watch")
-        // The journeys, colour-morph and unlimited-roster rows are retired, not
-        // free: older depth profiles carry them at positions 3 to 5, so no later row
-        // may report under any of those names.
-        for retired in ["journeys", "morphs", "roster"] {
-            #expect(PaywallBenefit(rawValue: retired) == nil, "\(retired)")
-        }
-    }
-
     @Test("retryProductsTapped after a failure re-fetches and populates prices; tracks the retry")
     func retryReloadsPricesAfterFailure() async {
         let recorder = RecordingAnalyticsProvider()
@@ -806,8 +654,8 @@ struct PaywallFeatureTests {
 
     // MARK: - Subscribe flow
 
-    /// The yearly plan's purchase starts the free week, so it queues the reminder the trial
-    /// reminder page promised before it hands back: the presenter takes the sheet down on
+    /// The yearly plan's purchase starts the free week, so it queues the reminder the prices
+    /// page's timeline promised before it hands back: the presenter takes the sheet down on
     /// `.subscribed`, and a presentation's effects go with it.
     @Test("subscribeTapped → success with premium entitlement: queues the free week's reminder, then emits delegate(.subscribed)")
     func subscribeSuccessEmitsDelegate() async throws {
@@ -1122,43 +970,6 @@ struct PaywallFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("subscribeTapped with lifetime selected: purchases lifetime, emits subscribed delegate")
-    func subscribeLifetimeSucceeds() async {
-        let recorder = RecordingAnalyticsProvider()
-        var state = PaywallFeature.State(entryPoint: .launchGate)
-        state.selectedPlan = .lifetime
-        let store = TestStore(initialState: state) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(
-                purchase: .success(.lifetime)
-            )
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.subscribeTapped) {
-            $0.isLoading = true
-        }
-        await store.receive(\.purchaseComplete.success) {
-            $0.isLoading = false
-            $0.entitlement = .lifetime
-        }
-        await store.receive(\.delegate.subscribed, .init(entitlement: .lifetime))
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .paywallSubscribeTapped,
-                properties: [.plan: .string("lifetime"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
-            )),
-            .track(.init(
-                id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("lifetime"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
-            )),
-        ])
-    }
-
     // MARK: - Restore flow
 
     @Test("restoreTapped → premium entitlement: emits delegate(.subscribed)")
@@ -1320,7 +1131,7 @@ struct PaywallFeatureTests {
     }
 
     /// The guided flow draws the link three times - under Continue on the carousel and on the
-    /// walk page, and under Restore on the plans page - and `step` is the only thing that says
+    /// walk page, and in the plans page's small print - and `step` is the only thing that says
     /// which was used.
     @Test(
         "redeemCodeTapped on the guided flow carries the page it was tapped on",
@@ -1604,10 +1415,10 @@ struct PaywallFeatureTests {
 
     // The premium tier's feature list used to type its species count into the
     // copy, and said 28 for two species after the reef gained a mantis shrimp
-    // and a shark. It reads the catalog now. Passing an explicit count is what
-    // proves that: a hardcoded number would ignore the argument and stay at
-    // the real catalog's size.
-    @Test("the premium feature list's species count comes from the catalog, not a literal")
+    // and a shark. It reads the catalog now, for the walk page's collection row.
+    // Passing an explicit count is what proves that: a hardcoded number would
+    // ignore the argument and stay at the real catalog's size.
+    @Test("the walk page's species count comes from the catalog, not a literal")
     func speciesCountReadsTheCatalog() {
         let initial = PaywallFeature.State(entryPoint: .launchGate, speciesCount: 3)
         let store = TestStore(initialState: initial) {
@@ -1673,15 +1484,15 @@ extension PaywallFeatureTests {
     }
 
     /// Continue is untracked on purpose: the arrival it causes reports through
-    /// `stepAppeared`, the same as the back arrow's, so every arrival is one number. So are
-    /// the walk page's Continue, the trial offer's "Try it free" and the trial reminder's
-    /// "Continue for free", which move on and buy nothing - the unimplemented subscription and
-    /// notification services are what say they touch no purchase and queue no reminder.
+    /// `stepAppeared`, the same as the back arrow's, so every arrival is one number. So is the
+    /// walk page's Continue, which moves on and buys nothing - the unimplemented subscription
+    /// and notification services are what say it touches no purchase and queues no reminder.
     ///
-    /// Run with and without a trial on offer, because the pages depend on it: the two trial
-    /// pages sit between the walk page and the prices only for an account that can still start
-    /// the trial. On the new-tank gate, whose flow is the longest: it opens on the carousel.
-    @Test("guided: Continue walks the pages this presentation shows, then stops", arguments: [true, false])
+    /// Run with and without a trial on offer, because the pages used to depend on it: two trial
+    /// pages sat between the walk page and the prices for an account that could still start the
+    /// trial. The free week is said on the prices page itself now, so the pages are the same
+    /// either way. On the new-tank gate, whose flow is the longest: it opens on the carousel.
+    @Test("guided: Continue walks the pages, then stops, whether or not the trial is on offer", arguments: [true, false])
     func guidedContinueWalksThePages(trialAvailable: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.guided(entryPoint: .newTankGate, trialAvailable: trialAvailable)) {
@@ -1693,10 +1504,6 @@ extension PaywallFeatureTests {
         }
 
         await store.send(.nextTapped) { $0.step = .walk }
-        if trialAvailable {
-            await store.send(.nextTapped) { $0.step = .trialOffer }
-            await store.send(.nextTapped) { $0.step = .trialReminder }
-        }
         await store.send(.nextTapped) { $0.step = .plans }
         await store.send(.nextTapped)
 
@@ -1705,49 +1512,45 @@ extension PaywallFeatureTests {
         #expect(recorded == [])
     }
 
-    /// Both trial pages follow `showsTrial` exactly, as the plan row, the relief line and the
-    /// purchase button's label do: optimistic until StoreKit answers, then what it said. The
-    /// walk page is always there, between the carousel and whatever follows it.
-    @Test("the two trial pages sit between the walk page and the prices while the trial is on offer, and only then")
-    func trialOfferFollowsShowsTrial() {
-        // The new-tank gate's flow, the longest: the carousel first.
+    /// Brainrot's shape: a page before the price, then the price. The carousel leads only on
+    /// the new-tank gate, the walk page is on every guided flow, and the prices end it - the
+    /// standard sheet's only page.
+    @Test("the flow is the walk page and the prices, after the carousel on the new-tank gate, whatever the trial")
+    func guidedStepsAreTheWalkPageAndThePrices() {
         var state = PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
-        // Nothing fetched yet: the trial is the shipped offer, so its pages are on the flow.
-        #expect(state.guidedSteps == [.value, .walk, .trialOffer, .trialReminder, .plans])
+        // Nothing fetched yet.
+        #expect(state.guidedSteps == [.value, .walk, .plans])
 
         state.productInfos = SubscriptionProductInfo.mocksByPlan
-        #expect(state.guidedSteps == [.value, .walk, .trialOffer, .trialReminder, .plans])
-
+        #expect(state.guidedSteps == [.value, .walk, .plans])
         #expect(state.nextGuidedStep == .walk, "the carousel's Continue leads to the walk page")
         state.step = .walk
-        #expect(state.nextGuidedStep == .trialOffer, "the walk page leads to the free week")
-        state.step = .trialOffer
-        #expect(state.nextGuidedStep == .trialReminder, "Try it free leads to the reminder")
-        state.step = .trialReminder
-        #expect(state.nextGuidedStep == .plans, "Continue for free leads to the prices")
+        #expect(state.nextGuidedStep == .plans, "the walk page leads to the prices")
+        state.step = .plans
+        #expect(state.nextGuidedStep == nil, "the prices are the last page")
 
         state.step = .value
         state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
         #expect(state.guidedSteps == [.value, .walk, .plans])
-        #expect(state.nextGuidedStep == .walk)
-        state.step = .walk
-        #expect(state.nextGuidedStep == .plans, "with the week used, the walk page leads to the prices")
+
+        #expect(PaywallFeature.State(entryPoint: .launchGate, presentation: .guided).guidedSteps == [.walk, .plans])
+        #expect(PaywallFeature.State(entryPoint: .launchGate).guidedSteps == [.plans])
     }
 
-    /// A reader quick enough to reach the trial offer before StoreKit answers can have the
-    /// answer arrive with them standing on it. The move happens in the update that withdraws the
-    /// page, since a flow left on a page it no longer has would draw nothing it can move on from;
-    /// the arrival at the prices then reports through the view's `stepAppeared`, like any other.
-    @Test("a used-up trial takes the trial offer away, and moves a reader standing on it to the prices")
-    func usedTrialMovesTheReaderOffTheTrialOffer() async throws {
+    /// StoreKit's answer changes the prices page's words and nothing about the pages: the
+    /// timeline says how the year renews instead of offering a free week. A reader standing on
+    /// the prices stays there.
+    @Test("a used-up trial changes what the prices say, and leaves the reader where they are")
+    func usedTrialChangesThePricesWords() async throws {
         let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
         var initial = PaywallFeature.State(
             entryPoint: .onboardingCompleted,
             presentation: .guided,
-            companion: .init(species: jellyfish, journeyID: CreatureCarouselRoster.journeyID(of: "jellyfish"))
+            companion: .init(species: jellyfish, journeyID: CreatureCarouselRoster.journeyID(of: "jellyfish"), name: "Pip")
         )
         #expect(initial.step == .walk, "the tour's paywall opens on the reader's walk")
-        initial.step = .trialOffer
+        initial.step = .plans
+        #expect(initial.plansTimeline == .freeWeek(remindsYou: true))
 
         let recorder = RecordingAnalyticsProvider()
         let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
@@ -1761,17 +1564,16 @@ extension PaywallFeatureTests {
         await store.send(.productsResponse(.success(usedTrial))) {
             $0.productInfos = Dictionary(usedTrial.map { ($0.plan, $0) }, uniquingKeysWith: { first, _ in first })
             $0.priceLoadState = .loaded
-            $0.step = .plans
         }
         #expect(store.state.guidedSteps == [.walk, .plans])
-        #expect(store.state.nextGuidedStep == nil)
+        #expect(store.state.plansTimeline == .renewing(.year))
 
         await store.finish()
         #expect(await recorder.commands == [])
     }
 
-    /// On the new-tank gate's carousel the withdrawal goes unseen: the walk page still follows
-    /// it, and the page after that simply becomes the prices.
+    /// On the new-tank gate's carousel a used-up trial changes nothing the reader can see yet:
+    /// the walk page still follows the carousel.
     @Test("a used-up trial reported while the reader is on the carousel leaves them there")
     func usedTrialOnTheCarouselLeavesTheReaderThere() async {
         let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
@@ -1793,16 +1595,16 @@ extension PaywallFeatureTests {
     }
 
     /// A fetch that fails is no answer, not a no - the rule `showsTrial` keeps for every
-    /// mention of the trial - so the page stays, and so does a reader standing on it.
-    @Test("a failed product fetch keeps the trial offer, and the reader on it")
-    func failedFetchKeepsTheTrialOffer() async throws {
+    /// mention of the trial - so the prices still offer the free week.
+    @Test("a failed product fetch keeps the free week on the prices")
+    func failedFetchKeepsTheFreeWeek() async throws {
         let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
         var initial = PaywallFeature.State(
             entryPoint: .onboardingCompleted,
             presentation: .guided,
             companion: .init(species: jellyfish, journeyID: CreatureCarouselRoster.journeyID(of: "jellyfish"))
         )
-        initial.step = .trialOffer
+        initial.step = .plans
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
@@ -1813,120 +1615,23 @@ extension PaywallFeatureTests {
         await store.send(.productsResponse(.failure(StubError.boom))) {
             $0.priceLoadState = .failed
         }
-        #expect(store.state.step == .trialOffer)
-        #expect(store.state.guidedSteps == [.walk, .trialOffer, .trialReminder, .plans])
+        #expect(store.state.step == .plans)
+        #expect(store.state.plansTimeline == .freeWeek(remindsYou: true))
 
         await store.finish()
     }
 
-    /// A reader quick enough to tap on to the reminder page before StoreKit answers is moved
-    /// on from it the same way: the promise it makes is about a week they cannot start.
-    @Test("a used-up trial reported while the reader is on the trial reminder moves them to the prices")
-    func usedTrialMovesTheReaderOffTheTrialReminder() async throws {
-        let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
-        var initial = PaywallFeature.State(
-            entryPoint: .onboardingCompleted,
-            presentation: .guided,
-            companion: .init(species: jellyfish, journeyID: CreatureCarouselRoster.journeyID(of: "jellyfish"))
-        )
-        initial.step = .trialReminder
-
-        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
-        let store = TestStore(initialState: initial) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = InertAnalyticsService()
-        }
-
-        await store.send(.productsResponse(.success(usedTrial))) {
-            $0.productInfos = Dictionary(usedTrial.map { ($0.plan, $0) }, uniquingKeysWith: { first, _ in first })
-            $0.priceLoadState = .loaded
-            $0.step = .plans
-        }
-        #expect(store.state.guidedSteps == [.walk, .plans])
-
-        await store.finish()
-    }
-
-    /// The trial offer's arrival is a step of the funnel like the prices', under a name of
-    /// its own, and with the way the reader moved to reach it.
-    @Test("arriving at the trial offer reports it, with the direction it was reached in")
-    func stepAppearedTrialOfferTracksArrival() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: Self.guided()) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.stepAppeared(.trialOffer))
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .paywallStepViewed, properties: [
-                .step:         .string("trial_offer"),
-                .direction:    .string("forward"),
-                .entryPoint:   Self.entryPoint,
-                .presentation: .string("guided"),
-            ])),
-        ])
-    }
-
-    /// The analytics `step` names are the enum's raw values, so they are frozen: the walk
-    /// page, the trial offer and the trial reminder have their own, the carousel keeps the
-    /// `value` it reported under before it was a carousel, and the retired trial timeline's
-    /// `trial` stays retired.
-    @Test("the pages report under names of their own; the retired trial page's stays retired")
+    /// The analytics `step` names are the enum's raw values, so they are frozen: the walk page
+    /// has its own, the carousel keeps the `value` it reported under before it was a carousel,
+    /// and the retired pages' names stay retired - the old trial timeline's `trial`, and the
+    /// free week's offer and reminder, which sat before the prices in the 3.0.0 TestFlight
+    /// builds.
+    @Test("the pages report under names of their own; the retired pages' names stay retired")
     func guidedStepNames() {
-        #expect(PaywallFeature.GuidedStep.allCases.map(\.rawValue)
-            == ["value", "walk", "trial_offer", "trial_reminder", "plans"])
-        #expect(PaywallFeature.GuidedStep(rawValue: "trial") == nil)
-    }
-
-    /// The trial reminder's arrival is a step of the funnel like the trial offer's, reached
-    /// by the trial offer's own button.
-    @Test("arriving at the trial reminder reports it")
-    func stepAppearedTrialReminderTracksArrival() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = Self.guided()
-        initial.step = .trialOffer
-        let store = TestStore(initialState: initial) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        #expect(PaywallFeature.GuidedStep.allCases.map(\.rawValue) == ["value", "walk", "plans"])
+        for retired in ["trial", "trial_offer", "trial_reminder"] {
+            #expect(PaywallFeature.GuidedStep(rawValue: retired) == nil, "\(retired)")
         }
-
-        await store.send(.nextTapped) { $0.step = .trialReminder }
-        await store.send(.stepAppeared(.trialReminder))
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .paywallStepViewed, properties: [
-                .step:         .string("trial_reminder"),
-                .direction:    .string("forward"),
-                .entryPoint:   Self.entryPoint,
-                .presentation: .string("guided"),
-            ])),
-        ])
-    }
-
-    /// With no name to say, the trial offer's line says "your first tank" or "your next
-    /// tank", and a reader stopped at a later gate has usually started one. Not parameterized:
-    /// the counter is persisted, and the cases of one parameterized test share it.
-    @Test("the trial offer knows a first tank from a next one by the tanks started on this install")
-    func startsFirstTankReadsTheCounter() {
-        #expect(PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided).startsFirstTank)
-
-        @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
-        $lifetimeTanksStarted.withLock { $0 = 2 }
-        #expect(!PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided).startsFirstTank)
-        #expect(!PaywallFeature.State(entryPoint: .launchGate, presentation: .guided).startsFirstTank)
     }
 
     @Test("stepAppeared reports the page with the entry point and changes nothing")
@@ -1955,15 +1660,15 @@ extension PaywallFeatureTests {
         ])
     }
 
-    /// The back arrow returns to the page before, on any page but the first, and the arrival it
-    /// causes says it came from ahead: a return to a page already counted is not a new stage of
-    /// the funnel, and a drop-off curve reads the forward arrivals. The tap itself is untracked,
-    /// as Continue is.
+    /// The back arrow returns to the page before - only the walk page after the carousel has
+    /// one - and the arrival it causes says it came from ahead: a return to a page already
+    /// counted is not a new stage of the funnel, and a drop-off curve reads the forward arrivals.
+    /// The tap itself is untracked, as Continue is.
     @Test("back returns to the page before, and the arrival says which way the reader went")
     func backTappedReturnsToThePageBefore() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = Self.guided(entryPoint: .newTankGate)
-        initial.step = .trialOffer
+        initial.step = .walk
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
@@ -1974,10 +1679,9 @@ extension PaywallFeatureTests {
 
         await store.send(.backTapped) {
             $0.moveDirection = .back
-            $0.step = .walk
+            $0.step = .value
         }
-        await store.send(.stepAppeared(.walk))
-        await store.send(.backTapped) { $0.step = .value }
+        await store.send(.stepAppeared(.value))
         // Nothing behind the first page: the arrow is not drawn there, and a tap that got
         // through would change nothing.
         await store.send(.backTapped)
@@ -1988,21 +1692,44 @@ extension PaywallFeatureTests {
         await store.send(.stepAppeared(.walk))
 
         await store.finish()
-        let arrival = { (direction: String) in
+        let arrival = { (step: String, direction: String) in
             AnalyticsCommand.track(.init(id: .paywallStepViewed, properties: [
-                .step:         .string("walk"),
+                .step:         .string(step),
                 .direction:    .string(direction),
                 .entryPoint:   .string("new_tank_gate"),
                 .presentation: .string("guided"),
             ]))
         }
-        #expect(await recorder.commands == [arrival("back"), arrival("forward")])
+        #expect(await recorder.commands == [arrival("value", "back"), arrival("walk", "forward")])
+    }
+
+    /// The prices end the flow as Brainrot's do: a reader who has seen the plans goes forward or
+    /// nowhere. A back tap that got through anyway
+    /// changes nothing and reports nothing.
+    @Test("the prices have no way back")
+    func pricesHaveNoWayBack() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.guided(entryPoint: .newTankGate)
+        initial.step = .plans
+        #expect(initial.previousGuidedStep == nil)
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.backTapped)
+
+        await store.finish()
+        #expect(store.state.step == .plans)
+        #expect(await recorder.commands == [])
     }
 
     /// Whichever page a flow opens on has nothing behind it - the walk page on the launch gate
-    /// and on the tour's paywall, the carousel on the new-tank gate - and the prices always
-    /// have a page before them.
-    @Test("the first page has no page before it, whichever page that is")
+    /// and on the tour's paywall, the carousel on the new-tank gate - and neither do the prices,
+    /// by product call. Only the walk page after the carousel has a way back.
+    @Test("the first page and the prices have no page before them")
     func firstPageHasNothingBehindIt() throws {
         let gate = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
         #expect(gate.step == .walk)
@@ -2013,6 +1740,8 @@ extension PaywallFeatureTests {
         #expect(newTank.previousGuidedStep == nil)
         newTank.step = .walk
         #expect(newTank.previousGuidedStep == .value)
+        newTank.step = .plans
+        #expect(newTank.previousGuidedStep == nil)
 
         let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
         var tour = PaywallFeature.State(
@@ -2023,38 +1752,7 @@ extension PaywallFeatureTests {
         #expect(tour.step == .walk)
         #expect(tour.previousGuidedStep == nil)
         tour.step = .plans
-        #expect(tour.previousGuidedStep == .trialReminder)
-    }
-
-    /// A reader who went back from the prices to the reminder and is then told the week is
-    /// used is moved on to the prices again - forward, whichever way they last moved, so the
-    /// prices slide in the way a Continue would bring them.
-    @Test("a page taken away moves the reader forward, whichever way they last moved")
-    func withdrawnPageMovesForward() async {
-        var initial = Self.guided()
-        initial.productInfos = [:]
-        initial.priceLoadState = .loading
-        initial.step = .plans
-        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
-        let store = TestStore(initialState: initial) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = InertAnalyticsService()
-        }
-
-        await store.send(.backTapped) {
-            $0.moveDirection = .back
-            $0.step = .trialReminder
-        }
-        await store.send(.productsResponse(.success(usedTrial))) {
-            $0.productInfos = Dictionary(usedTrial.map { ($0.plan, $0) }, uniquingKeysWith: { first, _ in first })
-            $0.priceLoadState = .loaded
-            $0.moveDirection = .forward
-            $0.step = .plans
-        }
-
-        await store.finish()
+        #expect(tour.previousGuidedStep == nil)
     }
 }
 
@@ -2345,10 +2043,10 @@ extension PaywallFeatureTests {
 
         let state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
 
-        #expect(state.guidedSteps == [.walk, .trialOffer, .trialReminder, .plans])
+        #expect(state.guidedSteps == [.walk, .plans])
         #expect(state.step == .walk)
-        // The walk page leads to the free week.
-        #expect(state.nextGuidedStep == .trialOffer)
+        // The walk page leads to the prices.
+        #expect(state.nextGuidedStep == .plans)
         let chosen = try #require(state.chosenSpecies)
         #expect(chosen.id == "jellyfish")
         #expect(state.chosenJourneyID == Self.jellyfishWater)
@@ -2516,7 +2214,7 @@ extension PaywallFeatureTests {
     func noTourCompanionOpensOnTheWalk() {
         let state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
 
-        #expect(state.guidedSteps == [.walk, .trialOffer, .trialReminder, .plans])
+        #expect(state.guidedSteps == [.walk, .plans])
         #expect(state.step == .walk)
         #expect(state.chosenSpecies == nil)
         #expect(state.chosenJourneyID == nil)
@@ -2533,7 +2231,7 @@ extension PaywallFeatureTests {
         Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: "Pip")
 
         let beforeATank = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
-        #expect(beforeATank.guidedSteps == [.walk, .trialOffer, .trialReminder, .plans])
+        #expect(beforeATank.guidedSteps == [.walk, .plans])
         #expect(beforeATank.chosenSpecies?.id == "jellyfish")
         #expect(beforeATank.chosenJourneyID == Self.jellyfishWater)
         #expect(beforeATank.chosenName == "Pip")
@@ -2541,7 +2239,7 @@ extension PaywallFeatureTests {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         $lifetimeTanksStarted.withLock { $0 = 1 }
         let afterATank = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
-        #expect(afterATank.guidedSteps == [.walk, .trialOffer, .trialReminder, .plans])
+        #expect(afterATank.guidedSteps == [.walk, .plans])
         #expect(afterATank.chosenSpecies == nil)
         #expect(afterATank.chosenName == nil)
     }
@@ -2554,7 +2252,7 @@ extension PaywallFeatureTests {
         Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: "Pip")
 
         let newTank = PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
-        #expect(newTank.guidedSteps == [.value, .walk, .trialOffer, .trialReminder, .plans])
+        #expect(newTank.guidedSteps == [.value, .walk, .plans])
         #expect(newTank.step == .value)
         #expect(newTank.chosenSpecies == nil)
         #expect(newTank.chosenName == nil)
@@ -2575,7 +2273,7 @@ extension PaywallFeatureTests {
 
         let state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
 
-        #expect(state.guidedSteps == [.walk, .trialOffer, .trialReminder, .plans])
+        #expect(state.guidedSteps == [.walk, .plans])
         #expect(state.chosenSpecies == nil)
         #expect(state.chosenJourneyID == nil)
     }
@@ -2818,34 +2516,6 @@ extension PaywallFeatureTests {
         ])
     }
 
-    /// Lifetime has no monthly to fall back to - a pitch for a subscription is the
-    /// opposite of what a lifetime buyer came for.
-    @Test("cancelling Lifetime is not answered with a monthly pitch")
-    func lifetimeCancelShowsMessage() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .launchGate)
-        initial.selectedPlan = .lifetime
-        let store = TestStore(initialState: initial) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(purchase: .failure(SubscriptionError.cancelled))
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.subscribeTapped) { $0.isLoading = true }
-        await store.receive(\.purchaseComplete.failure) {
-            $0.isLoading = false
-            $0.errorMessage = .purchaseCancelled
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
-            .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
-        ])
-    }
-
     /// Accepting is one tap: the plan flips to monthly and the same `subscribeTapped` every
     /// other purchase goes through fires, so the guards, the loading state and the
     /// subscribe analytics are shared rather than duplicated. The acceptance event carries
@@ -2901,15 +2571,15 @@ extension PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.planSelected(.lifetime)) {
-            $0.selectedPlan = .lifetime
+        await store.send(.planSelected(.monthly)) {
+            $0.selectedPlan = .monthly
             $0.showsRecovery = false
         }
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallPlanSelected, properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(id: .paywallPlanSelected, properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
         ])
     }
 
@@ -3001,28 +2671,50 @@ extension PaywallFeatureTests {
 
 extension PaywallFeatureTests {
 
-    /// The line under the trial reminder page's headline is the one condition on its promise,
-    /// so it shows only once the read has said the condition fails: never asked, or declined.
-    /// Nothing before the read lands, when a line meant for a few readers would sit in front of
-    /// everybody.
-    @Test("the notifications-off line follows the read: nothing until it lands, then only while they are off")
-    func notificationsOffCaptionFollowsTheRead() {
+    /// The timeline's middle stop is the reminder's promise, so it makes it only while the app
+    /// can keep it: the reminder shows only if notifications are on when it comes due. Once the
+    /// read has said they are off - never asked, or declined - the stop names the last day a
+    /// cancellation costs nothing instead. Before the read lands it promises the reminder, which
+    /// is what most readers get: the tour's reminders page is where they allow notifications.
+    @Test("the timeline promises the reminder until the read says notifications are off")
+    func timelineReminderFollowsTheRead() {
         var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
-        #expect(!state.showsNotificationsOffCaption)
+        #expect(state.plansTimeline == .freeWeek(remindsYou: true))
 
         state.notificationAuthorization = .authorized
-        #expect(!state.showsNotificationsOffCaption)
+        #expect(state.plansTimeline == .freeWeek(remindsYou: true))
 
         state.notificationAuthorization = .denied
-        #expect(state.showsNotificationsOffCaption)
+        #expect(state.plansTimeline == .freeWeek(remindsYou: false))
 
         state.notificationAuthorization = .notDetermined
-        #expect(state.showsNotificationsOffCaption)
+        #expect(state.plansTimeline == .freeWeek(remindsYou: false))
     }
 
-    /// Only the guided flow has the trial reminder page, so only its `.onLoad` asks - last, after
-    /// the week of steps, the prices and the entitlement - and whatever it hears is what the
-    /// caption follows.
+    /// The free week is the yearly plan's, so a reader who picks Monthly is shown how Monthly
+    /// renews, and an Apple ID that has used its week how the year renews. The page lays every
+    /// offered plan's timeline out hidden, to hold the slot's height while the cards are tapped,
+    /// so each has to be the one picking that plan would show.
+    @Test("the timeline follows the picked plan and the trial")
+    func timelineFollowsThePlanAndTheTrial() {
+        var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
+        state.productInfos = SubscriptionProductInfo.mocksByPlan
+        #expect(state.plansTimeline == .freeWeek(remindsYou: true))
+        #expect(state.plansTimeline(for: .monthly) == .renewing(.month))
+
+        state.selectedPlan = .monthly
+        #expect(state.plansTimeline == .renewing(.month))
+        #expect(state.plansTimeline(for: .yearly) == .freeWeek(remindsYou: true))
+
+        state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
+        #expect(state.plansTimeline(for: .yearly) == .renewing(.year))
+        state.selectedPlan = .yearly
+        #expect(state.plansTimeline == .renewing(.year))
+    }
+
+    /// Only the guided flow asks whether notifications are on - last on its `.onLoad`, after the
+    /// week of steps, the prices and the entitlement - and whatever it hears is what the
+    /// timeline follows.
     @Test("the guided flow's onLoad reads whether notifications are on",
           arguments: [NotificationAuthorization.notDetermined, .denied, .authorized])
     func guidedOnLoadReadsNotifications(authorization: NotificationAuthorization) async {
@@ -3049,11 +2741,11 @@ extension PaywallFeatureTests {
         }
 
         await store.finish()
-        #expect(store.state.showsNotificationsOffCaption == (authorization != .authorized))
+        #expect(store.state.plansTimeline == .freeWeek(remindsYou: authorization == .authorized))
     }
 
-    /// The standard sheet has no trial reminder page, so it has no question to ask: the
-    /// unimplemented service fails the test if its `.onLoad` reaches for it.
+    /// The standard sheet, which no gate opens, keeps the timeline's optimistic answer rather
+    /// than asking: the unimplemented service fails the test if its `.onLoad` reaches for it.
     @Test("the standard sheet's onLoad never reads notifications")
     func standardOnLoadLeavesNotificationsAlone() async {
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
@@ -3117,8 +2809,8 @@ extension PaywallFeatureTests {
     }
 
     /// A purchase that starts no free week has nothing to remind anybody of: the monthly plan
-    /// has no trial, Lifetime is no subscription, and a yearly plan bought by somebody whose
-    /// free week is used up is charged today. None of them reaches the notification service -
+    /// has no trial, and a yearly plan bought by somebody whose free week is used up is charged
+    /// today. None of them reaches the notification service -
     /// or the clock, which only the reminder's arithmetic reads. Neither is overridden here, so
     /// either one being reached fails the test.
     @Test("a purchase that starts no free week queues nothing", arguments: NoFreeWeek.allCases)
@@ -3151,14 +2843,12 @@ extension PaywallFeatureTests {
 
     enum NoFreeWeek: String, CaseIterable, Sendable {
         case monthly
-        case lifetime
         /// The yearly plan for somebody whose Apple ID has had its free week.
         case yearlyWithTheWeekUsed
 
         var plan: SubscriptionPlan {
             switch self {
             case .monthly:               .monthly
-            case .lifetime:              .lifetime
             case .yearlyWithTheWeekUsed: .yearly
             }
         }
@@ -3167,8 +2857,6 @@ extension PaywallFeatureTests {
             switch self {
             case .monthly:
                 Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_791_600_000)))
-            case .lifetime:
-                .lifetime
             case .yearlyWithTheWeekUsed:
                 Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_820_500_000)))
             }
@@ -3176,8 +2864,8 @@ extension PaywallFeatureTests {
     }
 
     /// A restore or a redeemed code can land on a free week that is already running, and
-    /// neither queues anything: the reminder is the promise the trial reminder page makes about
-    /// the week a purchase starts. A week started on another device carries its reminder there.
+    /// neither queues anything: the reminder is the promise the prices page's timeline makes
+    /// about the week a purchase starts. A week started on another device carries its reminder there.
     @Test("a restore that finds a free week running queues no reminder")
     func restoreQueuesNoReminder() async {
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)) {
@@ -3289,12 +2977,11 @@ extension PaywallFeatureTests {
     }
 }
 
-// MARK: - The plan under the prices' headline
+// MARK: - The reader's week
 
 /// The reader's week, read first on `.onLoad`: drawn by the walk page beside the plan it sets
-/// (`PaywallWalkPage`), and said by the prices page's hero as that plan and what it buys
-/// (`PaywallPlansHero`). It was the walking card over the prices earlier in 3.0.0; the read is
-/// the same.
+/// (`PaywallWalkPage`). The prices page said it again under its headline earlier in 3.0.0; the
+/// read is the same.
 extension PaywallFeatureTests {
 
     /// Six recorded days averaging 4,300 and one with nothing on it.
@@ -3315,7 +3002,7 @@ extension PaywallFeatureTests {
             PaywallFeature()
         } withDependencies: {
             $0.healthKitService = history
-            // Read on the guided flow's `.onLoad` after the week, for the trial reminder page.
+            // Read on the guided flow's `.onLoad` after the week, for the prices page's timeline.
             $0.notificationsService = StubNotifications(authorization: .denied)
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
@@ -3444,10 +3131,11 @@ extension PaywallFeatureTests {
     // page makes of it is `PaywallWalkComparisonTests`'.
 }
 
-// MARK: - The prices page's hero
+// MARK: - The prices page's companion
 
-/// The band over the prices: the companion the reader chose, in its tank, beside a headline in
-/// its name - and, on the yearly row under it, the figures composed from StoreKit's numbers.
+/// The companion the reader chose, as the prices page's wall and the walk page draw it - the
+/// prices' headline names nobody: it is Brainrot's, "Choose your Pixfin Plan", for every reader -
+/// and the yearly card's big figure, composed from StoreKit's numbers.
 ///
 /// Built on states handed their companion directly, so nothing here writes the tour's answers
 /// and the cases cannot seed one another.
@@ -3463,57 +3151,26 @@ extension PaywallFeatureTests {
         )
     }
 
-    /// StoreKit's answer for an Apple ID that has used the yearly plan's free week.
-    private static let trialUsed: [SubscriptionPlan: SubscriptionProductInfo] = {
-        var infos = SubscriptionProductInfo.mocksByPlan
-        infos[.yearly] = infos[.yearly]?.withTrialAvailable(false)
-        return infos
-    }()
-
-    @Test("a tour's companion leads the prices in its name, and the free week is what they offer")
-    func heroNamesTheToursCompanion() throws {
-        var state = try Self.tourPaywall("jellyfish", name: "Pip")
-        state.productInfos = SubscriptionProductInfo.mocksByPlan
-        #expect(state.plansHeadline == .freeWeek(name: "Pip"))
+    @Test("the tour's companion is the one the wall holds still and the walk page draws")
+    func pagesDrawTheToursCompanion() throws {
+        let state = try Self.tourPaywall("jellyfish", name: "Pip")
+        #expect(state.chosenSpecies?.id == "jellyfish")
         #expect(state.drawnCompanion?.id == "jellyfish")
     }
 
-    /// Every mention of the free week withdraws together, the headline with them: an Apple ID
-    /// that has used its week is never invited to start one.
-    @Test("an Apple ID that has used its free week is asked to walk with the companion instead")
-    func heroWithoutTheTrialWalksWithTheCompanion() throws {
-        var state = try Self.tourPaywall("jellyfish", name: "Pip")
-        state.productInfos = Self.trialUsed
-        #expect(state.plansHeadline == .walkWith(name: "Pip"))
-    }
-
-    /// Optimistic, as `showsTrial` is: nothing but StoreKit saying the week is used takes it
-    /// away, so a fetch still out, or one that failed, keeps the offer.
-    @Test("before StoreKit answers, and when it could not, the free week is still offered")
-    func heroOffersTheWeekUntilToldOtherwise() throws {
-        var state = try Self.tourPaywall("jellyfish", name: "Pip")
-        #expect(state.plansHeadline == .freeWeek(name: "Pip"))
-        state.priceLoadState = .failed
-        #expect(state.plansHeadline == .freeWeek(name: "Pip"))
-    }
-
-    /// A species name would need an article agreeing with it in five languages, so a reader
-    /// without a name the tour gave gets the headline without one - and one who chose nobody
-    /// sees page one's betta in the tank, as on the trial offer.
-    @Test("a gate's reader has no name to say, and with nobody chosen the tank holds page one's betta")
-    func heroWithoutANameOrAChoice() {
-        var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided, companion: nil)
-        #expect(state.plansHeadline == .freeWeek(name: nil))
+    /// With nobody chosen the wall features nobody, while the walk page's tank holds page one's
+    /// betta.
+    @Test("with nobody chosen the wall features nobody, and the walk page draws page one's betta")
+    func pagesWithoutAChoice() {
+        let state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided, companion: nil)
+        #expect(state.chosenSpecies == nil)
         #expect(state.drawnCompanion?.id == PaywallFeature.standInSpeciesID)
-
-        state.productInfos = Self.trialUsed
-        #expect(state.plansHeadline == .walkWith(name: nil))
     }
 
-    /// A creature chosen on the new-tank gate's carousel is the one the hero draws, with no name
-    /// to say: nobody has named it yet.
-    @Test("a creature chosen on the carousel is the one the hero draws, without a name")
-    func heroFollowsTheCarouselsChoice() async throws {
+    /// A creature chosen on the new-tank gate's carousel is the one the wall features and the
+    /// walk page draws.
+    @Test("a creature chosen on the carousel is the one the pages draw")
+    func pagesFollowTheCarouselsChoice() async throws {
         let octopus = try #require(CreatureCarouselRoster.species(id: "octopus"))
         let store = TestStore(initialState: PaywallFeature.State(
             entryPoint: .newTankGate,
@@ -3531,12 +3188,11 @@ extension PaywallFeatureTests {
             $0.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "octopus")
         }
         #expect(store.state.drawnCompanion?.id == "octopus")
-        #expect(store.state.plansHeadline == .freeWeek(name: nil))
 
         await store.finish()
     }
 
-    // MARK: The yearly row's composed prices
+    // MARK: The yearly card's price a month
 
     /// A US storefront's style, pinned so the figures do not follow the test machine's region.
     private static let usStyle = Decimal.FormatStyle.Currency(code: "USD", locale: Locale(identifier: "en_US"))
@@ -3552,12 +3208,12 @@ extension PaywallFeatureTests {
         )
     }
 
-    /// $29.99 is $2.4992 a month, which the storefront's style rounds to the cent - up, here, so
+    /// $44.99 is $3.7492 a month, which the storefront's style rounds to the cent - up, here, so
     /// the figure never undersells what a month costs by more than half a cent.
     @Test("the yearly price a month is the year's price over twelve, rounded by the product's own style")
     func perMonthPriceIsTheYearOverTwelve() throws {
-        let yearly = try Self.product(.yearly, "$29.99")
-        #expect(PaywallFeature.monthlyEquivalent(of: yearly) == "$2.50")
+        let yearly = try Self.product(.yearly, "$44.99")
+        #expect(PaywallFeature.monthlyEquivalent(of: yearly) == "$3.75")
 
         // Another storefront keeps its own conventions: the figure comes out in the same format
         // StoreKit gave the yearly price, whatever the device's region.
@@ -3573,20 +3229,19 @@ extension PaywallFeatureTests {
         #expect(PaywallFeature.monthlyEquivalent(of: euroYearly) == expected)
     }
 
-    /// Each figure is composed from one product, and is nothing until that product has landed:
-    /// never a made-up number while the prices load, or after a fetch that failed.
-    @Test("the price a month waits for the yearly product, and the struck comparison for the monthly one")
-    func composedPricesWaitForTheirProducts() throws {
+    /// Composed from the yearly product alone, and nothing until it has landed: never a made-up
+    /// number while the prices load or after a fetch that failed, and never from the monthly
+    /// product, whose card shows its own price.
+    @Test("the price a month waits for the yearly product")
+    func perMonthPriceWaitsForTheYearlyProduct() throws {
         var state = PaywallFeature.State(entryPoint: .launchGate)
         #expect(state.yearlyPerMonthPrice == nil)
-        #expect(state.yearlyComparisonPrice == nil)
 
-        state.productInfos[.yearly] = try Self.product(.yearly, "$29.99")
-        #expect(state.yearlyPerMonthPrice == "$2.50")
-        #expect(state.yearlyComparisonPrice == nil)
+        state.productInfos[.monthly] = try Self.product(.monthly, "$9.99")
+        #expect(state.yearlyPerMonthPrice == nil)
 
-        state.productInfos[.monthly] = try Self.product(.monthly, "$4.99")
-        #expect(state.yearlyComparisonPrice == "$59.88")
+        state.productInfos[.yearly] = try Self.product(.yearly, "$44.99")
+        #expect(state.yearlyPerMonthPrice == "$3.75")
     }
 }
 

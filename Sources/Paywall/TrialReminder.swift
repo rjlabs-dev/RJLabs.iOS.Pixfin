@@ -3,8 +3,8 @@ import Foundation
 import Models
 
 /// The reminder a free week's purchase queues: "Your free week ends in 2 days", at the reader's
-/// walk time on the trial's fifth day. The trial reminder page (`PaywallTrialReminderPage`)
-/// promises it before the prices; this is the promise kept.
+/// walk time on the trial's fifth day. The prices page's timeline promises it ("In 5 days - We
+/// remind you", `PaywallPlansTimeline`) while notifications are on; this is the promise kept.
 ///
 /// **Why this push can keep its promise when the tank-completion push could not.** That one had
 /// to fire from a process iOS relaunched in the background, which is the thing iOS is least
@@ -14,15 +14,15 @@ import Models
 ///
 /// **When it comes.** At the reader's walk time (10:00 without one), on the latest day that
 /// still leaves two days before the free week ends. That is the trial's fifth day - the "In 5
-/// days" on the page's timeline - whatever time of day the week began, and it always leaves at
-/// least 23 hours before the deadline it states.
+/// days" on the prices page's timeline - whatever time of day the week began, and it always
+/// leaves at least 23 hours before the deadline it states.
 ///
 /// **The deadline is a day before the week ends, rounded down to the hour.** Apple charges for
 /// a renewal within the last 24 hours of a period, and a cancellation only avoids the charge
-/// made at least 24 hours before the end - which the auto-renewal disclosure on the prices page
-/// says too. So a reminder naming the end itself would promise a cancellation that could
-/// already be too late, and nothing is charged before the deadline it names, which is what
-/// "Nothing is charged until then" claims. Rounded down so it reads "3:00 PM" rather than the
+/// made at least 24 hours before the end - which is why the prices page's timeline, with
+/// notifications off, names the sixth day as the last free one. So a reminder naming the end
+/// itself would promise a cancellation that could already be too late, and nothing is charged
+/// before the deadline it names, which is what "Nothing is charged until then" claims. Rounded down so it reads "3:00 PM" rather than the
 /// minute the purchase happened to land on, and rounding down only ever makes it earlier.
 ///
 /// **Its copy is resolved here, in the app's language, and baked into the request** - the walk

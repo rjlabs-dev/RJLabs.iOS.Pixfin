@@ -146,28 +146,28 @@ struct PaywallWalkComparison: Equatable {
 /// carousel.
 /// The reader's week beside their plan, their companion's tank between the two, a headline naming
 /// where the plan goes, three rows showing what walking with the companion looks like, and the
-/// research behind the target - then Continue, which leads on to the free week, or to the prices
-/// once the week is used.
+/// research behind the target - then Continue, which leads on to the prices.
 ///
 /// **Brainrot's first paywall page, with the reader's own numbers.** Its before-and-after is a
 /// claim about what the app will do; this one is the reader's real week against the plan the tour
 /// already showed them, and its proof is the study the plan's target comes from rather than a
 /// review count, which Pixfin has none of to show and would not invent.
 ///
-/// **It names no price.** The price is two pages on, past the free week and its reminder.
+/// **It names no price.** The price is the next page.
 ///
-/// **Laid out as one block centred in the page** above the pinned Continue, as the trial pages
-/// are, and scrolled where the text size makes it taller than the page.
+/// **Laid out as one block centred in the page** above the pinned Continue, as the tour's commit
+/// page is, and scrolled where the text size makes it taller than the page.
 struct PaywallWalkPage: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
     var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
     let reduceMotion: Bool
     /// The height of the screen the paywall fills, measured outside the pages: what sizes the
-    /// trial offer's tank, which the card draws smaller (`PaywallWalkComparisonCard.waterSide`).
+    /// companion's tank as the carousel draws it, which the card draws smaller
+    /// (`PaywallWalkComparisonCard.waterSide`).
     let screenHeight: CGFloat
 
-    /// What the trial offer's tank's side is rounded to (`CreatureCarouselGeometry.side`).
+    /// What that tank's side is rounded to (`CreatureCarouselGeometry.side`).
     ///
     /// Not `private`: a private stored property can make the memberwise initializer private
     /// too, out of reach of the flow that builds the page.
@@ -181,8 +181,8 @@ struct PaywallWalkPage: View {
         /// The block's widest, on an iPad: a card of two short columns stretched across a 13-inch
         /// page would be mostly empty glass.
         static let maxContentWidth: CGFloat = 540
-        /// The rows' pictures: a little smaller than the prices page's benefit rows, so the whole
-        /// page stands on one screen of the commoner phones.
+        /// The rows' pictures: small enough that the whole page stands on one screen of the
+        /// commoner phones.
         static let rowTileSide: CGFloat = 52
     }
 
@@ -308,14 +308,14 @@ struct PaywallWalkPage: View {
         return Text("Paywall.Walk.Growth.Title.NoName", bundle: .module)
     }
 
-    /// "At your pace, it grows up in about 8 days." - the days `StepPace` names, the phrase the
-    /// prices page's hero says them in. Without a week to say them from, or past two weeks, it says
-    /// how the growing happens instead of a number that would discourage.
+    /// "At your pace, it grows up in about 8 days." - the days `StepPace` names, in the words the
+    /// onboarding plan page uses. Without a week to say them from, or past two weeks, it says how
+    /// the growing happens instead of a number that would discourage.
     private var growthBody: Text {
         guard let days = comparison.daysToGrowUp else {
             return Text("Paywall.Walk.Growth.Body.Unhurried", bundle: .module)
         }
-        let inDays = Text("Paywall.Plans.Hero.Days \(days)", bundle: .module)
+        let inDays = Text("Paywall.Walk.Growth.Days \(days)", bundle: .module)
         return Text("Paywall.Walk.Growth.Body \(inDays)", bundle: .module)
     }
 
@@ -354,8 +354,9 @@ struct PaywallWalkPage: View {
 
     // MARK: The pinned bar
 
-    /// Continue, which leads on and buys nothing, over "Have a code? Redeem it". No chosen creature's
-    /// disc on the button, the trial offer's rule: the tank above is that creature already.
+    /// Continue, which leads on and buys nothing, over the paywall's small print: Terms, Privacy
+    /// and a code. No chosen creature's disc on the button: the tank above is that creature
+    /// already.
     private var bar: some View {
         VStack(spacing: 16) {
             // Accent-tinted, like every primary control in the paywall presentation.
@@ -367,11 +368,14 @@ struct PaywallWalkPage: View {
             .glassButtonStyle(tint: .accentColor)
             .accessibilityIdentifier(AccessibilityID.Paywall.walkContinue)
 
-            // Here as on the carousel: the first page is where most people leave, and anyone
-            // holding a code is shown this flow.
-            PaywallRedeemCodeButton(
+            // Here rather than under the prices, so the prices page ends on its button as
+            // Brainrot's does: every gate passes this page on its way to the price, which is
+            // where Apple asks for the links to the Terms and the Privacy Policy. The code link
+            // was here already: the first page is where most people leave, and anyone holding a
+            // code is shown this flow.
+            PaywallSmallPrint(
                 store: store,
-                accessibilityIdentifier: AccessibilityID.Paywall.walkRedeemCode
+                redeemAccessibilityIdentifier: AccessibilityID.Paywall.walkRedeemCode
             )
         }
         .padding(.horizontal, CreatureCarouselTankLayout.Metrics.horizontalMargin)
@@ -393,11 +397,12 @@ struct PaywallWalkPage: View {
 /// it inside that: at the far end of its float it comes about as near the glass as the
 /// carousel's still creature rests.
 ///
-/// **It does not answer a tap**, where the trial offer's companion does: the tank's reactions are
+/// **It does not answer a tap**, where the tank's own creature does: the tank's reactions are
 /// sized for a tank several times this one - a dart travels 80 pt, most of this one's width -
 /// and would carry the creature out of the glass.
 ///
-/// **Its water is the trial offer's, seen smaller** (`waterSide`), with a few particles always
+/// **Its water is the companion's tank as the carousel draws it, seen smaller** (`waterSide`) -
+/// the tank the tour's commit page fills just before the paywall - with a few particles always
 /// lit. At their own size the standard priced a tank this small at less than one particle, so
 /// the water stood empty around the creature.
 ///
@@ -413,8 +418,8 @@ struct PaywallWalkComparisonCard: View {
     let companion: Species?
     let isReading: Bool
     let reduceMotion: Bool
-    /// The side of the trial offer's tank, the one this card's pictures: its water is drawn at
-    /// that size and seen at the card's (`CreatureCarouselTank`'s `waterSide`).
+    /// The side of the companion's tank as the carousel draws it, the one this card pictures: its
+    /// water is drawn at that size and seen at the card's (`CreatureCarouselTank`'s `waterSide`).
     let waterSide: CGFloat
 
     enum Metrics {

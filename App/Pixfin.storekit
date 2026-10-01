@@ -60,7 +60,7 @@
               "subscriptionPeriod": "P1M"
             }
           ],
-          "displayPrice": "29.99",
+          "displayPrice": "44.99",
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "5A6FE4D5-8B24-41AA-99A9-6331C8A94028",
@@ -85,7 +85,7 @@
         {
           "adHocOffers": [],
           "codeOffers": [],
-          "displayPrice": "4.99",
+          "displayPrice": "9.99",
           "familyShareable": false,
           "groupNumber": 2,
           "internalID": "A909CF21-DB1B-4A4E-8A20-2A7B7C2BBE65",

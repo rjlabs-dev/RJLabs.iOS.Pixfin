@@ -1,906 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Paywall.Benefit.Encyclopedias.Body": {
-      "comment": "Benefit row body - Encyclopedias. One row of the paywall's benefit list: a preview tile, the title above ('Get to know your companion'), and this body. Three real facts, then the reader's own creature: the giant squid's eyes the size of dinner plates (the squid is the tile beside this row), the octopus's three hearts and male seahorses that carry and give birth to the young. Each one is stated in the species' own encyclopedia entry, so the line promises nothing the app does not show - keep any replacement fact to that rule. 'Yours' is the reader's companion from the title, so it takes the gender of the companion word there.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Augen so groß wie Teller, drei Herzen, Papas, die schwanger werden: Finde heraus, was deinen so besonders macht."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eyes as big as dinner plates, three hearts, dads who give birth: find out what makes yours special."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ojos grandes como platos, tres corazones, papás que dan a luz: descubre qué hace especial al tuyo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Des yeux grands comme des assiettes, trois cœurs, des papas qui accouchent : découvrez ce qui rend le vôtre unique."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Occhi grandi come piatti, tre cuori, papà che partoriscono: scopri cosa rende speciale il tuo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "お皿ほどの大きな目、3つの心臓、出産するお父さん。あなたの相棒には、どんな秘密があるかな？"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Olhos do tamanho de pratos, três corações, papais que dão à luz: descubra o que torna o seu especial."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "像餐盘一样大的眼睛、三颗心脏、会生宝宝的爸爸：来看看你的伙伴有什么特别之处。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "像餐盤一樣大的眼睛、三顆心臟、會生寶寶的爸爸：來看看你的夥伴有什麼特別之處。"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Encyclopedias.Title": {
-      "comment": "Benefit row title - Encyclopedias. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It frames the encyclopedias as getting to know the creature you are raising - tapping its name on the tank opens its species entry - and repeats the companion word from `Paywall.Benefit.Species.Title` on purpose, so the two rows bookend each other; use the same word here. Never shorten it to 'them': the nearest plural above is 'worlds', so it would read as getting to know the worlds.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lerne deinen Begleiter kennen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Get to know your companion"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conoce a tu compañero"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apprenez à connaître votre compagnon"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conosci meglio il tuo compagno"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "相棒のことをもっと知ろう"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conheça seu companheiro"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更了解你的伙伴"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更了解你的夥伴"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.IndieDeveloper.Body": {
-      "comment": "Benefit row body - Indie developer. The benefit list's last row. One sentence: the purchase supports the independent developer who makes the app.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Kauf unterstützt einen unabhängigen App-Entwickler."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your purchase supports an independent app developer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu compra apoya a un desarrollador independiente de apps."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre achat soutient un développeur indépendant d’apps."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo acquisto sostiene uno sviluppatore indipendente di app."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ご購入は、個人でアプリを作る開発者の支えになります。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sua compra apoia um desenvolvedor independente de apps."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的购买将支持一位独立 App 开发者。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的購買將支持一位獨立 App 開發者。"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.IndieDeveloper.Title": {
-      "comment": "Benefit row title - Indie developer. The benefit list's last row, and the one that is not something the subscription unlocks: it says who the money goes to. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unterstütze einen Indie-Entwickler"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Support an indie developer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apoya a un desarrollador indie"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Soutenez un développeur indépendant"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sostieni uno sviluppatore indie"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "個人開発者を応援"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apoie um desenvolvedor indie"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支持独立开发者"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支持獨立開發者"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Species.Body %lld": {
-      "comment": "Benefit row body - Species. Under the title 'Your walking companion': the three moments people get attached to a creature - choosing one, naming it, watching it grow up alongside them. All three are real: the species is picked when a tank starts, named on the next step, and every stretch of walking advances it a growth stage. The walking itself is the row above's (Paywall.Benefit.Walking.Body), so this one does not repeat 'every step'. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed. Refer to the creature in the singular - with the count in the same sentence, a plural pronoun would read as all of them - and where the language genders it, agree with the companion word in `Paywall.Benefit.Species.Title`.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wähle einen von %lld, gib ihm einen Namen und sieh zu, wie er mit dir heranwächst."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pick one of %lld, give it a name, and watch it grow up with you."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige uno de los %lld, ponle nombre y míralo crecer contigo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez-en un parmi %lld, donnez-lui un nom et regardez-le grandir avec vous."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegline uno tra %lld, dagli un nome e guardalo crescere insieme a te."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld種類から相棒を選んで名前をつけ、あなたと一緒に育っていく姿を見守ろう。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escolha um entre %lld, dê um nome a ele e veja-o crescer com você."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从 %lld 种中挑一个，给它起个名字，看它陪你一起长大。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "從 %lld 種中挑一個，給牠起個名字，看牠陪你一起長大。"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Species.Title": {
-      "comment": "Benefit row title - Species. The second row of the paywall's benefit list, under the walking row ('Walk more, every day'): a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It names the creature as the companion that walks with you, not as a collection; the body below carries the species count. Use the language's usual verb for walking, the one the rest of the app uses.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Begleiter beim Gehen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your walking companion"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu compañero de caminata"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre compagnon de marche"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo compagno di camminate"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "あなたと歩く相棒"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu companheiro de caminhada"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "陪你走路的伙伴"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "陪你走路的夥伴"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Stats.Body": {
-      "comment": "Benefit row body - Stats. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktivitätskalender, persönliche Bestwerte und Becken-Rekorde."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activity calendar, personal bests and tank records."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendario de actividad, récords personales y récords de acuarios."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendrier d’activité, records personnels et records d’aquarium."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendario delle attività, record personali e record degli acquari."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アクティビティカレンダー、自己ベスト、水槽の記録。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendário de atividade, recordes pessoais e recordes de aquários."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "活动日历、个人最佳与鱼缸纪录。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "活動日曆、個人最佳與魚缸紀錄。"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Stats.Title": {
-      "comment": "Benefit row title - Stats. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erweiterte Statistiken"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Advanced stats"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estadísticas avanzadas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Statistiques avancées"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Statistiche avanzate"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "詳しい統計"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estatísticas avançadas"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "高级统计"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "進階統計"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Themes.Body": {
-      "comment": "Benefit row body - Themes. One row of the paywall's benefit list: a preview tile, the title above ('Worlds to explore together'), and this body. The five biomes and nothing else - no count in front: the list is the count, and 'All 5' read as inventory under the title. Freshwater is on the list because the subscription unlocks it too - nothing in the app is free any more. List the biomes in the order of the colour bands on the tile beside this text, top to bottom: Freshwater, Amazon, Tropical Reef, Satoyama, Deep Sea. The bands come from the theme order in code and this sentence does not, so reorder it by hand if that order changes, and add a name by hand if a biome is added. Name each biome as the theme picker does (`ThemePicker.Theme.<Biome>.Name`). Satoyama is marked as Japanese because outside Japan the word explains nothing, and this row, unlike the theme picker and the section headers, shows it without the kanji or a 'Japanese countryside' subtitle. en and de give Deep Sea its own article so the genitive on Satoyama cannot read as covering it too, and es uses the adjective (`Satoyama japonés`) rather than its App Store listing's `de Japón` for the same reason.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Süßwasser, Amazonas, Tropisches Riff, Japans Satoyama-Landschaft und die Tiefsee."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Freshwater, the Amazon, Tropical Reef, Japan's Satoyama countryside and the Deep Sea."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agua dulce, Amazonas, Arrecife tropical, Satoyama japonés y Abismo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eau douce, Amazonie, Récif tropical, Satoyama japonais et Abysses."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acqua dolce, Amazzonia, Barriera corallina, Satoyama giapponese e Abissi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "淡水、アマゾン川、サンゴ礁、日本の里山、そして深海。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Água Doce, Amazônia, Recife Tropical, Satoyama japonês e Mar Profundo."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "淡水、亚马逊河、热带珊瑚礁、日本的里山与深海。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "淡水、亞馬遜河、熱帶珊瑚礁、日本的里山與深海。"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Themes.Title": {
-      "comment": "Benefit row title - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It carries on from the 'Your walking companion' row two above it (the widget-and-watch row sits between them): who comes with you, then the worlds you explore together; the body lists the biomes themselves. Say worlds rather than biomes, and never name a premium set - nothing in the app is free any more, so a premium title would imply a free set that does not exist. Use the language's everyday verb for exploring a place.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gemeinsam Welten entdecken"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Worlds to explore together"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mundos para explorar juntos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Des mondes à explorer ensemble"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mondi da esplorare insieme"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "いっしょに探検する世界"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mundos para explorar juntos"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一起探索的世界"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一起探索的世界"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Walking.Body": {
-      "comment": "Benefit row body - Walking. Under 'Walk more, every day': why the app makes walking stick - every step grows the reader's creature, so there is always a reason to head out. One sentence. Use the companion word from Paywall.Benefit.Species.Title for the creature, and an everyday phrase for going for a walk.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeder Schritt lässt deinen Begleiter wachsen – so hast du immer einen Grund für einen Spaziergang."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every step you take grows your companion, so there's always a reason to go for a walk."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada paso que das hace crecer a tu compañero, así que siempre tienes un motivo para salir a caminar."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chaque pas que vous faites fait grandir votre compagnon : vous avez toujours une bonne raison d’aller marcher."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ogni passo che fai fa crescere il tuo compagno, così hai sempre un motivo per uscire a camminare."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歩くたびに相棒が育つから、散歩に出かける理由がいつもある。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada passo que você dá faz seu companheiro crescer, então sempre há um motivo para dar uma caminhada."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你走的每一步都会让伙伴长大，所以总有出门走走的理由。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你走的每一步都會讓夥伴長大，所以總有出門走走的理由。"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Walking.Title": {
-      "comment": "Benefit row title - Walking. The first row of the paywall's benefit list, and so the first thing under the prices that says what the subscription is for: walking more. A preview tile (a walking figure over a steps bar), this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It echoes the first line of onboarding's first headline ('Walk more.', Onboarding.Concept.Tank.Headline), so use the same words for walking.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeden Tag mehr Schritte"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Walk more, every day"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camina más cada día"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marchez plus, chaque jour"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cammina di più, ogni giorno"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "毎日、もっと歩こう"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Caminhe mais, todos os dias"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每天多走一点"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每天多走一點"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.WidgetAndWatch.Body": {
-      "comment": "Benefit row body - Widget and Apple Watch. Under 'Your progress at a glance': a home-screen widget and an Apple Watch app both show the reader's creature and how far their walking has taken it. Keep 'Apple Watch' untranslated and use your platform's own words for the Home Screen and for a widget. Use the companion word from Paywall.Benefit.Species.Title. One sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Widget auf deinem Home-Bildschirm und eine App für deine Apple Watch zeigen deinen Begleiter und deinen Fortschritt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A home-screen widget and an Apple Watch app show your companion and your walking progress."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un widget en tu pantalla de inicio y una app para Apple Watch muestran a tu compañero y tu progreso."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un widget sur votre écran d’accueil et une app pour Apple Watch affichent votre compagnon et vos progrès."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un widget sulla schermata Home e un’app per Apple Watch mostrano il tuo compagno e i tuoi progressi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ホーム画面のウィジェットと Apple Watch アプリに、相棒と進み具合が表示されます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um widget na tela de início e um app para Apple Watch mostram seu companheiro e seu progresso."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "主屏幕小组件和 Apple Watch App 会显示你的伙伴和走路进度。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "主畫面小工具和 Apple Watch App 會顯示你的夥伴和走路進度。"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.WidgetAndWatch.Title": {
-      "comment": "Benefit row title - Widget and Apple Watch. A preview tile (a small home-screen widget with a watch beside it), this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It says what the two are for - seeing how the walking is going without opening the app - rather than naming them; the body names them.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Fortschritt auf einen Blick"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your progress at a glance"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu progreso de un vistazo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos progrès en un coup d’œil"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I tuoi progressi a colpo d’occhio"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "進み具合がひと目でわかる"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu progresso de relance"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "进度一目了然"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "進度一目瞭然"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Privacy": {
-      "comment": "Footer link to the privacy policy",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datenschutzrichtlinie"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privacy Policy"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Política de privacidad"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Politique de confidentialité"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Informativa sulla privacy"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プライバシーポリシー"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Política de Privacidade"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隐私政策"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隱私政策"
-          }
-        }
-      }
-    },
     "Paywall.CTA.RedeemCode": {
       "comment": "Redeem link: opens Apple's offer-code sheet. Drawn under Continue on the guided flow's first page and directly under the Restore link, and phrased like it - a question, then the action - so the two read as the same kind of control. Keep it short and plain: to someone without a code it must not read as a hint that a discount exists.",
       "extractionState": "manual",
@@ -961,486 +61,6 @@
         }
       }
     },
-    "Paywall.CTA.Relief.Lifetime": {
-      "comment": "Line directly under the subscribe CTA when the Lifetime plan is selected - there is nothing to cancel, so it says the thing a lifetime buyer came for",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einmal zahlen · Kein Abo"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pay once · No subscription"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pago único · Sin suscripción"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paiement unique · Sans abonnement"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pagamento unico · Nessun abbonamento"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "買い切り・サブスクリプションなし"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pagamento único · Sem assinatura"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一次付费 · 无需订阅"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一次付費 · 無需訂閱"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Relief.Recurring": {
-      "comment": "Line directly under the subscribe CTA for a recurring plan with no trial on offer (monthly, or yearly once the trial is used up)",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Bindung · Jederzeit kündbar"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No commitment · Cancel anytime"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin compromiso · Cancela cuando quieras"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sans engagement · Résiliable à tout moment"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun vincolo · Annulla quando vuoi"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "契約の縛りなし・いつでも解約可能"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sem compromisso · Cancele quando quiser"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无需承诺 · 随时取消"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "不綁約 · 隨時取消"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Relief.Trial": {
-      "comment": "Line directly under the subscribe CTA when the yearly plan is selected and this Apple ID is still eligible for its free trial",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 Tage gratis testen · Keine Bindung · Jederzeit kündbar"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7-day free trial · No commitment · Cancel anytime"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 días de prueba gratis · Sin compromiso · Cancela cuando quieras"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 jours d’essai gratuit · Sans engagement · Résiliable à tout moment"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 giorni di prova gratuita · Nessun vincolo · Annulla quando vuoi"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7日間無料トライアル・契約の縛りなし・いつでも解約可能"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 dias de teste grátis · Sem compromisso · Cancele quando quiser"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 天免费试用 · 无需承诺 · 随时取消"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 天免費試用 · 不綁約 · 隨時取消"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Restore": {
-      "comment": "Restore link, directly under the plan rows. It leads with the question rather than the verb because the row it now sits in is a price list: a returning user scanning three prices needs to be told this line is not a fourth one. Apple requires the control be prominent; the question is what makes it findable rather than merely present.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schon abonniert? Kauf wiederherstellen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Already subscribed? Restore purchase"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Ya te suscribiste? Restaurar compra"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déjà abonné ? Restaurer l’achat"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hai già l’abbonamento? Ripristina l’acquisto"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すでに登録済みですか？購入を復元"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Já assinou? Restaurar compra"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已经订阅？恢复购买"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已經訂閱？回復購買"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Subscribe.Lifetime": {
-      "comment": "The paywall's purchase button when the one-time Lifetime plan is selected. It says what the tap does: buys Lifetime access, one payment and no subscription. Use the word the plan's own card uses for Lifetime (Paywall.Plan.Lifetime.Title). Keep it to one line on a phone (about 33 Latin characters).",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lifetime-Zugang kaufen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buy Lifetime access"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprar acceso de por vida"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acheter l’accès à vie"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acquista l’accesso a vita"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "買い切りで購入する"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprar acesso vitalício"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "购买终身版"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購買終身版"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Subscribe.Recurring": {
-      "comment": "The paywall's purchase button when a recurring plan is selected and no free trial is on offer: the monthly plan, or the yearly plan for an Apple ID that has already used its trial. It says what the tap does and nothing else - the plain word the platform uses for starting a subscription. The plan row above states the price and the line beneath says there is no commitment. Keep it to one line.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abonnieren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Subscribe"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suscribirse"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "S’abonner"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abbonati"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "登録する"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Assinar"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "订阅"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "訂閱"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Subscribe.Trial": {
-      "comment": "The paywall's purchase button when the yearly plan is selected and this Apple ID can still take its 7-day free trial - the most important button in the app. It says plainly what the tap does, in the reader's own voice: it starts their free week. The terms sit around it: the plan row above states the yearly price and the trial, the line beneath repeats the trial and says there is no commitment, and Apple's sheet confirms both. Keep it to one line on a phone (about 33 Latin characters): the button wraps a longer label rather than truncating it.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meine Gratiswoche starten"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start my free week"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empezar mi semana gratis"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commencer ma semaine gratuite"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inizia la mia settimana gratis"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7日間の無料トライアルを始める"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Começar minha semana grátis"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开始 7 天免费试用"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開始 7 天免費試用"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Terms": {
-      "comment": "Footer link to the terms of service; must match the title of the screen it opens (Legal.Terms.Title)",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutzungsbedingungen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terms of Service"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Términos de servicio"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conditions d’utilisation"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Termini di servizio"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "利用規約"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Termos de Serviço"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "服务条款"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "服務條款"
-          }
-        }
-      }
-    },
     "Paywall.Choose.Hint": {
       "comment": "The guided paywall's second line, directly under 'Who will you walk with?' and a carousel of every creature in its own tank. Tapping a tank chooses that creature: the tank gets a ring and a check, the purchase button shows it, and subscribing starts its tank. This line is the only thing telling people the tanks can be tapped, so it must say 'tap' plainly. Keep it this short - an instruction people will read, not an explanation. 'It' is the creature, whatever animal it is.",
       "extractionState": "manual",
@@ -1497,126 +117,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "點一下你喜歡的，讓牠成為你的夥伴"
-          }
-        }
-      }
-    },
-    "Paywall.Disclosure.AutoRenewal": {
-      "comment": "Apple-required auto-renewal disclosure boilerplate",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abos verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums gekündigt werden. Du kannst dein Abo jederzeit in den Account-Einstellungen im App Store verwalten oder kündigen. Die Zahlung wird bei Bestätigung des Kaufs über deinen Apple-Account abgebucht."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings. Payment will be charged to your Apple ID account at confirmation of purchase."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las suscripciones se renuevan automáticamente salvo que se cancelen al menos 24 horas antes del final del periodo en curso. Puedes gestionarlas o cancelarlas cuando quieras en los ajustes de tu cuenta del App Store. El pago se cargará a tu cuenta de Apple al confirmar la compra."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les abonnements se renouvellent automatiquement sauf résiliation au moins 24 heures avant la fin de la période en cours. Gérez ou résiliez à tout moment dans les réglages de votre compte App Store. Le paiement sera débité de votre compte Apple à la confirmation de l’achat."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gli abbonamenti si rinnovano automaticamente, a meno che non vengano annullati almeno 24 ore prima della fine del periodo in corso. Puoi gestirli o annullarli quando vuoi nelle impostazioni del tuo account App Store. L’addebito verrà effettuato sul tuo account Apple al momento della conferma dell’acquisto."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "現在の期間が終了する24時間前までに解約しない限り、サブスクリプションは自動的に更新されます。App Store のアカウント設定からいつでも管理・解約できます。購入確定時に Apple ID アカウントへ請求されます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As assinaturas são renovadas automaticamente, a menos que sejam canceladas com pelo menos 24 horas de antecedência do fim do período atual. Gerencie ou cancele quando quiser nos ajustes da sua conta da App Store. A cobrança será feita na sua Conta Apple ao confirmar a compra."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "订阅将自动续期，除非在当前周期结束前至少 24 小时取消。你可以随时在 App Store 账户设置中管理或取消订阅。确认购买时，费用将从你的 Apple ID 账户扣除。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "訂閱將自動續訂，除非在目前週期結束前至少 24 小時取消。你可以隨時在 App Store 帳戶設定中管理或取消訂閱。確認購買時，費用將從你的 Apple ID 帳戶扣除。"
-          }
-        }
-      }
-    },
-    "Paywall.Disclosure.OneTime": {
-      "comment": "Disclosure shown when the one-time lifetime plan is selected",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einmaliger Kauf. Schaltet alle Premium-Funktionen dauerhaft für diesen Apple-Account frei. Auf einem neuen Gerät kannst du ihn über „Käufe wiederherstellen“ zurückholen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One-time purchase. Unlocks all premium features forever on this Apple ID. Restore on a new device using Restore Purchases."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compra única. Desbloquea todas las funciones premium para siempre en esta cuenta de Apple. Recupérala en un dispositivo nuevo con «Restaurar compras»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Achat unique. Débloque toutes les fonctionnalités premium à vie sur ce compte Apple. Restaurez-le sur un nouvel appareil avec « Restaurer les achats »."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acquisto unico. Sblocca per sempre tutte le funzioni premium su questo account Apple. Su un nuovo dispositivo, usa «Ripristina acquisti»."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "買い切りの購入です。この Apple ID ですべてのプレミアム機能がずっと使えます。新しいデバイスでは「購入を復元」から復元してください。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compra única. Libera todos os recursos premium para sempre nesta Conta Apple. Restaure em um novo dispositivo usando Restaurar compras."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一次性购买。在此 Apple ID 上永久解锁全部高级功能。在新设备上可通过「恢复购买」恢复。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一次性購買。在此 Apple ID 上永久解鎖全部進階功能。在新裝置上可透過「回復購買」回復。"
           }
         }
       }
@@ -1801,6 +301,246 @@
         }
       }
     },
+    "Paywall.Footer.Privacy": {
+      "comment": "Opens the Privacy Policy. One of three small links in a row at the foot of the paywall's prices page (Paywall.Footer.Terms, .Privacy, .RedeemCode), separated by Paywall.Footer.Separator. The three share one line across a small iPhone where they fit, so keep each short.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidade"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私"
+          }
+        }
+      }
+    },
+    "Paywall.Footer.RedeemCode": {
+      "comment": "Opens Apple's sheet for redeeming an offer code. One of three small links in a row at the foot of the paywall's prices page (Paywall.Footer.Terms, .Privacy, .RedeemCode), separated by Paywall.Footer.Separator. The three share one line across a small iPhone where they fit, so keep each short. Worded as the App Store words redeeming a code.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code einlösen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem a code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canjear código"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser un code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riscatta un codice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードを使う"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resgatar código"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用兑换码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用兌換碼"
+          }
+        }
+      }
+    },
+    "Paywall.Footer.Separator": {
+      "comment": "The mark between the small links at the foot of the paywall's prices page (Paywall.Footer.Terms, .Privacy, .RedeemCode): a middle dot, the app's usual separator. Japanese uses its own middle dot (・). The links are separate buttons, so the spacing around the mark is the app's, not part of the string.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "・"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        }
+      }
+    },
+    "Paywall.Footer.Terms": {
+      "comment": "Opens the Terms of Use. One of three small links in a row at the foot of the paywall's prices page (Paywall.Footer.Terms, .Privacy, .RedeemCode), separated by Paywall.Footer.Separator. The three share one line across a small iPhone where they fit, so keep each short. A short name for the Terms of Use is enough here; the page it opens carries the full title.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedingungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Términos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termini"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用規約"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "条款"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "條款"
+          }
+        }
+      }
+    },
     "Paywall.Guided.Back": {
       "comment": "VoiceOver label of the back arrow in the paywall's navigation bar, on every page of its guided flow but the first: to the page before.",
       "extractionState": "manual",
@@ -1862,7 +602,7 @@
       }
     },
     "Paywall.Guided.Continue": {
-      "comment": "Continue button on the guided flow's carousel page and on its walk page - it moves the reader on, and buys nothing",
+      "comment": "Continue: the guided flow's button on every page. On the carousel and the walk page it moves the reader on and buys nothing; on the prices page it is the purchase button, opening Apple's sheet for the picked plan, whose card above states the price while the timeline says what happens when. Keep it to one line.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1921,638 +661,98 @@
         }
       }
     },
-    "Paywall.NavTitle": {
-      "comment": "Inline navigation title of the standard paywall sheet - the only framing text on it since the hero block came out. It names the product, not the benefit: a 17pt inline title beside a close button has about 278pt on a phone, which no value proposition survives. Keep every translation under ~28 characters or it truncates.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixfin Premium freischalten"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock Pixfin Premium"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloquear Pixfin Premium"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Débloquer Pixfin Premium"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sblocca Pixfin Premium"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixfin Premium をアンロック"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloquear Pixfin Premium"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "解锁 Pixfin Premium"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "解鎖 Pixfin Premium"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Lifetime.Caption": {
-      "comment": "Term under the Lifetime plan's name. It is the one row with no period beside its price, and this line is what says why. Kept to one short clause: it shares the row with the price column and, on the yearly plan, the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einmal zahlen. Für immer deins."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pay once. Yours forever."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paga una vez. Tuyo para siempre."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Payez une fois. À vous pour toujours."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paghi una volta. Tuo per sempre."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一度の支払いで、ずっとあなたのものに。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pague uma vez. Seu para sempre."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一次付费，永久拥有。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一次付費，永久擁有。"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Lifetime.Title": {
-      "comment": "Lifetime plan card title",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lifetime"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lifetime"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De por vida"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À vie"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A vita"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "買い切り"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitalício"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "终身版"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "終身版"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Monthly.Caption": {
-      "comment": "Term under the Monthly plan's name. Kept to one short clause: it shares the row with the price column and, on the yearly plan, the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wiederkehrend. Jederzeit kündbar."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recurring. Cancel anytime."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recurrente. Cancela cuando quieras."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Récurrent. Annulable à tout moment."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ricorrente. Annulla quando vuoi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自動更新。いつでも解約できます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recorrente. Cancele quando quiser."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自动续订，可随时取消。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自動續訂，可隨時取消。"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Monthly.Period": {
-      "comment": "Billing period under the Monthly price. Rendered under the price, right-aligned, and never wrapped - keep it to the shortest form the locale has. No leading price placeholder: the StoreKit-localized amount is its own element above this one.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/ Monat"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/ month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/ mes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/ mois"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/ mese"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/月"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/ mês"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/月"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/月"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Monthly.Period.Accessibility": {
-      "comment": "Spoken form of the Monthly billing period. VoiceOver reads the visible \"/\" as \"slash\", so the period carries a spoken form of its own. Do NOT reword the visible string to match this one - the slash is what the row reads as at a glance, which is the point of splitting the price out of the term sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "pro Monat"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "per month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "al mes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "par mois"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "al mese"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "月あたり"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "por mês"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每月"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每月"
-          }
-        }
-      }
-    },
     "Paywall.Plan.Monthly.Title": {
-      "comment": "Monthly plan card title",
+      "comment": "The paywall's prices page, the name on the monthly plan's card. Bold, on one line in a column about 127 pt wide on a small iPhone, beside the plan's price a month; it shrinks a little before it would wrap. Paywall.Plan.Yearly.Title is the other card; keep the two alike.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monatlich"
+            "value": "Monatsabo"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monthly"
+            "value": "Monthly Plan"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mensual"
+            "value": "Plan mensual"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mensuel"
+            "value": "Offre mensuelle"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mensile"
+            "value": "Piano mensile"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "月額"
+            "value": "月額プラン"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mensal"
+            "value": "Plano mensal"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按月"
+            "value": "月度订阅"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按月"
+            "value": "月度方案"
           }
         }
       }
     },
-    "Paywall.Plan.Yearly.Badge": {
-      "comment": "Savings badge on the yearly plan card",
+    "Paywall.Plan.PerMonth %@": {
+      "comment": "The paywall's prices page, the big figure on each plan card: what the plan costs a month. On the yearly card it is the yearly price over twelve months ($3.75), on the monthly card the monthly price ($9.99). %@ is that amount, already formatted by the App Store for the reader's storefront - never reformat it. Written without spaces around the slash, the way the card's design sets it ('$3.75/month'); use the shortest form the language has for 'a month'. It is never wrapped: it shrinks a little before it would, in a column about 127 pt wide.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ca. 50 % sparen"
+            "value": "%@/Monat"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save ~50%"
+            "value": "%@/month"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ahorra ~50 %"
+            "value": "%@/mes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Économisez ~50 %"
+            "value": "%@/mois"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Risparmia ~50%"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "約50%お得"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Economize ~50%"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "省约 50%"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "省約 50%"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Yearly.Caption": {
-      "comment": "Term under the Yearly plan's name: how it is billed. The same whether or not the free trial is on offer - while it is, the strip across the top of the card says so (Paywall.Plan.Yearly.TrialStrip), and a caption repeating it one line down would say the same thing twice. Kept to one short clause: it shares the row with the price column and the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jährliche Abrechnung."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Billed once a year."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se cobra una vez al año."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Facturé une fois par an."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Addebito una volta l’anno."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年1回のお支払い。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cobrado uma vez por ano."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每年扣费一次。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每年扣款一次。"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Yearly.CompareAccessibility %@ %@": {
-      "comment": "Spoken form of the yearly row's price comparison, which renders visually as a struck-through figure, an arrow and the real price. %1$@ is what the plan costs, %2$@ the struck twelve-months-of-monthly figure - the actual price leads because that is the one a listener needs. Both arrive already formatted by StoreKit; never reformat them. Not visible copy: the visible line is two numerals and a glyph.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ statt %2$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ instead of %2$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ en lugar de %2$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ au lieu de %2$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ invece di %2$@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ のところ %1$@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ em vez de %2$@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@，原价 %2$@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@，原價 %2$@"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Yearly.PerMonth %@": {
-      "comment": "Under the yearly plan's price and its '/ year', smaller than both: what the yearly price comes to a month. %@ is that amount, already formatted by the App Store for the reader's storefront ($2.50) - never reformat it. Written like the Monthly plan's period (Paywall.Plan.Monthly.Period) with the amount in front, so the two rows compare at a glance. Never wrapped: keep it to the shortest form the locale has.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ / Monat"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ / month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ / mes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ / mois"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ / mese"
+            "value": "%@/mese"
           }
         },
         "ja": {
@@ -2564,7 +764,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / mês"
+            "value": "%@/mês"
           }
         },
         "zh-Hans": {
@@ -2581,8 +781,8 @@
         }
       }
     },
-    "Paywall.Plan.Yearly.PerMonth.Accessibility %@": {
-      "comment": "Spoken form of Paywall.Plan.Yearly.PerMonth %@: VoiceOver reads the visible '/' as 'slash', so the line carries a spoken form of its own, as the plans' periods do (Paywall.Plan.Monthly.Period.Accessibility). %@ is the amount, already formatted by the App Store. Not visible copy.",
+    "Paywall.Plan.PerMonth.Accessibility %@": {
+      "comment": "Spoken form of Paywall.Plan.PerMonth %@: VoiceOver reads the visible '/' as 'slash', so the figure carries a spoken form of its own. %@ is the amount, already formatted by the App Store for the reader's storefront. Not visible copy.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2641,854 +841,1382 @@
         }
       }
     },
-    "Paywall.Plan.Yearly.Period": {
-      "comment": "Billing period under the Yearly price. Rendered under the price, right-aligned, and never wrapped - keep it to the shortest form the locale has. No leading price placeholder: the StoreKit-localized amount is its own element above this one.",
+    "Paywall.Plan.PerYear %@": {
+      "comment": "The paywall's prices page, the yearly price in the timeline under the plans: the line under its last stop while the free week is offered ('In 7 days' over '$44.99/year'), and under its first stop once the free week has been used ('Today' over '$44.99/year'). %@ is the yearly price, already formatted by the App Store - never reformat it. Written like Paywall.Plan.PerMonth %@, with no spaces around the slash. A short line in a column about 107 pt wide.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "/ Jahr"
+            "value": "%@/Jahr"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "/ year"
+            "value": "%@/year"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "/ año"
+            "value": "%@/año"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "/ an"
+            "value": "%@/an"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "/ anno"
+            "value": "%@/anno"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "/年"
+            "value": "%@/年"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "/ ano"
+            "value": "%@/ano"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "/年"
+            "value": "%@/年"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "/年"
+            "value": "%@/年"
           }
         }
       }
     },
-    "Paywall.Plan.Yearly.Period.Accessibility": {
-      "comment": "Spoken form of the Yearly billing period. VoiceOver reads the visible \"/\" as \"slash\", so the period carries a spoken form of its own. Do NOT reword the visible string to match this one - the slash is what the row reads as at a glance, which is the point of splitting the price out of the term sentence.",
+    "Paywall.Plan.PerYear.Accessibility %@": {
+      "comment": "Spoken form of Paywall.Plan.PerYear %@: VoiceOver reads the visible '/' as 'slash', so the line carries a spoken form of its own, as Paywall.Plan.PerMonth.Accessibility %@ does. %@ is the yearly price, already formatted by the App Store. Not visible copy.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "pro Jahr"
+            "value": "%@ pro Jahr"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "per year"
+            "value": "%@ per year"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "al año"
+            "value": "%@ al año"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "par an"
+            "value": "%@ par an"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "all’anno"
+            "value": "%@ all’anno"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "年あたり"
+            "value": "年あたり%@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "por ano"
+            "value": "%@ por ano"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每年"
+            "value": "每年 %@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每年"
+            "value": "每年 %@"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Billed %@": {
+      "comment": "The paywall's prices page, the small light line under the yearly plan's name: what the reader is billed, and for how long. %@ is the yearly price, already formatted by the App Store for the reader's storefront ($44.99) - never reformat it. Set as the card's design sets it in English, '12mo • $44.99': the plan's length, a bullet, the price. Spell the length out where the language has no short form readers know. Japanese uses its own middle dot (・) with no spaces, and Chinese a spaced · as elsewhere in the app. One line in a column about 127 pt wide; it shrinks a little before it would wrap.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 Monate • %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12mo • %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 meses • %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 mois • %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 mesi • %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12か月・%@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 meses • %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 个月 · %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 個月 · %@"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Billed.Accessibility %@": {
+      "comment": "Spoken form of Paywall.Plan.Yearly.Billed %@, which abbreviates: the yearly price and how often it is billed, in full words. %@ is the yearly price, already formatted by the App Store. Not visible copy.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, abgerechnet alle 12 Monate"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, billed every 12 months"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, cobrado cada 12 meses"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, facturé tous les 12 mois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, addebitato ogni 12 mesi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@（12か月ごとのお支払い）"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, cobrado a cada 12 meses"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，每 12 个月扣费一次"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，每 12 個月扣款一次"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Popular": {
+      "comment": "The paywall's prices page, the banner across the top of the yearly plan's card, which is preselected. It is true: the yearly plan is the one subscribers have chosen most. The app shows it in capitals, so write it in normal case. Where the language makes it agree, it agrees with the plan's name on the card below it (Paywall.Plan.Yearly.Title). One line across the card, in a small bold font.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am beliebtesten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most popular"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El más popular"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La plus populaire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il più scelto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いちばん人気"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais popular"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最受欢迎"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最受歡迎"
           }
         }
       }
     },
     "Paywall.Plan.Yearly.Title": {
-      "comment": "Yearly plan card title",
+      "comment": "The paywall's prices page, the name on the yearly plan's card, which is preselected and carries Paywall.Plan.Yearly.Popular across its top. Bold, on one line in a column about 127 pt wide on a small iPhone, beside the plan's price a month; it shrinks a little before it would wrap. Paywall.Plan.Monthly.Title is the other card; keep the two alike. Capitalised in English as the card's design has it.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jährlich"
+            "value": "Jahresabo"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yearly"
+            "value": "Yearly Plan"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anual"
+            "value": "Plan anual"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annuel"
+            "value": "Offre annuelle"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annuale"
+            "value": "Piano annuale"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "年額"
+            "value": "年額プラン"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anual"
+            "value": "Plano anual"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按年"
+            "value": "年度订阅"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按年"
+            "value": "年度方案"
           }
         }
       }
     },
-    "Paywall.Plan.Yearly.TrialStrip": {
-      "comment": "A strip across the top of the yearly plan's card, while this Apple ID can still start its 7-day free trial - the free week the plan starts with. Drawn in capitals by the app, so write it in ordinary case. The 7 must match the yearly plan's free trial, as Paywall.CTA.Relief.Trial's does. Keep it to a few words on one line: it is a label, not a sentence. A no-break space (U+00A0) keeps the number with its word.",
+    "Paywall.Plans.CancelAnytime": {
+      "comment": "The paywall's prices page, a line of reassurance just above the purchase button, after a fish emoji: the subscription can be cancelled whenever the reader likes. Use the language's settled phrase for it on subscription screens. One short line.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 Tage gratis"
+            "value": "Jederzeit kündbar"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 days free"
+            "value": "Cancel anytime"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 días gratis"
+            "value": "Cancela cuando quieras"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 jours gratuits"
+            "value": "Résiliable à tout moment"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 giorni gratis"
+            "value": "Annulla quando vuoi"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "7日間無料"
+            "value": "いつでも解約可能"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 dias grátis"
+            "value": "Cancele quando quiser"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 天免费"
+            "value": "随时取消"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 天免費"
+            "value": "隨時取消"
           }
         }
       }
     },
-    "Paywall.Plans.Hero.Days %lld": {
-      "comment": "The paywall's prices page, the words for how long the companion takes to grow up walking the plan: a phrase put into Paywall.Plans.Hero.GrowsUp %@ %@ and Paywall.Plans.Hero.GrowsUp.NoName %@ ('Pip grows up [in about 8 days]'). %lld is 1 to 14; past two weeks Paywall.Plans.Hero.EveryWalkCounts is shown instead. 'About' because it is an estimate. Worded as the onboarding plan page's Onboarding.Plan.Companion.Days %lld. Keep a no-break space between the number and its word, so the two never wrap apart; French keeps 'environ' with them too.",
+    "Paywall.Plans.Hero.Choose %@": {
+      "comment": "The paywall's prices page, its headline: Brainrot's \"Choose your Brainrot Plan\" as Pixfin's, centred under the wall of creatures and over the two plan cards. %@ is Paywall.Plans.Hero.PixfinPlan, the plan the reader is choosing, drawn in the accent colour. Two lines as Brainrot's are, the first in the ink and the second the accent part: put a line break before %@ where the language puts the plan last. Japanese, which puts it first, keeps the line whole, since it fits on one line on the smallest iPhone. Address the reader as the rest of the paywall does. The same for every reader: it names no companion and no free week.",
       "extractionState": "manual",
       "localizations": {
         "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "in etwa %lld Tag"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "in etwa %lld Tagen"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle dein\n%@"
           }
         },
         "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "in about %lld day"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "in about %lld days"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your\n%@"
           }
         },
         "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "en %lld día, más o menos"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "en unos %lld días"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige tu\n%@"
           }
         },
         "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "en %lld jour environ"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "en %lld jours environ"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez votre\n%@"
           }
         },
         "it": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "in circa %lld giorno"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "in circa %lld giorni"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli il tuo\n%@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "約%lld日"
+            "value": "%@を選ぼう"
           }
         },
         "pt": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "em cerca de %lld dia"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "em cerca de %lld dias"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha seu\n%@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "大约 %lld 天"
+            "value": "选择你的\n%@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "大約 %lld 天"
+            "value": "選擇你的\n%@"
           }
         }
       }
     },
-    "Paywall.Plans.Hero.EveryWalkCounts": {
-      "comment": "The paywall's prices page, the second line under 'Your plan: 1,600 steps a day', shown instead of a number of days when the reader walks so little that the number would be more than two weeks. It must encourage, never judge: every walk counts, which is true, since the creature grows only with steps. The first clause of the onboarding plan page's encouragement (Onboarding.Plan.Companion.Encouragement.NoName); keep the words the same.",
+    "Paywall.Plans.Hero.PixfinPlan": {
+      "comment": "The paywall's prices page: the accent-coloured part of its headline (Paywall.Plans.Hero.Choose %@), the plan the reader is choosing, named for the app as Brainrot names its \"Brainrot Plan\". Pixfin is the app's name and is never translated. Use the word for a plan the plan cards use (Paywall.Plan.Yearly.Title, Paywall.Plan.Monthly.Title), in the form the headline's possessive agrees with.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder Spaziergang zählt"
+            "value": "Pixfin-Abo"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every walk counts"
+            "value": "Pixfin Plan"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada paseo cuenta"
+            "value": "plan de Pixfin"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque marche compte"
+            "value": "offre Pixfin"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ogni camminata conta"
+            "value": "piano Pixfin"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "一歩一歩が力になります"
+            "value": "Pixfinプラン"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada caminhada conta"
+            "value": "plano Pixfin"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每一步都算数"
+            "value": "Pixfin 订阅"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每一步都算數"
+            "value": "Pixfin 方案"
           }
         }
       }
     },
-    "Paywall.Plans.Hero.FreeWeek %@": {
-      "comment": "The paywall's prices page, its headline: the first thing on the page, beside the reader's companion in its tank and over the three plans, while this Apple ID can still start the yearly plan's 7-day free trial. %@ is the name the reader gave their companion on the onboarding tour: their own text of up to 32 characters, a proper name needing no article. It has no grammatical gender, so nothing in the line may agree with it. The purchase button under the plans starts the free week (Paywall.CTA.Subscribe.Trial); use the same words for it. A no-break space (U+00A0) ties the name to the word before it, so the name never ends up alone on a line. It is set in a column about 220 pt wide on a small iPhone, beside the tank: keep it to two lines there with a short name. Japanese and Chinese carry a line break of their own after the name. Paywall.Plans.Hero.FreeWeek.NoName is the same line without a name; keep the two alike.",
+    "Paywall.Plans.Restore": {
+      "comment": "The paywall's prices page, a button in the navigation bar's trailing corner: restores the reader's earlier purchases from the App Store. A restore that finds a subscription closes the paywall as a purchase does. A bar button, so keep it to a word or two, as the onboarding tour's Onboarding.Concept.Restore.Action.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Gratiswoche mit %@"
+            "value": "Wiederherstellen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start your free week with %@"
+            "value": "Restore"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empieza tu semana gratis con %@"
+            "value": "Restaurar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre semaine gratuite avec %@"
+            "value": "Restaurer"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tua settimana gratis con %@"
+            "value": "Ripristina"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ と\n無料で始めよう"
+            "value": "購入を復元"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comece sua semana grátis com %@"
+            "value": "Restaurar"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "和 %@ 一起\n开始免费试用"
+            "value": "恢复购买"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "和 %@ 一起\n開始免費試用"
+            "value": "回復購買"
           }
         }
       }
     },
-    "Paywall.Plans.Hero.FreeWeek.NoName": {
-      "comment": "The paywall's prices page, its headline when there is no companion's name to say - a reader the paywall meets at launch or at their next tank, who chose on the carousel or chose nobody - while this Apple ID can still start the yearly plan's 7-day free trial. Paywall.Plans.Hero.FreeWeek %@ is the same line with the name; keep the two alike. A no-break space (U+00A0) keeps a short last word from standing alone on its line in the column beside the tank.",
+    "Paywall.Plans.Timeline.AnyTime": {
+      "comment": "The paywall's prices page, the timeline when no free trial is offered: the label of its last stop - whenever the reader likes, they can cancel (Paywall.Plans.Timeline.CancelInSettings is the line under it). A short label in a column about 107 pt wide.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Gratiswoche"
+            "value": "Jederzeit"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start your free week"
+            "value": "Anytime"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empieza tu semana gratis"
+            "value": "Cuando quieras"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre semaine gratuite"
+            "value": "À tout moment"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tua settimana gratis"
+            "value": "Quando vuoi"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "無料で始めよう"
+            "value": "いつでも"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comece sua semana grátis"
+            "value": "Quando quiser"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开始免费试用"
+            "value": "随时"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "開始免費試用"
+            "value": "隨時"
           }
         }
       }
     },
-    "Paywall.Plans.Hero.GrowsUp %@ %@": {
-      "comment": "The paywall's prices page, the second line under its headline, under 'Your plan: 4,800 steps a day': walking the plan every day, how soon the reader's companion grows up. %1$@ is the name the reader gave it on the onboarding tour; %2$@ is Paywall.Plans.Hero.Days %lld ('in about 8 days'). The name has no grammatical gender: nothing in the sentence may agree with it, which is why the growing up is said with a verb - the same verb as the onboarding plan page's Onboarding.Plan.Companion %@ %@. Japanese and Chinese keep a space beside the name, as the app's other lines carrying one do.",
+    "Paywall.Plans.Timeline.BillingStarts": {
+      "comment": "The paywall's prices page, the line under the free trial's last stop, Paywall.Plans.Timeline.End ('In 7 days'), while the yearly price has not loaded: the first payment is taken then. Once the price is in, the yearly price takes its place (Paywall.Plan.PerYear %@). Plain and honest rather than cheerful. A short line in a column a third of the page wide (about 107 pt on a small iPhone), under the stop's label; two lines are fine where one is not enough, more are not.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ist %2$@ ausgewachsen"
+            "value": "Abrechnung beginnt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ grows up %2$@"
+            "value": "Billing starts"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ termina de crecer %2$@"
+            "value": "Empieza el cobro"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ devient adulte %2$@"
+            "value": "Début de la facturation"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ finisce di crescere %2$@"
+            "value": "Inizia l’addebito"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ は%2$@で大人になります"
+            "value": "課金開始"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ termina de crescer %2$@"
+            "value": "Começa a cobrança"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ %2$@就能长大"
+            "value": "开始扣费"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ %2$@就能長大"
+            "value": "開始扣款"
           }
         }
       }
     },
-    "Paywall.Plans.Hero.GrowsUp.NoName %@": {
-      "comment": "The paywall's prices page, the second line under its headline when there is no companion's name to say: walking the plan every day, how soon the reader's companion grows up. %@ is Paywall.Plans.Hero.Days %lld ('in about 8 days'). Use the companion word from Paywall.Benefit.Species.Title and the same verb as Paywall.Plans.Hero.GrowsUp %@ %@.",
+    "Paywall.Plans.Timeline.CancelFreeUntilThen": {
+      "comment": "The paywall's prices page, the line under Paywall.Plans.Timeline.Deadline ('In 6 days'): until then, cancelling the free trial costs nothing. A short line in a column a third of the page wide (about 107 pt on a small iPhone), under the stop's label; two lines are fine where one is not enough, more are not.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Begleiter ist %@ ausgewachsen"
+            "value": "Bis dahin gratis kündbar"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your companion grows up %@"
+            "value": "Cancel free until then"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu compañero termina de crecer %@"
+            "value": "Cancela gratis hasta entonces"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre compagnon devient adulte %@"
+            "value": "Résiliation gratuite jusque-là"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo compagno finisce di crescere %@"
+            "value": "Annulli gratis fino ad allora"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "相棒は%@で大人になります"
+            "value": "ここまで無料で解約可能"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu companheiro termina de crescer %@"
+            "value": "Cancele grátis até lá"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的伙伴%@就能长大"
+            "value": "此前取消不收费"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的夥伴%@就能長大"
+            "value": "此前取消不收費"
           }
         }
       }
     },
-    "Paywall.Plans.Hero.Plan %@": {
-      "comment": "The paywall's prices page, the first line under its headline, when Apple Health returned a week of steps: the daily step goal Pixfin sets from the reader's own week - their average plus a few minutes of walking - which the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). Identical wording to the onboarding plan page's title (Onboarding.Plan.Title %@), which the reader has just seen. A no-break space (U+00A0) keeps 'a day' together in the column beside the tank. Paywall.Plans.Hero.GrowsUp %@ %@ follows it on a line of its own.",
+    "Paywall.Plans.Timeline.CancelInSettings": {
+      "comment": "The paywall's prices page, the line under Paywall.Plans.Timeline.AnyTime: the subscription is cancelled in the system Settings app, as every App Store subscription is. Use the name the Settings app has in the language. A short line in a column a third of the page wide (about 107 pt on a small iPhone), under the stop's label; two lines are fine where one is not enough, more are not.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Plan: %@ Schritte am Tag"
+            "value": "In Einstellungen kündigen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan: %@ steps a day"
+            "value": "Cancel in Settings"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu plan: %@ pasos al día"
+            "value": "Cancela en Ajustes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre plan : %@ pas par jour"
+            "value": "Résiliez dans Réglages"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo piano: %@ passi al giorno"
+            "value": "Annulla in Impostazioni"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "あなたのプラン：1日%@歩"
+            "value": "設定で解約"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu plano: %@ passos por dia"
+            "value": "Cancele em Ajustes"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的计划：每天 %@ 步"
+            "value": "在设置中取消"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的計畫：每天 %@ 步"
+            "value": "在設定中取消"
           }
         }
       }
     },
-    "Paywall.Plans.Hero.WalkWith %@": {
-      "comment": "The paywall's prices page, its headline once this Apple ID has used the yearly plan's free trial, so no free week is offered: walk with your companion, who is shown in its tank beside the line. %@ is the name the reader gave their companion on the onboarding tour: their own text of up to 32 characters, a proper name needing no article, with no grammatical gender, so nothing may agree with it. Use the verb for walking the rest of the app uses (Paywall.Title). A no-break space (U+00A0) ties the name to the word before it. Paywall.Plans.Hero.WalkWith.NoName is the same line without a name; keep the two alike.",
+    "Paywall.Plans.Timeline.Deadline": {
+      "comment": "The paywall's prices page, the timeline while the 7-day free trial is offered and notifications are off, so no reminder can be promised: the label of its middle stop, six days into the free week - the last day a cancellation costs nothing, since Apple charges within the last 24 hours. Worded as Paywall.Plans.Timeline.Reminder ('In 5 days'). A no-break space (U+00A0) keeps the number with its unit.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geh mit %@ spazieren"
+            "value": "In 6 Tagen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk with %@"
+            "value": "In 6 days"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camina con %@"
+            "value": "En 6 días"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marchez avec %@"
+            "value": "Dans 6 jours"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cammina con %@"
+            "value": "Tra 6 giorni"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ と一緒に歩こう"
+            "value": "6日後"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Caminhe com %@"
+            "value": "Em 6 dias"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "和 %@ 一起走走"
+            "value": "6 天后"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "和 %@ 一起走走"
+            "value": "6 天後"
           }
         }
       }
     },
-    "Paywall.Plans.Hero.WalkWith.NoName": {
-      "comment": "The paywall's prices page, its headline once this Apple ID has used the yearly plan's free trial and there is no companion's name to say: walk with your companion, who is shown in its tank beside the line. Use the companion word from Paywall.Benefit.Species.Title and the verb for walking from Paywall.Title. Paywall.Plans.Hero.WalkWith %@ is the same line with the name; keep the two alike.",
+    "Paywall.Plans.Timeline.End": {
+      "comment": "The paywall's prices page, the timeline under the plans while the yearly plan's 7-day free trial is offered: the label of its last stop, seven days after today, when the free week ends and the yearly plan begins. The line under it is the yearly price (Paywall.Plan.PerYear %@), or Paywall.Plans.Timeline.BillingStarts while the price has not loaded. A no-break space (U+00A0) keeps the number with its unit. A short label in a column about 107 pt wide.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geh mit deinem Begleiter spazieren"
+            "value": "In 7 Tagen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk with your companion"
+            "value": "In 7 days"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camina con tu compañero"
+            "value": "En 7 días"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marchez avec votre compagnon"
+            "value": "Dans 7 jours"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cammina con il tuo compagno"
+            "value": "Tra 7 giorni"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "相棒と一緒に歩こう"
+            "value": "7日後"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Caminhe com seu companheiro"
+            "value": "Em 7 dias"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "和伙伴一起走走"
+            "value": "7 天后"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "和夥伴一起走走"
+            "value": "7 天後"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Timeline.EveryMonth": {
+      "comment": "The paywall's prices page, the timeline when the monthly plan is picked: the label of its middle stop, the plan renewing every month (Paywall.Plans.Timeline.Renews is the line under it). A short label in a column about 107 pt wide.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden Monat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque mois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni mese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎月"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo mês"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Timeline.EveryYear": {
+      "comment": "The paywall's prices page, the timeline when the yearly plan is picked by an Apple ID that has already used its free trial: the label of its middle stop, the plan renewing every year (Paywall.Plans.Timeline.Renews is the line under it). A short label in a column about 107 pt wide.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Jahr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada año"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque année"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni anno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo ano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每年"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Timeline.FullAccess": {
+      "comment": "The paywall's prices page, the timeline under the plans: the line under its first stop, Paywall.Plans.Timeline.Today. What the reader gets today: everything in Pixfin, from the first day of the free week, or from the purchase when there is none. Shown while the free week is offered, and while a plan's price has not loaded. A short line in a column a third of the page wide (about 107 pt on a small iPhone), under the stop's label; two lines are fine where one is not enough, more are not.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voller Zugriff"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full access"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso completo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès complet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesso completo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて解放"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso total"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部解鎖"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Timeline.Reminder": {
+      "comment": "The paywall's prices page, the timeline under the plans while the yearly plan's 7-day free trial is offered: the label of its middle stop, five days into the free week, when the app sends the reminder (Paywall.Plans.Timeline.RemindsYou is the line under it). The 5 follows the trial's length: if the trial ever changes length, every trial string changes with it. A no-break space (U+00A0) keeps the number with its unit. A short label in a column about 107 pt wide.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 5 Tagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 5 days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En 5 días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans 5 jours"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tra 5 giorni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5日後"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em 5 dias"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 天后"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 天後"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Timeline.RemindsYou": {
+      "comment": "The paywall's prices page, the timeline while the 7-day free trial is offered: the line under its middle stop, Paywall.Plans.Timeline.Reminder ('In 5 days'). The app sends a notification two days before the free week ends (Paywall.TrialReminder.Notification.Title). Shown only while notifications are on. A short line in a column a third of the page wide (about 107 pt on a small iPhone), under the stop's label; two lines are fine where one is not enough, more are not.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir erinnern dich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We remind you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te avisamos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On vous prévient"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti avvisiamo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お知らせします"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisamos você"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我们会提醒你"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我們會提醒你"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Timeline.Renews": {
+      "comment": "The paywall's prices page, the line under Paywall.Plans.Timeline.EveryMonth or .EveryYear: the subscription renews by itself until it is cancelled. A short line in a column a third of the page wide (about 107 pt on a small iPhone), under the stop's label; two lines are fine where one is not enough, more are not.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlängert sich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-renews"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se renueva solo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se renouvelle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si rinnova da solo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動で更新"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renova sozinho"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动续订"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動續訂"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Timeline.Today": {
+      "comment": "The paywall's prices page, the timeline under the plans: the label of its first stop, today. The stop's line under it says what today brings (Paywall.Plans.Timeline.FullAccess, or the plan's price). A short semibold label in a narrow column, a third of the page wide (about 107 pt on a small iPhone), over a round icon.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oggi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
           }
         }
       }
@@ -3613,68 +2341,8 @@
         }
       }
     },
-    "Paywall.Recovery.Body": {
-      "comment": "Body of the transaction-abandonment offer card - offers the monthly plan with the same no-commitment framing as the CTA relief line",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dann lieber monatlich. Dieselben Tiere, keine Bindung, jederzeit kündbar."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Go month to month instead. Same creatures, no commitment, cancel anytime."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prueba mes a mes. Las mismas criaturas, sin compromiso, cancela cuando quieras."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passez plutôt à l’abonnement mensuel. Les mêmes créatures, sans engagement, résiliable à tout moment."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vai di mese in mese. Le stesse creature, nessun vincolo, annulla quando vuoi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "月額プランもあります。同じ生き物たちを、契約の縛りなしで。いつでも解約できます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vá mês a mês. As mesmas criaturas, sem compromisso, cancele quando quiser."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可以改为按月订阅。同样的伙伴，无需承诺，随时取消。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可以改為按月訂閱。同樣的夥伴，不綁約，隨時取消。"
-          }
-        }
-      }
-    },
     "Paywall.Recovery.CTA %@": {
-      "comment": "Button on the transaction-abandonment offer card, with StoreKit's localized monthly price interpolated - switches to monthly and opens the payment sheet",
+      "comment": "The button under Paywall.Recovery.Title, with StoreKit's localized monthly price interpolated: switches to the monthly plan and opens Apple's payment sheet.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -3794,7 +2462,7 @@
       }
     },
     "Paywall.Recovery.Title": {
-      "comment": "Title of the transaction-abandonment offer card, shown once after the user cancels the yearly plan at Apple's payment sheet",
+      "comment": "The paywall's prices page, the title of the offer that takes the timeline's place once, after the reader cancels the yearly plan at Apple's payment sheet: the monthly plan instead, at its own price, with no discount.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -3969,546 +2637,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "你想和哪一隻一起走？"
-          }
-        }
-      }
-    },
-    "Paywall.Trial.NoPaymentDueNow": {
-      "comment": "The two trial pages - the trial offer and the trial reminder - each carry this line with a check mark directly above their button, before any price is shown. Starting the free trial costs nothing today. A short reassurance, not a statement of terms - the prices page and Apple's sheet state those. Keep it to one line on a small iPhone.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jetzt keine Zahlung fällig"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No payment due now"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No pagas nada ahora"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rien à payer maintenant"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niente da pagare ora"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "いまはお支払い不要です"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nada a pagar agora"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "现在无需付款"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "現在無需付款"
-          }
-        }
-      }
-    },
-    "Paywall.TrialOffer.CTA": {
-      "comment": "The trial offer page's button, pinned at the bottom under 'No payment due now'. It moves on to the trial reminder page and then the prices, where the purchase button starts the 7-day free trial; it buys nothing itself, but it is the reader's first step towards the free week, so it invites them to try the app free. A full-width button: keep it to one line on a small iPhone.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratis testen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try it free"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pruébalo gratis"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Essayer gratuitement"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provalo gratis"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料で試す"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Experimente grátis"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免费试用"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免費試用"
-          }
-        }
-      }
-    },
-    "Paywall.TrialOffer.Line %@": {
-      "comment": "The trial offer page, the line under its headline 'Try Pixfin free for 7 days': the tank the free week starts is the reader's companion's, and every creature, theme and feature is unlocked for the week. %@ is the name the reader gave their companion on the onboarding tour: their own text of up to 32 characters, or the species name they kept, used as a name. It has no grammatical gender, so nothing in the sentence may agree with it - the word for 'unlocked' agrees with 'everything', never with the name - and where the language would put a preposition that changes before a vowel next to it, choose one that does not (French 'pour', as the tour's own tank row has it). Use the tour's word for the tank (Onboarding.Building.Row.Tank %@). Paywall.TrialOffer.Line.FirstTank and Paywall.TrialOffer.Line.NextTank are the same line without a name; keep the three alike. A no-break space (U+00A0) keeps the last short words together; Japanese and Chinese break the line after its first clause, and keep a space beside the name.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heute startet das Becken für %@, und alles ist freigeschaltet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@’s tank starts today, with everything unlocked."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El acuario de %@ empieza hoy, con todo desbloqueado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’aquarium pour %@ démarre aujourd’hui, et tout est débloqué."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’acquario di %@ inizia oggi, con tutto sbloccato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今日から %@ の水槽がはじまり、\nすべての機能が使えます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O aquário de %@ começa hoje, com tudo desbloqueado."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 的鱼缸从今天开始，\n所有内容全部解锁。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 的魚缸從今天開始，\n所有內容全部解鎖。"
-          }
-        }
-      }
-    },
-    "Paywall.TrialOffer.Line.FirstTank": {
-      "comment": "The trial offer page, the line under its headline 'Try Pixfin free for 7 days' when there is no companion's name to say and the reader has never started a tank: their first tank starts today, with every creature, theme and feature unlocked for the free week. Paywall.TrialOffer.Line %@ is the same line with the companion's name, and Paywall.TrialOffer.Line.NextTank the one for a reader who has raised creatures before; keep the three alike.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heute startet dein erstes Becken, und alles ist freigeschaltet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your first tank starts today, with everything unlocked."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu primer acuario empieza hoy, con todo desbloqueado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre premier aquarium démarre aujourd’hui, et tout est débloqué."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo primo acquario inizia oggi, con tutto sbloccato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今日から最初の水槽がはじまり、\nすべての機能が使えます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu primeiro aquário começa hoje, com tudo desbloqueado."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的第一个鱼缸从今天开始，\n所有内容全部解锁。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的第一個魚缸從今天開始，\n所有內容全部解鎖。"
-          }
-        }
-      }
-    },
-    "Paywall.TrialOffer.Line.NextTank": {
-      "comment": "The trial offer page, the line under its headline 'Try Pixfin free for 7 days' when there is no companion's name to say and the reader has started a tank before - someone the paywall meets again at launch, or when they ask for another tank: their next tank starts today, with every creature, theme and feature unlocked for the free week. Paywall.TrialOffer.Line.FirstTank is the same line for a reader's first tank; keep the two alike.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heute startet dein nächstes Becken, und alles ist freigeschaltet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your next tank starts today, with everything unlocked."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu próximo acuario empieza hoy, con todo desbloqueado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre prochain aquarium démarre aujourd’hui, et tout est débloqué."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo prossimo acquario inizia oggi, con tutto sbloccato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今日から次の水槽がはじまり、\nすべての機能が使えます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu próximo aquário começa hoje, com tudo desbloqueado."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的下一个鱼缸从今天开始，\n所有内容全部解锁。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的下一個魚缸從今天開始，\n所有內容全部解鎖。"
-          }
-        }
-      }
-    },
-    "Paywall.TrialOffer.Title": {
-      "comment": "The guided paywall's trial offer page, its headline, over the reader's companion swimming in its tank at its first growth stage, before any price is shown. Shown only while this Apple ID can still start the yearly plan's 7-day free trial; the page's button ('Try it free', Paywall.TrialOffer.CTA) moves on to the prices and buys nothing. The 7 must match the yearly plan's free trial, as Paywall.CTA.Relief.Trial's does. Pixfin is the app's name, the same in every language. A no-break space (U+00A0) keeps the number with its word; the Japanese carries a line break of its own where the phrase ends, since Japanese can break inside a word. A large title: keep it to two lines on a small iPhone.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teste Pixfin 7 Tage gratis"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try Pixfin free for 7 days"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prueba Pixfin gratis durante 7 días"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Essayez Pixfin 7 jours gratuits"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prova Pixfin gratis per 7 giorni"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixfin を\n7日間無料で試そう"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Experimente o Pixfin grátis por 7 dias"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免费试用 Pixfin 7 天"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免費試用 Pixfin 7 天"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.CTA": {
-      "comment": "The trial reminder page's button, pinned at the bottom under 'No payment due now' (Paywall.Trial.NoPaymentDueNow). It moves on to the prices, where the purchase button starts the 7-day free trial; it buys nothing itself. A full-width button: keep it to one line on a small iPhone.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratis weiter"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continue for free"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuar gratis"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuer gratuitement"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continua gratis"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料で続ける"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuar grátis"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免费继续"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免費繼續"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.End": {
-      "comment": "The trial reminder page's timeline, the label of its last stop: seven days after today, when the free trial ends and the paid year begins. A no-break space (U+00A0) keeps the number with its unit.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 7 Tagen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 7 days"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En 7 días"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans 7 jours"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tra 7 giorni"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7日後"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Em 7 dias"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 天后"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 天後"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.End.Line": {
-      "comment": "The trial reminder page's timeline, the sentence under 'In 7 days': the free trial ends, and nothing is charged if the reader cancels at least a day before. It must keep 'at least a day': Apple charges for a renewal within the last 24 hours of a period, so a cancellation later than a day before the end can be too late, and the auto-renewal disclosure on the prices page (Paywall.Disclosure.AutoRenewal) says the same. Never 'any time before then'. No-break spaces (U+00A0) keep the last short words together; Japanese and Chinese break after each clause, so no word splits in a narrow card.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deine Gratiswoche endet. Kündigst du mindestens einen Tag vorher, wird nichts berechnet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your trial ends. Nothing is charged if you cancel at least a day before."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Termina tu prueba. No se cobra nada si cancelas al menos un día antes."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre essai se termine. Rien n’est débité si vous résiliez au moins un jour avant."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La prova finisce. Non paghi nulla se annulli almeno un giorno prima."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トライアルが終了します。\n1日前までに解約すれば、\n料金はかかりません。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu teste termina. Nada é cobrado se você cancelar pelo menos um dia antes."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "试用结束。\n至少提前一天取消，\n就不会产生任何费用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "試用結束。\n至少提前一天取消，\n就不會產生任何費用。"
           }
         }
       }
@@ -4689,486 +2817,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的免費試用將在 2 天後結束"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.NotificationsOff": {
-      "comment": "The trial reminder page, a short line under its headline 'We'll remind you before your trial ends', shown only when notifications are off or have never been allowed: the reminder is scheduled either way, and appears only if notifications are on by the time it comes. A condition on the promise, not an instruction - it asks nothing of the reader. Keep it to one line on a small iPhone.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sofern Mitteilungen aktiviert sind"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As long as notifications are on"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si las notificaciones están activadas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si les notifications sont activées"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purché le notifiche siano attive"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通知がオンの場合に限ります"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se as notificações estiverem ativadas"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前提是通知已开启"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前提是通知已開啟"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.Reminder": {
-      "comment": "The trial reminder page's timeline, the label of its second stop: five days into the 7-day free trial, when the app sends the reminder. The 5 and the 7 of the next stop follow the trial's length; if the trial ever changes length, every trial string changes with it. A no-break space (U+00A0) keeps the number with its unit.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 5 Tagen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 5 days"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En 5 días"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans 5 jours"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tra 5 giorni"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5日後"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Em 5 dias"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5 天后"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5 天後"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.Reminder.Line": {
-      "comment": "The trial reminder page's timeline, the sentence under 'In 5 days': the app sends the reader a notification reminding them the free trial is about to end. Plain and short: it is a promise the app keeps, and the next stop says what the reminder is for. Japanese says お知らせ, the tour's word for its reminders.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wir schicken dir eine Erinnerung."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We send you a reminder."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Te enviamos un recordatorio."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nous vous envoyons un rappel."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ti mandiamo un promemoria."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "お知らせをお送りします。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enviamos um lembrete para você."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我们会给你发送提醒。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我們會傳送提醒給你。"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.Title": {
-      "comment": "The guided paywall's trial reminder page, its headline, over a timeline of the 7-day free trial (today, in 5 days, in 7 days) and before any price is shown. It promises the reminder the app really schedules when the free trial starts, two days before the charge. Shown only while this Apple ID can still start the trial. A no-break space (U+00A0) keeps the last short words together so none ends the headline alone on a small iPhone; Japanese and Chinese break the headline after its first clause.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wir erinnern dich, bevor deine Gratiswoche endet"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We’ll remind you before your trial ends"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Te avisaremos antes de que acabe la prueba"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nous vous préviendrons avant la fin de l’essai"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ti avviseremo prima della fine della prova"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トライアル終了前に\nお知らせします"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vamos avisar você antes do fim do teste"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "试用结束前，\n我们会提醒你"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "試用結束前，\n我們會提醒你"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.Today": {
-      "comment": "The trial reminder page's timeline, the label of its first stop: the day the free trial starts, which is today. A bold label in a narrow card, beside a round icon.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heute"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Today"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoy"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aujourd’hui"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oggi"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今日"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoje"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今天"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今天"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.Today.Line %@": {
-      "comment": "The trial reminder page's timeline, the sentence under 'Today': the reader's companion's tank starts today, and every creature, theme and feature is unlocked for the free week. %@ is the name the reader gave their companion on the onboarding tour: their own text of up to 32 characters. It has no grammatical gender, so nothing in the sentence may agree with it - 'unlocked' agrees with 'everything' - and where the language would put a preposition that changes before a vowel next to it, choose one that does not (French 'pour'). Use the words of the trial offer page's line (Paywall.TrialOffer.Line %@) without its 'today', which the label above says. Paywall.TrialReminder.Today.Line.FirstTank and Paywall.TrialReminder.Today.Line.NextTank are the same sentence without a name; keep the three alike. No-break spaces (U+00A0) keep the second sentence whole, so it takes a line of its own in a narrow card; Japanese and Chinese break after the first clause and keep a space beside the name.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Becken für %@ startet. Alles ist freigeschaltet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@’s tank starts. Everything is unlocked."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empieza el acuario de %@. Todo queda desbloqueado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’aquarium pour %@ démarre. Tout est débloqué."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inizia l’acquario di %@. È tutto sbloccato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ の水槽がはじまり、\nすべての機能が使えます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Começa o aquário de %@. Tudo fica desbloqueado."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 的鱼缸开始了，\n所有内容全部解锁。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 的魚缸開始了，\n所有內容全部解鎖。"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.Today.Line.FirstTank": {
-      "comment": "The trial reminder page's timeline, the sentence under 'Today' when there is no companion's name to say and the reader has never started a tank: their first tank starts today, with every creature, theme and feature unlocked for the free week. Paywall.TrialReminder.Today.Line %@ is the same sentence with a name, and Paywall.TrialOffer.Line.FirstTank the trial offer page's version; keep them alike.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein erstes Becken startet. Alles ist freigeschaltet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your first tank starts. Everything is unlocked."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empieza tu primer acuario. Todo queda desbloqueado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre premier aquarium démarre. Tout est débloqué."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inizia il tuo primo acquario. È tutto sbloccato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最初の水槽がはじまり、\nすべての機能が使えます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Começa o seu primeiro aquário. Tudo fica desbloqueado."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的第一个鱼缸开始了，\n所有内容全部解锁。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的第一個魚缸開始了，\n所有內容全部解鎖。"
-          }
-        }
-      }
-    },
-    "Paywall.TrialReminder.Today.Line.NextTank": {
-      "comment": "The trial reminder page's timeline, the sentence under 'Today' when there is no companion's name to say and the reader has started a tank before - someone the paywall meets again at launch, or when they ask for another tank: their next tank starts today, with every creature, theme and feature unlocked for the free week. Paywall.TrialReminder.Today.Line %@ is the same sentence with a name, and Paywall.TrialOffer.Line.NextTank the trial offer page's version; keep them alike.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein nächstes Becken startet. Alles ist freigeschaltet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your next tank starts. Everything is unlocked."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empieza tu próximo acuario. Todo queda desbloqueado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre prochain aquarium démarre. Tout est débloqué."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inizia il tuo prossimo acquario. È tutto sbloccato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次の水槽がはじまり、\nすべての機能が使えます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Começa o seu próximo aquário. Tudo fica desbloqueado."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的下一个鱼缸开始了，\n所有内容全部解锁。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的下一個魚缸開始了，\n所有內容全部解鎖。"
           }
         }
       }
@@ -5354,7 +3002,7 @@
       }
     },
     "Paywall.Walk.Glance.Body.NoName": {
-      "comment": "The paywall's walk page, as Paywall.Walk.Glance.Body %@ for a companion with no name yet. Use the companion word from Paywall.Benefit.Species.Title.",
+      "comment": "The paywall's walk page, as Paywall.Walk.Glance.Body %@ for a companion with no name yet. Use the companion word from Paywall.Walk.Growth.Title.NoName.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -5474,7 +3122,7 @@
       }
     },
     "Paywall.Walk.Growth.Body %@": {
-      "comment": "The paywall's walk page, under the growing row's title: how soon the companion grows up at the reader's plan. %@ is Paywall.Plans.Hero.Days %lld ('in about 8 days'), put in whole; its number is 1 to 14. Where the language genders a pronoun for the creature, name it with the companion word from Paywall.Benefit.Species.Title rather than a pronoun, or leave the subject out.",
+      "comment": "The paywall's walk page, under the growing row's title: how soon the companion grows up at the reader's plan. %@ is Paywall.Walk.Growth.Days %lld ('in about 8 days'), put in whole; its number is 1 to 14. Where the language genders a pronoun for the creature, name it with the companion word from Paywall.Walk.Growth.Title.NoName rather than a pronoun, or leave the subject out.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -5593,6 +3241,138 @@
         }
       }
     },
+    "Paywall.Walk.Growth.Days %lld": {
+      "comment": "The paywall's walk page, its growing row: the words for how long the companion takes to grow up walking the plan: a phrase put into Paywall.Walk.Growth.Body %@ ('At your pace, it grows up [in about 8 days]'). %lld is 1 to 14; past two weeks Paywall.Walk.Growth.Body.Unhurried is shown instead. 'About' because it is an estimate. Worded as the onboarding plan page's Onboarding.Plan.Companion.Days %lld. Keep a no-break space between the number and its word, so the two never wrap apart; French keeps 'environ' with them too.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in etwa %lld Tag"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in etwa %lld Tagen"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld days"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld día, más o menos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en unos %lld días"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld jour environ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld jours environ"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in circa %lld giorno"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in circa %lld giorni"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約%lld日"
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "em cerca de %lld dia"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "em cerca de %lld dias"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大约 %lld 天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大約 %lld 天"
+          }
+        }
+      }
+    },
     "Paywall.Walk.Growth.Title %@": {
       "comment": "The paywall's walk page, the title of its first row, beside a picture of the companion young and grown up. %@ is the name the reader gave their companion during onboarding: it has no grammatical gender, so nothing in the sentence may agree with it.",
       "extractionState": "manual",
@@ -5654,7 +3434,7 @@
       }
     },
     "Paywall.Walk.Growth.Title.NoName": {
-      "comment": "The paywall's walk page, as Paywall.Walk.Growth.Title %@ for a companion with no name yet. Use the companion word from Paywall.Benefit.Species.Title.",
+      "comment": "The paywall's walk page, as Paywall.Walk.Growth.Title %@ for a companion with no name yet. Use the companion word from Paywall.TrialReminder.Notification.Body.NoName %@.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -6074,7 +3854,7 @@
       }
     },
     "Paywall.Walk.Plan.Weeks %lld": {
-      "comment": "The paywall's walk page, under Paywall.Walk.Plan.Title: roughly how long the plan takes to rise to 8,000 steps a day, at about 500 steps more a week. %lld is 1 or more. 'About' because it is an estimate. Worded as the prices page's Paywall.Plans.Hero.Days %lld. Keep a no-break space between the number and its word; French keeps 'environ' with them too.",
+      "comment": "The paywall's walk page, under Paywall.Walk.Plan.Title: roughly how long the plan takes to rise to 8,000 steps a day, at about 500 steps more a week. %lld is 1 or more. 'About' because it is an estimate. Worded as the growing row's Paywall.Walk.Growth.Days %lld. Keep a no-break space between the number and its word; French keeps 'environ' with them too.",
       "extractionState": "manual",
       "localizations": {
         "de": {

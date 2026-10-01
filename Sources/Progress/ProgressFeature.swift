@@ -789,7 +789,7 @@ public struct ProgressFeature {
 
             // Guarded on the state before the reducer marks the card, so the reducer's own
             // bookkeeping is what makes this once per card per visit, and the view sends every
-            // transition without deduplicating anything itself - the paywall's benefit rows.
+            // transition without deduplicating anything itself - as the paywall's benefit rows did.
             case let .cardVisibilityChanged(card, isVisible):
                 guard isVisible, let position = state.positionToReport(card) else { return [] }
                 return [Self.cardViewedCommand(card, position: position, state: state)]
@@ -1483,10 +1483,10 @@ extension View {
     /// Tells the tab each time `card` crosses half on screen, both ways, for the depth event
     /// (`progress_card_viewed`).
     ///
-    /// **Visibility rather than `.onAppear`**, as the paywall's benefit rows do it: the cards sit
+    /// **Visibility rather than `.onAppear`**, as the paywall's benefit rows did it: the cards sit
     /// in a plain `VStack`, built on the first layout pass whether or not anyone scrolls, so every
-    /// card would "appear" at once. Half on screen counts as seen, the paywall's threshold: lower
-    /// would count a card peeking over the fold. **Both ways**, because the tab has to know what is
+    /// card would "appear" at once. Half on screen counts as seen, the threshold those rows used:
+    /// lower would count a card peeking over the fold. **Both ways**, because the tab has to know what is
     /// on screen when somebody comes back to it, not only what has been; the reducer's bookkeeping
     /// is what makes a card report once a visit.
     @MainActor

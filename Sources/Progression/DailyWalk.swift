@@ -15,7 +15,7 @@ import Models
 /// next goal a little and days that miss it lower it, and nobody is ever told which.
 ///
 /// **The average is `StepPace`'s**, the same reading onboarding's plan page and the
-/// paywall's prices page make, so the plan those two show before the price is the goal
+/// paywall's walk page make, so the plan those two show before the price is the goal
 /// the tank sets the day after. Without a week to read, the plan page reads the same
 /// `starterSteps(for:)` the tank does.
 public enum DailyWalkGoal {

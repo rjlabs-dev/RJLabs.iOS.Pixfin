@@ -312,10 +312,10 @@ struct SpeciesPickerContinueBar: View {
             } label: {
                 Text("ThemePicker.CTA.SpeciesContinue", bundle: .module)
             }
-            // Accent-tinted, like every other CTA carrying the attention pulse. A clear
+            // Accent-tinted, like every other control that moves a screen forward. A clear
             // capsule takes its colour from what is behind it, and behind this is the
             // water - so the one control moving the screen forward ended up with no
-            // colour of its own. The two travel together now: if it pulses, it is tinted.
+            // colour of its own.
             .glassButtonStyle(tint: .accentColor)
             // Live rather than `.disabled`, for the reason the theme step's is. The
             // comment here used to call this "the one step that arrives disabled",

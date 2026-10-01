@@ -4336,10 +4336,10 @@ struct CompletedTankScreenContent<Scene: View>: View {
         } label: {
             Text("Tank.Completion.CTA.StartNew", bundle: .module)
         }
-        // Accent-tinted, like every other CTA carrying the attention pulse. A clear
+        // Accent-tinted, like every other control that moves a screen forward. A clear
         // capsule takes its colour from what is behind it, and behind this is the
         // water - so the one control moving the screen forward ended up with no
-        // colour of its own. The two travel together now: if it pulses, it is tinted.
+        // colour of its own.
         .glassButtonStyle(tint: .accentColor)
         .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
     }

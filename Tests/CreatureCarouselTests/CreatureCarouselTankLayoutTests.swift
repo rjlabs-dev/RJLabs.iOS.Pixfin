@@ -4,10 +4,9 @@ import Testing
 
 @testable import CreatureCarousel
 
-/// A page's tank - the paywall's trial offer, and the tour's commit page before it - takes the
-/// room its copy leaves, up to the carousel's own size, in whole device pixels, and gives its
-/// room up rather than shrinking to an icon; the page scrolls only where the copy alone
-/// outgrows it.
+/// The tour's commit page's tank takes the room its copy leaves, up to the carousel's own size,
+/// in whole device pixels, and gives its room up rather than shrinking to an icon; the page
+/// scrolls only where the copy alone outgrows it.
 ///
 /// Every expected value is a typed `CGFloat` local: `#expect` type-checks its two sides apart,
 /// so a bare integer literal beside a `CGFloat` compares false however equal the two are.

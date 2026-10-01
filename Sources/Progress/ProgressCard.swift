@@ -8,8 +8,8 @@ import Foundation
 /// sometimes - Your companion with a tank, Changes and Activity level over the plan and with
 /// something to say - so a card's place among the cards drawn moves with them.
 ///
-/// **Raw values are the wire ids, frozen once shipped**, as `PaywallBenefit`'s are: a renamed id
-/// splits a card's history in two.
+/// **Raw values are the wire ids, frozen once shipped**, as the paywall's `GuidedStep`'s are: a
+/// renamed id splits a card's history in two.
 public enum ProgressCard: String, CaseIterable, Hashable, Sendable {
     case goalsMet         = "goals_met"
     case yourPlan         = "your_plan"

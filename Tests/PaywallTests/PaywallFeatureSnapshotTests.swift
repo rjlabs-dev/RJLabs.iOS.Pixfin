@@ -17,6 +17,22 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct PaywallFeatureSnapshotTests {
 
+    /// The prices page, the standard sheet's only page and the guided flow's last. It is laid out
+    /// to fit the screen - the wall of creatures takes whatever the words leave - so it renders
+    /// through a hosting controller at the device's own size, as the guided pages below do,
+    /// rather than at the height of its content. The iPhone the axis models is the 12 mini, the
+    /// phone the page is built to fit without scrolling.
+    ///
+    /// **The navigation bar is not in these captures**, Restore included: it belongs to the
+    /// navigation stack `PaywallView` builds, which is not here. The UI tests cover it. The
+    /// status bar's height is the device's top safe-area inset, and the home indicator's its
+    /// bottom one, standing in for the window's that `PaywallView` reads, so the wall starts where
+    /// it would on the device, its first row just below the status bar with nothing over it here,
+    /// and the purchase button stands clear of the home indicator.
+    ///
+    /// reduceMotion: true holds the wall's rows still - the drift has no stable offscreen frame.
+    /// Injected as a value because the accessibilityReduceMotion environment key is read-only. `displayScale` is pinned to the device the axis models because the wall rounds
+    /// its tiles to whole device pixels.
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: Variant, language: SnapshotLanguage) {
         for theme in language.themes {
@@ -25,44 +41,30 @@ struct PaywallFeatureSnapshotTests {
                     $0.subscriptionService = InertSubscriptionService()
                     $0.analyticsService = InertAnalyticsService()
                 } operation: {
-                    Store(
-                        initialState: variant.state,
-                        reducer: { PaywallFeature() }
+                    Store(initialState: variant.state, reducer: { PaywallFeature() })
+                }
+                let host = UIHostingController(
+                    rootView: PaywallGuidedContent(
+                        store: store,
+                        reduceMotion: true,
+                        statusBarHeight: device.config.safeArea.top,
+                        homeIndicatorHeight: device.config.safeArea.bottom
                     )
-                }
-                // The scroll content and the pinned bar, in the order the sheet
-                // stacks them - the CTA, the relief line, the recovery card and the
-                // feedback line all live in the bar now, so rendering the content
-                // alone would drop every variant below `default` from coverage.
-                // Both are intrinsic-height views, so `.sizeThatFits` still works
-                // without the ScrollView that separates them at runtime.
-                //
-                // reduceMotion: true freezes the subscribe CTA's attention pulse to its
-                // deterministic static rim — the repeatForever breath has no stable
-                // offscreen frame, and .ping's rest state is invisible (restingOpacity 0,
-                // shrunk behind the button). Injected as a value because the
-                // accessibilityReduceMotion environment key is read-only. Mirrors the Tank suite.
-                //
-                // The hero over the prices draws the companion's carousel tank, whose water
-                // is a particle field that renders nothing offscreen, so the particles are
-                // off; and the tank's side is rounded to whole device pixels, so the scale is
-                // pinned to the device the axis models, as the guided suite pins it.
-                let view = VStack(spacing: 0) {
-                    PaywallScreenContent(store: store, reduceMotion: true)
-                    PaywallPurchaseBar(store: store, reduceMotion: true)
-                }
-                    .frame(width: device.width)
-                    .background(.background)
+                    .background(PaywallBackdrop())
+                    .sceneOverlayBackdrop(brightInLightMode: true)
                     .snapshotLanguage(language)
                     .environment(\.displayScale, device.displayScale)
-                    .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                    .preferredColorScheme(theme.colorScheme)
+                    .snapshotGlassDisabled()
                     .snapshotTankParticlesDisabled()
-                    .environment(\.colorScheme, theme.colorScheme)
+                    .snapshotCreatureScenesDisabled()
+                )
+                host.overrideUserInterfaceStyle = theme.uiStyle
 
                 assertSnapshot(
-                    of: view,
+                    of: host,
                     as: .image(
-                        layout: .sizeThatFits,
+                        on: device.config,
                         traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                     ),
                     named: "\(variant.label)-\(theme.label)-\(device.label)",
@@ -72,101 +74,90 @@ struct PaywallFeatureSnapshotTests {
         }
     }
 
+    /// The prices page's states, on the standard sheet's state, which opens straight on them:
+    /// the launch gate with nobody chosen, so the headline has no name and the whole wall drifts
+    /// - held still here.
+    ///
+    /// `lifetimeSelected` is gone with the Lifetime card, and `stepPace` / `stepPaceUnhurried`
+    /// with the plan the old hero said under its headline: the walk page draws the reader's
+    /// week, and `GuidedVariant` covers it.
     enum Variant: String, CaseIterable, Sendable {
         case `default`
         case monthlySelected
-        case lifetimeSelected
         case withError
         case withRestoreMessage
         case pricesLoading
         case pricesFailed
         case trialUnavailable
+        case notificationsOff
         case withRecovery
         case recoveryWithoutPrice
         case creatureChosen
-        case stepPace
-        case stepPaceUnhurried
-
-        // `guidedPlans` / `guidedRecovery` are gone. They existed while the guided
-        // flow's last page dropped the benefit rows, which made it a genuinely
-        // different layout worth a baseline of its own. That page now renders the
-        // standard content exactly, under the same pinned bar, so both cases were
-        // byte-identical duplicates of `default` and `withRecovery` - eight
-        // languages and two devices' worth of images restating what those two
-        // already show. The guided flow's *own* pages are still covered, by
-        // `GuidedVariant` below.
 
         var state: PaywallFeature.State {
             var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .standard)
             // Seed the StoreKit-localized prices the running app loads on
-            // `.onLoad` (the content view under test doesn't fire effects), so
-            // the plan cards render real price lines. The price-load variants
-            // below override this to exercise the skeleton + retry states.
+            // `.onLoad` (the page under test doesn't fire effects), so the plan
+            // cards render real figures. The price-load variants below override
+            // this to exercise the skeleton + retry states.
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             state.priceLoadState = .loaded
             switch self {
             case .default:
                 // Yearly is the default selectedPlan per PaywallFeature.State.init,
-                // so this variant covers the most common entry-state.
+                // so this variant covers the most common entry-state: "Most popular"
+                // over the yearly card, "$3.75/month" beside the monthly card's
+                // "$9.99/month", and the free week's timeline promising a reminder.
                 break
             case .monthlySelected:
+                // The monthly card in the accent and the yearly one in grey, and the
+                // timeline saying how Monthly renews. The button says Continue either way.
                 state.selectedPlan = .monthly
-            case .lifetimeSelected:
-                state.selectedPlan = .lifetime
             case .withError:
+                // In the reassurance line's place, over the button.
                 state.errorMessage = .purchaseFailed
             case .withRestoreMessage:
                 state.restoreMessage = .nothingToRestore
             case .pricesLoading:
-                // No prices yet → redacted skeleton on every plan card.
+                // No prices yet: redacted figures on both cards, and the timeline's
+                // last stop saying what happens without the figure.
                 state.productInfos = [:]
                 state.priceLoadState = .loading
             case .pricesFailed:
-                // Fetch failed → skeleton plus the tap-to-retry control.
+                // Fetch failed: the skeleton plus the tap-to-retry control, which
+                // takes its height from the wall.
                 state.productInfos = [:]
                 state.priceLoadState = .failed
             case .trialUnavailable:
                 // StoreKit reported this Apple ID has already used the yearly plan's
-                // introductory offer: no trial on the plan row or the relief line, and
-                // the CTA reads "Subscribe" rather than "Start my free week".
+                // introductory offer: the timeline says how the year renews.
                 state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
+            case .notificationsOff:
+                // The read said notifications are off, so the timeline's middle stop
+                // names the last free day instead of promising a reminder.
+                state.notificationAuthorization = .denied
             case .withRecovery:
                 // The user backed out of Apple's sheet from the yearly plan: the
-                // transaction-abandonment card sits above the CTA offering monthly.
+                // offer of the monthly plan takes the timeline's place.
                 state.showsRecovery = true
                 state.hasOfferedRecovery = true
             case .recoveryWithoutPrice:
                 // The same offer with monthly's price never resolved, so its button
                 // falls back to the plain "Switch to monthly" instead of naming the
                 // month's price. Reachable rather than contrived: a cancel needs no
-                // successful product fetch - Subscribe stays live through a failed one
-                // (the copy is optimistic), and purchase re-reads the product itself.
+                // successful product fetch - the purchase button stays live through a
+                // failed one, and purchase re-reads the product itself.
                 // The retry control alongside is that failure's own, truthfully shown.
                 state.productInfos = [:]
                 state.priceLoadState = .failed
                 state.showsRecovery = true
                 state.hasOfferedRecovery = true
             case .creatureChosen:
-                // A creature chosen on the new-tank gate's carousel: the hero over the
-                // prices draws it in its tank, with no name to say, and the purchase button
-                // carries it in its tank's water and keeps its height. Seated on this
-                // standard-shaped state because the guided flow's plans page draws exactly
-                // this content under exactly this bar; only the guided flow can make the
-                // choice, which is why the reducer is not asked to.
+                // A creature chosen on the new-tank gate's carousel: the wall holds it
+                // still in its middle row, ringed, and the purchase button carries it.
+                // Seated on this standard-shaped state because only the guided flow can
+                // make the choice, which is why the reducer is not asked to.
                 state.chosenSpecies = BundledSpeciesRepository().species(id: "jellyfish")
-            case .stepPace:
-                // Health had a week to give: the plan it sets under the hero's headline,
-                // "Your plan: 4,800 steps a day", and what it would mean for a first tank -
-                // "Your companion grows up in about 8 days", with no name, beside page one's
-                // betta, since nobody has been chosen.
-                state.week = GuidedVariant.ordinaryWeek
-            case .stepPaceUnhurried:
-                // Someone who walks little enough that the days would pass two weeks: the
-                // plan stays, and "Every walk counts" replaces the number.
-                state.week = PaywallWeek(
-                    counts: [1_400, 1_600, 1_500, 0, 1_500, 1_450, 1_550],
-                    pace: StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
-                )
             }
             return state
         }
@@ -175,27 +166,23 @@ struct PaywallFeatureSnapshotTests {
     }
 
     /// The guided flow's pages are viewport-sized, drawn one at a time as in onboarding, so
-    /// they render through a hosting controller at device size rather than `.sizeThatFits`,
-    /// composed behind the same backdrop `PaywallView` uses. The carousel, the walk page and
-    /// the two trial pages are here, and the prices page three times: as a tour reaches it when
-    /// the trial is used up, and as the tour's reader reaches it past the trial pages, with a
-    /// short name and a name at the cap. Its whole height is `PaywallScreenContent` under the
-    /// pinned bar, which is what every `Variant` above renders; these are what show where the
-    /// fold falls under the hero. Nothing here sends `.onLoad` - `PaywallView` does, and it is
-    /// not in these captures - so the seeded prices, week and notification answer drive the
-    /// pages.
+    /// they render through a hosting controller at device size, composed behind the same
+    /// backdrop `PaywallView` uses. The carousel and the walk page are here, and the prices page
+    /// twice, as the tour's reader reaches it: with the free week and with it used up. Nothing
+    /// here sends `.onLoad` - `PaywallView` does, and it is not in these captures - so the
+    /// seeded prices, week and notification answer drive the pages.
     ///
-    /// **The back arrow is not in these captures**: it is a toolbar item of the navigation
-    /// stack `PaywallView` builds, which is not here either. The UI tests cover it.
+    /// **The navigation bar is not in these captures**, the back arrow and Restore included:
+    /// they are toolbar items of the navigation stack `PaywallView` builds, which is not here
+    /// either. The UI tests cover them.
     ///
-    /// `displayScale` is pinned to the device the axis models because the opening
-    /// page's carousel and the trial offer's tank round their sides to whole device
-    /// pixels, so an unpinned one would lay them out differently on a 3x host than a 2x
-    /// one. It pins the layout only - the raster scale still comes from the runner.
+    /// `displayScale` is pinned to the device the axis models because the opening page's
+    /// carousel and the prices page's wall round their sizes to whole device pixels, so an
+    /// unpinned one would lay them out differently on a 3x host than a 2x one. It pins the
+    /// layout only - the raster scale still comes from the runner.
     ///
-    /// The trial offer's companion swims in a `CreatureShowcaseView`, whose `SpriteView`
-    /// renders nothing offscreen, so the creature is drawn at rest
-    /// (`snapshotCreatureScenesDisabled`).
+    /// The walk page's companion floats in a `CreatureShowcaseView`, whose `SpriteView` renders
+    /// nothing offscreen, so the creature is drawn at rest (`snapshotCreatureScenesDisabled`).
     @Test(arguments: GuidedVariant.allCases, SnapshotLanguage.allCases)
     func snapshotGuided(variant: GuidedVariant, language: SnapshotLanguage) {
         for theme in language.themes {
@@ -207,15 +194,20 @@ struct PaywallFeatureSnapshotTests {
                     Store(initialState: variant.state, reducer: { PaywallFeature() })
                 }
                 let host = UIHostingController(
-                    rootView: PaywallGuidedContent(store: store, reduceMotion: true)
-                        .background(PaywallBackdrop())
-                        .sceneOverlayBackdrop(brightInLightMode: true)
-                        .snapshotLanguage(language)
-                        .environment(\.displayScale, device.displayScale)
-                        .preferredColorScheme(theme.colorScheme)
-                        .snapshotGlassDisabled()
-                        .snapshotTankParticlesDisabled()
-                        .snapshotCreatureScenesDisabled()
+                    rootView: PaywallGuidedContent(
+                        store: store,
+                        reduceMotion: true,
+                        statusBarHeight: device.config.safeArea.top,
+                        homeIndicatorHeight: device.config.safeArea.bottom
+                    )
+                    .background(PaywallBackdrop())
+                    .sceneOverlayBackdrop(brightInLightMode: true)
+                    .snapshotLanguage(language)
+                    .environment(\.displayScale, device.displayScale)
+                    .preferredColorScheme(theme.colorScheme)
+                    .snapshotGlassDisabled()
+                    .snapshotTankParticlesDisabled()
+                    .snapshotCreatureScenesDisabled()
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -232,15 +224,13 @@ struct PaywallFeatureSnapshotTests {
         }
     }
 
-    /// The guided flow's opening page, its walk page, its trial offer, its trial reminder, and
-    /// the flow after a tour that chose for an account that has used its trial. The prices page
-    /// is the standard sheet's content under the same purchase bar, which the standard suite
-    /// already covers. There were `trial` and `valueTrialUsed` variants once, for the trial
-    /// timeline the trial offer and the trial reminder have since replaced.
+    /// The guided flow's opening page, its walk page, and the prices as the tour's reader
+    /// reaches them. The prices page's other states are `Variant`'s. The trial offer and the
+    /// trial reminder had variants here until those two pages went, and `trial` and
+    /// `valueTrialUsed` before them, for the trial timeline the two pages replaced.
     ///
     /// Every tour case is seeded through the init the tour's answers reach, rather than by
-    /// writing them, so no case of this suite can seed another's; and the first-tank line is
-    /// passed in rather than read from the persisted counter, for the same reason.
+    /// writing them, so no case of this suite can seed another's.
     enum GuidedVariant: String, CaseIterable, Sendable {
         /// The new-tank gate's first page, the one paywall that opens on the carousel.
         case value
@@ -270,41 +260,15 @@ struct PaywallFeatureSnapshotTests {
         case walkGate
         /// The paywall the tour opens once its companion page has chosen, for an account
         /// that has used its trial: the prices straight after the walk page, and the tour's
-        /// creature on the purchase button. With no free week to offer, the hero walks with
-        /// the companion by the name the tour gave it: "Walk with Pip".
+        /// creature on the purchase button. With no free week to offer, the timeline says how
+        /// the year renews and the button subscribes.
         case tourPlans
-        /// The prices the tour's reader reaches past the two trial pages: the hero's jellyfish
-        /// the tour named "Pip", "Start your free week with Pip", and the plan a week of 4,300
-        /// steps sets - "Your plan: 4,800 steps a day" and "Pip grows up in about 8 days" - over
-        /// the three plans, the yearly one carrying "7 DAYS FREE" across its top and its price
-        /// a month. At the device's own size, so the fold under the plans is drawn: on the
-        /// 375 pt phone the axis models, all three rows, Restore and Redeem sit above the pinned
-        /// bar in English.
+        /// The prices the tour's reader reaches from the walk page: the wall with the tour's
+        /// jellyfish held still in its middle, "Choose your Pixfin Plan" and the two plans
+        /// hanging under it with "Most popular" over the yearly one, and the free week's
+        /// timeline on the floor. At the device's own size, which is the point: on the 12 mini
+        /// the axis models, the whole page fits with no scrolling.
         case plans
-        /// The tallest the hero gets: a name at the 32-character cap in both the headline and
-        /// the plan's second line, over the viperfish. Where the fold falls then is the question.
-        case plansLongName
-        /// The paywall the tour opens, a page on from the walk page: the free week, over the
-        /// jellyfish the tour named "Pip", at its first stage - a polyp - in its tank.
-        case trialOffer
-        /// The same page under a name at the 32-character cap, the longest line it can have,
-        /// over the viperfish's hatchling, the widest first stage in the catalog.
-        case trialOfferLongName
-        /// A launch gate's reader whose tour chose nobody and who has never started a tank:
-        /// page one's betta in its tank, and "Your first tank starts today".
-        case trialOfferFirstTank
-        /// A new-tank gate's reader who chose the octopus on the carousel and has raised
-        /// creatures before: "Your next tank starts today", over the octopus's moonlit reef.
-        case trialOfferNextTank
-        /// The tour's paywall one page on: the promise of a reminder over the free week's
-        /// timeline, whose first stop says Pip's tank starts. Notifications are on, as the
-        /// tour's page 16 leaves them for most readers, so there is no line under the title.
-        case trialReminder
-        /// The tallest the page gets: a name at the 32-character cap in the first stop, and
-        /// notifications off, so "As long as notifications are on" sits under the title.
-        case trialReminderLongName
-        /// A new-tank gate's reader with no name to say: "Your next tank starts."
-        case trialReminderNextTank
 
         var state: PaywallFeature.State {
             let species = BundledSpeciesRepository()
@@ -350,62 +314,13 @@ struct PaywallFeatureSnapshotTests {
             case .plans:
                 state = Self.tourState(jellyfish, name: "Pip")
                 state.step = .plans
-                state.week = Self.ordinaryWeek
-                state.hasReadWeek = true
-            case .plansLongName:
-                state = Self.tourState(species.species(id: "viperfish"), name: "Sir Reginald Bubblesworth Junior")
-                state.step = .plans
-                state.week = Self.ordinaryWeek
-                state.hasReadWeek = true
-            case .trialOffer:
-                state = Self.tourState(jellyfish, name: "Pip")
-                state.step = .trialOffer
-            case .trialOfferLongName:
-                state = Self.tourState(species.species(id: "viperfish"), name: "Sir Reginald Bubblesworth Junior")
-                state.step = .trialOffer
-            case .trialOfferFirstTank:
-                state = PaywallFeature.State(
-                    entryPoint: .launchGate,
-                    presentation: .guided,
-                    companion: nil,
-                    startsFirstTank: true
-                )
-                state.step = .trialOffer
-            case .trialOfferNextTank:
-                state = PaywallFeature.State(
-                    entryPoint: .newTankGate,
-                    presentation: .guided,
-                    companion: nil,
-                    startsFirstTank: false
-                )
-                // Chosen on the carousel a page earlier, as `creatureChosen` seats it.
-                state.chosenSpecies = species.species(id: "octopus")
-                state.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "octopus")
-                state.step = .trialOffer
-            case .trialReminder:
-                state = Self.tourState(jellyfish, name: "Pip")
-                state.step = .trialReminder
-                state.notificationAuthorization = .authorized
-            case .trialReminderLongName:
-                state = Self.tourState(species.species(id: "viperfish"), name: "Sir Reginald Bubblesworth Junior")
-                state.step = .trialReminder
-                state.notificationAuthorization = .denied
-            case .trialReminderNextTank:
-                state = PaywallFeature.State(
-                    entryPoint: .newTankGate,
-                    presentation: .guided,
-                    companion: nil,
-                    startsFirstTank: false
-                )
-                state.chosenSpecies = species.species(id: "octopus")
-                state.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "octopus")
-                state.step = .trialReminder
+                // Notifications on, as the tour's reminders page leaves them for most readers,
+                // so the timeline's middle stop promises the reminder.
                 state.notificationAuthorization = .authorized
             }
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             if self == .tourPlans {
-                // The trial used up takes the trial offer off the flow and leaves the prices
-                // alone, which is what the reducer moves a reader to when StoreKit says so.
+                // The trial used up changes what the prices say, and nothing about the pages.
                 state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
                 state.step = .plans
             }
@@ -428,8 +343,7 @@ struct PaywallFeatureSnapshotTests {
                 presentation: .guided,
                 companion: species.map {
                     .init(species: $0, journeyID: CreatureCarouselRoster.journeyID(of: $0.id), name: name)
-                },
-                startsFirstTank: true
+                }
             )
         }
 

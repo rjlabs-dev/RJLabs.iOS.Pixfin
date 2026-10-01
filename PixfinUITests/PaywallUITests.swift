@@ -15,15 +15,14 @@ import XCTest
 /// sheet is still drawn by `PaywallView` and covered by the reducer suite, but no
 /// entry point constructs it.
 ///
-/// **The sheet's layout is load-bearing for several of these.** The companion's hero
-/// band and the prices sit at the top, restore directly under them, the benefit list
-/// below that, and the purchase CTA is pinned *outside* the scroll view - so `subscribe`, `relief`,
-/// `errorMessage` and the recovery card are on screen whatever the scroll position
-/// is, while `terms` and `privacy` are at the far end of the content. Both
-/// presentations draw the same thing; the guided one just reaches it on page four,
-/// past the walk page and the two trial pages. The launch gate is the one this suite
-/// drives, and it opens on the walk page: the carousel is the new-tank gate's alone,
-/// which `TankCompletionUITests` reaches.
+/// **The paywall is two pages.** The launch gate opens on the walk page, and its
+/// Continue leads to the prices: a wall of every creature, the headline, the two
+/// plan cards with Yearly preselected under "Most popular", the timeline, "Cancel
+/// anytime", the purchase button and one line of small print - Terms, Privacy and
+/// a code. Restore is at the navigation bar's trailing end, and there is no way
+/// back from the prices. **Nothing on the prices scrolls on a
+/// phone**, so every control is hittable the moment the page arrives. The carousel
+/// is the new-tank gate's alone, which `TankCompletionUITests` reaches.
 final class PaywallUITests: PixfinUITestCase {
 
     /// **The "hard" in hard paywall.** A full-screen cover has no dismissal gesture
@@ -45,13 +44,32 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    /// Yearly and Monthly share the benefits CTA; only the trial/commitment line changes.
-    func testSelectingMonthlyPlanUpdatesSelectionAndRelief() {
+    /// Picking Monthly moves the selection and leaves the button saying Continue: the cards and
+    /// the timeline say what each plan costs, not the button.
+    func testSelectingMonthlyPlanMovesSelectionAndKeepsCTA() {
         forEachPresentation { assertSelecting(.monthly, presentation: $0) }
     }
 
-    func testSelectingLifetimePlanSelectsItAndChangesCTA() {
-        forEachPresentation { assertSelecting(.lifetime, presentation: $0) }
+    /// Lifetime is no longer sold: the page draws the two subscriptions and nothing else.
+    func testTwoPlansWithYearlyPreselectedAndNoLifetime() {
+        forEachPresentation { presentation in
+            reachPaywall(presentation)
+            let yearly = app.buttons[AccessibilityID.Paywall.plan(.yearly)]
+            let monthly = app.buttons[AccessibilityID.Paywall.plan(.monthly)]
+            for (plan, card) in [(SubscriptionPlan.yearly, yearly), (.monthly, monthly)] {
+                XCTAssertTrue(card.waitForExistence(timeout: 5), "\(plan) card missing")
+                XCTAssertTrue(card.isHittable, "\(plan) should be on screen with the other")
+                // A digit rather than merely non-empty: the card's label is its name and its
+                // prices combined, so a name alone would pass an emptiness check while the
+                // price was still the redacted skeleton.
+                XCTAssertTrue(card.label.contains(where: \.isNumber),
+                              "\(plan) should render a price, not a loading skeleton")
+            }
+            XCTAssertLessThan(yearly.frame.minY, monthly.frame.minY, "Yearly leads, as Brainrot's does")
+            XCTAssertFalse(app.buttons[AccessibilityID.Paywall.plan(.lifetime)].exists,
+                           "Lifetime is no longer sold")
+            assertSelected(.yearly)
+        }
     }
 
     func testRestorePurchasesSuccessUnlocksPremiumTheme() {
@@ -71,6 +89,9 @@ final class PaywallUITests: PixfinUITestCase {
             assertPurchaseError(paywall)
             XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
                            "A generic purchase failure must not offer monthly recovery")
+            // The message takes the reassurance line's place, over the button.
+            XCTAssertFalse(element(AccessibilityID.Paywall.cancelAnytime).exists,
+                           "The error should stand where Cancel anytime was")
         }
     }
 
@@ -98,8 +119,8 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    /// Cancelling yearly shows "Not ready for a whole year?". Accepting must
-    /// actually buy Monthly: this mock succeeds only for a monthly purchase.
+    /// Cancelling yearly shows "Not ready for a whole year?" in the timeline's place.
+    /// Accepting must actually buy Monthly: this mock succeeds only for a monthly purchase.
     func testYearlyCancellationOffersMonthlyAndAcceptanceUnlocksPremium() {
         forEachPresentation { presentation in
             let paywall = reachPaywall(presentation, scenario: .recoveryPurchase)
@@ -138,83 +159,82 @@ final class PaywallUITests: PixfinUITestCase {
     // no "can it still be closed" left to ask. What the offer does and does not do
     // is covered by the three cases around this one.
 
+    /// Picking a card by hand takes the offer down, and the timeline comes back in its place.
     func testSelectingAnotherPlanDismissesRecoveryOffer() {
         forEachPresentation { presentation in
             let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
             assertYearlyCancellationShowsRecovery(paywall)
-            tapPaywallButton(AccessibilityID.Paywall.plan(.lifetime))
-            assertSelected(.lifetime)
+            tapPaywallButton(AccessibilityID.Paywall.plan(.monthly))
+            assertSelected(.monthly)
             XCTAssertTrue(element(AccessibilityID.Paywall.recovery).waitForNonExistence(timeout: 5),
                           "Selecting a plan manually should dismiss the recovery offer")
+            XCTAssertTrue(element(AccessibilityID.Paywall.plansTimeline).waitForExistence(timeout: 5),
+                          "The timeline should come back where the offer was")
             XCTAssertTrue(paywall.exists)
         }
     }
 
-    func testMonthlyAndLifetimeCancellationsDoNotOfferRecovery() {
+    func testMonthlyCancellationDoesNotOfferRecovery() {
         forEachPresentation { presentation in
-            for plan in [SubscriptionPlan.monthly, .lifetime] {
-                XCTContext.runActivity(named: "Cancel \(plan)") { _ in
-                    let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
-                    tapPaywallButton(AccessibilityID.Paywall.plan(plan))
-                    tapPaywallButton(AccessibilityID.Paywall.subscribe)
-                    assertPurchaseError(paywall)
-                    XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
-                                   "Only a yearly cancellation should offer monthly recovery")
-                }
+            let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
+            tapPaywallButton(AccessibilityID.Paywall.plan(.monthly))
+            tapPaywallButton(AccessibilityID.Paywall.subscribe)
+            assertPurchaseError(paywall)
+            XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
+                           "Only a yearly cancellation should offer monthly recovery")
+        }
+    }
+
+    /// The whole page on one screen: Brainrot's page, which the reader takes in at once rather
+    /// than scrolls. Every control is hittable the moment it arrives, with no swipe first -
+    /// which is also what puts Restore in plain sight. No small print: Terms, Privacy and a code
+    /// are on the walk page, and the page ends on its button, as Brainrot's does.
+    func testThePricesFitOnTheScreenWithoutScrolling() {
+        forEachPresentation { presentation in
+            reachPaywall(presentation)
+            let onScreen: [(String, XCUIElement)] = [
+                ("headline", element(AccessibilityID.Paywall.plansHeadline)),
+                ("yearly", app.buttons[AccessibilityID.Paywall.plan(.yearly)]),
+                ("monthly", app.buttons[AccessibilityID.Paywall.plan(.monthly)]),
+                // A stop rather than the timeline's container, which is no hit-test target.
+                ("timeline", element(AccessibilityID.Paywall.plansTimelineStop("today"))),
+                ("cancel anytime", element(AccessibilityID.Paywall.cancelAnytime)),
+                ("subscribe", app.buttons[AccessibilityID.Paywall.subscribe]),
+                ("restore", app.buttons[AccessibilityID.Paywall.restore]),
+            ]
+            for (name, item) in onScreen {
+                XCTAssertTrue(item.waitForExistence(timeout: 5), "\(name) missing")
+                XCTAssertTrue(item.isHittable, "\(name) should be on screen without scrolling")
+            }
+            // Waited for rather than read once: the walk page is still in the tree while the
+            // push that brought the prices in finishes.
+            for id in [AccessibilityID.Paywall.terms, AccessibilityID.Paywall.privacy, AccessibilityID.Paywall.redeemCode] {
+                XCTAssertTrue(app.buttons[id].waitForNonExistence(timeout: 5),
+                              "\(id) is the walk page's, not the prices'")
             }
         }
     }
 
-    /// The reason the CTA moved out of the scroll view: it used to be parked at the
-    /// end of a sheet most readers never reached. Hittable on arrival **and** still
-    /// hittable at the far end of the content is the whole guarantee.
-    func testPurchaseCTAStaysVisibleAtEveryScrollPosition() {
+    /// Restore stands at the navigation bar's trailing end: a reader who has seen the plans goes
+    /// forward or nowhere, and a returning subscriber finds the way out at once.
+    func testThePricesHaveRestoreAndNoBackArrow() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
-            let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
-            let relief = element(AccessibilityID.Paywall.relief)
-            XCTAssertTrue(subscribe.isHittable,
-                          "The purchase CTA must be tappable without scrolling")
-            XCTAssertTrue(relief.isHittable, "Its relief line is pinned with it")
-
-            // The footer is the far end of the scroll; getting there must not take the
-            // CTA off screen, which is exactly what a non-pinned button would do.
-            let privacy = app.buttons[AccessibilityID.Paywall.privacy]
-            scrollIntoView(privacy)
-            XCTAssertTrue(privacy.isHittable, "Could not reach the footer links")
-            XCTAssertTrue(subscribe.isHittable,
-                          "The CTA must stay on screen at the bottom of the sheet")
-            XCTAssertTrue(relief.isHittable)
-        }
-    }
-
-    /// Restore sits directly under the prices so a returning user does not read a
-    /// pitch aimed at somebody who has never paid in order to find it. Apple wants
-    /// the control prominent; above the fold is what makes that true here.
-    func testRestoreIsReachableWithoutScrolling() {
-        forEachPresentation { presentation in
-            reachPaywall(presentation)
-            XCTAssertTrue(app.buttons[AccessibilityID.Paywall.restore].isHittable,
-                          "Restore should be above the fold, under the plan rows")
-        }
-    }
-
-    /// The redeem link rides directly under Restore, so it is above the fold on both
-    /// presentations for the same reason. Presence only: tapping opens Apple's
-    /// redemption sheet, which can't be driven deterministically on the simulator.
-    func testRedeemCodeIsReachableWithoutScrolling() {
-        forEachPresentation { presentation in
-            reachPaywall(presentation)
-            XCTAssertTrue(app.buttons[AccessibilityID.Paywall.redeemCode].isHittable,
-                          "Redeem should be above the fold, under Restore")
+            let restore = app.buttons[AccessibilityID.Paywall.restore]
+            XCTAssertTrue(restore.isHittable, "Restore should be in the navigation bar")
+            XCTAssertGreaterThan(restore.frame.midX, app.windows.firstMatch.frame.midX,
+                                 "Restore stands at the bar's trailing end")
+            XCTAssertFalse(app.buttons[AccessibilityID.Paywall.back].exists,
+                           "There is no way back from the prices")
         }
     }
 
     /// The gate opens on the reader's walk: their week, or the plan the tour's answers set when
     /// Health has none - the development build's Health mock holds no steps - beside where the
     /// plan goes, the three rows, and the research the target comes from. It names no price,
-    /// and its button buys nothing: it leads on to the free week. No carousel: the reader chose
-    /// their creature on the tour, and only the new-tank gate asks again.
+    /// and its button buys nothing: it leads on to the prices. No carousel: the reader chose
+    /// their creature on the tour, and only the new-tank gate asks again. No back arrow either:
+    /// it is the first page.
     func testTheGateOpensOnTheWalkPage() {
         launch(onboardingSeen: true, freeTierSubscription: true)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
@@ -224,6 +244,7 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilHittable(walkContinue), "The gate should open on the walk page")
         XCTAssertFalse(app.buttons[AccessibilityID.Paywall.guidedValueNext].exists,
                        "The launch gate draws no carousel")
+        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.back].exists, "The first page has nothing behind it")
         XCTAssertTrue(element(AccessibilityID.Paywall.walk).exists, "The walk page should be up")
         let comparison = element(AccessibilityID.Paywall.walkComparison)
         XCTAssertTrue(comparison.waitForExistence(timeout: 5), "The walk page should draw the reader's plan")
@@ -235,191 +256,93 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertFalse(subscribe.exists && subscribe.isHittable, "The walk page names no price")
 
         walkContinue.tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.trialOfferContinue]),
-                      "The walk page should lead to the free week")
+        XCTAssertTrue(waitUntilHittable(subscribe), "The walk page should lead to the prices")
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
                       "Continue buys nothing: the gate is still up")
     }
 
-    /// Most people close the guided flow before its last page, and anyone holding a code
-    /// is shown it, so the link is on the first page as well as under Restore.
-    func testGuidedFirstPageOffersRedeemCode() {
+    /// The paywall's small print is on its first page, under Continue: Terms and Privacy, which
+    /// Apple asks the purchase flow for and which every gate passes here on its way to the price,
+    /// and the code link, since most people close the guided flow before its last page and
+    /// anyone holding a code is shown it.
+    func testGuidedFirstPageCarriesTheSmallPrint() {
         launch(onboardingSeen: true, freeTierSubscription: true)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "The gate did not shut")
 
-        let redeem = app.buttons[AccessibilityID.Paywall.walkRedeemCode]
-        XCTAssertTrue(redeem.waitForExistence(timeout: 5), "First page has no redeem link")
-        XCTAssertTrue(redeem.isHittable, "The first page's redeem link should be on screen")
-        // Still on the first page: the link must not have taken the reader past it.
+        for id in [AccessibilityID.Paywall.terms, AccessibilityID.Paywall.privacy, AccessibilityID.Paywall.walkRedeemCode] {
+            let link = app.buttons[id]
+            XCTAssertTrue(link.waitForExistence(timeout: 5), "First page has no \(id)")
+            XCTAssertTrue(link.isHittable, "The first page's \(id) should be on screen")
+        }
+        // Still on the first page: the links must not have taken the reader past it.
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.walkContinue].isHittable)
     }
 
-    /// The only way through the pages is their buttons, and the only way back is the arrow in
-    /// the navigation bar: on every page but the first, where there is nothing behind it and
-    /// the gate has no way out.
-    func testTheBackArrowReturnsToThePageBefore() {
-        launch(onboardingSeen: true, freeTierSubscription: true)
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
-                      "The gate did not shut")
-        let walkContinue = app.buttons[AccessibilityID.Paywall.walkContinue]
-        XCTAssertTrue(waitUntilHittable(walkContinue), "The gate should open on the walk page")
-        let back = app.buttons[AccessibilityID.Paywall.back]
-        XCTAssertFalse(back.exists, "The first page has nothing behind it")
-
-        walkContinue.tap()
-        let tryItFree = app.buttons[AccessibilityID.Paywall.trialOfferContinue]
-        XCTAssertTrue(waitUntilHittable(tryItFree), "The free week should follow the walk page")
-        XCTAssertTrue(waitUntilHittable(back), "The free week should have a way back")
-
-        back.tap()
-        XCTAssertTrue(waitUntilHittable(walkContinue), "The back arrow should return to the walk page")
-        XCTAssertTrue(back.waitForNonExistence(timeout: 5), "Back on the first page, the arrow goes")
-
-        // Forward again, two pages, and back one: to the free week, not the walk page.
-        walkContinue.tap()
-        XCTAssertTrue(waitUntilHittable(tryItFree))
-        tryItFree.tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.trialReminderContinue]))
-        XCTAssertTrue(waitUntilHittable(back))
-        back.tap()
-        XCTAssertTrue(waitUntilHittable(tryItFree), "The back arrow should return one page at a time")
-    }
-
-    /// The free week has a page of its own between the walk page and the prices while the
-    /// trial is on offer, which the mock StoreKit's is. It names no price, and its button
-    /// buys nothing: it leads on to the trial reminder, and the prices after that, where the
-    /// purchase button starts the free week.
-    func testTrialOfferComesBeforeThePrices() {
-        launch(onboardingSeen: true, freeTierSubscription: true)
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
-                      "The gate did not shut")
-        passWalkPage()
-
-        let tryItFree = app.buttons[AccessibilityID.Paywall.trialOfferContinue]
-        XCTAssertTrue(waitUntilHittable(tryItFree), "The trial offer should follow the walk page")
-        XCTAssertTrue(element(AccessibilityID.Paywall.trialOffer).exists, "The trial offer page should be up")
-        // Queried by existence first: the prices page may not be in the tree at all yet.
-        let yearly = app.buttons[AccessibilityID.Paywall.plan(.yearly)]
-        XCTAssertFalse(yearly.exists && yearly.isHittable, "The trial offer names no price")
-        let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
-        XCTAssertFalse(subscribe.exists && subscribe.isHittable,
-                       "The purchase button is the next page's, not the trial offer's")
-
-        tryItFree.tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.trialReminderContinue]),
-                      "Try it free should lead to the trial reminder")
-        XCTAssertFalse(subscribe.isHittable, "The prices come after the trial reminder")
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
-                      "Try it free buys nothing: the gate is still up")
-    }
-
-    /// The trial reminder sits between the trial offer and the prices: the promise of a
-    /// reminder two days before the charge, over the free week's timeline, with no price on
-    /// it. Its button buys nothing either. The mock notification service says notifications
-    /// are on, as the tour leaves them for most readers, so the line saying the reminder needs
-    /// them is not drawn.
-    func testTrialReminderComesBetweenTheTrialOfferAndThePrices() {
-        launch(onboardingSeen: true, freeTierSubscription: true)
-        reachTrialReminder()
-
-        XCTAssertTrue(element(AccessibilityID.Paywall.trialReminder).exists, "The trial reminder page should be up")
-        XCTAssertFalse(element(AccessibilityID.Paywall.trialReminderNotificationsOff).exists,
-                       "With notifications on there is no condition to state")
-        // Queried by existence first: the prices page may not be in the tree at all yet.
-        let yearly = app.buttons[AccessibilityID.Paywall.plan(.yearly)]
-        XCTAssertFalse(yearly.exists && yearly.isHittable, "The trial reminder names no price")
-        let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
-        XCTAssertFalse(subscribe.exists && subscribe.isHittable,
-                       "The purchase button is the prices page's, not the trial reminder's")
-
-        app.buttons[AccessibilityID.Paywall.trialReminderContinue].tap()
-        XCTAssertTrue(waitUntilHittable(subscribe), "Continue for free should lead to the prices")
-        XCTAssertTrue(yearly.isHittable, "The prices follow the trial reminder")
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
-                      "Continue for free buys nothing: the gate is still up")
-    }
-
-    /// The reminder is queued whatever the permission, and iOS shows it only if notifications
-    /// are on by the time it comes due - so a reader who never allowed them is told the one
-    /// condition on the promise, under the title.
-    func testTrialReminderSaysItNeedsNotificationsWhenTheyAreOff() {
-        launch(onboardingSeen: true, freeTierSubscription: true, notificationsNotDetermined: true)
-        reachTrialReminder()
-
-        let caption = element(AccessibilityID.Paywall.trialReminderNotificationsOff)
-        XCTAssertTrue(caption.waitForExistence(timeout: 5),
-                      "With notifications never allowed, the page should say the reminder needs them")
-        XCTAssertTrue(caption.isHittable, "The condition should be on screen with the promise")
-    }
-
-    /// The prices open on the companion: a band of its tank and a headline over the plans,
-    /// costing about the tank's height so the rows stay above the fold. A gate's reader who
-    /// passes the carousel choosing nobody gets page one's betta and the headline without a
-    /// name. The mock StoreKit offers the free week, so the yearly row carries it across its
-    /// top - an element of its own, over the row's button, which still takes the tap.
-    func testThePricesOpenOnTheCompanionOverThePlans() {
+    /// The prices open on the wall of creatures and the headline over the plans, with "Most
+    /// popular" across the top of the yearly card - an element of its own, over the card's
+    /// button, which still takes the tap.
+    func testThePricesOpenOnTheHeadlineOverThePlans() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
-            let hero = element(AccessibilityID.Paywall.plansHero)
-            XCTAssertTrue(hero.waitForExistence(timeout: 5), "The prices should open on the companion")
-            let monthly = app.buttons[AccessibilityID.Paywall.plan(.monthly)]
-            XCTAssertTrue(monthly.isHittable, "The plans should stay above the fold under the hero")
-            XCTAssertLessThanOrEqual(hero.frame.maxY, monthly.frame.minY,
-                                     "The hero should head the page, over the first plan")
-
-            let strip = element(AccessibilityID.Paywall.plansTrialStrip)
-            XCTAssertTrue(strip.exists, "The yearly row should carry the free week across its top")
+            let headline = element(AccessibilityID.Paywall.plansHeadline)
+            XCTAssertTrue(headline.waitForExistence(timeout: 5), "The prices should open on their headline")
             let yearly = app.buttons[AccessibilityID.Paywall.plan(.yearly)]
-            XCTAssertTrue(yearly.frame.contains(CGPoint(x: strip.frame.midX, y: strip.frame.midY)),
-                          "The strip should sit on the yearly card")
-            XCTAssertLessThan(strip.frame.midY, yearly.frame.midY, "The strip should head the yearly card")
+            XCTAssertLessThanOrEqual(headline.frame.maxY, yearly.frame.minY,
+                                     "The headline should head the page, over the first plan")
 
-            // The strip lets touches through to the card under it: a tap on the strip itself
-            // picks the yearly plan. By coordinate, since the strip is not the hit-test target.
+            let banner = element(AccessibilityID.Paywall.plansBanner)
+            XCTAssertTrue(banner.exists, "The yearly card should carry Most popular across its top")
+            XCTAssertTrue(yearly.frame.contains(CGPoint(x: banner.frame.midX, y: banner.frame.midY)),
+                          "The banner should sit on the yearly card")
+            XCTAssertLessThan(banner.frame.midY, yearly.frame.midY, "The banner should head the yearly card")
+
+            // The banner lets touches through to the card under it: a tap on the banner itself
+            // picks the yearly plan. By coordinate, since the banner is not the hit-test target.
             tapPaywallButton(AccessibilityID.Paywall.plan(.monthly))
             assertSelected(.monthly)
-            strip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             assertSelected(.yearly)
         }
     }
 
-    /// All three plans are one stack now - Lifetime lost its "Prefer to pay once?"
-    /// header - and Yearly is the pre-selected middle row.
-    func testAllThreePlansAreOnOneStackWithYearlyPreselected() {
+    /// The timeline is where the trial reminder page's promise lives now: today everything
+    /// unlocks, in five days a reminder, in seven the year's price. The mock notification
+    /// service says notifications are on, as the tour leaves them for most readers.
+    func testTheTimelinePromisesTheReminder() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
-            for plan in [SubscriptionPlan.monthly, .yearly, .lifetime] {
-                let row = app.buttons[AccessibilityID.Paywall.plan(plan)]
-                XCTAssertTrue(row.waitForExistence(timeout: 5), "\(plan) row missing")
-                XCTAssertTrue(row.isHittable, "\(plan) should be above the fold with the others")
-                // A digit rather than merely non-empty: the row's label is its title,
-                // term and price combined, so a title alone would pass an emptiness
-                // check while the price column was still the redacted skeleton.
-                XCTAssertTrue(row.label.contains(where: \.isNumber),
-                              "\(plan) should render a price, not a loading skeleton")
-            }
-            assertSelected(.yearly)
+            XCTAssertTrue(element(AccessibilityID.Paywall.plansTimelineStop("reminder")).waitForExistence(timeout: 5),
+                          "With notifications on, the timeline should promise the reminder")
+            XCTAssertFalse(element(AccessibilityID.Paywall.plansTimelineStop("deadline")).exists)
+            XCTAssertTrue(element(AccessibilityID.Paywall.plansTimelineStop("end")).exists,
+                          "The timeline should end on the day the year begins")
         }
     }
 
-    /// The benefit list is the sheet's only answer to "what am I buying?", and it
-    /// renders on both presentations - the guided flow's last page used to drop it.
-    /// It runs from its first row down to the indie-developer card that closes it.
-    func testBenefitListRendersOnBothPresentations() {
+    /// The reminder only shows if notifications are on when it comes due, so a reader who never
+    /// allowed them is promised none: the middle stop names the last day a cancellation costs
+    /// nothing instead.
+    func testTheTimelineNamesTheLastFreeDayWhenNotificationsAreOff() {
+        launch(onboardingSeen: true, freeTierSubscription: true, notificationsNotDetermined: true)
+        presentPaywall(.guided)
+        XCTAssertTrue(element(AccessibilityID.Paywall.plansTimelineStop("deadline")).waitForExistence(timeout: 5),
+                      "With notifications never allowed, the timeline should name the last free day")
+        XCTAssertFalse(element(AccessibilityID.Paywall.plansTimelineStop("reminder")).exists,
+                       "No reminder can be promised with notifications off")
+    }
+
+    /// The free week is the yearly plan's: a reader who picks Monthly is shown how Monthly
+    /// renews, and no free week.
+    func testPickingMonthlyShowsHowItRenews() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
-            let benefits = element(AccessibilityID.Paywall.benefits)
-            XCTAssertTrue(benefits.waitForExistence(timeout: 5),
-                          "The benefit list should follow the prices")
-            scrollIntoView(benefits)
-            XCTAssertTrue(benefits.isHittable, "Could not scroll to the benefit list")
-
-            let indieDeveloper = element(AccessibilityID.Paywall.indieDeveloper)
-            XCTAssertTrue(indieDeveloper.waitForExistence(timeout: 5),
-                          "The indie-developer card should close the benefit list")
-            scrollIntoView(indieDeveloper)
-            XCTAssertTrue(indieDeveloper.isHittable, "Could not scroll to the indie-developer card")
+            tapPaywallButton(AccessibilityID.Paywall.plan(.monthly))
+            assertSelected(.monthly)
+            XCTAssertTrue(element(AccessibilityID.Paywall.plansTimelineStop("renews")).waitForExistence(timeout: 5),
+                          "Monthly's timeline should say it renews")
+            XCTAssertFalse(element(AccessibilityID.Paywall.plansTimelineStop("reminder")).exists,
+                           "Monthly has no free week to remind anybody of")
         }
     }
 
@@ -430,25 +353,19 @@ final class PaywallUITests: PixfinUITestCase {
         reachPaywall(presentation, file: file, line: line)
         let yearly = app.buttons[AccessibilityID.Paywall.plan(.yearly)]
         let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
-        let relief = element(AccessibilityID.Paywall.relief)
         XCTAssertTrue(subscribe.waitForExistence(timeout: 5), file: file, line: line)
-        XCTAssertTrue(relief.waitForExistence(timeout: 5), file: file, line: line)
         XCTAssertTrue(yearly.isSelected, "Yearly should be selected by default", file: file, line: line)
         XCTAssertFalse(app.buttons[AccessibilityID.Paywall.plan(plan)].isSelected, file: file, line: line)
         let yearlyCTA = subscribe.label
-        let yearlyRelief = relief.label
         XCTAssertFalse(yearlyCTA.isEmpty, file: file, line: line)
-        XCTAssertFalse(yearlyRelief.isEmpty, file: file, line: line)
 
         tapPaywallButton(AccessibilityID.Paywall.plan(plan), file: file, line: line)
         assertSelected(plan, file: file, line: line)
         XCTAssertFalse(yearly.isSelected, file: file, line: line)
-        assertLabelChanges(relief, from: yearlyRelief, file: file, line: line)
-        XCTAssertFalse(relief.label.isEmpty, file: file, line: line)
-        // Every plan names what its tap does, so the button changes whichever one is
-        // picked: Yearly starts the free week the mock StoreKit offers, Monthly
-        // subscribes, and Lifetime buys once.
-        assertLabelChanges(subscribe, from: yearlyCTA, file: file, line: line)
+        // The button says Continue whichever plan is picked. Read once the selection has
+        // moved, so the page has redrawn for the new plan.
+        XCTAssertEqual(subscribe.label, yearlyCTA, "The button's words should not follow the plan",
+                       file: file, line: line)
     }
 
     private func assertYearlyCancellationShowsRecovery(_ paywall: XCUIElement,
@@ -464,6 +381,8 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.recoveryAccept].exists,
                       "Recovery offer needs its Switch to monthly action", file: file, line: line)
         XCTAssertFalse(app.buttons[AccessibilityID.Paywall.recoveryAccept].label.isEmpty, file: file, line: line)
+        XCTAssertFalse(element(AccessibilityID.Paywall.plansTimeline).exists,
+                       "The offer takes the timeline's place", file: file, line: line)
         XCTAssertFalse(element(AccessibilityID.Paywall.errorMessage).exists,
                        "The first yearly cancellation should show recovery instead of an error", file: file, line: line)
         XCTAssertTrue(paywall.exists, file: file, line: line)
@@ -499,15 +418,21 @@ final class PaywallUITests: PixfinUITestCase {
                       "Purchase or restore should unlock the premium theme", file: file, line: line)
     }
 
+    /// The legal links are in the walk page's small print, which every gate passes on its way to
+    /// the prices: each opens its document, and the back chevron returns to the walk page.
     private func assertLegalLinkOpensAndDismisses(_ id: String, presentation: Presentation,
                                                   file: StaticString = #filePath, line: UInt = #line) {
-        let paywall = reachPaywall(presentation, file: file, line: line)
-        tapPaywallButton(id, file: file, line: line)
+        let paywall = reachWalkPage(presentation, file: file, line: line)
+        let link = app.buttons[id]
+        XCTAssertTrue(waitUntilHittable(link), "\(id) should be on the walk page", file: file, line: line)
+        link.tap()
         let legal = element(AccessibilityID.Legal.root)
         XCTAssertTrue(legal.waitForExistence(timeout: 5), file: file, line: line)
         tapBackButton(file: file, line: line)
         XCTAssertTrue(legal.waitForNonExistence(timeout: 5), file: file, line: line)
         XCTAssertTrue(paywall.waitForExistence(timeout: 5), file: file, line: line)
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
+                      "Back should return to the walk page", file: file, line: line)
     }
 
     // MARK: - Navigation
@@ -538,7 +463,24 @@ final class PaywallUITests: PixfinUITestCase {
     @discardableResult
     private func reachPaywall(_ presentation: Presentation, scenario: SubscriptionScenario = .free,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        // No tap: a free launch with no tank *is* the entry point now.
+        launchIntoGate(scenario)
+        return presentPaywall(presentation, file: file, line: line)
+    }
+
+    /// The gate's first page, the walk page, without moving on from it.
+    @discardableResult
+    private func reachWalkPage(_ presentation: Presentation, scenario: SubscriptionScenario = .free,
+                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        launchIntoGate(scenario)
+        let paywall = element(presentation.rootID)
+        XCTAssertTrue(paywall.waitForExistence(timeout: 10), "The gate did not shut", file: file, line: line)
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
+                      "The gate should open on the walk page", file: file, line: line)
+        return paywall
+    }
+
+    /// No tap: a free launch with no tank *is* the entry point now.
+    private func launchIntoGate(_ scenario: SubscriptionScenario) {
         launch(onboardingSeen: true,
                freeTierSubscription: scenario == .free,
                restorePremium: scenario == .restorePremium,
@@ -546,59 +488,31 @@ final class PaywallUITests: PixfinUITestCase {
                cancelledPurchase: scenario == .cancelledPurchase,
                recoveryPurchase: scenario == .recoveryPurchase,
                failingProductLoad: scenario == .failingProductLoad)
-        return presentPaywall(presentation, file: file, line: line)
     }
 
-    /// Use the real entry points and walk past the guided flow's opening page, its walk page
-    /// and its two trial pages before querying plans; those controls are on none of them.
-    /// Every mock StoreKit here offers the free week - the one whose price fetch fails stays
-    /// optimistic - so both trial pages are always on the flow.
+    /// Use the real entry point and walk past the guided flow's walk page before querying
+    /// plans; those controls are not on it.
     @discardableResult
     private func presentPaywall(_ presentation: Presentation,
                                 file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let paywall = element(presentation.rootID)
-        reachTrialReminder(file: file, line: line)
-        app.buttons[AccessibilityID.Paywall.trialReminderContinue].tap()
+        // Ten seconds rather than five: the gate is held until the launch
+        // reconcile answers, which is the whole reason a subscriber is never
+        // shown it by mistake.
+        XCTAssertTrue(paywall.waitForExistence(timeout: 10), "The gate did not shut", file: file, line: line)
+        let walkContinue = app.buttons[AccessibilityID.Paywall.walkContinue]
+        XCTAssertTrue(waitUntilHittable(walkContinue), "The gate should open on the walk page",
+                      file: file, line: line)
+        walkContinue.tap()
         // Hittable rather than merely present: while the pages move, the prices page is in
-        // the tree beside the trial reminder, so the purchase button exists before it arrives.
+        // the tree beside the walk page, so the purchase button exists before it arrives.
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
                       "Paywall did not reach the plans", file: file, line: line)
         return paywall
     }
 
-    /// From a launch that shuts the gate to the trial reminder: past the walk page and the
-    /// trial offer, waiting on each page's own button, since a page arriving is in the tree
-    /// before it is on screen.
-    private func reachTrialReminder(file: StaticString = #filePath, line: UInt = #line) {
-        // Ten seconds rather than five: the gate is held until the launch
-        // reconcile answers, which is the whole reason a subscriber is never
-        // shown it by mistake.
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
-                      "The gate did not shut", file: file, line: line)
-        passWalkPage(file: file, line: line)
-        let tryItFree = app.buttons[AccessibilityID.Paywall.trialOfferContinue]
-        XCTAssertTrue(waitUntilHittable(tryItFree), "The trial offer should follow the walk page",
-                      file: file, line: line)
-        tryItFree.tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.trialReminderContinue]),
-                      "The trial reminder should follow the trial offer", file: file, line: line)
-    }
-
-    /// Waits for the walk page's Continue and taps it: the launch gate's first page, before
-    /// the free week.
-    private func passWalkPage(file: StaticString = #filePath, line: UInt = #line) {
-        let walkContinue = app.buttons[AccessibilityID.Paywall.walkContinue]
-        XCTAssertTrue(waitUntilHittable(walkContinue), "The gate should open on the walk page",
-                      file: file, line: line)
-        walkContinue.tap()
-    }
-
-    /// Scrolls either way before tapping. Most targets need it in one direction
-    /// only - the plan rows are above, `terms` / `privacy` at the far end below -
-    /// but a test that has scrolled to the footer and then reaches back for a plan
-    /// needs the other. The pinned bar's controls (`subscribe`, `relief`,
-    /// `recoveryAccept`) never need either; they go through here anyway so one
-    /// helper serves the whole suite.
+    /// Taps a control on the prices page. The page fits the screen, so nothing needs scrolling
+    /// on a phone; the swipes only matter at the larger text sizes, where the page scrolls.
     private func tapPaywallButton(_ id: String,
                                    file: StaticString = #filePath, line: UInt = #line) {
         let button = app.buttons[id]

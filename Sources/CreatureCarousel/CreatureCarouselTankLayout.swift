@@ -1,11 +1,10 @@
 import SwiftUI
 
 /// A page that shows one creature's tank above its copy: the tank, then the headline and the
-/// line under it, as one block centred in the page. The paywall's trial offer is laid out this
-/// way, and so is the tour's commit page before the paywall, whose tank is the one the trial
-/// offer opens on - so the two cannot come out at different sizes.
+/// line under it, as one block centred in the page. The tour's commit page is laid out this way,
+/// just before the paywall.
 ///
-/// **The tank takes the room the copy leaves it, up to `maxTankSide`**, which both pages set to
+/// **The tank takes the room the copy leaves it, up to `maxTankSide`**, which the page sets to
 /// the carousel's own tank (`CreatureCarouselGeometry.side`), so a reader who tapped a tank on
 /// the carousel meets it at the size they tapped it. A larger text size or a name at the
 /// 32-character cap shrinks it rather than pushing the copy off the page; below
@@ -17,8 +16,8 @@ import SwiftUI
 /// size, and the page is a scroll view, whose content is offered no height to share out. So it
 /// is handed the viewport's height, measures the copy, and gives the tank the rest.
 ///
-/// It lived in the paywall while the trial offer was the only page drawing it. Its own place is
-/// what lets the tour draw the same tank at the same size without linking the paywall.
+/// It lived in the paywall while the free week's offer page drew it too, the page the commit
+/// page's tank used to open on; it stays beside the carousel it measures itself against.
 ///
 /// Two subviews, the tank and the copy.
 public struct CreatureCarouselTankLayout: Layout {

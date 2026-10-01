@@ -188,8 +188,8 @@ public enum CreatureCarouselRoster {
     /// creature changes form and never size. The creature's scene fills the whole tank, so a
     /// swim or a dart has the rest to move in.
     ///
-    /// The paywall's trial offer rests the companion here on its first day, and so does the
-    /// tour's commit page, whose tank is the one the trial offer opens on.
+    /// The tour's commit page rests the companion here at its first stage, in the tank the reader
+    /// fills, and the paywall's walk page floats the grown-up companion inside it.
     public static let creatureFrame = CGRect(
         x: creatureInsetFraction,
         y: creatureInsetFraction,

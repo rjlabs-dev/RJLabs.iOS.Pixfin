@@ -5,9 +5,9 @@ import TankBackground
 
 /// One creature's tank, as the carousel draws it: its water, and its adult-stage sprite
 /// in its own colouring. For a page that shows the creature the reader chose on its own -
-/// the tour's plan page draws it beside the days walking grows it up in, and the paywall's
-/// prices page beside the headline that names it. The tour's naming page drew it too, until
-/// its creature came out of the tank to swim in the page's water.
+/// the tour's plan page draws it beside the days walking grows it up in. The tour's naming
+/// page drew it too, until its creature came out of the tank to swim in the page's water, and
+/// so did the paywall's prices page, until a wall of every creature took the tank's place.
 ///
 /// **The carousel's tank, less what belongs to the row.** The same water at the same point
 /// in its journey, with the same trimmed particles and light, the same rounded corners and
@@ -23,20 +23,19 @@ import TankBackground
 /// Continue on - where nothing else would mark where the tank ends.
 ///
 /// **A page can put its own creature in it** (`init(species:reduceMotion:fill:inhabitant:)`):
-/// the paywall's trial offer draws the companion at its first stage, swimming, in the tank the
-/// reader chose, where the carousel draws the still adult, and its walk page draws the adult
-/// itself floating. The water, the corners and the rim stay the tank's, so the two cannot drift
-/// apart.
+/// the tour's commit page draws the companion at its first stage, swimming, in the tank the
+/// reader chose, where the carousel draws the still adult, and the paywall's walk page draws the
+/// adult itself floating. The water, the corners and the rim stay the tank's, so the pages cannot
+/// drift apart.
 ///
 /// **And a page can draw it part-full** (`CreatureCarouselTankFill`): the tour's commit page,
-/// whose reader holds a button to fill the tank the trial offer then opens on. Below full, its
-/// water is cut off at the fill's level under a surface that waves, and the rest of the tank is
-/// clear glass over whatever is behind it, inside the same rim. Full, it is the tank every other
-/// page draws.
+/// whose reader holds a button to fill it just before the paywall. Below full, its water is cut
+/// off at the fill's level under a surface that waves, and the rest of the tank is clear glass
+/// over whatever is behind it, inside the same rim. Full, it is the tank every other page draws.
 ///
 /// **And a page can draw it smaller than the tank it pictures** (`waterSide`): the paywall's
-/// walk page carries the trial offer's tank on its card, well under half the size the trial
-/// offer draws it a page later. The water is then that tank's, seen smaller: its particles
+/// walk page carries the commit page's tank on its card, well under half the size the commit
+/// page draws it a moment before. The water is then that tank's, seen smaller: its particles
 /// shrink and slow with the tank (`TankBackgroundView`'s `particleScale`). At their own size the
 /// standard prices a tank that small at less than one particle, since the density is a share of
 /// the area and the particles keep their size, so its water stood empty. And a few are always
@@ -188,8 +187,8 @@ extension CreatureCarouselTank where Inhabitant == EmptyView {
 // MARK: - Part-full
 
 /// How full a tank is drawn (`CreatureCarouselTank`), for a page that fills it: the tour's
-/// commit page, whose reader holds a button to fill the tank the paywall's trial offer then
-/// opens on. Every other page draws its tank `full`.
+/// commit page, whose reader holds a button to fill it just before the paywall. Every other page
+/// draws its tank `full`.
 ///
 /// **A value the page works out on every frame**, the level and the wave's place in its travel
 /// both, rather than an animation the tank runs: the page's water rises while a finger is down

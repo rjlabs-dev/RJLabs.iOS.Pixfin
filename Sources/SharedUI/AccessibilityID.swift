@@ -283,25 +283,20 @@ public enum AccessibilityID {
 
     /// `Paywall` target — the premium subscription sheet.
     public enum Paywall {
-        /// Root anchor: assert visible to confirm the paywall is presented.
-        public static let root = "paywall"
         /// The primary purchase CTA (subscribes to the selected plan).
         public static let subscribe = "paywall.subscribe"
-        /// The commitment-relief line directly under the subscribe CTA ("No commitment ·
-        /// Cancel anytime", led by the trial when one is on offer).
-        public static let relief = "paywall.relief"
-        /// The transaction-abandonment offer card, shown once after a cancel at Apple's
-        /// sheet from the yearly plan. Assert visible to confirm the offer went up.
-        /// Anchored on the card's title, never on the container around it: a container
+        /// The transaction-abandonment offer, shown once after a cancel at Apple's sheet from
+        /// the yearly plan, in the prices page's timeline slot. Assert visible to confirm the
+        /// offer went up. Anchored on its title, never on the container around it: a container
         /// identifier overwrites its descendants', `recoveryAccept` below included.
         public static let recovery = "paywall.recovery"
-        /// The offer card's button - switches to monthly and opens the payment sheet.
+        /// The offer's button - switches to monthly and opens the payment sheet.
         public static let recoveryAccept = "paywall.recovery.accept"
-        /// Root anchor of the guided presentation every gate opens - the container its
-        /// pages are drawn in one at a time, not the standard `root` scroll view.
+        /// Root anchor of the paywall - the container its pages are drawn in one at a time, on
+        /// the guided flow and on the standard sheet alike.
         public static let guided = "paywall.guided"
-        /// The back arrow in the guided flow's navigation bar, on every page but the first:
-        /// to the page before.
+        /// The back arrow in the navigation bar, on the walk page when the new-tank gate's
+        /// carousel came before it: to the page before. Never on the prices.
         public static let back = "paywall.back"
         /// Continue on the new-tank gate's carousel page, the one guided flow that opens on it.
         public static let guidedValueNext = "paywall.guided.value.next"
@@ -316,9 +311,9 @@ public enum AccessibilityID {
         /// the flow moves from one page to the next both are in the tree at once.
         public static let guidedRedeemCode = "paywall.guided.value.redeem-code"
         /// The walk page, "Walk with Pip and reach 8,000 steps a day": the reader's week
-        /// beside their plan, before the free week and the prices. The guided flow's first
-        /// page, and its second on the new-tank gate, after the carousel. On the page's own
-        /// container, so its button keeps its id.
+        /// beside their plan, before the prices. The guided flow's first page, and its second
+        /// on the new-tank gate, after the carousel. On the page's own container, so its button
+        /// keeps its id.
         public static let walk = "paywall.walk"
         /// The walk page's card: the reader's walking now beside where their plan takes it.
         /// One combined element whose label carries both columns' figures, so a test reads
@@ -327,68 +322,57 @@ public enum AccessibilityID {
         /// The research line under the walk page's rows, the study the 8,000-step target
         /// comes from.
         public static let walkResearch = "paywall.walk.research"
-        /// Continue on the walk page. It moves on to the free week, or to the prices once the
-        /// free week is used, and buys nothing.
+        /// Continue on the walk page. It moves on to the prices and buys nothing.
         public static let walkContinue = "paywall.walk.continue"
-        /// "Have a code? Redeem it" under the walk page's Continue.
+        /// "Redeem a code" in the walk page's small print, under its Continue, beside Terms and
+        /// Privacy.
         public static let walkRedeemCode = "paywall.walk.redeem-code"
-        /// The trial offer page, "Try Pixfin free for 7 days" - on the guided flow only while
-        /// the yearly plan's free trial is on offer, between the walk page and the trial
-        /// reminder page. On the page's own container, so its button keeps its id.
-        public static let trialOffer = "paywall.trial-offer"
-        /// "Try it free" on the trial offer page. It moves on to the trial reminder page and
-        /// buys nothing.
-        public static let trialOfferContinue = "paywall.trial-offer.continue"
-        /// The trial reminder page, "We'll remind you before your trial ends" - on the guided
-        /// flow only while the free trial is on offer, between the trial offer and the prices.
-        /// On the page's own container, so its button keeps its id.
-        public static let trialReminder = "paywall.trial-reminder"
-        /// "Continue for free" on the trial reminder page. It moves on to the prices and buys
-        /// nothing.
-        public static let trialReminderContinue = "paywall.trial-reminder.continue"
-        /// "As long as notifications are on", under the trial reminder page's headline - drawn
-        /// only while notifications are not allowed, so a UI test asserts it against the
-        /// notifications mock's answer.
-        public static let trialReminderNotificationsOff = "paywall.trial-reminder.notifications-off"
-        /// "Already subscribed? Restore purchase" - directly under the plan rows, so a
-        /// returning user reaches it without reading a pitch aimed at somebody who has
-        /// never paid. Assert it is hittable on arrival: above the fold is the whole
-        /// point of where it sits.
+        /// The prices page - the wall of creatures, the headline, the two plan cards, the
+        /// timeline and the purchase button. On the page's own container, so its buttons keep
+        /// their ids.
+        public static let plans = "paywall.plans"
+        /// The prices page's headline, "Choose your Pixfin Plan", the plan in the accent: the
+        /// same for every reader. The app's name is in it in every language.
+        public static let plansHeadline = "paywall.plans.headline"
+        /// "MOST POPULAR" across the top of the yearly plan's card. Drawn over the card's
+        /// button rather than inside it, so it is an element of its own.
+        public static let plansBanner = "paywall.plans.banner"
+        /// The timeline under the plan cards: the free week's three stops, or how the picked
+        /// plan renews.
+        public static let plansTimeline = "paywall.plans.timeline"
+        /// One of the timeline's stops, by its id (`PaywallPlansTimeline.Stop.id`). While the free
+        /// week is offered: `today`, then `reminder` - or `deadline`, the last free day, with
+        /// notifications off - and `end`. Otherwise `today`, `renews` and `cancel`. Lets a test
+        /// tell which promise the page makes without reading its words.
+        public static func plansTimelineStop(_ id: String) -> String {
+            "paywall.plans.timeline.\(id)"
+        }
+        /// "🐠 Cancel anytime" over the purchase button. The error and restore messages take
+        /// its place when there is one.
+        public static let cancelAnytime = "paywall.plans.cancel-anytime"
+        /// "Restore" at the navigation bar's trailing end on the prices page. Assert it is
+        /// hittable on arrival: a returning subscriber should not have to read a pitch to find
+        /// the way out.
         public static let restore = "paywall.restore"
-        /// "Have a code? Redeem it", directly under `restore` - opens Apple's offer-code
-        /// sheet. Presence only in UI tests: the sheet is Apple's and can't be driven
-        /// deterministically on the simulator.
+        /// "Redeem a code" in the standard sheet's small print, under its prices - opens Apple's
+        /// offer-code sheet. The guided flow's is on the walk page (`walkRedeemCode`). Presence
+        /// only in UI tests: the sheet is Apple's and can't be driven deterministically on the
+        /// simulator.
         public static let redeemCode = "paywall.redeem-code"
-        /// The band heading the prices page: the reader's companion in its tank beside the
-        /// headline in its name - "Start your free week with Pip" - and, with a week of steps,
-        /// the plan under it. On the band's own container, so the headline and the plan lines
-        /// are its descendants: a test finds the companion's name among them.
-        public static let plansHero = "paywall.plans.hero"
-        /// "7 DAYS FREE" across the top of the yearly plan's card - drawn only while the free
-        /// week is on offer, as every mention of it is. Drawn over the card's button rather
-        /// than inside it, so it is an element of its own.
-        public static let plansTrialStrip = "paywall.plans.trial-strip"
-        /// The benefit list's first row, which anchors the justification section as a
-        /// whole now that the list has no header - it used to sit on the header
-        /// ("By subscribing you'll also unlock:"). On a row rather than the container
-        /// around the rows, because a container identifier overwrites its descendants'.
-        public static let benefits = "paywall.benefits"
-        /// The benefit list's last row, "Support an indie developer", which closes it.
-        /// The rows between the two anchors carry no identifier: they are not
-        /// interactive, and their content is covered by snapshot baselines.
-        public static let indieDeveloper = "paywall.indie-developer"
         /// The error text shown when a purchase / restore fails (paywall stays presented).
         public static let errorMessage = "paywall.error-message"
         /// Tap-to-retry control shown when the StoreKit price fetch fails.
         public static let retryPrices = "paywall.retry-prices"
-        /// Footer legal links — each pushes the shared `LegalDocumentView` (a WebView,
-        /// anchored `Legal.root`) onto the paywall's own navigation stack.
+        /// The small print's legal links, on the walk page (and under the standard sheet's
+        /// prices) - each pushes the shared `LegalDocumentView` (a WebView, anchored
+        /// `Legal.root`) onto the paywall's own navigation stack.
         public static let terms = "paywall.terms"
         public static let privacy = "paywall.privacy"
 
-        /// The selectable plan cards (yearly / monthly / lifetime). Keyed by plan so a test
-        /// can tap a specific card and assert its selection trait (`.isSelected`) plus the
-        /// resulting Subscribe-CTA label change.
+        /// The selectable plan cards (yearly / monthly). Keyed by plan so a test can tap a
+        /// specific card and assert its selection trait (`.isSelected`) plus the resulting
+        /// Subscribe-CTA label change. Lifetime keeps its id although no card draws it any more:
+        /// the plan still exists for the readers who bought it.
         public static func plan(_ plan: SubscriptionPlan) -> String {
             switch plan {
             case .monthly:  "paywall.plan.monthly"

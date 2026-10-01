@@ -55,11 +55,10 @@ public struct ChosenCreatureLabel: View {
 /// The chosen creature, small, inside a primary button: its tank's water in a disc,
 /// with the creature on it.
 ///
-/// **Inside the button rather than beside or above it.** Beside the purchase button,
-/// its attention pulse would bloom over the disc; above it, the pinned bar would grow
-/// and the scroll view over the prices would shrink with it. In the label it costs
-/// neither, and the button is the one thing on the page everybody looks at before
-/// they tap.
+/// **Inside the button rather than above it.** Above it, the disc would add a row to the
+/// prices page's floor, and the wall of creatures over the plans gives up whatever the
+/// floor takes. In the label it costs nothing, and the button is the one thing on the
+/// page everybody looks at before they tap.
 ///
 /// **It keeps the button's height.** The disc is taller than a line of the label's
 /// headline text, so it draws into the button's vertical padding rather than making

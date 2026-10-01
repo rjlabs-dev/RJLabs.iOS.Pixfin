@@ -176,13 +176,13 @@ extension OnboardingCommitWater {
 /// The tour's last page for a new reader: "Ready to walk with Pip?" over the companion's tank,
 /// empty, with a round button in the pinned bar the reader holds down to fill it. Filled, the
 /// page says "Let's go!", and Let's go takes the button's place and finishes the tour - into the
-/// paywall, whose walk page carries this very tank on its card and whose free week opens on it.
+/// paywall, whose walk page carries this very tank on its card.
 ///
-/// **The tank is the paywall's trial offer's**, the companion's carousel tank, at the carousel's
-/// size and laid out the way that page lays it out (`CreatureCarouselTankLayout`), with the
-/// companion at its first stage where that page rests it (`CreatureCarouselRoster.creatureFrame`).
-/// So the tank the reader fills is the tank the free week opens on, two pages later, as it was
-/// when they left it; the walk page between them draws it smaller, riding its card.
+/// **The tank is the companion's carousel tank**, at the carousel's size and laid out above its
+/// copy (`CreatureCarouselTankLayout`), with the companion at its first stage where a tank that
+/// draws its own creature rests it (`CreatureCarouselRoster.creatureFrame`). So the tank the
+/// reader fills is the one they chose on the companion page, and the paywall's walk page, next,
+/// carries it smaller on its card.
 ///
 /// **Empty, it is the tank's shape and edge as clear glass** over the tour's water. Held, its
 /// water rises from the floor, masked up to the level under a surface that waves
@@ -222,11 +222,11 @@ struct OnboardingCommitScreen: View {
     let isFull: Bool
     let reduceMotion: Bool
     /// The height of the whole screen, its safe areas included, which the tank is at most a
-    /// third of: the carousel's size, and so the trial offer's.
+    /// third of: the carousel's size.
     let screenHeight: CGFloat
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
 
-    /// What the tank's side is rounded to, as on the trial offer (`CreatureCarouselTankLayout`).
+    /// What the tank's side is rounded to, as on the carousel (`CreatureCarouselGeometry.side`).
     ///
     /// Not `private`, as on the pitch pages: a private stored property can make the memberwise
     /// initializer private too, out of reach of the shell that builds the page.
@@ -242,9 +242,9 @@ struct OnboardingCommitScreen: View {
 
     var body: some View {
         GeometryReader { viewport in
-            // The trial offer's arrangement: a scroll view for the largest text sizes, where the
-            // copy alone outgrows the page, and everywhere else a layout that reports exactly the
-            // page's height, so nothing scrolls. The tank's scene stays inside its tank, so the
+            // A scroll view for the largest text sizes, where the copy alone outgrows the page,
+            // and everywhere else a layout that reports exactly the page's height, so nothing
+            // scrolls. The tank's scene stays inside its tank, so the
             // scroll view's clipping costs it nothing.
             ScrollView {
                 CreatureCarouselTankLayout(
