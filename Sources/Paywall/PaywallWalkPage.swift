@@ -155,8 +155,15 @@ struct PaywallWalkComparison: Equatable {
 ///
 /// **It names no price.** The price is the next page.
 ///
-/// **Laid out as one block centred in the page** above the pinned Continue, as the tour's commit
-/// page is, and scrolled where the text size makes it taller than the page.
+/// **Laid out under the status bar, in the middle of the page where it fits**
+/// (`PaywallWalkLayout`). Where it does not - an iPhone 12 mini - the rows give way: they take the
+/// height the card, the headline and the research leave, and scroll in it (`rowsRegion`), so the
+/// tank, the plan and Continue all stay on the screen. Only where even that leaves the rows too
+/// little to scroll in, on an SE or at the larger text sizes, does the whole page scroll.
+///
+/// **Drawn larger on an iPad** (`pageScale`): every size on the page, its type included, up to
+/// half as large again. A 13-inch iPad drew the phone's page in a column under half the
+/// screen's width, in the middle of a screen of empty water.
 struct PaywallWalkPage: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
@@ -166,6 +173,12 @@ struct PaywallWalkPage: View {
     /// companion's tank as the carousel draws it, which the card draws smaller
     /// (`PaywallWalkComparisonCard.waterSide`).
     let screenHeight: CGFloat
+    /// Where the status bar ends, measured down from the page's top
+    /// (`PaywallGuidedContent.statusBarBottom`): nothing on the page starts above it. The page
+    /// runs from the screen's top edge, so without it the tank went under the status bar wherever
+    /// the page scrolled or centring lifted it that high: under a 12 mini's notch, and up into
+    /// the status bar on a phone the page only just fits.
+    let statusBarBottom: CGFloat
 
     /// What that tank's side is rounded to (`CreatureCarouselGeometry.side`).
     ///
@@ -173,30 +186,83 @@ struct PaywallWalkPage: View {
     /// too, out of reach of the flow that builds the page.
     @Environment(\.displayScale) var displayScale
 
+    /// The body style's size at the reader's text size, against its 17 pt at the default size:
+    /// how much larger their text already is, which the iPad's enlargement allows for
+    /// (`pageScale`). Not `private`, for the reason `displayScale` is not.
+    @ScaledMetric(relativeTo: .body) var bodySize: CGFloat = 17
+
     enum Metrics {
         /// Between the page's blocks.
         static let spacing: CGFloat = 16
+        /// Between the rows.
+        static let rowSpacing: CGFloat = 10
         static let horizontalMargin: CGFloat = 20
-        static let verticalPadding: CGFloat = 20
-        /// The block's widest, on an iPad: a card of two short columns stretched across a 13-inch
-        /// page would be mostly empty glass.
+        /// The least water left under the status bar, over the tank, and under the research, over
+        /// the pinned bar. Small, since the status bar's own inset already keeps the tank a dozen
+        /// points or more clear of a notch or a Dynamic Island, and the bar's own padding keeps the
+        /// research off Continue: on a 12 mini every point of it comes out of the rows' height.
+        /// Where the page has room the block sits in the middle and both are wider.
+        static let verticalMargin: CGFloat = 4
+        /// How far the rows' scroll view reaches past their place, into the gaps above and below
+        /// it, where the rows scroll: room for the glass's edge, which a scroll view cut flush
+        /// with the first row would clip. The rows start where they would without it.
+        static let rowsBleed: CGFloat = 6
+        /// The block's widest at the phone's size: a card of two short columns stretched across a
+        /// 13-inch page would be mostly empty glass. Larger on an iPad with the rest of the page
+        /// (`pageScale`).
         static let maxContentWidth: CGFloat = 540
         /// The rows' pictures: small enough that the whole page stands on one screen of the
         /// commoner phones.
         static let rowTileSide: CGFloat = 52
+        /// The page's width at its phone size, which it grows from: its block at its widest, with
+        /// a little water either side. Wider than any phone - the widest is 440 pt - so only an
+        /// iPad draws the page larger.
+        static let scaleReferenceWidth: CGFloat = 600
+        /// The room under the status bar the page wants at its phone size: its block, about 610 pt
+        /// at an iPad's width and the default text size, with water above and below.
+        static let scaleReferenceHeight: CGFloat = 720
+        /// The most the page grows: half as large again, which a 13-inch iPad draws.
+        static let maxScale: CGFloat = 1.5
     }
 
     var body: some View {
         VStack(spacing: 0) {
             GeometryReader { viewport in
-                // A scroll view for the smaller phones and the larger text sizes; everywhere else
-                // the block is shorter than the page and sits in its middle.
+                let pageScale = Self.pageScale(
+                    width: viewport.size.width,
+                    room: viewport.size.height - statusBarBottom,
+                    textGrowth: bodySize / 17
+                )
+                let margin = Metrics.horizontalMargin * pageScale
+                // The scroll view only scrolls where the layout leaves the rows too little to
+                // scroll in themselves: an SE, or the larger text sizes. Everywhere else the
+                // layout is exactly the page's height.
                 ScrollView {
-                    content
-                        .frame(maxWidth: Metrics.maxContentWidth)
-                        .frame(maxWidth: .infinity, minHeight: viewport.size.height)
+                    PaywallWalkLayout(
+                        height: viewport.size.height,
+                        top: statusBarBottom,
+                        margin: Metrics.verticalMargin * pageScale,
+                        spacing: Metrics.spacing * pageScale
+                    ) {
+                        PaywallWalkComparisonCard(
+                            comparison: comparison,
+                            companion: store.drawnCompanion,
+                            isReading: !store.hasReadWeek,
+                            reduceMotion: reduceMotion,
+                            waterSide: CreatureCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale)
+                        )
+                        .padding(.horizontal, margin)
+                        headline
+                            .padding(.horizontal, margin)
+                        rowsRegion(pageScale: pageScale)
+                        research(pageScale: pageScale)
+                            .padding(.horizontal, margin)
+                    }
+                    .frame(maxWidth: Metrics.maxContentWidth * pageScale)
+                    .frame(maxWidth: .infinity)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .environment(\.paywallWalkScale, pageScale)
             }
 
             bar
@@ -207,25 +273,28 @@ struct PaywallWalkPage: View {
         .accessibilityIdentifier(AccessibilityID.Paywall.walk)
     }
 
-    private var comparison: PaywallWalkComparison {
-        store.walkComparison
+    /// How much larger than its phone size the page is drawn, in a page `width` wide with `room`
+    /// under the status bar, for a reader whose text is `textGrowth` times its default size.
+    ///
+    /// **1 on every phone**: the page grows from `Metrics.scaleReferenceWidth`, which no phone is
+    /// as wide as, so a phone draws the page as it always has. **On an iPad, as large as both its
+    /// width and its height allow**, up to `Metrics.maxScale`: half as large again on a 13-inch
+    /// iPad, about 1.4 times on an 11-inch one, less with the iPad on its side, where the height
+    /// runs out first. Growing it draws every size on it larger - the type, the tank, the bars,
+    /// the rows and the gaps between them - rather than spreading the phone's page out, so it is
+    /// the same page, nearer the reader.
+    ///
+    /// **Less for a reader whose text is already larger**, by as much as it is: the page is sized
+    /// around the default text, which their setting has grown already. At the larger
+    /// accessibility sizes there is nothing left to grow it by.
+    static func pageScale(width: CGFloat, room: CGFloat, textGrowth: CGFloat) -> CGFloat {
+        guard width > 0, room > 0 else { return 1 }
+        let fits = min(width / Metrics.scaleReferenceWidth, room / Metrics.scaleReferenceHeight)
+        return min(Metrics.maxScale, max(1, fits / max(1, textGrowth)))
     }
 
-    private var content: some View {
-        VStack(spacing: Metrics.spacing) {
-            PaywallWalkComparisonCard(
-                comparison: comparison,
-                companion: store.drawnCompanion,
-                isReading: !store.hasReadWeek,
-                reduceMotion: reduceMotion,
-                waterSide: CreatureCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale)
-            )
-            headline
-            rows
-            research
-        }
-        .padding(.horizontal, Metrics.horizontalMargin)
-        .padding(.vertical, Metrics.verticalPadding)
+    private var comparison: PaywallWalkComparison {
+        store.walkComparison
     }
 
     // MARK: The headline
@@ -234,7 +303,7 @@ struct PaywallWalkPage: View {
     /// its "2+ hours". The page's title, so it takes VoiceOver's focus when the page arrives.
     private var headline: some View {
         headlineText
-            .font(.title2.bold())
+            .paywallWalkFont(.title2, weight: .bold)
             .sceneOverlayForegroundStyle()
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -265,13 +334,41 @@ struct PaywallWalkPage: View {
     /// What walking with the companion looks like, one row each, in the places the app really
     /// draws it: growing up, on the widget and the watch, and in the Gallery. Brainrot draws its
     /// mascot in three poses; these draw the reader's own companion.
-    private var rows: some View {
-        VStack(spacing: 10) {
+    ///
+    /// **Whole where the page has room for them, and scrolling where it does not.** The page's
+    /// layout gives the rows the height the other blocks leave (`PaywallWalkLayout`): their own,
+    /// on most phones and every iPad, and less on an iPhone 12 mini, where they scroll in it and
+    /// the third shows only in part, so it is plain there is more. The rows are what gives way
+    /// because a reader can scroll to them without losing the tank, the plan, the research or
+    /// Continue. The layout measures them unscrolled, which is the first view here.
+    ///
+    /// **The scroll view reaches a little past their place** (`Metrics.rowsBleed`), above and
+    /// below, so the glass's edge is not clipped at rest, and spans the page's margins, which
+    /// the rows keep inside it, so it is not clipped at the sides either.
+    private func rowsRegion(pageScale: CGFloat) -> some View {
+        let bleed = Metrics.rowsBleed * pageScale
+        return ViewThatFits(in: .vertical) {
+            rows(pageScale: pageScale)
+
+            ScrollView {
+                rows(pageScale: pageScale)
+                    .padding(.vertical, bleed)
+            }
+            .padding(.vertical, -bleed)
+            .scrollBounceBehavior(.basedOnSize)
+            // The partly drawn third row says there is more; the indicator says it once more as
+            // the page arrives.
+            .scrollIndicatorsFlash(onAppear: true)
+        }
+    }
+
+    private func rows(pageScale: CGFloat) -> some View {
+        VStack(spacing: Metrics.rowSpacing * pageScale) {
             PaywallBenefitRow(
                 content: growthTile,
                 title: growthTitle,
                 detail: growthBody,
-                tileSide: Metrics.rowTileSide
+                tileSide: Metrics.rowTileSide * pageScale
             )
             PaywallBenefitRow(
                 content: .glance(
@@ -280,7 +377,7 @@ struct PaywallWalkPage: View {
                 ),
                 title: Text("Paywall.Walk.Glance.Title", bundle: .module),
                 detail: glanceBody,
-                tileSide: Metrics.rowTileSide
+                tileSide: Metrics.rowTileSide * pageScale
             )
             PaywallBenefitRow(
                 content: .creatures(
@@ -289,9 +386,10 @@ struct PaywallWalkPage: View {
                 ),
                 title: Text("Paywall.Walk.Collection.Title", bundle: .module),
                 detail: Text("Paywall.Walk.Collection.Body \(store.speciesCount)", bundle: .module),
-                tileSide: Metrics.rowTileSide
+                tileSide: Metrics.rowTileSide * pageScale
             )
         }
+        .padding(.horizontal, Metrics.horizontalMargin * pageScale)
     }
 
     /// The companion's first stage beside its last, or the walking figure for a catalog that has
@@ -332,18 +430,18 @@ struct PaywallWalkPage: View {
     /// count. Pixfin has no reviews to quote yet and would not print a count it could not stand
     /// behind, so the proof is the research the tour's plan page already cites under "How we set
     /// it". A real review quoted word for word may join it once there are some.
-    private var research: some View {
-        VStack(spacing: 4) {
+    private func research(pageScale: CGFloat) -> some View {
+        VStack(spacing: 4 * pageScale) {
             Label {
                 Text("Paywall.Walk.Research.Title", bundle: .module)
             } icon: {
                 Image(systemName: "book.closed.fill")
             }
-            .font(.subheadline.weight(.semibold))
+            .paywallWalkFont(.subheadline, weight: .semibold)
             .sceneOverlayForegroundStyle()
 
             Text("Paywall.Walk.Research.Source", bundle: .module)
-                .font(.footnote)
+                .paywallWalkFont(.footnote)
                 .sceneOverlayForegroundStyle(secondary: true)
         }
         .multilineTextAlignment(.center)
@@ -411,6 +509,9 @@ struct PaywallWalkPage: View {
 ///
 /// **Drawn as a placeholder until Health has answered** (`isReading`), so the first frame is never
 /// a plan the reader's week is a moment from replacing.
+///
+/// **Every size on it is the page's scale times its own** (`paywallWalkScale`): 1 on a phone, and
+/// up to half as large again on an iPad, the tank and the bars with the type.
 struct PaywallWalkComparisonCard: View {
 
     let comparison: PaywallWalkComparison
@@ -421,6 +522,8 @@ struct PaywallWalkComparisonCard: View {
     /// The side of the companion's tank as the carousel draws it, the one this card pictures: its
     /// water is drawn at that size and seen at the card's (`CreatureCarouselTank`'s `waterSide`).
     let waterSide: CGFloat
+
+    @Environment(\.paywallWalkScale) private var pageScale
 
     enum Metrics {
         /// The companion's tank. A whole number of points, so its water keeps a whole-pixel size
@@ -447,12 +550,26 @@ struct PaywallWalkComparisonCard: View {
         case plan
     }
 
+    /// The companion's tank's side on a page drawn `pageScale` times its phone size, rounded to
+    /// whole points for the reason `Metrics.tankSide` is one.
+    static func tankSide(pageScale: CGFloat) -> CGFloat {
+        (Metrics.tankSide * pageScale).rounded()
+    }
+
+    private var tankSide: CGFloat {
+        Self.tankSide(pageScale: pageScale)
+    }
+
+    private var padding: CGFloat {
+        Metrics.padding * pageScale
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             card
-                .padding(.top, Metrics.tankSide / 2)
+                .padding(.top, tankSide / 2)
             tank
-                .frame(width: Metrics.tankSide, height: Metrics.tankSide)
+                .frame(width: tankSide, height: tankSide)
         }
     }
 
@@ -492,26 +609,26 @@ struct PaywallWalkComparisonCard: View {
             column(.start)
                 .frame(maxWidth: .infinity)
             divider
-                .frame(width: Metrics.tankSide)
+                .frame(width: tankSide)
             column(.plan)
                 .frame(maxWidth: .infinity)
         }
         // The columns' natural height, which the line between them runs the whole of.
         .fixedSize(horizontal: false, vertical: true)
-        .padding(Metrics.padding)
+        .padding(padding)
         .redacted(reason: isReading ? .placeholder : [])
         .frame(maxWidth: .infinity)
-        .glassSurface(in: RoundedRectangle(cornerRadius: Metrics.cornerRadius, style: .continuous))
+        .glassSurface(in: RoundedRectangle(cornerRadius: Metrics.cornerRadius * pageScale, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(AccessibilityID.Paywall.walkComparison)
     }
 
     /// The line between the columns, in the room the tank takes between the headers: from under the
-    /// tank's lower half to the foot of the bars.
+    /// tank's lower half to the foot of the bars. A hairline at any scale.
     private var divider: some View {
         VStack(spacing: 0) {
             Color.clear
-                .frame(height: Metrics.tankSide / 2 - Metrics.padding + Metrics.dividerGap)
+                .frame(height: tankSide / 2 - padding + Metrics.dividerGap * pageScale)
             Rectangle()
                 .fill(Color.secondary.opacity(0.3))
                 .frame(width: 1)
@@ -533,19 +650,19 @@ struct PaywallWalkComparisonCard: View {
                     .accessibilityHidden(side != .plan)
             }
             figure(side)
-                .padding(.top, Metrics.headerGap)
+                .padding(.top, Metrics.headerGap * pageScale)
         }
-        .padding(.horizontal, Metrics.columnPadding)
+        .padding(.horizontal, Metrics.columnPadding * pageScale)
     }
 
     private func header(_ side: Side) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 2 * pageScale) {
             title(side)
-                .font(.headline)
                 .foregroundStyle(.primary)
+                .paywallWalkFont(.headline)
             caption(side)
-                .font(.footnote)
                 .foregroundStyle(.secondary)
+                .paywallWalkFont(.footnote)
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
@@ -585,15 +702,17 @@ struct PaywallWalkComparisonCard: View {
     /// The column's number, its unit, and its week of bars.
     private func figure(_ side: Side) -> some View {
         VStack(spacing: 0) {
+            // Fixed-width digits on the text itself, so they hold whatever size the page's font
+            // gives it.
             Text(side == .start ? comparison.startSteps : comparison.planSteps, format: .number)
-                .font(.title.bold())
                 .monospacedDigit()
                 .foregroundStyle(.primary)
+                .paywallWalkFont(.title, weight: .bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text("Paywall.Walk.StepsADay", bundle: .module)
-                .font(.caption)
                 .foregroundStyle(.secondary)
+                .paywallWalkFont(.caption)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             PaywallWalkBars(
@@ -601,7 +720,7 @@ struct PaywallWalkComparisonCard: View {
                 scale: comparison.barScale,
                 style: barStyle(side)
             )
-            .padding(.top, 10)
+            .padding(.top, 10 * pageScale)
         }
     }
 
@@ -619,7 +738,8 @@ struct PaywallWalkComparisonCard: View {
 // MARK: - The bars
 
 /// Seven bars, one a day: the days the reader walked, the plan's first days before any is walked,
-/// or a week at the plan's goal. Decorative - the figure over them says the number.
+/// or a week at the plan's goal. Decorative - the figure over them says the number. Every size is
+/// the page's scale times its own (`paywallWalkScale`).
 struct PaywallWalkBars: View {
 
     enum Style: Equatable {
@@ -636,6 +756,8 @@ struct PaywallWalkBars: View {
     let scale: Int
     let style: Style
 
+    @Environment(\.paywallWalkScale) private var pageScale
+
     enum Metrics {
         static let height: CGFloat = 56
         /// A bar's width wherever its column has room, which makes the week 93 pt wide.
@@ -651,19 +773,20 @@ struct PaywallWalkBars: View {
     }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: Metrics.spacing) {
+        HStack(alignment: .bottom, spacing: Metrics.spacing * pageScale) {
             ForEach(Array(values.enumerated()), id: \.offset) { _, value in
-                bar(height: Self.height(for: value, scale: scale))
+                bar(height: Self.height(for: value, scale: scale, pageScale: pageScale))
             }
         }
-        .frame(height: Metrics.height, alignment: .bottom)
+        .frame(height: Metrics.height * pageScale, alignment: .bottom)
         .accessibilityHidden(true)
     }
 
-    /// A bar's height for `value` against `scale`, never below the stub.
-    static func height(for value: Int, scale: Int) -> CGFloat {
+    /// A bar's height for `value` against `scale`, never below the stub, on a page drawn
+    /// `pageScale` times its phone size.
+    static func height(for value: Int, scale: Int, pageScale: CGFloat = 1) -> CGFloat {
         let fraction = min(1, CGFloat(max(0, value)) / CGFloat(max(1, scale)))
-        return max(Metrics.minimumHeight, fraction * Metrics.height)
+        return max(Metrics.minimumHeight, fraction * Metrics.height) * pageScale
     }
 
     /// A bar `height` tall: `Metrics.width` wide where its column has room for the week, and
@@ -671,17 +794,25 @@ struct PaywallWalkBars: View {
     /// `Metrics.minimumWidth`.
     private func bar(height: CGFloat) -> some View {
         barShape
-            .frame(minWidth: Metrics.minimumWidth, maxWidth: Metrics.width, minHeight: height, maxHeight: height)
+            .frame(
+                minWidth: Metrics.minimumWidth * pageScale,
+                maxWidth: Metrics.width * pageScale,
+                minHeight: height,
+                maxHeight: height
+            )
     }
 
     @ViewBuilder
     private var barShape: some View {
-        let shape = RoundedRectangle(cornerRadius: Metrics.cornerRadius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Metrics.cornerRadius * pageScale, style: .continuous)
         switch style {
         case .walked:
             shape.fill(Color.secondary.opacity(0.5))
         case .planned:
-            shape.strokeBorder(Color.secondary.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
+            shape.strokeBorder(
+                Color.secondary.opacity(0.8),
+                style: StrokeStyle(lineWidth: 1.5 * pageScale, dash: [3 * pageScale, 2 * pageScale])
+            )
         case .goal:
             shape.fill(Color.green)
         }
@@ -721,5 +852,190 @@ struct PaywallGrowthTile: View {
                 .scaledToFit()
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+// MARK: - The layout
+
+/// The walk page's four blocks, top to bottom: the card, the headline, the rows and the research,
+/// each centred across the page.
+///
+/// **In the middle of the page wherever they fit, and never above the status bar.** Centred on the
+/// whole page, as the page always was, and pushed down to start `margin` under the status bar
+/// where centring would put the tank higher. The page runs from the screen's top edge
+/// (`PaywallGuidedContent`), and on a phone it only just fits, centring alone lifted the tank
+/// into the status bar.
+///
+/// **Where they do not fit, the rows give way**, the third block: they get the height the other
+/// three leave, and scroll in it (`PaywallWalkPage.rowsRegion`). They are the part a reader can
+/// scroll to without losing the tank, the plan, the research or Continue. An iPhone 12 mini's
+/// page lands here, with two rows and part of the third on the screen.
+///
+/// **Only where that would leave them less than about a row and a bit** (`leastRowsShare`) - an
+/// SE, the larger text sizes - does the whole page scroll instead, the rows at their own height,
+/// so one scroll view never sits inside another that scrolls the same way.
+struct PaywallWalkLayout: Layout {
+
+    /// The page's height, from its top edge to the pinned bar. Handed in rather than proposed:
+    /// the layout sits in the scroll view that scrolls the whole page where it must, which
+    /// proposes no height.
+    let height: CGFloat
+    /// Where the status bar ends, measured down from the page's top.
+    let top: CGFloat
+    /// The least room under the status bar, over the card, and under the research, over the
+    /// pinned bar.
+    let margin: CGFloat
+    /// Between the blocks.
+    let spacing: CGFloat
+
+    /// The rows' place among the four blocks.
+    static let rowsIndex = 2
+
+    /// The least share of their own height the rows may be given to scroll in before the whole
+    /// page scrolls instead: two fifths of three rows is a row, the gap under it and a little of
+    /// the next, enough to show there is more.
+    static let leastRowsShare: CGFloat = 0.4
+
+    /// Where the blocks go, measured down from the page's top.
+    struct Arrangement: Equatable {
+        /// The layout's height: the page's own where the blocks fit on it, the rows scrolling or
+        /// not, and the blocks' where the whole page scrolls.
+        let height: CGFloat
+        /// Where the card starts.
+        let blockTop: CGFloat
+        /// The rows' height: their own, or less where they scroll in it.
+        let rowsHeight: CGFloat
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard subviews.count == 4 else { return .zero }
+        let sizes = subviews.map { $0.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) }
+        let width = proposal.width ?? sizes.map(\.width).max() ?? 0
+        return CGSize(width: width, height: arrangement(sizes.map(\.height)).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 4 else { return }
+        let ownHeights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height }
+        let parts = arrangement(ownHeights)
+        var y = bounds.minY + parts.blockTop
+        for (index, subview) in subviews.enumerated() {
+            // The rows are proposed the height they are given, and draw themselves whole in their
+            // own height and scrolling in less; every other block is proposed its own.
+            let blockHeight = index == Self.rowsIndex ? parts.rowsHeight : ownHeights[index]
+            // Centred across the page, as the stack the page used to be centred its blocks: the
+            // headline and the research are only as wide as their words, which on an iPad is well
+            // short of the page, and placed from the leading edge they stood at the left of it.
+            subview.place(
+                at: CGPoint(x: bounds.midX, y: y),
+                anchor: .top,
+                proposal: ProposedViewSize(width: bounds.width, height: blockHeight)
+            )
+            y += blockHeight + spacing
+        }
+    }
+
+    /// The arrangement around blocks of the given heights, in the layout's order.
+    private func arrangement(_ heights: [CGFloat]) -> Arrangement {
+        arrangement(card: heights[0], headline: heights[1], rows: heights[Self.rowsIndex], research: heights[3])
+    }
+
+    /// The arrangement around blocks of these heights.
+    func arrangement(card: CGFloat, headline: CGFloat, rows: CGFloat, research: CGFloat) -> Arrangement {
+        // Everything but the rows, and the three gaps between the four blocks.
+        let others = card + headline + research + 3 * spacing
+        let room = height - top - 2 * margin
+        // The whole block fits: in the middle of the page, but never above the status bar.
+        if others + rows <= room {
+            let centred = (height - others - rows) / 2
+            return Arrangement(height: height, blockTop: max(top + margin, centred), rowsHeight: rows)
+        }
+        // The rows scroll in what the rest leaves them, where that is enough to scroll in.
+        let left = room - others
+        if left >= Self.leastRowsShare * rows {
+            return Arrangement(height: height, blockTop: top + margin, rowsHeight: left)
+        }
+        // Too little: the whole page scrolls, the rows at their own height.
+        return Arrangement(height: top + 2 * margin + others + rows, blockTop: top + margin, rowsHeight: rows)
+    }
+}
+
+// MARK: - Drawn larger on an iPad
+
+private struct PaywallWalkScaleKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 1
+}
+
+extension EnvironmentValues {
+    /// How much larger than its phone size the walk page is drawn (`PaywallWalkPage.pageScale`):
+    /// 1 on every phone. Every view on the page multiplies its own sizes by it and draws its type
+    /// with `paywallWalkFont`, so the page grows as one.
+    var paywallWalkScale: CGFloat {
+        get { self[PaywallWalkScaleKey.self] }
+        set { self[PaywallWalkScaleKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// `style` at the walk page's scale (`paywallWalkScale`), with `weight` in place of the style's
+    /// own where one is given.
+    func paywallWalkFont(_ style: Font.TextStyle, weight: Font.Weight? = nil) -> some View {
+        modifier(PaywallWalkFont(style: style, weight: weight))
+    }
+}
+
+/// A text style at the walk page's scale.
+///
+/// **The style itself wherever the page is at its phone size**, so a phone draws exactly the fonts
+/// it always has. Larger, it is the system face at the style's own size times the scale, the
+/// style's size read through `ScaledMetric`, so it still grows and shrinks with the reader's text
+/// size as the style itself would.
+///
+/// A size rather than a `scaleEffect`, which would draw the text at its own size and magnify the
+/// drawing, and leave it soft.
+private struct PaywallWalkFont: ViewModifier {
+
+    let style: Font.TextStyle
+    let weight: Font.Weight?
+    @Environment(\.paywallWalkScale) private var pageScale
+    /// The style's size at the reader's text size.
+    @ScaledMetric private var size: CGFloat
+
+    init(style: Font.TextStyle, weight: Font.Weight?) {
+        self.style = style
+        self.weight = weight
+        _size = ScaledMetric(wrappedValue: Self.defaultSize(of: style), relativeTo: style)
+    }
+
+    func body(content: Content) -> some View {
+        content.font(font)
+    }
+
+    private var font: Font {
+        guard pageScale > 1 else { return .system(style, weight: weight) }
+        return .system(size: size * pageScale, weight: weight ?? Self.defaultWeight(of: style))
+    }
+
+    /// The style's size at the default text size, as iOS sets it.
+    static func defaultSize(of style: Font.TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle: 34
+        case .title: 28
+        case .title2: 22
+        case .title3: 20
+        case .headline: 17
+        case .body: 17
+        case .callout: 16
+        case .subheadline: 15
+        case .footnote: 13
+        case .caption: 12
+        case .caption2: 11
+        default: 17
+        }
+    }
+
+    /// The style's own weight: semibold for the headline, regular for every other style.
+    static func defaultWeight(of style: Font.TextStyle) -> Font.Weight {
+        style == .headline ? .semibold : .regular
     }
 }

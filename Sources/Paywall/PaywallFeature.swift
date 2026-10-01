@@ -1962,7 +1962,8 @@ struct PaywallGuidedContent: View {
                 store: store,
                 focusedStep: $focusedStep,
                 reduceMotion: reduceMotion,
-                screenHeight: screenHeight
+                screenHeight: screenHeight,
+                statusBarBottom: statusBarBottom
             )
         case .plans:
             PaywallPlansPage(
@@ -2341,34 +2342,39 @@ struct PaywallSpriteSpec: Identifiable {
 /// points a cell. Its title is a `Text` rather than a key, because the rows name the
 /// reader's companion. The prices page drew its benefit list with it until the prices
 /// became Brainrot's two cards; the name stayed.
+///
+/// Every size is the walk page's scale times its own (`paywallWalkScale`), its type
+/// included: larger on an iPad, the tile's side with them, which the page hands in.
 struct PaywallBenefitRow: View {
 
     let content: PaywallTileContent
     let title: Text
     let detail: Text
-    /// The tile's side, the tile's own 6pt padding included.
+    /// The tile's side, the tile's own padding included.
     var tileSide: CGFloat = 60
 
+    @Environment(\.paywallWalkScale) private var pageScale
+
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 12 * pageScale) {
             tile
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 2 * pageScale) {
                 title
-                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
+                    .paywallWalkFont(.subheadline, weight: .semibold)
                     .fixedSize(horizontal: false, vertical: true)
 
                 detail
-                    .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .paywallWalkFont(.footnote)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(12)
+        .padding(12 * pageScale)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .glassSurface(in: RoundedRectangle(cornerRadius: 16 * pageScale, style: .continuous))
         // Title and sentence read as one phrase, and the art is decorative - the
         // words carry every word of the meaning.
         .accessibilityElement(children: .combine)
@@ -2376,10 +2382,10 @@ struct PaywallBenefitRow: View {
 
     private var tile: some View {
         tileContent
-            .padding(6)
+            .padding(6 * pageScale)
             .frame(width: tileSide, height: tileSide)
             .background {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 12 * pageScale, style: .continuous)
                     .fill(.tertiary)
             }
             .accessibilityHidden(true)
@@ -2408,10 +2414,13 @@ private struct PaywallCreatureGrid: View {
     let sprites: [PaywallSpriteSpec]
     let columns: Int
 
+    @Environment(\.paywallWalkScale) private var pageScale
+
     var body: some View {
-        let cols = Array(repeating: GridItem(.flexible(), spacing: 4), count: columns)
+        let gutter = 4 * pageScale
+        let cols = Array(repeating: GridItem(.flexible(), spacing: gutter), count: columns)
         let rows = max(1, (sprites.count + columns - 1) / columns)
-        LazyVGrid(columns: cols, spacing: 4) {
+        LazyVGrid(columns: cols, spacing: gutter) {
             ForEach(sprites) { spec in
                 sprite(for: spec)
                     .aspectRatio(1, contentMode: .fit)
@@ -2454,8 +2463,10 @@ private struct PaywallCreatureGrid: View {
 /// reader's data; their own numbers are on the walk page's card.
 private struct PaywallWalkingTile: View {
 
+    @Environment(\.paywallWalkScale) private var pageScale
+
     var body: some View {
-        VStack(spacing: 5) {
+        VStack(spacing: 5 * pageScale) {
             Image(systemName: "figure.walk")
                 .resizable()
                 .scaledToFit()
@@ -2470,9 +2481,9 @@ private struct PaywallWalkingTile: View {
                         .frame(width: geo.size.width * 0.65)
                 }
             }
-            .frame(height: 6)
+            .frame(height: 6 * pageScale)
         }
-        .padding(.horizontal, 3)
+        .padding(.horizontal, 3 * pageScale)
     }
 }
 
@@ -2488,22 +2499,24 @@ private struct PaywallGlanceTile: View {
     let sprite: PaywallSpriteSpec?
     let theme: SpeciesTheme
 
+    @Environment(\.paywallWalkScale) private var pageScale
+
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             // The widget, inset from the corner the watch sits in so the two read as
             // two things rather than one.
             ThemeBackdrop(theme)
-                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                .overlay { creature.padding(5) }
-                .padding(.trailing, 9)
-                .padding(.bottom, 9)
+                .clipShape(RoundedRectangle(cornerRadius: 9 * pageScale, style: .continuous))
+                .overlay { creature.padding(5 * pageScale) }
+                .padding(.trailing, 9 * pageScale)
+                .padding(.bottom, 9 * pageScale)
 
             Image(systemName: "applewatch")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 15, height: 15)
+                .frame(width: 15 * pageScale, height: 15 * pageScale)
                 .foregroundStyle(.primary)
-                .padding(3)
+                .padding(3 * pageScale)
                 .background(Circle().fill(.background))
         }
     }
