@@ -2655,7 +2655,12 @@ struct PaywallGuidedContent: View {
                 screenHeight: screenHeight
             )
         case .walk:
-            PaywallWalkPage(store: store, focusedStep: $focusedStep, reduceMotion: reduceMotion)
+            PaywallWalkPage(
+                store: store,
+                focusedStep: $focusedStep,
+                reduceMotion: reduceMotion,
+                screenHeight: screenHeight
+            )
         case .trialOffer:
             PaywallTrialOfferPage(
                 store: store,

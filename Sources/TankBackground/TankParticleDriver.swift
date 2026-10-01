@@ -92,6 +92,11 @@ final class TankParticleDriver {
     private var particleBaseInkUnit: CGFloat = 1
     private var particleBaseScale: CGFloat = 1
 
+    /// The share of the kind's field lit enough to read as a mark at any instant
+    /// (`StaticParticleMetrics.litShare`), which a floor on its particles counts
+    /// in. One figure for every variant, which share the alpha profile.
+    private var particleBaseLitShare: CGFloat = 1
+
     /// The falling-band layer. Allocated once and left empty until a journey
     /// asks for it, so an ambient scene carries no cost for it.
     let rainCurtain = RainCurtain()
@@ -244,9 +249,17 @@ final class TankParticleDriver {
     /// full-field shimmer can never read as optical flow - only sparse ambient
     /// drift remains. It leaves the pace alone: the standard is already the calm
     /// floor the setting used to hold a full tank to.
+    ///
+    /// `minimumMarks` lifts an ambient field the standard prices too sparse to
+    /// read, as a tank drawn far smaller than any it was set for is
+    /// (`onScreenCount`). Zero, as every full-size surface draws it, is the
+    /// standard alone. Reduce Motion keeps it: a handful of particles in a small
+    /// tank is never the full-field flow the setting exists to suppress. A
+    /// falling band has its own pricing and ignores it.
     func apply(
         _ config: ParticleConfig?,
         reduceMotion: Bool,
+        minimumMarks: Int = 0,
         in scene: SKScene
     ) {
         guard let config else {
@@ -298,6 +311,7 @@ final class TankParticleDriver {
             particleBaseMeanLifetime = emitter.particleLifetime
             particleBaseMaxLifetime = emitter.particleLifetime + emitter.particleLifetimeRange / 2
             particleBaseScale = emitter.particleScale
+            particleBaseLitShare = StaticParticleMetrics.litShare(of: emitter)
             if let cached = Self.inkAreaCache[config.kind] {
                 particleBaseInkUnit = cached
             } else {
@@ -391,7 +405,11 @@ final class TankParticleDriver {
         // reason.
         let coverage = Self.coverage(Self.standardCoverage, reduceMotion: reduceMotion)
         let inkArea = particleBaseInkUnit * particleBaseScale * particleBaseScale
-        let onScreen = coverage * Self.boundedArea(of: scene) / max(inkArea, 0.0001)
+        let onScreen = Self.onScreenCount(
+            priced: coverage * Self.boundedArea(of: scene) / max(inkArea, 0.0001),
+            minimumMarks: minimumMarks,
+            litShare: particleBaseLitShare
+        )
         // Split between the tints, so a kind drawn in three colours puts the same
         // number of particles on screen as one drawn in a single colour. And raised
         // by what the spawn box adds past the scene: the field is spread over the
@@ -500,6 +518,25 @@ final class TankParticleDriver {
         needsPreRoll = false
         preRolledSize = .zero
         lastSeenSize = .zero
+    }
+
+    // MARK: - The floor
+
+    /// How many particles an ambient field keeps on the scene: what its coverage
+    /// prices, lifted until `minimumMarks` of them are lit.
+    ///
+    /// **The floor counts marks, not particles**, as the still field's does
+    /// (`StaticParticleField`'s `minimumCount`): `litShare` is the share of the
+    /// field lit enough to read, so a kind lit a quarter of its life keeps four
+    /// particles for each mark. The share is floored at a tenth, so a kind that is
+    /// barely ever lit cannot ask for a flood.
+    ///
+    /// **Nothing to lift until the scene has a size.** A scene not laid out yet
+    /// prices nothing, and a floor applied to it would hand the birth rate a
+    /// visible share of almost nothing to divide by: one frame of a flood.
+    static func onScreenCount(priced: CGFloat, minimumMarks: Int, litShare: CGFloat) -> CGFloat {
+        guard minimumMarks > 0, priced > 0 else { return priced }
+        return max(priced, CGFloat(minimumMarks) / max(litShare, 0.1))
     }
 
     // MARK: - Drift

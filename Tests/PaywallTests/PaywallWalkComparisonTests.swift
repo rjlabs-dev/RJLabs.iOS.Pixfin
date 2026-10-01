@@ -112,6 +112,29 @@ struct PaywallWalkComparisonTests {
         #expect(PaywallWalkBars.height(for: 0, scale: 8_000) == PaywallWalkBars.Metrics.minimumHeight)
     }
 
+    /// The companion's tank sits between the card's two columns, so the tank's size is the
+    /// columns' width. On a 375 pt phone, the narrowest the app runs on, each keeps room for a
+    /// week of bars narrowed as far as they go; on a 390 pt one, for the week at full width.
+    @Test("a week of bars fits beside the tank: narrowed on a 375 pt phone, full width from 390 pt")
+    func barsFitBesideTheTank() {
+        let days = CGFloat(StepPace.windowDays)
+        let gaps = (days - 1) * PaywallWalkBars.Metrics.spacing
+        let narrowest = days * PaywallWalkBars.Metrics.minimumWidth + gaps
+        let fullWidth = days * PaywallWalkBars.Metrics.width + gaps
+
+        #expect(Self.columnRoom(onScreenWidth: 375) >= narrowest)
+        #expect(Self.columnRoom(onScreenWidth: 390) >= fullWidth)
+    }
+
+    /// The room inside one of the card's columns on a phone `width` wide: the page's margins,
+    /// the card's padding, the tank between the columns and each column's own margins taken off.
+    private static func columnRoom(onScreenWidth width: CGFloat) -> CGFloat {
+        typealias Card = PaywallWalkComparisonCard.Metrics
+        let card = width - 2 * PaywallWalkPage.Metrics.horizontalMargin
+        let columns = card - 2 * Card.padding - Card.tankSide
+        return columns / 2 - 2 * Card.columnPadding
+    }
+
     // MARK: The week
 
     @Test("a week keeps its days, the empty one included, and the pace they set")

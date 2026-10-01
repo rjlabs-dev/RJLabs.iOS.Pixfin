@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import CreatureCarousel
+import CreatureSimulation
 import Models
 import Progression
 import SharedUI
@@ -162,6 +163,15 @@ struct PaywallWalkPage: View {
     @Bindable var store: StoreOf<PaywallFeature>
     var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
     let reduceMotion: Bool
+    /// The height of the screen the paywall fills, measured outside the pages: what sizes the
+    /// trial offer's tank, which the card draws smaller (`PaywallWalkComparisonCard.waterSide`).
+    let screenHeight: CGFloat
+
+    /// What the trial offer's tank's side is rounded to (`CreatureCarouselGeometry.side`).
+    ///
+    /// Not `private`: a private stored property can make the memberwise initializer private
+    /// too, out of reach of the flow that builds the page.
+    @Environment(\.displayScale) var displayScale
 
     enum Metrics {
         /// Between the page's blocks.
@@ -207,7 +217,8 @@ struct PaywallWalkPage: View {
                 comparison: comparison,
                 companion: store.drawnCompanion,
                 isReading: !store.hasReadWeek,
-                reduceMotion: reduceMotion
+                reduceMotion: reduceMotion,
+                waterSide: CreatureCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale)
             )
             headline
             rows
@@ -375,6 +386,21 @@ struct PaywallWalkPage: View {
 /// in the other, their companion's tank riding on the card's top edge between the two, where
 /// Brainrot sits its mascot between "Before" and "After".
 ///
+/// **The companion floats in its tank, as it does in the real one**: grown up, as the carousel
+/// drew it, on the tank's own swim (`CreatureShowcaseView`), where it used to rest still. The
+/// swim moves a creature the same few points whatever its size, so the creature rests that far
+/// in from the glass (`CreatureShowcaseView.floatReach`), with the carousel's water kept around
+/// it inside that: at the far end of its float it comes about as near the glass as the
+/// carousel's still creature rests.
+///
+/// **It does not answer a tap**, where the trial offer's companion does: the tank's reactions are
+/// sized for a tank several times this one - a dart travels 80 pt, most of this one's width -
+/// and would carry the creature out of the glass.
+///
+/// **Its water is the trial offer's, seen smaller** (`waterSide`), with a few particles always
+/// lit. At their own size the standard priced a tank this small at less than one particle, so
+/// the water stood empty around the creature.
+///
 /// **One element to VoiceOver, read a column at a time**: "Your week, last 7 days, 4,300, steps a
 /// day", then the plan's. The tank and the bars are decorative; the figures say the numbers.
 ///
@@ -387,17 +413,27 @@ struct PaywallWalkComparisonCard: View {
     let companion: Species?
     let isReading: Bool
     let reduceMotion: Bool
+    /// The side of the trial offer's tank, the one this card's pictures: its water is drawn at
+    /// that size and seen at the card's (`CreatureCarouselTank`'s `waterSide`).
+    let waterSide: CGFloat
 
     enum Metrics {
         /// The companion's tank. A whole number of points, so its water keeps a whole-pixel size
         /// while the page moves (`CreatureCarouselGeometry.side`'s rule).
-        static let tankSide: CGFloat = 88
+        ///
+        /// 112 pt, up from 88 when the companion started floating: room for the float with the
+        /// creature still larger than it was. On a 375 pt phone it leaves each column 87.5 pt
+        /// inside its margins, a little under a week of bars at their full width, so the bars
+        /// give the difference (`PaywallWalkBars.Metrics.minimumWidth`).
+        static let tankSide: CGFloat = 112
         static let padding: CGFloat = 16
         static let cornerRadius: CGFloat = 20
         /// Between a column's header and its figure.
         static let headerGap: CGFloat = 10
         /// The water left under the tank before the line between the columns starts.
         static let dividerGap: CGFloat = 8
+        /// A column's own margin either side, so its words keep off the tank beside them.
+        static let columnPadding: CGFloat = 4
     }
 
     /// The card's two columns.
@@ -415,11 +451,32 @@ struct PaywallWalkComparisonCard: View {
         }
     }
 
-    /// The companion's tank, as the carousel draws it. Always a view, so the card keeps its place.
+    /// The companion's tank, the creature grown up and floating in it. Always a view, so the card
+    /// keeps its place.
     @ViewBuilder
     private var tank: some View {
-        if let companion {
-            CreatureCarouselTank(species: companion, reduceMotion: reduceMotion)
+        if let companion, let adult = companion.growthStages.last {
+            let reach = CreatureShowcaseView.floatReach(of: companion, reduceMotion: reduceMotion)
+            CreatureCarouselTank(species: companion, reduceMotion: reduceMotion, waterSide: waterSide) {
+                CreatureShowcaseView(
+                    creatures: [
+                        CreatureShowcaseView.Creature(
+                            species: companion,
+                            stage: adult,
+                            frame: CreatureCarouselRoster.creatureFrame
+                        ),
+                    ],
+                    contentInsets: EdgeInsets(
+                        top: reach.height,
+                        leading: reach.width,
+                        bottom: reach.height,
+                        trailing: reach.width
+                    ),
+                    reduceMotion: reduceMotion
+                )
+                // Decorative: the tank's reactions would carry it out of a tank this size.
+                .allowsHitTesting(false)
+            }
         } else {
             Color.clear
         }
@@ -473,7 +530,7 @@ struct PaywallWalkComparisonCard: View {
             figure(side)
                 .padding(.top, Metrics.headerGap)
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, Metrics.columnPadding)
     }
 
     private func header(_ side: Side) -> some View {
@@ -576,7 +633,12 @@ struct PaywallWalkBars: View {
 
     enum Metrics {
         static let height: CGFloat = 56
+        /// A bar's width wherever its column has room, which makes the week 93 pt wide.
         static let width: CGFloat = 9
+        /// The narrowest a bar gives way to where its column has less: a 375 pt phone, whose
+        /// columns the companion's tank leaves 87.5 pt (`PaywallWalkComparisonCard.Metrics`),
+        /// draws them a little over 8 pt wide. Every wider phone draws them at `width`.
+        static let minimumWidth: CGFloat = 6
         static let spacing: CGFloat = 5
         /// A day with nothing on it still draws a stub, so the week keeps its seven places.
         static let minimumHeight: CGFloat = 3
@@ -599,22 +661,24 @@ struct PaywallWalkBars: View {
         return max(Metrics.minimumHeight, fraction * Metrics.height)
     }
 
-    @ViewBuilder
+    /// A bar `height` tall: `Metrics.width` wide where its column has room for the week, and
+    /// narrowing evenly with the other six where it has less, to no less than
+    /// `Metrics.minimumWidth`.
     private func bar(height: CGFloat) -> some View {
+        barShape
+            .frame(minWidth: Metrics.minimumWidth, maxWidth: Metrics.width, minHeight: height, maxHeight: height)
+    }
+
+    @ViewBuilder
+    private var barShape: some View {
         let shape = RoundedRectangle(cornerRadius: Metrics.cornerRadius, style: .continuous)
         switch style {
         case .walked:
-            shape
-                .fill(Color.secondary.opacity(0.5))
-                .frame(width: Metrics.width, height: height)
+            shape.fill(Color.secondary.opacity(0.5))
         case .planned:
-            shape
-                .strokeBorder(Color.secondary.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
-                .frame(width: Metrics.width, height: height)
+            shape.strokeBorder(Color.secondary.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
         case .goal:
-            shape
-                .fill(Color.green)
-                .frame(width: Metrics.width, height: height)
+            shape.fill(Color.green)
         }
     }
 }

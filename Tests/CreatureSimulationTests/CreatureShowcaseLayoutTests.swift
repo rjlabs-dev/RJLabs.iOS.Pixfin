@@ -1,4 +1,6 @@
 #if canImport(SpriteKit)
+import AppDependencies
+import Models
 import SwiftUI
 import Testing
 
@@ -75,6 +77,31 @@ struct CreatureShowcaseLayoutTests {
     func degenerateSizesRestAtZero() {
         #expect(CreatureShowcaseLayout.restingSize(for: .zero, in: CGSize(width: 100, height: 100)) == CGSize.zero)
         #expect(CreatureShowcaseLayout.restingSize(for: CGSize(width: 100, height: 100), in: .zero) == CGSize.zero)
+    }
+
+    // MARK: The float's room
+
+    /// A view barely larger than its creature - the paywall's walk page, whose tank is a little
+    /// over a hundred points - leaves it the float's reach in its insets, so it floats in the
+    /// water rather than against the glass. The reach has to be exactly what the swim travels:
+    /// less and the creature brushes the glass, more and it is drawn smaller than it need be.
+    @Test("the float's reach is as far as the swim carries every creature, and no further")
+    func floatReachIsTheSwimsTravel() {
+        for species in BundledSpeciesRepository().allSpecies() {
+            let reach = CreatureShowcaseView.floatReach(of: species, reduceMotion: false)
+            let swim = CreatureShowcaseScene.swimParams(for: species, reduceMotion: false)
+            // Several whole cycles of every profile, finely enough to land on each peak.
+            let poses = (0...2_000).map { step in
+                TankScene.swimPose(params: swim, time: Double(step) * 0.01, verticalOffset: 0)
+            }
+            let farthestX = poses.map { abs($0.position.x) }.max() ?? 0
+            let farthestY = poses.map { abs($0.position.y) }.max() ?? 0
+
+            #expect(farthestX <= reach.width + 0.000_1, "\(species.id)")
+            #expect(farthestY <= reach.height + 0.000_1, "\(species.id)")
+            #expect(reach.width - farthestX < 0.01, "\(species.id)")
+            #expect(reach.height - farthestY < 0.01, "\(species.id)")
+        }
     }
 }
 #endif

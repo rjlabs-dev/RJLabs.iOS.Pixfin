@@ -250,6 +250,24 @@ public struct CreatureShowcaseView: View {
         TankScene.creatureLongestEdge(inSceneOfSize: size)
     }
 
+    /// How far the tank's float carries a creature of `species` from where it rests, either
+    /// way along each axis: the room a caller leaves it in `contentInsets` where the view is
+    /// barely larger than its creature - the paywall's walk page, whose tank is a little over
+    /// a hundred points - so it floats in the water rather than against the glass. Read off
+    /// the swim the scene gives the creature, so the room cannot drift from the motion.
+    ///
+    /// **The float is the same number of points whatever the creature's size.** Under about
+    /// ten points a drift reads as a sprite stuck to the glass rather than a creature in water
+    /// (`SwimParams.minimumVisibleExcursion`), so in a small view the room it takes is a large
+    /// share of the view, where on the tank it is nothing.
+    ///
+    /// The float's travel only: the bell-pulse and the tilt add a point or two at the
+    /// creature's edges, which the water a caller rests it in already covers.
+    public static func floatReach(of species: Species, reduceMotion: Bool) -> CGSize {
+        let swim = CreatureShowcaseScene.swimParams(for: species, reduceMotion: reduceMotion)
+        return CGSize(width: abs(swim.baseX) + swim.amplitudeX, height: swim.amplitudeY)
+    }
+
     /// The smallest rect holding every creature at rest in a layout of `size` with no
     /// insets: where the animals actually are, which is rarely the whole of the space
     /// they are laid out in. A creature whose sprite has not shipped draws nothing, so
@@ -622,16 +640,22 @@ final class CreatureShowcaseScene: SKScene {
                 aura: aura,
                 imageSize: sprite.size,
                 frame: creature.frame,
-                swim: SwimParams.interpolated(
-                    fraction: 0,
-                    archetype: MotionArchetype.archetype(for: creature.species),
-                    reduceMotion: reduceMotion
-                ),
+                swim: Self.swimParams(for: creature.species, reduceMotion: reduceMotion),
                 vent: TankScene.fartVent(species: creature.species, stage: creature.stage),
                 phase: TimeInterval(index) * Self.phaseStep
             )
         }
         laidOutSize = .zero
+    }
+
+    /// A creature's swim: the tank's idle for its species. `CreatureShowcaseView.floatReach`
+    /// reads it too, so the room a caller leaves a creature is the room its swim takes.
+    static func swimParams(for species: Species, reduceMotion: Bool) -> SwimParams {
+        SwimParams.interpolated(
+            fraction: 0,
+            archetype: MotionArchetype.archetype(for: species),
+            reduceMotion: reduceMotion
+        )
     }
 
     private func layoutSwimmers() {

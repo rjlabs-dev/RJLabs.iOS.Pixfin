@@ -1,4 +1,5 @@
 import CoreGraphics
+import SwiftUI
 import Testing
 
 @testable import CreatureCarousel
@@ -141,6 +142,30 @@ struct CreatureCarouselTankLayoutTests {
         #expect(abs(frame.maxY - (1 - inset)) < 0.000_001)
         #expect(abs(frame.midX - 0.5) < 0.000_001)
         #expect(abs(frame.midY - 0.5) < 0.000_001)
+    }
+}
+
+/// A tank drawn smaller than the one it pictures - the paywall's walk page carries the trial
+/// offer's tank on its card - draws that tank's water seen at its own size, so its particles
+/// shrink with it rather than keeping the bigger tank's size and pricing to none.
+@MainActor
+struct CreatureCarouselTankWaterTests {
+
+    private typealias Tank = CreatureCarouselTank<EmptyView>
+
+    @Test("a tank drawn smaller than the one it pictures sees that tank's water at its own size")
+    func smallerTankSeesTheBiggerTanksWater() {
+        let expected: CGFloat = 0.4
+        #expect(abs(Tank.particleScale(side: 112, waterSide: 280) - expected) < 0.000_1)
+    }
+
+    @Test("a tank's own water, or a smaller tank's, is drawn at its own size")
+    func ownWaterIsDrawnAtItsOwnSize() {
+        let own: CGFloat = 1
+        #expect(Tank.particleScale(side: 280, waterSide: nil) == own)
+        #expect(Tank.particleScale(side: 280, waterSide: 280) == own)
+        #expect(Tank.particleScale(side: 280, waterSide: 112) == own)
+        #expect(Tank.particleScale(side: 0, waterSide: 280) == own)
     }
 }
 

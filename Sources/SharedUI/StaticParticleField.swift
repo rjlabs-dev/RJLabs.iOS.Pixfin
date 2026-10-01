@@ -220,6 +220,66 @@ public enum StaticParticleMetrics {
         let reference = spawnReferenceExtent * spawnReferenceExtent
         return min(size.width * size.height, reference * maxAreaFactor)
     }
+
+    /// The share of a steady-state field lit to `visibleAlpha` or more at any
+    /// instant: the particles that read as marks, which is what a floor on a
+    /// layer's particles counts. The still field's floor reads it, and so does
+    /// the live field's, for a tank too small for the standard to put a handful
+    /// in (`TankParticleDriver`), so the two count a mark the same way.
+    ///
+    /// Taken on the alpha a particle has at each point of its life, without its
+    /// jitter, which a floor needs only on average. A bubble is 0.25: it is born
+    /// at 0.6 and falls 1.6 over its life, so it drops under 0.2 a quarter of the
+    /// way through.
+    ///
+    /// - Parameters:
+    ///   - alphaBase: The alpha a particle is born at.
+    ///   - alphaDrift: How far its alpha moves over its whole life.
+    ///   - alphaSamples: Its alpha at even steps through its life, for a kind
+    ///     driven by a keyframe sequence (`alphaSamples(of:)`); empty for one that
+    ///     fades in a straight line.
+    public static func litShare(alphaBase: CGFloat, alphaDrift: CGFloat, alphaSamples: [CGFloat]) -> CGFloat {
+        let threshold = visibleAlpha
+        if !alphaSamples.isEmpty {
+            return CGFloat(alphaSamples.filter { $0 >= threshold }.count) / CGFloat(alphaSamples.count)
+        }
+        if alphaDrift == 0 {
+            return alphaBase >= threshold ? 1 : 0
+        }
+        // Linear through the life, so the lit share is the stretch of it on the
+        // bright side of the threshold: the start for a fade out, the end for a
+        // fade in.
+        let crossing = (threshold - alphaBase) / alphaDrift
+        let lit = alphaDrift < 0 ? crossing : 1 - crossing
+        return min(1, max(0, lit))
+    }
+
+    /// The lit share of `emitter`'s field, read off its alpha ramp or its
+    /// keyframe sequence as the still field reads a kind's.
+    @MainActor
+    public static func litShare(of emitter: SKEmitterNode) -> CGFloat {
+        let lifetime = max(0.0001, CGFloat(emitter.particleLifetime))
+        return litShare(
+            alphaBase: emitter.particleAlpha,
+            alphaDrift: CGFloat(emitter.particleAlphaSpeed) * lifetime,
+            alphaSamples: alphaSamples(of: emitter)
+        )
+    }
+
+    /// A kind's alpha at eight even steps through a particle's life, for a kind
+    /// driven by an `SKKeyframeSequence` (the firefly's double pulse), or nothing
+    /// for one that fades in a straight line. Eight is enough to carry the
+    /// firefly's rise-dip-rise without storing a curve; the field is a scatter,
+    /// not an animation.
+    @MainActor
+    static func alphaSamples(of emitter: SKEmitterNode) -> [CGFloat] {
+        guard let sequence = emitter.particleAlphaSequence else { return [] }
+        return (0..<8).map { step in
+            let t = CGFloat(step) / 7
+            let sampled = (sequence.sample(atTime: t) as? NSNumber)?.doubleValue
+            return max(0, min(1, sampled.map { CGFloat($0) } ?? emitter.particleAlpha))
+        }
+    }
 }
 
 // MARK: - Spec
@@ -305,16 +365,7 @@ extension StaticParticleField {
             }
 
             let lifetime = max(0.0001, CGFloat(emitter.particleLifetime))
-            var samples: [CGFloat] = []
-            if let sequence = emitter.particleAlphaSequence {
-                // Eight is enough to carry the firefly's rise-dip-rise without
-                // storing a curve; the field is a scatter, not an animation.
-                samples = (0..<8).map { step in
-                    let t = CGFloat(step) / 7
-                    let sampled = (sequence.sample(atTime: t) as? NSNumber)?.doubleValue
-                    return max(0, min(1, sampled.map { CGFloat($0) } ?? emitter.particleAlpha))
-                }
-            }
+            let samples = StaticParticleMetrics.alphaSamples(of: emitter)
 
             let rainDrop: Variant?
             let rainDropInk: CGFloat
@@ -618,26 +669,10 @@ extension StaticParticleField.Spec {
     }
 
     /// The share of a steady-state field lit to `StaticParticleMetrics.visibleAlpha`
-    /// or more at any instant: the particles that read as marks.
-    ///
-    /// Taken on the alpha a particle has at each point of its life, without its
-    /// jitter, which a floor needs only on average. A bubble is 0.25: it is born
-    /// at 0.6 and falls 1.6 over its life, so it drops under 0.2 a quarter of the
-    /// way through.
+    /// or more at any instant: the particles that read as marks
+    /// (`StaticParticleMetrics.litShare`, which the live field's floor reads too).
     var visibleShare: CGFloat {
-        let threshold = StaticParticleMetrics.visibleAlpha
-        if !alphaSamples.isEmpty {
-            return CGFloat(alphaSamples.filter { $0 >= threshold }.count) / CGFloat(alphaSamples.count)
-        }
-        if alphaDrift == 0 {
-            return alphaBase >= threshold ? 1 : 0
-        }
-        // Linear through the life, so the lit share is the stretch of it on the
-        // bright side of the threshold: the start for a fade out, the end for a
-        // fade in.
-        let crossing = (threshold - alphaBase) / alphaDrift
-        let lit = alphaDrift < 0 ? crossing : 1 - crossing
-        return min(1, max(0, lit))
+        StaticParticleMetrics.litShare(alphaBase: alphaBase, alphaDrift: alphaDrift, alphaSamples: alphaSamples)
     }
 
     /// Rounds a coverage-derived count into a drawable one.
