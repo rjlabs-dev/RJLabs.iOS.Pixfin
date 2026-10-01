@@ -37,8 +37,9 @@ import SwiftUI
 ///
 /// **Where Brainrot quotes a review, a timeline** (`PaywallPlansTimeline`): the listing had no
 /// review to quote, and the README allows nothing but a real one. Its free-week stops keep the
-/// promise the trial reminder page used to make, in one row; after a cancel at Apple's sheet the
-/// Monthly offer takes the same slot.
+/// promise the trial reminder page used to make, in one row. A cancel at Apple's sheet opens the
+/// special offer over the whole page (`PaywallSpecialOfferScreen`) rather than changing anything
+/// on it.
 struct PaywallPlansPage: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
@@ -116,7 +117,7 @@ struct PaywallPlansPage: View {
                         scale: pageScale
                     )
                     upperContent(pageScale: pageScale)
-                    timelineContent(pageScale: pageScale)
+                    timelineContent
                     lowerContent(pageScale: pageScale)
                 }
 
@@ -125,7 +126,7 @@ struct PaywallPlansPage: View {
                 ScrollView {
                     VStack(spacing: Metrics.timelineGap * pageScale) {
                         upperContent(pageScale: pageScale)
-                        timelineContent(pageScale: pageScale)
+                        timelineContent
                         lowerContent(pageScale: pageScale)
                     }
                     .padding(.top, Metrics.minWallGap * pageScale)
@@ -171,10 +172,9 @@ struct PaywallPlansPage: View {
         .modifier(PaywallPlansColumn())
     }
 
-    /// The timeline, or the recovery offer in its place, midway between the plans and "Cancel
-    /// anytime".
-    private func timelineContent(pageScale: CGFloat) -> some View {
-        middleSlot(pageScale: pageScale)
+    /// The timeline, midway between the plans and "Cancel anytime".
+    private var timelineContent: some View {
+        timeline
             .modifier(PaywallPlansColumn())
     }
 
@@ -243,9 +243,9 @@ struct PaywallPlansPage: View {
     /// own price. `nil` until StoreKit has answered, which draws the skeleton.
     private func bigFigure(for plan: SubscriptionPlan) -> String? {
         switch plan {
-        case .yearly:   store.yearlyPerMonthPrice
-        case .monthly:  store.productInfos[.monthly]?.displayPrice
-        case .lifetime: nil
+        case .yearly:                     store.yearlyPerMonthPrice
+        case .monthly:                    store.productInfos[.monthly]?.displayPrice
+        case .lifetime, .yearlyDiscount:  nil
         }
     }
 
@@ -273,26 +273,21 @@ struct PaywallPlansPage: View {
         }
     }
 
-    // MARK: The timeline, or the recovery offer
+    // MARK: The timeline
 
-    @ViewBuilder
-    private func middleSlot(pageScale: CGFloat) -> some View {
-        if store.showsRecovery {
-            recovery(pageScale: pageScale)
-        } else {
-            ZStack(alignment: .top) {
-                // Every offered plan's timeline, laid out and hidden, so the slot keeps the
-                // tallest one's height: a line that wraps in one plan's timeline and not the
-                // other's would otherwise resize the wall above whenever a card is tapped.
-                ForEach(PaywallFeature.offeredPlans, id: \.self) { plan in
-                    PaywallPlansTimeline(stops: timelineStops(for: store.state.plansTimeline(for: plan)))
-                        .hidden()
-                        .accessibilityHidden(true)
-                }
-
-                PaywallPlansTimeline(stops: timelineStops(for: store.plansTimeline))
-                    .accessibilityIdentifier(AccessibilityID.Paywall.plansTimeline)
+    private var timeline: some View {
+        ZStack(alignment: .top) {
+            // Every offered plan's timeline, laid out and hidden, so the slot keeps the
+            // tallest one's height: a line that wraps in one plan's timeline and not the
+            // other's would otherwise resize the wall above whenever a card is tapped.
+            ForEach(PaywallFeature.offeredPlans, id: \.self) { plan in
+                PaywallPlansTimeline(stops: timelineStops(for: store.state.plansTimeline(for: plan)))
+                    .hidden()
+                    .accessibilityHidden(true)
             }
+
+            PaywallPlansTimeline(stops: timelineStops(for: store.plansTimeline))
+                .accessibilityIdentifier(AccessibilityID.Paywall.plansTimeline)
         }
     }
 
@@ -363,50 +358,6 @@ struct PaywallPlansPage: View {
             Text("Paywall.Plan.PerMonth \($0)", bundle: .module)
                 .accessibilityLabel(Text("Paywall.Plan.PerMonth.Accessibility \($0)", bundle: .module))
         }
-    }
-
-    /// The transaction-abandonment offer, in the timeline's place: shown once, after a cancel at
-    /// Apple's sheet from the yearly plan. It offers the monthly plan at its own price and nothing
-    /// else - no discount, no countdown.
-    private func recovery(pageScale: CGFloat) -> some View {
-        VStack(spacing: 8 * pageScale) {
-            // The visibility anchor sits on the title rather than on the stack around it: an
-            // identifier on a bare container is handed down and overwrites every descendant's
-            // own, the accept button's included.
-            Text("Paywall.Recovery.Title", bundle: .module)
-                .paywallFont(.headline)
-                .sceneOverlayForegroundStyle()
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier(AccessibilityID.Paywall.recovery)
-
-            // Outlined rather than filled, under the filled purchase button: two filled blue
-            // capsules one above the other read as a wall of blue with no hierarchy between
-            // them. The white wash turns the capsule the right way round, brighter than what is
-            // behind it, so it reads as raised rather than disabled.
-            Button {
-                store.send(.recoveryAccepted)
-            } label: {
-                recoveryCTA
-                    .paywallButtonLabel()
-            }
-            .glassButtonStyle(
-                tint: Color("Paywall.RecoveryWash", bundle: .module),
-                outline: .accentColor
-            )
-            .disabled(store.isLoading || store.isRestoring)
-            .accessibilityIdentifier(AccessibilityID.Paywall.recoveryAccept)
-        }
-    }
-
-    /// "Switch to monthly · $9.99 / month", or the plain switch when the fetch failed (purchase
-    /// re-reads the product on its own, and Apple's sheet states the price).
-    private var recoveryCTA: Text {
-        if let price = store.productInfos[.monthly]?.displayPrice {
-            return Text("Paywall.Recovery.CTA \(price)", bundle: .module)
-        }
-        return Text("Paywall.Recovery.CTA.NoPrice", bundle: .module)
     }
 
     // MARK: Cancel anytime

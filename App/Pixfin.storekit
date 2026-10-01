@@ -102,6 +102,31 @@
           "referenceName": "Monthly",
           "subscriptionGroupID": "22FB19F8-F8D6-4F46-8D51-088D0F97F6F4",
           "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "22.99",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "EECFFED2-8D33-483E-85F4-B8EE8537A009",
+          "introductoryOffer": {
+            "internalID": "75ED9FF8-5F4F-489F-AC40-40ECB702990F",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P3D"
+          },
+          "localizations": [
+            {
+              "description": "Full premium access, billed yearly at the special offer's price.",
+              "displayName": "Pixfin Premium Yearly (Special Offer)",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "pixfin.subscription.yearly.discount",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Yearly Special Offer",
+          "subscriptionGroupID": "22FB19F8-F8D6-4F46-8D51-088D0F97F6F4",
+          "type": "RecurringSubscription"
         }
       ]
     }

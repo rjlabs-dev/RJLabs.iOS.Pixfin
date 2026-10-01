@@ -29,8 +29,8 @@ class PixfinUITestCase: XCTestCase {
     /// worth passing where a test's point is the purchase path (it completes in-process, with no
     /// StoreKit sheet); `restorePremium` starts free but lets "Restore Purchases" recover premium
     /// in-process; `failingPurchase` starts free with a mock whose purchase always throws (the
-    /// paywall error path); `cancelledPurchase` cancels every purchase; `recoveryPurchase`
-    /// cancels yearly purchases but completes monthly purchases (the recovery offer);
+    /// paywall error path); `cancelledPurchase` cancels every purchase; `specialOfferPurchase`
+    /// cancels the paywall's plans but completes the special offer's (claiming the offer);
     /// `failingProductLoad` starts free with a mock whose price fetch fails
     /// once then recovers (the paywall retry path);
     /// `seedActiveTank` seats a fresh active tank;
@@ -65,7 +65,7 @@ class PixfinUITestCase: XCTestCase {
     func launch(onboardingSeen: Bool? = nil,
                 premium: Bool? = nil, freeTierSubscription: Bool = false,
                 restorePremium: Bool = false, failingPurchase: Bool = false,
-                cancelledPurchase: Bool = false, recoveryPurchase: Bool = false,
+                cancelledPurchase: Bool = false, specialOfferPurchase: Bool = false,
                 failingProductLoad: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
                 emptyGallery: Bool = false,
@@ -89,7 +89,7 @@ class PixfinUITestCase: XCTestCase {
         // Another subscription mock means the test drives a purchase, so it must
         // start free whatever the default would say.
         let namesAnotherMock = freeTierSubscription || restorePremium || failingPurchase
-            || cancelledPurchase || recoveryPurchase || failingProductLoad
+            || cancelledPurchase || specialOfferPurchase || failingProductLoad
         if premium ?? !namesAnotherMock {
             arguments += UITestLaunchArgument.premiumEntitlement.launchArguments
         }
@@ -105,8 +105,8 @@ class PixfinUITestCase: XCTestCase {
         if cancelledPurchase {
             arguments += UITestLaunchArgument.cancelledPurchaseSubscriptionMock.launchArguments
         }
-        if recoveryPurchase {
-            arguments += UITestLaunchArgument.recoveryPurchaseSubscriptionMock.launchArguments
+        if specialOfferPurchase {
+            arguments += UITestLaunchArgument.specialOfferPurchaseSubscriptionMock.launchArguments
         }
         if failingProductLoad {
             arguments += UITestLaunchArgument.failingProductLoadSubscriptionMock.launchArguments

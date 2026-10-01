@@ -285,13 +285,26 @@ public enum AccessibilityID {
     public enum Paywall {
         /// The primary purchase CTA (subscribes to the selected plan).
         public static let subscribe = "paywall.subscribe"
-        /// The transaction-abandonment offer, shown once after a cancel at Apple's sheet from
-        /// the yearly plan, in the prices page's timeline slot. Assert visible to confirm the
-        /// offer went up. Anchored on its title, never on the container around it: a container
-        /// identifier overwrites its descendants', `recoveryAccept` below included.
-        public static let recovery = "paywall.recovery"
-        /// The offer's button - switches to monthly and opens the payment sheet.
-        public static let recoveryAccept = "paywall.recovery.accept"
+        /// The special offer, over the whole paywall after every cancel at Apple's payment
+        /// sheet: the yearly plan at its discounted price. Assert visible to confirm the offer
+        /// went up. On its scroll view, which holds its own id, so the controls inside keep
+        /// theirs.
+        public static let specialOffer = "paywall.special-offer"
+        /// The offer's white card, "80% OFF / FOREVER": one element whose label is both lines.
+        public static let specialOfferDiscount = "paywall.special-offer.discount"
+        /// The struck monthly price beside the offer's own price a month.
+        public static let specialOfferPrice = "paywall.special-offer.price"
+        /// The offer's plan, "Lowest price ever" across its top, the discounted yearly price
+        /// under the plan's name and its price a month beside them. Not a control: it is the
+        /// only plan on the screen.
+        public static let specialOfferPlan = "paywall.special-offer.plan"
+        /// The offer's one button - buys the discounted yearly plan through Apple's sheet.
+        public static let specialOfferClaim = "paywall.special-offer.claim"
+        /// The offer's terms under its button: the free days and the year's price, or how it
+        /// renews where the Apple ID has had a free trial already.
+        public static let specialOfferTerms = "paywall.special-offer.terms"
+        /// The close button at the offer's top trailing corner, back to the prices.
+        public static let specialOfferClose = "paywall.special-offer.close"
         /// Root anchor of the paywall - the container its pages are drawn in one at a time, on
         /// the guided flow and on the standard sheet alike.
         public static let guided = "paywall.guided"
@@ -372,12 +385,14 @@ public enum AccessibilityID {
         /// The selectable plan cards (yearly / monthly). Keyed by plan so a test can tap a
         /// specific card and assert its selection trait (`.isSelected`) plus the resulting
         /// Subscribe-CTA label change. Lifetime keeps its id although no card draws it any more:
-        /// the plan still exists for the readers who bought it.
+        /// the plan still exists for the readers who bought it. The special offer's discounted
+        /// yearly plan has one too, though the prices page draws no card for it either.
         public static func plan(_ plan: SubscriptionPlan) -> String {
             switch plan {
-            case .monthly:  "paywall.plan.monthly"
-            case .yearly:   "paywall.plan.yearly"
-            case .lifetime: "paywall.plan.lifetime"
+            case .monthly:        "paywall.plan.monthly"
+            case .yearly:         "paywall.plan.yearly"
+            case .lifetime:       "paywall.plan.lifetime"
+            case .yearlyDiscount: "paywall.plan.yearly-discount"
             }
         }
     }

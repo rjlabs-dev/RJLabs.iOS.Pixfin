@@ -22,18 +22,19 @@ public protocol SubscriptionService: Sendable {
     /// slice rather than returning a value the caller must act on.
     func reconcileAtLaunch() async
 
-    /// Where the account stands with the yearly plan's free week: in it and set to
-    /// renew into the paid year, or not. Read at launch, for the trial reminder,
-    /// which is taken down once there is nothing left for it to warn about.
+    /// Where the account stands with a free trial - the yearly plan's week, or the
+    /// special offer's three days: in one and set to renew into the paid year, or not.
+    /// Read at launch, for the trial reminder, which is taken down once there is
+    /// nothing left for it to warn about.
     func freeTrialRenewal() async -> FreeTrialRenewal
 }
 
-/// Whether the yearly plan's free week will turn into a charge - the one thing the
-/// trial reminder exists to warn about.
+/// Whether a free trial will turn into a charge - the one thing the trial reminder
+/// exists to warn about.
 public enum FreeTrialRenewal: Sendable, Equatable {
-    /// In the free week, and set to renew into the paid year when it ends.
+    /// In a free trial, and set to renew into the paid year when it ends.
     case willRenew
-    /// Not in a free week, or in one that will not renew: cancelled, refunded,
+    /// Not in a free trial, or in one that will not renew: cancelled, refunded,
     /// already over. Nothing is coming that a reminder could warn about.
     case wontRenew
     /// StoreKit could not say - offline, or a record that did not verify. Never
@@ -359,12 +360,13 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     /// bought during the week, which leaves the week running beside it - the reminder
     /// is most worth having there.
     public func freeTrialRenewal() async -> FreeTrialRenewal {
-        // Any plan's product reads the one group; the yearly is the one with a free week.
+        // Any plan's product reads the one group, and the group holds both free trials:
+        // the yearly plan's week and the special offer's three days.
         guard
             let product = try? await Product.products(for: [SubscriptionPlan.yearly.productID]).first,
             let statuses = try? await product.subscription?.status
         else { return .unknown }
-        // "No" only when every record that could be the free week has said so. One that
+        // "No" only when every record that could be the free trial has said so. One that
         // is still subscribed but does not verify could be it, and is no answer.
         var answer = FreeTrialRenewal.wontRenew
         for status in statuses where status.state == .subscribed {
@@ -470,7 +472,7 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         case .lifetime:
             return .lifetime
 
-        case .monthly, .yearly:
+        case .monthly, .yearly, .yearlyDiscount:
             guard let expiry = transaction.expirationDate else {
                 return .subscribed(renewsOn: nil)
             }
@@ -519,10 +521,18 @@ public struct MockSubscriptionServiceFreeTier: SubscriptionService {
         case .monthly, .yearly:
             let trialEnd = Date().addingTimeInterval(7 * 24 * 60 * 60)
             return published(Entitlement(status: .trialActive(until: trialEnd)))
+        case .yearlyDiscount:
+            return published(specialOfferTrial())
         }
     }
 
     public func restorePurchases() async throws -> Entitlement { published(.notSubscribed) }
+}
+
+/// The special offer's three free days, from now: what a mock hands back for a purchase of
+/// the discounted yearly plan.
+private func specialOfferTrial() -> Entitlement {
+    Entitlement(status: .trialActive(until: Date().addingTimeInterval(3 * 24 * 60 * 60)))
 }
 
 public struct MockSubscriptionServicePaidLifetimeTier: SubscriptionService {
@@ -578,8 +588,8 @@ public struct MockSubscriptionServicePaidYearlyTier: SubscriptionService {
 
     private static func entitlement(for plan: SubscriptionPlan) -> Entitlement {
         switch plan {
-        case .lifetime: return .lifetime
-        case .yearly:   return yearlyEntitlement()
+        case .lifetime:                return .lifetime
+        case .yearly, .yearlyDiscount: return yearlyEntitlement()
         case .monthly:
             let renewsOn = Date().addingTimeInterval(30 * 24 * 60 * 60)
             return Entitlement(status: .subscribed(renewsOn: renewsOn))
@@ -622,7 +632,7 @@ public struct MockSubscriptionServicePaidMonthlyTier: SubscriptionService {
         switch plan {
         case .lifetime: return .lifetime
         case .monthly:  return monthlyEntitlement()
-        case .yearly:
+        case .yearly, .yearlyDiscount:
             let renewsOn = Date().addingTimeInterval(365 * 24 * 60 * 60)
             return Entitlement(status: .subscribed(renewsOn: renewsOn))
         }
@@ -650,6 +660,8 @@ public struct MockSubscriptionServiceRestoreToPremium: SubscriptionService {
         case .monthly, .yearly:
             let trialEnd = Date().addingTimeInterval(7 * 24 * 60 * 60)
             return published(Entitlement(status: .trialActive(until: trialEnd)))
+        case .yearlyDiscount:
+            return published(specialOfferTrial())
         }
     }
 
@@ -682,15 +694,16 @@ public struct MockSubscriptionServiceFailingPurchase: SubscriptionService {
     }
 }
 
-/// Cancels purchases without a StoreKit dialog. Optionally completes the monthly
-/// purchase, so UI tests can prove that accepting the yearly recovery offer buys
-/// the monthly plan and unlocks premium. Other plans always cancel.
+/// Cancels purchases without a StoreKit dialog, as a reader backing out of Apple's sheet
+/// does - which is what opens the special offer. Optionally completes the offer's own
+/// purchase, so UI tests can prove that claiming the offer buys the discounted yearly plan
+/// and unlocks premium. Every other plan always cancels.
 public struct MockSubscriptionServiceCancelledPurchase: SubscriptionService {
 
-    private let monthlyPurchaseSucceeds: Bool
+    private let specialOfferPurchaseSucceeds: Bool
 
-    public init(monthlyPurchaseSucceeds: Bool = false) {
-        self.monthlyPurchaseSucceeds = monthlyPurchaseSucceeds
+    public init(specialOfferPurchaseSucceeds: Bool = false) {
+        self.specialOfferPurchaseSucceeds = specialOfferPurchaseSucceeds
     }
 
     public func currentEntitlement() async -> Entitlement { published(.notSubscribed) }
@@ -699,12 +712,10 @@ public struct MockSubscriptionServiceCancelledPurchase: SubscriptionService {
 
     public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
         try await Task.sleep(for: .seconds(1))
-        guard monthlyPurchaseSucceeds, plan == .monthly else {
+        guard specialOfferPurchaseSucceeds, plan == .yearlyDiscount else {
             throw SubscriptionError.cancelled
         }
-        return published(Entitlement(status: .subscribed(
-            renewsOn: Date().addingTimeInterval(30 * 24 * 60 * 60)
-        )))
+        return published(specialOfferTrial())
     }
 
     public func restorePurchases() async throws -> Entitlement { published(.notSubscribed) }
@@ -735,6 +746,8 @@ public struct MockSubscriptionServiceFailingProductLoad: SubscriptionService {
         case .monthly, .yearly:
             let trialEnd = Date().addingTimeInterval(7 * 24 * 60 * 60)
             return published(Entitlement(status: .trialActive(until: trialEnd)))
+        case .yearlyDiscount:
+            return published(specialOfferTrial())
         }
     }
 

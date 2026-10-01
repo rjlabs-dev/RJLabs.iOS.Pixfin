@@ -229,6 +229,130 @@ struct TrialReminderTests {
         }
     }
 
+    // MARK: - The special offer's three days
+
+    /// The three days the examples share: bought on Monday 5 October at 14:37, so they end on
+    /// Thursday at 14:37, and the latest moment that still leaves a day and a half is Wednesday
+    /// at 02:37.
+    private static func mondayThreeDays() throws -> (start: Date, end: Date) {
+        let start = try at(10, 5, 14, 37)
+        return (start, start.addingTimeInterval(3 * 24 * 60 * 60))
+    }
+
+    private static func threeDayReminder(walkTime: OnboardingProfile.WalkTime?) throws -> TrialReminder {
+        let days = try mondayThreeDays()
+        return try #require(TrialReminder(
+            trialEnd: days.end,
+            walkTime: walkTime,
+            name: nil,
+            trial: .threeDays,
+            now: days.start,
+            calendar: vilnius
+        ))
+    }
+
+    /// Two days before three free days end would be their first hours, so the offer's reminder
+    /// comes a day and a half before: on Tuesday, whether the walk time is in the morning, the
+    /// evening, or the 10:00 a reader with none gets.
+    @Test("the three days' reminder comes on the latest walk time a day and a half before they end")
+    func threeDaysComeADayAndAHalfBefore() throws {
+        #expect(try Self.threeDayReminder(walkTime: .init(option: .morning, hour: 7, minute: 0)).fireDate
+            == (try Self.at(10, 6, 7)))
+        #expect(try Self.threeDayReminder(walkTime: .init(option: .evening, hour: 19, minute: 30)).fireDate
+            == (try Self.at(10, 6, 19, 30)))
+        #expect(try Self.threeDayReminder(walkTime: nil).fireDate == (try Self.at(10, 6, 10)))
+    }
+
+    /// The deadline is the same rule as the week's: a day before the end, on the hour.
+    @Test("the three days' deadline is a day before they end, rounded down to the hour")
+    func threeDaysDeadline() throws {
+        #expect(try Self.threeDayReminder(walkTime: nil).deadline == (try Self.at(10, 7, 14)))
+    }
+
+    /// "Your free trial", never "your free week": it is not one.
+    @Test("the three days' reminder has a title of its own")
+    func threeDaysTitle() throws {
+        let threeDays = try Self.threeDayReminder(walkTime: nil)
+        let week = try Self.reminder(walkTime: nil)
+        #expect(threeDays.title != week.title)
+        for text in [threeDays.title, threeDays.body] {
+            #expect(!text.hasPrefix("Paywall."), "a raw key means the catalog was not found")
+            #expect(!text.contains("%"), "an unfilled placeholder")
+        }
+    }
+
+    /// The three days' rules at every start time and walk time, across clock changes: it comes
+    /// with between a day and a half and two and a half days left (give or take the hour a clock
+    /// change moves), never before the purchase, at the walk time, and more than half a day
+    /// before a deadline a day before the end, on the hour.
+    @Test("the three days' rules hold at every start time, across clock changes", arguments: [
+        "Europe/Vilnius", "Asia/Kolkata",
+    ])
+    func threeDayRulesHoldEverywhere(zone: String) throws {
+        let calendar = Self.calendar(zone)
+        let timeZone = calendar.timeZone
+        let hour: TimeInterval = 60 * 60
+        let threeDays: TimeInterval = 3 * 24 * hour
+        let walkTimes: [OnboardingProfile.WalkTime?] = [
+            nil,
+            .init(option: .morning, hour: 0, minute: 0),
+            .init(option: .morning, hour: 7, minute: 0),
+            .init(option: .lunch, hour: 12, minute: 30),
+            .init(option: .evening, hour: 23, minute: 59),
+        ]
+
+        let origin = try Self.at(9, 1, 0, in: calendar)
+        var spans: [Date] = []
+        if let change = timeZone.nextDaylightSavingTimeTransition(after: origin) {
+            spans.append(change.addingTimeInterval(-4 * 24 * hour))
+        }
+        if spans.isEmpty { spans = [origin] }
+
+        var failures: [String] = []
+        for spanStart in spans {
+            for dayOffset in 0..<8 {
+                for startHour in stride(from: 0, to: 24, by: 3) {
+                    for startMinute in [0, 37] {
+                        let day = spanStart.addingTimeInterval(TimeInterval(dayOffset) * 24 * hour)
+                        guard let start = calendar.date(
+                            bySettingHour: startHour, minute: startMinute, second: 0, of: day
+                        ) else { continue }
+                        let end = start.addingTimeInterval(threeDays)
+
+                        for walkTime in walkTimes {
+                            let label = "\(zone) start \(start) walk \(String(describing: walkTime))"
+                            guard let reminder = TrialReminder(
+                                trialEnd: end, walkTime: walkTime, name: nil, trial: .threeDays,
+                                now: start, calendar: calendar
+                            ) else {
+                                failures.append("\(label): no reminder")
+                                continue
+                            }
+                            let left = end.timeIntervalSince(reminder.fireDate)
+                            if left < 36 * hour || left >= 61 * hour {
+                                failures.append("\(label): \(left / hour)h left when it comes")
+                            }
+                            if reminder.fireDate <= start {
+                                failures.append("\(label): comes before the purchase")
+                            }
+                            let beforeDeadline = reminder.deadline.timeIntervalSince(reminder.fireDate)
+                            if beforeDeadline < 11 * hour {
+                                failures.append("\(label): \(beforeDeadline / hour)h before the deadline")
+                            }
+                            let fireClock = calendar.dateComponents([.hour, .minute], from: reminder.fireDate)
+                            let wanted = (walkTime?.hour ?? TrialReminder.fallbackHour, walkTime?.minute ?? TrialReminder.fallbackMinute)
+                            if fireClock.hour != wanted.0 || fireClock.minute != wanted.1 {
+                                failures.append("\(label): comes at \(fireClock), not the walk time")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        #expect(failures.isEmpty, "\(failures.count) failures, first: \(failures.prefix(5))")
+    }
+
     // MARK: - Taken down at launch
 
     /// Almost every launch has no reminder queued, and those never ask StoreKit anything: the

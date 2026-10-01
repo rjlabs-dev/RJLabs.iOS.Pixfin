@@ -21,12 +21,24 @@ struct SubscriptionPlanTests {
     /// mapping and the entitlement derivation. Anything added to it is enrolled
     /// in all three, which is why a non-entitlement product would need a
     /// constant of its own rather than a case here.
-    @Test("the subscription plans are exactly the three entitlement products")
+    ///
+    /// The special offer's discounted yearly plan is the fourth: a subscription in the same
+    /// group as the other two, which grants premium exactly as they do, so it belongs here.
+    @Test("the subscription plans are exactly the four entitlement products")
     func subscriptionPlansAreEntitlementsOnly() {
         #expect(Set(SubscriptionPlan.allCases.map(\.productID)) == [
             "pixfin.subscription.monthly",
             "pixfin.subscription.yearly",
             "pixfin.lifetime",
+            "pixfin.subscription.yearly.discount",
         ])
+    }
+
+    /// The raw value is the analytics `plan`, so it is pinned literally: a rename would split
+    /// the offer's purchases across two names.
+    @Test("the special offer's plan reports as yearly_discount and renews")
+    func specialOfferPlanIsARecurringYearlyDiscount() {
+        #expect(SubscriptionPlan.yearlyDiscount.rawValue == "yearly_discount")
+        #expect(SubscriptionPlan.yearlyDiscount.isRecurring)
     }
 }

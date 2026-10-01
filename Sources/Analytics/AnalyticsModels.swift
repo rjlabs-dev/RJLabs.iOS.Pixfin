@@ -328,14 +328,22 @@ public enum AnalyticsEventId: String, Sendable {
     /// The retry under the plan rows. Only reachable while the fetch has failed,
     /// and guarded on that, so it never counts a no-op.
     case paywallPricesRetryTapped          = "paywall_prices_retry_tapped"
-    /// The transaction-abandonment offer went up: a cancel at Apple's sheet
-    /// from the yearly plan was answered with the monthly plan. Fires beside
-    /// `paywall_purchase_cancelled`, never instead of it; `plan` is the plan
-    /// cancelled from.
-    case paywallRecoveryShown              = "paywall_recovery_shown"
-    /// The offer's button was tapped. `plan` is the plan taken (monthly); the
-    /// `paywall_subscribe_tapped` that follows carries the same plan.
-    case paywallRecoveryAccepted           = "paywall_recovery_accepted"
+    /// The special offer went up: a cancel at Apple's payment sheet, from either plan, was
+    /// answered with the yearly plan at its discounted price, over the whole paywall. Fires
+    /// beside `paywall_purchase_cancelled`, never instead of it, and on every such cancel -
+    /// the offer is not a one-off - so a presentation can report it more than once. `plan` is
+    /// the plan cancelled from.
+    ///
+    /// Claiming the offer reports as the funnel's own purchase steps, with
+    /// `plan: yearly_discount`: `paywall_subscribe_tapped`, then the purchase's outcome.
+    case paywallSpecialOfferShown          = "paywall_special_offer_shown"
+    /// The offer's close button, back to the prices. The offer is the other outcome a shown
+    /// offer is weighed against, beside a purchase of it.
+    case paywallSpecialOfferClosed         = "paywall_special_offer_closed"
+    // `paywall_recovery_shown` and `paywall_recovery_accepted` are retired (3.0.0), on the
+    // never-to-be-reused rule: they measured the offer of the monthly plan that took the
+    // prices page's timeline slot once, after a cancel from yearly. The special offer
+    // replaced it. Rows recorded before keep them.
     /// A page of the guided paywall came on screen, by its button or by the back
     /// arrow. `paywall_viewed` covers the opening page; this reports the arrivals
     /// after it, with `step` naming the page (`value`, `walk`, `plans`) and
@@ -347,7 +355,8 @@ public enum AnalyticsEventId: String, Sendable {
     /// the values are retired and never reused.
     case paywallStepViewed                 = "paywall_step_viewed"
     /// A purchase that started the yearly plan's free week queued the reminder the
-    /// prices page's timeline promised, for two days before the charge. `authorized`
+    /// prices page's timeline promised, for two days before the charge - or the special
+    /// offer's purchase its three free days, a day and a half before theirs. `authorized`
     /// says whether notifications were allowed when it was queued, which is whether
     /// it will actually show: a request is queued for a declined app all the same,
     /// and nothing ever appears. Read against `paywall_purchase_succeeded` on the
@@ -1233,6 +1242,9 @@ public enum AnalyticsScreen: String, Sendable {
     case onboarding
     case encyclopedia
     case paywall
+    /// The special offer, over the paywall after a cancel at Apple's payment sheet. Its
+    /// close reports `paywall` again, the screen it reveals.
+    case paywallSpecialOffer = "paywall_special_offer"
     case themePicker         = "theme_picker"
     case themePickerJourney  = "theme_picker_journey"
     case themePickerSpecies  = "theme_picker_species"

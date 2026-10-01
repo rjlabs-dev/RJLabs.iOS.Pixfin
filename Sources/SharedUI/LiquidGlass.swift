@@ -59,13 +59,10 @@ private struct GlassProminentButtonStyleModifier: ViewModifier {
 /// clear glass, the same composition the species picker's rows use: the capsule
 /// still passes the water through and still refracts, and it carries the colour.
 ///
-/// **Pass an `outline` for a clear capsule sitting on a glass card rather than on
-/// water.** A clear capsule takes its colour from what is behind it, and a frosted
-/// card is a flat, pale field, so the capsule comes out a shade dimmer than its
-/// card and reads as disabled - and under Reduce Transparency the two fall back to
-/// the same grey, which hides its edge entirely. A stroke fixes both on its own:
-/// it separates from a light card where no lighter fill can, and it does not
-/// depend on glass, so the fallback keeps it. It combines with a `tint` freely.
+/// It had an `outline` too, a stroke for a clear capsule sitting on a glass card
+/// rather than on water. Its one user was the paywall's offer of the monthly plan,
+/// which the special offer replaced, so it went with it; git history has it, should
+/// a capsule on a card come back.
 ///
 /// Two things it deliberately is not. Not `.buttonStyle(.glassProminent)`, which
 /// is Apple's *filled* prominent variant and renders as a solid accent capsule
@@ -76,16 +73,14 @@ private struct GlassProminentButtonStyleModifier: ViewModifier {
 public struct GlassButtonStyle: ButtonStyle {
 
     let tint: Color?
-    let outline: Color?
 
     /// The room the style leaves above and below its label. Public so a label on a
     /// page drawn larger than its phone size can pad itself the rest of the way, and
     /// the capsule grows with the words in it.
     public static let verticalPadding: CGFloat = 16
 
-    public init(tint: Color? = nil, outline: Color? = nil) {
+    public init(tint: Color? = nil) {
         self.tint = tint
-        self.outline = outline
     }
 
     public func makeBody(configuration: Configuration) -> some View {
@@ -93,7 +88,7 @@ public struct GlassButtonStyle: ButtonStyle {
         // `ButtonStyle` can't hold `@Environment` directly, and a custom style
         // (unlike `.borderedProminent`) gets NO automatic disabled dimming, so
         // a `.disabled(...)` button would otherwise render fully lit.
-        GlassButtonStyleBody(configuration: configuration, tint: tint, outline: outline)
+        GlassButtonStyleBody(configuration: configuration, tint: tint)
     }
 }
 
@@ -101,7 +96,6 @@ private struct GlassButtonStyleBody: View {
 
     let configuration: ButtonStyleConfiguration
     let tint: Color?
-    let outline: Color?
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
@@ -117,15 +111,6 @@ private struct GlassButtonStyleBody: View {
             .sceneOverlayForegroundStyle()
             .frame(maxWidth: .infinity)
             .padding(.vertical, GlassButtonStyle.verticalPadding)
-            // Inside the glass surface rather than laid over it, so the
-            // interactive glass's press response carries the stroke with the
-            // capsule instead of leaving it behind. 2pt matches the accent border
-            // on the paywall card it was added for, so the two read as one weight.
-            .overlay {
-                if let outline {
-                    Capsule().strokeBorder(outline, lineWidth: 2)
-                }
-            }
             // Always clear glass: the tint is a wash behind it, and `.regular`'s
             // frosting would eat the wash it is there to show.
             .glassSurface(in: Capsule(), interactive: true, clear: true, tint: tint)
@@ -441,11 +426,8 @@ public extension View {
     /// keeps following the scene. Reach for this rather than
     /// `glassProminentButtonStyle()` over a water scene - the prominent style is
     /// Apple's *filled* variant and renders as a solid capsule.
-    ///
-    /// Pass an `outline` for a clear capsule sitting on a glass card rather than
-    /// on water, where it has nothing to take its colour from.
-    func glassButtonStyle(tint: Color? = nil, outline: Color? = nil) -> some View {
-        buttonStyle(GlassButtonStyle(tint: tint, outline: outline))
+    func glassButtonStyle(tint: Color? = nil) -> some View {
+        buttonStyle(GlassButtonStyle(tint: tint))
     }
 
     /// Liquid Glass fill in `shape`, falling back to an opaque background when

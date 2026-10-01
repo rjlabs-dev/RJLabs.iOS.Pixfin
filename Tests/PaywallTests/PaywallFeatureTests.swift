@@ -130,14 +130,13 @@ struct PaywallFeatureTests {
 
     /// Lifetime is no longer sold. `SubscriptionPlan.lifetime` stays, because a reader who
     /// bought it before is premium for good, but the page draws no card for it: a pick of it
-    /// that got through anyway changes nothing and reports nothing, and the offer of the
-    /// monthly plan stays up.
-    @Test("planSelected ignores Lifetime, which the page no longer sells")
-    func planSelectedIgnoresLifetime() async {
+    /// that got through anyway changes nothing and reports nothing. Nor does the special
+    /// offer's discounted yearly plan have a card, which only the offer sells.
+    @Test("planSelected ignores Lifetime and the special offer's plan, which the page does not sell",
+          arguments: [SubscriptionPlan.lifetime, .yearlyDiscount])
+    func planSelectedIgnoresPlansThePageDoesNotSell(plan: SubscriptionPlan) async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .launchGate)
-        initial.showsRecovery = true
-        initial.hasOfferedRecovery = true
+        let initial = PaywallFeature.State(entryPoint: .launchGate)
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
@@ -145,7 +144,7 @@ struct PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.planSelected(.lifetime))
+        await store.send(.planSelected(plan))
 
         await store.finish()
         #expect(store.state.selectedPlan == .yearly)
@@ -792,10 +791,10 @@ struct PaywallFeatureTests {
         ])
     }
 
-    /// From monthly: there is no cheaper recurring plan to fall back to, so a cancel gets
-    /// the plain message. (A cancel from yearly earns the recovery offer instead - see the
-    /// transaction-abandonment tests below.)
-    @Test("subscribeTapped → cancelled from monthly: plain cancellation message, no delegate")
+    /// With no prices loaded the special offer cannot be drawn, so a cancel gets the plain
+    /// message. (With them, every cancel opens the offer instead - see the special offer's
+    /// tests below.)
+    @Test("subscribeTapped → cancelled with no prices loaded: plain cancellation message, no delegate")
     func subscribeCancelledShowsMessage() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = PaywallFeature.State(entryPoint: .launchGate)
@@ -2390,7 +2389,7 @@ extension PaywallFeatureTests {
     }
 }
 
-// MARK: - Transaction abandonment
+// MARK: - The special offer
 
 extension PaywallFeatureTests {
 
@@ -2400,18 +2399,51 @@ extension PaywallFeatureTests {
     /// share this.
     private static let standard = AnalyticsValue.string("standard")
 
-    /// From the yearly plan a cancel earns one offer of the monthly plan, tracked beside
-    /// the cancel rather than instead of it.
+    /// The paywall with StoreKit's prices in hand, the special offer's among them: the state a
+    /// cancel finds once `.onLoad` has fetched them, which is what the offer needs to go up.
+    private static func pricedState(selectedPlan: SubscriptionPlan = .yearly) -> PaywallFeature.State {
+        var state = PaywallFeature.State(entryPoint: .launchGate)
+        state.productInfos = SubscriptionProductInfo.mocksByPlan
+        state.priceLoadState = .loaded
+        state.selectedPlan = selectedPlan
+        return state
+    }
+
+    /// The special offer's three free days, from the suite's fixed moment.
+    private static let threeDayTrial = Entitlement(
+        status: .trialActive(until: fixedNow.addingTimeInterval(3 * 24 * 60 * 60))
+    )
+
+    /// The repository, three levels above this file, which sits in `Tests/PaywallTests/`.
+    private static let repositoryRoot = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+
+    /// A subscription's price as the StoreKit configuration in `App/` spells it, read with a
+    /// decimal point whatever the region of the Mac running the test: read in a region that
+    /// writes decimals with a comma, "22.99" is 22.
+    private static func storeKitPrice(of plan: SubscriptionPlan) throws -> Decimal {
+        let url = repositoryRoot.appending(path: "App/Pixfin.storekit")
+        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        let groups = object?["subscriptionGroups"] as? [[String: Any]] ?? []
+        let subscriptions = groups.flatMap { $0["subscriptions"] as? [[String: Any]] ?? [] }
+        let price = subscriptions.first { $0["productID"] as? String == plan.productID }?["displayPrice"] as? String
+        return try #require(price.flatMap { Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) })
+    }
+
+    /// A cancel at Apple's sheet opens the offer, from either plan, tracked beside the cancel
+    /// rather than instead of it: the cancel happened on the prices, so it is reported before
+    /// the screen moves to the offer, and the offer's impression after.
     ///
-    /// This used to open by calling that cancel "the one conversion-shaped moment the live
-    /// funnel has produced so far". It was not one: a timing audit found every App Store
-    /// cancel arriving within 685 ms of the tap, faster than Apple's sheet can appear, and
-    /// that is now `.storeKitCancelled` with its own test below. What this test pins is the
-    /// genuine result-side cancel, which is the only thing that should reach this branch.
-    @Test("cancelling the yearly plan at Apple's sheet offers monthly once, instead of a dead end")
-    func yearlyCancelOffersRecovery() async {
+    /// It replaced an offer of the monthly plan made from yearly alone. What this pins is the
+    /// genuine, result-side cancel; `.storeKitCancelled`, the sheet that never opened, has its
+    /// own test below.
+    @Test("a cancel at Apple's sheet opens the special offer, from either plan",
+          arguments: [SubscriptionPlan.yearly, .monthly])
+    func cancelOpensTheSpecialOffer(plan: SubscriptionPlan) async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
+        let store = TestStore(initialState: Self.pricedState(selectedPlan: plan)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(purchase: .failure(SubscriptionError.cancelled))
@@ -2421,33 +2453,76 @@ extension PaywallFeatureTests {
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.failure) {
             $0.isLoading = false
-            $0.showsRecovery = true
-            $0.hasOfferedRecovery = true
             // No error line: the offer IS the response to the cancel.
+            $0.showsSpecialOffer = true
         }
 
         await store.finish()
+        let planValue = AnalyticsValue.string(plan.rawValue)
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped,    properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
-            .track(.init(id: .paywallPurchaseCancelled,  properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
-            .track(.init(id: .paywallRecoveryShown,      properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: planValue, .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: planValue, .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .screen(.paywallSpecialOffer),
+            .track(.init(id: .paywallSpecialOfferShown, properties: [.plan: planValue, .entryPoint: Self.entryPoint, .presentation: Self.standard])),
         ])
     }
 
-    /// The counterpart to the test above, and the whole reason the two error cases
-    /// are separate. Same plan, same tap, and StoreKit reports a cancellation
-    /// again - but thrown rather than returned, which means no sheet was ever put
-    /// on screen. So it must not read as a cancel: no recovery offer, because there
-    /// is no price the buyer declined; the generic failure message rather than
-    /// "Purchase canceled", which would be a lie; and a `paywall_purchase_failed`
-    /// carrying a code that names it. Before the split this arrived as an ordinary
-    /// user cancel and took the recovery branch, which is how a defect affecting
-    /// every App Store purchase attempt read as healthy funnel drop-off.
-    @Test("a StoreKit-side cancel is a failure: no recovery offer, no cancellation copy")
+    /// The offer is not a one-off: closed, it comes back on the next cancel, which is why
+    /// nothing on it says it goes away. Each showing is its own impression, and the close
+    /// between them reports the prices again.
+    @Test("every cancel opens the offer again, after a close")
+    func everyCancelOpensTheOfferAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.pricedState()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(purchase: .failure(SubscriptionError.cancelled))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.failure) {
+            $0.isLoading = false
+            $0.showsSpecialOffer = true
+        }
+        await store.send(.specialOfferCloseTapped) { $0.showsSpecialOffer = false }
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.failure) {
+            $0.isLoading = false
+            $0.showsSpecialOffer = true
+        }
+
+        await store.finish()
+        let funnel: [AnalyticsParameterId: AnalyticsValue] = [.entryPoint: Self.entryPoint, .presentation: Self.standard]
+        let yearly = funnel.merging([.plan: .string("yearly")]) { own, _ in own }
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallSubscribeTapped,   properties: yearly)),
+            .track(.init(id: .paywallPurchaseCancelled, properties: yearly)),
+            .screen(.paywallSpecialOffer),
+            .track(.init(id: .paywallSpecialOfferShown, properties: yearly)),
+            .track(.init(id: .paywallSpecialOfferClosed, properties: funnel)),
+            .screen(.paywall),
+            .track(.init(id: .paywallSubscribeTapped,   properties: yearly)),
+            .track(.init(id: .paywallPurchaseCancelled, properties: yearly)),
+            .screen(.paywallSpecialOffer),
+            .track(.init(id: .paywallSpecialOfferShown, properties: yearly)),
+        ])
+    }
+
+    /// The counterpart to the tests above, and the whole reason the two error cases are
+    /// separate. Same plan, same tap, prices in hand, and StoreKit reports a cancellation
+    /// again - but thrown rather than returned, which means no sheet was ever put on screen. So
+    /// it must not read as a cancel: no offer, because there is no price the buyer declined;
+    /// the generic failure message rather than "Purchase canceled", which would be a lie; and a
+    /// `paywall_purchase_failed` carrying a code that names it. Before the split this arrived
+    /// as an ordinary user cancel, which is how a defect affecting every App Store purchase
+    /// attempt read as healthy funnel drop-off.
+    @Test("a StoreKit-side cancel is a failure: no special offer, no cancellation copy")
     func storeKitCancelIsNotAUserCancel() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
+        let store = TestStore(initialState: Self.pricedState()) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -2459,9 +2534,8 @@ extension PaywallFeatureTests {
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.failure) {
             $0.isLoading = false
-            // Exhaustive matching is the assertion that matters here: `showsRecovery`
-            // and `hasOfferedRecovery` both stay false, where a real cancel from
-            // yearly sets both.
+            // Exhaustive matching is the assertion that matters here: `showsSpecialOffer`
+            // stays false, where a real cancel sets it.
             $0.errorMessage = .purchaseFailed
         }
 
@@ -2484,14 +2558,14 @@ extension PaywallFeatureTests {
         ])
     }
 
-    /// Retrying yearly with the offer up takes the offer down, and a second cancel gets
-    /// the plain message: one offer is a recovery, two is a pursuit.
-    @Test("a second cancel from yearly gets the plain message, never a second pitch")
-    func secondYearlyCancelDoesNotReoffer() async {
+    /// The offer only goes up once StoreKit has priced it: without its price there is nothing
+    /// honest to put on the card, so the cancel gets the plain message, as it did before the
+    /// offer existed.
+    @Test("a cancel with the offer unpriced gets the plain message")
+    func cancelWithoutTheOffersPriceGetsThePlainMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .launchGate)
-        initial.showsRecovery = true
-        initial.hasOfferedRecovery = true
+        var initial = Self.pricedState()
+        initial.productInfos[.yearlyDiscount] = nil
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
@@ -2499,10 +2573,7 @@ extension PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.subscribeTapped) {
-            $0.isLoading = true
-            $0.showsRecovery = false
-        }
+        await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.failure) {
             $0.isLoading = false
             $0.errorMessage = .purchaseCancelled
@@ -2516,54 +2587,125 @@ extension PaywallFeatureTests {
         ])
     }
 
-    /// Accepting is one tap: the plan flips to monthly and the same `subscribeTapped` every
-    /// other purchase goes through fires, so the guards, the loading state and the
-    /// subscribe analytics are shared rather than duplicated. The acceptance event carries
-    /// the plan being taken; the cancel a moment earlier already named the one left.
-    @Test("accepting the offer switches to monthly and goes straight to Apple's sheet")
-    func recoveryAcceptedPurchasesMonthly() async {
+    /// Claiming the offer buys the discounted yearly plan through the same purchase every other
+    /// tap goes through, and leaves the picked card as it was. Its three free days queue their
+    /// own reminder, under its own title, before the purchase hands back; the purchase reports
+    /// the plan it bought and what it cost.
+    @Test("claiming the offer buys the discounted yearly plan and queues its trial's reminder")
+    func claimBuysTheDiscountedPlan() async throws {
         let recorder = RecordingAnalyticsProvider()
-        let monthly = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
-        var initial = PaywallFeature.State(entryPoint: .launchGate)
-        initial.showsRecovery = true
-        initial.hasOfferedRecovery = true
+        let notifications = StubNotifications()
+        var initial = Self.pricedState()
+        initial.showsSpecialOffer = true
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(purchase: .success(monthly))
+            $0.date.now = Self.fixedNow
+            $0.notificationsService = notifications
+            $0.subscriptionService = StubSubscriptionService(purchase: .success(Self.threeDayTrial))
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.recoveryAccepted) {
-            $0.showsRecovery = false
-            $0.selectedPlan = .monthly
+        await store.send(.specialOfferClaimTapped) {
+            $0.isLoading = true
+            $0.isPurchasingSpecialOffer = true
         }
-        await store.receive(\.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
-            $0.entitlement = monthly
+            $0.isPurchasingSpecialOffer = false
+            $0.entitlement = Self.threeDayTrial
         }
-        await store.receive(\.delegate.subscribed, .init(entitlement: monthly))
+        await store.receive(\.trialReminderScheduled, true)
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.threeDayTrial))
 
         await store.finish()
+        #expect(store.state.selectedPlan == .yearly, "the picked card is left as it was")
+        let expected = QueuedTrialReminder(try #require(TrialReminder(
+            trialEnd: Self.fixedNow.addingTimeInterval(3 * 24 * 60 * 60),
+            walkTime: nil,
+            name: nil,
+            trial: .threeDays,
+            now: Self.fixedNow,
+            calendar: .current
+        )))
+        #expect(notifications.queued.value == [expected])
+        // Its own title rather than the free week's, which would name a week it is not.
+        let week = try #require(TrialReminder(
+            trialEnd: Self.fixedNow.addingTimeInterval(3 * 24 * 60 * 60),
+            walkTime: nil,
+            name: nil,
+            now: Self.fixedNow,
+            calendar: .current
+        ))
+        #expect(expected.title != week.title)
+
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRecoveryAccepted,  properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
-            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(id: .paywallSubscribeTapped, properties: [
+                .plan:         .string("yearly_discount"),
+                .entryPoint:   Self.entryPoint,
+                .presentation: Self.standard,
+            ])),
             .track(.init(id: .paywallPurchaseSucceeded, properties: [
-                .plan: .string("monthly"),
-                .entryPoint: Self.entryPoint,
+                .plan:         .string("yearly_discount"),
+                .entryPoint:   Self.entryPoint,
+                .presentation: Self.standard,
+                .revenue:      .decimal(22.99),
+                .currency:     .string("USD"),
+            ])),
+            .track(.init(id: .trialReminderScheduled, properties: [
+                .authorized:   .bool(true),
+                .entryPoint:   Self.entryPoint,
                 .presentation: Self.standard,
             ])),
         ])
     }
 
-    @Test("picking any plan by hand dismisses the offer - the user has moved on")
-    func planSelectedClearsRecovery() async {
+    /// Backing out of Apple's sheet over the offer's own purchase leaves the offer up, with the
+    /// plain message where "Cancel anytime" was: it is already on screen, and opening it over
+    /// itself would be no answer. The cancel reports the plan it was for.
+    @Test("a cancel over the offer's own purchase leaves it up with the plain message")
+    func cancelOverTheOfferLeavesItUp() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .launchGate)
-        initial.showsRecovery = true
-        initial.hasOfferedRecovery = true
+        var initial = Self.pricedState()
+        initial.showsSpecialOffer = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(purchase: .failure(SubscriptionError.cancelled))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.specialOfferClaimTapped) {
+            $0.isLoading = true
+            $0.isPurchasingSpecialOffer = true
+        }
+        await store.receive(\.purchaseComplete.failure) {
+            $0.isLoading = false
+            $0.isPurchasingSpecialOffer = false
+            $0.errorMessage = .purchaseCancelled
+        }
+
+        await store.finish()
+        #expect(store.state.showsSpecialOffer)
+        let discounted: [AnalyticsParameterId: AnalyticsValue] = [
+            .plan: .string("yearly_discount"), .entryPoint: Self.entryPoint, .presentation: Self.standard,
+        ]
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallSubscribeTapped,   properties: discounted)),
+            .track(.init(id: .paywallPurchaseCancelled, properties: discounted)),
+        ])
+    }
+
+    /// The close goes back to the prices, taking the offer's own message with it, and reports
+    /// both: the close, the outcome a shown offer is weighed against, and the screen it reveals.
+    @Test("closing the offer returns to the prices and reports the reveal")
+    func closeReturnsToThePrices() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.pricedState()
+        initial.showsSpecialOffer = true
+        initial.errorMessage = .purchaseCancelled
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
@@ -2571,35 +2713,105 @@ extension PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.planSelected(.monthly)) {
-            $0.selectedPlan = .monthly
-            $0.showsRecovery = false
+        await store.send(.specialOfferCloseTapped) {
+            $0.showsSpecialOffer = false
+            $0.errorMessage = nil
         }
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallPlanSelected, properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(id: .paywallSpecialOfferClosed, properties: [.entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .screen(.paywall),
         ])
     }
 
-    /// The button only exists while the offer is up; an action that arrives anyway (a
-    /// stale tap racing a plan change) must neither purchase nor count as an acceptance.
-    @Test("recoveryAccepted without an offer on screen is a no-op and tracks nothing")
-    func recoveryAcceptedWithoutOfferIsNoop() async {
+    /// The offer's buttons only exist while it is up, and its close is disabled while its
+    /// purchase is under way; an action that arrives anyway - a stale tap racing the close -
+    /// must neither purchase nor report anything.
+    @Test("the offer's buttons do nothing while it is down, and the close nothing mid-purchase")
+    func offerActionsOutsideTheOfferAreNoops() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
+        let store = TestStore(initialState: Self.pricedState()) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.recoveryAccepted)
+        await store.send(.specialOfferClaimTapped)
+        await store.send(.specialOfferCloseTapped)
+
+        var purchasing = Self.pricedState()
+        purchasing.showsSpecialOffer = true
+        purchasing.isLoading = true
+        purchasing.isPurchasingSpecialOffer = true
+        let midPurchase = TestStore(initialState: purchasing) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await midPurchase.send(.specialOfferCloseTapped)
+        await midPurchase.send(.specialOfferClaimTapped)
 
         await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
+        await midPurchase.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    // MARK: What the offer says
+
+    /// The card says 80% whatever StoreKit's prices work out to. Worked out, they read 79% on a
+    /// test phone whose prices arrived without their cents - $22 against $9 - and the offer
+    /// still goes up there, saying 80.
+    @Test("the card always says 80%, whatever StoreKit's prices work out to")
+    func discountIsAlwaysEighty() {
+        #expect(PaywallSpecialOffer.discount == Decimal(string: "0.8"))
+
+        var state = Self.pricedState()
+        state.productInfos[.yearlyDiscount] = SubscriptionProductInfo(
+            plan: .yearlyDiscount, displayPrice: "$22.99", price: 22, currencyCode: "USD", isTrialAvailable: true
+        )
+        state.productInfos[.monthly] = SubscriptionProductInfo(
+            plan: .monthly, displayPrice: "$9.99", price: 9, currencyCode: "USD"
+        )
+        #expect(state.specialOffer != nil)
+    }
+
+    /// A fixed 80% is only honest while the prices make it true: the offer at most a fifth of
+    /// twelve months of Monthly. The StoreKit configuration carries the US prices App Store
+    /// Connect sells at, $22.99 against $9.99, which is 80.8% less. A price changed there that
+    /// takes the saving under 80% fails here rather than shipping a card that overstates it.
+    @Test("80% off is true at the prices the offer is sold at")
+    func eightyPercentIsTrueAtTheConfiguredPrices() throws {
+        let offer = try Self.storeKitPrice(of: .yearlyDiscount)
+        let monthly = try Self.storeKitPrice(of: .monthly)
+        let saving = 1 - offer / 12 / monthly
+        #expect(saving >= PaywallSpecialOffer.discount)
+    }
+
+    /// The offer draws StoreKit's own strings: the offer's price billed yearly, the monthly
+    /// plan's price struck, the offer's price a month composed by the product's own style, and
+    /// StoreKit's answer about the free days.
+    @Test("the offer reads StoreKit's prices and needs both the offer's and Monthly's")
+    func specialOfferReadsStoreKitsPrices() throws {
+        var state = Self.pricedState()
+        let offer = try #require(state.specialOffer)
+        let discounted = try #require(SubscriptionProductInfo.mocksByPlan[.yearlyDiscount])
+        #expect(offer.yearlyPrice == "$22.99")
+        #expect(offer.monthlyPrice == "$9.99")
+        #expect(offer.perMonth == PaywallFeature.monthlyEquivalent(of: discounted))
+        #expect(offer.isTrialAvailable)
+
+        state.productInfos[.yearlyDiscount] = discounted.withTrialAvailable(false)
+        #expect(state.specialOffer?.isTrialAvailable == false)
+
+        state.productInfos[.monthly] = nil
+        #expect(state.specialOffer == nil, "with no monthly price there is nothing to strike through")
+        state.productInfos = SubscriptionProductInfo.mocksByPlan
+        state.productInfos[.yearlyDiscount] = nil
+        #expect(state.specialOffer == nil, "with no price of its own there is no offer")
     }
 }
 

@@ -111,11 +111,18 @@ extension SubscriptionProductInfo {
     /// **No Lifetime row**, because Lifetime is no longer sold: the live fetch
     /// still asks for it, so a storefront that has it on sale returns it, but no
     /// surface draws it.
+    ///
+    /// **The special offer's discounted yearly plan is here**, although the prices
+    /// page never draws it: the offer a cancel at Apple's sheet opens only goes up
+    /// once StoreKit has priced it, so a fixture without it would leave every mock
+    /// and preview unable to show the offer at all.
     public static let mocks: [SubscriptionProductInfo] = [
         .init(plan: .monthly, displayPrice: "$9.99",  price: 9.99,  currencyCode: "USD"),
-        // Only the yearly plan carries an introductory offer, and the fixture
-        // models a first-time buyer who is eligible for it.
+        // The two yearly products carry an introductory offer - the plan's free
+        // week, and the special offer's three days - and the fixture models a
+        // first-time buyer who is eligible for it.
         .init(plan: .yearly,  displayPrice: "$44.99", price: 44.99, currencyCode: "USD", isTrialAvailable: true),
+        .init(plan: .yearlyDiscount, displayPrice: "$22.99", price: 22.99, currencyCode: "USD", isTrialAvailable: true),
     ]
 
     /// `mocks` indexed by plan — the shape the paywall stores in state.

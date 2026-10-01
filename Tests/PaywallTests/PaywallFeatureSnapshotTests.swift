@@ -80,7 +80,9 @@ struct PaywallFeatureSnapshotTests {
     ///
     /// `lifetimeSelected` is gone with the Lifetime card, and `stepPace` / `stepPaceUnhurried`
     /// with the plan the old hero said under its headline: the walk page draws the reader's
-    /// week, and `GuidedVariant` covers it.
+    /// week, and `GuidedVariant` covers it. `withRecovery` and `recoveryWithoutPrice` went with
+    /// the offer of the monthly plan in the timeline's place: a cancel opens the special offer
+    /// over the whole paywall now, which `SpecialOfferVariant` covers.
     enum Variant: String, CaseIterable, Sendable {
         case `default`
         case monthlySelected
@@ -90,8 +92,6 @@ struct PaywallFeatureSnapshotTests {
         case pricesFailed
         case trialUnavailable
         case notificationsOff
-        case withRecovery
-        case recoveryWithoutPrice
         case creatureChosen
 
         var state: PaywallFeature.State {
@@ -136,28 +136,114 @@ struct PaywallFeatureSnapshotTests {
                 // The read said notifications are off, so the timeline's middle stop
                 // names the last free day instead of promising a reminder.
                 state.notificationAuthorization = .denied
-            case .withRecovery:
-                // The user backed out of Apple's sheet from the yearly plan: the
-                // offer of the monthly plan takes the timeline's place.
-                state.showsRecovery = true
-                state.hasOfferedRecovery = true
-            case .recoveryWithoutPrice:
-                // The same offer with monthly's price never resolved, so its button
-                // falls back to the plain "Switch to monthly" instead of naming the
-                // month's price. Reachable rather than contrived: a cancel needs no
-                // successful product fetch - the purchase button stays live through a
-                // failed one, and purchase re-reads the product itself.
-                // The retry control alongside is that failure's own, truthfully shown.
-                state.productInfos = [:]
-                state.priceLoadState = .failed
-                state.showsRecovery = true
-                state.hasOfferedRecovery = true
             case .creatureChosen:
                 // A creature chosen on the new-tank gate's carousel: the wall holds it
                 // still in its middle row, ringed, and the purchase button carries it.
                 // Seated on this standard-shaped state because only the guided flow can
                 // make the choice, which is why the reducer is not asked to.
                 state.chosenSpecies = BundledSpeciesRepository().species(id: "jellyfish")
+            }
+            return state
+        }
+
+        var label: String { rawValue }
+    }
+
+    /// The special offer, over the paywall after a cancel at Apple's sheet: the column drawn at the
+    /// device's size over the offer's own water, as `PaywallSpecialOfferScreen` draws it.
+    ///
+    /// **The navigation bar is not in these captures**, the close button included: it belongs to
+    /// the navigation stack the screen builds, which is not here. The UI tests cover it. The
+    /// column is pushed down by the bar's height, so it sits where it would under it.
+    ///
+    /// The page scale is worked out from the device's size, as the screen's own reader does, so
+    /// the iPad's capture is drawn larger as the device draws it.
+    @Test(arguments: SpecialOfferVariant.allCases, SnapshotLanguage.allCases)
+    func snapshotSpecialOffer(variant: SpecialOfferVariant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let store = withDependencies {
+                    $0.subscriptionService = InertSubscriptionService()
+                    $0.analyticsService = InertAnalyticsService()
+                } operation: {
+                    Store(initialState: variant.state, reducer: { PaywallFeature() })
+                }
+                let size = device.config.size ?? CGSize(width: device.width, height: 812)
+                let navigationBar: CGFloat = 44
+                let pageScale = PaywallPageScale.scale(
+                    width: size.width,
+                    room: size.height - device.config.safeArea.top - navigationBar - device.config.safeArea.bottom,
+                    referenceRoom: PaywallSpecialOfferScreen.Metrics.scaleReferenceHeight,
+                    textGrowth: 1
+                )
+                let host = UIHostingController(
+                    rootView: PaywallSpecialOfferContent(store: store, reduceMotion: true)
+                        .environment(\.paywallPageScale, pageScale)
+                        .padding(.top, navigationBar)
+                        .background(PaywallSpecialOfferBackdrop(reduceMotion: true))
+                        .sceneOverlayBackdrop(journeyID: PaywallSpecialOfferBackdrop.journeyID)
+                        .snapshotLanguage(language)
+                        .environment(\.displayScale, device.displayScale)
+                        .preferredColorScheme(theme.colorScheme)
+                        .snapshotGlassDisabled()
+                        .snapshotTankParticlesDisabled()
+                        .snapshotCreatureScenesDisabled()
+                )
+                host.overrideUserInterfaceStyle = theme.uiStyle
+
+                assertSnapshot(
+                    of: host,
+                    as: .image(
+                        on: device.config,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "special-offer-\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    /// The special offer's states. Each is the state a cancel at Apple's sheet leaves: the
+    /// prices fetched, the offer up.
+    enum SpecialOfferVariant: String, CaseIterable, Sendable {
+        /// The tour's reader, who can still start a free trial: "80% OFF / FOREVER", $9.99
+        /// struck beside $1.92 a month, the plan under "Lowest price ever", the button with the
+        /// tour's jellyfish on it, and "3 days free, then $22.99 a year" under it.
+        case trial
+        /// An Apple ID that has had a free trial already, and no creature chosen: the terms say
+        /// how the year renews, and the button carries no disc.
+        case noTrial
+        /// Backed out of Apple's sheet over the offer's own purchase: "Purchase canceled." where
+        /// "Cancel anytime" was, the offer still up.
+        case cancelled
+
+        var state: PaywallFeature.State {
+            var state: PaywallFeature.State
+            switch self {
+            case .trial, .cancelled:
+                let jellyfish = BundledSpeciesRepository().species(id: "jellyfish")
+                state = PaywallFeature.State(
+                    entryPoint: .onboardingCompleted,
+                    presentation: .guided,
+                    companion: jellyfish.map {
+                        .init(species: $0, journeyID: CreatureCarouselRoster.journeyID(of: $0.id), name: "Pip")
+                    }
+                )
+            case .noTrial:
+                state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
+            }
+            state.step = .plans
+            state.productInfos = SubscriptionProductInfo.mocksByPlan
+            state.priceLoadState = .loaded
+            state.showsSpecialOffer = true
+            switch self {
+            case .trial:
+                break
+            case .noTrial:
+                state.productInfos[.yearlyDiscount] = SubscriptionProductInfo.mocksByPlan[.yearlyDiscount]?.withTrialAvailable(false)
+            case .cancelled:
+                state.errorMessage = .purchaseCancelled
             }
             return state
         }

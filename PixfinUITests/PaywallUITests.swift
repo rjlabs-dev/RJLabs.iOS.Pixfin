@@ -87,8 +87,8 @@ final class PaywallUITests: PixfinUITestCase {
             let paywall = reachPaywall(presentation, scenario: .failingPurchase)
             tapPaywallButton(AccessibilityID.Paywall.subscribe)
             assertPurchaseError(paywall)
-            XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
-                           "A generic purchase failure must not offer monthly recovery")
+            XCTAssertFalse(element(AccessibilityID.Paywall.specialOffer).exists,
+                           "A generic purchase failure must not open the special offer")
             // The message takes the reassurance line's place, over the button.
             XCTAssertFalse(element(AccessibilityID.Paywall.cancelAnytime).exists,
                            "The error should stand where Cancel anytime was")
@@ -119,69 +119,70 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    /// Cancelling yearly shows "Not ready for a whole year?" in the timeline's place.
-    /// Accepting must actually buy Monthly: this mock succeeds only for a monthly purchase.
-    func testYearlyCancellationOffersMonthlyAndAcceptanceUnlocksPremium() {
+    /// A cancel at Apple's sheet opens the special offer over the whole paywall. Claiming it
+    /// must actually buy the discounted yearly plan: this mock completes that purchase alone.
+    func testCancellationOpensTheSpecialOfferAndClaimingItUnlocksPremium() {
         forEachPresentation { presentation in
-            let paywall = reachPaywall(presentation, scenario: .recoveryPurchase)
-            assertYearlyCancellationShowsRecovery(paywall)
-            tapPaywallButton(AccessibilityID.Paywall.recoveryAccept)
+            let paywall = reachPaywall(presentation, scenario: .specialOfferPurchase)
+            assertCancellationOpensSpecialOffer()
+            tapPaywallButton(AccessibilityID.Paywall.specialOfferClaim)
+            XCTAssertTrue(element(AccessibilityID.Paywall.specialOffer).waitForNonExistence(timeout: 10),
+                          "Claiming the offer should buy it and take the paywall down")
             XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
-                          "Accepting the offer should purchase Monthly and dismiss the paywall")
+                          "Claiming the offer should buy it and take the paywall down")
             assertPremiumThemeUnlocked(presentation)
         }
     }
 
-    /// Cancelling the recovery purchase leaves Monthly selected and does not
-    /// repeat the pitch, even if the user switches back to Yearly and cancels again.
-    func testRecoveryPurchaseCancellationKeepsPaywallAndOfferAppearsOnlyOnce() {
+    /// The offer is not a one-off. Backing out of its own purchase leaves it up with the plain
+    /// message; its close returns to the prices; and the next cancel there opens it again.
+    func testCancellingTheOffersPurchaseLeavesItUpAndTheNextCancelOpensItAgain() {
         forEachPresentation { presentation in
             let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
-            assertYearlyCancellationShowsRecovery(paywall)
-            tapPaywallButton(AccessibilityID.Paywall.recoveryAccept)
-            assertPurchaseError(paywall)
-            assertSelected(.monthly)
-            XCTAssertFalse(app.buttons[AccessibilityID.Paywall.plan(.yearly)].isSelected)
-            XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
-                           "Cancelling Monthly must not repeat the recovery offer")
+            assertCancellationOpensSpecialOffer()
 
-            tapPaywallButton(AccessibilityID.Paywall.plan(.yearly))
+            tapPaywallButton(AccessibilityID.Paywall.specialOfferClaim)
+            XCTAssertTrue(element(AccessibilityID.Paywall.errorMessage).waitForExistence(timeout: 10),
+                          "A cancel over the offer should say so on the offer")
+            XCTAssertTrue(element(AccessibilityID.Paywall.specialOffer).exists,
+                          "A cancel over the offer must leave it up")
+
+            closeSpecialOffer()
+            XCTAssertTrue(paywall.exists, "Closing the offer should leave the paywall up")
+            XCTAssertFalse(element(AccessibilityID.Paywall.errorMessage).exists,
+                           "The offer's message goes with it")
             assertSelected(.yearly)
-            tapPaywallButton(AccessibilityID.Paywall.subscribe)
-            assertPurchaseError(paywall)
-            XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
-                           "A second yearly cancellation must not repeat the offer")
+
+            assertCancellationOpensSpecialOffer()
         }
     }
 
-    // Gone with the ✕: a case asserting the sheet could still be closed while the
-    // recovery offer was up. Nothing closes a hard gate but a purchase, so there is
-    // no "can it still be closed" left to ask. What the offer does and does not do
-    // is covered by the three cases around this one.
-
-    /// Picking a card by hand takes the offer down, and the timeline comes back in its place.
-    func testSelectingAnotherPlanDismissesRecoveryOffer() {
+    /// Monthly's cancel opens the same offer: a reader who backed out of the cheaper-looking
+    /// plan is the one most likely to take a cheaper year.
+    func testMonthlyCancellationOpensTheSpecialOfferToo() {
         forEachPresentation { presentation in
-            let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
-            assertYearlyCancellationShowsRecovery(paywall)
+            reachPaywall(presentation, scenario: .cancelledPurchase)
             tapPaywallButton(AccessibilityID.Paywall.plan(.monthly))
             assertSelected(.monthly)
-            XCTAssertTrue(element(AccessibilityID.Paywall.recovery).waitForNonExistence(timeout: 5),
-                          "Selecting a plan manually should dismiss the recovery offer")
-            XCTAssertTrue(element(AccessibilityID.Paywall.plansTimeline).waitForExistence(timeout: 5),
-                          "The timeline should come back where the offer was")
-            XCTAssertTrue(paywall.exists)
+            assertCancellationOpensSpecialOffer()
+            closeSpecialOffer()
+            assertSelected(.monthly)
         }
     }
 
-    func testMonthlyCancellationDoesNotOfferRecovery() {
+    /// The offer's way back is its close button, at the top trailing corner where one is looked
+    /// for, and the offer's only control besides its one button.
+    func testTheSpecialOfferClosesFromItsTrailingCorner() {
         forEachPresentation { presentation in
-            let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
-            tapPaywallButton(AccessibilityID.Paywall.plan(.monthly))
-            tapPaywallButton(AccessibilityID.Paywall.subscribe)
-            assertPurchaseError(paywall)
-            XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
-                           "Only a yearly cancellation should offer monthly recovery")
+            reachPaywall(presentation, scenario: .cancelledPurchase)
+            assertCancellationOpensSpecialOffer()
+            let close = app.buttons[AccessibilityID.Paywall.specialOfferClose]
+            XCTAssertTrue(waitUntilHittable(close), "The offer needs a close button")
+            XCTAssertGreaterThan(close.frame.midX, app.windows.firstMatch.frame.midX,
+                                 "The close button stands at the trailing end")
+            XCTAssertLessThan(close.frame.midY, element(AccessibilityID.Paywall.specialOfferDiscount).frame.minY,
+                              "The close button sits above the offer")
+            closeSpecialOffer()
         }
     }
 
@@ -368,24 +369,36 @@ final class PaywallUITests: PixfinUITestCase {
                        file: file, line: line)
     }
 
-    private func assertYearlyCancellationShowsRecovery(_ paywall: XCUIElement,
-                                                        file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
-                       "Recovery should not appear before a purchase cancellation", file: file, line: line)
-        assertSelected(.yearly, file: file, line: line)
-        let monthlyPriceLabel = app.buttons[AccessibilityID.Paywall.plan(.monthly)].label
-        XCTAssertFalse(monthlyPriceLabel.isEmpty, file: file, line: line)
+    /// Taps the purchase button, which the mock answers with a cancel at Apple's sheet, and
+    /// checks the special offer is up over everything: its card, its terms and its one button,
+    /// and no error, since the offer is the answer to the cancel. The paywall under it is hidden
+    /// from the accessibility tree while it is up, so nothing here asks for the paywall.
+    private func assertCancellationOpensSpecialOffer(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertFalse(element(AccessibilityID.Paywall.specialOffer).exists,
+                       "The offer should not be up before a cancel", file: file, line: line)
         tapPaywallButton(AccessibilityID.Paywall.subscribe, file: file, line: line)
-        XCTAssertTrue(element(AccessibilityID.Paywall.recovery).waitForExistence(timeout: 10),
-                      "Yearly cancellation should show the monthly recovery offer", file: file, line: line)
-        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.recoveryAccept].exists,
-                      "Recovery offer needs its Switch to monthly action", file: file, line: line)
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.recoveryAccept].label.isEmpty, file: file, line: line)
-        XCTAssertFalse(element(AccessibilityID.Paywall.plansTimeline).exists,
-                       "The offer takes the timeline's place", file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.specialOffer).waitForExistence(timeout: 10),
+                      "A cancel at Apple's sheet should open the special offer", file: file, line: line)
+        let claim = app.buttons[AccessibilityID.Paywall.specialOfferClaim]
+        XCTAssertTrue(waitUntilHittable(claim), "The offer needs its one button", file: file, line: line)
+        XCTAssertFalse(claim.label.isEmpty, file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.specialOfferDiscount).label.contains(where: \.isNumber),
+                      "The offer's card should state its saving", file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.specialOfferTerms).label.contains(where: \.isNumber),
+                      "The offer should say what it costs", file: file, line: line)
         XCTAssertFalse(element(AccessibilityID.Paywall.errorMessage).exists,
-                       "The first yearly cancellation should show recovery instead of an error", file: file, line: line)
-        XCTAssertTrue(paywall.exists, file: file, line: line)
+                       "The offer is the answer to the cancel, not an error", file: file, line: line)
+    }
+
+    /// The offer's close button, back to the prices.
+    private func closeSpecialOffer(file: StaticString = #filePath, line: UInt = #line) {
+        let close = app.buttons[AccessibilityID.Paywall.specialOfferClose]
+        XCTAssertTrue(waitUntilHittable(close), "The offer needs a close button", file: file, line: line)
+        close.tap()
+        XCTAssertTrue(element(AccessibilityID.Paywall.specialOffer).waitForNonExistence(timeout: 5),
+                      "Closing the offer should take it down", file: file, line: line)
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                      "Closing the offer should return to the prices", file: file, line: line)
     }
 
     private func assertPurchaseError(_ paywall: XCUIElement,
@@ -448,7 +461,7 @@ final class PaywallUITests: PixfinUITestCase {
 
     private enum SubscriptionScenario {
         case free, restorePremium, failingPurchase, failingProductLoad
-        case cancelledPurchase, recoveryPurchase
+        case cancelledPurchase, specialOfferPurchase
     }
 
     private func forEachPresentation(_ scenario: (Presentation) -> Void) {
@@ -459,7 +472,7 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    /// Relaunch before each presentation so entitlement and recovery history never leak.
+    /// Relaunch before each presentation so entitlement and purchase history never leak.
     @discardableResult
     private func reachPaywall(_ presentation: Presentation, scenario: SubscriptionScenario = .free,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
@@ -486,7 +499,7 @@ final class PaywallUITests: PixfinUITestCase {
                restorePremium: scenario == .restorePremium,
                failingPurchase: scenario == .failingPurchase,
                cancelledPurchase: scenario == .cancelledPurchase,
-               recoveryPurchase: scenario == .recoveryPurchase,
+               specialOfferPurchase: scenario == .specialOfferPurchase,
                failingProductLoad: scenario == .failingProductLoad)
     }
 

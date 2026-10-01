@@ -312,6 +312,10 @@ public struct PaywallFeature {
     /// **Lifetime is not sold any more** (3.0.0, by product call). `SubscriptionPlan.lifetime`
     /// stays, because a reader who bought it before is premium for good and the entitlement
     /// path still restores it; it is only never offered.
+    ///
+    /// **Nor is the special offer's discounted yearly plan**, which only the offer sells
+    /// (`PaywallSpecialOfferScreen`): a card for it here would be the discount offered to
+    /// everybody.
     static let offeredPlans: [SubscriptionPlan] = [.yearly, .monthly]
 
     /// Page one's betta, which the pages drawing the reader's companion draw when nobody has
@@ -421,15 +425,16 @@ public struct PaywallFeature {
         /// re-fetching prices is `retryProductsTapped`'s job and is unaffected.
         var didLoad: Bool = false
 
-        /// The transaction-abandonment offer is on screen: the user reached
-        /// Apple's payment sheet from the yearly plan and backed out, and the
-        /// sheet is now offering the monthly plan instead of a dead end. It takes
-        /// the timeline's place on the prices page, so nothing else moves.
-        var showsRecovery: Bool = false
-        /// Latched the first time the offer is made, for the life of this
-        /// presentation. A second cancel gets the plain message, never a
-        /// second pitch - one offer is a recovery, two is a pursuit.
-        var hasOfferedRecovery: Bool = false
+        /// The special offer is up (`PaywallSpecialOfferScreen`): the reader reached Apple's
+        /// payment sheet and backed out, and the yearly plan at its discounted price now covers
+        /// the whole paywall. It goes up after **every** such cancel, from either plan - it is
+        /// not a one-off, which is why nothing on it says "one time" - and its close button
+        /// takes it down, back to the prices.
+        var showsSpecialOffer: Bool = false
+        /// The purchase in flight is the special offer's own, so its outcome is the offer's: a
+        /// cancel there leaves the offer up with the plain message rather than opening it again
+        /// over itself, and the purchase reports the discounted plan (`purchasePlan`).
+        var isPurchasingSpecialOffer: Bool = false
         /// Apple's offer-code sheet has been asked for and has not closed yet. An intent
         /// flag the view mirrors into local state (see `offerCodeRedemptionSheet`),
         /// cleared by `redeemCodeDismissed`.
@@ -546,6 +551,23 @@ public struct PaywallFeature {
         /// `US$59,88` beside StoreKit's own `$29.99`.
         var yearlyPerMonthPrice: String? {
             productInfos[.yearly].map(PaywallFeature.monthlyEquivalent(of:))
+        }
+
+        /// The plan the purchase in flight buys: the special offer's discounted yearly plan
+        /// while the offer's own purchase is under way, and the picked card's otherwise. What
+        /// the purchase reports, and what decides its trial reminder.
+        var purchasePlan: SubscriptionPlan {
+            isPurchasingSpecialOffer ? .yearlyDiscount : selectedPlan
+        }
+
+        /// What the special offer draws, or `nil` until StoreKit has priced both the offer and
+        /// the monthly plan whose price it strikes through (`PaywallSpecialOffer`). The offer
+        /// only goes up while this has an answer.
+        var specialOffer: PaywallSpecialOffer? {
+            guard let offer = productInfos[.yearlyDiscount], let monthly = productInfos[.monthly] else {
+                return nil
+            }
+            return PaywallSpecialOffer(offer: offer, monthly: monthly)
         }
 
         /// The flow's pages for this presentation, in order: the carousel on the new-tank
@@ -852,9 +874,12 @@ public struct PaywallFeature {
         case retryProductsTapped
         case planSelected(SubscriptionPlan)
         case subscribeTapped
-        /// The offer's own button: switch to monthly and go straight to the
-        /// payment sheet, so accepting is one tap rather than pick-then-tap.
-        case recoveryAccepted
+        /// The special offer's one button: Apple's sheet for the discounted yearly plan, with
+        /// the picked card left as it was, so closing the offer returns to the prices as they
+        /// stood.
+        case specialOfferClaimTapped
+        /// The special offer's close button, at its top trailing corner: back to the prices.
+        case specialOfferCloseTapped
         case restoreTapped
         /// "Have a code? Redeem it" under Continue on the guided flow's carousel, and "Redeem a
         /// code" in the small print, on the walk page or under the standard sheet's prices.
@@ -959,28 +984,40 @@ public struct PaywallFeature {
     /// `redeemCodeDismissed`.
     static let redemptionRecheckDelay: Duration = .seconds(1)
 
-    /// Whether a purchase failure earns the transaction-abandonment offer.
-    /// Only a cancel, only from the yearly plan, and only once: a cancel from
-    /// monthly has already declined the fallback, and a second cancel from
-    /// yearly has answered the offer.
-    /// Shared by the reducer and the analytics map so the two can never
-    /// disagree about whether the offer went up.
-    static func offersRecovery(after error: Error, state: State) -> Bool {
+    /// Whether a purchase failure opens the special offer: a cancel the reader made at
+    /// Apple's sheet, from either plan, every time - while the offer can be priced, and never
+    /// over its own purchase, where it is already up.
+    ///
+    /// **Only a genuine cancel** (`SubscriptionError.cancelled`). A `.storeKitCancelled`
+    /// means the sheet never opened, so there is no price the reader declined, and a
+    /// discount offered to somebody never shown a price means nothing.
+    ///
+    /// Shared by the reducer and the analytics map so the two can never disagree about
+    /// whether the offer went up.
+    static func opensSpecialOffer(after error: Error, state: State) -> Bool {
         (error as? SubscriptionError) == .cancelled
-            && state.selectedPlan == .yearly
-            && !state.hasOfferedRecovery
+            && !state.isPurchasingSpecialOffer
+            && state.specialOffer != nil
     }
 
-    /// When the free week a purchase just started ends, or `nil` when it started none: a
-    /// yearly purchase whose entitlement is the free week, and only that. A code redeemed for
-    /// a free month reads as a trial too, but never arrives through a purchase, and a
-    /// reminder saying the free *week* ends would be wrong for it.
-    static func freeWeekEnd(of entitlement: Entitlement, plan: SubscriptionPlan) -> Date? {
-        guard plan == .yearly, case let .trialActive(until) = entitlement.status else { return nil }
-        return until
+    /// When the free trial a purchase just started ends, and which trial it is, or `nil` when
+    /// it started none: a purchase of one of the two yearly products whose entitlement is
+    /// their trial - the yearly plan's free week, or the special offer's three days - and only
+    /// that. A code redeemed for a free month reads as a trial too, but never arrives through
+    /// a purchase, and a reminder about a free week would be wrong for it.
+    static func freeTrial(
+        of entitlement: Entitlement,
+        plan: SubscriptionPlan
+    ) -> (end: Date, trial: TrialReminder.Trial)? {
+        guard case let .trialActive(until) = entitlement.status else { return nil }
+        switch plan {
+        case .yearly:              return (until, .week)
+        case .yearlyDiscount:      return (until, .threeDays)
+        case .monthly, .lifetime:  return nil
+        }
     }
 
-    /// The reminder for a free week ending at `trialEnd`.
+    /// The reminder for a free trial ending at `trialEnd`.
     ///
     /// The time of day is the tour's walk time, read from its answers - 10:00 for a reader it
     /// never asked, or who said the time changes day to day. The name is the one the tank the
@@ -989,12 +1026,31 @@ public struct PaywallFeature {
     /// gave it, so the reminder speaks of "your companion" as the pages before the purchase did.
     static func trialReminder(
         endingAt trialEnd: Date,
+        trial: TrialReminder.Trial,
         name: String?,
         now: Date,
         calendar: Calendar = .current
     ) -> TrialReminder? {
         @Shared(.onboardingProfile) var profile: OnboardingProfile
-        return TrialReminder(trialEnd: trialEnd, walkTime: profile.walkTime, name: name, now: now, calendar: calendar)
+        return TrialReminder(
+            trialEnd: trialEnd,
+            walkTime: profile.walkTime,
+            name: name,
+            trial: trial,
+            now: now,
+            calendar: calendar
+        )
+    }
+
+    /// The purchase of `plan` through Apple's sheet, reported back as `purchaseComplete`. The
+    /// one effect every purchase on the paywall runs: the picked card's and the special
+    /// offer's.
+    private func purchase(_ plan: SubscriptionPlan) -> Effect<Action> {
+        .run { [subscriptionService] send in
+            await send(.purchaseComplete(Result {
+                try await subscriptionService.purchase(plan: plan)
+            }))
+        }
     }
 
     public var body: some ReducerOf<Self> {
@@ -1093,9 +1149,6 @@ public struct PaywallFeature {
                 // entitlement knows, and never one this sheet sells.
                 guard Self.offeredPlans.contains(plan) else { return .none }
                 state.selectedPlan = plan
-                // Picking any plan by hand means the user has moved on from
-                // the offer, whether or not they took it.
-                state.showsRecovery = false
                 return .none
 
             case .subscribeTapped:
@@ -1103,13 +1156,25 @@ public struct PaywallFeature {
                 state.isLoading = true
                 state.errorMessage = nil
                 state.restoreMessage = nil
-                state.showsRecovery = false
-                let plan = state.selectedPlan
-                return .run { [subscriptionService] send in
-                    await send(.purchaseComplete(Result {
-                        try await subscriptionService.purchase(plan: plan)
-                    }))
-                }
+                return purchase(state.selectedPlan)
+
+            case .specialOfferClaimTapped:
+                // Only while the offer is up: its button is the only way here, and a tap
+                // racing the close must not buy anything.
+                guard state.showsSpecialOffer, !state.isLoading, !state.isRestoring else { return .none }
+                state.isLoading = true
+                state.isPurchasingSpecialOffer = true
+                state.errorMessage = nil
+                state.restoreMessage = nil
+                return purchase(.yearlyDiscount)
+
+            case .specialOfferCloseTapped:
+                // Not while its purchase is under way: Apple's sheet is over it then anyway.
+                guard state.showsSpecialOffer, !state.isLoading else { return .none }
+                state.showsSpecialOffer = false
+                // A message on the offer was about the offer's own purchase, and goes with it.
+                state.errorMessage = nil
+                return .none
 
             case .restoreTapped:
                 guard !state.isLoading, !state.isRestoring else { return .none }
@@ -1198,25 +1263,33 @@ public struct PaywallFeature {
                 return .none
 
             case .purchaseComplete(.success(let entitlement)):
+                // Read before the flag below goes: it is what says which plan was bought.
+                let plan = state.purchasePlan
                 state.isLoading = false
+                state.isPurchasingSpecialOffer = false
                 state.entitlement = entitlement
                 guard entitlement.isPremium else { return .none }
                 let outcome = state.outcome(entitlement)
                 // In this order, so the clock is only read for a purchase that started a
-                // free week.
+                // free trial.
                 guard
-                    let trialEnd = Self.freeWeekEnd(of: entitlement, plan: state.selectedPlan),
-                    let reminder = Self.trialReminder(endingAt: trialEnd, name: outcome.chosenName, now: now)
+                    let trial = Self.freeTrial(of: entitlement, plan: plan),
+                    let reminder = Self.trialReminder(
+                        endingAt: trial.end,
+                        trial: trial.trial,
+                        name: outcome.chosenName,
+                        now: now
+                    )
                 else {
                     return .send(.delegate(.subscribed(outcome)))
                 }
-                // The free week just started, so the reminder the prices page's timeline
-                // promised is queued now - and **before** the purchase hands back, not
-                // beside it. The presenter takes the sheet down on `.subscribed`, and a
-                // presentation's effects go with it, so a reminder queued in parallel
-                // could be cancelled half-way and never reported. What it costs is the
-                // moment the permission read and the request take; the sheet is already
-                // showing the purchase done.
+                // The free trial just started, so the reminder - the one the prices page's
+                // timeline promised, for the free week - is queued now, and **before** the
+                // purchase hands back, not beside it. The presenter takes the sheet down on
+                // `.subscribed`, and a presentation's effects go with it, so a reminder
+                // queued in parallel could be cancelled half-way and never reported. What it
+                // costs is the moment the permission read and the request take; the sheet is
+                // already showing the purchase done.
                 //
                 // Queued whatever the permission, as the walk reminders are: iOS shows it
                 // if notifications are on by the time it comes due. `authorized` says
@@ -1240,7 +1313,11 @@ public struct PaywallFeature {
                 return .none
 
             case .purchaseComplete(.failure(let error)):
+                // Decided on the state the cancel found, before the flags below change: a
+                // cancel over the offer's own purchase must not open it again.
+                let opensSpecialOffer = Self.opensSpecialOffer(after: error, state: state)
                 state.isLoading = false
+                state.isPurchasingSpecialOffer = false
                 // A deferred purchase (Ask to Buy / SCA) isn't a failure and
                 // isn't actionable on the paywall — the request is in flight
                 // and resolves later through the service's `Transaction.updates`
@@ -1260,36 +1337,23 @@ public struct PaywallFeature {
                 if (error as? SubscriptionError) == .pending {
                     return .send(.delegate(.dismissed))
                 }
-                // A cancel at Apple's sheet used to end on "Purchase canceled."
-                // with nothing to do next. From the yearly plan it now gets one
-                // offer of the other recurring plan; every other cancel keeps the
-                // plain message.
+                // A cancel at Apple's sheet opens the special offer, every time, from
+                // either plan: the yearly plan at its discounted price over the whole
+                // paywall. It replaced an offer of the monthly plan, made once, in the
+                // timeline's place.
                 //
-                // `offersRecovery` keys off `.cancelled` specifically, so a
-                // `.storeKitCancelled` falls straight through to the message
-                // below - and must. That case means the sheet never opened, so
-                // there is no price the buyer declined to fall back from. It is
-                // also why this comment no longer calls a cancel "the one
-                // conversion-shaped moment this funnel has produced": a timing
-                // audit found every App Store cancel arriving faster than the
-                // sheet can appear, so the moment it described was the defect
-                // that split the two cases, not a buyer changing their mind.
-                if Self.offersRecovery(after: error, state: state) {
-                    state.hasOfferedRecovery = true
-                    state.showsRecovery = true
+                // `opensSpecialOffer` keys off `.cancelled` specifically, so a
+                // `.storeKitCancelled` falls straight through to the message below - and
+                // must. That case means the sheet never opened, so there is no price the
+                // buyer declined. A cancel over the offer's own purchase falls through
+                // too, to the plain message on the offer, which is already up.
+                if opensSpecialOffer {
+                    state.showsSpecialOffer = true
+                    state.errorMessage = nil
                     return .none
                 }
                 state.errorMessage = Self.errorMessage(for: error, isRestore: false)
                 return .none
-
-            case .recoveryAccepted:
-                guard state.showsRecovery else { return .none }
-                state.showsRecovery = false
-                // Straight through `subscribeTapped` rather than a parallel
-                // purchase path, so the guards, the loading state and the
-                // subscribe analytics are the ones every other purchase gets.
-                state.selectedPlan = .monthly
-                return .send(.subscribeTapped)
 
             case .restoreComplete(.success(let entitlement)):
                 state.isRestoring = false
@@ -1403,6 +1467,26 @@ public struct PaywallFeature {
                     properties: attributed([.plan: .string(state.selectedPlan.rawValue)])
                 ))]
 
+            // The claim on the special offer is the funnel's subscribe tap, for the plan it
+            // buys: the offer's conversion is its taps and purchases against the times it
+            // went up (`paywall_special_offer_shown`). Guarded like the reducer.
+            case .specialOfferClaimTapped:
+                guard state.showsSpecialOffer, !state.isLoading, !state.isRestoring else { return [] }
+                return [.track(.init(
+                    id: .paywallSubscribeTapped,
+                    properties: attributed([.plan: .string(SubscriptionPlan.yearlyDiscount.rawValue)])
+                ))]
+
+            // The way out of the offer, and the screen it reveals: the close is the outcome a
+            // shown offer is weighed against beside its purchase, and the prices are on screen
+            // again after it, which `$screen` has to say before anything else is reported.
+            case .specialOfferCloseTapped:
+                guard state.showsSpecialOffer, !state.isLoading else { return [] }
+                return [
+                    .track(.init(id: .paywallSpecialOfferClosed, properties: funnel)),
+                    .screen(.paywall),
+                ]
+
             // `is_premium` used to ride here and has been dropped. It was read off
             // the entitlement this very success had just produced, so on every
             // real purchase it was `true` - a property that is constant in
@@ -1424,13 +1508,16 @@ public struct PaywallFeature {
             // repair and is the same tautology inverted: every paywall entry
             // point is gated on *not* being premium, so it would have been
             // ~always `false`.
+            //
+            // `plan` is the plan the purchase was for (`State.purchasePlan`): the picked
+            // card's, or the special offer's discounted yearly plan.
             case .purchaseComplete(.success):
-                var properties = attributed([.plan: .string(state.selectedPlan.rawValue)])
+                var properties = attributed([.plan: .string(state.purchasePlan.rawValue)])
                 // Revenue rides along only when the price fetch landed. Purchase
                 // works independently of that fetch (it re-reads the product), so
                 // this really can be missing — and an absent property is far
                 // better than a 0, which would silently drag every average down.
-                if let info = state.productInfos[state.selectedPlan] {
+                if let info = state.productInfos[state.purchasePlan] {
                     properties[.revenue] = .decimal(info.price)
                     properties[.currency] = .string(info.currencyCode)
                 }
@@ -1454,7 +1541,7 @@ public struct PaywallFeature {
                 // answer. Seen on a 2026-09-04 device log as a bare
                 // `paywall_purchase_cancelled { plan: lifetime }` between a subscribe tap
                 // and a dismissal that both named the same entry point.
-                var properties = attributed([.plan: .string(state.selectedPlan.rawValue)])
+                var properties = attributed([.plan: .string(state.purchasePlan.rawValue)])
                 // `error_code` rides only the genuine failure, exactly as it does on the
                 // restore branch below and for the same reason: on a cancel or a deferral it
                 // could only repeat what the event id already says. Without it a purchase
@@ -1464,14 +1551,17 @@ public struct PaywallFeature {
                     properties[.errorCode] = .string(SubscriptionError.analyticsCode(for: error))
                 }
                 var commands: [AnalyticsCommand] = [.track(.init(id: id, properties: properties))]
-                // The impression of the offer, beside the cancel that earned it
-                // rather than instead of it: the cancel is the funnel step, the
-                // offer is what this presentation did about it. Pre-base state,
-                // so the same predicate the reducer is about to apply.
-                if Self.offersRecovery(after: error, state: state) {
+                // The impression of the offer, beside the cancel that earned it rather than
+                // instead of it: the cancel is the funnel step, the offer is what this
+                // presentation did about it. The screen first, since the offer is what is on
+                // screen from here, and the cancel before it, since that happened on the
+                // prices. Pre-base state, so the same predicate the reducer is about to apply;
+                // `plan` is the plan cancelled from.
+                if Self.opensSpecialOffer(after: error, state: state) {
+                    commands.append(.screen(.paywallSpecialOffer))
                     commands.append(.track(.init(
-                        id: .paywallRecoveryShown,
-                        properties: attributed([.plan: .string(state.selectedPlan.rawValue)])
+                        id: .paywallSpecialOfferShown,
+                        properties: attributed([.plan: .string(state.purchasePlan.rawValue)])
                     )))
                 }
                 return commands
@@ -1519,18 +1609,6 @@ public struct PaywallFeature {
                     properties[.position] = .int(position)
                 }
                 return [.track(.init(id: .paywallCreatureChosen, properties: attributed(properties)))]
-
-            // The plan carried is the one being taken, not the one cancelled from - the
-            // `paywall_recovery_shown` a moment earlier already named that, and this is
-            // the event that pairs with the `paywall_subscribe_tapped` it triggers.
-            // Guarded on the pre-base flag the reducer guards on, so a tap that reaches
-            // the reducer as a no-op is not counted as an acceptance.
-            case .recoveryAccepted:
-                guard state.showsRecovery else { return [] }
-                return [.track(.init(
-                    id: .paywallRecoveryAccepted,
-                    properties: attributed([.plan: .string(SubscriptionPlan.monthly.rawValue)])
-                ))]
 
             // Restoring carries the entry point too, which completes the rule at the top of
             // this map rather than extending it. It is not a step in the purchase funnel, but
@@ -1689,6 +1767,37 @@ public struct PaywallView: View {
 
     public var body: some View {
         let insets = Self.windowSafeArea
+        ZStack {
+            pages(insets: insets)
+                // Covered while the offer is up, so VoiceOver stays on the offer.
+                .accessibilityHidden(store.showsSpecialOffer)
+
+            // **The special offer, over everything the paywall draws**, its navigation bar
+            // included: in the cover rather than presented from it, so it goes up the moment a
+            // cancel lands, while Apple's sheet may still be going down. It rises from the
+            // bottom as a modal screen does, and fades under Reduce Motion.
+            if store.showsSpecialOffer {
+                PaywallSpecialOfferScreen(store: store, reduceMotion: reduceMotion)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom))
+                    .zIndex(1)
+            }
+        }
+        .animation(.smooth(duration: PaywallSpecialOfferScreen.moveDuration), value: store.showsSpecialOffer)
+        // On iPad the sheet presents as a centered card; size it to a full page
+        // so the prices aren't cramped. No effect on the iPhone bottom sheet,
+        // which sizes via detents. Applied here (once) so all paywall entry points
+        // inherit it.
+        .presentationSizing(.page)
+        // Apple's offer-code sheet, over the paywall. Every redeem link drives the one
+        // flag, so the carousel's, the walk page's and the standard sheet's share this.
+        .offerCodeRedemptionSheet(isRequested: store.isPresentingRedeemCode) {
+            store.send(.redeemCodeDismissed)
+        }
+        .onLoad { store.send(.onLoad) }
+    }
+
+    /// The paywall's pages, on its own navigation stack.
+    private func pages(insets: (top: CGFloat, bottom: CGFloat)) -> some View {
         NavigationStack {
             // Both presentations draw their pages here: the guided flow's carousel, walk page
             // and prices, and the standard sheet's prices alone (`State.guidedSteps`).
@@ -1735,17 +1844,6 @@ public struct PaywallView: View {
                     LegalDocumentView(document: document)
                 }
         }
-        // On iPad the sheet presents as a centered card; size it to a full page
-        // so the prices aren't cramped. No effect on the iPhone bottom sheet,
-        // which sizes via detents. Applied here (once) so all paywall entry points
-        // inherit it.
-        .presentationSizing(.page)
-        // Apple's offer-code sheet, over the paywall. Every redeem link drives the one
-        // flag, so the carousel's, the walk page's and the standard sheet's share this.
-        .offerCodeRedemptionSheet(isRequested: store.isPresentingRedeemCode) {
-            store.send(.redeemCodeDismissed)
-        }
-        .onLoad { store.send(.onLoad) }
     }
 
     /// The safe-area insets of the window the paywall covers. **Its top is the status bar's
