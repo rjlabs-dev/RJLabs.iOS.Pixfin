@@ -632,7 +632,7 @@
       }
     },
     "ThemePicker.Naming.Placeholder": {
-      "comment": "Placeholder for the creature-name TextField on the naming step",
+      "comment": "The naming step's name field: what VoiceOver calls the field, and its placeholder for a creature with no suggested name. The empty field normally shows the creature's suggested pet name (Species.<id>.SuggestedName) greyed out instead.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -807,6 +807,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "給夥伴起名"
+          }
+        }
+      }
+    },
+    "ThemePicker.Step.Naming.Validation.NoName": {
+      "comment": "Shown above Start tank on the naming step when it is tapped with no name typed, and when the colour-morph sheet's 'Raise this one' is tapped before a name is. Use the creature word and the start-the-tank verb of ThemePicker.Naming.Placeholder and ThemePicker.CTA.Confirm.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib deinem Tier einen Namen, um das Becken zu starten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature to start the tank."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponle nombre a tu criatura para crear el acuario."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donnez un nom à votre créature pour démarrer l’aquarium."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dai un nome alla tua creatura per creare l’acquario."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水槽を始めるには名前をつけてください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dê um nome à sua criatura para criar o aquário."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先给伙伴起个名字。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先給夥伴起個名字。"
           }
         }
       }

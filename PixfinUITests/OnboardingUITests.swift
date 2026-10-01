@@ -78,10 +78,14 @@ final class OnboardingUITests: PixfinUITestCase {
                       "Continue should move on to naming the companion chosen")
     }
 
-    /// The creature is named before any price. The field opens on the species' own name, so
-    /// keeping it is one tap; a blank name cannot be kept, and a name of the reader's own can.
-    /// The keyboard is up on arrival, and Continue rides above it.
-    func testNamingPageKeepsANameOfTheReadersOwn() {
+    /// The creature is named before any price. The field opens empty, with a suggested name
+    /// greyed out in it, so Continue waits for the reader to type one, as the question pages wait
+    /// for an answer; a blank name cannot be kept, and a name of the reader's own can. The
+    /// keyboard is up on arrival, and Continue rides above it.
+    ///
+    /// The field's emptiness is read through Continue rather than its value: XCUITest reports an
+    /// empty field's placeholder as its value, which here is the suggestion.
+    func testNamingPageWaitsForANameOfTheReadersOwn() {
         launch(onboardingSeen: false)
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
@@ -91,13 +95,15 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(namingField.waitForExistence(timeout: 5), "The naming page did not appear")
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
                       "The naming page should raise the keyboard on arrival")
-        let prefill = (namingField.value as? String) ?? ""
-        XCTAssertFalse(prefill.isEmpty, "The field should open on the creature's own name")
-        XCTAssertTrue(continueButton.isEnabled, "The creature's own name can be kept as it is")
+        XCTAssertTrue(waitUntilEnabled(continueButton, false, timeout: 5),
+                      "The field opens empty, so Continue waits for a name")
         XCTAssertTrue(element(AccessibilityID.Onboarding.namingCounter).exists,
                       "The counter under the field should say how much of the name is used")
 
-        namingField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: prefill.count))
+        namingField.typeText("Pip")
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A name of the reader's own can be kept")
+
+        namingField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
         XCTAssertTrue(waitUntilEnabled(continueButton, false, timeout: 5), "A blank name cannot be kept")
 
         namingField.typeText("Pip")
@@ -192,7 +198,7 @@ final class OnboardingUITests: PixfinUITestCase {
         conceptNext.tap()
         chooseCompanion()
         continueButton.tap()
-        nameCompanion(nil)
+        nameCompanion()
 
         XCTAssertTrue(meetPage.waitForExistence(timeout: 5), "The meet page did not appear")
         XCTAssertFalse(companionBadge.exists, "The meet page shows the companion at full size, so the band draws no disc")
@@ -1428,8 +1434,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// answering it, the other-apps page answering yes, the question asked after a yes with a
     /// reason chosen, the page answering that, the source page with a source chosen and the
     /// placement page with the Home Screen ticked - leaving the HealthKit screen showing. The
-    /// creature keeps its species name unless `name` gives it one.
-    private func walkPitchScreens(name: String? = nil) {
+    /// creature is named "Pip" unless `name` gives it another.
+    private func walkPitchScreens(name: String = "Pip") {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
         chooseCompanion()
@@ -1447,9 +1453,9 @@ final class OnboardingUITests: PixfinUITestCase {
         answerPlacement()
     }
 
-    /// Advances to the goal page, with a companion chosen and kept under its species name
-    /// unless `name` gives it one, and waits for the meet page to have gone.
-    private func walkToGoalPage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+    /// Advances to the goal page, with a companion chosen and named "Pip"
+    /// unless `name` gives it another, and waits for the meet page to have gone.
+    private func walkToGoalPage(name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear", file: file, line: line)
         conceptNext.tap()
         chooseCompanion(file: file, line: line)
@@ -1479,8 +1485,8 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// Advances to the activity page, past the goal page with a goal ticked, and waits for the
-    /// goal page to have gone. The companion keeps its species name unless `name` gives it one.
-    private func walkToActivityPage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+    /// goal page to have gone. The companion is named "Pip" unless `name` gives it another.
+    private func walkToActivityPage(name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
         walkToGoalPage(name: name, file: file, line: line)
         answerGoal(file: file, line: line)
         waitForActivityPage(file: file, line: line)
@@ -1506,9 +1512,9 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// Advances to the obstacles page, past the activity page with an answer chosen, and waits
-    /// for the activity page to have gone. The companion keeps its species name unless `name`
-    /// gives it one.
-    private func walkToObstaclesPage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+    /// for the activity page to have gone. The companion is named "Pip" unless `name`
+    /// gives it another.
+    private func walkToObstaclesPage(name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
         walkToActivityPage(name: name, file: file, line: line)
         answerActivity(file: file, line: line)
         waitForObstaclesPage(file: file, line: line)
@@ -1551,9 +1557,9 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// Advances to the other-apps page, past the obstacles page with an obstacle ticked and the
-    /// page answering it, and waits for that page to have gone. The companion keeps its species
-    /// name unless `name` gives it one.
-    private func walkToOtherAppsPage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+    /// page answering it, and waits for that page to have gone. The companion is named
+    /// "Pip" unless `name` gives it another.
+    private func walkToOtherAppsPage(name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
         walkToObstaclesPage(name: name, file: file, line: line)
         answerObstacles(file: file, line: line)
         passHowItHelps(file: file, line: line)
@@ -1627,8 +1633,8 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// Advances to the source page, past the other-apps page answering yes, the question asked
     /// after it with a reason chosen and the page answering that, and waits for that page to have
-    /// gone. The companion keeps its species name unless `name` gives it one.
-    private func walkToSourcePage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+    /// gone. The companion is named "Pip" unless `name` gives it another.
+    private func walkToSourcePage(name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
         walkToOtherAppsPage(name: name, file: file, line: line)
         answerOtherApps(.yes, file: file, line: line)
         answerOtherAppsReason(file: file, line: line)
@@ -1657,8 +1663,8 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// Advances to the placement page, past the source page with a source chosen, and waits for
-    /// that page to have gone. The companion keeps its species name unless `name` gives it one.
-    private func walkToPlacementPage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+    /// that page to have gone. The companion is named "Pip" unless `name` gives it another.
+    private func walkToPlacementPage(name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
         walkToSourcePage(name: name, file: file, line: line)
         answerSource(file: file, line: line)
         waitForPlacementPage(file: file, line: line)
@@ -1688,8 +1694,8 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// Advances to the walk-time page, past the Health page with its Connect - Apple's sheet is
     /// mocked in DEBUG, and with no seed it has no steps to give - and waits for the Health page
-    /// to have gone. The companion keeps its species name unless `name` gives it one.
-    private func walkToWalkTimePage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+    /// to have gone. The companion is named "Pip" unless `name` gives it another.
+    private func walkToWalkTimePage(name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
         walkPitchScreens(name: name)
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown",
                       file: file, line: line)
@@ -1769,16 +1775,15 @@ final class OnboardingUITests: PixfinUITestCase {
         continueButton.tap()
     }
 
-    /// Passes the naming page: keeps the creature's own name, or types `name` in its place.
-    private func nameCompanion(_ name: String?, file: StaticString = #filePath, line: UInt = #line) {
+    /// Passes the naming page: types `name` into its field and keeps it. The field opens empty,
+    /// with the creature's suggested name only as its placeholder, so nothing is kept without one.
+    private func nameCompanion(_ name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(namingField.waitForExistence(timeout: 5), "The naming page did not appear",
                       file: file, line: line)
-        if let name {
-            // The page raises the keyboard a beat after it arrives; typing waits for it.
-            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
-                          "The naming page should raise the keyboard", file: file, line: line)
-            clearAndType(namingField, name)
-        }
+        // The page raises the keyboard a beat after it arrives; typing waits for it.
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
+                      "The naming page should raise the keyboard", file: file, line: line)
+        clearAndType(namingField, name)
         XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "The name should be one Continue can keep",
                       file: file, line: line)
         continueButton.tap()
@@ -1843,14 +1848,14 @@ final class OnboardingUITests: PixfinUITestCase {
     /// moves on by itself, and the plan page. With no seed the mock has no steps to give, so the
     /// plan page asks for Health, and "Not now" leads on to the rating page, and its Continue to
     /// the commit page, whose Let's go, once its tank is full, is what ends the tour.
-    private func completeByProceeding(name: String? = nil) {
+    private func completeByProceeding(name: String = "Pip") {
         walkToTheRatingPage(name: name)
         passRating()
         passCommit()
     }
 
     /// From the first onboarding screen to the rating page, the way `completeByProceeding` goes.
-    private func walkToTheRatingPage(name: String? = nil) {
+    private func walkToTheRatingPage(name: String = "Pip") {
         walkPitchScreens(name: name)
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
         healthKitConnect.tap()

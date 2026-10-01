@@ -202,7 +202,8 @@ extension TankAccessory {
 
         /// How far the name shrinks before the day gives way beside it: to about 10 pt, below
         /// which it stops reading at a glance. The names people give their creatures fit long
-        /// before it, and so do most species names left as their defaults, but not the longest
+        /// before it, and so do the suggested names a tank nobody named carries, and most of the
+        /// species names tanks kept as their default before names were suggested, but not the longest
         /// beside the day on the smallest faces: on the iPhone SE's Lock Screen, 153 pt wide, six
         /// in four languages need less beside "Day 1", German's "Pfauen-Fangschreckenkrebs" (the
         /// peacock mantis shrimp) about 0.51, and more beside a two-digit day. Alone on the line,

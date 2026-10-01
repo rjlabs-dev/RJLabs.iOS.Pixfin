@@ -57,9 +57,9 @@ final class CreateTankUITests: PixfinUITestCase {
                       "Choosing a theme should clear the line")
     }
 
-    /// Naming step auto-focuses the field, so the keyboard is up on open with no tap; clear the
-    /// prefilled name, type a custom one, and confirm. The naming screen is a `ScrollView`, so
-    /// `tapButton`'s scroll-into-view reaches Confirm even though the keyboard covers it.
+    /// Naming step auto-focuses the field, so the keyboard is up on open with no tap; type a name
+    /// into the empty field and confirm. The naming screen is a `ScrollView`, so `tapButton`'s
+    /// scroll-into-view reaches Confirm even though the keyboard covers it.
     func testCreateTankWithCustomName() {
         launch(onboardingSeen: true)
         walkToNaming(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
@@ -69,6 +69,31 @@ final class CreateTankUITests: PixfinUITestCase {
                       "Naming step did not auto-focus the field / raise the keyboard")
         clearAndType(app.textFields[AccessibilityID.CreateTank.nameField], "Sir Bubbles")
 
+        tapButton(AccessibilityID.CreateTank.nameConfirm)
+        assertTankCreated()
+    }
+
+    /// **Start tank with no name asks for one rather than doing nothing.** The field opens empty,
+    /// with the creature's suggested name only as its placeholder, so this is one tap from where
+    /// every user starts - and Start tank is live, as the pickers' Continue is, so the line is
+    /// what stands between the user and a button that appears not to work.
+    func testStartTankWithNoNameAsksForOne() {
+        launch(onboardingSeen: true)
+        walkToNaming(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
+        XCTAssertFalse(element(AccessibilityID.CreateTank.nameValidation).exists,
+                       "The line must not be up before Start tank has refused anything")
+
+        tapButton(AccessibilityID.CreateTank.nameConfirm)
+
+        XCTAssertTrue(element(AccessibilityID.CreateTank.nameValidation).waitForExistence(timeout: 5),
+                      "Start tank with no name should say what it is waiting for")
+        XCTAssertFalse(element(AccessibilityID.Tank.root).exists, "A refused Start tank must not start a tank")
+
+        // Typing a name answers it.
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The keyboard should be up to answer it")
+        app.textFields[AccessibilityID.CreateTank.nameField].typeText("Ember")
+        XCTAssertTrue(element(AccessibilityID.CreateTank.nameValidation).waitForNonExistence(timeout: 5),
+                      "Typing a name should clear the line")
         tapButton(AccessibilityID.CreateTank.nameConfirm)
         assertTankCreated()
     }
@@ -139,6 +164,7 @@ final class CreateTankUITests: PixfinUITestCase {
     func testTankCreationPresentsNoPaywall() {
         launch(onboardingSeen: true)
         walkToNaming(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
+        typeName("Ember")
         tapButton(AccessibilityID.CreateTank.nameConfirm)
 
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5))
@@ -168,12 +194,21 @@ final class CreateTankUITests: PixfinUITestCase {
                       "Name field not shown", file: file, line: line)
     }
 
-    /// Walks the full flow and confirms with the prefilled name, then asserts creation.
+    /// Walks the full flow, names the creature and confirms, then asserts creation.
     private func createTank(theme: SpeciesTheme, journeyID: String, speciesID: String,
                             file: StaticString = #filePath, line: UInt = #line) {
         walkToNaming(theme: theme, journeyID: journeyID, speciesID: speciesID, file: file, line: line)
+        typeName("Pip", file: file, line: line)
         tapButton(AccessibilityID.CreateTank.nameConfirm)
         assertTankCreated(file: file, line: line)
+    }
+
+    /// Types `name` into the naming step's field, which opens empty - its suggestion is only a
+    /// placeholder - once the keyboard the step raises on arrival is up.
+    private func typeName(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
+                      "Naming step did not auto-focus the field / raise the keyboard", file: file, line: line)
+        clearAndType(app.textFields[AccessibilityID.CreateTank.nameField], name)
     }
 
     /// The tank is up once the flow confirms: the tab's root switches from the theme step to the

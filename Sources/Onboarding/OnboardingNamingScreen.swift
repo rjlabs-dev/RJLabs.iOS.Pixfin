@@ -8,10 +8,12 @@ import SwiftUI
 /// swimming in its own water, and the field its name goes in. A creature the reader has named
 /// is theirs, and from here on every page can say its name.
 ///
-/// **The field is the new-tank flow's** (`CompanionNameField`): prefilled with the species'
-/// name, capped at 32 characters with the counter under it, wrapping rather than
-/// scrolling, and Return reading Done and taking the keyboard down. The reducer does the
-/// rest (`OnboardingFeature.enforceNameLimit`, `committedCompanionName`).
+/// **The field is the new-tank flow's** (`CompanionNameField`): empty, with the creature's
+/// suggested name greyed out in it ("Pip" for a guppy), capped at 32 characters with the
+/// counter under it, wrapping rather than scrolling, and Return reading Done and taking
+/// the keyboard down. Continue waits for a name to be typed, as the question pages wait
+/// for an answer. The reducer does the rest (`OnboardingFeature.enforceNameLimit`,
+/// `committedCompanionName`).
 ///
 /// **The creature is out of its tank.** It is the adult the carousel drew, at the size the
 /// carousel drew it at, floating in the page's water - the water its carousel tank was drawn
@@ -99,7 +101,9 @@ struct OnboardingNamingScreen: View {
 
                     CompanionNameField(
                         name: $name,
-                        placeholder: Text("Onboarding.Naming.Placeholder", bundle: .module),
+                        label: Text("Onboarding.Naming.Placeholder", bundle: .module),
+                        prompt: companion?.suggestedNameText
+                            ?? Text("Onboarding.Naming.Placeholder", bundle: .module),
                         focus: isNameFocused,
                         fieldAccessibilityID: AccessibilityID.Onboarding.namingField,
                         counterAccessibilityID: AccessibilityID.Onboarding.namingCounter

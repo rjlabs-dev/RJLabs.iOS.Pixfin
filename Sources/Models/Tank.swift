@@ -73,15 +73,17 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     /// is a user-facing budget: an emoji, a flag or an accented letter costs the
     /// user one character on screen, so it must cost one here.
     ///
-    /// **32 is bounded from below, not chosen freely.** The naming field is
+    /// **32 was bounded from below when it was set.** The naming field was then
     /// prefilled with the species' localized display name, and the longest of
     /// those across the nine shipped locales is 25 Characters (German
     /// "Pfauen-Fangschreckenkrebs", with Portuguese "Tubarão-de-pontas-negras"
-    /// and Spanish "Tiburón de puntas negras" at 24). A limit at or under that
-    /// would hand the user a prefill that had already been cut. 32 clears it
-    /// with room while staying short enough that the clamped canvases - the
-    /// tank's top row, the watch complication, the widget - show a real name
-    /// rather than an ellipsis.
+    /// and Spanish "Tiburón de puntas negras" at 24), so a limit at or under that
+    /// would have handed the user a prefill already cut. The field opens empty
+    /// now, with a short suggested name as its placeholder, and tanks named
+    /// before that keep their species names - so the bound still holds for them,
+    /// and 32 still stays short enough that the clamped canvases - the tank's top
+    /// row, the watch complication, the widget - show a real name rather than an
+    /// ellipsis.
     ///
     /// Enforced in the two reducers rather than on the `TextField`s, so a paste
     /// is bounded as well as typing, and so the rule is unit-testable. It is

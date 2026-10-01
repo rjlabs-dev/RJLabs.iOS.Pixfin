@@ -120,9 +120,9 @@ public enum AccessibilityID {
         /// the water between two tanks chooses nothing but stops the row for good.
         public static let companionCarousel = "onboarding.companion.carousel"
 
-        /// The naming page's name field, prefilled with the chosen creature's species name,
-        /// and the "12/32" counter under it. The page's Continue is the shell's
-        /// (`continueButton`), disabled while the name is blank.
+        /// The naming page's name field, which opens empty with the chosen creature's
+        /// suggested name as its placeholder, and the "12/32" counter under it. The page's
+        /// Continue is the shell's (`continueButton`), disabled while the name is blank.
         public static let namingField = "onboarding.naming.field"
         public static let namingCounter = "onboarding.naming.counter"
 
@@ -251,8 +251,13 @@ public enum AccessibilityID {
         /// The line shown when Continue is tapped with no creature chosen.
         public static let speciesValidation = "create-tank.species.validation"
 
+        /// The naming step's name field, which opens empty with the creature's suggested
+        /// name as its placeholder.
         public static let nameField = "create-tank.name.field"
         public static let nameConfirm = "create-tank.name.confirm"
+        /// The line shown when Start tank is refused for a blank name - tapped, or reached
+        /// through the colour-morph sheet's Raise this one.
+        public static let nameValidation = "create-tank.name.validation"
         /// The colour-morph offer row on the naming step. Absent when the
         /// species has no morph, or its art has not shipped.
         public static let morphRow = "create-tank.morph.row"

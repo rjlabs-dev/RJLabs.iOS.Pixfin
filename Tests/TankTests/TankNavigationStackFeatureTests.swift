@@ -212,12 +212,16 @@ struct TankNavigationStackFeatureTests {
     /// tank button, asking somebody who has just paid to confirm again.
     @Test("morphOffer .applied → records the pick and starts the tank on it")
     func appliedMorphStartsTheTank() async {
-        var initial = TankNavigationStackFeature.State()
-        initial.path.append(.creatureNaming(CreatureNamingFeature.State(
+        // Named first: the field opens empty, and a confirm with no name is refused (the test
+        // below). A user who typed a name and then chose a morph starts the tank on that tap.
+        var naming = CreatureNamingFeature.State(
             theme: .freshwater,
             journey: Self.freshwaterDrift,
             species: Self.goldfish
-        )))
+        )
+        naming.creatureName = "Goldie"
+        var initial = TankNavigationStackFeature.State()
+        initial.path.append(.creatureNaming(naming))
         initial.tank.morphOffer = MorphOfferFeature.State(
             species: Self.goldfish,
             variants: Self.goldfishMorphs,
@@ -247,15 +251,18 @@ struct TankNavigationStackFeatureTests {
     /// The auto-confirm goes through the child's own `confirmTapped`, so the
     /// guard that already refuses a blank name refuses this too - and it is the
     /// only thing standing between a morph tap and a nameless tank, since the
-    /// user can open the sheet before typing anything.
-    @Test("morphOffer .applied with a blank name → records the pick, starts nothing")
+    /// user can open the sheet before typing anything. The field opens empty, so
+    /// this is the ordinary path for a user who chose the morph first: the refusal
+    /// raises the step's line and asks for the keyboard back, so they land on the
+    /// field they still have to fill in.
+    @Test("morphOffer .applied with a blank name → records the pick, starts nothing, asks for a name")
     func appliedMorphWithoutANameStaysPut() async {
-        var naming = CreatureNamingFeature.State(
+        let naming = CreatureNamingFeature.State(
             theme: .freshwater,
             journey: Self.freshwaterDrift,
             species: Self.goldfish
         )
-        naming.creatureName = ""
+        #expect(naming.creatureName.isEmpty, "the field opens empty")
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.creatureNaming(naming))
         initial.tank.morphOffer = MorphOfferFeature.State(
@@ -275,10 +282,10 @@ struct TankNavigationStackFeatureTests {
         // prove is never reached and the assertion holds for the wrong reason.
         await store.skipReceivedActions()
         #expect(store.state.path.count == 1, "no name, no tank - the user stays where they are")
-        #expect(
-            store.state.path[id: namingID, case: \.creatureNaming]?.chosenVariantID == "sarasa",
-            "the morph they paid for is still recorded, waiting on a name"
-        )
+        let step = store.state.path[id: namingID, case: \.creatureNaming]
+        #expect(step?.chosenVariantID == "sarasa", "the morph they chose is still recorded, waiting on a name")
+        #expect(step?.nameMissing == true, "the step says what it waits for")
+        #expect(step?.nameRequests == 1, "and asks for the keyboard back")
     }
 
     // MARK: - Journey step
@@ -403,7 +410,8 @@ struct TankNavigationStackFeatureTests {
         let tank = try #require(store.state.tank.currentTank, "the tank is running when the cover comes down")
         #expect(tank.companionSpecies == Self.octopus)
         #expect(tank.journeyID == Self.moonlitReef, "the water its tank swam in on the carousel, not the theme's default")
-        #expect(tank.companionName == Self.octopus.defaultCompanionName, "the naming step's own prefill, since there is no naming step")
+        #expect(tank.companionName == Self.octopus.defaultCompanionName, "the name the naming step suggests, since there is no naming step")
+        #expect(tank.companionName == Self.octopus.suggestedName, "a pet name, never the species' own")
         #expect(tank.variantID == nil, "the choice is a species, so the creature starts in its own colouring")
         #expect(!tank.isCompleted)
 

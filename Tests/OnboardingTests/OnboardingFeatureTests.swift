@@ -2507,7 +2507,7 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "jellyfish"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "jellyfish")
             }
-            $0.companionName = Self.jellyfish.defaultCompanionName
+            // The naming page opens on an empty field, with the jellyfish's suggestion in it.
             $0.step = .naming
         }
         await store.send(.binding(.set(\.companionName, "Pip"))) { $0.companionName = "Pip" }
@@ -2663,7 +2663,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingCompanionChosen, properties: [
                 .chosenSpeciesId: .string("jellyfish"), .position: .int(1), .isReplay: .bool(false),
             ])),
-            .track(.init(id: .onboardingCompanionNamed, properties: [.renamed: .bool(true), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCompanionNamed, properties: [.usedSuggestion: .bool(false), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("meet"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("goal"), .answerCount: .int(1), .isReplay: .bool(false),
@@ -2808,8 +2808,7 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "poison-frog"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "poison-frog")
             }
-            // The naming page opens on the creature's own name, ready to keep or change.
-            $0.companionName = Self.poisonFrog.defaultCompanionName
+            // The naming page opens on an empty field, for the reader to name the frog.
             $0.step = .naming
         }
 
@@ -2890,7 +2889,6 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "betta"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
             }
-            $0.companionName = Self.betta.defaultCompanionName
             $0.step = .naming
         }
         await store.send(.backTapped) {
@@ -2953,8 +2951,9 @@ struct OnboardingFeatureTests {
 
     /// Continue keeps the name the field shows, trimmed - it is what a purchase starts the tank under
     /// and what every later page says - and reports that it was kept, with whether it is the
-    /// reader's own. The name itself never rides the event: it is the reader's own text.
-    @Test("Continue keeps the name, trimmed, and moves on; reports that the reader renamed it, never the name")
+    /// suggestion the empty field showed. The name itself never rides the event: it is the reader's
+    /// own text.
+    @Test("Continue keeps the name, trimmed, and moves on; reports whether it is the suggestion, never the name")
     func namingContinueKeepsTheName() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.namingPage(Self.jellyfish, name: "  Pip  ")) {
@@ -2970,30 +2969,32 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         #expect(await recorder.commands == [
-            .track(.init(id: .onboardingCompanionNamed, properties: [.renamed: .bool(true), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCompanionNamed, properties: [.usedSuggestion: .bool(false), .isReplay: .bool(false)])),
         ])
     }
 
-    /// The field opens on the species' own name, so keeping it is one tap - and it is still a
-    /// name kept, just not a renaming.
-    @Test("keeping the species' own name keeps it and reports renamed false")
-    func namingContinueWithTheSpeciesName() async {
+    /// The field opens empty, with the creature's suggested name greyed out in it. A reader who
+    /// types the suggestion out has taken it, whatever its case, and that is what the event says:
+    /// whether the suggestions are names people keep.
+    @Test("typing the suggestion out keeps it and reports used_suggestion true")
+    func namingContinueWithTheSuggestion() async throws {
         let recorder = RecordingAnalyticsProvider()
-        let name = Self.jellyfish.defaultCompanionName
-        let store = TestStore(initialState: Self.namingPage(Self.jellyfish, name: name)) {
+        let suggestion = try #require(Self.jellyfish.suggestedName)
+        let typed = suggestion.lowercased()
+        let store = TestStore(initialState: Self.namingPage(Self.jellyfish, name: typed)) {
             OnboardingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.continueTapped) {
-            $0.$profile.withLock { $0.companionName = name }
+            $0.$profile.withLock { $0.companionName = typed }
             $0.step = .meet
         }
 
         await store.finish()
         #expect(await recorder.commands == [
-            .track(.init(id: .onboardingCompanionNamed, properties: [.renamed: .bool(false), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCompanionNamed, properties: [.usedSuggestion: .bool(true), .isReplay: .bool(false)])),
         ])
     }
 
@@ -3067,10 +3068,12 @@ struct OnboardingFeatureTests {
         await store.finish()
     }
 
-    /// The species' name is a seed the app supplied, so it follows the creature: a reader who
-    /// kept a betta, went back and chose a goldfish meets "Goldfish" in the field.
-    @Test("choosing another creature re-seeds a name the reader never changed")
-    func anotherCompanionReseedsTheSpeciesName() async {
+    /// Nothing is named for the reader: the field is empty when the companion page leads on to
+    /// it, and stays empty when they go back and choose another creature. The placeholder
+    /// follows the creature, since it is the creature's suggestion; the field holds only what the
+    /// reader typed.
+    @Test("choosing another creature leaves an empty field empty")
+    func anotherCompanionLeavesTheFieldEmpty() async {
         var initial = OnboardingFeature.State(startingOn: .companion)
         initial.companion = Self.betta
         let store = TestStore(initialState: initial) {
@@ -3084,9 +3087,9 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "betta"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
             }
-            $0.companionName = Self.betta.defaultCompanionName
             $0.step = .naming
         }
+        #expect(store.state.companionName == "")
         await store.send(.backTapped) {
             $0.step = .companion
             $0.moveDirection = .back
@@ -3097,10 +3100,10 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "goldfish"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "goldfish")
             }
-            $0.companionName = Self.goldfish.defaultCompanionName
             $0.step = .naming
             $0.moveDirection = .forward
         }
+        #expect(store.state.companionName == "")
 
         await store.finish()
     }
@@ -3121,7 +3124,6 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "betta"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
             }
-            $0.companionName = Self.betta.defaultCompanionName
             $0.step = .naming
         }
         await store.send(.binding(.set(\.companionName, "Pip"))) { $0.companionName = "Pip" }
@@ -3144,8 +3146,8 @@ struct OnboardingFeatureTests {
     }
 
     /// A tour relaunched after its naming page opens with the name the reader kept, as the
-    /// companion page opens on the creature they chose; one relaunched before it opens on the
-    /// creature's own name.
+    /// companion page opens on the creature they chose; one relaunched before it opens on an
+    /// empty field.
     @Test("a tour opened on a profile holding a name opens its naming page on that name")
     func storedNameIsTheReadersOwn() {
         @Shared(.onboardingProfile) var profile: OnboardingProfile
@@ -3157,41 +3159,34 @@ struct OnboardingFeatureTests {
         #expect(OnboardingFeature.State().companionName == "Ember")
 
         $profile.withLock { $0.companionName = nil }
-        #expect(OnboardingFeature.State().companionName == Self.betta.defaultCompanionName)
+        #expect(OnboardingFeature.State().companionName == "")
     }
 
-    /// The companion page's Continue keeps the creature and only the naming page's keeps the
-    /// name, so the answers can hold one creature and another's species name. That name is a
-    /// seed the creature it came with left behind, and the field opens on the kept creature's own
-    /// instead. A name of the reader's own is theirs, whatever creature it goes to.
-    @Test("a tour opened on a profile holding another creature's species name opens its field on the kept creature's own")
-    func anotherCreaturesSeedGivesWay() {
+    /// Every name the answers hold was typed by the reader, so a tour reopens on it as it is,
+    /// whatever creature it went to - another creature's species name included. While the field
+    /// opened filled in with the species' name, a kept species name could be a seed the creature
+    /// before had left behind, and the tour cleared it; with nothing seeded there is nothing left
+    /// behind to clear.
+    @Test("a tour opened on a profile holding a name opens on it as it is, whatever creature it holds")
+    func storedNameOpensAsItIs() {
         @Shared(.onboardingProfile) var profile: OnboardingProfile
         $profile.withLock {
             $0.companionSpeciesID = "jellyfish"
             $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "jellyfish")
-            $0.companionName = Self.guppy.defaultCompanionName
+            $0.companionName = Self.guppy.displayName
         }
-        #expect(OnboardingFeature.State().companionName == Self.jellyfish.defaultCompanionName)
-
-        $profile.withLock { $0.companionName = Self.jellyfish.defaultCompanionName }
-        #expect(OnboardingFeature.State().companionName == Self.jellyfish.defaultCompanionName)
+        #expect(OnboardingFeature.State().companionName == Self.guppy.displayName)
 
         $profile.withLock { $0.companionName = "Pip" }
         #expect(OnboardingFeature.State().companionName == "Pip")
-
-        // With no creature kept - one the carousel no longer carries - a species name is still a
-        // seed left behind, and the field opens empty for the companion page to seed.
-        #expect(OnboardingFeature.State.openingName(kept: Self.guppy.defaultCompanionName, companion: nil) == "")
-        #expect(OnboardingFeature.State.openingName(kept: "Pip", companion: nil) == "Pip")
     }
 
-    /// The bug the rule above fixes, walked through: the guppy kept under its own name, then the
-    /// jellyfish chosen in its place, and the tour closed before the naming page kept a name for
-    /// it. Reopened, it used to name the jellyfish "Guppy", since the companion page's re-seeding
-    /// takes only the seed of the creature it replaces and the answers no longer held the guppy.
-    @Test("a tour closed after choosing another creature and reopened names the creature it kept, not the one before")
-    func reopenedTourNamesTheKeptCreature() async {
+    /// The companion page's Continue keeps the creature and only the naming page's keeps the
+    /// name, so a reader who named the guppy, went back, chose the jellyfish and closed the tour
+    /// before naming it reopens on the jellyfish and the name they typed - as they would have met
+    /// it had they stayed.
+    @Test("a tour closed after choosing another creature and reopened opens on the name the reader typed")
+    func reopenedTourKeepsTheTypedName() async {
         var initial = OnboardingFeature.State(startingOn: .companion)
         initial.companion = Self.guppy
         let store = TestStore(initialState: initial) {
@@ -3205,11 +3200,11 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "guppy"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "guppy")
             }
-            $0.companionName = Self.guppy.defaultCompanionName
             $0.step = .naming
         }
+        await store.send(.binding(.set(\.companionName, "Pip"))) { $0.companionName = "Pip" }
         await store.send(.continueTapped) {
-            $0.$profile.withLock { $0.companionName = Self.guppy.defaultCompanionName }
+            $0.$profile.withLock { $0.companionName = "Pip" }
             $0.step = .meet
         }
         await store.send(.backTapped) {
@@ -3223,17 +3218,16 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "jellyfish"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "jellyfish")
             }
-            $0.companionName = Self.jellyfish.defaultCompanionName
             $0.step = .naming
             $0.moveDirection = .forward
         }
         await store.finish()
         // Closed here, before the naming page kept a name for the jellyfish.
-        #expect(store.state.profile.companionName == Self.guppy.defaultCompanionName)
+        #expect(store.state.profile.companionName == "Pip")
 
         let reopened = OnboardingFeature.State()
         #expect(reopened.companion == Self.jellyfish)
-        #expect(reopened.companionName == Self.jellyfish.defaultCompanionName)
+        #expect(reopened.companionName == "Pip")
     }
 
     /// The companion answers a tap and a double tap as the tank's creature does, and the touches
@@ -3301,7 +3295,7 @@ struct OnboardingFeatureTests {
             companionName: name
         ))
         state.companion = companion
-        state.companionName = name ?? companion.defaultCompanionName
+        state.companionName = name ?? ""
         return state
     }
 

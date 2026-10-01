@@ -5,6 +5,7 @@ import ComposableArchitecture
 import Foundation
 import Models
 import Sharing
+import SharedUI
 import Testing
 
 @testable import ThemePicker
@@ -61,30 +62,32 @@ struct CreatureNamingFeatureTests {
 
     // MARK: - State.init
 
-    @Test("init defaults creatureName to the species display name (capitalized); canConfirm true")
-    func initDefaultsNameToSpeciesDisplayName() {
+    /// The field opens empty, with the species' suggested name as its placeholder, and the
+    /// user types the name. It used to open filled in with the species' display name, which
+    /// made "Goldfish" the name of every creature nobody renamed.
+    @Test("init opens on an empty field, so Start tank waits for a name; the placeholder is the suggestion")
+    func initOpensOnAnEmptyField() {
         let state = CreatureNamingFeature.State(
             theme: .freshwater,
             journey: Self.journey,
             species: Self.goldfish
         )
         #expect(Self.goldfish.id == "goldfish")
-        #expect(state.creatureName == "Goldfish")
-        #expect(state.canConfirm)
+        #expect(state.creatureName == "")
+        #expect(!state.canConfirm)
+        #expect(!state.nameMissing, "nothing has been refused yet")
+        #expect(state.nameRequests == 0)
+        // A pet name, never the animal's word for itself.
+        #expect(Self.goldfish.suggestedName == "Nugget")
 
-        // A multi-word species defaults to the catalog's display name verbatim
-        // ("Giant squid"), never the raw kebab id ("giant-squid"). Sentence
-        // case is the convention across all 19 multi-word English names, so
-        // do not "restore" the title case: it was corrected deliberately, and
-        // title-casing a localized name would mangle the other eight locales.
         let squid = BundledSpeciesRepository().species(id: "giant-squid")!
         let squidState = CreatureNamingFeature.State(
             theme: .deepSea,
             journey: BundledJourneyRepository().defaultJourney(for: .deepSea),
             species: squid
         )
-        #expect(squid.id == "giant-squid")
-        #expect(squidState.creatureName == "Giant squid")
+        #expect(squidState.creatureName == "")
+        #expect(squid.suggestedName == "Kraken")
     }
 
     // MARK: - onLoad
@@ -127,15 +130,42 @@ struct CreatureNamingFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("clearing the name binding leaves canConfirm false")
+    @Test("clearing the name binding leaves canConfirm false and raises no line by itself")
     func bindingClearedNameDisablesConfirm() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(Self.makeState(), recorder: recorder)
+        let store = Self.makeStore(Self.makeState(name: "Goldie"), recorder: recorder)
 
         await store.send(.binding(.set(\.creatureName, ""))) {
             $0.creatureName = ""
         }
         #expect(!store.state.canConfirm)
+        // The line answers a refused Start tank, never an edit.
+        #expect(!store.state.nameMissing)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// A name typed answers the line, as a choice clears the pickers' line - and only a
+    /// name: spaces leave it up, since Start tank would refuse them too.
+    @Test("typing a name after a refused Start tank takes the line down; spaces leave it up")
+    func typingANameClearsTheLine() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.makeState()
+        state.nameMissing = true
+        state.nameRequests = 1
+        let store = Self.makeStore(state, recorder: recorder)
+
+        await store.send(.binding(.set(\.creatureName, "   "))) {
+            $0.creatureName = "   "
+        }
+        #expect(store.state.nameMissing)
+
+        await store.send(.binding(.set(\.creatureName, "Goldie"))) {
+            $0.creatureName = "Goldie"
+            $0.nameMissing = false
+        }
 
         await store.finish()
         let recorded = await recorder.commands
@@ -267,31 +297,10 @@ struct CreatureNamingFeatureTests {
                     .speciesId: .string("goldfish"),
                     .journeyId: .string(Self.journey.id),
                     .isPremium: .bool(false),
+                    .usedSuggestion: .bool(false),
                 ]
             )),
         ])
-    }
-
-    @Test("every species display name fits the limit, so no prefill arrives pre-cut")
-    func everySpeciesPrefillFitsTheLimit() {
-        // The bound that decides the constant. The naming field is seeded with
-        // the species' display name, so a limit at or under the longest of those
-        // would hand the user a name already truncated.
-        //
-        // This covers the PROCESS locale only - `displayName` resolves through
-        // `Bundle.module.localizedString`, which reads the preferred
-        // localization, and a test process runs English. The real bound is the
-        // cross-locale maximum, measured at 25 Characters when the limit was
-        // set: German "Pfauen-Fangschreckenkrebs", then Portuguese
-        // "Tubarão-de-pontas-negras" and Spanish "Tiburón de puntas negras" at
-        // 24. Re-measure across the catalogs when adding a species whose name is
-        // long in any locale; this test only catches the English half of that.
-        for species in BundledSpeciesRepository().allSpecies() {
-            #expect(
-                species.displayName.count <= Tank.companionNameMaxLength,
-                "\(species.id) prefills \(species.displayName.count) Characters, over the limit"
-            )
-        }
     }
 
     // MARK: - Colour morph offer
@@ -553,6 +562,7 @@ struct CreatureNamingFeatureTests {
                     // is reportable before a tank exists to carry its id.
                     .journeyId: .string(Self.journey.id),
                     .isPremium: .bool(false),
+                    .usedSuggestion: .bool(false),
                 ]
             )),
         ])
@@ -588,6 +598,7 @@ struct CreatureNamingFeatureTests {
                     .speciesId: .string("goldfish"),
                     .journeyId: .string(Self.journey.id),
                     .isPremium: .bool(true),
+                    .usedSuggestion: .bool(false),
                 ]
             )),
         ])
@@ -617,22 +628,144 @@ struct CreatureNamingFeatureTests {
                     .speciesId: .string("goldfish"),
                     .journeyId: .string(Self.journey.id),
                     .isPremium: .bool(false),
+                    .usedSuggestion: .bool(false),
                 ]
             )),
         ])
     }
 
-    @Test("confirmTapped with a blank name is a no-op; emits nothing and does not track")
-    func confirmTappedBlankNameIsNoop() async {
+    /// Start tank is live, as the pickers' Continue is: a blank name is where every user
+    /// starts, so a refused tap says what it waits for - and counts, because the count is
+    /// the price of the field no longer opening filled in.
+    @Test("confirmTapped with a blank name raises the line and asks for the keyboard; emits nothing; tracks the refusal", arguments: ["", "   "])
+    func confirmTappedBlankNameRaisesTheLine(name: String) async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(Self.makeState(name: "   "), recorder: recorder)
+        let store = Self.makeStore(Self.makeState(name: name), recorder: recorder)
 
-        // canConfirm is false, so the reducer guards out before sending the
-        // delegate and the analytics closure returns no commands.
-        await store.send(.confirmTapped)
+        await store.send(.confirmTapped) {
+            $0.nameMissing = true
+            $0.nameRequests = 1
+        }
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [])
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerConfirmBlocked,
+                properties: [
+                    .theme:     .string("freshwater"),
+                    .speciesId: .string("goldfish"),
+                    .journeyId: .string(Self.journey.id),
+                    .isPremium: .bool(false),
+                ]
+            )),
+        ])
+    }
+
+    /// A second refusal with the line already up still asks for the keyboard: the morph
+    /// row takes it down, and a refusal through its sheet would otherwise leave the user
+    /// reading the line with nothing to answer it with.
+    @Test("a second refusal counts again, so the keyboard comes back each time")
+    func secondRefusalCountsAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(Self.makeState(), recorder: recorder)
+
+        await store.send(.confirmTapped) {
+            $0.nameMissing = true
+            $0.nameRequests = 1
+        }
+        await store.send(.confirmTapped) {
+            $0.nameRequests = 2
+        }
+
+        await store.finish()
+    }
+
+    /// The morph sheet's Raise this one confirms this step for the user, and can be tapped
+    /// before anything is typed. The refusal keeps the morph and carries it, which is what
+    /// says the sheet was the tap that met the empty field.
+    @Test("a refusal with a morph chosen keeps the morph and reports it")
+    func refusalWithAMorphCarriesIt() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.makeState()
+        state.offers = [CreatureVariant(id: "sarasa", speciesID: "goldfish")]
+        state.reduce(chosenVariantID: "sarasa")
+        let store = Self.makeStore(state, recorder: recorder)
+
+        await store.send(.confirmTapped) {
+            $0.nameMissing = true
+            $0.nameRequests = 1
+        }
+        #expect(store.state.confirmedVariantID == "sarasa")
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerConfirmBlocked,
+                properties: [
+                    .theme:     .string("freshwater"),
+                    .speciesId: .string("goldfish"),
+                    .journeyId: .string(Self.journey.id),
+                    .isPremium: .bool(false),
+                    .variantId: .string("sarasa"),
+                ]
+            )),
+        ])
+    }
+
+    /// Whether the suggestions are names people keep: the suggestion typed out, in any
+    /// case, counts as taking it. The name itself never rides the event.
+    @Test("confirming the suggestion typed out reports used_suggestion true")
+    func confirmingTheSuggestionReportsIt() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(Self.makeState(name: "nugget"), recorder: recorder)
+
+        await store.send(.confirmTapped)
+        await store.receive(\.delegate, .confirmed(
+            theme: .freshwater,
+            journey: Self.journey,
+            species: Self.goldfish,
+            name: "nugget",
+            variantID: nil
+        ))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerConfirmed,
+                properties: [
+                    .theme:     .string("freshwater"),
+                    .speciesId: .string("goldfish"),
+                    .journeyId: .string(Self.journey.id),
+                    .isPremium: .bool(false),
+                    .usedSuggestion: .bool(true),
+                ]
+            )),
+        ])
+    }
+
+    /// The line goes down with the step it was raised on. Unreachable from the field, which
+    /// takes it down as a name is typed, but a confirm that keeps a name never leaves it up.
+    @Test("a confirm that keeps a name takes a line left up down with it")
+    func confirmClearsTheLine() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.makeState(name: "Goldie")
+        state.nameMissing = true
+        let store = Self.makeStore(state, recorder: recorder)
+
+        await store.send(.confirmTapped) {
+            $0.nameMissing = false
+        }
+        await store.receive(\.delegate, .confirmed(
+            theme: .freshwater,
+            journey: Self.journey,
+            species: Self.goldfish,
+            name: "Goldie",
+            variantID: nil
+        ))
+
+        await store.finish()
     }
 }

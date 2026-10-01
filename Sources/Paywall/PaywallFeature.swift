@@ -418,7 +418,7 @@ public struct PaywallFeature {
         /// The name the tour gave `chosenSpecies` on its naming page, handed back with
         /// the choice in `Outcome` so the tank a purchase starts carries it. `nil` for a
         /// creature chosen here, on the carousel, which nobody has named yet: its tank
-        /// starts under its species name.
+        /// starts under the pet name its species suggests (`Species.defaultCompanionName`).
         ///
         /// The two trial pages say it, and so does the reminder a free week's purchase queues.
         /// Never reported - it is the reader's own text.
@@ -1087,8 +1087,8 @@ public struct PaywallFeature {
     /// The time of day is the tour's walk time, read from its answers - 10:00 for a reader it
     /// never asked, or who said the time changes day to day. The name is the one the tank the
     /// purchase starts will carry (`Outcome.chosenName`), and nothing for a creature nobody
-    /// named: that tank starts under its species name, which the reminder cannot put in a
-    /// sentence.
+    /// named: that tank starts under the pet name its species suggests, which the reader never
+    /// gave it, so the reminder speaks of "your companion" as the pages before the purchase did.
     static func trialReminder(
         endingAt trialEnd: Date,
         name: String?,

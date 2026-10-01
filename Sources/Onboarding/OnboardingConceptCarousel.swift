@@ -255,8 +255,8 @@ struct OnboardingConceptSample: Sendable {
     }
 
     /// The first slide's tank: page one's betta in Quiet Pond's water, carrying the steps it has
-    /// seen - 50,750 of 60,000, a stage short of grown - and today's walk. Unnamed, so it carries its
-    /// species' name, as a creature the reader never renamed does.
+    /// seen - 50,750 of 60,000, a stage short of grown - and today's walk. Unnamed, so the screen
+    /// draws it under the name its species suggests, as a creature nobody named carries.
     var tank: WatchTankSnapshot {
         guard let species = OnboardingShowcase.pageOneSpecies else { return .empty }
         let journeys = BundledJourneyRepository()

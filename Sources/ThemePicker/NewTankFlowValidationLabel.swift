@@ -1,17 +1,18 @@
 import SharedUI
 import SwiftUI
 
-/// The line a picker step shows when Continue is tapped with nothing chosen.
+/// The line a new-tank step shows when its button is tapped with nothing chosen.
 ///
-/// The theme, scene and creature steps all open on no selection, so each needs a
-/// way to say what Continue is waiting for. One view rather than a copy per bar,
-/// on the quick-stat pills' rule: surfaces showing the same thing should be one
-/// object seen three times, not three copies free to drift.
+/// The theme, scene and creature steps all open on no selection, and the naming
+/// step on an empty field, so each needs a way to say what its button is waiting
+/// for. One view rather than a copy per bar, on the quick-stat pills' rule:
+/// surfaces showing the same thing should be one object seen four times, not four
+/// copies free to drift.
 ///
-/// The naming step is the one that has none, and it is not an oversight: its
-/// field arrives prefilled with the species name, so its rule is "not empty"
-/// rather than "not chosen", and a disabled Confirm is the right answer to a
-/// field the user emptied themselves.
+/// The naming step had none while its field arrived filled in with the species'
+/// name, when a disabled Start tank was the right answer to a field the user had
+/// emptied themselves. The field opens empty now, with a suggested name as its
+/// placeholder, which puts that step where the pickers are.
 ///
 /// **It sits inside the pinned bar, above the button**, which is also where the
 /// paywall puts its own feedback line - the only other inline message in the

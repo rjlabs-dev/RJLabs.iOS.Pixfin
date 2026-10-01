@@ -178,12 +178,13 @@ struct OnboardingConceptTankScreen: View {
         .sceneOverlayBackdrop(journeyID: journeyID)
     }
 
-    /// The species' name, which an unnamed creature carries on its tank, and the chevron that
-    /// says it opens the creature's sheet.
+    /// The name the species suggests, which an unnamed creature carries on its tank
+    /// (`Species.defaultCompanionName`), and the chevron that says it opens the creature's sheet.
+    /// The species' own name only for one with no suggestion.
     private var name: some View {
         HStack(spacing: 4) {
             if let species {
-                species.displayNameText
+                (species.suggestedNameText ?? species.displayNameText)
                     .font(.headline)
                     .sceneOverlayForegroundStyle()
                     .lineLimit(1)
@@ -282,9 +283,9 @@ struct OnboardingConceptTankScreen: View {
             .sceneOverlayForegroundStyle(secondary: !walk.isMet)
     }
 
-    /// "Keep it up and Betta finishes growing tomorrow."
+    /// "Keep it up and Ember finishes growing tomorrow.", under the name the tank's top row draws.
     private func projectionText(_ projection: DailyWalkProjection) -> Text {
-        let name = species?.displayNameText ?? Text(verbatim: "")
+        let name = species.map { $0.suggestedNameText ?? $0.displayNameText } ?? Text(verbatim: "")
         let when = whenText(daysFromToday: projection.daysFromToday)
         switch projection.milestone {
         case .nextStage:
@@ -1033,9 +1034,11 @@ private struct OnboardingConceptCompanionCard: View {
         .onboardingConceptCard()
     }
 
-    /// The name the reader gave the creature, or its species' name for one they never renamed.
+    /// The name the reader gave the creature, or for one nobody named the name its species
+    /// suggests, as on the tank: the species' own name only for one with no suggestion.
     private var nameText: Text {
-        companion.name.isEmpty ? companion.species.displayNameText : Text(verbatim: companion.name)
+        guard companion.name.isEmpty else { return Text(verbatim: companion.name) }
+        return companion.species.suggestedNameText ?? companion.species.displayNameText
     }
 
     /// A stage's disc over its caption.

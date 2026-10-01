@@ -366,7 +366,8 @@ public enum VideoShot: String, CaseIterable, Sendable {
     /// completion card reads as somebody's pet rather than a label.
     ///
     /// Only the species a take actually stars need an entry; anything else falls back to the
-    /// localized display name. "Sunny" matches the dev gallery roster's clownfish, so a clownfish
+    /// pet name its species suggests (`Species.defaultCompanionName`), localized. "Sunny" matches
+    /// the dev gallery roster's clownfish, so a clownfish
     /// take never introduces a second name for the creature the gallery already shows.
     public static func creatureName(for speciesID: String) -> String? {
         switch speciesID {

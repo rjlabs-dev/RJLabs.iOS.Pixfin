@@ -313,17 +313,18 @@ public struct OnboardingFeature {
         var companion: Species?
         /// What is in the naming page's field, which is what enables its Continue.
         ///
-        /// **Seeded with the chosen creature's species name** (`Species.defaultCompanionName`,
-        /// the new-tank flow's prefill), so Continue is one tap for a reader happy with it.
-        /// The companion page's Continue re-seeds it when the creature changes, unless the
-        /// reader typed a name of their own (`reseedCompanionName`).
+        /// **Empty until the reader types**, with the chosen creature's suggested name greyed
+        /// out as the field's placeholder (`Species.suggestedNameText`): nothing is named for
+        /// the reader, as nothing is chosen for them on the question pages. It used to be
+        /// seeded with the species' name, which made "Guppy" a name kept with one tap and
+        /// took re-seeding whenever the creature changed. A name the reader typed is theirs,
+        /// and stays whichever creature it goes to.
         ///
         /// **Held here until Continue, which writes it to the profile**, as every answer is.
         /// Bound to the field, so it can briefly hold what the field wrote before the reducer
         /// has made it into a name - past the cap, or with a newline - and `committedCompanionName`
         /// is what Continue keeps. A tour opened on a profile that already holds a name opens
-        /// with that name in the field, unless it is another creature's species name
-        /// (`openingName`).
+        /// with that name in the field.
         var companionName: String = ""
         /// The goals ticked on the goal page, which is what enables its Continue. Nothing is
         /// ticked for the reader.
@@ -445,7 +446,7 @@ public struct OnboardingFeature {
             self.advancesAfterErrorAlert = false
             self.showsCloseButton = showsCloseButton
             self.companion = profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
-            self.companionName = Self.openingName(kept: profile.companionName, companion: companion)
+            self.companionName = profile.companionName ?? ""
             self.goals = OnboardingSelection(profile.goals ?? [])
             self.activity = OnboardingSelection(profile.activity)
             self.obstacles = OnboardingSelection(profile.obstacles ?? [])
@@ -1096,16 +1097,15 @@ public struct OnboardingFeature {
                 case .companion:
                     // Disabled until a tank is chosen, and refused here as well.
                     guard let species = state.companion else { return .none }
-                    // Read before the write below: the creature the name field was seeded for.
-                    let previous = state.profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
                     // The companion and the water its carousel tank is drawn in, which
                     // is what the rest of the tour swims in and the tank the purchase
-                    // starts.
+                    // starts. The name field is left as it is: empty, with this creature's
+                    // suggestion in it, or holding a name the reader typed for whichever
+                    // creature they chose before.
                     state.$profile.withLock {
                         $0.companionSpeciesID = species.id
                         $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: species.id)
                     }
-                    state.reseedCompanionName(from: previous, to: species)
                     state.advance()
                     return .none
                 case .naming:
@@ -1567,8 +1567,9 @@ public struct OnboardingFeature {
                 // says the reader moved on with it.
                 //
                 // Continue on the naming page reports the name being kept, and only whether
-                // it is the species' own - never the name, which is the reader's own text.
-                // Guarded like the reducer, so a refused tap on a blank name records nothing.
+                // it is the suggestion the empty field showed - never the name, which is the
+                // reader's own text. Guarded like the reducer, so a refused tap on a blank
+                // name records nothing.
                 //
                 // Continue on the goal page reports the question and how many goals were
                 // ticked, never which: a weight goal is health data, and stays on the device.
@@ -1633,7 +1634,7 @@ public struct OnboardingFeature {
                 case .naming:
                     guard let name = state.committedCompanionName else { return [] }
                     return [Self.event(.onboardingCompanionNamed, state: state, [
-                        .renamed: .bool(name != state.companion?.defaultCompanionName),
+                        .usedSuggestion: .bool(state.companion?.isSuggestedName(name) ?? false),
                     ])]
                 case .goal:
                     guard state.goals.isAnswered else { return [] }
@@ -2753,7 +2754,7 @@ extension OnboardingFeature.State {
     }
 
     /// The creature the reader's walk reminder speaks for: the companion the tour kept, under
-    /// the name it kept or its species' own. `nil` before a companion is kept. No tank runs
+    /// the name it kept or the one its species suggests. `nil` before a companion is kept. No tank runs
     /// yet, so there is no next stage to state; the tank re-queues the reminder with one once
     /// the purchase starts it.
     var reminderCompanion: WalkReminderCompanion? {
@@ -2816,42 +2817,6 @@ extension OnboardingFeature.State {
     /// ticked on an earlier run of the tour, with no watch paired now, is not among them.
     var offeredPlacements: OnboardingSelection<OnboardingProfile.Placement> {
         placements.restricted(to: placementOptions)
-    }
-
-    /// Seeds the name field for the creature the companion page is keeping, when it replaces
-    /// `previous`.
-    ///
-    /// **A name the reader typed is theirs, and stays** whichever creature it goes to. The
-    /// species name is a seed the app supplied, so it follows the creature: a reader who
-    /// chose a betta, came back and chose a goldfish meets "Goldfish" in the field, not
-    /// "Betta". A blank field is no answer either, and takes the new seed.
-    mutating func reseedCompanionName(from previous: Species?, to species: Species) {
-        let current = companionName.trimmingCharacters(in: .whitespaces)
-        guard current.isEmpty || current == previous?.defaultCompanionName else { return }
-        companionName = species.defaultCompanionName
-    }
-
-    /// What the name field holds when the tour opens on the answers: `kept`, the name they hold,
-    /// or with none kept `companion`'s own species name, the seed its Continue would give it.
-    ///
-    /// **A kept name that is another creature's species name is a seed left behind, and gives
-    /// way to the kept creature's own.** The companion page's Continue keeps the creature and
-    /// only the naming page's keeps the name, so a tour that kept the guppy under "Guppy", then
-    /// chose the jellyfish and was closed before naming it, reopens on the jellyfish and "Guppy".
-    /// Taken as it was, that named the jellyfish "Guppy" on the naming page: the companion page
-    /// re-seeds only the seed of the creature it replaces (`reseedCompanionName`), and on the
-    /// reopened tour that creature is the jellyfish itself. A reader who really named their
-    /// jellyfish after another species loses the name to a tour reopened before the naming page,
-    /// which is far rarer than the seed it clears.
-    static func openingName(kept: String?, companion: Species?) -> String {
-        let seed = companion?.defaultCompanionName ?? ""
-        guard let kept else { return seed }
-        let name = kept.trimmingCharacters(in: .whitespaces)
-        guard
-            name != seed,
-            BundledSpeciesRepository().allSpecies().contains(where: { $0.defaultCompanionName == name })
-        else { return kept }
-        return seed
     }
 
     func makeResult() -> OnboardingFeature.OnboardingResult {

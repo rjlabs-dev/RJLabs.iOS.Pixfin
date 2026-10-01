@@ -15,9 +15,12 @@ import SwiftUI
 /// collapses the entire new-tank flow off the path and commits the new
 /// tank.
 ///
-/// The creature name defaults to the species display name verbatim (e.g.
-/// "Goldfish", "Giant squid" - `Species.defaultCompanionName`) so the Confirm
-/// button is reachable in one tap. The user is free to edit before tapping.
+/// **The field opens empty, with a suggested pet name as its placeholder** - "Nugget"
+/// for a goldfish, "Kraken" for a giant squid (`Species.suggestedNameText`) - and the
+/// user types the name. It used to open filled in with the species' display name so
+/// Start tank was one tap, which made "Goldfish" the name of every creature nobody
+/// renamed. Start tank stays live rather than disabled, as the three picker steps'
+/// Continue does, and a tap with no name raises a line saying what it waits for.
 ///
 /// `journey` is threaded through state (not currently rendered on the
 /// screen) so a future scene-preview header can read it without re-wiring.
@@ -31,7 +34,23 @@ public struct CreatureNamingFeature {
         public let theme: SpeciesTheme
         public let journey: Journey
         public let species: Species
-        var creatureName: String
+        /// What is in the name field: empty until the user types, with the species'
+        /// suggested name showing as its placeholder.
+        var creatureName: String = ""
+
+        /// Set when Start tank is refused for a blank name, cleared once the field holds
+        /// one. See `ThemePickerFeature.State.selectionMissing` for why this is a message
+        /// rather than a disabled button - and here a refusal also arrives without a tap
+        /// on Start tank at all: the colour-morph sheet's Raise this one confirms this step
+        /// on the user's behalf, and can be reached before anything is typed.
+        var nameMissing: Bool = false
+
+        /// Counts those refusals, so the view can put the keyboard back up on each one. A
+        /// count rather than a flag because a second refusal while the line is already up
+        /// has to move focus too: the morph row takes the keyboard down, and a refusal
+        /// through its sheet would otherwise leave the user looking at the line with no
+        /// keyboard to answer it.
+        var nameRequests: Int = 0
 
         /// Carried on the offer's impression event so the offer can be read per
         /// tank ordinal, and so subscribers can be separated from the users
@@ -65,14 +84,9 @@ public struct CreatureNamingFeature {
             self.theme = theme
             self.journey = journey
             self.species = species
-            // The same default the tank started from the paywall's choice is
-            // given outright, so a creature nobody named carries one name
-            // whichever way it arrived. Its doc has the casing and clamping
-            // rules.
-            self.creatureName = species.defaultCompanionName
             #if DEBUG
             // App Store "meet your fish" capture (02_Meet): show a chosen name rather than the
-            // species default, so the frame reads as a personalized creature. The naming
+            // empty field and its suggestion, so the frame reads as a personalized creature. The naming
             // ScrollView has no scroll-to-dismiss, so typing the name in the UI test would leave
             // the keyboard covering the Confirm CTA — prefilling here (under the same flag that
             // already suppresses auto-focus) keeps the frame clean and deterministic.
@@ -97,8 +111,16 @@ public struct CreatureNamingFeature {
             #endif
         }
 
-        var canConfirm: Bool {
-            !creatureName.trimmingCharacters(in: .whitespaces).isEmpty
+        var canConfirm: Bool { !committedName.isEmpty }
+
+        /// The name Start tank keeps: the field's text made into something a creature
+        /// name is allowed to be, then trimmed. Made here rather than trusted from the
+        /// field, because the field's own shortening lands a turn after the write and a
+        /// paste followed straight away by Start tank can outrun it. Shortened first, then
+        /// trimmed, so what is kept is what the field was showing rather than a longer
+        /// string trimmed down to the cap.
+        var committedName: String {
+            Tank.sanitizedCompanionName(creatureName).trimmingCharacters(in: .whitespaces)
         }
 
         /// The ordinal the tank about to be created will carry, matching what
@@ -115,6 +137,8 @@ public struct CreatureNamingFeature {
             hasher.combine(journey)
             hasher.combine(species)
             hasher.combine(creatureName)
+            hasher.combine(nameMissing)
+            hasher.combine(nameRequests)
             hasher.combine(offers)
             hasher.combine(chosenVariantID)
             hasher.combine(lifetimeTanksStarted)
@@ -215,6 +239,10 @@ public struct CreatureNamingFeature {
             // paths clamp defensively too: a paste followed immediately by
             // Confirm can outrun this.
             case .binding(\.creatureName):
+                // A name typed answers the line a refused Start tank raised, as a choice
+                // clears the pickers' line. Safe inline, unlike the shortening below: it
+                // writes the flag, never the value the field is in the middle of setting.
+                if state.canConfirm { state.nameMissing = false }
                 guard state.creatureName != Tank.sanitizedCompanionName(state.creatureName) else {
                     return .none
                 }
@@ -258,19 +286,25 @@ public struct CreatureNamingFeature {
                 )))
 
             case .confirmTapped:
-                guard state.canConfirm else { return .none }
-                // Clamped again here, not just trusted from the binding path:
-                // the shortening above lands a turn later, so a paste followed
-                // straight away by Confirm can commit before it runs. Prefix
-                // first, then trim, so the committed name is what the field was
-                // showing rather than a longer string trimmed down to the cap.
-                let trimmed = Tank.sanitizedCompanionName(state.creatureName)
-                    .trimmingCharacters(in: .whitespaces)
+                // Live rather than disabled, for the reason the pickers' Continue is: the
+                // field opens empty, so a blank name is where every user starts. A refusal
+                // says what it waits for and asks the view for the keyboard back - and it
+                // is also what the morph sheet's Raise this one meets when it arrives
+                // before a name, which records the morph and leaves the user here.
+                guard state.canConfirm else {
+                    state.nameMissing = true
+                    state.nameRequests += 1
+                    return .none
+                }
+                state.nameMissing = false
+                // `committedName`, not the field's text: the shortening above lands a
+                // turn later, so a paste followed straight away by Start tank can commit
+                // before it runs.
                 return .send(.delegate(.confirmed(
                     theme: state.theme,
                     journey: state.journey,
                     species: state.species,
-                    name: trimmed,
+                    name: state.committedName,
                     variantID: state.confirmedVariantID
                 )))
 
@@ -342,7 +376,6 @@ public struct CreatureNamingFeature {
                 ))]
 
             case .confirmTapped:
-                guard state.canConfirm else { return [] }
                 var props: [AnalyticsParameterId: AnalyticsValue] = [
                     .theme:     .string(state.theme.analyticsName),
                     .speciesId: .string(state.species.id),
@@ -353,10 +386,21 @@ public struct CreatureNamingFeature {
                     .isPremium: .bool(state.entitlement.isPremium),
                 ]
                 // Absent rather than empty when the creature is canonical - a
-                // blank string reads as its own variant in a breakdown.
+                // blank string reads as its own variant in a breakdown. On a refusal
+                // it is what says the morph sheet's Raise this one was the tap that
+                // met the empty field.
                 if let variantID = state.confirmedVariantID {
                     props[.variantId] = .string(variantID)
                 }
+                guard state.canConfirm else {
+                    // The price of the empty field, counted, as the pickers count
+                    // theirs. Never the name, which is the reader's own text - and
+                    // there is none to send.
+                    return [.track(.init(id: .themePickerConfirmBlocked, properties: props))]
+                }
+                // Whether the suggestions are names people keep. The name itself
+                // never rides the event.
+                props[.usedSuggestion] = .bool(state.species.isSuggestedName(state.committedName))
                 return [.track(.init(id: .themePickerConfirmed, properties: props))]
 
             default:
@@ -420,10 +464,14 @@ struct CreatureNamingScreenContent: View {
             header
             // The field and its counter are the ones the onboarding tour's naming page
             // draws too (`CompanionNameField`), so a creature is named under the same
-            // rules whichever way its tank starts.
+            // rules whichever way its tank starts. Empty, with the species' suggested
+            // name greyed out in it, and the descriptive label in its place for a
+            // species with no suggestion.
             CompanionNameField(
                 name: $store.creatureName,
-                placeholder: Text("ThemePicker.Naming.Placeholder", bundle: .module),
+                label: Text("ThemePicker.Naming.Placeholder", bundle: .module),
+                prompt: store.species.suggestedNameText
+                    ?? Text("ThemePicker.Naming.Placeholder", bundle: .module),
                 focus: $isNameFocused,
                 fieldAccessibilityID: AccessibilityID.CreateTank.nameField
             )
@@ -431,6 +479,17 @@ struct CreatureNamingScreenContent: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
+        .onChange(of: store.nameRequests) {
+            // Start tank was refused for a blank name, so the keyboard comes back up to
+            // answer the line it raised. Later than the arrival's beat, for the same reason:
+            // a refusal through the morph sheet lands the moment the sheet starts sliding
+            // away, and focus set mid-transition is dropped. A refusal from Start tank itself
+            // usually finds the field focused already, so the wait costs nothing there.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                isNameFocused = true
+            }
+        }
         .onAppear {
             #if DEBUG
             // Screenshot capture ("meet your fish" frame): skip the auto-focus so no keyboard
@@ -592,20 +651,31 @@ struct CreatureNamingConfirmBar: View {
     @Bindable var store: StoreOf<CreatureNamingFeature>
 
     var body: some View {
-        // Translucent clear-glass CTA over the water (the style owns the
-        // font / width / padding / white label).
-        Button {
-            store.send(.confirmTapped)
-        } label: {
-            Text("ThemePicker.CTA.Confirm", bundle: .module)
+        VStack(spacing: 10) {
+            if store.nameMissing {
+                NewTankFlowValidationLabel(
+                    key: "ThemePicker.Step.Naming.Validation.NoName",
+                    accessibilityID: AccessibilityID.CreateTank.nameValidation
+                )
+            }
+            // Translucent clear-glass CTA over the water (the style owns the
+            // font / width / padding / white label).
+            Button {
+                store.send(.confirmTapped)
+            } label: {
+                Text("ThemePicker.CTA.Confirm", bundle: .module)
+            }
+            // Accent-tinted, like every other CTA carrying the attention pulse. A clear
+            // capsule takes its colour from what is behind it, and behind this is the
+            // water - so the one control moving the screen forward ended up with no
+            // colour of its own. The two travel together now: if it pulses, it is tinted.
+            .glassButtonStyle(tint: .accentColor)
+            // Live rather than `.disabled`, as the three picker steps' Continue is. It was
+            // disabled while the field opened on the species' name, when a blank name was
+            // something only a user who cleared it could reach. The field opens empty now,
+            // so the button says what it waits for instead.
+            .accessibilityIdentifier(AccessibilityID.CreateTank.nameConfirm)
         }
-        // Accent-tinted, like every other CTA carrying the attention pulse. A clear
-        // capsule takes its colour from what is behind it, and behind this is the
-        // water - so the one control moving the screen forward ended up with no
-        // colour of its own. The two travel together now: if it pulses, it is tinted.
-        .glassButtonStyle(tint: .accentColor)
-        .disabled(!store.canConfirm)
-        .accessibilityIdentifier(AccessibilityID.CreateTank.nameConfirm)
         .padding(.horizontal, 20)
         // Asymmetric on purpose: above is the scroll view's clipped edge, which
         // wants only enough of a gap to read as a separation, while below is the

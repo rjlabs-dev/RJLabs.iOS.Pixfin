@@ -357,8 +357,8 @@ public struct TankNavigationStackFeature {
         /// theme, scene, creature and name would ask four questions they have
         /// already answered or never needed to: they land on the creature they
         /// chose rather than on a picker offering it again. It carries the name the
-        /// tour gave it on its naming page, or its species name
-        /// (`Species.defaultCompanionName`, the naming step's own prefill) when
+        /// tour gave it on its naming page, or the pet name its species suggests
+        /// (`Species.defaultCompanionName`, the placeholder the naming step shows) when
         /// nobody named it - a creature chosen on the paywall's own carousel - and
         /// the canonical colouring. Both stay open for the tank's whole life: the
         /// name button renames it and the morph button recolours it.

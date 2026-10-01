@@ -65,17 +65,22 @@ struct SpeciesDisplayNameTests {
         #expect(!hasLocalizedName(Self.unnamed(id: "not-a-species")))
     }
 
-    /// The name a creature carries when nobody typed one: the naming step's prefill, and
-    /// the whole name of a tank started from the paywall's choice, which has no naming
-    /// step. Every shipped name fits the cap, so it is the display name verbatim; the clamp
-    /// is for one that does not, which an absent key's title-cased fallback stands in for.
-    @Test("a creature nobody named carries its display name, clamped to the name cap")
-    func defaultCompanionNameIsTheClampedDisplayName() {
+    /// The name a creature carries when nobody typed one: the whole name of a tank started
+    /// from the paywall's choice, which has no naming step. It is the pet name the naming
+    /// fields suggest, never the species' own name - which is what it was until the fields
+    /// stopped opening filled in with it. A species with no suggestion falls back to its
+    /// display name, clamped: an absent key's title-cased fallback stands in for one that
+    /// overruns the cap.
+    @Test("a creature nobody named carries its suggested name; with none, its display name clamped to the cap")
+    func defaultCompanionNameIsTheSuggestion() throws {
         for species in BundledSpeciesRepository().allSpecies() {
-            #expect(species.defaultCompanionName == species.displayName, "\(species.id)")
+            let suggestion = try #require(species.suggestedName, "\(species.id) has no suggested name")
+            #expect(species.defaultCompanionName == suggestion, "\(species.id)")
+            #expect(species.defaultCompanionName != species.displayName, "\(species.id) is named after its species")
         }
 
         let long = Self.unnamed(id: "extraordinarily-long-hypothetical-creature-name")
+        #expect(long.suggestedName == nil)
         #expect(long.displayName.count > Tank.companionNameMaxLength, "the fixture has to overrun the cap to test it")
         #expect(long.defaultCompanionName == String(long.displayName.prefix(Tank.companionNameMaxLength)))
     }

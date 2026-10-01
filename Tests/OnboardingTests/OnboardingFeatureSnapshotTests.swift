@@ -235,8 +235,8 @@ struct OnboardingFeatureSnapshotTests {
     /// The naming page with a name of the reader's own, as long as a name may be: the field
     /// wrapped to a second line, the counter at the cap in its heavier weight, and the creature
     /// and the field re-centred as one block around the taller field. The step-by-step test above
-    /// draws the page as it opens, on the creature's own name. Both draw the creature at rest, out
-    /// of its tank.
+    /// draws the page as it opens, on an empty field with the creature's suggested name in it.
+    /// Both draw the creature at rest, out of its tank.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotNamingStates(language: SnapshotLanguage) {
         for theme in language.themes {
@@ -1096,7 +1096,8 @@ struct OnboardingFeatureSnapshotTests {
 
 private enum NamingVariant: CaseIterable, Sendable {
     /// As the page opens: the jellyfish chosen and kept, in its own water, and the field
-    /// holding its species name. Drawn by the step-by-step test rather than here.
+    /// empty with the jellyfish's suggested name greyed out in it. Drawn by the step-by-step
+    /// test rather than here.
     case opening
     /// A name of the reader's own at the 32-character cap.
     case longName
@@ -1113,7 +1114,7 @@ private enum NamingVariant: CaseIterable, Sendable {
         ))
         state.companion = Self.jellyfish
         switch self {
-        case .opening:  state.companionName = Self.jellyfish.defaultCompanionName
+        case .opening:  state.companionName = ""
         case .longName: state.companionName = "Sir Reginald Bubblesworth Junior"
         }
     }

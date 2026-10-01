@@ -81,9 +81,10 @@ public enum AnalyticsEventId: String, Sendable {
     /// `paywall_viewed` on.
     case onboardingCompanionChosen         = "onboarding_companion_chosen"
     /// Continue on the tour's naming page, which keeps the name the reader gave their
-    /// companion. `renamed` says whether that name differs from the species' own, which
-    /// the field is prefilled with: the share of readers who make the creature theirs with
-    /// a name, rather than keep what it came with.
+    /// companion. `used_suggestion` says whether that name is the one the empty field
+    /// suggested: the share of readers who take the suggestion rather than a name of their
+    /// own. It carried `renamed` while the field opened filled in with the species' name,
+    /// which is retired with that prefill.
     ///
     /// **The name itself never leaves the device**: it is the reader's own text. Continue
     /// on a later visit to the page reports again, as a question page's does - each is an
@@ -502,7 +503,17 @@ public enum AnalyticsEventId: String, Sendable {
     /// since the scene is what the reader is looking at while they choose.
     case themePickerSpeciesContinueBlocked = "theme_picker_species_continue_blocked"
     case themePickerNamingViewed           = "theme_picker_naming_viewed"
+    /// Start tank on the naming step, which keeps the name and starts the tank. Carries
+    /// `used_suggestion`: whether the name typed is the one the empty field suggested.
     case themePickerConfirmed              = "theme_picker_confirmed"
+    /// Start tank refused on the naming step for a blank name - tapped, or reached through
+    /// the colour-morph sheet's Raise this one, which confirms the step on the reader's
+    /// behalf. The naming step's own version of the pickers' blocked events, for the same
+    /// reason: the field used to open filled in with the species' name, so Start tank was
+    /// one tap, and it now waits for a name to be typed. Read it against
+    /// `theme_picker_naming_viewed`. Carries `variant_id` when a morph has been chosen,
+    /// which is how a refusal through the morph sheet shows up.
+    case themePickerConfirmBlocked         = "theme_picker_confirm_blocked"
 
     // MARK: Morph
     //
@@ -1012,10 +1023,14 @@ public enum AnalyticsParameterId: String, Sendable {
     /// Whether the onboarding tour's restore found a purchase, on
     /// `onboarding_restore_resolved`.
     case restored              = "restored"
-    /// Whether the name the reader kept on the onboarding tour's naming page differs from
-    /// the species' own, which the field is prefilled with, on
-    /// `onboarding_companion_named`. Never the name.
-    case renamed               = "renamed"
+    // `renamed` is retired and never to be reused - PostHog properties are global, and older
+    // `onboarding_companion_named` rows keep it. It said whether the name kept on the tour's
+    // naming page differed from the species' own, which the field opened filled in with. The
+    // field opens empty now, so every name kept is typed.
+    /// Whether a name kept is the one its empty field suggested, typed out (any case, accents
+    /// or width), on `onboarding_companion_named` and `theme_picker_confirmed`. Whether the
+    /// suggestions are names people keep. Never the name itself.
+    case usedSuggestion        = "used_suggestion"
     case granted               = "granted"
     /// Whether notifications were allowed when the trial reminder was queued, on
     /// `trial_reminder_scheduled`. Not `granted`, which answers a permission prompt:

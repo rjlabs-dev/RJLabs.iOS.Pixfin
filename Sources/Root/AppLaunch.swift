@@ -639,10 +639,11 @@ public enum AppLaunch {
             stepsSegmentsPerBar: journey.segmentsPerBar,
             // A pet name for the species the video actually stars, so the completion card reads
             // as somebody's creature rather than a label — "Sunny" beats "Clownfish" above the
-            // line "Your clownfish has fully matured." Anything else falls back to the localized
-            // display name, which also keeps a non-English recording correct where an
+            // line "Your clownfish has fully matured." Anything else takes the name its species
+            // suggests (`defaultCompanionName`, the name a tank nobody named starts under), which
+            // is a pet name too, and localized, so a non-English recording stays correct where an
             // id-capitalizing fallback would render "Snowflake Moray" inside Japanese chrome.
-            companionName: VideoShot.creatureName(for: species.id) ?? species.displayName
+            companionName: VideoShot.creatureName(for: species.id) ?? species.defaultCompanionName
         )
         Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
 

@@ -8660,7 +8660,7 @@
       }
     },
     "Onboarding.Naming.Placeholder" : {
-      "comment" : "Onboarding, the naming page - the placeholder in the name field while it is empty, which is also the field's label to VoiceOver. The field starts filled in with the creature's species name, so this shows only once the reader has cleared it. A short noun phrase, not a sentence, with the companion word from Onboarding.Naming.Title.",
+      "comment" : "Onboarding, the naming page - what VoiceOver calls the name field, and its placeholder only for a creature with no suggested name: the empty field normally shows the creature's suggested pet name (Species.<id>.SuggestedName) greyed out instead. A short noun phrase, not a sentence, with the companion word from Onboarding.Naming.Title.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8780,7 +8780,7 @@
       }
     },
     "Onboarding.Naming.Title" : {
-      "comment" : "Onboarding, the naming page - its title, at the top of the page, above the creature the reader chose on the page before (in its own tank) and a text field already filled in with that creature's species name. The reader gives the companion they will walk with a name of their own, or keeps the species name. Use the companion word the rest of the tour uses (Onboarding.Pace.Plan.Days), and the imperative or invitation your language uses for a page title.",
+      "comment" : "Onboarding, the naming page - its title, at the top of the page, above the creature the reader chose on the page before and an empty text field showing a suggested pet name greyed out. The reader types the name of the companion they will walk with. Use the companion word the rest of the tour uses (Onboarding.Pace.Plan.Days), and the imperative or invitation your language uses for a page title.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

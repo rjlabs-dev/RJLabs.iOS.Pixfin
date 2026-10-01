@@ -11,6 +11,13 @@ import SwiftUI
 /// One field in both, so a creature is named under the same rules whichever way its tank
 /// starts.
 ///
+/// **It opens empty, with a suggested pet name greyed out as its prompt** - "Pip" for a
+/// guppy (`Species.suggestedNameText`) - and the reader types the name themselves. It
+/// used to open filled in with the species' name, which made "Guppy" the name of every
+/// creature nobody renamed. So the prompt and the label are two things here: the prompt
+/// is the suggestion, and the label says what the field is for, which is what VoiceOver
+/// reads as its name. A label of "Pip" would announce the field as if it held a name.
+///
 /// **What it does not do is the reducer's half of the rules.** The cap and the newline
 /// strip are applied to the bound value by the screen's reducer, one turn after the write
 /// (`Tank.sanitizedCompanionName`, and each reducer's note on why a turn later), so a
@@ -24,22 +31,26 @@ import SwiftUI
 public struct CompanionNameField: View {
 
     @Binding var name: String
-    /// The placeholder while the field is empty, which is also the field's label to
-    /// VoiceOver. From the caller's catalog.
-    let placeholder: Text
+    /// What the field is for, which is its label to VoiceOver. From the caller's catalog.
+    let label: Text
+    /// What the empty field shows greyed out: the creature's suggested name, or the label
+    /// for a creature with none.
+    let prompt: Text
     let focus: FocusState<Bool>.Binding
     let fieldAccessibilityID: String
     let counterAccessibilityID: String
 
     public init(
         name: Binding<String>,
-        placeholder: Text,
+        label: Text,
+        prompt: Text,
         focus: FocusState<Bool>.Binding,
         fieldAccessibilityID: String,
         counterAccessibilityID: String = AccessibilityID.Common.characterCount
     ) {
         self._name = name
-        self.placeholder = placeholder
+        self.label = label
+        self.prompt = prompt
         self.focus = focus
         self.fieldAccessibilityID = fieldAccessibilityID
         self.counterAccessibilityID = counterAccessibilityID
@@ -59,14 +70,14 @@ public struct CompanionNameField: View {
         // locale, and an empty `""` title gets extracted into the catalog as a junk key.
         TextField(
             text: $name,
-            prompt: placeholder,
+            prompt: prompt,
             // Vertical, so the field WRAPS instead of scrolling - the same fix the rename
             // field needed, for the same reason. At `.title3` a 32-character name is ~350 pt
             // against ~337 of field, so it only just overflows on one line; the point is
             // that it never hides the tail behind a cursor.
             axis: .vertical
         ) {
-            placeholder
+            label
         }
         .lineLimit(1...3)
         .textFieldStyle(.roundedBorder)

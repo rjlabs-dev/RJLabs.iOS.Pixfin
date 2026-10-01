@@ -13995,6 +13995,66 @@
         }
       }
     },
+    "Species.angelfish.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the angelfish: shown greyed out in the empty field, and the name a angelfish nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Seraph, an angel.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engelchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seraph"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serafín"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séraphin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serafino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リボン"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serafim"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飘飘"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飄飄"
+          }
+        }
+      }
+    },
     "Species.anglerfish.Name": {
       "comment": "Display name for the anglerfish species - shown wherever a species is labelled",
       "extractionState": "manual",
@@ -14051,6 +14111,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "鮟鱇"
+          }
+        }
+      }
+    },
+    "Species.anglerfish.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the anglerfish: shown greyed out in the empty field, and the name a anglerfish nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Lumi, for the light on its head.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumi"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルミ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮亮"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮亮"
           }
         }
       }
@@ -14115,6 +14235,66 @@
         }
       }
     },
+    "Species.arapaima.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the arapaima: shown greyed out in the empty field, and the name a arapaima nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Titan, for its giant size.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titán"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボス"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titã"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胖胖"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胖胖"
+          }
+        }
+      }
+    },
     "Species.betta.Name": {
       "comment": "Display name (casual) for the betta species - shown wherever a species is labelled. The Encyclopedia keeps the formal 'Siamese Fighting Fish'.",
       "extractionState": "manual",
@@ -14171,6 +14351,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "鬥魚"
+          }
+        }
+      }
+    },
+    "Species.betta.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the betta: shown greyed out in the empty field, and the name a betta nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Ember, for its fiery red fins.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flämmchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ember"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fueguito"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braise"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiammetta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカネ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foguinho"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "火火"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "火火"
           }
         }
       }
@@ -14235,6 +14475,66 @@
         }
       }
     },
+    "Species.blacktip-reef-shark.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the blacktip reef shark: shown greyed out in the empty field, and the name a blacktip reef shark nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Domino, for its black fin tips on a pale body.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domino"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domino"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dominó"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domino"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドミノ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dominó"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芝麻"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芝麻"
+          }
+        }
+      }
+    },
     "Species.blobfish.Name": {
       "comment": "Display name for the blobfish species - shown wherever a species is labelled",
       "extractionState": "manual",
@@ -14291,6 +14591,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "水滴魚"
+          }
+        }
+      }
+    },
+    "Species.blobfish.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the blobfish: shown greyed out in the empty field, and the name a blobfish nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Pudding, for its soft wobbly body.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pudding"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pudding"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プリン"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pudim"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "布丁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "布丁"
           }
         }
       }
@@ -14355,6 +14715,66 @@
         }
       }
     },
+    "Species.blue-tang.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the blue tang: shown greyed out in the empty field, and the name a blue tang nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Skye, for its sky blue.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skye"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cielo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azzurra"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アオ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celeste"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝莓"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "藍莓"
+          }
+        }
+      }
+    },
     "Species.clownfish.Name": {
       "comment": "Display name for the clownfish species - shown wherever a species is labelled",
       "extractionState": "manual",
@@ -14411,6 +14831,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "小丑魚"
+          }
+        }
+      }
+    },
+    "Species.clownfish.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the clownfish: shown greyed out in the empty field, and the name a clownfish nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Sunny, for its bright orange.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunny"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunny"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solecito"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clémentine"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arancino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サニー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laranjinha"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "橙橙"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "橙橙"
           }
         }
       }
@@ -14475,6 +14955,66 @@
         }
       }
     },
+    "Species.electric-eel.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the electric eel: shown greyed out in the empty field, and the name a electric eel nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Sparky, for its electric charge.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blitz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparky"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chispa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éclair"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fulmine"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビリビリ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faísca"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "闪电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閃電"
+          }
+        }
+      }
+    },
     "Species.freshwater-crab.Name": {
       "comment": "Species common name - Geothelphusa dehaani",
       "extractionState": "manual",
@@ -14531,6 +15071,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "日本溪蟹"
+          }
+        }
+      }
+    },
+    "Species.freshwater-crab.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the freshwater crab: shown greyed out in the empty field, and the name a freshwater crab nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Pebble, for the stream stones it lives among.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiesel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pebble"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piedrita"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caillou"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sassolino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チョキ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedrinha"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石头"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石頭"
           }
         }
       }
@@ -14595,6 +15195,66 @@
         }
       }
     },
+    "Species.genji-firefly.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the Genji firefly: shown greyed out in the empty field, and the name a Genji firefly nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Twinkle, for its glow.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funki"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twinkle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucecita"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paillette"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scintilla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヒカリ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luzinha"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "闪闪"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閃閃"
+          }
+        }
+      }
+    },
     "Species.giant-salamander.Name": {
       "comment": "Species common name - Andrias japonicus",
       "extractionState": "manual",
@@ -14651,6 +15311,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "大鯢"
+          }
+        }
+      }
+    },
+    "Species.giant-salamander.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the giant salamander: shown greyed out in the empty field, and the name a giant salamander nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Sensei, a wise old teacher, for an animal that lives for decades.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensei"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensei"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensei"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensei"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensei"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゴンタ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensei"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "墩墩"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "墩墩"
           }
         }
       }
@@ -14715,6 +15435,66 @@
         }
       }
     },
+    "Species.giant-squid.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the giant squid: shown greyed out in the empty field, and the name a giant squid nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Kraken, the sea monster of legend.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraken"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraken"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraken"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraken"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラーケン"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraken"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "墨墨"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "墨墨"
+          }
+        }
+      }
+    },
     "Species.goldfish.Name": {
       "comment": "Display name for the goldfish species - shown wherever a species is labelled",
       "extractionState": "manual",
@@ -14771,6 +15551,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "金魚"
+          }
+        }
+      }
+    },
+    "Species.goldfish.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the goldfish: shown greyed out in the empty field, and the name a goldfish nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Nugget, a gold nugget.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nugget"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nugget"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pepita"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pépite"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pepita"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミカン"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pepita"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元宝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元寶"
           }
         }
       }
@@ -14835,6 +15675,66 @@
         }
       }
     },
+    "Species.gulper-eel.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the gulper eel: shown greyed out in the empty field, and the name a gulper eel nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Gulliver, for its giant mouth.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gulliver"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gulliver"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gulliver"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gulliver"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gulliver"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パクパク"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gulliver"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大嘴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大嘴"
+          }
+        }
+      }
+    },
     "Species.guppy.Name": {
       "comment": "Display name for the guppy species - shown wherever a species is labelled",
       "extractionState": "manual",
@@ -14891,6 +15791,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "孔雀魚"
+          }
+        }
+      }
+    },
+    "Species.guppy.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the guppy: shown greyed out in the empty field, and the name a guppy nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Pip, for something tiny.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pip"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipou"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピピ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipoca"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "皮皮"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "皮皮"
           }
         }
       }
@@ -14955,6 +15915,66 @@
         }
       }
     },
+    "Species.japanese-pond-turtle.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the Japanese pond turtle: shown greyed out in the empty field, and the name a Japanese pond turtle nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Turbo, a joke on how slow a turtle is.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カッパ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "慢慢"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "慢慢"
+          }
+        }
+      }
+    },
     "Species.jellyfish.Name": {
       "comment": "Display name for the jellyfish species - shown wherever a species is labelled",
       "extractionState": "manual",
@@ -15011,6 +16031,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "海月水母"
+          }
+        }
+      }
+    },
+    "Species.jellyfish.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the moon jellyfish: shown greyed out in the empty field, and the name a moon jellyfish nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Bubbles, for its round see-through bell.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blubbi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bubbles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burbuja"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bollicina"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふわり"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bolinha"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "泡泡"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "泡泡"
           }
         }
       }
@@ -15075,6 +16155,66 @@
         }
       }
     },
+    "Species.koi.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the koi: shown greyed out in the empty field, and the name a koi nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Lucky, since koi stand for good fortune.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucky"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucky"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucky"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucky"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortuna"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コハク"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucky"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "福福"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "福福"
+          }
+        }
+      }
+    },
     "Species.mantis-shrimp.Name": {
       "comment": "Species common name - Odontodactylus scyllarus, the peacock mantis shrimp",
       "extractionState": "manual",
@@ -15131,6 +16271,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "雀尾螳螂蝦"
+          }
+        }
+      }
+    },
+    "Species.mantis-shrimp.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the peacock mantis shrimp: shown greyed out in the empty field, and the name a peacock mantis shrimp nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Rocky, a boxer, for the punch it packs.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rocky"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rocky"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rocky"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rocky"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rocky"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロッキー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rocky"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彩虹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彩虹"
           }
         }
       }
@@ -15195,6 +16395,66 @@
         }
       }
     },
+    "Species.medaka.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the medaka: shown greyed out in the empty field, and the name a medaka nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Bean, for something small.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Böhnchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bean"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garbancito"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haricot"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fagiolino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まめ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feijão"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "豆豆"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "豆豆"
+          }
+        }
+      }
+    },
     "Species.octopus.Name": {
       "comment": "Display name for the octopus species - shown wherever a species is labelled",
       "extractionState": "manual",
@@ -15251,6 +16511,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "章魚"
+          }
+        }
+      }
+    },
+    "Species.octopus.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the octopus: shown greyed out in the empty field, and the name a octopus nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Octavia, for its eight arms.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oktavia"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Octavia"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Octavia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Octavie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottavia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハッちゃん"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otávia"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小八"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小八"
           }
         }
       }
@@ -15315,6 +16635,66 @@
         }
       }
     },
+    "Species.piranha.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the red-bellied piranha: shown greyed out in the empty field, and the name a red-bellied piranha nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Ruby, for its red belly.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rubin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruby"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rubí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rubis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rubino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルビー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rubi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红红"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紅紅"
+          }
+        }
+      }
+    },
     "Species.poison-frog.Name": {
       "comment": "Species common name - Ranitomeya imitator, the mimic poison frog. Several locales use the family's common name; the mimicry story lives in the encyclopedia entry",
       "extractionState": "manual",
@@ -15371,6 +16751,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "箭毒蛙"
+          }
+        }
+      }
+    },
+    "Species.poison-frog.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the mimic poison frog: shown greyed out in the empty field, and the name a mimic poison frog nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Mango, for its bright colours.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mango"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mango"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mango"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mango"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mango"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マンゴー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manguinha"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芒果"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芒果"
           }
         }
       }
@@ -15435,6 +16875,66 @@
         }
       }
     },
+    "Species.river-dolphin.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the Amazon river dolphin: shown greyed out in the empty field, and the name a Amazon river dolphin nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Pinky, for its pink skin.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinky"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinky"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chicle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praline"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confetto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "さくら"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiclete"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粉粉"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粉粉"
+          }
+        }
+      }
+    },
     "Species.river-stingray.Name": {
       "comment": "Species common name - Potamotrygon motoro, the ocellate river stingray",
       "extractionState": "manual",
@@ -15491,6 +16991,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "淡水魟"
+          }
+        }
+      }
+    },
+    "Species.river-stingray.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the river stingray: shown greyed out in the empty field, and the name a river stingray nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Pearl, for its pearl-like spots.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pearl"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パール"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pérola"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "珍珠"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "珍珠"
           }
         }
       }
@@ -15555,6 +17115,66 @@
         }
       }
     },
+    "Species.rosy-bitterling.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the rosy bitterling: shown greyed out in the empty field, and the name a rosy bitterling nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Peaches, for its rosy pink.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peaches"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosita"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosette"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosina"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モモ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosinha"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桃桃"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桃桃"
+          }
+        }
+      }
+    },
     "Species.sea-pig.Name": {
       "comment": "Display name for the sea-pig species - shown wherever a species is labelled",
       "extractionState": "manual",
@@ -15611,6 +17231,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "海豬"
+          }
+        }
+      }
+    },
+    "Species.sea-pig.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the sea pig: shown greyed out in the empty field, and the name a sea pig nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Spud, a potato, for its shape.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knödel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spud"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patata"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patate"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おいも"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batatinha"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "土豆"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地瓜"
           }
         }
       }
@@ -15675,6 +17355,66 @@
         }
       }
     },
+    "Species.seahorse.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the seahorse: shown greyed out in the empty field, and the name a seahorse nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Pegasus, a horse of legend.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegasus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegasus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegaso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pégase"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegaso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペガサス"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pégaso"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷卷"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捲捲"
+          }
+        }
+      }
+    },
     "Species.silver-arowana.Name": {
       "comment": "Species common name - Osteoglossum bicirrhosum",
       "extractionState": "manual",
@@ -15731,6 +17471,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "銀龍魚"
+          }
+        }
+      }
+    },
+    "Species.silver-arowana.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the silver arowana: shown greyed out in the empty field, and the name a silver arowana nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Arrow, for its long, fast body.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pfeil"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrow"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flecha"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flèche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freccia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハヤテ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flecha"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飞飞"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飛飛"
           }
         }
       }
@@ -15795,6 +17595,66 @@
         }
       }
     },
+    "Species.snowflake-moray.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the snowflake moray: shown greyed out in the empty field, and the name a snowflake moray nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Noodle, for its long wiggly body.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nudel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noodle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fideo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zigzag"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spaghetto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うどん"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macarrão"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "面条"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麵條"
+          }
+        }
+      }
+    },
     "Species.viperfish.Name": {
       "comment": "Display name for the viperfish species - shown wherever a species is labelled",
       "extractionState": "manual",
@@ -15851,6 +17711,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "蝰魚"
+          }
+        }
+      }
+    },
+    "Species.viperfish.SuggestedName": {
+      "comment": "Pet name the naming field suggests for the viperfish: shown greyed out in the empty field, and the name a viperfish nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Fang, for its long teeth.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vampi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fang"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colmillo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Croc"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zanna"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キバ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentinho"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牙牙"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牙牙"
           }
         }
       }

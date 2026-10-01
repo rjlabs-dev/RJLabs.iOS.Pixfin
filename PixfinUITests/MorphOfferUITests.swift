@@ -26,6 +26,7 @@ final class MorphOfferUITests: PixfinUITestCase {
     func testMorphRowOpensTheSheetAndDecliningReturnsToNaming() {
         launch(onboardingSeen: true)
         walkToNaming(speciesID: "betta")
+        typeName("Ember")
 
         tapAny(AccessibilityID.CreateTank.morphRow)
         let sheet = element(AccessibilityID.MorphOffer.root)
@@ -50,6 +51,7 @@ final class MorphOfferUITests: PixfinUITestCase {
     func testChoosingAMorphAtTheNamingStepStartsTheTank() {
         launch(onboardingSeen: true)
         walkToNaming(speciesID: "betta")
+        typeName("Ember")
 
         tapAny(AccessibilityID.CreateTank.morphRow)
         XCTAssertTrue(element(AccessibilityID.MorphOffer.root).waitForExistence(timeout: 5))
@@ -58,6 +60,31 @@ final class MorphOfferUITests: PixfinUITestCase {
         // No `nameConfirm` tap anywhere in this test - the apply is the confirm.
         // If that regresses, the entry CTA is still on screen and this fails
         // rather than passing by way of a later tap.
+        assertTankCreated()
+    }
+
+    /// The name field opens empty, so the sheet can be reached - and its Raise this one tapped -
+    /// before there is a name. That confirm is refused like a tapped Start tank with no name: the
+    /// morph stays chosen, the step says what it waits for, and the keyboard comes back up to
+    /// answer it. A name typed and Start tank tapped then starts the tank in that colouring.
+    func testChoosingAMorphBeforeANameAsksForOne() {
+        launch(onboardingSeen: true)
+        walkToNaming(speciesID: "betta")
+
+        tapAny(AccessibilityID.CreateTank.morphRow)
+        let sheet = element(AccessibilityID.MorphOffer.root)
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5))
+        tapAny(AccessibilityID.MorphOffer.apply)
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Raise this one should close the sheet")
+
+        XCTAssertTrue(element(AccessibilityID.CreateTank.nameValidation).waitForExistence(timeout: 5),
+                      "With no name yet, the step should say what it waits for")
+        XCTAssertFalse(element(AccessibilityID.Tank.root).exists, "No name, no tank")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
+                      "The keyboard should come back up to answer the line")
+
+        app.textFields[AccessibilityID.CreateTank.nameField].typeText("Ember")
+        tapButton(AccessibilityID.CreateTank.nameConfirm)
         assertTankCreated()
     }
 
@@ -153,6 +180,14 @@ final class MorphOfferUITests: PixfinUITestCase {
         tapButton(AccessibilityID.CreateTank.speciesContinue)
         XCTAssertTrue(app.textFields[AccessibilityID.CreateTank.nameField].waitForExistence(timeout: 5),
                       "Name field not shown", file: file, line: line)
+    }
+
+    /// Types `name` into the naming step's field, which opens empty, once the keyboard the step
+    /// raises on arrival is up.
+    private func typeName(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
+                      "Naming step did not auto-focus the field / raise the keyboard", file: file, line: line)
+        clearAndType(app.textFields[AccessibilityID.CreateTank.nameField], name)
     }
 
     /// The tank is up once the flow confirms: the tab's root switches from the theme step to

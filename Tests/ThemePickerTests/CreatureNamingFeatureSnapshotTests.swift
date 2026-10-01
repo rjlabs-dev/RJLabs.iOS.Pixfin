@@ -62,11 +62,14 @@ struct CreatureNamingFeatureSnapshotTests {
 
     enum Variant: String, CaseIterable, Sendable {
         /// A real species (goldfish) whose `-hero` imageset ships — renders
-        /// the hero art in the header circle.
+        /// the hero art in the header circle, over the empty field with the
+        /// goldfish's suggested name greyed out in it, as the step opens.
         case heroShipped
         /// A synthetic species whose id resolves to no `-hero` imageset —
         /// renders the `symbolPlaceholder` SF Symbol fallback. Locks that
-        /// branch now that all 14 real species ship heroes.
+        /// branch now that all 14 real species ship heroes. It has no
+        /// suggested name either, so its field shows the descriptive
+        /// placeholder instead: the other fallback this variant locks.
         case heroMissingFallback
         /// The colour-morph row - sprite, caption, the name or the count of
         /// choices, and the chevron. It renders once the offers are resolved,
@@ -81,9 +84,19 @@ struct CreatureNamingFeatureSnapshotTests {
         /// The name is kept from when the row read "Included", so this variant's
         /// baselines stay the same files.
         case morphRowIncluded
+        /// Start tank tapped with no name typed. The field opens empty, so this
+        /// is one tap from where every user starts, and the line it raises lives
+        /// in the pinned bar - the half of the screen this suite composes back
+        /// in by hand - so it gets a baseline of its own, as the pickers' do.
+        case nameMissing
 
         var state: CreatureNamingFeature.State {
             switch self {
+            case .nameMissing:
+                var state = Self.goldfishState()
+                state.nameMissing = true
+                state.nameRequests = 1
+                return state
             case .heroShipped:
                 return CreatureNamingFeature.State(
                     theme: .freshwater,

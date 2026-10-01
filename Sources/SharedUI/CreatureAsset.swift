@@ -122,8 +122,9 @@ extension Species {
     ///
     /// Resolves against the **process** language, not the environment locale, so
     /// it must not be used for anything drawn on screen — use `displayNameText`.
-    /// It stays for the cases with no environment to read: seeding an editable
-    /// field's default value, share-sheet text, and accessibility labels.
+    /// It stays for the cases with no environment to read: the name a creature
+    /// with no suggested name falls back to, share-sheet text, and accessibility
+    /// labels.
     ///
     /// Falls back to the title-cased id (`giant-squid` → "Giant Squid") if a
     /// name hasn't been added yet, so a new species still reads sensibly rather
@@ -135,27 +136,74 @@ extension Species {
         return Bundle.module.localizedString(forKey: displayNameKey, value: fallback, table: nil)
     }
 
-    /// The name a creature carries when nobody has typed one: its display name,
-    /// made into something a creature name is allowed to be.
+    /// Catalog key for the pet name the naming fields suggest for this species, in
+    /// SharedUI's catalog: "Pip" for a guppy, "Spud" for a sea pig.
+    public var suggestedNameKey: String { "Species.\(id).SuggestedName" }
+
+    /// The suggested pet name **for rendering**: the placeholder the new-tank flow's
+    /// naming step and the onboarding tour's naming page show in their empty field.
+    /// Deferred to render time, as `displayNameText` is, so it follows the
+    /// environment locale. `nil` for a species with no suggestion in the catalog,
+    /// where the field falls back to its own descriptive placeholder rather than
+    /// drawing the raw key.
     ///
-    /// Several callers, which is why it lives here rather than in any one. The
-    /// new-tank flow's naming step and the onboarding tour's naming page prefill
-    /// their fields with it, and a tank started straight from a creature chosen on
-    /// the paywall's own carousel - which nobody has named - is given it outright,
-    /// to be renamed from the tank's name button like any other.
+    /// **A name, never the animal's word for itself.** The fields used to open filled
+    /// in with the species' display name, so a creature nobody renamed was called
+    /// "Guppy", and in Portuguese a gallery cell could read "Pirarucu" over the
+    /// caption "Pirarucu · 13 dias". Each suggestion is adapted per language rather
+    /// than translated, and `SpeciesSuggestedNameTests` holds it to differing from
+    /// every species name and every other suggestion in that language.
+    public var suggestedNameText: Text? {
+        guard suggestedName != nil else { return nil }
+        return Text(LocalizedStringKey(suggestedNameKey), bundle: .module)
+    }
+
+    /// The suggested pet name as an already-resolved `String`, or `nil` with none in
+    /// the catalog.
     ///
-    /// Eager, like `displayName`, because a name is data the tank persists rather
-    /// than copy drawn on screen. And verbatim rather than re-cased: each catalog
-    /// already carries its own locale's casing (English common names are
-    /// sentence case, "Giant squid"), so capitalizing per word would mangle the
-    /// other eight rather than help them.
+    /// Resolves against the **process** language, as `displayName` does, so it is for
+    /// data rather than for drawing: the name a tank nobody named is given
+    /// (`defaultCompanionName`), and the check whether a typed name is the suggestion.
+    /// Probed with a sentinel default, since `localizedString(forKey:value:table:)`
+    /// hands the default back for a missing key rather than failing.
+    public var suggestedName: String? {
+        let missing = "\u{1}"
+        let name = Bundle.module.localizedString(forKey: suggestedNameKey, value: missing, table: nil)
+        return name == missing || name.isEmpty ? nil : name
+    }
+
+    /// Whether `name` is this species' suggestion, typed out: the same letters, whatever
+    /// the case, accents or character width. `false` for a species with none.
     ///
-    /// Clamped for the reason a typed name is. No localized species name comes
-    /// close today - the longest is 25 Characters against a limit of 32 - so this
-    /// never fires; it is here so a future species with a long name in some locale
-    /// cannot be handed a name the rename field would then refuse to extend.
+    /// For analytics alone - whether the suggestions are names people keep - so it reads
+    /// the process language, which in the app is the one the field showed.
+    public func isSuggestedName(_ name: String) -> Bool {
+        guard let suggestion = suggestedName else { return false }
+        let typed = name.trimmingCharacters(in: .whitespaces)
+        return typed.compare(suggestion, options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive]) == .orderedSame
+    }
+
+    /// The name a creature carries when nobody has typed one: its suggested pet
+    /// name, made into something a creature name is allowed to be.
+    ///
+    /// Only one surface hands it out: a tank started straight from a creature
+    /// chosen on the paywall's own carousel, which nobody has named, is given it
+    /// outright, to be renamed from the tank's name button like any other. The
+    /// naming fields no longer prefill it - they open empty with the suggestion as
+    /// their placeholder, and the reader types a name - so a creature nobody named
+    /// starts under the name the field would have suggested for it. A walk reminder
+    /// for a tank whose name is somehow blank falls back to it too.
+    ///
+    /// Eager, like `suggestedName`, because a name is data the tank persists rather
+    /// than copy drawn on screen. A species with no suggestion falls back to its
+    /// display name, verbatim rather than re-cased: each catalog carries its own
+    /// locale's casing, so capitalizing per word would mangle the other eight.
+    ///
+    /// Clamped for the reason a typed name is. No suggestion comes close to the
+    /// limit; it is here so a fallback display name long in some locale cannot be
+    /// handed out as a name the rename field would then refuse to extend.
     public var defaultCompanionName: String {
-        Tank.sanitizedCompanionName(displayName)
+        Tank.sanitizedCompanionName(suggestedName ?? displayName)
     }
 
     /// The asset-catalog name for one of this creature's images, per the
