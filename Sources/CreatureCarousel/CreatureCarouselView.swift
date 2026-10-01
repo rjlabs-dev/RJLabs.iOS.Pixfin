@@ -70,11 +70,11 @@ struct CreatureCarouselEntry: Identifiable, Sendable {
 /// to scroll. It loops.
 ///
 /// **Two pages draw it, and it belongs to neither.** The tour's companion page is where
-/// a new reader chooses who they will walk with, and the guided paywall's first page
-/// asks the same question of a reader the gate stopped without a tour behind them - a
-/// launch, or the next tank. It lived in the paywall while the paywall was the only
-/// page with a carousel; its own target is what lets the tour draw it without linking
-/// the paywall.
+/// a new reader chooses who they will walk with, and the paywall's new-tank gate asks
+/// the same question of a reader who has raised that creature and wants the next one -
+/// every other paywall follows the tour's answer. It lived in the paywall while the
+/// paywall was the only page with a carousel; its own target is what lets the tour draw
+/// it without linking the paywall.
 public enum CreatureCarouselRoster {
 
     /// The loop, in order, each creature paired with the journey it swims in.
@@ -310,7 +310,7 @@ public enum CreatureCarouselRoster {
     /// centred in the water between the top of the page and the headline under it.
     /// Negative is up.
     ///
-    /// For the paywall's first page, whose headline is under the row. The tour's
+    /// For the paywall's carousel page, whose headline is under the row. The tour's
     /// companion page puts its title above the row instead, so it has no copy below
     /// to centre against and lays the row out where its stack puts it.
     ///
@@ -656,8 +656,8 @@ struct CreatureCarouselMorphSchedule: TimelineSchedule, Sendable {
 /// **The scroll view scrolls nothing visible, on purpose.** It is the touch and
 /// momentum engine - native tracking, native deceleration, and native arbitration
 /// with whatever scrolls around it, so a swipe that starts on the row scrolls the
-/// row and one that starts anywhere else goes to the page: the paywall's pager, or
-/// the tour page's own scroll view - while the row is drawn beside it from the
+/// row and one that starts anywhere else goes to the page - the tour page's own
+/// scroll view, where it has one - while the row is drawn beside it from the
 /// offset it reports. That is what lets the drift and the reader share one row
 /// without the drift ever having to move a scroll view programmatically, and what
 /// makes the loop endless: the content is empty, and the creature in a cell is its
@@ -839,9 +839,9 @@ public struct CreatureCarouselView: View {
         }
         .frame(width: geometry.width, height: geometry.side, alignment: .topLeading)
         // Load-bearing, not tidiness: the spare cell past the trailing edge sits
-        // over whatever the page draws beside the row - on the paywall, exactly
-        // where the pager draws the next page, and the pager does not clip its
-        // pages.
+        // over whatever is drawn beside the row - while the paywall or the tour
+        // moves between pages, the page pushing in beside this one, and nothing
+        // clips the pages.
         .clipped()
     }
 
@@ -1046,7 +1046,7 @@ private struct CreatureCarouselChosenBadge: View {
 /// - **At the top of the tank, not the foot.** The ink for text over water
 ///   (`sceneOverlayForegroundStyle`) is decided by how bright the top of each
 ///   journey's gradient is, which is where this sits - the foot is where the water
-///   is darkest. And on the paywall's first page the foot is directly over the
+///   is darkest. And on the paywall's carousel page the foot is directly over the
 ///   headline.
 /// - **Caption-sized, and held to the default text size,** as onboarding holds its
 ///   pitch pictures: it is part of the picture, in a tank of fixed size.

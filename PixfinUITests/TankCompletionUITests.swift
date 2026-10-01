@@ -97,6 +97,15 @@ final class TankCompletionUITests: PixfinUITestCase {
                       "Asking for another tank without a subscription must open the gate")
         XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.themeContinue].exists,
                        "The new-tank flow must not be reachable past the gate")
+
+        // The one gate that opens on the carousel: this reader has raised a creature, and picks
+        // the next one before the walk page draws it.
+        let carouselContinue = app.buttons[AccessibilityID.Paywall.guidedValueNext]
+        XCTAssertTrue(waitUntilHittable(carouselContinue),
+                      "Asking for another tank should open on the carousel, to choose who it will be")
+        carouselContinue.tap()
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
+                      "The walk page should follow the carousel")
     }
 
     // MARK: - The whole walk, arriving at once

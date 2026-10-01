@@ -4,8 +4,8 @@ import SwiftUI
 
 /// A primary button's label, led by the creature the reader chose on the carousel
 /// once there is one. Three buttons draw it: the tour's Continue under its companion
-/// page, the guided paywall's Continue under its first page, and the purchase button
-/// the paywall ends on. The same disc on each, so the creature visibly comes along
+/// page, the new-tank gate's Continue under the paywall's carousel, and the purchase
+/// button the paywall ends on. The same disc on each, so the creature visibly comes along
 /// from the choice to the price.
 ///
 /// **The words never change, on any of them.** "Continue with the jellyfish" was the
@@ -64,7 +64,7 @@ public struct ChosenCreatureLabel: View {
 /// **It keeps the button's height.** The disc is taller than a line of the label's
 /// headline text, so it draws into the button's vertical padding rather than making
 /// the capsule taller: each button is the same size whether or not anyone chose, and
-/// the disc still sits well inside the capsule. On the paywall's first page that is
+/// the disc still sits well inside the capsule. On the paywall's carousel page that is
 /// load-bearing rather than tidy - the page centres its content between two spacers,
 /// so a Continue button that grew on the tap would move the row the reader just
 /// tapped.

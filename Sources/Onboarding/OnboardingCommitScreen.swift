@@ -176,12 +176,13 @@ extension OnboardingCommitWater {
 /// The tour's last page for a new reader: "Ready to walk with Pip?" over the companion's tank,
 /// empty, with a round button in the pinned bar the reader holds down to fill it. Filled, the
 /// page says "Let's go!", and Let's go takes the button's place and finishes the tour - into the
-/// paywall, whose free week opens on this very tank.
+/// paywall, whose walk page carries this very tank on its card and whose free week opens on it.
 ///
 /// **The tank is the paywall's trial offer's**, the companion's carousel tank, at the carousel's
 /// size and laid out the way that page lays it out (`CreatureCarouselTankLayout`), with the
 /// companion at its first stage where that page rests it (`CreatureCarouselRoster.creatureFrame`).
-/// So the tank the reader fills is the tank they meet a page later, as it was when they left it.
+/// So the tank the reader fills is the tank the free week opens on, two pages later, as it was
+/// when they left it; the walk page between them draws it smaller, riding its card.
 ///
 /// **Empty, it is the tank's shape and edge as clear glass** over the tour's water. Held, its
 /// water rises from the floor, masked up to the level under a surface that waves

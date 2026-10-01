@@ -335,10 +335,13 @@ public enum AnalyticsEventId: String, Sendable {
     /// The offer's button was tapped. `plan` is the plan taken (monthly); the
     /// `paywall_subscribe_tapped` that follows carries the same plan.
     case paywallRecoveryAccepted           = "paywall_recovery_accepted"
-    /// A page of the guided paywall came on screen, by its button or by swipe.
-    /// `paywall_viewed` covers the opening page; this reports the arrivals
-    /// after it, with `step` naming the page (`value`, `trial_offer`,
-    /// `trial_reminder`, `plans`).
+    /// A page of the guided paywall came on screen, by its button or by the back
+    /// arrow. `paywall_viewed` covers the opening page; this reports the arrivals
+    /// after it, with `step` naming the page (`value`, `walk`, `trial_offer`,
+    /// `trial_reminder`, `plans`) and `direction` saying which way the reader
+    /// moved (`forward` or `back`). Rows from builds before the walk page carry no
+    /// `direction`: the pages were swiped between then, and a swipe could go either
+    /// way without saying which.
     case paywallStepViewed                 = "paywall_step_viewed"
     /// A purchase that started the yearly plan's free week queued the reminder the
     /// trial reminder page promised, for two days before the charge. `authorized`
@@ -351,8 +354,9 @@ public enum AnalyticsEventId: String, Sendable {
     /// due or the name it says: the time is the reader's walk time, which never
     /// leaves the device, and the name is their own text.
     case trialReminderScheduled            = "trial_reminder_scheduled"
-    /// A creature was chosen on the guided paywall's first page, by tapping its
-    /// tank in the carousel (or activating it under VoiceOver). `chosen_species_id`
+    /// A creature was chosen on the new-tank gate's carousel, by tapping its tank
+    /// (or activating it under VoiceOver): the one paywall that opens on it, since
+    /// every other follows the tour, which asked on its own page. `chosen_species_id`
     /// names it and `position` is its 1-based place in the carousel's loop, which
     /// is what says whether a pick was the tank on screen at arrival or one
     /// scrolled to.
@@ -362,6 +366,9 @@ public enum AnalyticsEventId: String, Sendable {
     /// `chosen_species_id` too, so the question the choice exists for - do people
     /// who pick someone convert more than people who do not - is a split of the
     /// funnel rather than a join.
+    ///
+    /// Rows from builds before the walk page carry `launch_gate` too: the carousel
+    /// opened every gate then, and the paywall a tour opened after choosing nobody.
     case paywallCreatureChosen             = "paywall_creature_chosen"
     /// One of the paywall's benefit rows scrolled into view. `benefit` names the
     /// row and `position` is its 1-based place in the list.
@@ -975,9 +982,10 @@ public enum AnalyticsParameterId: String, Sendable {
     /// as onboarding's own outcome when a replay only reports whatever the app
     /// holds by then. Every onboarding event carries it.
     case isReplay              = "is_replay"
-    /// Which way the onboarding tour moved to reach a step: `forward`, or `back` on the
-    /// shell's back arrow. An arrival from behind is not a funnel stage. Absent on the
-    /// arrival that opens the tour, which has no previous step to have come from.
+    /// Which way the onboarding tour, or the guided paywall, moved to reach a step:
+    /// `forward`, or `back` on the back arrow. An arrival from behind is not a funnel
+    /// stage. Absent on the arrival that opens the tour, which has no previous step to
+    /// have come from; the paywall's opening page reports `paywall_viewed` instead.
     case direction             = "direction"
     // `via` is retired and never to be reused - PostHog properties are global, and older
     // `onboarding_step_viewed` rows keep it. It said whether a control or a swipe moved the

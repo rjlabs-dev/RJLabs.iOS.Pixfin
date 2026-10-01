@@ -73,9 +73,10 @@ public struct TankNavigationStackFeature {
         public var newTankRoot = ThemePickerFeature.State()
 
         /// A species the user asked to raise from outside the flow: the "raise
-        /// this one next" CTA on a Gallery species detail. (The creature chosen on
-        /// the paywall's first page does not come through here: its tank is
-        /// started outright, with no flow to seed - see `startChosenTank`.)
+        /// this one next" CTA on a Gallery species detail. (A creature chosen
+        /// before paying - on the tour, or on the new-tank gate's carousel - does
+        /// not come through here: its tank is started outright, with no flow to
+        /// seed - see `startChosenTank`.)
         ///
         /// Held here - on the feature that owns the flow - rather than threaded
         /// through the theme and journey steps' delegate payloads: neither step
@@ -243,8 +244,8 @@ public struct TankNavigationStackFeature {
         /// `TankFeature.Delegate.openNewTankFlow`), and the cross-tab hop from a
         /// Gallery species detail's "Raise this one next". The empty-state CTA
         /// used to be a third and is gone with the empty state. A purchase made
-        /// with a creature chosen on the paywall's first page was a fourth; it
-        /// skips the flow and starts that creature's tank (`startChosenTank`).
+        /// with a creature chosen before paying was a fourth; it skips the flow
+        /// and starts that creature's tank (`startChosenTank`).
         public mutating func openNewTankFlow(preferredSpecies: Species? = nil) {
             // Pixfin forbids mid-tank abandonment. Guarded here rather than only
             // at the call sites because the naming step's confirm writes
@@ -347,9 +348,9 @@ public struct TankNavigationStackFeature {
             PremiumGate.allowsNewTank(currentTank: tank.currentTank, entitlement: tank.entitlement)
         }
 
-        /// Starts the tank of the creature chosen on the paywall's first page, in
-        /// the water its tank swam in there, so the cover comes down on it
-        /// already swimming.
+        /// Starts the tank of the creature chosen before paying - on the tour's
+        /// companion page, or on the new-tank gate's carousel - in the water its
+        /// tank swam in there, so the cover comes down on it already swimming.
         ///
         /// **It skips the new-tank flow on purpose.** The person picked a tank
         /// before paying - a creature in a scene - so walking them back through
@@ -569,12 +570,12 @@ public struct TankNavigationStackFeature {
                 state.openNewTankFlow()
                 return .none
 
-            // A purchase made with a creature chosen on the paywall's first page
-            // starts that creature's tank, in the water its tank swam in there. The
-            // person picked someone before paying, so the cover comes down on that
-            // creature already swimming - not on an empty tank and a second CTA, and
-            // not on a picker asking the question again. `startChosenTank` has the
-            // reasons.
+            // A purchase made with a creature chosen before paying - on the tour, or
+            // on the new-tank gate's carousel - starts that creature's tank, in the
+            // water its tank swam in there. The person picked someone before paying,
+            // so the cover comes down on that creature already swimming - not on an
+            // empty tank and a second CTA, and not on a picker asking the question
+            // again. `startChosenTank` has the reasons.
             //
             // Tank sees the action first and has already taken the sheet down; the
             // tank is committed by the `.send` this returns, which the store

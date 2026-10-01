@@ -888,7 +888,7 @@ public struct TankFeature {
 
         // Parent-driven new-tank commit (dispatched from TankNavigationStack
         // when the naming step emits `.delegate(.confirmed(...))`, or when a
-        // purchase hands back a creature chosen on the paywall's first page).
+        // purchase hands back a creature chosen before paying).
         case newTankConfirmed(
             theme: SpeciesTheme,
             journey: Journey,
@@ -3181,10 +3181,10 @@ extension TankFeature.State {
     }
 
     /// Public entry point for the parent (TankNavigationStack) to commit a new
-    /// tank: a confirmed new-tank flow, or the creature chosen on the paywall's
-    /// first page, whose tank starts with no flow at all. Returns an effect that
-    /// re-enters this feature via `.newTankConfirmed`, where the actual mutation
-    /// runs with access to `@Dependency(\.date.now)` and `@Dependency(\.uuid)`.
+    /// tank: a confirmed new-tank flow, or the creature a purchase hands back,
+    /// chosen before paying, whose tank starts with no flow at all. Returns an
+    /// effect that re-enters this feature via `.newTankConfirmed`, where the actual
+    /// mutation runs with access to `@Dependency(\.date.now)` and `@Dependency(\.uuid)`.
     public func confirmNewTank(
         theme: SpeciesTheme,
         journey: Journey,

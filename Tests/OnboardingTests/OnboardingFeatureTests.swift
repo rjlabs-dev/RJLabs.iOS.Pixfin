@@ -2951,7 +2951,7 @@ struct OnboardingFeatureTests {
         return state
     }
 
-    /// Continue keeps the name the field shows, trimmed - it is what P5 starts the tank under
+    /// Continue keeps the name the field shows, trimmed - it is what a purchase starts the tank under
     /// and what every later page says - and reports that it was kept, with whether it is the
     /// reader's own. The name itself never rides the event: it is the reader's own text.
     @Test("Continue keeps the name, trimmed, and moves on; reports that the reader renamed it, never the name")

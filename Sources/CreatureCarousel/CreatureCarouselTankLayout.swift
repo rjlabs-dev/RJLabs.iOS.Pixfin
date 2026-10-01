@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// A page that shows one creature's tank above its copy: the tank, then the headline and the
-/// line under it, as one block centred in the page. The paywall's trial offer (P1) is laid out
-/// this way, and so is the tour's commit page before it, whose tank is the one P1 opens on - so
-/// the two cannot come out at different sizes.
+/// line under it, as one block centred in the page. The paywall's trial offer is laid out this
+/// way, and so is the tour's commit page before the paywall, whose tank is the one the trial
+/// offer opens on - so the two cannot come out at different sizes.
 ///
 /// **The tank takes the room the copy leaves it, up to `maxTankSide`**, which both pages set to
 /// the carousel's own tank (`CreatureCarouselGeometry.side`), so a reader who tapped a tank on
@@ -63,7 +63,7 @@ public struct CreatureCarouselTankLayout: Layout {
     ///
     /// **A whole number of device pixels**, the carousel's own rule
     /// (`CreatureCarouselGeometry.side`). The tank's water is a particle field, and a particle
-    /// layer that moves - with the paywall's pager, or the tour's push between pages - has to
+    /// layer that moves - with the push between pages, on the paywall and the tour alike - has to
     /// keep a whole-pixel size, or its edges round differently frame to frame and the field is
     /// re-simulated each time.
     public static func tankSide(

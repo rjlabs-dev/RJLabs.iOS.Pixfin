@@ -119,7 +119,7 @@ final class CreateTankUITests: PixfinUITestCase {
         // The gate is already up at launch - the tab's theme step is behind the
         // cover rather than in front of it - so this waits on the paywall
         // rather than walking anything.
-        // `Paywall.guided`, not `.root`: the gate seats the guided pager, and
+        // `Paywall.guided`, not `.root`: the gate seats the guided flow, and
         // `.root` is the standard sheet's scroll view, which no entry point
         // constructs any more.
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),

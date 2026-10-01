@@ -292,24 +292,44 @@ public enum AccessibilityID {
         public static let recovery = "paywall.recovery"
         /// The offer card's button - switches to monthly and opens the payment sheet.
         public static let recoveryAccept = "paywall.recovery.accept"
-        /// Root anchor of the guided (paged) presentation every gate opens - the paged
-        /// container, not the standard `root` scroll view.
+        /// Root anchor of the guided presentation every gate opens - the container its
+        /// pages are drawn in one at a time, not the standard `root` scroll view.
         public static let guided = "paywall.guided"
-        /// Continue on the guided flow's opening (value) page.
+        /// The back arrow in the guided flow's navigation bar, on every page but the first:
+        /// to the page before.
+        public static let back = "paywall.back"
+        /// Continue on the new-tank gate's carousel page, the one guided flow that opens on it.
         public static let guidedValueNext = "paywall.guided.value.next"
-        /// The opening page's carousel of creatures. A tap on a tank chooses its
+        /// The new-tank gate's carousel of creatures. A tap on a tank chooses its
         /// creature; to VoiceOver it is one adjustable element - swipe up or down to
         /// move through the creatures, double-tap to choose. A UI test that taps it
         /// chooses whatever tank is under the middle of the row at that moment, since
         /// the row drifts.
         public static let carousel = "paywall.guided.value.carousel"
-        /// "Have a code? Redeem it" under Continue on the guided flow's opening page. Its
-        /// own identifier rather than `redeemCode`'s, because the plans page carries that
-        /// one and a paged `TabView` keeps both pages in the tree at once.
+        /// "Have a code? Redeem it" under Continue on the new-tank gate's carousel page. Its
+        /// own identifier rather than `redeemCode`'s or `walkRedeemCode`'s, because while
+        /// the flow moves from one page to the next both are in the tree at once.
         public static let guidedRedeemCode = "paywall.guided.value.redeem-code"
+        /// The walk page, "Walk with Pip and reach 8,000 steps a day": the reader's week
+        /// beside their plan, before the free week and the prices. The guided flow's first
+        /// page, and its second on the new-tank gate, after the carousel. On the page's own
+        /// container, so its button keeps its id.
+        public static let walk = "paywall.walk"
+        /// The walk page's card: the reader's walking now beside where their plan takes it.
+        /// One combined element whose label carries both columns' figures, so a test reads
+        /// `.label` - and it says "Your week" only when Health gave a week to show.
+        public static let walkComparison = "paywall.walk.comparison"
+        /// The research line under the walk page's rows, the study the 8,000-step target
+        /// comes from.
+        public static let walkResearch = "paywall.walk.research"
+        /// Continue on the walk page. It moves on to the free week, or to the prices once the
+        /// free week is used, and buys nothing.
+        public static let walkContinue = "paywall.walk.continue"
+        /// "Have a code? Redeem it" under the walk page's Continue.
+        public static let walkRedeemCode = "paywall.walk.redeem-code"
         /// The trial offer page, "Try Pixfin free for 7 days" - on the guided flow only while
-        /// the yearly plan's free trial is on offer, between the carousel (when there is one)
-        /// and the trial reminder page. On the page's own container, so its button keeps its id.
+        /// the yearly plan's free trial is on offer, between the walk page and the trial
+        /// reminder page. On the page's own container, so its button keeps its id.
         public static let trialOffer = "paywall.trial-offer"
         /// "Try it free" on the trial offer page. It moves on to the trial reminder page and
         /// buys nothing.

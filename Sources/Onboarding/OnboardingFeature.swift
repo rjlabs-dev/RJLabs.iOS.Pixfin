@@ -1111,8 +1111,9 @@ public struct OnboardingFeature {
                 case .naming:
                     // Disabled while the name is blank, and refused here as well.
                     guard let name = state.committedCompanionName else { return .none }
-                    // The name P5 starts the tank under, and every later page can say. The
-                    // field keeps what the reader typed, so a page they come back to shows it.
+                    // The name the paywall's purchase starts the tank under, and every later
+                    // page can say. The field keeps what the reader typed, so a page they come
+                    // back to shows it.
                     state.$profile.withLock { $0.companionName = name }
                     state.advance()
                     return .none

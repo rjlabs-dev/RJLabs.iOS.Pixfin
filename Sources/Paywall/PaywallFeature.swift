@@ -85,7 +85,8 @@ public enum PaywallBenefit: String, Sendable, Hashable, CaseIterable {
 /// through the change rather than restarting.
 public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// A fresh install has finished the tour. The paywall is the last thing it
-    /// hands over to, and the app is not reachable past it.
+    /// hands over to, and the app is not reachable past it. It opens on the walk
+    /// page, with the companion the tour chose.
     case onboardingCompleted  = "onboarding_completed"
     /// The app opened and the gate said no: an existing user with no tank still
     /// running, or a subscription that has lapsed since the last launch.
@@ -93,6 +94,10 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// The one entry a user did not ask for in any sense - it is simply what
     /// launching the app now does when nobody is paying - so its conversion rate
     /// is the closest thing to a cold measurement the funnel has.
+    ///
+    /// It opens on the walk page: with the companion the tour chose while no tank
+    /// has been started on the install, which is a reader who left on the tour's
+    /// paywall and came back, and with nobody chosen once one has.
     case launchGate           = "launch_gate"
     /// "Start a new tank" (or "Create your first tank") was tapped without a
     /// subscription - the moment grace ends for a user who has just finished the
@@ -102,6 +107,9 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// just watched a creature mature and asked for another, which is the
     /// warmest the funnel ever sees them, and folding it into the launch count
     /// would hide that behind a much colder denominator.
+    ///
+    /// The one gate that opens on the carousel: this reader has raised the creature
+    /// the tour chose, and picks the next one there before the walk page draws it.
     case newTankGate          = "new_tank_gate"
 }
 
@@ -131,10 +139,10 @@ public struct PaywallFeature {
     ///
     /// Reading it per event rather than once is safe because it cannot move
     /// while a presentation lasts. Nothing replaces the current tank with the
-    /// sheet up, and the one flow that starts a tank from inside it - choosing a
-    /// creature on the guided flow's first page - does so only after the
-    /// purchase event has been built from the state that action found, which is
-    /// also the last event this presentation sends.
+    /// sheet up, and the one flow that starts a tank from inside it - a purchase
+    /// with a creature chosen, on the tour or on the new-tank gate's carousel - does
+    /// so only after the purchase event has been built from the state that action
+    /// found, which is also the last event this presentation sends.
     ///
     /// **Two properties, not the five that describe the tank on `tank_created`,
     /// and the cut is the point.** `theme` and `species_id` on a paywall event mean the biome and
@@ -241,11 +249,11 @@ public struct PaywallFeature {
     /// who choose convert more than people who do not - a rate, needing the choice
     /// on the impression's successors and on the purchase alike. Absent rather than
     /// blank before a choice, which is every event on the standard sheet and every
-    /// one on a gate's guided flow until a tank is tapped. A tour that chose hands
-    /// its choice over with the presentation, so there it rides from `paywall_viewed`
-    /// on. Its own name rather than `species_id`, which on this funnel still means
-    /// the creature that *gated* the user in the rows recorded before the hard
-    /// paywall.
+    /// one on the new-tank gate until a tank on its carousel is tapped. The tour's
+    /// choice is handed over with the presentation (`tourCompanion`), so there it
+    /// rides from `paywall_viewed` on. Its own name rather than `species_id`, which
+    /// on this funnel still means the creature that *gated* the user in the rows
+    /// recorded before the hard paywall.
     ///
     /// **And where the reader heard about Pixfin**, as `acquisition_source`, once the
     /// tour's source page has asked (`acquisitionSource()`): the funnel's only channel
@@ -274,8 +282,9 @@ public struct PaywallFeature {
         case failed
     }
 
-    /// Which shape the sheet takes. `.guided` is the paged flow -
-    /// creatures, the free week and its reminder, then prices - and it is what all
+    /// Which shape the sheet takes. `.guided` is the flow of pages - the reader's walk,
+    /// the free week and its reminder, then prices, after the creatures on the new-tank
+    /// gate - and it is what all
     /// three of the hard gate's moments use: value before price is the whole
     /// design of a screen somebody cannot walk past, and there is no longer a
     /// reader who arrived already knowing what they were being sold.
@@ -297,11 +306,17 @@ public struct PaywallFeature {
         case guided
     }
 
-    /// The pages of the guided flow, in order: the carousel, the trial offer, the
-    /// trial reminder, then the prices. Raw values are the analytics `step` property.
-    /// A presentation shows the ones in `State.guidedSteps`, which leaves the carousel
-    /// out when the tour has already chosen, and both trial pages out when the trial
-    /// is not on offer.
+    /// The pages of the guided flow, in order: the carousel, the walk page, the trial
+    /// offer, the trial reminder, then the prices. Raw values are the analytics `step`
+    /// property. A presentation shows the ones in `State.guidedSteps`, which draws the
+    /// carousel on the new-tank gate alone and both trial pages only while the trial is on
+    /// offer. The walk page is on every presentation: the first page, and the second on the
+    /// new-tank gate, after the carousel.
+    ///
+    /// **`value` stays the carousel's, and the walk page has a name of its own.** The walk
+    /// page is the value pitch Brainrot opens its paywall on, so `value` would have been the
+    /// obvious name for it, but the rows recorded before it name the carousel `value`, and a
+    /// frozen name moved to another page would make one series mean two things.
     ///
     /// **There was a trial page before, `trial`** - a Today / Days 1-6 / Day 7
     /// timeline of the free week between the carousel and the prices - removed by
@@ -312,9 +327,20 @@ public struct PaywallFeature {
     /// promise the app now keeps, where the old one only described the week.
     public enum GuidedStep: String, Hashable, CaseIterable, Sendable {
         case value
+        case walk
         case trialOffer = "trial_offer"
         case trialReminder = "trial_reminder"
         case plans
+    }
+
+    /// Which way the guided flow last moved: forward on a page's own button, back on the
+    /// arrow in the navigation bar on every page but the first. The push between pages
+    /// slides by it, and `paywall_step_viewed` reports it, so an arrival by the back arrow
+    /// can be told from progress. Raw values are the analytics `direction` property, the
+    /// tour's own words for its moves.
+    public enum MoveDirection: String, Hashable, Sendable {
+        case forward
+        case back
     }
 
     /// What the prices page's hero says (`PaywallPlansHero`): the free week while the yearly
@@ -322,8 +348,9 @@ public struct PaywallFeature {
     /// by the name the tour gave it, or without one.
     ///
     /// **Only a name the tour gave, never the species'.** A species name is a common noun, which
-    /// needs an article that agrees with it in five of the nine languages, so a gate's reader who
-    /// chose on the carousel - or chose nobody - gets the line without a name at all.
+    /// needs an article that agrees with it in five of the nine languages, so a reader who chose
+    /// on the new-tank gate's carousel - or whose tour chose nobody - gets the line without a
+    /// name at all.
     enum PlansHeadline: Equatable, Sendable {
         /// "Start your free week with Pip", or "Start your free week".
         case freeWeek(name: String?)
@@ -352,10 +379,13 @@ public struct PaywallFeature {
         /// See `Presentation`. Every gate seats `.guided`; nothing constructs `.standard` now.
         public let presentation: Presentation
 
-        /// Whether this presentation's guided flow opens on the carousel: every one but
-        /// the paywall a tour opens after choosing its companion on its own page (see
-        /// `init(entryPoint:presentation:companion:speciesCount:startsFirstTank:)`).
-        /// Fixed at presentation, like the entry point. Meaningless under `.standard`.
+        /// Whether this presentation's guided flow opens on the carousel: the new-tank
+        /// gate's alone. The paywall follows the tour, which asked who the reader will walk
+        /// with on its own companion page, so every other gate opens on the walk page with
+        /// that answer (`PaywallFeature.tourCompanion`). The new-tank gate is the exception
+        /// because its reader is choosing the next creature: they have raised the tour's
+        /// already. Fixed at presentation, like the entry point. Meaningless under
+        /// `.standard`.
         let showsCarousel: Bool
         /// Whether the tank a free week would start is the reader's first: nobody has
         /// started one on this install. The trial offer says "your first tank" or "your
@@ -363,12 +393,16 @@ public struct PaywallFeature {
         /// has raised creatures before. Read once, at presentation.
         let startsFirstTank: Bool
         /// The guided flow's current page, which starts on the first of
-        /// `guidedSteps`. Meaningless under `.standard`, where it stays at
-        /// `.value` and nothing reads it.
+        /// `guidedSteps`. Meaningless under `.standard`, where nothing reads it.
         var step: GuidedStep = .value
-        /// The creature the reader chose - on the guided flow's first page, by
-        /// tapping its tank, or on the tour's companion page before the paywall
-        /// opened - and `nil` until they do. A gate's reader need never choose.
+        /// Which way the flow last moved (`MoveDirection`): forward until the back arrow is
+        /// tapped, and forward again on the next page's button, or when a withdrawn trial
+        /// page moves the reader on.
+        var moveDirection: MoveDirection = .forward
+        /// The creature the reader chose - on the tour's companion page before the
+        /// paywall opened, or on the new-tank gate's carousel, by tapping its tank - and
+        /// `nil` until they do. The new-tank gate's reader need never choose: they choose
+        /// on the theme step after buying.
         ///
         /// It exists so the purchase is about someone in particular. The CTA
         /// draws it beside its label, every funnel event after the choice
@@ -391,18 +425,30 @@ public struct PaywallFeature {
         var chosenName: String?
         /// Where the tour's reader said they want their companion to live, on its placement
         /// page, handed back in `Outcome` so the tank the purchase starts can open the widget
-        /// how-to that page promised. `nil` for every presentation the tour did not open, and
-        /// for a tour that never asked.
+        /// how-to that page promised. It comes with the tour's companion (`TourCompanion`),
+        /// so it is `nil` wherever that is: the new-tank gate, a launch gate after a tank has
+        /// been started, and a tour that never asked.
         ///
         /// **The reader's, not the creature's**, so unlike `chosenName` it stays whatever is
         /// chosen here. Nothing on the paywall draws it.
         var tourPlacements: Set<OnboardingProfile.Placement>?
-        /// The reader's own walking over the last week and what it would mean for
-        /// the next companion, read from Health on `.onLoad`. `nil` until that read
-        /// lands, and for good when there is nothing honest to say - see
-        /// `StepPace`. The prices page's hero says the plan it sets, under its
-        /// headline, when present.
-        var stepPace: StepPace?
+        /// The reader's own last week of steps, read from Health on `.onLoad`: `nil` until
+        /// that read lands, and for good when there is nothing honest to say
+        /// (`PaywallWeek`). The walk page draws it beside the plan it sets, and the prices
+        /// page's hero says that plan under its headline.
+        var week: PaywallWeek?
+        /// Whether Health has answered the week's read, with a week or without one. The walk
+        /// page draws its comparison as a placeholder until it has, so its first frame is never
+        /// a plan the reader's week is a moment from replacing.
+        var hasReadWeek = false
+        /// The plan the week sets and what it would mean for the next companion: `week`'s, when
+        /// there is one.
+        var stepPace: StepPace? { week?.pace }
+        /// The daily goal the tour's answers set, which the walk page starts the plan from when
+        /// Health has no week to give: how active the reader said their days are
+        /// (`DailyWalkGoal.starterSteps`), or 5,000 for a reader the tour never asked. Read once,
+        /// at presentation. Never reported - it is an answer about the reader's body.
+        let starterGoal: Int
         /// Whether notifications are allowed, read on the guided flow's `.onLoad` for the
         /// trial reminder page, whose reminder only shows while they are. `nil` until the
         /// read lands, and on the standard sheet, which has no such page.
@@ -427,44 +473,14 @@ public struct PaywallFeature {
         /// Which benefit rows have already been seen, for the life of this
         /// presentation. Scrolling back up and down again is the same reader
         /// seeing the same row, so each fires once.
+        ///
+        /// **Recorded the moment a row reports itself, on both presentations.** The guided
+        /// flow used to hold a row that reported itself before the prices page arrived and
+        /// flush it on arrival, because a paged `TabView` laid that page out off-screen beside
+        /// the one in front, and its top rows said they were visible two pages early. The
+        /// guided flow draws only the page in front now, so a row can only report itself from
+        /// a page the reader is looking at, and the hold went with the pager.
         var viewedBenefits: Set<PaywallBenefit> = []
-        /// Rows that reported themselves visible while the benefit list was NOT the page
-        /// in front of the reader. Held until it is, then reported in position order.
-        ///
-        /// A paged `TabView` lays its neighbouring pages out off-screen, and
-        /// `onScrollVisibilityChange` measures against the scroll view's own bounds rather
-        /// than the screen - so on the guided flow the top rows of the plans page report
-        /// themselves while the reader is still on the page before. A device log caught it
-        /// exactly, back when a trial page sat between the two: two guided presentations
-        /// fired `species` and `themes` *before* `paywall_step_viewed { trial }`, and two
-        /// more fired them after, which is what a pre-render race looks like. The prices
-        /// now follow the opening page directly, so the page laid out beside the reader
-        /// is the plans page itself, and the hold is needed as much as ever.
-        ///
-        /// Dropping those sends outright would have been the obvious fix and is the wrong
-        /// one: the row never transitions again, because it was already "visible" when the
-        /// page arrived, so the event would go from early to missing. Deferring is what
-        /// keeps the depth profile - which is this event's entire purpose - honest at
-        /// positions 1 and 2 without losing them.
-        var deferredBenefits: Set<PaywallBenefit> = []
-
-        /// Whether the benefit rows are the page in front of the reader.
-        ///
-        /// Always true on the standard sheet, where they are simply below the prices in one
-        /// scroll view. On the guided flow they live on the last page, so a row is only
-        /// genuinely on screen once the reader has paged to it.
-        var benefitRowsAreFronted: Bool {
-            presentation == .standard || step == .plans
-        }
-
-        /// The held rows, in the order they are drawn, now that the page has arrived.
-        ///
-        /// Position order rather than set order: `position` is what the depth profile reads,
-        /// and a set iterates arbitrarily, so without this the flush would emit two rows in
-        /// a different order on different runs.
-        var benefitsToFlush: [PaywallBenefit] {
-            deferredBenefits.subtracting(viewedBenefits).sorted { $0.position < $1.position }
-        }
 
         /// The transaction-abandonment offer is on screen: the user reached
         /// Apple's payment sheet from the yearly plan and backed out, and the
@@ -554,10 +570,11 @@ public struct PaywallFeature {
             showsTrial ? .freeWeek(name: chosenName) : .walkWith(name: chosenName)
         }
 
-        /// The creature the trial offer and the prices page's hero draw for the reader's
-        /// companion: the one chosen - on the tour's companion page or on the carousel - or
-        /// page one's betta when nobody has been (`PaywallFeature.standInSpeciesID`). `nil`
-        /// only for a catalog that has lost both, which draws no tank.
+        /// The creature the walk page, the trial offer and the prices page's hero draw for the
+        /// reader's companion: the one chosen - on the tour's companion page or on the new-tank
+        /// gate's carousel - or page one's betta when nobody has been
+        /// (`PaywallFeature.standInSpeciesID`). `nil` only for a catalog that has lost both,
+        /// which draws no tank.
         var drawnCompanion: Species? {
             chosenSpecies ?? CreatureCarouselRoster.species(id: PaywallFeature.standInSpeciesID)
         }
@@ -602,9 +619,9 @@ public struct PaywallFeature {
         }
 
         /// The guided flow's pages for this presentation, in order, each shown only
-        /// while its condition holds: the carousel when `showsCarousel`, the trial
-        /// offer and the trial reminder while `showsTrial`, and the prices always.
-        /// Meaningless under `.standard`.
+        /// while its condition holds: the carousel when `showsCarousel`, the walk page
+        /// always, the trial offer and the trial reminder while `showsTrial`, and the
+        /// prices always. Meaningless under `.standard`.
         ///
         /// **Worked out rather than fixed at presentation, because the trial pages
         /// can go.** They open optimistic, as every mention of the trial does, and the
@@ -614,6 +631,7 @@ public struct PaywallFeature {
             GuidedStep.allCases.filter { page in
                 switch page {
                 case .value:         showsCarousel
+                case .walk:          true
                 case .trialOffer:    showsTrial
                 case .trialReminder: showsTrial
                 case .plans:         true
@@ -629,22 +647,39 @@ public struct PaywallFeature {
             return next < guidedSteps.endIndex ? guidedSteps[next] : nil
         }
 
+        /// The page before the current one on this presentation, which the back arrow
+        /// returns to, or `nil` on the first - which draws no arrow, since there is
+        /// nothing behind it and the gate has no way out but a purchase.
+        var previousGuidedStep: GuidedStep? {
+            guard let index = guidedSteps.firstIndex(of: step), index > guidedSteps.startIndex else {
+                return nil
+            }
+            return guidedSteps[guidedSteps.index(before: index)]
+        }
+
+        /// What the walk page draws: the reader's week beside their plan, or the plan from
+        /// the tour's answers when Health had no week (`PaywallWalkComparison`).
+        var walkComparison: PaywallWalkComparison {
+            PaywallWalkComparison(week: week, starterGoal: starterGoal)
+        }
+
         /// Moves a reader standing on a page this presentation no longer shows onto
-        /// the next one it does, in the same update that withdrew it.
+        /// the next one it does, in the same update that withdrew it - forward, so the
+        /// page they are moved to slides in the way a Continue would bring it.
         ///
         /// The two trial pages are the only ones that can go while a presentation is
-        /// up, and a paged `TabView` whose selection names a page it no longer has
-        /// cannot recover on its own. On the carousel the withdrawal goes unseen - the
-        /// reader's Continue simply leads to the prices. On the paywall a tour opens,
-        /// where the trial offer is the first page, an account that has used its trial
-        /// sees the page until the fetch lands and is then moved on to the prices:
-        /// the one correction the optimism exists to make. A reader who has already
-        /// tapped on to the reminder page by then is moved on from it the same way.
+        /// up, and a flow left on a page it no longer has would draw nothing it can
+        /// move on from. On the carousel and the walk page the withdrawal goes unseen -
+        /// the reader's Continue simply leads to the prices sooner. A reader quick
+        /// enough to have tapped on to a trial page before the fetch lands sees it until
+        /// then, and is moved on to the prices: the one correction the optimism exists
+        /// to make.
         mutating func leaveWithdrawnStep() {
             guard presentation == .guided else { return }
             let shown = guidedSteps
             let current = step
             guard !shown.contains(current) else { return }
+            moveDirection = .forward
             step = GuidedStep.allCases
                 .drop { $0 != current }
                 .first { shown.contains($0) } ?? shown.last ?? .plans
@@ -658,7 +693,9 @@ public struct PaywallFeature {
         /// the tour opens (`PaywallFeature.tourCompanion`), so every way the gate
         /// seats a paywall gets it without any presenter having to know about it.
         /// So is whether the tank a free week starts would be the reader's first
-        /// (`PaywallFeature.startsFirstTank()`), for the trial offer's line.
+        /// (`PaywallFeature.startsFirstTank()`), for the trial offer's line, and the
+        /// goal the tour's answers set (`PaywallFeature.starterGoal()`), for the walk
+        /// page of a reader Health has no week for.
         public init(
             entryPoint: PaywallEntryPoint,
             presentation: Presentation = .standard,
@@ -669,32 +706,36 @@ public struct PaywallFeature {
                 presentation: presentation,
                 companion: PaywallFeature.tourCompanion(entryPoint: entryPoint, presentation: presentation),
                 speciesCount: speciesCount,
-                startsFirstTank: PaywallFeature.startsFirstTank()
+                startsFirstTank: PaywallFeature.startsFirstTank(),
+                starterGoal: PaywallFeature.starterGoal()
             )
         }
 
         /// Seeded with a creature already chosen, which is what a tour that chose one
-        /// hands over: the presentation leaves its carousel out and opens on the
-        /// trial offer, or on the prices when there is no trial to offer, with the
-        /// choice on the purchase button, on every funnel event from `paywall_viewed`
-        /// on, and in the `Outcome` that starts its tank.
+        /// hands over: the presentation opens on the walk page with the choice in its
+        /// tank, on the purchase button, on every funnel event from `paywall_viewed` on,
+        /// and in the `Outcome` that starts its tank.
         ///
-        /// **Leaving the carousel out is the point, not a shortcut.** The reader has
-        /// just chosen on the tour's own carousel, so asking again one screen later
-        /// would be asking a question they have answered, and a second carousel with
-        /// nothing preselected would say their answer did not count.
+        /// **Only the new-tank gate opens on the carousel** (`showsCarousel`), whatever is
+        /// handed over here. Every other reader has just chosen on the tour's own carousel,
+        /// so asking again would be asking a question they have answered, and a second
+        /// carousel with nothing preselected would say their answer did not count.
+        ///
+        /// `starterGoal` defaults to a reader the tour never asked, 5,000 a day.
         init(
             entryPoint: PaywallEntryPoint,
             presentation: Presentation,
             companion: TourCompanion?,
             speciesCount: Int = BundledSpeciesRepository.catalogCount,
-            startsFirstTank: Bool = true
+            startsFirstTank: Bool = true,
+            starterGoal: Int = DailyWalkGoal.starterSteps(for: nil)
         ) {
             self.speciesCount = speciesCount
             self.entryPoint = entryPoint
             self.presentation = presentation
-            self.showsCarousel = companion == nil
+            self.showsCarousel = presentation == .guided && entryPoint == .newTankGate
             self.startsFirstTank = startsFirstTank
+            self.starterGoal = starterGoal
             self.chosenSpecies = companion?.species
             self.chosenJourneyID = companion?.journeyID
             self.chosenName = companion?.name
@@ -772,18 +813,35 @@ public struct PaywallFeature {
         var placements: Set<OnboardingProfile.Placement>?
     }
 
-    /// The companion the tour chose, for the paywall the tour opens, and `nil` for
-    /// every other: the launch and new-tank gates show the carousel whatever a tour
-    /// once chose, and so does a tour that chose nothing.
+    /// The companion the tour chose, for the paywalls that follow the tour, and `nil` for
+    /// the rest. **Before any paywall the reader has been through the tour and chosen a
+    /// creature on its companion page**, so the paywall opens on that choice rather than
+    /// asking again:
     ///
-    /// **Guided only**, because only the guided flow has a carousel to leave out.
-    /// Read from the answers the tour stored (`@Shared(.onboardingProfile)`), and
-    /// through the carousel, so only a creature the reader could have tapped there
-    /// comes back: an id the catalog has since dropped reads as no choice. The water
-    /// is the tour's when it stored one, and the carousel's for that creature when
-    /// it did not - the same journey on any tour this build writes.
+    /// - **The tour's own** (`onboarding_completed`): always.
+    /// - **The launch gate**, while no tank has been started on this install: a reader who
+    ///   finished the tour, closed the app on the paywall and came back meets the same
+    ///   creature, in its name. Once a tank has been started the tour's creature has been
+    ///   raised, so a lapsed subscriber reopening the app is handed nothing and chooses on
+    ///   the theme step after buying.
+    /// - **Never the new-tank gate**, whose reader has raised a creature already and chooses
+    ///   the next one on its carousel (`State.showsCarousel`).
+    ///
+    /// **Guided only.** Read from the answers the tour stored (`@Shared(.onboardingProfile)`),
+    /// and through the carousel, so only a creature the reader could have tapped there comes
+    /// back: an id the catalog has since dropped reads as no choice. The water is the tour's
+    /// when it stored one, and the carousel's for that creature when it did not - the same
+    /// journey on any tour this build writes.
     static func tourCompanion(entryPoint: PaywallEntryPoint, presentation: Presentation) -> TourCompanion? {
-        guard entryPoint == .onboardingCompleted, presentation == .guided else { return nil }
+        guard presentation == .guided else { return nil }
+        switch entryPoint {
+        case .onboardingCompleted:
+            break
+        case .launchGate:
+            guard startsFirstTank() else { return nil }
+        case .newTankGate:
+            return nil
+        }
         @Shared(.onboardingProfile) var profile: OnboardingProfile
         return tourCompanion(from: profile)
     }
@@ -812,8 +870,8 @@ public struct PaywallFeature {
     /// Built by the paywall's own `State.outcome(_:)` over the presentation the tour would have
     /// opened, so the creature, its water, its name and the places come back exactly as a
     /// purchase hands them back. `nil` when the tour chose no companion, or one the carousel no
-    /// longer draws - the paywall would have shown its carousel then, and there is nothing to
-    /// hand over.
+    /// longer draws - the paywall would have opened with nobody chosen then, and there is
+    /// nothing to hand over.
     public static func tourHandOff(from profile: OnboardingProfile, entitlement: Entitlement) -> Outcome? {
         guard let companion = tourCompanion(from: profile) else { return nil }
         return State(entryPoint: .onboardingCompleted, presentation: .guided, companion: companion)
@@ -828,6 +886,16 @@ public struct PaywallFeature {
     static func startsFirstTank() -> Bool {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         return lifetimeTanksStarted == 0
+    }
+
+    /// The daily goal the tour's answers set (`DailyWalkGoal.starterSteps`), which the walk page
+    /// starts the plan from for a reader Health has no week for - the tour's plan page's rule, so
+    /// the two cannot show that reader different plans. Read from the tour's answers, as the
+    /// companion is; a reader the tour never asked how active their days are - a returning
+    /// subscriber, or an install older than the question - gets 5,000.
+    static func starterGoal() -> Int {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        return DailyWalkGoal.starterSteps(for: profile.activity)
     }
 
     /// A name read back from the tour's answers, made into one a creature is allowed to
@@ -876,10 +944,11 @@ public struct PaywallFeature {
         /// the whole point of the action.
         case benefitViewed(PaywallBenefit)
         case entitlementResolved(Entitlement)
-        /// The last week of steps came back with enough in it to say something.
-        /// Never sent when it did not: an empty, declined or failed read simply
-        /// leaves the card off the page.
-        case stepPaceLoaded(StepPace)
+        /// Health answered the read of the reader's last week: the week, when it had enough
+        /// in it to say something (`PaywallWeek`), and `nil` when it had not - no access, no
+        /// steps, a failed read, or too few recorded days. Always sent, so the walk page knows
+        /// the read is over and can draw the plan from the tour's answers instead.
+        case weekRead(PaywallWeek?)
         case productsResponse(Result<[SubscriptionProductInfo], Error>)
         case retryProductsTapped
         case planSelected(SubscriptionPlan)
@@ -888,8 +957,8 @@ public struct PaywallFeature {
         /// payment sheet, so accepting is one tap rather than pick-then-tap.
         case recoveryAccepted
         case restoreTapped
-        /// "Have a code? Redeem it" - under Continue on the guided flow's first page, and
-        /// under Restore on both presentations.
+        /// "Have a code? Redeem it" - under Continue on the guided flow's carousel and walk
+        /// page, and under Restore on both presentations.
         case redeemCodeTapped
         /// Apple's offer-code sheet closed, whether or not a code went through. Sent by
         /// the view's bridge, the only thing that sees the sheet go.
@@ -900,15 +969,19 @@ public struct PaywallFeature {
         case termsTapped
         case privacyTapped
         /// Guided flow only: the button that moves a page on - Continue on the
-        /// carousel, "Try it free" on the trial offer and "Continue for free" on the
-        /// trial reminder, neither of which buys anything. Swiping drives `step`
-        /// through the binding instead; both routes arrive as `stepAppeared`.
+        /// carousel and the walk page, "Try it free" on the trial offer and "Continue
+        /// for free" on the trial reminder, none of which buys anything. The only way
+        /// forward: there is no swipe.
         case nextTapped
-        /// Guided flow only: a page came on screen, by button or by swipe.
-        /// Sent from the view's `onChange(of: step)` so both routes report,
+        /// Guided flow only: the back arrow, in the navigation bar on every page but
+        /// the first, to the page before this one. Untracked, since the arrival reports
+        /// itself through `stepAppeared` with its direction.
+        case backTapped
+        /// Guided flow only: a page came on screen, by its button or by the back
+        /// arrow. Sent from the view's `onChange(of: step)` so both routes report,
         /// the way onboarding's step arrival does. Analytics only.
         case stepAppeared(GuidedStep)
-        /// Guided flow only: a tank on the first page was tapped, or activated
+        /// The new-tank gate only: a tank on its carousel was tapped, or activated
         /// under VoiceOver, choosing its creature. Tapping another changes the
         /// choice; tapping the chosen one again changes nothing.
         case creatureChosen(Species)
@@ -940,9 +1013,10 @@ public struct PaywallFeature {
     public struct Outcome: Equatable, Sendable {
         /// The entitlement that ended it.
         public let entitlement: Entitlement
-        /// The creature chosen on the guided flow's first page, if one was. The
-        /// presenter starts its tank, so the creature the person picked before
-        /// paying is already swimming when the cover comes down.
+        /// The creature chosen before paying - on the tour's companion page, or on
+        /// the new-tank gate's carousel - if one was. The presenter starts its tank,
+        /// so the creature the person picked before paying is already swimming when
+        /// the cover comes down.
         public let chosenSpecies: Species?
         /// The journey that creature's tank swam in on the carousel, so the tank
         /// the presenter starts is the one the person tapped rather than the
@@ -1035,18 +1109,9 @@ public struct PaywallFeature {
                 return .none
 
             case let .benefitViewed(benefit):
-                // Pure bookkeeping - the analytics closure above reads the pre-base
-                // sets and is the only consumer.
-                //
-                // A row that reports itself while its page is still off-screen is held
-                // rather than recorded, so arriving at the page is what promotes it. See
-                // `deferredBenefits`.
-                guard !state.viewedBenefits.contains(benefit) else { return .none }
-                if state.benefitRowsAreFronted {
-                    state.viewedBenefits.insert(benefit)
-                } else {
-                    state.deferredBenefits.insert(benefit)
-                }
+                // Pure bookkeeping - the analytics closure below reads the pre-base
+                // set and is the only consumer.
+                state.viewedBenefits.insert(benefit)
                 return .none
 
             case .onLoad:
@@ -1066,13 +1131,17 @@ public struct PaywallFeature {
                 let notifications: (any NotificationsService)? = state.presentation == .guided
                     ? notificationsService
                     : nil
-                // Load the localized prices first (the visible thing), then the
-                // entitlement, then whether notifications are on, then the reader's own
-                // week of steps. One sequential effect keeps the action order
-                // deterministic, and puts the one read that can be slow behind the
-                // prices rather than in front of them. None of them gates the paywall
-                // from showing.
+                // The reader's own week first, then the localized prices, the entitlement
+                // and whether notifications are on. The week is the first thing the guided
+                // flow draws, on its walk page, and Health answers it from the device in
+                // moments, where the prices are a StoreKit round trip two pages away. It
+                // used to come last, behind the prices, when the prices were the first thing
+                // on screen and the week only a line under their headline. One sequential
+                // effect keeps the action order deterministic. None of them gates the
+                // paywall from showing.
                 return .run { [subscriptionService, healthKitService, notifications] send in
+                    let days = try? await healthKitService.dailySteps(from: window.from, to: window.to)
+                    await send(.weekRead(days.flatMap { PaywallWeek(dailyCounts: $0, stepsBudget: stepsBudget) }))
                     await send(.productsResponse(Result {
                         try await subscriptionService.products()
                     }))
@@ -1084,19 +1153,15 @@ public struct PaywallFeature {
                             await notifications.authorizationStatus()
                         ))
                     }
-                    guard
-                        let days = try? await healthKitService.dailySteps(from: window.from, to: window.to),
-                        let pace = StepPace(dailyCounts: days, stepsBudget: stepsBudget)
-                    else { return }
-                    await send(.stepPaceLoaded(pace))
                 }
 
             case .entitlementResolved(let entitlement):
                 state.entitlement = entitlement
                 return .none
 
-            case let .stepPaceLoaded(pace):
-                state.stepPace = pace
+            case let .weekRead(week):
+                state.hasReadWeek = true
+                state.week = week
                 return .none
 
             case let .notificationAuthorizationResolved(authorization):
@@ -1112,9 +1177,9 @@ public struct PaywallFeature {
                 // surface retry rather than stranding the cards on skeletons.
                 state.priceLoadState = infos.isEmpty ? .failed : .loaded
                 // The moment StoreKit can say the trial is used up, which takes the
-                // trial offer out of the flow - and a reader standing on it moves on
-                // in this same update, before the pager can be left pointing at a page
-                // it no longer has.
+                // trial pages out of the flow - and a reader standing on one moves on
+                // in this same update, before the flow can be left on a page it no
+                // longer has.
                 state.leaveWithdrawnStep()
                 return .none
 
@@ -1211,25 +1276,27 @@ public struct PaywallFeature {
 
             case .nextTapped:
                 guard state.presentation == .guided, let next = state.nextGuidedStep else { return .none }
+                state.moveDirection = .forward
                 state.step = next
                 return .none
 
-            case let .stepAppeared(step):
-                // Arriving at the plans page promotes whatever reported itself while the
-                // page was laid out off-screen. Read from the same derivation the analytics
-                // closure reports from, so the two can never disagree about which rows were
-                // flushed.
-                guard step == .plans else { return .none }
-                state.viewedBenefits.formUnion(state.benefitsToFlush)
-                state.deferredBenefits.removeAll()
+            case .backTapped:
+                guard state.presentation == .guided, let previous = state.previousGuidedStep else {
+                    return .none
+                }
+                state.moveDirection = .back
+                state.step = previous
+                return .none
+
+            case .stepAppeared:
                 return .none
 
             case let .creatureChosen(species):
-                // Only the guided flow draws the carousel. The creature already
+                // Only the new-tank gate draws the carousel. The creature already
                 // chosen, tapped again, is not a second choice - the ring is already
                 // on it - so it changes nothing and the analytics map records
                 // nothing, on the same guard.
-                guard state.presentation == .guided, state.chosenSpecies?.id != species.id else {
+                guard state.showsCarousel, state.chosenSpecies?.id != species.id else {
                     return .none
                 }
                 state.chosenSpecies = species
@@ -1379,24 +1446,6 @@ public struct PaywallFeature {
             ) -> [AnalyticsParameterId: AnalyticsValue] {
                 properties.merging(funnel) { own, _ in own }
             }
-            // One builder for both the immediate report and the deferred flush: a row
-            // held until its page arrived has to be indistinguishable from one reported
-            // where it stood, or the depth profile would be readable only for the rows
-            // that happened to take the direct route.
-            //
-            // `presentation` arrives through `attributed`, as it does on every other step.
-            // This event carried it first, written in here, because the rows are on both
-            // presentations and a reader reaches them in a different frame of mind on each;
-            // the whole funnel carries it now for the same reason.
-            func benefitCommand(_ benefit: PaywallBenefit) -> AnalyticsCommand {
-                .track(.init(
-                    id: .paywallBenefitViewed,
-                    properties: attributed([
-                        .benefit:  .string(benefit.rawValue),
-                        .position: .int(benefit.position),
-                    ])
-                ))
-            }
             switch action {
             // `$screen` alone carried no properties, so paywall traffic was a
             // bare count with nothing to segment. This is the impression event:
@@ -1423,13 +1472,19 @@ public struct PaywallFeature {
             // makes this once-per-row and the view can send on every transition into
             // visibility without deduplicating anything itself.
             //
-            // Also guarded on the rows actually being the page in front of the reader: a
-            // paged `TabView` lays the plans page out off-screen, so on the guided flow
-            // these arrive two pages early. Nothing is lost - the row is held and reported
-            // by `stepAppeared` below when the page arrives.
+            // `presentation` arrives through `attributed`, as it does on every other step.
+            // This event carried it first, written in here, because the rows are on both
+            // presentations and a reader reaches them in a different frame of mind on each;
+            // the whole funnel carries it now for the same reason.
             case let .benefitViewed(benefit):
-                guard state.benefitRowsAreFronted, !state.viewedBenefits.contains(benefit) else { return [] }
-                return [benefitCommand(benefit)]
+                guard !state.viewedBenefits.contains(benefit) else { return [] }
+                return [.track(.init(
+                    id: .paywallBenefitViewed,
+                    properties: attributed([
+                        .benefit:  .string(benefit.rawValue),
+                        .position: .int(benefit.position),
+                    ])
+                ))]
 
             // These two were the only events on this screen carrying no
             // attribution, which made the one failure mode that can empty the
@@ -1557,19 +1612,19 @@ public struct PaywallFeature {
                 ))]
 
             // How far into the guided flow a presentation got. `paywall_viewed` already
-            // covers the opening page, so this fires for the arrivals after it; a swipe
-            // and a Continue land here the same way, through the view's step change.
+            // covers the opening page, so this fires for the arrivals after it; a page's
+            // button and the back arrow land here the same way, through the view's step
+            // change. `direction` is the move that brought the page on, pre-base, since
+            // arriving changes nothing: an arrival by the back arrow is a return to a page
+            // already counted, so a drop-off curve reads the forward ones.
             case let .stepAppeared(step):
-                var commands: [AnalyticsCommand] = [.track(.init(
+                return [.track(.init(
                     id: .paywallStepViewed,
-                    properties: attributed([.step: .string(step.rawValue)])
+                    properties: attributed([
+                        .step:      .string(step.rawValue),
+                        .direction: .string(state.moveDirection.rawValue),
+                    ])
                 ))]
-                // The step event first: the rows were not seen until the page carrying them
-                // arrived, so a depth profile read against the step arrivals has to find
-                // them in that order.
-                guard step == .plans else { return commands }
-                commands.append(contentsOf: state.benefitsToFlush.map(benefitCommand))
-                return commands
 
             // Every choice, changes of mind included - a reader who tries three tanks
             // before settling reports three, and the last one before a purchase is
@@ -1580,7 +1635,7 @@ public struct PaywallFeature {
             // soon that tank drifts past. Guarded like the reducer, so re-tapping the
             // chosen tank records nothing.
             case let .creatureChosen(species):
-                guard state.presentation == .guided, state.chosenSpecies?.id != species.id else {
+                guard state.showsCarousel, state.chosenSpecies?.id != species.id else {
                     return []
                 }
                 var properties: [AnalyticsParameterId: AnalyticsValue] = [.chosenSpeciesId: .string(species.id)]
@@ -1647,10 +1702,10 @@ public struct PaywallFeature {
 
             // A code is the third way a session on this sheet can end with the person
             // premium, beside a purchase and a restore, so it carries the funnel like
-            // both. `step` says which of the guided flow's two links was used - the first
-            // page's or the one under Restore - and is absent on the standard sheet,
-            // which has no pages. Guarded like the reducer, so a tap that changes nothing
-            // is not counted.
+            // both. `step` says which of the guided flow's links was used - the carousel's,
+            // the walk page's, or the one under Restore - and is absent on the standard
+            // sheet, which has no pages. Guarded like the reducer, so a tap that changes
+            // nothing is not counted.
             case .redeemCodeTapped:
                 guard !state.isLoading, !state.isRestoring, !state.isPresentingRedeemCode else {
                     return []
@@ -1668,11 +1723,11 @@ public struct PaywallFeature {
                 guard entitlement.isPremium else { return [] }
                 return [.track(.init(id: .paywallRedeemCodeSucceeded, properties: funnel))]
 
-            // Never reported, and spelled out so nobody adds it by accident: the pace
+            // Never reported, and spelled out so nobody adds it by accident: the week
             // is a HealthKit-derived measurement of the user's walking, and one must
-            // not reach a third party - not as a number, and not bucketed into which
-            // line the card drew either.
-            case .stepPaceLoaded:
+            // not reach a third party - not as a number, not bucketed into which
+            // variant the walk page drew, and not as whether there was a week at all.
+            case .weekRead:
                 return []
 
             case .termsTapped:
@@ -1746,7 +1801,7 @@ public struct PaywallView: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
     // Observed once here and passed down to the purchase bar and the guided
-    // pager, which own every animated control on the sheet. The
+    // flow, which own every animated control on the sheet. The
     // accessibilityReduceMotion environment value is read-only, so passing it as a
     // value (rather than having the child read the environment) is what lets snapshot
     // tests inject it - mirrors the tank's own pulsed CTA.
@@ -1796,6 +1851,10 @@ public struct PaywallView: View {
                     .sceneOverlayNavigationBarStyle()
                 case .guided:
                     PaywallGuidedContent(store: store, reduceMotion: reduceMotion)
+                        // Its bar holds the back arrow after the first page, over the same
+                        // water, so it declares the same over-water chrome as the standard
+                        // sheet's title.
+                        .sceneOverlayNavigationBarStyle()
                 }
             }
             .background(PaywallBackdrop())
@@ -1812,10 +1871,10 @@ public struct PaywallView: View {
             // delegate - which is worse than either state it sits between: a
             // control that visibly does nothing reads as a bug, and a gate that
             // looks closable invites the tap that proves it isn't. The nav bar is
-            // left empty rather than hidden: toolbar visibility set on a stack's
-            // root can carry down to what is pushed from it, and the Terms /
-            // Privacy screens the footer pushes need the system back chevron to be
-            // escapable at all.
+            // kept rather than hidden, holding nothing but the guided flow's back
+            // arrow: toolbar visibility set on a stack's root can carry down to
+            // what is pushed from it, and the Terms / Privacy screens the footer
+            // pushes need the system back chevron to be escapable at all.
             .overlay {
                 if store.isLoading || store.isRestoring {
                     ProgressView()
@@ -1865,7 +1924,7 @@ struct PaywallScreenContent: View {
     /// two pages had already made the pitch and repeating it under the prices is
     /// what value-before-price exists to avoid. What that actually produced was a
     /// screen of prices over half a viewport of empty water, and a reader who
-    /// swiped past the pitch pages with nothing to come back to. The rows are the
+    /// moved past the pitch pages with nothing to come back to. The rows are the
     /// only answer on either presentation to *"what am I buying?"*, so both get
     /// them.
     ///
@@ -1985,7 +2044,7 @@ struct PaywallScreenContent: View {
             ForEach(benefits) { benefit in
                 PaywallBenefitRow(
                     content: benefit.content,
-                    titleKey: benefit.titleKey,
+                    title: Text(benefit.titleKey, bundle: .module),
                     detail: benefit.detail
                 )
                 .accessibilityIdentifier(Self.accessibilityID(for: benefit.id))
@@ -2062,7 +2121,7 @@ struct PaywallScreenContent: View {
             case .widgetAndWatch:
                 return .init(
                     id: benefit,
-                    content: .glance(PaywallShowcase.glanceSprite),
+                    content: .glance(PaywallShowcase.glanceSprite, theme: .freshwater),
                     titleKey: "Paywall.Benefit.WidgetAndWatch.Title",
                     detail: Text("Paywall.Benefit.WidgetAndWatch.Body", bundle: .module)
                 )
@@ -2237,12 +2296,6 @@ struct PaywallPurchaseBar: View {
     /// snapshot suite could not otherwise override it.
     let reduceMotion: Bool
 
-    /// Extra clearance below the bar. The guided flow's pager draws its page
-    /// dots over the bottom of every page, so its plans page pays the same 56pt
-    /// the value page already pays its own button; the standard
-    /// sheet needs none and the safe area handles the home indicator.
-    var bottomInset: CGFloat = 0
-
     var body: some View {
         VStack(spacing: 12) {
             feedbackArea
@@ -2250,8 +2303,7 @@ struct PaywallPurchaseBar: View {
             primaryAction
         }
         .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 12 + bottomInset)
+        .padding(.vertical, 12)
     }
 
     @ViewBuilder
@@ -2379,9 +2431,10 @@ struct PaywallPurchaseBar: View {
             Button {
                 store.send(.subscribeTapped)
             } label: {
-                // The plain label beside the companion chosen on the first page, so
-                // the purchase is about someone in particular without naming them in
-                // it - see `ChosenCreatureLabel`.
+                // The plain label beside the companion chosen before the prices - on the
+                // tour, or on the new-tank gate's carousel - so the purchase is about
+                // someone in particular without naming them in it - see
+                // `ChosenCreatureLabel`.
                 ChosenCreatureLabel(
                     species: store.chosenSpecies,
                     title: Text(primaryCTAKey, bundle: .module),
@@ -2455,8 +2508,8 @@ struct PaywallPurchaseBar: View {
 ///
 /// The guided flow's opening page used to draw a 3×3 of these creatures too. It
 /// runs the whole roster past in a carousel now (`CreatureCarouselRoster`), so this is
-/// the benefit rows' alone.
-private enum PaywallShowcase {
+/// the benefit rows' alone - the prices page's, and the walk page's collection row.
+enum PaywallShowcase {
 
     /// One bundled-catalog instance for resolving the benefit rows' fixed
     /// showcase creatures (not dynamic user data).
@@ -2481,62 +2534,114 @@ private enum PaywallShowcase {
     static let glanceSprite: PaywallSpriteSpec? = speciesRepo.species(id: "betta").map {
         PaywallSpriteSpec(species: $0)
     }
+
+    /// The creatures the walk page's collection row draws in its 2×2, from four biomes and four
+    /// animal classes, so the tile reads as a collection rather than four of one thing. One more
+    /// than the tile holds, so a reader whose companion is one of them still sees four others.
+    static let collectionCandidates: [Species] = [
+        "clownfish",
+        "jellyfish",
+        "poison-frog",
+        "japanese-pond-turtle",
+        "goldfish",
+    ].compactMap { speciesRepo.species(id: $0) }
+
+    /// The collection row's four, leaving out the reader's own companion: the row's point is the
+    /// creatures still to raise, and the companion is already on the page twice.
+    static func collectionSprites(excluding speciesID: Species.ID?) -> [PaywallSpriteSpec] {
+        collectionCandidates
+            .filter { $0.id != speciesID }
+            .prefix(4)
+            .map { PaywallSpriteSpec(species: $0) }
+    }
 }
 
-/// The guided shape of the sheet: sell the creature, offer the free week, promise the
-/// reminder before it ends, then show the prices - leaving the carousel out after a tour
-/// that chose its companion on its own page, and both trial pages out where the free week
-/// cannot be started (`State.guidedSteps`).
-/// The paging is a `.page` TabView driven by `store.step`,
-/// VoiceOver focus moved to each page's title as it arrives, because it is a short
-/// linear pitch inside one presentation, not a navigation stack. The `.plans` page
-/// is the standard content under the same purchase bar, so the two shapes share
-/// every card, every price line and the CTA. Marked `internal` so the snapshot
-/// suite can render it, as it does `PaywallScreenContent`.
+/// The guided shape of the sheet: sell the creature, show the reader's walk against their plan,
+/// offer the free week, promise the reminder before it ends, then show the prices - leaving the
+/// carousel out after a tour that chose its companion on its own page, and both trial pages out
+/// where the free week cannot be started (`State.guidedSteps`). The `.plans` page is the standard
+/// content under the same purchase bar, so the two shapes share every card, every price line and
+/// the CTA. Marked `internal` so the snapshot suite can render it, as it does
+/// `PaywallScreenContent`.
+///
+/// **One page at a time, moved only by its own button, and back by the arrow.** It was a paged
+/// `TabView` with dots under every page and a swipe between them, and the swipe and the dots went
+/// together: a reader moves on by the button that says what the next page is for, as they did
+/// through the whole tour before it, and the page ends where its button is instead of above a row
+/// of dots it had to leave room for. A page arrives with a horizontal push, a cross-fade under
+/// Reduce Motion (`PaywallPushTransition`), and every page but the first carries a back arrow in
+/// the navigation bar. VoiceOver's focus moves to each page's title as it arrives.
 struct PaywallGuidedContent: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
     let reduceMotion: Bool
     @AccessibilityFocusState private var focusedStep: PaywallFeature.GuidedStep?
 
+    /// How long a move between pages takes: the push, or the cross-fade under Reduce Motion. The
+    /// tour's own, so the paywall moves as the pages before it did.
+    static let moveDuration: Double = 0.35
+
     var body: some View {
-        // The opening page's carousel is sized off the height of the screen the
-        // paywall fills, and only a reader outside the pager can see that: a
-        // `.page` TabView clips `.ignoresSafeArea()` inside its pages. So this
-        // reader ignores the container's safe area to measure all of it, and pads
-        // the pager back in by exactly the insets it ignored - which leaves the
-        // pager, its pages and its dots where they were.
+        // The carousel is sized off the height of the whole screen the paywall fills, so this
+        // reader ignores the container's safe area to measure all of it, and pads the pages back
+        // in by exactly the insets it ignored.
         GeometryReader { proxy in
-            TabView(selection: $store.step) {
-                // This presentation's own pages, which after a tour that chose are
-                // the prices alone.
-                ForEach(store.guidedSteps, id: \.self) { step in
-                    page(step, screenHeight: proxy.size.height)
-                        .tag(step)
-                }
+            // The page in front, and only that one: keyed by its step, so a move replaces the
+            // page rather than updating it in place, and that replacement is what the push
+            // animates.
+            ZStack {
+                page(store.step, screenHeight: proxy.size.height)
+                    .id(store.step)
+                    .transition(PaywallPushTransition(
+                        store: store,
+                        width: proxy.size.width,
+                        reduceMotion: reduceMotion
+                    ))
             }
-            // No dots over a single page: a dot says there is somewhere else to go.
-            .tabViewStyle(.page(indexDisplayMode: hasPages ? .always : .never))
-            .indexViewStyle(.page(backgroundDisplayMode: .always))
-            .accessibilityIdentifier(AccessibilityID.Paywall.guided)
-            .onChange(of: store.step) { _, newStep in
-                // Move VoiceOver focus to the newly shown page's title on page change.
-                focusedStep = newStep
-            }
-            // A second `onChange` rather than a line in the one above, as in onboarding:
-            // that one is an accessibility side effect, this one is the funnel's
-            // step-arrival signal, and they should be readable apart.
-            .onChange(of: store.step) { _, newStep in
-                store.send(.stepAppeared(newStep))
-            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(proxy.safeAreaInsets)
         }
         .ignoresSafeArea(.container)
-    }
-
-    /// Whether the pager has more than one page, and so draws its dots.
-    private var hasPages: Bool {
-        store.guidedSteps.count > 1
+        // Every move animates: the page pushes, or fades, and the back arrow comes and goes.
+        .animation(.smooth(duration: Self.moveDuration), value: store.step)
+        // A container of its own, so the root id stays on it: an identifier on a plain stack
+        // would be handed down to every element inside and replace their own ids.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(AccessibilityID.Paywall.guided)
+        .toolbar {
+            // **In the navigation bar, which the flow keeps and leaves empty** (see `PaywallView`),
+            // so the arrow costs the pages no room and sits where a back button is looked for:
+            // where the system's own sits on the Terms and Privacy screens pushed from the
+            // prices. It stays put while the pages move under it. **Not on the first page**:
+            // there is nothing behind it, and the gate has no way out but a purchase, a restore
+            // or a redeemed code.
+            //
+            // A plain button, which the bar puts in its own glass.
+            if store.previousGuidedStep != nil {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        store.send(.backTapped)
+                    } label: {
+                        Label {
+                            Text("Paywall.Guided.Back", bundle: .module)
+                        } icon: {
+                            Image(systemName: "chevron.left")
+                        }
+                    }
+                    .accessibilityIdentifier(AccessibilityID.Paywall.back)
+                }
+            }
+        }
+        .onChange(of: store.step) { _, newStep in
+            // Move VoiceOver focus to the newly shown page's title on page change.
+            focusedStep = newStep
+        }
+        // A second `onChange` rather than a line in the one above, as in onboarding: that one
+        // is an accessibility side effect, this one is the funnel's step-arrival signal, and
+        // they should be readable apart.
+        .onChange(of: store.step) { _, newStep in
+            store.send(.stepAppeared(newStep))
+        }
     }
 
     @ViewBuilder
@@ -2549,6 +2654,8 @@ struct PaywallGuidedContent: View {
                 reduceMotion: reduceMotion,
                 screenHeight: screenHeight
             )
+        case .walk:
+            PaywallWalkPage(store: store, focusedStep: $focusedStep, reduceMotion: reduceMotion)
         case .trialOffer:
             PaywallTrialOfferPage(
                 store: store,
@@ -2559,29 +2666,64 @@ struct PaywallGuidedContent: View {
         case .trialReminder:
             PaywallTrialReminderPage(store: store, focusedStep: $focusedStep)
         case .plans:
-            // The standard sheet exactly, under the same pinned bar, plus the
-            // pager's own clearance when it draws its dots - which is what the value
-            // page already pays its button so the page dots never sit on a control.
-            // The scroll view stops at the bar rather than running under it, for the
-            // reason the standard sheet composes a VStack. The hero's headline is this
-            // page's title, so it is what takes VoiceOver's focus on arrival.
+            // The standard sheet exactly, under the same pinned bar. The scroll view stops at
+            // the bar rather than running under it, for the reason the standard sheet composes
+            // a VStack. The hero's headline is this page's title, so it is what takes
+            // VoiceOver's focus on arrival.
             VStack(spacing: 0) {
                 ScrollView {
                     PaywallScreenContent(store: store, reduceMotion: reduceMotion, focusedStep: $focusedStep)
                 }
 
-                PaywallPurchaseBar(store: store, reduceMotion: reduceMotion, bottomInset: hasPages ? 44 : 0)
+                PaywallPurchaseBar(store: store, reduceMotion: reduceMotion)
             }
         }
     }
 }
 
-/// "Have a code? Redeem it" - opens Apple's offer-code sheet. Drawn in two places,
-/// under Continue on the guided flow's first page and under Restore, and styled
-/// like Restore so the two read as the same kind of control: a quiet way in for
+/// The move from one page to the next: a horizontal push, and a cross-fade under Reduce Motion.
+/// The tour's own (`OnboardingPushTransition`).
+///
+/// **A full-width push, both pages moving together**, so the one arriving never overlaps the one
+/// leaving: both are transparent over the same backdrop, and any overlap would lay one page's
+/// text over the other's.
+///
+/// **It reads the move's direction off the store, when a page leaves as well as when one
+/// arrives.** SwiftUI takes a leaving page off with the transition it was last drawn with, and a
+/// page is last drawn before the move that removes it - so a page that came in going forward
+/// would leave going forward too, even when the back arrow removed it. The store is a reference,
+/// so the transition a page was last drawn with still reads the move under way.
+struct PaywallPushTransition: Transition {
+
+    let store: StoreOf<PaywallFeature>
+    /// How far a page travels: the width of the paywall, so it leaves the screen entirely.
+    let width: CGFloat
+    let reduceMotion: Bool
+
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content
+            .offset(x: reduceMotion ? 0 : offset(for: phase))
+            .opacity(reduceMotion && !phase.isIdentity ? 0 : 1)
+    }
+
+    private func offset(for phase: TransitionPhase) -> CGFloat {
+        // Forward, the next page waits on the right and the one leaving goes left; back, the
+        // other way round.
+        let ahead = store.moveDirection == .forward ? width : -width
+        switch phase {
+        case .willAppear: return ahead
+        case .identity: return 0
+        case .didDisappear: return -ahead
+        }
+    }
+}
+
+/// "Have a code? Redeem it" - opens Apple's offer-code sheet. Drawn in three places,
+/// under Continue on the carousel and on the walk page and under Restore, and styled
+/// like Restore so they read as the same kind of control: a quiet way in for
 /// someone who should not be paying here. A text link rather than a button with
 /// weight of its own, so it does not suggest a discount to anyone without a code.
-private struct PaywallRedeemCodeButton: View {
+struct PaywallRedeemCodeButton: View {
 
     let store: StoreOf<PaywallFeature>
     let accessibilityIdentifier: String
@@ -2604,9 +2746,10 @@ private struct PaywallRedeemCodeButton: View {
 /// in its own tank (`CreatureCarouselView`), the line "Who will you walk with?"
 /// pointing at them, and a short second line saying they can be chosen.
 ///
-/// **The gates' page.** A reader stopped at launch or at their next tank meets it,
-/// and so does a tour that chose nobody. A tour that chose asked this question on
-/// its own companion page, so its paywall leaves this page out (`State.guidedSteps`).
+/// **The new-tank gate's page, and only its** (`State.showsCarousel`). A reader who has
+/// raised a creature and asks for another without a subscription chooses who it will be
+/// here, before the walk page draws it. Every other paywall follows the tour, which asked
+/// this question on its own companion page, and opens on the walk page with the answer.
 ///
 /// **The headline asks about walking, not about the creatures.** It read "Look
 /// who's waiting for you", which made the choice about the pet alone - a reader
@@ -2618,7 +2761,7 @@ private struct PaywallRedeemCodeButton: View {
 /// the mechanic and a trial line. Everyone who reaches this page has been through
 /// onboarding or has raised a creature already, so the mechanic was news to
 /// nobody, and the fewer words there are, the more of them get read. The trial has
-/// the page after this one to itself (`PaywallTrialOfferPage`), and is promised again
+/// a page to itself after the walk page (`PaywallTrialOfferPage`), and is promised again
 /// on the prices page, on the yearly plan's row and in the line under the purchase
 /// button.
 ///
@@ -2632,7 +2775,7 @@ private struct PaywallGuidedValuePage: View {
     @Bindable var store: StoreOf<PaywallFeature>
     var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
     let reduceMotion: Bool
-    /// The height of the screen the paywall fills, measured outside the pager.
+    /// The height of the screen the paywall fills, measured outside the pages.
     /// The carousel's cells are a third of it.
     let screenHeight: CGFloat
 
@@ -2656,7 +2799,7 @@ private struct PaywallGuidedValuePage: View {
             // the top of the page and the headline (`CreatureCarouselRoster.lift`). Its
             // place in the stack, and so the headline's, does not move. The geometry
             // is read in the page's own coordinate space, so the row stays put while
-            // the pager slides the page sideways.
+            // the page pushes in and out.
             GeometryReader { proxy in
                 CreatureCarouselView(
                     screenHeight: screenHeight,
@@ -2723,18 +2866,18 @@ private struct PaywallGuidedValuePage: View {
                 .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
                 .accessibilityIdentifier(AccessibilityID.Paywall.guidedValueNext)
 
-                // On this page as well as under Restore, because this page is where most
-                // people leave: of the first twelve real installs to see this flow after
-                // onboarding, seven closed it before reaching the plans. Anyone holding a
-                // code is shown this flow, since it only skips people who are already
-                // premium, so a link on the last page alone would miss most of them.
+                // On this page as well as under Restore, because the first page is where
+                // most people leave: of the first twelve real installs to see this flow after
+                // onboarding, when it opened here, seven closed it before reaching the plans.
+                // Anyone holding a code is shown this flow, since it only skips people who are
+                // already premium, so a link on the last page alone would miss most of them.
                 PaywallRedeemCodeButton(
                     store: store,
                     accessibilityIdentifier: AccessibilityID.Paywall.guidedRedeemCode
                 )
             }
             .padding(.horizontal, 24)
-            .padding(.bottom, 56)
+            .padding(.bottom, 16)
         }
         .coordinateSpace(.named(Self.coordinateSpace))
     }
@@ -2800,9 +2943,9 @@ struct PaywallBackdrop: View {
     }
 }
 
-private enum PaywallTileContent {
-    /// A grid of creature hero sprites. Every row that draws creatures today
-    /// draws one; a grid is capped at 2×2.
+enum PaywallTileContent {
+    /// A grid of creature hero sprites. The prices page's rows draw one; the walk
+    /// page's collection row draws a 2×2, which is the cap.
     case creatures([PaywallSpriteSpec], columns: Int)
     /// Stacked lit theme bands, one per biome.
     case gradientBands([[Color]])
@@ -2810,16 +2953,19 @@ private enum PaywallTileContent {
     case miniBars
     /// Somebody walking over a steps bar partway full, for the walking row.
     case walking
-    /// A small widget with a creature on it and a watch beside it, for the
-    /// widget-and-watch row. `nil` falls back to the widget's water alone.
-    case glance(PaywallSpriteSpec?)
+    /// A creature's first stage and its last, for the walk page's growing row.
+    case growth(Species)
+    /// A small widget with a creature on it and a watch beside it, on the water
+    /// of `theme`, for the widget-and-watch rows. `nil` falls back to the
+    /// widget's water alone.
+    case glance(PaywallSpriteSpec?, theme: SpeciesTheme)
     /// A heart, for the indie-developer row - the only row with nothing in the app
     /// to preview.
     case heart
 }
 
 /// One cell of a `PaywallCreatureGrid`: a species, in its own colouring.
-private struct PaywallSpriteSpec: Identifiable {
+struct PaywallSpriteSpec: Identifiable {
     let species: Species
 
     var id: String { species.id }
@@ -2841,18 +2987,24 @@ private struct PaywallBenefitSpec: Identifiable {
 /// row carries both halves of what used to be two sections. Its art is capped at
 /// one sprite or a 2×2 for a reason the grid did not have: 48pt of drawable area
 /// puts a 3×3 at eleven points a cell.
-private struct PaywallBenefitRow: View {
+///
+/// **The walk page draws its three rows with it too**, at a 52pt tile, so the two
+/// pages' rows are one kind of thing. Its title is a `Text` rather than a key for
+/// that page, whose rows name the reader's companion.
+struct PaywallBenefitRow: View {
 
     let content: PaywallTileContent
-    let titleKey: LocalizedStringKey
+    let title: Text
     let detail: Text
+    /// The tile's side, the tile's own 6pt padding included.
+    var tileSide: CGFloat = 60
 
     var body: some View {
         HStack(spacing: 12) {
             tile
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(titleKey, bundle: .module)
+                title
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2875,7 +3027,7 @@ private struct PaywallBenefitRow: View {
     private var tile: some View {
         tileContent
             .padding(6)
-            .frame(width: 60, height: 60)
+            .frame(width: tileSide, height: tileSide)
             .background {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(.tertiary)
@@ -2894,8 +3046,10 @@ private struct PaywallBenefitRow: View {
             PaywallMiniBars()
         case .walking:
             PaywallWalkingTile()
-        case let .glance(sprite):
-            PaywallGlanceTile(sprite: sprite)
+        case let .growth(species):
+            PaywallGrowthTile(species: species)
+        case let .glance(sprite, theme):
+            PaywallGlanceTile(sprite: sprite, theme: theme)
         case .heart:
             Image(systemName: "heart.fill")
                 .resizable()
@@ -3048,19 +3202,24 @@ private struct PaywallWalkingTile: View {
     }
 }
 
-/// The widget-and-watch row's tile: a widget - a creature on the theme water the
+/// The widget-and-watch rows' tile: a widget - a creature on the theme water the
 /// real widget draws - with a watch beside it. Drawn rather than rendered from the
 /// widget's own view, which lives in a target this leaf does not link, and at 48pt
 /// a picture of a widget is all the tile can hold anyway.
+///
+/// **The water is the creature's biome's**: Freshwater's behind the prices page's
+/// betta, and on the walk page the companion's own, so the tile is the widget that
+/// reader would really place.
 private struct PaywallGlanceTile: View {
 
     let sprite: PaywallSpriteSpec?
+    let theme: SpeciesTheme
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             // The widget, inset from the corner the watch sits in so the two read as
             // two things rather than one.
-            ThemeBackdrop(.freshwater)
+            ThemeBackdrop(theme)
                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay { creature.padding(5) }
                 .padding(.trailing, 9)

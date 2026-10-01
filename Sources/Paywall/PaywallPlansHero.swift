@@ -19,9 +19,10 @@ import SwiftUI
 /// **A pet's name needs no article, which is what lets the headline say it.** "Continue with
 /// the jellyfish" was ruled out because a species name is a common noun, gendered in five of
 /// the nine languages (`ChosenCreatureLabel`); a name the reader typed is not. Without one -
-/// a gate's reader, who chose on the carousel or chose nobody - the headline drops it: "Start
-/// your free week". An Apple ID that has used its free week is offered none, so its headline
-/// is "Walk with Pip", or "Walk with your companion" (`PaywallFeature.PlansHeadline`).
+/// a reader who chose on the new-tank gate's carousel, or whose tour chose nobody - the
+/// headline drops it: "Start your free week". An Apple ID that has used its free week is
+/// offered none, so its headline is "Walk with Pip", or "Walk with your companion"
+/// (`PaywallFeature.PlansHeadline`).
 ///
 /// **The tank is the one the reader chose, as the carousel draws it**: the creature grown up,
 /// still, in its own water (`CreatureCarouselTank`). The same creature the purchase button's
@@ -216,7 +217,7 @@ struct PaywallPlansHeroLayout: Layout {
 
     /// The tank's side for a band `width` wide: `Metrics.widthFraction` of it, between the two
     /// bounds, **in a whole number of device pixels**. The tank's water is a particle field, and
-    /// a particle layer that moves - here with the page's scroll and the pager's slide - has to
+    /// a particle layer that moves - here with the page's scroll and the page's push - has to
     /// keep a whole-pixel size, or its edges round differently frame to frame and the field is
     /// simulated afresh each time (`CreatureCarouselGeometry.side`).
     static func tankSide(forWidth width: CGFloat, displayScale: CGFloat) -> CGFloat {

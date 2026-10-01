@@ -147,7 +147,7 @@ struct PaywallFeatureSnapshotTests {
                 state.showsRecovery = true
                 state.hasOfferedRecovery = true
             case .creatureChosen:
-                // A creature chosen on the guided flow's first page: the hero over the
+                // A creature chosen on the new-tank gate's carousel: the hero over the
                 // prices draws it in its tank, with no name to say, and the purchase button
                 // carries it in its tank's water and keeps its height. Seated on this
                 // standard-shaped state because the guided flow's plans page draws exactly
@@ -159,11 +159,14 @@ struct PaywallFeatureSnapshotTests {
                 // "Your plan: 4,800 steps a day", and what it would mean for a first tank -
                 // "Your companion grows up in about 8 days", with no name, beside page one's
                 // betta, since nobody has been chosen.
-                state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+                state.week = GuidedVariant.ordinaryWeek
             case .stepPaceUnhurried:
                 // Someone who walks little enough that the days would pass two weeks: the
                 // plan stays, and "Every walk counts" replaces the number.
-                state.stepPace = StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
+                state.week = PaywallWeek(
+                    counts: [1_400, 1_600, 1_500, 0, 1_500, 1_450, 1_550],
+                    pace: StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
+                )
             }
             return state
         }
@@ -171,16 +174,19 @@ struct PaywallFeatureSnapshotTests {
         var label: String { rawValue }
     }
 
-    /// The guided flow's opening page and its two trial pages are viewport-sized (a `.page`
-    /// TabView, as in onboarding), so they render through a hosting controller at device
-    /// size rather than `.sizeThatFits`, composed behind the same backdrop `PaywallView`
-    /// uses. Those three pages are here, and the prices page three times: as a tour opens on
-    /// it when the trial is used up, and as the tour's reader reaches it past the trial pages,
-    /// with a short name and a name at the cap. Its whole height is `PaywallScreenContent`
-    /// under the pinned bar, which is what every `Variant` above renders; these are what show
-    /// where the fold falls under the hero. Nothing here sends `.onLoad` -
-    /// `PaywallView` does, and it is not in these captures - so the seeded prices and the
-    /// seeded notification answer drive the pages.
+    /// The guided flow's pages are viewport-sized, drawn one at a time as in onboarding, so
+    /// they render through a hosting controller at device size rather than `.sizeThatFits`,
+    /// composed behind the same backdrop `PaywallView` uses. The carousel, the walk page and
+    /// the two trial pages are here, and the prices page three times: as a tour reaches it when
+    /// the trial is used up, and as the tour's reader reaches it past the trial pages, with a
+    /// short name and a name at the cap. Its whole height is `PaywallScreenContent` under the
+    /// pinned bar, which is what every `Variant` above renders; these are what show where the
+    /// fold falls under the hero. Nothing here sends `.onLoad` - `PaywallView` does, and it is
+    /// not in these captures - so the seeded prices, week and notification answer drive the
+    /// pages.
+    ///
+    /// **The back arrow is not in these captures**: it is a toolbar item of the navigation
+    /// stack `PaywallView` builds, which is not here either. The UI tests cover it.
     ///
     /// `displayScale` is pinned to the device the axis models because the opening
     /// page's carousel and the trial offer's tank round their sides to whole device
@@ -226,26 +232,46 @@ struct PaywallFeatureSnapshotTests {
         }
     }
 
-    /// The guided flow's opening page, its trial offer, its trial reminder, and the flow after
-    /// a tour that chose for an account that has used its trial. The prices page is the
-    /// standard sheet's content under the same purchase bar, which the standard suite already
-    /// covers. There were `trial` and `valueTrialUsed` variants once, for the trial timeline
-    /// the trial offer and the trial reminder have since replaced.
+    /// The guided flow's opening page, its walk page, its trial offer, its trial reminder, and
+    /// the flow after a tour that chose for an account that has used its trial. The prices page
+    /// is the standard sheet's content under the same purchase bar, which the standard suite
+    /// already covers. There were `trial` and `valueTrialUsed` variants once, for the trial
+    /// timeline the trial offer and the trial reminder have since replaced.
     ///
     /// Every tour case is seeded through the init the tour's answers reach, rather than by
     /// writing them, so no case of this suite can seed another's; and the first-tank line is
     /// passed in rather than read from the persisted counter, for the same reason.
     enum GuidedVariant: String, CaseIterable, Sendable {
+        /// The new-tank gate's first page, the one paywall that opens on the carousel.
         case value
         /// The first tank in the loop chosen: its ring and its check, and the creature on
         /// the Continue button. The row is at rest under the suite's Reduce Motion, so the
         /// jellyfish's tank is the one in view.
         case valueChosen
+        /// The paywall the tour opens, on its first page: Pip the jellyfish in its tank over
+        /// the card, the reader's week of 4,300 steps a day beside the plan's 8,000 in about
+        /// six weeks, "Walk with Pip and reach 8,000 steps a day", and the three rows - Pip
+        /// growing up in about 8 days, on the widget and the watch, and four others to collect.
+        case walk
+        /// A reader who already walks 11,100 a day: "Your plan" holds at 11,600 "Every day",
+        /// and the headline asks them to stay above 8,000 rather than reach it.
+        case walkPastTarget
+        /// A reader Health gave no week for: "Your start", day one at the 5,000 the tour's
+        /// answers set, its bars drawn as outlines, and the growing row with no number in it.
+        case walkNoWeek
+        /// The first frame, before Health has answered: the card as a placeholder.
+        case walkReading
+        /// The tallest the page gets: a name at the 32-character cap in the headline and in two
+        /// of the rows, over the viperfish.
+        case walkLongName
+        /// A new-tank gate's reader one page on from the carousel, where they chose the
+        /// octopus: its tank on the card, and every line without a name, since nobody has
+        /// named it yet.
+        case walkGate
         /// The paywall the tour opens once its companion page has chosen, for an account
-        /// that has used its trial: the prices alone, one page with no dots under it and no
-        /// room kept for them, and the tour's creature on the purchase button. With no free
-        /// week to offer, the hero walks with the companion by the name the tour gave it:
-        /// "Walk with Pip".
+        /// that has used its trial: the prices straight after the walk page, and the tour's
+        /// creature on the purchase button. With no free week to offer, the hero walks with
+        /// the companion by the name the tour gave it: "Walk with Pip".
         case tourPlans
         /// The prices the tour's reader reaches past the two trial pages: the hero's jellyfish
         /// the tour named "Pip", "Start your free week with Pip", and the plan a week of 4,300
@@ -258,14 +284,14 @@ struct PaywallFeatureSnapshotTests {
         /// The tallest the hero gets: a name at the 32-character cap in both the headline and
         /// the plan's second line, over the viperfish. Where the fold falls then is the question.
         case plansLongName
-        /// The paywall the tour opens, on its first page: the free week, over the jellyfish
-        /// the tour named "Pip", at its first stage - a polyp - in its tank.
+        /// The paywall the tour opens, a page on from the walk page: the free week, over the
+        /// jellyfish the tour named "Pip", at its first stage - a polyp - in its tank.
         case trialOffer
         /// The same page under a name at the 32-character cap, the longest line it can have,
         /// over the viperfish's hatchling, the widest first stage in the catalog.
         case trialOfferLongName
-        /// A launch gate's reader who chose nobody on the carousel and has never started a
-        /// tank: page one's betta in its tank, and "Your first tank starts today".
+        /// A launch gate's reader whose tour chose nobody and who has never started a tank:
+        /// page one's betta in its tank, and "Your first tank starts today".
         case trialOfferFirstTank
         /// A new-tank gate's reader who chose the octopus on the carousel and has raised
         /// creatures before: "Your next tank starts today", over the octopus's moonlit reef.
@@ -286,25 +312,57 @@ struct PaywallFeatureSnapshotTests {
             var state: PaywallFeature.State
             switch self {
             case .value, .valueChosen:
-                state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
+                state = PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
                 state.step = .value
                 if self == .valueChosen {
                     state.chosenSpecies = jellyfish
                 }
+            case .walk:
+                state = Self.tourState(jellyfish, name: "Pip")
+                state.week = Self.ordinaryWeek
+                state.hasReadWeek = true
+            case .walkPastTarget:
+                state = Self.tourState(jellyfish, name: "Pip")
+                state.week = PaywallWeek(
+                    counts: [10_800, 11_900, 12_400, 9_600, 11_300, 10_700, 11_000],
+                    pace: StepPace(dailyAverage: 11_100, daysToGrowUp: 4)
+                )
+                state.hasReadWeek = true
+            case .walkNoWeek:
+                state = Self.tourState(jellyfish, name: "Pip")
+                state.hasReadWeek = true
+            case .walkReading:
+                state = Self.tourState(jellyfish, name: "Pip")
+            case .walkLongName:
+                state = Self.tourState(species.species(id: "viperfish"), name: "Sir Reginald Bubblesworth Junior")
+                state.week = Self.ordinaryWeek
+                state.hasReadWeek = true
+            case .walkGate:
+                state = PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
+                // Chosen on the carousel a page earlier, as `creatureChosen` seats it.
+                state.chosenSpecies = species.species(id: "octopus")
+                state.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "octopus")
+                state.step = .walk
+                state.week = Self.ordinaryWeek
+                state.hasReadWeek = true
             case .tourPlans:
                 state = Self.tourState(jellyfish, name: "Pip")
             case .plans:
                 state = Self.tourState(jellyfish, name: "Pip")
                 state.step = .plans
-                state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+                state.week = Self.ordinaryWeek
+                state.hasReadWeek = true
             case .plansLongName:
                 state = Self.tourState(species.species(id: "viperfish"), name: "Sir Reginald Bubblesworth Junior")
                 state.step = .plans
-                state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+                state.week = Self.ordinaryWeek
+                state.hasReadWeek = true
             case .trialOffer:
                 state = Self.tourState(jellyfish, name: "Pip")
+                state.step = .trialOffer
             case .trialOfferLongName:
                 state = Self.tourState(species.species(id: "viperfish"), name: "Sir Reginald Bubblesworth Junior")
+                state.step = .trialOffer
             case .trialOfferFirstTank:
                 state = PaywallFeature.State(
                     entryPoint: .launchGate,
@@ -355,8 +413,15 @@ struct PaywallFeatureSnapshotTests {
             return state
         }
 
+        /// Six recorded days averaging 4,300 and one with nothing on it: a plan of 4,800, and a
+        /// first tank grown in about 8 days.
+        static let ordinaryWeek = PaywallWeek(
+            counts: [4_200, 4_400, 0, 4_300, 4_250, 4_350, 4_300],
+            pace: StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+        )
+
         /// The paywall a tour opens once its companion page has chosen `species` and, when
-        /// `name` is given, its naming page named it. On its first page: the trial offer.
+        /// `name` is given, its naming page named it. On its first page: the walk page.
         private static func tourState(_ species: Species?, name: String?) -> PaywallFeature.State {
             PaywallFeature.State(
                 entryPoint: .onboardingCompleted,

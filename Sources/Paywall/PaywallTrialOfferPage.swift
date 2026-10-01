@@ -21,8 +21,8 @@ import SwiftUI
 /// grown-up animal. It swims, and answers a tap and a double tap, on the tank's own motion and
 /// reactions (`CreatureShowcaseView`), as the tour's meet page draws it; the taps report
 /// nothing, since they are a delight rather than a step of the funnel. With no companion - a
-/// gate's reader who chose nobody on the carousel - it is page one's betta, the tour's own
-/// creature.
+/// new-tank gate's reader who chose nobody on the carousel, or a lapsed subscriber at the
+/// launch gate - it is page one's betta, the tour's own creature.
 ///
 /// **The line says the name the tour gave**, and without one says "your first tank", or "your
 /// next tank" for a reader who has started one before: a reader stopped at the launch or
@@ -37,7 +37,8 @@ import SwiftUI
 /// **Laid out as the tank above the copy, one block centred in the page** above the pinned
 /// check row and button (`CreatureCarouselTankLayout`), as the tour's meet page centres its
 /// creature and copy. The tour's commit page, just before the paywall, lays out the same tank
-/// the same way, so the tank the reader fills there is the one this page opens on, at its size.
+/// the same way, so the tank the reader fills there is the one this page opens on, at its size,
+/// a page after the walk page, which carries it smaller on its card.
 /// The check row sits directly over the button, where the reference app puts its own "No
 /// Payment Due Now".
 struct PaywallTrialOfferPage: View {
@@ -45,14 +46,14 @@ struct PaywallTrialOfferPage: View {
     @Bindable var store: StoreOf<PaywallFeature>
     var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
     let reduceMotion: Bool
-    /// The height of the screen the paywall fills, measured outside the pager. The tank is
+    /// The height of the screen the paywall fills, measured outside the pages. The tank is
     /// never larger than the carousel's, which is a third of it.
     let screenHeight: CGFloat
 
     /// What the tank's side is rounded to - see `CreatureCarouselTankLayout.tankSide`.
     ///
     /// Not `private`: a private stored property can make the memberwise initializer private
-    /// too, out of reach of the pager that builds the page.
+    /// too, out of reach of the flow that builds the page.
     @Environment(\.displayScale) var displayScale
 
     var body: some View {
@@ -172,7 +173,7 @@ struct PaywallTrialOfferPage: View {
 /// offer's "Try it free" and the trial reminder's "Continue for free" - as the prices page pins
 /// its purchase bar, so the button is on screen whatever the text size.
 ///
-/// **One view for both, so the pager's slide from one to the other moves nothing in it** but the
+/// **One view for both, so the push from one to the other moves nothing in it** but the
 /// button's words: the reference app keeps the same line in the same place across the same two
 /// screens, and a check row that jumped between them would read as two different promises.
 struct PaywallTrialBar: View {
@@ -205,9 +206,6 @@ struct PaywallTrialBar: View {
         }
         .padding(.horizontal, CreatureCarouselTankLayout.Metrics.horizontalMargin)
         .padding(.top, 12)
-        // The pager draws its dots over the bottom of every page, and neither trial page is
-        // ever the only one - the prices always follow them - so each pays the room the
-        // carousel's button pays.
-        .padding(.bottom, 56)
+        .padding(.bottom, 16)
     }
 }
