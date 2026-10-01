@@ -986,7 +986,7 @@ public struct AppView: View {
                     // the sheet presenter supplies one, which is where the
                     // convention puts it.
                     .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
+                        ToolbarItem(placement: .topBarTrailing) {
                             Button(role: .close) { store.whatsNewPresented = false }
                                 .accessibilityIdentifier(AccessibilityID.WhatsNew.close)
                         }

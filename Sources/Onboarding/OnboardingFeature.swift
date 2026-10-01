@@ -2850,7 +2850,7 @@ public struct OnboardingView: View {
             NavigationStack {
                 OnboardingScreenContent(store: store, reduceMotion: reduceMotion)
                     .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
+                        ToolbarItem(placement: .topBarTrailing) {
                             Button(role: .close) {
                                 store.send(.closeTapped)
                             }

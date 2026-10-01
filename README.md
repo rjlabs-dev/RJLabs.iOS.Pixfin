@@ -3975,7 +3975,7 @@ The pattern:
 
 ```swift
 .toolbar {
-    ToolbarItem(placement: .cancellationAction) {
+    ToolbarItem(placement: .topBarTrailing) {
         Button(role: .close) {
             store.send(.closeTapped)
         }
@@ -3983,7 +3983,9 @@ The pattern:
 }
 ```
 
-That's the entire close-button. SwiftUI renders the X glyph at the platform-correct size (subtly different on iPhone vs iPad), supplies the localized "Close" accessibility label across every system locale, and applies the cancel-style toolbar treatment.
+That's the entire close-button. SwiftUI renders the X glyph at the platform-correct size (subtly different on iPhone vs iPad) and supplies the localized "Close" accessibility label across every system locale.
+
+**The close button always sits on the right, in `.topBarTrailing`, never in `.cancellationAction`**, which on iOS puts it on the left. Seven sheets used that slot while Feedback and the walk reminders put theirs on the right, so the same X changed corners from one sheet to the next; every sheet now closes from the same corner. A sheet with a second bar button puts that one on the left, as the walk-reminders sheet does with its +.
 
 **The roles to know:**
 

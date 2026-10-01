@@ -314,7 +314,7 @@ public struct MorphOfferView: View {
             .accessibilityIdentifier(AccessibilityID.MorphOffer.root)
             .background(.background)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) { store.send(.keepCanonicalTapped) }
                 }
             }

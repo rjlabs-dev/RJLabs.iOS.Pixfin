@@ -222,7 +222,7 @@ public struct CreatureDetailView: View {
             .navigationTitle(Text("CreatureDetail.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) {
                         store.send(.closeTapped)
                     }

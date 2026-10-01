@@ -399,7 +399,7 @@ struct ActivityLevelInfoSheet: View {
             .navigationTitle(Text("Progress.ActivityLevel.Sheet.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) {
                         dismiss()
                     }

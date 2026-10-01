@@ -111,7 +111,7 @@ public struct HealthAccessGuideSheet: View {
                 .padding(.bottom, 12)
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) {
                         dismiss()
                     }
