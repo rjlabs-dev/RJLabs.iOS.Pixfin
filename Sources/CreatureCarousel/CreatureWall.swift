@@ -18,19 +18,31 @@ import SwiftUI
 /// then none, as the larger text sizes take the page's room. The wall is what gives way, so the
 /// prices under it never have to.
 ///
+/// **On an iPad the tiles grow with the page, not with the screen** (`scale`): they are sized as
+/// across the widest phone's width at the page's scale (`widestPhoneWidth`), about 138 pt tall on
+/// a 13-inch iPad and 128 on an 11-inch one, so the wider wall shows more creatures, four and a
+/// bit across a 13-inch iPad, and the gaps between them and the drift grow with them. Sized across
+/// its own width, as a phone's are, a 13-inch iPad's tiles were 215 pt tall, and three rows took
+/// half the screen over words still at a phone's size.
+///
 /// **Tiles are rounded to whole device pixels**, as the carousel's are
 /// (`CreatureCarouselGeometry.side`), so a drifting row lands every tile edge on the same pixel
-/// grid wherever the drift has it.
+/// grid wherever the drift has it. The gaps between them are too.
 public struct CreatureWallLayout: Hashable, Sendable {
 
-    /// Between two tiles, across a row and between rows.
-    public static let spacing: CGFloat = 8
+    /// Between two tiles, across a row and between rows, at the page's phone size: larger with
+    /// the page on an iPad (`spacing`).
+    public static let baseSpacing: CGFloat = 8
     /// A tile's width over its height: Brainrot's, about 1.65 to 1 on its paywall, wider than
     /// square so a long-bodied creature has room and the row reads as a strip of tanks.
     public static let aspect: CGFloat = 1.65
     /// How many tiles fit across the wall at their largest: Brainrot's, about 2.9, so a row
     /// shows two whole tanks and part of one at each end. It is what sizes a tile on a phone.
     public static let tilesAcross: CGFloat = 2.9
+    /// The widest wall whose tiles are sized across its own width: the widest iPhone's, 440 pt.
+    /// A wider one - an iPad's - sizes them as across this width at the page's scale, so it shows
+    /// more tiles rather than larger ones.
+    public static let widestPhoneWidth: CGFloat = 440
     /// The rows the wall draws wherever their tiles are tall enough to read.
     public static let preferredRows = 3
     /// Below this a tile is too small to read as a creature in its tank, so the wall drops a row.
@@ -42,37 +54,55 @@ public struct CreatureWallLayout: Hashable, Sendable {
     public let rows: Int
     /// Each tile's height, whole device pixels.
     public let tileHeight: CGFloat
+    /// How much larger than its phone size the page around the wall is drawn: 1 on every phone,
+    /// and up to half as large again on an iPad, where the tiles, the gaps between them and the
+    /// drift grow by as much.
+    public let scale: CGFloat
+    /// Between two tiles, across a row and between rows: `baseSpacing` at the page's scale, whole
+    /// device pixels.
+    public let spacing: CGFloat
 
-    public init(height: CGFloat, width: CGFloat, displayScale: CGFloat) {
-        let scale = max(1, displayScale)
+    /// - Parameter scale: How much larger than its phone size the page around the wall is drawn.
+    public init(height: CGFloat, width: CGFloat, displayScale: CGFloat, scale: CGFloat = 1) {
+        let pixels = max(1, displayScale)
+        let pageScale = max(1, scale)
+        let spacing = (Self.baseSpacing * pageScale * pixels).rounded() / pixels
         let available = max(0, height)
         var rows = Self.preferredRows
-        while rows > 0, Self.tileHeight(rows: rows, in: available) < Self.minTileHeight { rows -= 1 }
+        while rows > 0, Self.tileHeight(rows: rows, in: available, spacing: spacing) < Self.minTileHeight { rows -= 1 }
         self.rows = rows
-        let fitted = min(Self.largestTileHeight(width: width), Self.tileHeight(rows: rows, in: available))
-        self.tileHeight = rows > 0 ? (fitted * scale).rounded(.down) / scale : 0
+        self.scale = pageScale
+        self.spacing = spacing
+        let fitted = min(
+            Self.largestTileHeight(width: width, scale: pageScale),
+            Self.tileHeight(rows: rows, in: available, spacing: spacing)
+        )
+        self.tileHeight = rows > 0 ? (fitted * pixels).rounded(.down) / pixels : 0
     }
 
     /// The tile height `rows` rows would take to fill `height`, the gaps between them taken out.
-    private static func tileHeight(rows: Int, in height: CGFloat) -> CGFloat {
+    private static func tileHeight(rows: Int, in height: CGFloat, spacing: CGFloat) -> CGFloat {
         guard rows > 0 else { return 0 }
         return (height - CGFloat(rows - 1) * spacing) / CGFloat(rows)
     }
 
-    /// The tallest a tile gets in a wall `width` wide: `tilesAcross` of them across it. Never under
-    /// `minTileHeight`, so a narrow wall's tiles stay readable.
-    static func largestTileHeight(width: CGFloat) -> CGFloat {
-        max(minTileHeight, max(0, width) / tilesAcross / aspect)
+    /// The tallest a tile gets in a wall `width` wide, on a page drawn `scale` times its phone
+    /// size: `tilesAcross` of them across the wall, or across `widestPhoneWidth` at the page's
+    /// scale where the wall is wider than that. Never under `minTileHeight`, so a narrow wall's
+    /// tiles stay readable.
+    static func largestTileHeight(width: CGFloat, scale: CGFloat = 1) -> CGFloat {
+        let across = min(max(0, width), widestPhoneWidth * max(1, scale))
+        return max(minTileHeight, across / tilesAcross / aspect)
     }
 
     /// Each tile's width.
     public var tileWidth: CGFloat { tileHeight * Self.aspect }
     /// From one tile's leading edge to the next one's.
-    public var pitch: CGFloat { tileWidth + Self.spacing }
+    public var pitch: CGFloat { tileWidth + spacing }
     /// The rows' total height, from the top of the first to the bottom of the last: the wall's own
     /// height where three rows fill it, and less where the tiles reach their largest first.
     public var blockHeight: CGFloat {
-        rows > 0 ? CGFloat(rows) * tileHeight + CGFloat(rows - 1) * Self.spacing : 0
+        rows > 0 ? CGFloat(rows) * tileHeight + CGFloat(rows - 1) * spacing : 0
     }
 
     /// The middle row: the one that holds a featured creature still - the middle row of three,
@@ -148,11 +178,16 @@ public struct CreatureWall: View {
 
     let featuredSpeciesID: Species.ID?
     let reduceMotion: Bool
+    /// How much larger than its phone size the page around the wall is drawn
+    /// (`CreatureWallLayout.scale`).
+    let scale: CGFloat
 
     /// How long the rows hold still before they drift.
     static let holdBeforeDrift: Duration = .seconds(1.5)
-    /// How fast a row drifts, in points a second: calm, from a tile every eight seconds across an
-    /// iPhone SE's small tiles to one every thirteen across a Pro Max's.
+    /// How fast a row drifts at the page's phone size, in points a second: calm, from a tile every
+    /// eight seconds across an iPhone SE's small tiles to one every thirteen across a Pro Max's.
+    /// As much faster as the page is larger on an iPad, whose tiles are larger by as much, so a
+    /// tile passes there as often as on a Pro Max.
     static let driftSpeed: CGFloat = 12
 
     @Environment(\.displayScale) private var displayScale
@@ -160,9 +195,12 @@ public struct CreatureWall: View {
     /// - Parameters:
     ///   - featuredSpeciesID: The creature to hold still in the middle of the wall, or `nil` for a
     ///     wall that drifts all over. One the carousel does not carry is no creature.
-    public init(featuredSpeciesID: Species.ID?, reduceMotion: Bool) {
+    ///   - scale: How much larger than its phone size the page around the wall is drawn: 1 on a
+    ///     phone, more on an iPad, where the tiles grow with the page rather than with the screen.
+    public init(featuredSpeciesID: Species.ID?, reduceMotion: Bool, scale: CGFloat = 1) {
         self.featuredSpeciesID = featuredSpeciesID
         self.reduceMotion = reduceMotion
+        self.scale = scale
     }
 
     public var body: some View {
@@ -170,11 +208,12 @@ public struct CreatureWall: View {
             let layout = CreatureWallLayout(
                 height: proxy.size.height,
                 width: proxy.size.width,
-                displayScale: displayScale
+                displayScale: displayScale,
+                scale: scale
             )
             let count = CreatureCarouselRoster.entries.count
             let featured = featuredSpeciesID.flatMap(Self.rosterIndex(of:))
-            VStack(spacing: CreatureWallLayout.spacing) {
+            VStack(spacing: layout.spacing) {
                 ForEach(0..<layout.rows, id: \.self) { row in
                     rowView(row, layout: layout, width: proxy.size.width, featured: featured, count: count)
                 }
@@ -235,7 +274,7 @@ private struct CreatureWallStillRow: View {
     let width: CGFloat
 
     var body: some View {
-        HStack(spacing: CreatureWallLayout.spacing) {
+        HStack(spacing: layout.spacing) {
             ForEach(Array(indices.enumerated()), id: \.offset) { position, index in
                 // Only the middle tile is the featured one: its species can come round again at
                 // the row's ends on a narrow roster, and those are its neighbours' places.
@@ -243,6 +282,7 @@ private struct CreatureWallStillRow: View {
                     entryIndex: index,
                     width: layout.tileWidth,
                     height: layout.tileHeight,
+                    scale: layout.scale,
                     isFeatured: index == featuredIndex && position == indices.count / 2
                 )
             }
@@ -254,7 +294,7 @@ private struct CreatureWallStillRow: View {
 }
 
 /// A drifting row: its creatures in order, repeated so the loop never shows an edge, moving at
-/// `CreatureWall.driftSpeed` once the hold is over.
+/// `CreatureWall.driftSpeed`, at the page's scale, once the hold is over.
 private struct CreatureWallDriftingRow: View {
 
     let indices: [Int]
@@ -274,6 +314,9 @@ private struct CreatureWallDriftingRow: View {
     /// exactly as it started.
     private var loop: CGFloat { CGFloat(indices.count) * layout.pitch }
 
+    /// How fast the strip moves: the wall's speed, as much faster as the page is larger.
+    private var speed: CGFloat { CreatureWall.driftSpeed * layout.scale }
+
     /// Passes enough to cover the row wherever the drift has it: the one in view, and the next
     /// one coming in.
     private var copies: Int {
@@ -282,12 +325,13 @@ private struct CreatureWallDriftingRow: View {
     }
 
     var body: some View {
-        HStack(spacing: CreatureWallLayout.spacing) {
+        HStack(spacing: layout.spacing) {
             ForEach(0..<(copies * indices.count), id: \.self) { slot in
                 CreatureWallTile(
                     entryIndex: indices[slot % indices.count],
                     width: layout.tileWidth,
                     height: layout.tileHeight,
+                    scale: layout.scale,
                     isFeatured: false
                 )
             }
@@ -298,7 +342,7 @@ private struct CreatureWallDriftingRow: View {
         // so the repeat is seamless.
         .offset(x: -stagger + (leftward ? (drifting ? -loop : 0) : (drifting ? 0 : -loop)))
         .animation(
-            drifting ? .linear(duration: Double(loop / CreatureWall.driftSpeed)).repeatForever(autoreverses: false) : nil,
+            drifting ? .linear(duration: Double(loop / speed)).repeatForever(autoreverses: false) : nil,
             value: drifting
         )
         .frame(width: width, height: layout.tileHeight, alignment: .leading)
@@ -326,6 +370,9 @@ private struct CreatureWallTile: View {
     let entryIndex: Int
     let width: CGFloat
     let height: CGFloat
+    /// How much larger than its phone size the page around the wall is drawn, which the ring
+    /// grows with: everything else on the tile is a share of its size already.
+    let scale: CGFloat
     /// The reader's own creature, held still in the middle of its row: ringed, with no name on
     /// it, and drawn like every other tile otherwise.
     let isFeatured: Bool
@@ -366,7 +413,7 @@ private struct CreatureWallTile: View {
     /// The carousel's chosen ring: an accent stroke with a thin white line inside it, so one of
     /// the two shows on every water, from snow to the deep.
     private func ring(cornerRadius: CGFloat) -> some View {
-        let lineWidth: CGFloat = 3
+        let lineWidth: CGFloat = 3 * scale
         return ZStack {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(Color.accentColor, lineWidth: lineWidth)

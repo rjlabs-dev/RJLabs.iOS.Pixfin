@@ -78,6 +78,11 @@ public struct GlassButtonStyle: ButtonStyle {
     let tint: Color?
     let outline: Color?
 
+    /// The room the style leaves above and below its label. Public so a label on a
+    /// page drawn larger than its phone size can pad itself the rest of the way, and
+    /// the capsule grows with the words in it.
+    public static let verticalPadding: CGFloat = 16
+
     public init(tint: Color? = nil, outline: Color? = nil) {
         self.tint = tint
         self.outline = outline
@@ -111,7 +116,7 @@ private struct GlassButtonStyleBody: View {
             // not less.
             .sceneOverlayForegroundStyle()
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
+            .padding(.vertical, GlassButtonStyle.verticalPadding)
             // Inside the glass surface rather than laid over it, so the
             // interactive glass's press response carries the stroke with the
             // capsule instead of leaving it behind. 2pt matches the accent border

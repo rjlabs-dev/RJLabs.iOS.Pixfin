@@ -5,9 +5,11 @@ import Testing
 
 /// The paywall's wall of creatures: three rows of Brainrot-sized tiles from the status bar down,
 /// about 2.9 across a row, with any height they leave free under them; smaller where three of
-/// that size do not fit, and fewer rows only where three would be too small to read. Every tile
-/// in whole device pixels. A chosen creature holds still in the middle row while the rows around
-/// it drift apart, laid in a brick pattern around a tile centred in the wall.
+/// that size do not fit, and fewer rows only where three would be too small to read. On an iPad,
+/// sized as across the widest phone at the page's scale rather than across the screen, so a wider
+/// wall shows more of them. Every tile and every gap in whole device pixels. A chosen creature
+/// holds still in the middle row while the rows around it drift apart, laid in a brick pattern
+/// around a tile centred in the wall.
 ///
 /// Every expected value is a typed `CGFloat` local: `#expect` type-checks its two sides apart,
 /// so a bare integer literal beside a `CGFloat` compares false however equal the two are. A
@@ -50,15 +52,48 @@ struct CreatureWallLayoutTests {
         #expect(proMax.tileHeight == proMaxTile)
         let proMaxBlock: CGFloat = 291
         #expect(Self.isClose(proMax.blockHeight, proMaxBlock))
-
-        // An iPad's: 215.67 pt, 431 pixels at 2x.
-        let iPad = CreatureWallLayout(height: 876, width: 1032, displayScale: 2)
-        #expect(iPad.rows == 3)
-        let iPadTile: CGFloat = 215.5
-        #expect(iPad.tileHeight == iPadTile)
+        // A phone's gaps are the phone's own 8 pt.
+        #expect(proMax.spacing == CreatureWallLayout.baseSpacing)
 
         // Never more than three rows, however tall.
-        #expect(CreatureWallLayout(height: 2000, width: 1032, displayScale: 2).rows == CreatureWallLayout.preferredRows)
+        #expect(CreatureWallLayout(height: 2000, width: 1032, displayScale: 2, scale: 1.5).rows == CreatureWallLayout.preferredRows)
+    }
+
+    @Test("an iPad's tiles grow with the page rather than with the screen, and the gaps between them too")
+    func iPadTilesGrowWithThePage() {
+        // A 13-inch iPad's wall, its page half as large again: sized as across the widest phone's
+        // 440 pt at 1.5, so 137.93 pt tall, 275 pixels at 2x - where 2.9 across the iPad's own
+        // 1032 pt made them 215.5, and three rows half its screen.
+        let thirteen = CreatureWallLayout(height: 625, width: 1032, displayScale: 2, scale: 1.5)
+        #expect(thirteen.rows == 3)
+        let thirteenTile: CGFloat = 137.5
+        #expect(thirteen.tileHeight == thirteenTile)
+        // Its gaps half as large again, 12 pt, and its rows 436.5 pt of the wall's 625.
+        let thirteenGap: CGFloat = 12
+        #expect(thirteen.spacing == thirteenGap)
+        let thirteenBlock: CGFloat = 436.5
+        #expect(Self.isClose(thirteen.blockHeight, thirteenBlock))
+        // Four and a bit tiles across the screen, where there were 2.9.
+        let across = 1032 / thirteen.pitch
+        let four: CGFloat = 4
+        let fourAndAHalf: CGFloat = 4.5
+        #expect(across > four)
+        #expect(across < fourAndAHalf)
+
+        // An 11-inch iPad's, its page 834 / 600 times as large: 611.6 pt across, so 127.82 pt
+        // tiles, 255 pixels; and 11.12 pt gaps, rounded to 22 pixels.
+        let eleven = CreatureWallLayout(height: 500, width: 834, displayScale: 2, scale: 834.0 / 600.0)
+        let elevenTile: CGFloat = 127.5
+        #expect(eleven.tileHeight == elevenTile)
+        let elevenGap: CGFloat = 11
+        #expect(eleven.spacing == elevenGap)
+
+        // An iPad page drawn at a phone's size - on its side, with no room to grow - stops at a
+        // Pro Max's tile: 91.95 pt, 183 pixels.
+        let atPhoneSize = CreatureWallLayout(height: 625, width: 1032, displayScale: 2)
+        let proMaxTile: CGFloat = 91.5
+        #expect(atPhoneSize.tileHeight == proMaxTile)
+        #expect(atPhoneSize.spacing == CreatureWallLayout.baseSpacing)
     }
 
     @Test("an iPhone SE's tiles shrink to fit three rows, and a wall the text has shrunk drops one")
@@ -141,11 +176,11 @@ struct CreatureWallLayoutTests {
         #expect(rows.map(\.count) == [11, 11, 11])
         #expect(Set(rows.flatMap { $0 }) == Set(0..<count))
 
-        // A small roster on a wide iPad row of 356 pt tiles: enough to fill it once with one to
-        // spare, and no creature twice in a row.
-        let wide = CreatureWallLayout(height: 876, width: 1032, displayScale: 2)
+        // A small roster on a 13-inch iPad's row of 226.9 pt tiles, its page half as large again:
+        // enough to fill it once with one to spare, six, and no creature twice in a row.
+        let wide = CreatureWallLayout(height: 625, width: 1032, displayScale: 2, scale: 1.5)
         let entries = wide.entries(forRow: 0, width: 1032, count: 8)
-        #expect(entries.count == 4)
+        #expect(entries.count == 6)
         #expect(Set(entries).count == entries.count)
     }
 

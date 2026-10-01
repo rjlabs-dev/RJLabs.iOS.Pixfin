@@ -2053,17 +2053,22 @@ struct PaywallSmallPrint: View {
     /// pages can be in the tree while the flow moves between them.
     let redeemAccessibilityIdentifier: String
 
+    /// The page's scale where it is drawn larger (`paywallPageScale`): the standard sheet's
+    /// prices on an iPad. The walk page's pinned bar is outside its page's scale, and keeps its
+    /// phone size.
+    @Environment(\.paywallPageScale) private var pageScale
+
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
+            HStack(spacing: 8 * pageScale) {
                 termsLink
                 separator
                 privacyLink
                 separator
                 redeemLink
             }
-            VStack(spacing: 6) {
-                HStack(spacing: 8) {
+            VStack(spacing: 6 * pageScale) {
+                HStack(spacing: 8 * pageScale) {
                     termsLink
                     separator
                     privacyLink
@@ -2071,7 +2076,7 @@ struct PaywallSmallPrint: View {
                 redeemLink
             }
         }
-        .font(.footnote)
+        .paywallFont(.footnote)
         .lineLimit(1)
     }
 
@@ -2343,7 +2348,7 @@ struct PaywallSpriteSpec: Identifiable {
 /// reader's companion. The prices page drew its benefit list with it until the prices
 /// became Brainrot's two cards; the name stayed.
 ///
-/// Every size is the walk page's scale times its own (`paywallWalkScale`), its type
+/// Every size is the walk page's scale times its own (`paywallPageScale`), its type
 /// included: larger on an iPad, the tile's side with them, which the page hands in.
 struct PaywallBenefitRow: View {
 
@@ -2353,7 +2358,7 @@ struct PaywallBenefitRow: View {
     /// The tile's side, the tile's own padding included.
     var tileSide: CGFloat = 60
 
-    @Environment(\.paywallWalkScale) private var pageScale
+    @Environment(\.paywallPageScale) private var pageScale
 
     var body: some View {
         HStack(spacing: 12 * pageScale) {
@@ -2362,12 +2367,12 @@ struct PaywallBenefitRow: View {
             VStack(alignment: .leading, spacing: 2 * pageScale) {
                 title
                     .foregroundStyle(.primary)
-                    .paywallWalkFont(.subheadline, weight: .semibold)
+                    .paywallFont(.subheadline, weight: .semibold)
                     .fixedSize(horizontal: false, vertical: true)
 
                 detail
                     .foregroundStyle(.secondary)
-                    .paywallWalkFont(.footnote)
+                    .paywallFont(.footnote)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -2414,7 +2419,7 @@ private struct PaywallCreatureGrid: View {
     let sprites: [PaywallSpriteSpec]
     let columns: Int
 
-    @Environment(\.paywallWalkScale) private var pageScale
+    @Environment(\.paywallPageScale) private var pageScale
 
     var body: some View {
         let gutter = 4 * pageScale
@@ -2463,7 +2468,7 @@ private struct PaywallCreatureGrid: View {
 /// reader's data; their own numbers are on the walk page's card.
 private struct PaywallWalkingTile: View {
 
-    @Environment(\.paywallWalkScale) private var pageScale
+    @Environment(\.paywallPageScale) private var pageScale
 
     var body: some View {
         VStack(spacing: 5 * pageScale) {
@@ -2499,7 +2504,7 @@ private struct PaywallGlanceTile: View {
     let sprite: PaywallSpriteSpec?
     let theme: SpeciesTheme
 
-    @Environment(\.paywallWalkScale) private var pageScale
+    @Environment(\.paywallPageScale) private var pageScale
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {

@@ -22,6 +22,13 @@ import SwiftUI
 /// Only at the accessibility text sizes, where the words alone outgrow the screen, does the page
 /// scroll, without the wall: a no-scroll page there would clip its own words.
 ///
+/// **Drawn larger on an iPad** (`pageScale`), as the walk page before it is: the headline, the
+/// plan cards, the timeline, "Cancel anytime" and the button, with the gaps between them, up to
+/// half as large again, and the wall's tiles with them rather than with the screen
+/// (`CreatureWallLayout.scale`). A 13-inch iPad drew the words at a phone's size under three rows
+/// of tiles 215 pt tall, 2.9 of them across its width: half the screen of creatures over words
+/// that looked lost under them.
+///
 /// **The plan cards are Brainrot's, copied on purpose**, since those were A/B tested at length:
 /// "Most popular" across the top of the preselected yearly card, the plan's name over
 /// "12mo • $44.99", and a big price a month - "$3.75/month" beside the monthly card's
@@ -52,6 +59,13 @@ struct PaywallPlansPage: View {
     /// private too, out of reach of the flow that builds the page.
     @Environment(\.displayScale) var displayScale
 
+    /// The body style's size at the reader's text size, against its 17 pt at the default size:
+    /// how much larger their text already is, which the iPad's enlargement allows for
+    /// (`pageScale`). Not `private`, for the reason `displayScale` is not.
+    @ScaledMetric(relativeTo: .body) var bodySize: CGFloat = 17
+
+    /// Every size here is the page's at its phone size. An iPad draws each of them larger, with
+    /// the rest of the page (`pageScale`).
     enum Metrics {
         static let horizontalMargin: CGFloat = 20
         /// The column's widest, on an iPad: two plan cards stretched across a 13-inch page would
@@ -70,59 +84,97 @@ struct PaywallPlansPage: View {
         /// The least under the last thing on the page, where no home indicator's strip keeps it
         /// off the screen's edge: an iPhone SE's.
         static let bottomPadding: CGFloat = 16
+        /// The room under the status bar the page wants at its phone size, on an iPad's width:
+        /// three rows of tiles at their largest, about 290 pt, and its words with the least gaps
+        /// around them, about 500, at the default text size in English. Against it the page's
+        /// scale is the walk page's on an upright iPad, where the width decides both, and within a
+        /// few hundredths of it on one on its side - the walk page wants less room, but above a
+        /// pinned bar this page does not have - so the words do not jump in size from one page to
+        /// the next.
+        static let scaleReferenceHeight: CGFloat = 800
     }
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            PaywallPlansLayout(
-                wallTop: statusBarBottom,
-                wallGap: Metrics.wallGap,
-                minWallGap: Metrics.minWallGap,
-                timelineGap: Metrics.timelineGap,
-                displayScale: displayScale
-            ) {
-                CreatureWall(
-                    featuredSpeciesID: store.chosenSpecies?.id,
-                    reduceMotion: reduceMotion
-                )
-                upperContent
-                timelineContent
-                lowerContent
-            }
-
-            // The accessibility text sizes: the words alone are taller than the screen, so the
-            // page scrolls and the wall gives its room up entirely.
-            ScrollView {
-                VStack(spacing: Metrics.timelineGap) {
-                    upperContent
-                    timelineContent
-                    lowerContent
+        GeometryReader { proxy in
+            let pageScale = Self.pageScale(
+                width: proxy.size.width,
+                room: proxy.size.height - statusBarBottom,
+                textGrowth: bodySize / 17
+            )
+            ViewThatFits(in: .vertical) {
+                PaywallPlansLayout(
+                    wallTop: statusBarBottom,
+                    wallGap: Metrics.wallGap * pageScale,
+                    minWallGap: Metrics.minWallGap * pageScale,
+                    timelineGap: Metrics.timelineGap * pageScale,
+                    displayScale: displayScale,
+                    pageScale: pageScale
+                ) {
+                    CreatureWall(
+                        featuredSpeciesID: store.chosenSpecies?.id,
+                        reduceMotion: reduceMotion,
+                        scale: pageScale
+                    )
+                    upperContent(pageScale: pageScale)
+                    timelineContent(pageScale: pageScale)
+                    lowerContent(pageScale: pageScale)
                 }
-                .padding(.top, Metrics.minWallGap)
+
+                // The accessibility text sizes: the words alone are taller than the screen, so the
+                // page scrolls and the wall gives its room up entirely.
+                ScrollView {
+                    VStack(spacing: Metrics.timelineGap * pageScale) {
+                        upperContent(pageScale: pageScale)
+                        timelineContent(pageScale: pageScale)
+                        lowerContent(pageScale: pageScale)
+                    }
+                    .padding(.top, Metrics.minWallGap * pageScale)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            // Every view on the page draws its own sizes at the page's scale.
+            .environment(\.paywallPageScale, pageScale)
+            // A container of its own, so the page's root id stays on it: an identifier on a plain
+            // stack would be handed down to every element inside and replace the button's.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(AccessibilityID.Paywall.plans)
         }
-        // A container of its own, so the page's root id stays on it: an identifier on a plain
-        // stack would be handed down to every element inside and replace the button's.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(AccessibilityID.Paywall.plans)
+    }
+
+    /// How much larger than its phone size the page is drawn, in a page `width` wide with `room`
+    /// under the status bar, for a reader whose text is `textGrowth` times its default size: the
+    /// paywall's rule (`PaywallPageScale`), against the room this page wants
+    /// (`Metrics.scaleReferenceHeight`).
+    ///
+    /// **1 on every phone**, which draws the page exactly as it was. **On an iPad, as large as
+    /// both its width and its height allow**: half as large again on a 13-inch iPad, about 1.4
+    /// times on an 11-inch one, and 1.25 on a 13-inch one on its side, where the height runs out
+    /// first. Less for a reader whose text is already larger, and at the larger accessibility
+    /// sizes not at all.
+    static func pageScale(width: CGFloat, room: CGFloat, textGrowth: CGFloat) -> CGFloat {
+        PaywallPageScale.scale(
+            width: width,
+            room: room,
+            referenceRoom: Metrics.scaleReferenceHeight,
+            textGrowth: textGrowth
+        )
     }
 
     /// The headline and the plans, which hang under the wall as Brainrot's do.
-    private var upperContent: some View {
+    private func upperContent(pageScale: CGFloat) -> some View {
         VStack(spacing: 0) {
             headline
 
-            plans
-                .padding(.top, 14)
+            plans(pageScale: pageScale)
+                .padding(.top, 14 * pageScale)
         }
         .modifier(PaywallPlansColumn())
     }
 
     /// The timeline, or the recovery offer in its place, midway between the plans and "Cancel
     /// anytime".
-    private var timelineContent: some View {
-        middleSlot
+    private func timelineContent(pageScale: CGFloat) -> some View {
+        middleSlot(pageScale: pageScale)
             .modifier(PaywallPlansColumn())
     }
 
@@ -132,23 +184,23 @@ struct PaywallPlansPage: View {
     /// **No small print under the button**, as Brainrot has none: Terms, Privacy and a code are
     /// on the walk page, which every gate passes on its way here (`PaywallSmallPrint`). Only the
     /// standard sheet, which draws the prices alone, carries them under the button.
-    private var lowerContent: some View {
+    private func lowerContent(pageScale: CGFloat) -> some View {
         VStack(spacing: 0) {
-            reassurance
+            reassurance(pageScale: pageScale)
 
-            purchaseButton
-                .padding(.top, 16)
+            purchaseButton(pageScale: pageScale)
+                .padding(.top, 16 * pageScale)
 
             if store.presentation == .standard {
                 PaywallSmallPrint(
                     store: store,
                     redeemAccessibilityIdentifier: AccessibilityID.Paywall.redeemCode
                 )
-                .padding(.top, 12)
+                .padding(.top, 12 * pageScale)
             }
         }
         .modifier(PaywallPlansColumn())
-        .padding(.bottom, max(Metrics.bottomPadding, homeIndicatorOverlap))
+        .padding(.bottom, max(Metrics.bottomPadding * pageScale, homeIndicatorOverlap))
     }
 
     // MARK: The headline
@@ -160,7 +212,7 @@ struct PaywallPlansPage: View {
     private var headline: some View {
         let plan = Text("Paywall.Plans.Hero.PixfinPlan", bundle: .module).foregroundStyle(.tint)
         return Text("Paywall.Plans.Hero.Choose \(plan)", bundle: .module)
-            .font(.title.bold())
+            .paywallFont(.title, weight: .bold)
             .sceneOverlayForegroundStyle()
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -171,8 +223,8 @@ struct PaywallPlansPage: View {
 
     // MARK: The plans
 
-    private var plans: some View {
-        VStack(spacing: 10) {
+    private func plans(pageScale: CGFloat) -> some View {
+        VStack(spacing: 10 * pageScale) {
             ForEach(PaywallFeature.offeredPlans, id: \.self) { plan in
                 PaywallPlanCard(
                     plan: plan,
@@ -211,7 +263,7 @@ struct PaywallPlansPage: View {
                 } icon: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .font(.footnote)
+                .paywallFont(.footnote)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
             }
@@ -224,9 +276,9 @@ struct PaywallPlansPage: View {
     // MARK: The timeline, or the recovery offer
 
     @ViewBuilder
-    private var middleSlot: some View {
+    private func middleSlot(pageScale: CGFloat) -> some View {
         if store.showsRecovery {
-            recovery
+            recovery(pageScale: pageScale)
         } else {
             ZStack(alignment: .top) {
                 // Every offered plan's timeline, laid out and hidden, so the slot keeps the
@@ -316,13 +368,13 @@ struct PaywallPlansPage: View {
     /// The transaction-abandonment offer, in the timeline's place: shown once, after a cancel at
     /// Apple's sheet from the yearly plan. It offers the monthly plan at its own price and nothing
     /// else - no discount, no countdown.
-    private var recovery: some View {
-        VStack(spacing: 8) {
+    private func recovery(pageScale: CGFloat) -> some View {
+        VStack(spacing: 8 * pageScale) {
             // The visibility anchor sits on the title rather than on the stack around it: an
             // identifier on a bare container is handed down and overwrites every descendant's
             // own, the accept button's included.
             Text("Paywall.Recovery.Title", bundle: .module)
-                .font(.headline)
+                .paywallFont(.headline)
                 .sceneOverlayForegroundStyle()
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -337,6 +389,7 @@ struct PaywallPlansPage: View {
                 store.send(.recoveryAccepted)
             } label: {
                 recoveryCTA
+                    .paywallButtonLabel()
             }
             .glassButtonStyle(
                 tint: Color("Paywall.RecoveryWash", bundle: .module),
@@ -362,10 +415,10 @@ struct PaywallPlansPage: View {
     /// when the last action has something to say, that instead, in the same place: the message
     /// lands where the reader just tapped, and the page does not grow under them.
     @ViewBuilder
-    private var reassurance: some View {
+    private func reassurance(pageScale: CGFloat) -> some View {
         if let errorMessage = store.errorMessage {
             Text(errorMessage.textKey, bundle: .module)
-                .font(.footnote)
+                .paywallFont(.footnote)
                 .foregroundStyle(.red)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -373,13 +426,13 @@ struct PaywallPlansPage: View {
                 .accessibilityIdentifier(AccessibilityID.Paywall.errorMessage)
         } else if let restoreMessage = store.restoreMessage {
             Text(restoreMessage.textKey, bundle: .module)
-                .font(.footnote)
+                .paywallFont(.footnote)
                 .sceneOverlayForegroundStyle(secondary: true)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
         } else {
-            HStack(spacing: 6) {
+            HStack(spacing: 6 * pageScale) {
                 // An emoji, as Brainrot's brain is: the app's own creature, in colour, where a
                 // plain tick would read as one more line of terms.
                 Text(verbatim: "🐠")
@@ -387,7 +440,7 @@ struct PaywallPlansPage: View {
                 Text("Paywall.Plans.CancelAnytime", bundle: .module)
                     .sceneOverlayForegroundStyle()
             }
-            .font(.body.weight(.medium))
+            .paywallFont(.body, weight: .medium)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(AccessibilityID.Paywall.cancelAnytime)
         }
@@ -398,15 +451,21 @@ struct PaywallPlansPage: View {
     /// **Brainrot's "Continue"**, whichever plan is picked, as the pages before it say: the plan
     /// cards and the timeline above say what the tap costs and when, and Apple's sheet confirms
     /// it. The companion rides it as a picture (`ChosenCreatureLabel`). It does not pulse.
-    private var purchaseButton: some View {
+    ///
+    /// **It grows with the page on an iPad**, its words, its height and the disc with them
+    /// (`paywallButtonLabel`), so it keeps the weight it has beside the cards on a phone. The walk
+    /// page's Continue, pinned in a bar under that page, keeps its phone size.
+    private func purchaseButton(pageScale: CGFloat) -> some View {
         Button {
             store.send(.subscribeTapped)
         } label: {
             ChosenCreatureLabel(
                 species: store.chosenSpecies,
                 title: Text("Paywall.Guided.Continue", bundle: .module),
-                reduceMotion: reduceMotion
+                reduceMotion: reduceMotion,
+                scale: pageScale
             )
+            .paywallButtonLabel()
         }
         .glassButtonStyle(tint: .accentColor)
         .disabled(store.isLoading || store.isRestoring)
@@ -450,6 +509,10 @@ struct PaywallPlansLayout: Layout {
     /// The wall's own, which it rounds its tiles with: where its rows end is worked out the way
     /// the wall lays them out.
     let displayScale: CGFloat
+    /// How much larger than its phone size the page is drawn (`PaywallPlansPage.pageScale`), which
+    /// the wall's tiles grow with, for the same reason. The gaps above come at the page's scale
+    /// already.
+    let pageScale: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard subviews.count == 4 else { return .zero }
@@ -527,7 +590,7 @@ struct PaywallPlansLayout: Layout {
         // and the plans the least gap over the timeline.
         let lowestUpperTop = lowerTop - timelineGap - timelineHeight - timelineGap - upperHeight
         let wallHeight = max(0, lowestUpperTop - minWallGap - wallTop)
-        let wall = CreatureWallLayout(height: wallHeight, width: width, displayScale: displayScale)
+        let wall = CreatureWallLayout(height: wallHeight, width: width, displayScale: displayScale, scale: pageScale)
         // No rows to hang from: the headline and the plans stand on the timeline, as all the
         // words did before the wall had room to leave. The room the rows leave otherwise widens
         // the gap under them to Brainrot's first.
@@ -550,14 +613,16 @@ struct PaywallPlansLayout: Layout {
 }
 
 /// The prices page's column: the screen's width less its margins, and no wider than
-/// `Metrics.maxContentWidth` on an iPad, centred. The headline and the plans take it under the
-/// wall, and the rest takes it on the floor.
+/// `Metrics.maxContentWidth` on an iPad, centred - both at the page's scale. The headline and the
+/// plans take it under the wall, and the rest takes it on the floor.
 private struct PaywallPlansColumn: ViewModifier {
+
+    @Environment(\.paywallPageScale) private var pageScale
 
     func body(content: Content) -> some View {
         content
-            .frame(maxWidth: PaywallPlansPage.Metrics.maxContentWidth)
-            .padding(.horizontal, PaywallPlansPage.Metrics.horizontalMargin)
+            .frame(maxWidth: PaywallPlansPage.Metrics.maxContentWidth * pageScale)
+            .padding(.horizontal, PaywallPlansPage.Metrics.horizontalMargin * pageScale)
             .frame(maxWidth: .infinity)
     }
 }
@@ -573,6 +638,9 @@ private struct PaywallPlansColumn: ViewModifier {
 ///
 /// **Two columns of equal width before the check**, so the two cards' prices start at the same
 /// place and read as a comparison.
+///
+/// **Every size is the page's scale times its own** (`paywallPageScale`), its type included: 1 on
+/// a phone, and up to half as large again on an iPad.
 struct PaywallPlanCard: View {
 
     let plan: SubscriptionPlan
@@ -584,6 +652,9 @@ struct PaywallPlanCard: View {
     let isSelected: Bool
     let onTap: () -> Void
 
+    @Environment(\.paywallPageScale) private var pageScale
+
+    /// The card's corner at the page's phone size.
     static let cornerRadius: CGFloat = 18
     /// Width-representative filler for the redacted skeleton - only its width shows.
     static let skeletonPrice = "$00.00"
@@ -599,7 +670,7 @@ struct PaywallPlanCard: View {
                         .accessibilityHidden(true)
                 }
 
-                HStack(spacing: 12) {
+                HStack(spacing: 12 * pageScale) {
                     nameColumn
                         .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -608,24 +679,24 @@ struct PaywallPlanCard: View {
 
                     check
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .padding(.horizontal, 16 * pageScale)
+                .padding(.vertical, 14 * pageScale)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // The selected card takes an accent wash under the glass, where a selection tint
             // belongs; the border below is the cue that survives the opaque fallback.
             .background {
-                RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(Color.accentColor.opacity(isSelected ? 0.1 : 0))
             }
-            .glassSurface(in: RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous), interactive: true)
+            .glassSurface(in: RoundedRectangle(cornerRadius: radius, style: .continuous), interactive: true)
             .overlay {
-                RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                    .strokeBorder(isSelected ? Color.accentColor : Color.secondary.opacity(0.45), lineWidth: 2)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(isSelected ? Color.accentColor : Color.secondary.opacity(0.45), lineWidth: 2 * pageScale)
             }
             // Full-card hit region: a glass fill is not hit-testable across the empty part of
             // the card, so a tap off the text would otherwise miss.
-            .contentShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
         .buttonStyle(.plain)
         // On the button itself, before the banner's overlay: an identifier on the two together
@@ -649,25 +720,28 @@ struct PaywallPlanCard: View {
 
     private var showsBanner: Bool { plan == .yearly }
 
+    /// The card's corner at the page's scale.
+    private var radius: CGFloat { Self.cornerRadius * pageScale }
+
     /// The words' colour: the ink while picked, grey while not.
     private var ink: HierarchicalShapeStyle { isSelected ? .primary : .secondary }
 
     /// "MOST POPULAR", uppercased by the view so VoiceOver reads the words rather than letters.
     private var banner: some View {
         Text("Paywall.Plan.Yearly.Popular", bundle: .module)
-            .font(.footnote.bold())
+            .paywallFont(.footnote, weight: .bold)
             .textCase(.uppercase)
-            .kerning(0.6)
+            .kerning(0.6 * pageScale)
             .foregroundStyle(.white)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            .padding(.vertical, 6)
-            .padding(.horizontal, 16)
+            .padding(.vertical, 6 * pageScale)
+            .padding(.horizontal, 16 * pageScale)
             .frame(maxWidth: .infinity)
             .background {
                 UnevenRoundedRectangle(
-                    topLeadingRadius: Self.cornerRadius,
-                    topTrailingRadius: Self.cornerRadius,
+                    topLeadingRadius: radius,
+                    topTrailingRadius: radius,
                     style: .continuous
                 )
                 .fill(Color.accentColor)
@@ -683,17 +757,17 @@ struct PaywallPlanCard: View {
     /// match in every language and at every text size.
     private var nameColumn: some View {
         ZStack(alignment: .leading) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 2 * pageScale) {
                 title
                 Text("Paywall.Plan.Yearly.Billed \(Self.skeletonPrice)", bundle: .module)
-                    .font(.subheadline.weight(.light))
+                    .paywallFont(.subheadline, weight: .light)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             .hidden()
             .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 2 * pageScale) {
                 title
                 billedLine
             }
@@ -704,7 +778,7 @@ struct PaywallPlanCard: View {
     /// would make that card taller than the other, and take the height from the wall.
     private var title: some View {
         Text(titleKey, bundle: .module)
-            .font(.headline.weight(.bold))
+            .paywallFont(.headline, weight: .bold)
             .foregroundStyle(ink)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -721,14 +795,14 @@ struct PaywallPlanCard: View {
         if plan == .yearly {
             if let billedYearly {
                 Text("Paywall.Plan.Yearly.Billed \(billedYearly)", bundle: .module)
-                    .font(.subheadline.weight(.light))
+                    .paywallFont(.subheadline, weight: .light)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .accessibilityLabel(Text("Paywall.Plan.Yearly.Billed.Accessibility \(billedYearly)", bundle: .module))
             } else {
                 Text("Paywall.Plan.Yearly.Billed \(Self.skeletonPrice)", bundle: .module)
-                    .font(.subheadline.weight(.light))
+                    .paywallFont(.subheadline, weight: .light)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -744,14 +818,14 @@ struct PaywallPlanCard: View {
     private var price: some View {
         if let perMonth {
             Text("Paywall.Plan.PerMonth \(perMonth)", bundle: .module)
-                .font(.headline.weight(.bold))
+                .paywallFont(.headline, weight: .bold)
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .accessibilityLabel(Text("Paywall.Plan.PerMonth.Accessibility \(perMonth)", bundle: .module))
         } else {
             Text("Paywall.Plan.PerMonth \(Self.skeletonPrice)", bundle: .module)
-                .font(.headline.weight(.bold))
+                .paywallFont(.headline, weight: .bold)
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .redacted(reason: .placeholder)
@@ -765,13 +839,13 @@ struct PaywallPlanCard: View {
     private var check: some View {
         if isSelected {
             Image(systemName: "checkmark.circle.fill")
-                .font(.title2)
+                .paywallFont(.title2)
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(.white, Color.accentColor)
                 .accessibilityHidden(true)
         } else {
             Image(systemName: "circle")
-                .font(.title2)
+                .paywallFont(.title2)
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
         }
@@ -796,27 +870,34 @@ struct PaywallPlansTimeline: View {
 
     let stops: [Stop]
 
-    /// The discs grow with the text under them. Not `private`: a private stored property makes the
-    /// memberwise initializer private too, out of reach of the page that builds the timeline.
+    /// The discs grow with the text under them, and with the page on an iPad (`discSide`). Not
+    /// `private`: a private stored property makes the memberwise initializer private too, out of
+    /// reach of the page that builds the timeline.
     @ScaledMetric(relativeTo: .footnote) var disc: CGFloat = 28
 
+    /// Every size is the page's scale times its own, its type included: 1 on a phone.
+    @Environment(\.paywallPageScale) private var pageScale
+
+    /// A disc's side at the page's scale.
+    private var discSide: CGFloat { disc * pageScale }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 6) {
+        HStack(alignment: .top, spacing: 6 * pageScale) {
             ForEach(stops) { stop in
-                VStack(spacing: 5) {
+                VStack(spacing: 5 * pageScale) {
                     Image(systemName: stop.symbol)
-                        .font(.system(size: disc * 0.46, weight: .bold))
+                        .font(.system(size: discSide * 0.46, weight: .bold))
                         .foregroundStyle(.white)
-                        .frame(width: disc, height: disc)
+                        .frame(width: discSide, height: discSide)
                         .background(Circle().fill(Color.accentColor))
                         .accessibilityHidden(true)
 
                     stop.label
-                        .font(.footnote.weight(.semibold))
+                        .paywallFont(.footnote, weight: .semibold)
                         .sceneOverlayForegroundStyle()
 
                     stop.line
-                        .font(.caption)
+                        .paywallFont(.caption)
                         .sceneOverlayForegroundStyle(secondary: true)
                 }
                 .multilineTextAlignment(.center)
@@ -834,8 +915,8 @@ struct PaywallPlansTimeline: View {
                 let columns = CGFloat(max(1, stops.count))
                 Capsule()
                     .fill(Color.accentColor.opacity(0.35))
-                    .frame(width: proxy.size.width * (columns - 1) / columns, height: 3)
-                    .position(x: proxy.size.width / 2, y: disc / 2)
+                    .frame(width: proxy.size.width * (columns - 1) / columns, height: 3 * pageScale)
+                    .position(x: proxy.size.width / 2, y: discSide / 2)
             }
             .accessibilityHidden(true)
         }

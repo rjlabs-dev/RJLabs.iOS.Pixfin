@@ -28,17 +28,22 @@ public struct ChosenCreatureLabel: View {
     /// The button's own words, from the caller's catalog.
     let title: Text
     let reduceMotion: Bool
+    /// How much larger than its phone size the page around the button is drawn: 1 everywhere but
+    /// the paywall's prices page on an iPad, whose button grows with it. The disc and the room
+    /// beside it grow by as much; the page sets the words at its own size.
+    let scale: CGFloat
 
-    public init(species: Species?, title: Text, reduceMotion: Bool) {
+    public init(species: Species?, title: Text, reduceMotion: Bool, scale: CGFloat = 1) {
         self.species = species
         self.title = title
         self.reduceMotion = reduceMotion
+        self.scale = scale
     }
 
     public var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 10 * scale) {
             if let species {
-                ChosenCreatureDisc(species: species)
+                ChosenCreatureDisc(species: species, scale: scale)
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
             }
             // Bare Text beside it - the style owns the font / width / padding /
@@ -79,21 +84,30 @@ public struct ChosenCreatureLabel: View {
 struct ChosenCreatureDisc: View {
 
     let species: Species
+    /// How much larger than its phone size the page around the button is drawn
+    /// (`ChosenCreatureLabel.scale`): the disc, its rim and the line it is trimmed
+    /// to grow by as much.
+    let scale: CGFloat
 
+    /// The disc's side at the page's phone size.
     static let diameter: CGFloat = 34
 
     /// The line height of the button's headline label, which the disc's layout
-    /// height is trimmed to - see the type's doc.
+    /// height is trimmed to - see the type's doc. A page drawn larger sets the
+    /// label at the headline's size times its scale, so the line is that much
+    /// taller too.
     @ScaledMetric(relativeTo: .headline) private var lineHeight: CGFloat = 22
 
     /// Spelled out because the private metric above would otherwise make the
     /// memberwise initializer private, out of reach of the label that draws it.
-    init(species: Species) {
+    init(species: Species, scale: CGFloat = 1) {
         self.species = species
+        self.scale = scale
     }
 
     var body: some View {
         let entry = CreatureCarouselRoster.entries.first { $0.species.id == species.id }
+        let diameter = Self.diameter * scale
         ZStack {
             if let entry {
                 TankWaterGradient(palette: entry.palette, hueShiftDegrees: entry.hueShiftDegrees)
@@ -101,12 +115,12 @@ struct ChosenCreatureDisc: View {
                 Color.accentColor.opacity(0.35)
             }
             creature
-                .padding(Self.diameter * 0.14)
+                .padding(diameter * 0.14)
         }
-        .frame(width: Self.diameter, height: Self.diameter)
+        .frame(width: diameter, height: diameter)
         .clipShape(Circle())
-        .overlay { Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5) }
-        .padding(.vertical, min(0, (lineHeight - Self.diameter) / 2))
+        .overlay { Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5 * scale) }
+        .padding(.vertical, min(0, (lineHeight - Self.diameter) * scale / 2))
         .accessibilityHidden(true)
     }
 

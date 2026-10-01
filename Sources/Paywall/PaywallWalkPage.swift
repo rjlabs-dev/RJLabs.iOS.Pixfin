@@ -214,15 +214,10 @@ struct PaywallWalkPage: View {
         /// The rows' pictures: small enough that the whole page stands on one screen of the
         /// commoner phones.
         static let rowTileSide: CGFloat = 52
-        /// The page's width at its phone size, which it grows from: its block at its widest, with
-        /// a little water either side. Wider than any phone - the widest is 440 pt - so only an
-        /// iPad draws the page larger.
-        static let scaleReferenceWidth: CGFloat = 600
         /// The room under the status bar the page wants at its phone size: its block, about 610 pt
-        /// at an iPad's width and the default text size, with water above and below.
+        /// at an iPad's width and the default text size, with water above and below. The pinned
+        /// bar under it is not counted: the page grows above the bar.
         static let scaleReferenceHeight: CGFloat = 720
-        /// The most the page grows: half as large again, which a 13-inch iPad draws.
-        static let maxScale: CGFloat = 1.5
     }
 
     var body: some View {
@@ -262,7 +257,7 @@ struct PaywallWalkPage: View {
                     .frame(maxWidth: .infinity)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .environment(\.paywallWalkScale, pageScale)
+                .environment(\.paywallPageScale, pageScale)
             }
 
             bar
@@ -274,23 +269,24 @@ struct PaywallWalkPage: View {
     }
 
     /// How much larger than its phone size the page is drawn, in a page `width` wide with `room`
-    /// under the status bar, for a reader whose text is `textGrowth` times its default size.
+    /// under the status bar, for a reader whose text is `textGrowth` times its default size: the
+    /// paywall's rule (`PaywallPageScale`), against the room this page wants
+    /// (`Metrics.scaleReferenceHeight`).
     ///
-    /// **1 on every phone**: the page grows from `Metrics.scaleReferenceWidth`, which no phone is
-    /// as wide as, so a phone draws the page as it always has. **On an iPad, as large as both its
-    /// width and its height allow**, up to `Metrics.maxScale`: half as large again on a 13-inch
-    /// iPad, about 1.4 times on an 11-inch one, less with the iPad on its side, where the height
-    /// runs out first. Growing it draws every size on it larger - the type, the tank, the bars,
-    /// the rows and the gaps between them - rather than spreading the phone's page out, so it is
-    /// the same page, nearer the reader.
-    ///
-    /// **Less for a reader whose text is already larger**, by as much as it is: the page is sized
-    /// around the default text, which their setting has grown already. At the larger
-    /// accessibility sizes there is nothing left to grow it by.
+    /// **1 on every phone**, which draws the page as it always has. **On an iPad, as large as both
+    /// its width and its height allow**: half as large again on a 13-inch iPad, about 1.4 times on
+    /// an 11-inch one, less with the iPad on its side, where the height runs out first. Growing it
+    /// draws every size on it larger - the type, the tank, the bars, the rows and the gaps between
+    /// them - rather than spreading the phone's page out, so it is the same page, nearer the
+    /// reader. Less for a reader whose text is already larger, and at the larger accessibility
+    /// sizes not at all.
     static func pageScale(width: CGFloat, room: CGFloat, textGrowth: CGFloat) -> CGFloat {
-        guard width > 0, room > 0 else { return 1 }
-        let fits = min(width / Metrics.scaleReferenceWidth, room / Metrics.scaleReferenceHeight)
-        return min(Metrics.maxScale, max(1, fits / max(1, textGrowth)))
+        PaywallPageScale.scale(
+            width: width,
+            room: room,
+            referenceRoom: Metrics.scaleReferenceHeight,
+            textGrowth: textGrowth
+        )
     }
 
     private var comparison: PaywallWalkComparison {
@@ -303,7 +299,7 @@ struct PaywallWalkPage: View {
     /// its "2+ hours". The page's title, so it takes VoiceOver's focus when the page arrives.
     private var headline: some View {
         headlineText
-            .paywallWalkFont(.title2, weight: .bold)
+            .paywallFont(.title2, weight: .bold)
             .sceneOverlayForegroundStyle()
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -437,11 +433,11 @@ struct PaywallWalkPage: View {
             } icon: {
                 Image(systemName: "book.closed.fill")
             }
-            .paywallWalkFont(.subheadline, weight: .semibold)
+            .paywallFont(.subheadline, weight: .semibold)
             .sceneOverlayForegroundStyle()
 
             Text("Paywall.Walk.Research.Source", bundle: .module)
-                .paywallWalkFont(.footnote)
+                .paywallFont(.footnote)
                 .sceneOverlayForegroundStyle(secondary: true)
         }
         .multilineTextAlignment(.center)
@@ -510,7 +506,7 @@ struct PaywallWalkPage: View {
 /// **Drawn as a placeholder until Health has answered** (`isReading`), so the first frame is never
 /// a plan the reader's week is a moment from replacing.
 ///
-/// **Every size on it is the page's scale times its own** (`paywallWalkScale`): 1 on a phone, and
+/// **Every size on it is the page's scale times its own** (`paywallPageScale`): 1 on a phone, and
 /// up to half as large again on an iPad, the tank and the bars with the type.
 struct PaywallWalkComparisonCard: View {
 
@@ -523,7 +519,7 @@ struct PaywallWalkComparisonCard: View {
     /// water is drawn at that size and seen at the card's (`CreatureCarouselTank`'s `waterSide`).
     let waterSide: CGFloat
 
-    @Environment(\.paywallWalkScale) private var pageScale
+    @Environment(\.paywallPageScale) private var pageScale
 
     enum Metrics {
         /// The companion's tank. A whole number of points, so its water keeps a whole-pixel size
@@ -659,10 +655,10 @@ struct PaywallWalkComparisonCard: View {
         VStack(spacing: 2 * pageScale) {
             title(side)
                 .foregroundStyle(.primary)
-                .paywallWalkFont(.headline)
+                .paywallFont(.headline)
             caption(side)
                 .foregroundStyle(.secondary)
-                .paywallWalkFont(.footnote)
+                .paywallFont(.footnote)
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
@@ -707,12 +703,12 @@ struct PaywallWalkComparisonCard: View {
             Text(side == .start ? comparison.startSteps : comparison.planSteps, format: .number)
                 .monospacedDigit()
                 .foregroundStyle(.primary)
-                .paywallWalkFont(.title, weight: .bold)
+                .paywallFont(.title, weight: .bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text("Paywall.Walk.StepsADay", bundle: .module)
                 .foregroundStyle(.secondary)
-                .paywallWalkFont(.caption)
+                .paywallFont(.caption)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             PaywallWalkBars(
@@ -739,7 +735,7 @@ struct PaywallWalkComparisonCard: View {
 
 /// Seven bars, one a day: the days the reader walked, the plan's first days before any is walked,
 /// or a week at the plan's goal. Decorative - the figure over them says the number. Every size is
-/// the page's scale times its own (`paywallWalkScale`).
+/// the page's scale times its own (`paywallPageScale`).
 struct PaywallWalkBars: View {
 
     enum Style: Equatable {
@@ -756,7 +752,7 @@ struct PaywallWalkBars: View {
     let scale: Int
     let style: Style
 
-    @Environment(\.paywallWalkScale) private var pageScale
+    @Environment(\.paywallPageScale) private var pageScale
 
     enum Metrics {
         static let height: CGFloat = 56
@@ -957,85 +953,5 @@ struct PaywallWalkLayout: Layout {
         }
         // Too little: the whole page scrolls, the rows at their own height.
         return Arrangement(height: top + 2 * margin + others + rows, blockTop: top + margin, rowsHeight: rows)
-    }
-}
-
-// MARK: - Drawn larger on an iPad
-
-private struct PaywallWalkScaleKey: EnvironmentKey {
-    static let defaultValue: CGFloat = 1
-}
-
-extension EnvironmentValues {
-    /// How much larger than its phone size the walk page is drawn (`PaywallWalkPage.pageScale`):
-    /// 1 on every phone. Every view on the page multiplies its own sizes by it and draws its type
-    /// with `paywallWalkFont`, so the page grows as one.
-    var paywallWalkScale: CGFloat {
-        get { self[PaywallWalkScaleKey.self] }
-        set { self[PaywallWalkScaleKey.self] = newValue }
-    }
-}
-
-extension View {
-    /// `style` at the walk page's scale (`paywallWalkScale`), with `weight` in place of the style's
-    /// own where one is given.
-    func paywallWalkFont(_ style: Font.TextStyle, weight: Font.Weight? = nil) -> some View {
-        modifier(PaywallWalkFont(style: style, weight: weight))
-    }
-}
-
-/// A text style at the walk page's scale.
-///
-/// **The style itself wherever the page is at its phone size**, so a phone draws exactly the fonts
-/// it always has. Larger, it is the system face at the style's own size times the scale, the
-/// style's size read through `ScaledMetric`, so it still grows and shrinks with the reader's text
-/// size as the style itself would.
-///
-/// A size rather than a `scaleEffect`, which would draw the text at its own size and magnify the
-/// drawing, and leave it soft.
-private struct PaywallWalkFont: ViewModifier {
-
-    let style: Font.TextStyle
-    let weight: Font.Weight?
-    @Environment(\.paywallWalkScale) private var pageScale
-    /// The style's size at the reader's text size.
-    @ScaledMetric private var size: CGFloat
-
-    init(style: Font.TextStyle, weight: Font.Weight?) {
-        self.style = style
-        self.weight = weight
-        _size = ScaledMetric(wrappedValue: Self.defaultSize(of: style), relativeTo: style)
-    }
-
-    func body(content: Content) -> some View {
-        content.font(font)
-    }
-
-    private var font: Font {
-        guard pageScale > 1 else { return .system(style, weight: weight) }
-        return .system(size: size * pageScale, weight: weight ?? Self.defaultWeight(of: style))
-    }
-
-    /// The style's size at the default text size, as iOS sets it.
-    static func defaultSize(of style: Font.TextStyle) -> CGFloat {
-        switch style {
-        case .largeTitle: 34
-        case .title: 28
-        case .title2: 22
-        case .title3: 20
-        case .headline: 17
-        case .body: 17
-        case .callout: 16
-        case .subheadline: 15
-        case .footnote: 13
-        case .caption: 12
-        case .caption2: 11
-        default: 17
-        }
-    }
-
-    /// The style's own weight: semibold for the headline, regular for every other style.
-    static func defaultWeight(of style: Font.TextStyle) -> Font.Weight {
-        style == .headline ? .semibold : .regular
     }
 }
