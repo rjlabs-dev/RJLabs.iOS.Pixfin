@@ -119,6 +119,21 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
+    /// Restore is still there after a trip to the Terms from the first page. The walk page is
+    /// the first page on this gate, with nothing in its navigation bar, and SwiftUI hid the bar
+    /// when the Terms page popped back to it, so the Restore the prices add went into a bar
+    /// nobody could see: neither drawn nor tappable.
+    func testThePricesKeepRestoreAfterATripToTheTerms() {
+        forEachPresentation { presentation in
+            assertLegalLinkOpensAndDismisses(AccessibilityID.Paywall.terms, presentation: presentation)
+            app.buttons[AccessibilityID.Paywall.walkContinue].tap()
+            XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                          "The walk page should lead to the prices")
+            XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.restore]),
+                          "Restore should be in the navigation bar after a trip to the Terms")
+        }
+    }
+
     /// A cancel at Apple's sheet opens the special offer over the whole paywall. Claiming it
     /// must actually buy the discounted yearly plan: this mock completes that purchase alone.
     func testCancellationOpensTheSpecialOfferAndClaimingItUnlocksPremium() {

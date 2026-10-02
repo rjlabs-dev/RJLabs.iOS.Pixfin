@@ -1146,8 +1146,11 @@ public struct PaywallFeature {
 
             case .planSelected(let plan):
                 // Only a plan the page draws can be picked: Lifetime is still a plan the
-                // entitlement knows, and never one this sheet sells.
-                guard Self.offeredPlans.contains(plan) else { return .none }
+                // entitlement knows, and never one this sheet sells. The plan already
+                // picked, tapped again, is not a second choice - the check is already on
+                // it - so it changes nothing and the analytics map records nothing, on
+                // the same guard, as the carousel's creature does.
+                guard Self.offeredPlans.contains(plan), state.selectedPlan != plan else { return .none }
                 state.selectedPlan = plan
                 return .none
 
@@ -1452,9 +1455,11 @@ public struct PaywallFeature {
             // subscribe tap, which both carry it, so without it the funnel has
             // a hole exactly where "which surface makes people reach for
             // Monthly rather than Yearly" would be answered. Guarded like the
-            // reducer, so a plan the page does not sell is never reported picked.
+            // reducer, so a plan the page does not sell is never reported picked, and
+            // a tap on the card already picked is not reported again: it inflated the
+            // per-plan counts with taps that changed nothing.
             case let .planSelected(plan):
-                guard Self.offeredPlans.contains(plan) else { return [] }
+                guard Self.offeredPlans.contains(plan), state.selectedPlan != plan else { return [] }
                 return [.track(.init(
                     id: .paywallPlanSelected,
                     properties: attributed([.plan: .string(plan.rawValue)])
@@ -1492,9 +1497,8 @@ public struct PaywallFeature {
             // real purchase it was `true` - a property that is constant in
             // practice segments nothing, and this one was worse than inert,
             // because `is_premium` means something else entirely on `tank_viewed`
-            // (the standing tier of whoever is looking, which is the crown pill's
-            // denominator). Property names are global; one that means two things
-            // is how a breakdown gets read wrong.
+            // (the standing tier of whoever is looking). Property names are global;
+            // one that means two things is how a breakdown gets read wrong.
             //
             // Its one non-constant case is the inconsistent state the branch
             // below in the base reducer exists for: a success whose derived
@@ -2013,6 +2017,14 @@ struct PaywallGuidedContent: View {
                 }
             }
         }
+        // **The bar is kept visible explicitly, because SwiftUI will not show it again on its
+        // own.** When a pushed screen pops back to a root with nothing in its bar, SwiftUI hides
+        // the bar, and an item added after that goes into a bar that stays hidden. The walk page
+        // is that root on the onboarding and launch gates, where it is the first page and has no
+        // back arrow: after a trip to Terms or Privacy from its small print, the prices page's
+        // Restore was neither drawn nor tappable. Visible is what the bar already is before the
+        // first push, and the pages ignore the container's safe area, so nothing on them moves.
+        .toolbarVisibility(.visible, for: .navigationBar)
         .onChange(of: store.step) { _, newStep in
             // Move VoiceOver focus to the newly shown page's title on page change.
             focusedStep = newStep

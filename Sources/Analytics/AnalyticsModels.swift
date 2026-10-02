@@ -90,10 +90,11 @@ public enum AnalyticsEventId: String, Sendable {
     /// on a later visit to the page reports again, as a question page's does - each is an
     /// answer kept.
     case onboardingCompanionNamed          = "onboarding_companion_named"
-    /// The reader's own companion answered a tap on the meet page - at its first growth stage,
-    /// or whichever one the bar under it has been dragged to, which its stage says - or on the
-    /// rating page, grown up. The pages' creatures float and react the way the tank's do, and
-    /// this is what says whether anyone plays with them before they have a tank of their own.
+    /// The reader's own companion answered a tap: on the naming page, out of its tank at the
+    /// stage the carousel drew it; on the meet page, at its first growth stage or whichever one
+    /// the bar under it has been dragged to, which its stage says; or on the rating page, grown
+    /// up. The pages' creatures float and react the way the tank's do, and this is what says
+    /// whether anyone plays with them before they have a tank of their own.
     /// The first page's betta sent it too, as `step: concept`, until the drawn iPhone replaced
     /// it; rows from later releases have no `step: concept`.
     ///
@@ -119,11 +120,14 @@ public enum AnalyticsEventId: String, Sendable {
     /// being grown. Read against the meet page's arrivals, it says who tried the bar, as
     /// `onboarding_creature_grown { step: meet }` says who saw it through.
     case onboardingGrowthDragged           = "onboarding_growth_dragged"
+    /// The Health page's Continue started Apple's Health request. A second tap that lands while
+    /// the request is still out presents nothing, so it records nothing.
     case onboardingHealthKitPrompted       = "onboarding_health_kit_prompted"
     case onboardingHealthKitResolved       = "onboarding_health_kit_resolved"
     case onboardingHealthKitFailed         = "onboarding_health_kit_failed"
-    /// "Not now" on a screen offering the Health app: the Health page when access was
-    /// decided before the tour, or the plan page after it (`step: plan`, and `pace` on rows
+    /// "Not now" on a screen offering the Health app: the Health page once Health has answered
+    /// (access decided before the tour, or by the reader's own request earlier in this run and
+    /// met again on the way back), or the plan page after it (`step: plan`, and `pace` on rows
     /// from 3.0.0's development builds, when it was the pace page). `step` says which, and has
     /// from the first row - neither had fired in production when the pace page arrived.
     case onboardingHealthKitSkipped        = "onboarding_health_kit_skipped"
@@ -293,6 +297,9 @@ public enum AnalyticsEventId: String, Sendable {
 
     // MARK: Paywall
     case paywallViewed                     = "paywall_viewed"
+    /// A plan card was picked, carrying `plan`. A tap on the card already picked is not a
+    /// pick and records nothing, as the carousel's creature does; rows from 2.3.0 and
+    /// earlier count those taps too, so read per-plan counts across the change with care.
     case paywallPlanSelected               = "paywall_plan_selected"
     case paywallSubscribeTapped            = "paywall_subscribe_tapped"
     case paywallPurchaseSucceeded          = "paywall_purchase_succeeded"
@@ -304,9 +311,11 @@ public enum AnalyticsEventId: String, Sendable {
     case paywallRestoreEmpty               = "paywall_restore_empty"
     case paywallRestoreCancelled           = "paywall_restore_cancelled"
     case paywallRestoreFailed              = "paywall_restore_failed"
-    /// "Have a code? Redeem it" - on the guided flow's first page, and under Restore on
-    /// both presentations. Carries the funnel like every step, plus `step` on the guided
-    /// flow, which is what separates the first page's link from the plans page's.
+    /// Apple's offer-code sheet was asked for: "Have a code? Redeem it" under the carousel's
+    /// Continue on the new-tank gate, "Redeem a code" in the walk page's small print, and the
+    /// same link under the standard sheet's purchase button. Carries the funnel like every
+    /// step, plus `step` on the guided flow (`value` or `walk`), which is what separates the
+    /// carousel's link from the walk page's.
     case paywallRedeemCodeTapped           = "paywall_redeem_code_tapped"
     /// The entitlement read back after Apple's redemption sheet closed was premium, so a
     /// code went through from this sheet. Inferred, because the sheet itself reports
@@ -1069,10 +1078,11 @@ public enum AnalyticsParameterId: String, Sendable {
     /// The standing subscription tier of whoever is looking, on the events that
     /// report a *state* rather than a purchase.
     ///
-    /// On `tank_viewed` it is the Premium crown pill's denominator: the pill and
-    /// this property are the same Bool read off the same slice, so one
-    /// `tank_viewed` with `is_premium: false` on anything but a completed tank
-    /// *is* one impression of the crown.
+    /// Under the hard paywall it reports the cohort: nobody reaches the app
+    /// without a subscription except somebody inside their grace, seeing out the
+    /// tank they were already running, so `is_premium: false` on `tank_viewed` is
+    /// that population. Rows from before the hard paywall read it as the free
+    /// tier, and on `tank_viewed` as the Premium crown pill's denominator.
     ///
     /// **Never on a purchase event**, where it is a tautology dressed as a
     /// segment: a succeeded purchase is premium by definition, and every paywall
@@ -1082,8 +1092,9 @@ public enum AnalyticsParameterId: String, Sendable {
     ///
     /// On `morph_applied` / `morph_reverted` it is the same reading - the tier
     /// of whoever made the change - and it is not that tautology, because an
-    /// apply is not a purchase and genuinely varies: a free user's morph was paid
-    /// for, a subscriber's came free, and this is what tells the two apart.
+    /// apply is not a purchase. Nothing on the morph sheet is charged for either
+    /// tier, so a `false` there is somebody inside their grace; rows from before
+    /// the morph became free read it as "was this paid for".
     case isPremium             = "is_premium"
     case creatureCount         = "creature_count"
     case plan                  = "plan"

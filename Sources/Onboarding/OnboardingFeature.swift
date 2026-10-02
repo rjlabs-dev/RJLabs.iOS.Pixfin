@@ -1816,7 +1816,10 @@ public struct OnboardingFeature {
                 guard state.step == .concept, state.conceptLink == .skipAhead else { return [] }
                 return [Self.event(.onboardingSkipAheadTapped, state: state)]
 
+            // Guarded like the reducer: a second tap that lands while the request is
+            // still out presents nothing, so it is not a prompt.
             case .connectHealthTapped:
+                guard !state.isRequestingPermission else { return [] }
                 return [Self.event(.onboardingHealthKitPrompted, state: state)]
 
             case let .healthAuthResponse(.success(granted)):

@@ -128,6 +128,35 @@ struct PaywallFeatureTests {
         ])
     }
 
+    /// The plan already picked, tapped again, is not a second choice: the check is already on
+    /// it. It changes nothing and reports nothing, as the carousel's creature does, so the
+    /// per-plan counts are of picks rather than taps.
+    @Test("planSelected on the plan already picked changes nothing and reports nothing")
+    func planSelectedOnThePickedPlanDoesNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // Yearly is preselected, so the first tap is on the plan already picked.
+        await store.send(.planSelected(.yearly))
+        await store.send(.planSelected(.monthly)) { $0.selectedPlan = .monthly }
+        await store.send(.planSelected(.monthly))
+
+        await store.finish()
+        let entryPoint = AnalyticsValue.string(PaywallEntryPoint.launchGate.rawValue)
+        let presentation = AnalyticsValue.string("standard")
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .paywallPlanSelected,
+                properties: [.plan: .string("monthly"), .entryPoint: entryPoint, .presentation: presentation]
+            )),
+        ])
+    }
+
     /// Lifetime is no longer sold. `SubscriptionPlan.lifetime` stays, because a reader who
     /// bought it before is premium for good, but the page draws no card for it: a pick of it
     /// that got through anyway changes nothing and reports nothing. Nor does the special

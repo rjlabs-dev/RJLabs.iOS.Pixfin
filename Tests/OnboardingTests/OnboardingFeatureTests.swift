@@ -1284,6 +1284,27 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    /// A second tap that lands while Apple's Health request is still out presents nothing: the
+    /// reducer refuses it, so it is not a prompt either. Only the tap that started the request
+    /// reports `onboarding_health_kit_prompted`.
+    @Test("connectHealthTapped while the request is out changes nothing and reports nothing")
+    func connectHealthWhileRequestingDoesNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .healthKit)
+        initial.isRequestingPermission = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.connectHealthTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
     @Test("OK on the Health error alert dismisses it and leads on to the walk-time page; the dismissal reports nothing of its own")
     func errorAlertOKDismisses() async {
         let recorder = RecordingAnalyticsProvider()
