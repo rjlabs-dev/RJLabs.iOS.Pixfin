@@ -464,7 +464,32 @@ public struct AppFeature {
     #endif
 
     public var body: some ReducerOf<Self> {
+        // Switching tabs reveals a screen, and nothing else announces it.
+        //
+        // A tab's root announces itself from `.onLoad`, which is `@State`-backed and so
+        // fires once per view identity - and `TabView` keeps every tab alive, so only
+        // the *first* visit to a tab ever announced it. Every later visit left
+        // `$screen_name` reading whichever tab the user came from, which is how Settings
+        // events came to arrive stamped `gallery` and `tank`.
+        //
+        // **Only when the selection changed, which is what `onChange` is here for.** A tap on
+        // the tab already selected writes that same tab back through the binding - measured
+        // on the iOS 26.5 and 27.0 simulators - and TCA sends every binding write, so a
+        // re-tap announced the tab again: a second `screen(settings)` and `settings_viewed`
+        // with nothing changed on screen. What a re-tap does change reports itself. Over a
+        // pushed screen it pops the stack to its root, a few milliseconds *after* the
+        // selection write, and the stack's own pop reveal reports the root as tapping back
+        // does - where this announced the screen being popped first. At a root it scrolls to
+        // the top, which is neither a new screen nor, on Progress, a new visit.
+        //
+        // On the binding alone rather than the whole body: the routes that switch tabs from a
+        // reducer - a widget or notification tap, the Gallery's hops, the hard gate - decide
+        // for themselves whether their switch announces. The binding has been applied by the
+        // time this runs, so the payload is the destination rather than the origin.
         BindingReducer()
+            .onChange(of: \.selectedTab) { _, state in
+                .send(.tabAppeared(state.selectedTab))
+            }
         Scope(\.tank, action: \.tank, TankNavigationStackFeature.init)
         Scope(\.progress, action: \.progress, ProgressFeature.init)
         Scope(\.gallery, action: \.gallery, GalleryListNavigationStackFeature.init)
@@ -604,19 +629,8 @@ public struct AppFeature {
                     )
                 }
 
-            // Switching tabs reveals a screen, and nothing else announces it.
-            //
-            // A tab's root announces itself from `.onLoad`, which is `@State`-backed and so
-            // fires once per view identity - and `TabView` keeps every tab alive, so only
-            // the *first* visit to a tab ever announced it. Every later visit left
-            // `$screen_name` reading whichever tab the user came from, which is how Settings
-            // events came to arrive stamped `gallery` and `tank`.
-            //
-            // `BindingReducer()` is composed ahead of this, so `selectedTab` is already the
-            // new tab here and the payload is the destination rather than the origin.
-            case .binding(\.selectedTab):
-                return .send(.tabAppeared(state.selectedTab))
-
+            // Sent by the `onChange` on `BindingReducer` above, on a switch the user made, and
+            // by the reducer routes that switch tabs themselves.
             case let .tabAppeared(tab):
                 // Recorded *after* the analytics closure has read it, which is what makes
                 // the first-visit suppression below work without any ordering of its own.

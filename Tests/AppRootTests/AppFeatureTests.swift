@@ -515,6 +515,127 @@ struct AppFeatureTests {
         #expect(await recorder.commands == [.screen(.themePicker)])
     }
 
+    /// A tap on the tab already selected writes that same tab back through the `TabView`
+    /// binding - measured on the iOS 26.5 and 27.0 simulators - and TCA sends every binding
+    /// write. It announced the tab all over again: a Debug log recorded a second
+    /// `screen(settings)` and `settings_viewed` 10 s after the first, with nothing changed on
+    /// screen. At a root all a re-tap changes is the scroll position.
+    ///
+    /// Exhaustive, so a `tabAppeared` - or the `tabReappeared` it forwards, which on Progress
+    /// starts a new visit and reads Health again - fails here even where it would report
+    /// nothing.
+    @Test("re-tapping the selected tab reports nothing",
+          arguments: [AppFeature.Tab.tank, .progress, .gallery, .settings])
+    func reTappingTheSelectedTabReportsNothing(tab: AppFeature.Tab) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = tab
+            // Every root has loaded, so anything this sent would announce.
+            state.loadedTabs = [.tank, .progress, .gallery, .settings]
+            Self.seedActiveTank(&state)
+        }
+        store.exhaustivity = .on
+
+        await store.send(.binding(.set(\.selectedTab, tab)))
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// Over a pushed screen a re-tap pops the stack to its root, which really is a reveal, and
+    /// the stack reports it the way it reports tapping back. SwiftUI writes the selection first
+    /// and the emptied path a few milliseconds later, so announcing the selection as well put
+    /// the roster that was leaving on record as revealed, view event and all, ahead of the grid.
+    @Test("a re-tap over a pushed Gallery screen reports the grid it pops to, once")
+    func reTapOverAPushedGalleryScreenReportsThePopOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .gallery
+            state.loadedTabs = [.tank, .gallery]
+            state.gallery.path.append(.speciesRoster(SpeciesRosterFeature.State(
+                species: BundledSpeciesRepository().species(id: "goldfish")!,
+                records: []
+            )))
+            Self.seedActiveTank(&state)
+        }
+        store.exhaustivity = .on
+        let rosterID = store.state.gallery.path.ids[0]
+
+        // The two writes a re-tap makes, in the order SwiftUI makes them.
+        await store.send(.binding(.set(\.selectedTab, .gallery)))
+        await store.send(.gallery(.path(.popFrom(id: rosterID)))) {
+            $0.gallery.path = StackState()
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .screen(.gallery),
+            .track(.init(
+                id: .galleryViewed,
+                properties: GalleryListFeature.viewedProperties(state: store.state.gallery.gallery)
+            )),
+        ])
+    }
+
+    /// The Tank tab's half of the same rule, over the new-tank flow pushed on a completed tank:
+    /// the pop reveals the tank and reports it, the screen and `tank_viewed`. Before, the
+    /// picker being popped was announced first.
+    @Test("a re-tap over the new-tank flow reports the tank it pops to, once")
+    func reTapOverTheNewTankFlowReportsThePopOnce() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .tank
+            state.tank.tank.$currentTank.withLock {
+                $0 = Tank(
+                    startedAt: Self.tankStart,
+                    tankStartStepsSnapshot: 0,
+                    tankOrdinal: 1,
+                    companionSpecies: BundledSpeciesRepository().species(id: "goldfish")!,
+                    companionName: "Goldie",
+                    completedAt: Self.tankStart.addingTimeInterval(86_400)
+                )
+            }
+            state.tank.path.append(.themePicker(ThemePickerFeature.State()))
+        }
+        store.exhaustivity = .on
+        let themeStepID = store.state.tank.path.ids[0]
+
+        await store.send(.binding(.set(\.selectedTab, .tank)))
+        await store.send(.tank(.path(.popFrom(id: themeStepID)))) {
+            $0.tank.path = StackState()
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        try #require(recorded.count == 2)
+        #expect(recorded[0] == .screen(.tank))
+        if case let .track(event) = recorded[1] { #expect(event.id == .tankViewed) }
+        else { Issue.record("expected tank_viewed after the screen, got \(recorded[1])") }
+    }
+
+    /// Settings pushes its pages through `navigationDestination` bindings, which a re-tap writes
+    /// back a few milliseconds after the selection. The pages announce no screen of their own -
+    /// `$screen_name` reads `settings` the whole time one is open - so popping one reports
+    /// nothing, by a re-tap as by the back chevron.
+    @Test("a re-tap over a pushed Settings page pops it and reports nothing")
+    func reTapOverAPushedSettingsPageReportsNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .settings
+            state.loadedTabs = [.tank, .settings]
+            state.settings.whatsNewPresented = true
+        }
+        store.exhaustivity = .on
+
+        await store.send(.binding(.set(\.selectedTab, .settings)))
+        await store.send(.settings(.binding(.set(\.whatsNewPresented, false)))) {
+            $0.settings.whatsNewPresented = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
     // MARK: - Notification tap-through
 
     /// Every kind, the trial reminder included: the subscription it mentions is managed in
