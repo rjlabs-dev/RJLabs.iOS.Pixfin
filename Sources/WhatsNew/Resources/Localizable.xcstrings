@@ -721,6 +721,246 @@
         }
       }
     },
+    "Changelog.daily-walk-ring.Description" : {
+      "comment" : "Changelog entry description: the ring on the home-screen widget, the Lock Screen and the Apple Watch now shows today's walk and closes when the day's goal is met, where it used to show the whole tank's progress, which took days. Close the ring the way Apple's own Activity rings say it in this language",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Widget, dem Sperrbildschirm und deiner Apple Watch zeigt der Ring jetzt deinen heutigen Spaziergang und schließt sich, sobald du dein Tagesziel erreichst. Bisher folgte er dem ganzen Becken, und das dauerte Tage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the widget, the Lock Screen and your Apple Watch, the ring now shows today's walk and closes when you meet the day's goal. It used to follow the whole tank, which took days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el widget, la pantalla bloqueada y tu Apple Watch, el anillo muestra ahora tu paseo de hoy y se cierra al cumplir el objetivo del día. Antes seguía todo el acuario, y eso llevaba días."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le widget, l’écran verrouillé et votre Apple Watch, l’anneau montre désormais votre marche du jour et se boucle quand vous atteignez votre objectif de la journée. Avant, il suivait tout l’aquarium, ce qui prenait des jours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul widget, sulla schermata di blocco e sul tuo Apple Watch, l’anello ora mostra la camminata di oggi e si chiude quando raggiungi l’obiettivo del giorno. Prima seguiva l’intero acquario, e ci volevano giorni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウィジェット、ロック画面、Apple Watch のリングが今日の散歩を表すようになり、その日の目標を達成すると完成します。これまでは水槽全体の進み具合を表していたので、完成までに何日もかかっていました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No widget, na tela bloqueada e no seu Apple Watch, o anel agora mostra a caminhada de hoje e se fecha quando você cumpre a meta do dia. Antes ele acompanhava o aquário inteiro, o que levava dias."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小组件、锁定屏幕和 Apple Watch 上的圆环现在显示今天的步行，达成当天目标时就会合拢。以前它跟着整个鱼缸的进度走，要好几天才能合拢。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小工具、鎖定畫面和 Apple Watch 上的圓圈現在顯示今天的步行，達成當天目標時就會完成。以前它跟著整個魚缸的進度走，要好幾天才能完成。"
+          }
+        }
+      }
+    },
+    "Changelog.daily-walk-ring.Title" : {
+      "comment" : "Changelog entry title: the ring on the home-screen widget, the Lock Screen and the Apple Watch now shows today's walk and closes when the day's goal is met, where it used to show the whole tank's progress, which took days. Close the ring the way Apple's own Activity rings say it in this language",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ring, den du heute schließt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ring you can close today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un anillo que puedes cerrar hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un anneau à boucler aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un anello che puoi chiudere oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のうちに完成できるリング"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um anel para fechar hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天就能合拢的圆环"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天就能完成的圓圈"
+          }
+        }
+      }
+    },
+    "Changelog.daily-walk.Description" : {
+      "comment" : "Changelog entry description: today's walk, a new line under the tank's steps bar: a daily step goal set from the reader's own last week, the minutes of walking left today, and the day the creature reaches its next growth stage if they keep it up. Use the words the tank's own line uses for the goal, the stage and keeping it up",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter dem Schrittbalken setzt dir Pixfin jetzt ein Schrittziel aus deiner eigenen Woche – mit den Minuten Spaziergang, die dir heute noch fehlen, und dem Tag, an dem dein Tier die nächste Phase erreicht, wenn du dranbleibst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under the steps bar, Pixfin now sets you a step goal from your own week, with the minutes of walking left today and the day your creature reaches its next stage if you keep it up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajo la barra de pasos, Pixfin ahora te fija un objetivo a partir de tu propia semana, con los minutos de caminata que te quedan hoy y el día en que tu criatura llegará a la siguiente etapa si sigues así."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous la barre de pas, Pixfin vous fixe désormais un objectif tiré de votre propre semaine, avec les minutes de marche qu’il vous reste aujourd’hui et le jour où votre créature atteindra le stade suivant si vous continuez ainsi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sotto la barra dei passi, Pixfin ora ti fissa un obiettivo a partire dalla tua settimana, con i minuti di camminata che ti mancano oggi e il giorno in cui la tua creatura raggiungerà la fase successiva se continui così."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数バーの下に、あなたの1週間をもとにした歩数の目標が表示されるようになりました。今日あと何分歩けばよいかと、この調子なら生き物がいつ次のステージに進むかも分かります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abaixo da barra de passos, o Pixfin agora define uma meta a partir da sua própria semana, com os minutos de caminhada que faltam hoje e o dia em que a sua criatura chega à próxima fase se você continuar assim."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步数进度条下方现在会显示按你自己一周的步数定下的目标，还会告诉你今天还要走几分钟，以及保持下去，伙伴哪天能进入下一阶段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數進度條下方現在會顯示依你自己一週的步數定下的目標，還會告訴你今天還要走幾分鐘，以及保持下去，夥伴哪天能進入下一階段。"
+          }
+        }
+      }
+    },
+    "Changelog.daily-walk.Title" : {
+      "comment" : "Changelog entry title: today's walk, a new line under the tank's steps bar: a daily step goal set from the reader's own last week, the minutes of walking left today, and the day the creature reaches its next growth stage if they keep it up. Use the words the tank's own line uses for the goal, the stage and keeping it up",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ziel für heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A goal for today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objetivo para hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objectif pour aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un obiettivo per oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の目標"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma meta para hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的目标"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的目標"
+          }
+        }
+      }
+    },
     "Changelog.every-species-illustrated.Description" : {
       "comment" : "Changelog entry description: all 32 species gained hand-drawn art at every growth stage",
       "extractionState" : "manual",
@@ -957,6 +1197,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你好，Pixfin"
+          }
+        }
+      }
+    },
+    "Changelog.freshwater-centered.Description" : {
+      "comment" : "Changelog entry description: the goldfish, betta and guppy rested higher in the tank than every other species; they now rest at the centre of the water",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfische, Kampffische und Guppys saßen im Becken höher als die anderen Tiere. Jetzt sitzen sie mittig im Wasser."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfish, bettas and guppies used to rest higher in the tank than the other creatures. They sit in the middle of the water now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pez dorado, el betta y el guppy quedaban más altos en el acuario que las demás criaturas. Ahora están centrados en el agua."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le poisson rouge, le betta et le guppy se tenaient plus haut dans l’aquarium que les autres créatures. Ils sont maintenant centrés dans l’eau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pesce rosso, il betta e il guppy restavano più in alto nell’acquario rispetto alle altre creature. Ora sono centrati nell’acqua."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キンギョ、ベタ、グッピーが、ほかの生き物より水槽の高い位置にいました。いまは水の中央にいます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O peixe-dourado, o betta e o guppy ficavam mais altos no aquário do que as outras criaturas. Agora estão centralizados na água."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鱼、斗鱼和孔雀鱼之前在鱼缸里的位置比其他伙伴偏高。现在它们就在水的正中间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金魚、鬥魚和孔雀魚之前在魚缸裡的位置比其他夥伴偏高。現在牠們就在水的正中間。"
+          }
+        }
+      }
+    },
+    "Changelog.freshwater-centered.Title" : {
+      "comment" : "Changelog entry title: the goldfish, betta and guppy rested higher in the tank than every other species; they now rest at the centre of the water",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Tier in der Mitte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every creature, centered"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las criaturas, centradas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les créatures au centre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni creatura al centro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの生き物も水の中央に"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as criaturas no centro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有伙伴都居中了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有夥伴都置中了"
           }
         }
       }
@@ -1201,6 +1561,126 @@
         }
       }
     },
+    "Changelog.glance-water.Description" : {
+      "comment" : "Changelog entry description: the home-screen widget and the Apple Watch app now draw the tank's own water, its colours, light and drifting particles, where they drew a flat colour and plain black",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Widget auf dem Home-Bildschirm und Pixfin auf deiner Apple Watch zeigen jetzt das Wasser deines eigenen Beckens, mit seinen Farben, seinem Licht und treibenden Partikeln – statt einer einzigen Farbe oder schlichtem Schwarz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Home Screen widget and Pixfin on your Apple Watch now show your tank's own water, with its colors, light and drifting particles, instead of a flat color or plain black."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El widget de la pantalla de inicio y Pixfin en tu Apple Watch muestran ahora el agua de tu propio acuario, con sus colores, su luz y sus partículas a la deriva, en lugar de un color plano o un fondo negro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le widget de l’écran d’accueil et Pixfin sur votre Apple Watch affichent désormais l’eau de votre propre aquarium, avec ses couleurs, sa lumière et ses particules en suspension, au lieu d’un aplat de couleur ou d’un simple fond noir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il widget della schermata Home e Pixfin sul tuo Apple Watch ora mostrano l’acqua del tuo acquario, con i suoi colori, la sua luce e le particelle sospese, invece di un colore piatto o di un semplice nero."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面のウィジェットと Apple Watch の Pixfin に、あなたの水槽そのものの水が描かれるようになりました。単色や真っ黒な背景に代わって、水の色や光、漂う粒子が映ります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O widget da tela de início e o Pixfin no seu Apple Watch agora mostram a água do seu próprio aquário, com suas cores, sua luz e partículas flutuando, em vez de uma cor chapada ou de um fundo preto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主屏幕小组件和 Apple Watch 上的 Pixfin 现在会呈现你鱼缸里真正的那片水，带着它的颜色、光线和漂浮的微粒，不再只是单一颜色或一片纯黑。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主畫面小工具和 Apple Watch 上的 Pixfin 現在會呈現你魚缸裡真正的那片水，帶著它的顏色、光線和漂浮的微粒，不再只是單一顏色或一片純黑。"
+          }
+        }
+      }
+    },
+    "Changelog.glance-water.Title" : {
+      "comment" : "Changelog entry title: the home-screen widget and the Apple Watch app now draw the tank's own water, its colours, light and drifting particles, where they drew a flat colour and plain black",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Wasser deines Beckens auf einen Blick"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tank's water, at a glance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agua de tu acuario, de un vistazo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’eau de votre aquarium en un coup d’œil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’acqua del tuo acquario a colpo d’occhio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽の水を、ひと目で"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A água do seu aquário num relance"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一眼看到你鱼缸里的那片水"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一眼看到你魚缸裡的那片水"
+          }
+        }
+      }
+    },
     "Changelog.haptics.Description" : {
       "comment" : "Changelog entry description: growth milestones gained haptic feedback, on iPhone and Apple Watch",
       "extractionState" : "manual",
@@ -1317,6 +1797,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每個里程碑都有回應"
+          }
+        }
+      }
+    },
+    "Changelog.health-access-guide.Description" : {
+      "comment" : "Changelog entry description: a pictured, screen-by-screen guide to turning on Steps for Pixfin in the iOS Settings app, shown wherever Pixfin asks for step access it cannot get",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn Pixfin deine Schritte nicht lesen kann, zeigt dir jetzt eine Anleitung Bildschirm für Bildschirm, wo du sie in den iOS-Einstellungen aktivierst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Pixfin cannot read your steps, a guide now shows you, screen by screen, where to turn them on in iOS Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si Pixfin no puede leer tus pasos, ahora una guía te muestra, pantalla a pantalla, dónde activarlos en los Ajustes de iOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si Pixfin ne peut pas lire vos pas, un guide vous montre désormais, écran par écran, où les activer dans les Réglages d’iOS."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se Pixfin non riesce a leggere i tuoi passi, ora una guida ti mostra, schermata per schermata, dove attivarli nelle Impostazioni di iOS."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin が歩数を読み取れないときは、「設定」App のどこでオンにすればよいかを、画面ごとに案内するようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se o Pixfin não conseguir ler os seus passos, agora um guia mostra, tela por tela, onde ativá-los nos Ajustes do iOS."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果 Pixfin 读不到你的步数，现在会有图文指南一屏一屏地告诉你，在「设置」App 的哪里打开步数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果 Pixfin 讀不到你的步數，現在會有圖文指南一個畫面接一個畫面地告訴你，在「設定」App 的哪裡開啟步數。"
+          }
+        }
+      }
+    },
+    "Changelog.health-access-guide.Title" : {
+      "comment" : "Changelog entry title: a pictured, screen-by-screen guide to turning on Steps for Pixfin in the iOS Settings app, shown wherever Pixfin asks for step access it cannot get",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfe beim Aktivieren der Schritte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help turning on Steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda para activar los pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De l’aide pour activer les pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiuto per attivare i passi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数をオンにする方法をご案内"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda para ativar os passos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一步步教你打开步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一步步教你開啟步數"
           }
         }
       }
@@ -2161,68 +2761,188 @@
         }
       }
     },
-    "Changelog.redeem-code.Description" : {
-      "comment" : "Changelog entry description: a code can be redeemed inside the app, from Settings or the Premium screen. Keep it plain: it must not read as a hint that a discount exists",
+    "Changelog.progress-tab.Description" : {
+      "comment" : "Changelog entry description: the Progress tab, which took over from the Stats screen: the walking plan, goals met, how the reader's steps are changing, and the creature at every growth stage it has reached. Name the tab as its tab bar label does, and the old screen by the title it had, Stats",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hast du einen Code? Löse ihn in den Einstellungen oder auf der Premium-Seite ein, ohne die App zu verlassen."
+            "value" : "Der neue Tab „Fortschritt“ verfolgt deinen Plan: erreichte Ziele, wie sich deine Schritte entwickeln, und dein Tier in jeder Phase, die es schon erreicht hat. Er ersetzt die bisherige Statistik."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Have a code? Redeem it in Settings or on the Premium screen, without leaving the app."
+            "value" : "The new Progress tab follows your walking plan: goals met, how your steps are changing, and your creature at every stage it has reached. It takes over from the Stats screen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Tienes un código? Canjéalo en Ajustes o en la pantalla Premium, sin salir de la app."
+            "value" : "La nueva pestaña Progreso sigue tu plan: los objetivos cumplidos, cómo evolucionan tus pasos y tu criatura en cada etapa que ya ha alcanzado. Sustituye a la pantalla de Estadísticas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez un code ? Utilisez-le dans les Réglages ou sur l’écran Premium, sans quitter l’app."
+            "value" : "Le nouvel onglet Progrès suit votre plan : les objectifs atteints, l’évolution de vos pas et votre créature à chaque stade déjà franchi. Il remplace l’écran Statistiques."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai un codice? Riscattalo in Impostazioni o nella schermata Premium, senza uscire dall’app."
+            "value" : "La nuova sezione Progressi segue il tuo piano: gli obiettivi raggiunti, l’andamento dei tuoi passi e la tua creatura in ogni fase che ha già raggiunto. Prende il posto della schermata Statistiche."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コードをお持ちの方は、設定または Premium 画面から、アプリを離れずにそのまま使えるようになりました。"
+            "value" : "新しい「進捗」タブでプランを追えます。達成した目標、歩数の変化、そしてこれまでに進んだステージごとの生き物の姿が分かります。「統計」画面に代わるタブです。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tem um código? Resgate nos Ajustes ou na tela Premium, sem sair do app."
+            "value" : "A nova aba Progresso acompanha o seu plano: as metas cumpridas, a evolução dos seus passos e a sua criatura em cada fase que ela já alcançou. Ela substitui a tela de Estatísticas."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有兑换码？现在可以在设置或 Premium 页面兑换，不用离开 App。"
+            "value" : "新的「进度」标签页会跟进你的计划：达成的目标、步数的变化，还有伙伴走过的每个成长阶段的模样。它取代了原来的「统计」页面。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有兌換碼？現在可以在設定或 Premium 畫面兌換，不用離開 App。"
+            "value" : "新的「進度」標籤頁會追蹤你的計畫：達成的目標、步數的變化，還有夥伴走過的每個成長階段的模樣。它取代了原本的「統計」畫面。"
+          }
+        }
+      }
+    },
+    "Changelog.progress-tab.Title" : {
+      "comment" : "Changelog entry title: the Progress tab, which took over from the Stats screen: the walking plan, goals met, how the reader's steps are changing, and the creature at every growth stage it has reached. Name the tab as its tab bar label does, and the old screen by the title it had, Stats",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tab für deinen Fortschritt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tab for your progress"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una pestaña para tu progreso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un onglet pour vos progrès"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sezione per i tuoi progressi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい「進捗」タブ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma aba para o seu progresso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增「进度」标签页"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增「進度」標籤頁"
+          }
+        }
+      }
+    },
+    "Changelog.redeem-code.Description" : {
+      "comment" : "Changelog entry description: a code can be redeemed inside the app, on the Premium screen (the Settings row 2.3.0 also had went in 3.0.0). Keep it plain: it must not read as a hint that a discount exists",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hast du einen Code? Löse ihn auf der Premium-Seite ein, ohne die App zu verlassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a code? Redeem it on the Premium screen, without leaving the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes un código? Canjéalo en la pantalla Premium, sin salir de la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez un code ? Utilisez-le sur l’écran Premium, sans quitter l’app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai un codice? Riscattalo nella schermata Premium, senza uscire dall’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードをお持ちの方は、Premium 画面から、アプリを離れずにそのまま使えるようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem um código? Resgate na tela Premium, sem sair do app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有兑换码？现在可以在 Premium 页面兑换，不用离开 App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有兌換碼？現在可以在 Premium 畫面兌換，不用離開 App。"
           }
         }
       }
     },
     "Changelog.redeem-code.Title" : {
-      "comment" : "Changelog entry title: a code can be redeemed inside the app, from Settings or the Premium screen. Keep it plain: it must not read as a hint that a discount exists",
+      "comment" : "Changelog entry title: a code can be redeemed inside the app, on the Premium screen (the Settings row 2.3.0 also had went in 3.0.0). Keep it plain: it must not read as a hint that a discount exists",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2277,6 +2997,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 App 內兌換代碼"
+          }
+        }
+      }
+    },
+    "Changelog.redrawn-creatures.Description" : {
+      "comment" : "Changelog entry description: new artwork: the goldfish, betta and guppy redrawn at every growth stage and in each of their colour varieties, and new drawings across many of the other species. Give no count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfisch, Kampffisch und Guppy sind in jeder Phase und in jeder Farbe neu gezeichnet, und viele weitere Tiere haben ebenfalls neue Zeichnungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goldfish, betta and guppy are redrawn at every stage and in every color, and many more creatures have new drawings too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pez dorado, el betta y el guppy están redibujados en todas sus etapas y en todos sus colores, y muchas otras criaturas también tienen dibujos nuevos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le poisson rouge, le betta et le guppy sont redessinés à chaque stade et dans chaque couleur, et bien d’autres créatures ont aussi de nouveaux dessins."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pesce rosso, il betta e il guppy sono stati ridisegnati in ogni fase e in ogni colore, e anche molte altre creature hanno disegni nuovi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キンギョ、ベタ、グッピーを、すべての成長ステージとすべての色で描き直しました。ほかにも多くの生き物に新しいイラストが加わっています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O peixe-dourado, o betta e o guppy foram redesenhados em todas as fases e em todas as cores, e muitas outras criaturas também ganharam desenhos novos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鱼、斗鱼和孔雀鱼的每个成长阶段、每种颜色都重新绘制了，还有许多其他生物也换上了新画。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金魚、鬥魚和孔雀魚的每個成長階段、每種顏色都重新繪製了，還有許多其他生物也換上了新畫。"
+          }
+        }
+      }
+    },
+    "Changelog.redrawn-creatures.Title" : {
+      "comment" : "Changelog entry title: new artwork: the goldfish, betta and guppy redrawn at every growth stage and in each of their colour varieties, and new drawings across many of the other species. Give no count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frisch gezeichnet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshly drawn"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujos nuevos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De nouveaux dessins"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disegni nuovi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいイラスト"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desenhos novos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全新绘制"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全新繪製"
           }
         }
       }
@@ -2342,61 +3182,61 @@
       }
     },
     "Changelog.reminders-pill.Title" : {
-      "comment" : "Changelog entry title: a reminders button was added to the tank's top row",
+      "comment" : "Changelog entry title: a reminders button was added to the tank's top row. The reminders were water reminders then and are walk reminders since 3.0.0, so the title names neither",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trinkerinnerungen mit einem Fingertipp"
+            "value" : "Erinnerungen mit einem Fingertipp"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Water reminders, one tap away"
+            "value" : "Reminders, one tap away"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recordatorios de agua a un toque"
+            "value" : "Recordatorios a un toque"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rappels d’hydratation en un geste"
+            "value" : "Rappels en un geste"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Promemoria acqua a portata di tocco"
+            "value" : "Promemoria a portata di tocco"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水分リマインダーをワンタップで"
+            "value" : "リマインダーをワンタップで"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lembretes de água a um toque"
+            "value" : "Lembretes a um toque"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点即可打开饮水提醒"
+            "value" : "轻点即可打开提醒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下即可打開飲水提醒"
+            "value" : "點一下即可打開提醒"
           }
         }
       }
@@ -2881,6 +3721,126 @@
         }
       }
     },
+    "Changelog.settings-widgets.Description" : {
+      "comment" : "Changelog entry description: Settings now opens on the reader's own tank, drawn live as the home-screen widget draws it, and a tap on it opens the pictured guide to adding the widget to the Home Screen or the Lock Screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganz oben in den Einstellungen siehst du jetzt dein eigenes Becken, so wie es das Widget zeigt – live. Tippe darauf, und Bilder zeigen dir, wie du es zum Home-Bildschirm oder Sperrbildschirm hinzufügst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now opens on your own tank as the widget shows it, live. Tap it to see, in pictures, how to add it to your Home Screen or Lock Screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lo alto de Ajustes aparece ahora tu propio acuario tal y como lo muestra el widget, en tiempo real. Tócalo para ver con imágenes cómo añadirlo a la pantalla de inicio o a la pantalla bloqueada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En haut des Réglages apparaît désormais votre propre aquarium, tel que le widget l’affiche, en direct. Touchez-le pour voir en images comment l’ajouter à l’écran d’accueil ou à l’écran verrouillé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In cima a Impostazioni ora trovi il tuo acquario così come lo mostra il widget, in tempo reale. Toccalo per vedere per immagini come aggiungerlo alla schermata Home o alla schermata di blocco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定の一番上に、ウィジェットと同じあなたの水槽がリアルタイムで表示されるようになりました。タップすると、ホーム画面やロック画面に追加する方法を画像で確認できます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No topo dos Ajustes agora aparece o seu próprio aquário, do jeito que o widget mostra, ao vivo. Toque nele para ver em imagens como adicioná-lo à tela de início ou à tela bloqueada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置页面顶部现在会实时显示你的鱼缸，和小组件上的一样。轻点它，就能看图了解如何把它添加到主屏幕或锁定屏幕。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定畫面頂端現在會即時顯示你的魚缸，和小工具上的一樣。點一下，就能看圖瞭解如何把它加入主畫面或鎖定畫面。"
+          }
+        }
+      }
+    },
+    "Changelog.settings-widgets.Title" : {
+      "comment" : "Changelog entry title: Settings now opens on the reader's own tank, drawn live as the home-screen widget draws it, and a tap on it opens the pictured guide to adding the widget to the Home Screen or the Lock Screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Widget in den Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your widget, in Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu widget, en Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre widget dans les Réglages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo widget in Impostazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定の一番上にウィジェット"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu widget nos Ajustes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置里就能看到你的小组件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定裡就能看到你的小工具"
+          }
+        }
+      }
+    },
     "Changelog.share-cards.Description" : {
       "comment" : "Changelog entry description: share cards render the tank's own journey water, plus a whole-roster card",
       "extractionState" : "manual",
@@ -3117,6 +4077,366 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "魚缸會說明步數情況"
+          }
+        }
+      }
+    },
+    "Changelog.steps-bar-catch-up.Description" : {
+      "comment" : "Changelog entry description: on a return to the app the reader's steps are read at once, and the steps bar fills in the walk, stopping at each growth-stage line while the creature grows, where it used to show the old count until Health next delivered",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommst du nach einem Spaziergang in die App zurück, liest sie deine Schritte sofort und füllt dann den Schrittbalken auf – an jeder neuen Phase hält er an, während dein Tier wächst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come back to the app after a walk and it reads your steps straight away, then fills in the steps bar, stopping at each new stage while your creature grows."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a la app después de caminar y leerá tus pasos al instante; luego la barra de pasos se llenará y se detendrá en cada nueva etapa mientras tu criatura crece."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenez dans l’app après une marche : elle lit vos pas aussitôt, puis remplit la barre de pas en s’arrêtant à chaque nouveau stade, le temps que votre créature grandisse."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna nell’app dopo una camminata: legge subito i tuoi passi, poi riempie la barra dei passi fermandosi a ogni nuova fase mentre la tua creatura cresce."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "散歩のあとにアプリに戻ると、すぐに歩数を読み取って歩数バーを満たしていきます。新しいステージに届くたびにバーが止まり、生き物が育つのを見届けられます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volte ao app depois de uma caminhada e ele lê seus passos na hora; depois a barra de passos se enche, parando em cada nova fase enquanto a sua criatura cresce."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "散步后回到 App，它会立刻读取你的步数，再把步数进度条一点点填上；每到一个新阶段，进度条都会停下来，等伙伴长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "散步後回到 App，它會立刻讀取你的步數，再把步數進度條一點點填上；每到一個新階段，進度條都會停下來，等夥伴長大。"
+          }
+        }
+      }
+    },
+    "Changelog.steps-bar-catch-up.Title" : {
+      "comment" : "Changelog entry title: on a return to the app the reader's steps are read at once, and the steps bar fills in the walk, stopping at each growth-stage line while the creature grows, where it used to show the old count until Health next delivered",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh deine Schritte ankommen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch your walk arrive"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira cómo llegan tus pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regardez vos pas arriver"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda arrivare i tuoi passi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩いた分が、バーにたまっていく"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja seus passos chegarem"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看着步数涨上来"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看著步數漲上來"
+          }
+        }
+      }
+    },
+    "Changelog.steps-only.Description" : {
+      "comment" : "Changelog entry description: water logging was removed, so the creature grows from steps alone, which Pixfin reads from Apple Health. Say plainly that logging water is gone: a reader who used to log it is looking for it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wassereinträge gibt es nicht mehr: Dein Tier wächst jetzt allein durch deine Schritte, die Pixfin aus Apple Health liest – du musst also nichts mehr von Hand eintragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water logging is gone: your creature now grows from your steps alone, which Pixfin reads from Apple Health, so there is nothing to log by hand."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no hay que registrar vasos de agua: tu criatura crece ahora solo con tus pasos, que Pixfin lee de la app Salud, así que no tienes que anotar nada a mano."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fini les verres d’eau à enregistrer : votre créature grandit désormais avec vos seuls pas, que Pixfin lit dans Apple Santé. Il n’y a plus rien à saisir à la main."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente più bicchieri d’acqua da registrare: ora la tua creatura cresce solo con i tuoi passi, che Pixfin legge dall’app Salute, quindi non devi segnare niente a mano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分の記録はなくなりました。生き物は歩数だけで育ち、歩数は Pixfin がヘルスケアから読み取るので、手で記録するものはありません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é mais preciso registrar copos de água: agora a sua criatura cresce só com os seus passos, que o Pixfin lê do Apple Saúde, então não há nada para anotar à mão."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不再需要记录饮水：伙伴现在只靠你的步数成长，步数由 Pixfin 从 Apple 健康读取，不用手动记录任何东西。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不再需要記錄飲水：夥伴現在只靠你的步數成長，步數由 Pixfin 從 Apple 健康讀取，不用手動記錄任何東西。"
+          }
+        }
+      }
+    },
+    "Changelog.steps-only.Title" : {
+      "comment" : "Changelog entry title: water logging was removed, so the creature grows from steps alone, which Pixfin reads from Apple Health. Say plainly that logging water is gone: a reader who used to log it is looking for it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte genügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps are all it takes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con tus pasos basta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos pas suffisent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bastano i tuoi passi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩くだけで育ちます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus passos bastam"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只要走路就够了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只要走路就夠了"
+          }
+        }
+      }
+    },
+    "Changelog.walk-reminders.Description" : {
+      "comment" : "Changelog entry description: water reminders became walk reminders: they invite the reader on a walk with their creature, state today's step goal and skip a day whose goal is already met, and reminder times set before the update carry over",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen laden jetzt zu einem Spaziergang mit deinem Tier ein und nennen dein Schrittziel für heute – an einem Tag, an dem du es schon erreicht hast, kommt keine. Deine bisherigen Zeiten bleiben erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders now ask for a walk with your creature and say today's step goal, and none comes on a day you have already met it. Reminder times you had set carry over."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los recordatorios ahora te invitan a caminar con tu criatura y te dicen tu objetivo de pasos de hoy; el día que ya lo has cumplido no llega ninguno. Las horas que tenías configuradas se mantienen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rappels vous invitent désormais à marcher avec votre créature et indiquent votre objectif de pas du jour ; aucun n’arrive un jour où vous l’avez déjà atteint. Les heures que vous aviez réglées sont conservées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I promemoria ora ti invitano a camminare con la tua creatura e ti dicono l’obiettivo di passi di oggi; nei giorni in cui l’hai già raggiunto non ne arriva nessuno. Gli orari che avevi impostato restano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダーで、生き物との散歩に誘い、今日の歩数の目標をお知らせするようになりました。目標をすでに達成した日には届きません。設定していた時刻はそのまま引き継がれます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os lembretes agora chamam você para caminhar com a sua criatura e dizem a sua meta de passos de hoje; no dia em que você já cumpriu a meta, nenhum chega. Os horários que você tinha definido continuam valendo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒现在会邀你和伙伴一起去散步，并告诉你今天的步数目标；已经达成目标的那天就不会再收到。你之前设定的时间都会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒現在會邀你和夥伴一起去散步，並告訴你今天的步數目標；已經達成目標的那天就不會再收到。你之前設定的時間都會保留。"
+          }
+        }
+      }
+    },
+    "Changelog.walk-reminders.Title" : {
+      "comment" : "Changelog entry title: water reminders became walk reminders: they invite the reader on a walk with their creature, state today's step goal and skip a day whose goal is already met, and reminder times set before the update carry over",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaziergang-Erinnerungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk reminders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios para caminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels de marche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promemoria per camminare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "散歩のリマインダー"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes de caminhada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "散步提醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "散步提醒"
           }
         }
       }

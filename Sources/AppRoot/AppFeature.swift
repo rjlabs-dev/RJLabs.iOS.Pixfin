@@ -92,8 +92,12 @@ public struct AppFeature {
         /// The What's New decision has been taken this process, whichever way it
         /// went. The recorded version would stop a second presentation on its own;
         /// this makes the decision a single step rather than a check repeated on
-        /// every activation.
+        /// every activation. Not taken while the hard gate holds it (`decideWhatsNew`).
         var whatsNewDecided = false
+        /// The beat before a What's New decision the hard gate held is taken has
+        /// started, so asking after every action starts it once
+        /// (`scheduleHeldWhatsNewIfDue`).
+        var isWhatsNewScheduled = false
         /// The newest changelog version the reader has been shown. Read here to
         /// decide whether an update earned the auto-presented sheet, and written
         /// when it does; Settings owns the other half (its row badge, and the
@@ -173,12 +177,16 @@ public struct AppFeature {
         /// opened *from*.
         ///
         /// A follow-up action rather than analytics read off the action that
-        /// took the decision - `.appScreenAppeared` or an activation - because
+        /// took the decision - `.appScreenAppeared`, an activation, or the end of
+        /// the beat after the hard gate cleared (`.whatsNewDue`) - because
         /// the analytics closure runs before the base reducer: at that point the
         /// decision has not been taken and the recorded version has not moved,
         /// so nothing there can say whether a sheet appeared. Same reason
         /// `screenReappeared` exists on `SettingsFeature`.
         case whatsNewAutoPresented(from: String)
+        /// The beat after the hard gate cleared has passed, so a What's New decision the
+        /// gate held can be taken (`scheduleHeldWhatsNewIfDue`).
+        case whatsNewDue
         /// The scene's phase changed, observed by the root view - including the phase it
         /// appeared in. App-level rather than per tab because the readers of permission
         /// state live on different tabs, and a tab that is not selected cannot be relied
@@ -229,7 +237,8 @@ public struct AppFeature {
     // tab has never triggered that - so the hop re-derives it rather than
     // trusting a possibly-empty array.
     @Dependency(\.variantRepository)   var variantRepository
-    // Only for how long the tour's hand-off waits on the launch restore.
+    // For how long the tour's hand-off waits on the launch restore, and for the beat
+    // before a What's New the hard gate held goes up.
     @Dependency(\.continuousClock)     var clock
     // Only for the day the plan's start is seated on.
     @Dependency(\.date.now)            var now
@@ -299,26 +308,45 @@ public struct AppFeature {
         state.$planStartedOn.withLock { $0 = today }
     }
 
+    /// How long after the hard gate clears a What's New decision it held is taken: long enough
+    /// for the paywall's cover to finish coming down. The widget how-to waits as long for the
+    /// same reason (`TankFeature.widgetGuideDelay`).
+    static let whatsNewAfterGateDelay: Duration = .seconds(1.5)
+
     /// Takes the once-per-process What's New decision, if both halves of it are in: the app
     /// screen has loaded, and the scene has been active. They arrive in either order - a
     /// normal launch usually activates first, a background relaunch loads its screen hours
     /// before anyone opens it - so both call sites ask, and whichever comes second decides.
+    /// A sheet that is owed also waits for the hard gate to clear, and is decided a beat after
+    /// it does (`scheduleHeldWhatsNewIfDue`).
     ///
     /// A process that loads out of sight and is never opened decides nothing and records
-    /// nothing, which is the point: recording is what spends the update.
+    /// nothing, which is the point: recording is what spends the update. Nor does one whose
+    /// gate never clears.
     private static func decideWhatsNew(state: inout State) -> Effect<Action> {
         guard state.appScreenLoaded, state.hasBeenActive, !state.whatsNewDecided else {
             return .none
         }
-        state.whatsNewDecided = true
 
         // A hotfix earns the Settings badge, not an interruption, so this asks the
         // stricter question than the badge does. And a suppressed hotfix deliberately
         // does NOT record: leaving the version alone is what lets its entry keep
         // badging, and what makes the next feature release present *both* of them.
         guard Changelog.hasUnseenFeatureRelease(since: state.lastSeenChangelogVersion) else {
+            state.whatsNewDecided = true
             return .none
         }
+
+        // Not while the hard gate is held or up, and left undecided, so nothing is recorded.
+        // The paywall's cover is presented from the Tank tab's stack and this sheet over the
+        // tabs, and asked for together nothing says which one shows. A sheet that loses is the
+        // update spent unseen, since this is where it is recorded. A cover that loses - which
+        // is the order a gate still held for StoreKit at the activation would produce, this
+        // sheet first and the paywall settling over it seconds later - leaves `paywall` set
+        // with nothing on screen: the gate never re-seats it, the theme step stays withheld
+        // behind it, and every other tab is open until the next launch.
+        guard !state.tank.isHardGateHeldOrUp else { return .none }
+        state.whatsNewDecided = true
 
         // Snapshot, then record - the order the marker depends on.
         let openedFrom = state.lastSeenChangelogVersion
@@ -326,6 +354,33 @@ public struct AppFeature {
         state.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
         state.whatsNewPresented = true
         return .send(.whatsNewAutoPresented(from: openedFrom))
+    }
+
+    /// Starts the beat before a What's New decision the hard gate held is taken, once the
+    /// gate is clear and the app is in front.
+    ///
+    /// Asked after every action, the way the tank asks its cheer and its widget how-to, so it
+    /// needs no hook on each way the gate clears: a purchase, a restore or a redeemed code
+    /// taking the paywall down, StoreKit's answer settling a held gate with none, a restored
+    /// running tank letting its owner past. A decision still due here can only be one the gate
+    /// held, since the two moments that take it take it at once when the gate is clear.
+    ///
+    /// A beat rather than at once, because the paywall's cover is still on its way down when
+    /// its state clears, and a sheet asked for then is the same collision the other way round.
+    /// `whatsNewDue` asks again when the beat ends.
+    private func scheduleHeldWhatsNewIfDue(state: inout State) -> Effect<Action> {
+        guard
+            state.appScreenLoaded,
+            !state.whatsNewDecided,
+            !state.isWhatsNewScheduled,
+            state.isInFront,
+            !state.tank.isHardGateHeldOrUp
+        else { return .none }
+        state.isWhatsNewScheduled = true
+        return .run { [clock] send in
+            try await clock.sleep(for: Self.whatsNewAfterGateDelay)
+            await send(.whatsNewDue)
+        }
     }
 
     /// Asks every reader of permission state to read it again: HealthSync re-probes steps
@@ -396,6 +451,14 @@ public struct AppFeature {
             case .whatsNewAutoPresented:
                 // Reported, not acted on - see the analytics closure.
                 return .none
+
+            // Asked again rather than trusted from when the beat began, as the tank's widget
+            // how-to is: a trip to the background puts it off until the next action finds the
+            // app in front, and a gate back up holds the decision again.
+            case .whatsNewDue:
+                state.isWhatsNewScheduled = false
+                guard state.isInFront else { return .none }
+                return Self.decideWhatsNew(state: &state)
 
             case .onLoad:
                 // Idempotent: launch coordination runs once per process. The app
@@ -901,6 +964,11 @@ public struct AppFeature {
             default:
                 return []
             }
+        }
+        // Last, so it reads the gate as every reducer above has left it: a What's New the
+        // hard gate held starts its beat on whichever action clears the gate.
+        Reduce { state, _ in
+            scheduleHeldWhatsNewIfDue(state: &state)
         }
     }
 }

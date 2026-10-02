@@ -219,6 +219,17 @@ public struct TankNavigationStackFeature {
             evaluateHardGate(reason)
         }
 
+        /// Whether the hard gate stands between the reader and the app: held for StoreKit's
+        /// answer, or its paywall up.
+        ///
+        /// `AppFeature` keeps the What's New sheet off the screen while this is true. The
+        /// cover is presented from this stack and that sheet over the tabs, so asked for
+        /// together nothing says which one shows - and a cover that loses leaves `paywall`
+        /// set with nothing on screen, which `evaluateHardGate` never re-seats.
+        public var isHardGateHeldOrUp: Bool {
+            pendingHardGate != nil || tank.paywall != nil
+        }
+
         /// Opens - or restarts - the new-tank flow at its theme step.
         ///
         /// **With no `preferredSpecies` the theme step opens on nothing chosen.**

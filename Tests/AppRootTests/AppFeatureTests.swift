@@ -1949,6 +1949,123 @@ struct AppFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    /// The update 3.0.0 made reachable: a reader with no subscription and no running tank,
+    /// whose StoreKit answer is already on record, meets the launch gate on the very launch
+    /// that owes them the changelog. The paywall is up before any view exists, so the
+    /// changelog waits - undecided, unrecorded - and goes up a beat after a purchase takes the
+    /// paywall down. Never asked for in the same moment as the cover: nothing says which of two
+    /// presentations asked for together is the one that shows.
+    @Test("a paywall up when the changelog falls due holds it, unrecorded, until a purchase takes the paywall down")
+    func paywallUpHoldsTheChangelogUntilAPurchase() async {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            state.$lastSeenChangelogVersion.withLock { $0 = "2.3.0" }
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.$entitlementResolved.withLock { $0 = true }
+            state.evaluateHardGate(.launchGate)
+            state.hasBeenActive = true
+        }, dependencies: {
+            $0.continuousClock = clock
+        })
+        #expect(store.state.tank.tank.paywall != nil, "the precondition: the launch gate shut")
+        store.exhaustivity = .on
+
+        // Exhaustive, so this closure is also the assertion that nothing was decided,
+        // recorded, presented or scheduled.
+        await store.send(.appScreenAppeared) {
+            $0.appScreenLoaded = true
+        }
+
+        // The purchase: the service publishes the entitlement, then the paywall hands back.
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        let subscribed = Entitlement(status: .subscribed(renewsOn: nil))
+        store.state.tank.tank.$entitlement.withLock { $0 = subscribed }
+        await store.send(.tank(.tank(.paywall(.presented(.delegate(.subscribed(
+            PaywallFeature.Outcome(entitlement: subscribed)
+        )))))))
+        #expect(store.state.tank.tank.paywall == nil, "the purchase takes the paywall down")
+        #expect(store.state.whatsNewPresented == false, "but not with the cover still coming down")
+        #expect(store.state.lastSeenChangelogVersion == "2.3.0")
+
+        await clock.advance(by: AppFeature.whatsNewAfterGateDelay)
+        await store.receive(\.whatsNewDue)
+        await store.receive(\.whatsNewAutoPresented)
+        #expect(store.state.whatsNewPresented)
+        #expect(store.state.whatsNewSeenUpTo == "2.3.0", "marked against the version it was held at")
+        #expect(store.state.lastSeenChangelogVersion == Changelog.latestVersion)
+
+        await store.finish()
+        let presentations = await recorder.commands.filter { command in
+            if case let .track(event) = command { return event.id == .whatsNewAutoPresented }
+            return false
+        }
+        #expect(presentations == [
+            .track(.init(
+                id: .whatsNewAutoPresented,
+                properties: [.fromVersion: .string("2.3.0")]
+            )),
+        ])
+    }
+
+    /// **The order in which the gate would fail.** StoreKit has not answered at the first
+    /// activation - a Release build re-reads for about twelve seconds before deciding somebody
+    /// does not pay - so the gate is held, not up. Decided then, the changelog went up first and
+    /// the paywall settled over it a few seconds later, and a cover that loses to the sheet
+    /// leaves `paywall` set with nothing on screen, which nothing re-seats. Held, a free answer
+    /// puts the paywall up with nothing else asked for, and a premium one clears the gate,
+    /// after which the changelog goes up a beat later.
+    @Test("a gate held for StoreKit holds the changelog through its answer", arguments: [false, true])
+    func heldGateHoldsTheChangelogThroughStoreKitsAnswer(premium: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            state.$lastSeenChangelogVersion.withLock { $0 = "2.3.0" }
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.$entitlementResolved.withLock { $0 = false }
+            state.evaluateHardGate(.launchGate)
+            state.hasBeenActive = true
+        }, dependencies: {
+            $0.continuousClock = clock
+        })
+        #expect(store.state.tank.pendingHardGate == .launchGate, "the precondition: the gate is held")
+        store.exhaustivity = .on
+
+        await store.send(.appScreenAppeared) {
+            $0.appScreenLoaded = true
+        }
+
+        // The reconcile publishes what StoreKit said and marks it resolved before it reports.
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        store.state.tank.tank.$entitlement.withLock { $0 = premium ? .lifetime : .notSubscribed }
+        store.state.tank.$entitlementResolved.withLock { $0 = true }
+        await store.send(.entitlementReconciled)
+
+        if premium {
+            #expect(store.state.tank.tank.paywall == nil, "premium clears the gate")
+            await clock.advance(by: AppFeature.whatsNewAfterGateDelay)
+            await store.receive(\.whatsNewDue)
+            await store.receive(\.whatsNewAutoPresented)
+            #expect(store.state.whatsNewPresented)
+            #expect(store.state.lastSeenChangelogVersion == Changelog.latestVersion)
+        } else {
+            #expect(store.state.tank.tank.paywall != nil, "a free answer puts the paywall up")
+            #expect(store.state.whatsNewPresented == false, "with nothing else asked for")
+            #expect(store.state.isWhatsNewScheduled == false, "or about to be")
+            #expect(store.state.lastSeenChangelogVersion == "2.3.0", "and the update unspent")
+        }
+
+        // With nothing scheduled, a beat left running would time this out.
+        await store.finish()
+        let presentations = await recorder.commands.filter { command in
+            if case let .track(event) = command { return event.id == .whatsNewAutoPresented }
+            return false
+        }
+        #expect(presentations.count == (premium ? 1 : 0))
+    }
+
     /// A hotfix badges the Settings row and must not interrupt.
     ///
     /// Asserted through the rule rather than by driving the reducer: the

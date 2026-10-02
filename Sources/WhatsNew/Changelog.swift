@@ -120,14 +120,22 @@ public enum Changelog {
     /// out-of-order version and a duplicate slug, so a half-finished entry does
     /// not reach the screen.
     public static let releases: [ChangelogRelease] = [
-        // 3.0.0 is not written yet. When it is, it needs an entry for the Progress tab: the plan
-        // the onboarding tour sets, kept in a tab of its own, in place of the tank's Stats pill.
-        // And one for today's ring on the widget, the Lock Screen and the Apple Watch: today's
-        // walk, a ring that closes today, where the ring there used to be the tank's, which took
-        // days. And one for the tank's own water behind the home-screen widget and the Apple
-        // Watch app, its colours, light and particles, where they drew the biome's flat colour
-        // and plain black. And one for the widgets at the top of Settings: the reader's own tank
-        // as the home-screen widget draws it, live, with a link to how to add it.
+        ChangelogRelease(
+            version: "3.0.0",
+            entries: [
+                ChangelogEntry(id: "daily-walk", kind: .feature),
+                ChangelogEntry(id: "progress-tab", kind: .feature),
+                ChangelogEntry(id: "settings-widgets", kind: .feature),
+                ChangelogEntry(id: "steps-only", kind: .improvement),
+                ChangelogEntry(id: "walk-reminders", kind: .improvement),
+                ChangelogEntry(id: "steps-bar-catch-up", kind: .improvement),
+                ChangelogEntry(id: "redrawn-creatures", kind: .improvement),
+                ChangelogEntry(id: "daily-walk-ring", kind: .improvement),
+                ChangelogEntry(id: "glance-water", kind: .improvement),
+                ChangelogEntry(id: "health-access-guide", kind: .improvement),
+                ChangelogEntry(id: "freshwater-centered", kind: .fix),
+            ]
+        ),
         ChangelogRelease(
             version: "2.3.0",
             entries: [
