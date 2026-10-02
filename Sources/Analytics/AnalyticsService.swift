@@ -233,7 +233,7 @@ extension DependencyValues {
         // Release branch below.
         //
         // NOT gated, deliberately, where Release is. Nothing leaves the device
-        // here, so gating would only silence console prints - and it would put
+        // here, so gating would only silence console logging - and it would put
         // `UIApplication.shared` on a path any test can reach: this value is what
         // a suite gets whenever it does not override `analyticsService`, and a
         // `.xctest` bundle is not an app. The gate is covered by
