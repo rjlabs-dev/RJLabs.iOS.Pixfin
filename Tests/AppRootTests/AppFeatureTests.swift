@@ -1389,7 +1389,9 @@ struct AppFeatureTests {
     /// **Unlike the offer this replaced, the tab makes no difference.** That one
     /// bowed out if the user had moved on, because an offer that interrupts is
     /// worse than one not made; a door has the opposite rule, so the paywall goes
-    /// up wherever they are.
+    /// up wherever they are - and the Tank tab comes forward for it, since its
+    /// cover goes up only over that tab. Seating it alone left the cover waiting,
+    /// unseen, for the reader to come back to the Tank tab.
     @Test("the reconcile's answer settles a held gate, whichever tab is showing",
           arguments: [AppFeature.Tab.tank, .progress, .gallery, .settings])
     func entitlementReconciledSettlesTheHeldGate(tab: AppFeature.Tab) async {
@@ -1414,9 +1416,136 @@ struct AppFeatureTests {
             "the held gate shuts wherever the user has got to (\(tab))"
         )
         #expect(store.state.tank.pendingHardGate == nil, "settled either way (\(tab))")
+        #expect(
+            store.state.selectedTab == .tank,
+            "the Tank tab comes forward, since the cover goes up only over it (\(tab))"
+        )
 
         await store.finish()
-        #expect(await recorder.commands == [], "settling the gate reports nothing of its own")
+        #expect(
+            await recorder.commands == [],
+            "settling the gate reports nothing of its own, the tab it brings forward included: the paywall announces itself"
+        )
+    }
+
+    /// A sheet a reader had up when the held gate shut over the tab it is on.
+    enum SheetUnderGate: CaseIterable, Sendable {
+        case feedback
+        case onboardingReplay
+        case widgetGuide
+        case settingsHealthGuide
+        case activityLevelInfo
+        case progressHealthGuide
+
+        var tab: AppFeature.Tab {
+            switch self {
+            case .feedback, .onboardingReplay, .widgetGuide, .settingsHealthGuide: .settings
+            case .activityLevelInfo, .progressHealthGuide:                          .progress
+            }
+        }
+
+        /// The tap that puts it up.
+        var opening: AppFeature.Action {
+            switch self {
+            case .feedback:            .settings(.feedbackRowTapped)
+            case .onboardingReplay:    .settings(.replayOnboardingRowTapped)
+            case .widgetGuide:         .settings(.widgetsHowToAddTapped)
+            case .settingsHealthGuide: .settings(.healthKitRowTapped)
+            case .activityLevelInfo:   .progress(.activityLevelInfoTapped)
+            case .progressHealthGuide: .progress(.connectAppleHealthTapped)
+            }
+        }
+
+        /// What the gate sends the tab it leaves.
+        var shut: CaseKeyPath<AppFeature.Action, Void> {
+            switch tab {
+            case .progress: \.progress.hardGateShut
+            default:        \.settings.hardGateShut
+            }
+        }
+
+        func isUp(in state: AppFeature.State) -> Bool {
+            switch self {
+            case .feedback:            state.settings.feedback != nil
+            case .onboardingReplay:    state.settings.onboarding != nil
+            case .widgetGuide:         state.settings.widgetGuidePresented
+            case .settingsHealthGuide: state.settings.healthAccessGuidePresented
+            case .activityLevelInfo:   state.progress.showsActivityLevelInfo
+            case .progressHealthGuide: state.progress.showsHealthAccessGuide
+            }
+        }
+    }
+
+    /// A sheet the reader opened themselves: the held gate settles while they are on Settings or
+    /// Progress with a sheet up. The cover is the Tank tab's and SwiftUI presents a tab's modal
+    /// only while that tab is selected, so seated alone it waited, unseen, with the sheet and the
+    /// other tabs open, until the reader came back to the Tank tab.
+    ///
+    /// Now the Tank tab comes forward and the tab it leaves closes its sheet, announcing
+    /// nothing: the paywall is what is revealed, and it announces itself. Left to SwiftUI, a
+    /// closing Settings sheet would have announced Settings after it, stamping `$screen_name`
+    /// `settings` over the paywall. A replay closed this way still re-reads permission state,
+    /// as every close of it does.
+    @Test("a gate that shuts over another tab's sheet brings the Tank tab forward and closes the sheet, announcing nothing",
+          arguments: SheetUnderGate.allCases)
+    func shutGateClosesTheSheetItFindsOnAnotherTab(sheet: SheetUnderGate) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            // A free user with no tank, whose answer was not in at launch.
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.$entitlementResolved.withLock { $0 = false }
+            state.evaluateHardGate(.launchGate)
+            state.selectedTab = sheet.tab
+            // The Health row puts its guide up only while steps are known to be unreadable.
+            state.settings.reduce(stepsAccessible: false)
+        }, dependencies: {
+            // What the re-read after a closed replay asks.
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+        })
+
+        await store.send(sheet.opening)
+        #expect(sheet.isUp(in: store.state), "the precondition: \(sheet) is up")
+        #expect(
+            store.state.selectedTab == sheet.tab,
+            "a held gate is not up: the reader keeps the tab they are on (\(sheet))"
+        )
+        await store.finish()
+        let recordedBeforeTheGateShut = await recorder.commands.count
+
+        store.state.tank.$entitlementResolved.withLock { $0 = true }
+        await store.send(.entitlementReconciled)
+        await store.receive(sheet.shut)
+        await store.finish()
+        // The replay's close and the re-read it starts arrive behind the shut, and a
+        // non-exhaustive store leaves `store.state` short of them until they are skipped.
+        await store.skipReceivedActions()
+
+        #expect(
+            store.state.tank.tank.paywall
+                == PaywallFeature.State(entryPoint: .launchGate, presentation: .guided),
+            "the gate shuts (\(sheet))"
+        )
+        #expect(store.state.selectedTab == .tank, "over the Tank tab, the only one its cover goes up over (\(sheet))")
+        #expect(!sheet.isUp(in: store.state), "and the tab it left closes \(sheet)")
+        #expect(
+            store.state.settings.notificationsAuthorized == (sheet == .onboardingReplay),
+            "only a closed replay re-reads permission state (\(sheet))"
+        )
+
+        // What a sheet's own close reports: the screen behind it, its view event, and the
+        // feedback sheet's dismissal.
+        let closeEvents: Set<AnalyticsEventId> = [.settingsViewed, .progressViewed, .feedbackDismissed]
+        let recordedAfter = await recorder.commands.dropFirst(recordedBeforeTheGateShut)
+        let announcements = recordedAfter.filter { command in
+            switch command {
+            case .screen:           return true
+            case let .track(event): return closeEvents.contains(event.id)
+            default:                return false
+            }
+        }
+        #expect(announcements.isEmpty, "a sheet the gate closes reveals nothing, so it announces nothing (\(sheet))")
     }
 
     /// The other half: an unfinished tank is what opens the door without paying,
@@ -2009,13 +2138,13 @@ struct AppFeatureTests {
         ])
     }
 
-    /// **The order in which the gate would fail.** StoreKit has not answered at the first
+    /// **The order that would spend the update.** StoreKit has not answered at the first
     /// activation - a Release build re-reads for about twelve seconds before deciding somebody
     /// does not pay - so the gate is held, not up. Decided then, the changelog went up first and
-    /// the paywall settled over it a few seconds later, and a cover that loses to the sheet
-    /// leaves `paywall` set with nothing on screen, which nothing re-seats. Held, a free answer
-    /// puts the paywall up with nothing else asked for, and a premium one clears the gate,
-    /// after which the changelog goes up a beat later.
+    /// the paywall settled over it a few seconds later, and the cover took the sheet down under
+    /// it with the version already recorded (measured on the iOS 26.5 and 27.0 simulators).
+    /// Held, a free answer puts the paywall up with nothing else asked for, and a premium one
+    /// clears the gate, after which the changelog goes up a beat later.
     @Test("a gate held for StoreKit holds the changelog through its answer", arguments: [false, true])
     func heldGateHoldsTheChangelogThroughStoreKitsAnswer(premium: Bool) async {
         let recorder = RecordingAnalyticsProvider()

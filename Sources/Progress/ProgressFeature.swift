@@ -487,6 +487,11 @@ public struct ProgressFeature {
         /// the app root, which is the one reducer that sees both the delivery and which tab is
         /// showing. The reader is walking with the tab open, so it reads the days that moved.
         case stepsDelivered
+        /// The hard gate shut while this tab was the one on screen. Sent by the app root, which
+        /// brings the Tank tab forward because the paywall's cover goes up only over that tab.
+        /// Closes whichever sheet is up, so this reducer rather than SwiftUI says what is on
+        /// screen as the cover goes up, and reports nothing: nothing behind the sheet is revealed.
+        case hardGateShut
 
         case shareTapped
         case connectAppleHealthTapped
@@ -626,6 +631,13 @@ public struct ProgressFeature {
             case .tabDisappeared:
                 // What turns visible from here on waits in `visibleCards` for the next visit.
                 state.isInFront = false
+                return .none
+
+            // See the action. The tab's own disappearance follows from the view, as for any
+            // switch away from it.
+            case .hardGateShut:
+                state.showsActivityLevelInfo = false
+                state.showsHealthAccessGuide = false
                 return .none
 
             case let .cardVisibilityChanged(card, isVisible):

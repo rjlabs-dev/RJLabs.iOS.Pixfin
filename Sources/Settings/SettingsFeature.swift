@@ -167,6 +167,17 @@ public struct SettingsFeature {
         /// see `Delegate.onboardingReplayClosed`. Untracked - nothing new is on screen.
         case refreshStatus
         case statusResolved(stepsAccess: StepsReadAccess, notifications: Bool)
+        /// The hard gate shut while this tab was the one on screen. Sent by the parent, which
+        /// brings the Tank tab forward because the paywall's cover goes up only over that tab.
+        ///
+        /// Closes whichever sheet is up, and announces nothing, unlike every other way these
+        /// sheets close (`screenReappeared`): the cover is what comes up, so nothing behind the
+        /// sheet is revealed. Left to SwiftUI, which closes a sheet itself to make room for the
+        /// cover, the binding is written back only after the cover has appeared, and the
+        /// announcement that write sets off would stamp `$screen_name` `settings` over the
+        /// paywall. A replay closed this way still tells the parent, which re-reads permission
+        /// state for every close of it (`Delegate.onboardingReplayClosed`).
+        case hardGateShut
 
         case healthKitRowTapped
         /// The guide's Go to Settings: takes it down and opens Pixfin's page in Settings.
@@ -426,6 +437,17 @@ public struct SettingsFeature {
             // well: a permission granted inside the tour is just as live however the sheet went.
             case .onboarding(.dismiss):
                 return Self.onboardingReplayClosed()
+
+            // Every sheet down, and no announcement - see the action. Closed here, rather than
+            // by the parent writing to this state, so the `ifLet`s below see the presentations
+            // go and cancel whatever was running in them.
+            case .hardGateShut:
+                let closesReplay = state.onboarding != nil
+                state.onboarding = nil
+                state.feedback = nil
+                state.widgetGuidePresented = false
+                state.healthAccessGuidePresented = false
+                return closesReplay ? .send(.delegate(.onboardingReplayClosed)) : .none
 
             case .screenReappeared, .tabReappeared:
                 return .none

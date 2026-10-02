@@ -1391,6 +1391,39 @@ struct ProgressFeatureTests {
         ])
     }
 
+    /// A sheet the tab presents, for the case that closes whichever one is up.
+    enum Sheet: CaseIterable, Sendable {
+        case activityLevelInfo
+        case healthAccessGuide
+    }
+
+    /// The hard gate shutting while the tab is on screen. The app root brings the Tank tab
+    /// forward, since the paywall's cover goes up only over that tab, and the tab closes the
+    /// sheet it has up, reporting nothing: nothing behind it is revealed.
+    @Test("the hard gate shutting closes the sheet that is up and reports nothing", arguments: Sheet.allCases)
+    func hardGateShutClosesTheSheet(sheet: Sheet) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = ProgressFeature.State()
+        switch sheet {
+        case .activityLevelInfo: initial.showsActivityLevelInfo = true
+        case .healthAccessGuide: initial.showsHealthAccessGuide = true
+        }
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.hardGateShut) {
+            $0.showsActivityLevelInfo = false
+            $0.showsHealthAccessGuide = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
     // MARK: - The plan
 
     /// The tab's plan and the tank's today's walk are set from the same steps, so they can never

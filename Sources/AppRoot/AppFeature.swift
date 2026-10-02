@@ -339,12 +339,14 @@ public struct AppFeature {
 
         // Not while the hard gate is held or up, and left undecided, so nothing is recorded.
         // The paywall's cover is presented from the Tank tab's stack and this sheet over the
-        // tabs, and asked for together nothing says which one shows. A sheet that loses is the
-        // update spent unseen, since this is where it is recorded. A cover that loses - which
-        // is the order a gate still held for StoreKit at the activation would produce, this
-        // sheet first and the paywall settling over it seconds later - leaves `paywall` set
-        // with nothing on screen: the gate never re-seats it, the theme step stays withheld
-        // behind it, and every other tab is open until the next launch.
+        // tabs, and nothing in the app orders the two. In the order a gate still held for
+        // StoreKit at the activation would produce - this sheet first, the paywall settling
+        // over it seconds later - the sheet loses: measured on the iOS 26.5 and 27.0
+        // simulators, the cover went up and SwiftUI took the sheet down under it, writing
+        // `whatsNewPresented` back to false. This is where the version is recorded, so that is
+        // the update spent after a few seconds on screen. Asked for together, as a paywall
+        // seated before any view exists would be, which one shows was not measured, and
+        // holding the sheet means it never has to be.
         guard !state.tank.isHardGateHeldOrUp else { return .none }
         state.whatsNewDecided = true
 
@@ -380,6 +382,35 @@ public struct AppFeature {
         return .run { [clock] send in
             try await clock.sleep(for: Self.whatsNewAfterGateDelay)
             await send(.whatsNewDue)
+        }
+    }
+
+    /// Brings the Tank tab forward while the hard gate's paywall is up, and has the tab it leaves
+    /// close its sheets.
+    ///
+    /// The cover is the Tank tab's - `TankNavigationStack` presents it - and SwiftUI presents a
+    /// tab's modal only while that tab is the one selected. Seated with another tab showing, it
+    /// waits there, unseen, until the reader next selects the Tank tab, and the other three stay
+    /// open to somebody the gate has just stopped. A held gate settling does that, for a reader
+    /// who moved on in the seconds StoreKit took to answer. Asked after every action, the way the
+    /// What's New hold is, so no later way of shutting the gate can do it again.
+    ///
+    /// Only the tab being left can have a sheet up, since a sheet covers the tab bar. It closes
+    /// them through its own reducer (`hardGateShut`), quietly, rather than leaving them to
+    /// SwiftUI, which closes a sheet itself to make room for the cover but writes its binding
+    /// back after the cover has appeared - and Settings answers that write by announcing itself,
+    /// which would stamp `$screen_name` `settings` over the paywall. A share sheet, which no
+    /// reducer holds, the cover takes down as it goes up.
+    ///
+    /// No `tabAppeared`: the Tank tab is not revealed, the paywall is, and it announces itself.
+    private static func bringTankTabForwardIfGateShut(state: inout State) -> Effect<Action> {
+        guard state.tank.tank.paywall != nil, state.selectedTab != .tank else { return .none }
+        let left = state.selectedTab
+        state.selectedTab = .tank
+        switch left {
+        case .settings:       return .send(.settings(.hardGateShut))
+        case .progress:       return .send(.progress(.hardGateShut))
+        case .tank, .gallery: return .none
         }
     }
 
@@ -964,6 +995,11 @@ public struct AppFeature {
             default:
                 return []
             }
+        }
+        // After every reducer above, so it sees the paywall whichever of them seated it: the
+        // gate's cover goes up only over the Tank tab, so the gate brings that tab forward.
+        Reduce { state, _ in
+            Self.bringTankTabForwardIfGateShut(state: &state)
         }
         // Last, so it reads the gate as every reducer above has left it: a What's New the
         // hard gate held starts its beat on whichever action clears the gate.

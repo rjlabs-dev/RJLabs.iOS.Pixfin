@@ -223,9 +223,10 @@ public struct TankNavigationStackFeature {
         /// answer, or its paywall up.
         ///
         /// `AppFeature` keeps the What's New sheet off the screen while this is true. The
-        /// cover is presented from this stack and that sheet over the tabs, so asked for
-        /// together nothing says which one shows - and a cover that loses leaves `paywall`
-        /// set with nothing on screen, which `evaluateHardGate` never re-seats.
+        /// cover is presented from this stack and that sheet over the tabs, and nothing orders
+        /// the two. With the sheet up first, the cover goes up and SwiftUI takes the sheet down
+        /// under it, spending the update after a few seconds on screen (measured on the iOS
+        /// 26.5 and 27.0 simulators); asked for together, which one shows was not measured.
         public var isHardGateHeldOrUp: Bool {
             pendingHardGate != nil || tank.paywall != nil
         }

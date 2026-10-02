@@ -401,6 +401,37 @@ struct SettingsFeatureTests {
         )
     }
 
+    /// The hard gate shutting while Settings is on screen. The app root brings the Tank tab
+    /// forward, since the paywall's cover goes up only over that tab, and Settings closes the
+    /// sheet it has up - announcing nothing, unlike every other close above, because the cover
+    /// is what comes up. A replay closed this way still tells the parent, which re-reads
+    /// permission state for every close of it.
+    @Test("the hard gate shutting closes the sheet that is up and announces nothing",
+          arguments: SettingsSheet.allCases)
+    func hardGateShutClosesTheSheetQuietly(sheet: SettingsSheet) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        sheet.present(on: &initial)
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.hardGateShut) {
+            sheet.clear(on: &$0)
+        }
+        if sheet == .onboardingReplay {
+            await store.receive(\.delegate.onboardingReplayClosed)
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [], "nothing is revealed behind the sheet, so nothing is announced (\(sheet))")
+    }
+
     // MARK: - Permission row deep-links
 
     /// Steps known to be unreadable: the switch is six taps into iOS Settings, so the row puts
@@ -1220,6 +1251,33 @@ private struct StubNotificationsService: NotificationsService {
     func isAuthorized() async -> Bool { authorized }
     func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {}
     func cancelAllReminders() async {}
+}
+
+/// Each sheet Settings presents, for the case that closes whichever one is up. Internal for the
+/// reason `SettingsSheetDismissal` gives.
+enum SettingsSheet: CaseIterable, Sendable {
+    case onboardingReplay
+    case feedback
+    case widgetGuide
+    case healthAccessGuide
+
+    func present(on state: inout SettingsFeature.State) {
+        switch self {
+        case .onboardingReplay:  state.onboarding = OnboardingFeature.State(showsCloseButton: true)
+        case .feedback:          state.feedback = FeedbackFeature.State()
+        case .widgetGuide:       state.widgetGuidePresented = true
+        case .healthAccessGuide: state.healthAccessGuidePresented = true
+        }
+    }
+
+    func clear(on state: inout SettingsFeature.State) {
+        switch self {
+        case .onboardingReplay:  state.onboarding = nil
+        case .feedback:          state.feedback = nil
+        case .widgetGuide:       state.widgetGuidePresented = false
+        case .healthAccessGuide: state.healthAccessGuidePresented = false
+        }
+    }
 }
 
 /// Every way a sheet presented over Settings can close, as the actions they reach the parent
