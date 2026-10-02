@@ -37,15 +37,19 @@ public enum LegalDocument: String, Hashable, Sendable, Identifiable, CaseIterabl
 
     /// Version-pinned on purpose. A build hardcodes this base for its whole
     /// lifetime, so a page change that suits the build being written can still
-    /// break every build already on the App Store — which is what happened when
+    /// reach every build already on the App Store - which is what happened when
     /// the localized pages replaced the English-only ones at the unversioned
     /// path. Pinning means a shipped build keeps the segment it was compiled
-    /// with, and so keeps rendering the page shape it shipped against: the
-    /// unversioned path stays frozen in English for those builds, while this one
-    /// serves the localized pages. Copy edits still go out without a release —
-    /// that property is unchanged. Add a new segment and bump this only for a
-    /// change that would break the builds pointing at the current one.
-    private static let baseURL = URL(string: "https://rjlabs.app/pixfin/v1/")!
+    /// with, and so keeps reading the pages written for it.
+    ///
+    /// A new segment is for a change the builds on the current one must not
+    /// see. v1 was a change of shape: the localized pages, which broke the
+    /// English-only build. v2 is a change of content: 3.0.0 removed water
+    /// logging, so it reads steps from Apple Health and writes nothing there,
+    /// while every build up to 2.3.0 still writes water to Health and needs the
+    /// v1 policy that says so. Copy edits that are true of every build still go
+    /// out without a release, into every segment.
+    private static let baseURL = URL(string: "https://rjlabs.app/pixfin/v2/")!
 }
 
 /// A pushed, read-only legal screen: `HostedWebPageView` over `document.url`,

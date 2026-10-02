@@ -39,5 +39,5 @@ Schalte mit einem Abo alles frei:
 
 Geh spazieren, trinke etwas Wasser und sieh etwas wachsen.
 
-Nutzungsbedingungen: https://rjlabs.app/pixfin/terms.html
-Datenschutzrichtlinie: https://rjlabs.app/pixfin/privacy.html
+Nutzungsbedingungen: https://rjlabs.app/pixfin/v2/terms.html
+Datenschutzrichtlinie: https://rjlabs.app/pixfin/v2/privacy.html

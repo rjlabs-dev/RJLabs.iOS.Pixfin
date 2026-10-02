@@ -50,7 +50,7 @@ struct HostedWebPageLinkPolicyTests {
             // Every page the app actually shows.
             "https://rjlabs.app/apps/pixfin/",
             "https://rjlabs.app/apps/pixfin/de/",
-            "https://rjlabs.app/pixfin/v1/privacy.html",
+            "https://rjlabs.app/pixfin/v2/privacy.html",
             "https://rjlabs.app/pixfin/support.html",
             // Off-site, but a page: the policy is not "anything that leaves the
             // studio site", because a chrome-less screen with a back chevron can

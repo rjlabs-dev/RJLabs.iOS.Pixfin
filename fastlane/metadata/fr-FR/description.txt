@@ -39,5 +39,5 @@ Débloquez l’expérience complète avec un abonnement :
 
 Allez marcher, buvez un peu d’eau et regardez quelque chose grandir.
 
-Conditions d’utilisation : https://rjlabs.app/pixfin/terms.html
-Politique de confidentialité : https://rjlabs.app/pixfin/privacy.html
+Conditions d’utilisation : https://rjlabs.app/pixfin/v2/terms.html
+Politique de confidentialité : https://rjlabs.app/pixfin/v2/privacy.html

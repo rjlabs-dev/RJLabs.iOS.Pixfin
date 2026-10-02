@@ -39,5 +39,5 @@ PIXFIN 高级版（可选）
 
 去走走，喝点水，看着什么慢慢长大。
 
-使用条款: https://rjlabs.app/pixfin/terms.html
-隐私政策: https://rjlabs.app/pixfin/privacy.html
+使用条款: https://rjlabs.app/pixfin/v2/terms.html
+隐私政策: https://rjlabs.app/pixfin/v2/privacy.html

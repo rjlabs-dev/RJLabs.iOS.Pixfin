@@ -39,5 +39,5 @@ Unlock the full experience with a subscription:
 
 Take a walk, drink some water, and watch something grow.
 
-Terms of Use: https://rjlabs.app/pixfin/terms.html
-Privacy Policy: https://rjlabs.app/pixfin/privacy.html
+Terms of Use: https://rjlabs.app/pixfin/v2/terms.html
+Privacy Policy: https://rjlabs.app/pixfin/v2/privacy.html

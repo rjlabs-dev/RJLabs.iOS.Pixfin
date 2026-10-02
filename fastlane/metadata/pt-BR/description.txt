@@ -39,5 +39,5 @@ Libere a experiência completa com uma assinatura:
 
 Saia para caminhar, beba um pouco de água e veja algo crescer.
 
-Termos de Uso: https://rjlabs.app/pixfin/terms.html
-Política de Privacidade: https://rjlabs.app/pixfin/privacy.html
+Termos de Uso: https://rjlabs.app/pixfin/v2/terms.html
+Política de Privacidade: https://rjlabs.app/pixfin/v2/privacy.html

@@ -39,5 +39,5 @@ Pixfin Premium（任意）
 
 散歩に出て、水を少し飲んで、小さな命が育つのを見守ってください。
 
-利用規約：https://rjlabs.app/pixfin/terms.html
-プライバシーポリシー：https://rjlabs.app/pixfin/privacy.html
+利用規約：https://rjlabs.app/pixfin/v2/terms.html
+プライバシーポリシー：https://rjlabs.app/pixfin/v2/privacy.html

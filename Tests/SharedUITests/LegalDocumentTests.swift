@@ -16,25 +16,33 @@ import Testing
 @Suite
 struct LegalDocumentTests {
 
+    /// v2, not v1: the v1 pages say Pixfin logs water and writes it to Apple
+    /// Health, which stays true for the builds up to 2.3.0 that read them and
+    /// stopped being true when 3.0.0 removed water logging.
     @Test("privacy + terms resolve to the hosted rjlabs.app/pixfin pages")
     func documentURLs() {
-        #expect(LegalDocument.privacy.url.absoluteString == "https://rjlabs.app/pixfin/v1/privacy.html")
-        #expect(LegalDocument.terms.url.absoluteString == "https://rjlabs.app/pixfin/v1/terms.html")
+        #expect(LegalDocument.privacy.url.absoluteString == "https://rjlabs.app/pixfin/v2/privacy.html")
+        #expect(LegalDocument.terms.url.absoluteString == "https://rjlabs.app/pixfin/v2/terms.html")
     }
 
     @Test("every document loads from a version-pinned path")
     func everyDocumentIsVersionPinned() {
         for document in LegalDocument.allCases {
+            // ["/", "pixfin", "v2", "privacy.html"]
+            let components = document.url.pathComponents
+            let segment = components.count == 4 ? components[2] : ""
             #expect(
-                document.url.path().hasPrefix("/pixfin/v1/"),
+                components.count == 4 && components[1] == "pixfin"
+                    && segment.hasPrefix("v") && Int(segment.dropFirst()) != nil,
                 """
-                \(document.rawValue) must load from a version-pinned path. A build \
-                hardcodes this URL for its whole lifetime, so serving it from the \
-                unversioned /pixfin/ path pushes every later page change onto \
-                builds already on the App Store — which is what broke the shipped \
-                build when the localized pages replaced the English-only ones \
-                there. That path is now frozen in English for those builds. A page \
-                change that alters shape gets a new segment and a bump here.
+                \(document.rawValue) must load from a version-pinned path \
+                (/pixfin/vN/). A build hardcodes this URL for its whole lifetime, \
+                so serving it from the unversioned /pixfin/ path pushes every \
+                later page change onto builds already on the App Store - which is \
+                what broke the shipped build when the localized pages replaced the \
+                English-only ones there. That path is now frozen in English for \
+                those builds. A change the builds on the current segment must not \
+                see gets a new segment and a bump here.
                 """
             )
         }
