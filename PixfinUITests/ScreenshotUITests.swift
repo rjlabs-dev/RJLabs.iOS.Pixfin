@@ -137,10 +137,18 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// The three tiles 02_Collect pops out of the grid, in order: species the seeded collection
     /// has raised (`AppLaunch.screenshotCollection`), each on the phone's first screen.
     ///
-    /// A mammal, a ray and the frame-1 betta: three kinds of animal, where three fish would only
-    /// say "fish". The octopus and the firefly would have widened that further, but the grid puts
-    /// the reef and Satoyama below the phone's first screen.
-    private static let collectTiles = ["river-dolphin", "river-stingray", "betta"]
+    /// A mammal, a ray and a fish: three kinds of animal, where three fish would only say
+    /// "fish". The octopus and the firefly would have widened that further, but the grid puts the
+    /// reef and Satoyama below the phone's first screen.
+    ///
+    /// The fish is the guppy rather than the betta, though the betta is frame 1's star: each
+    /// popped tile is drawn larger over its own, so it has to have room around it, and on the
+    /// phone the betta's has none. It sits mid-row with the Freshwater header's count above it,
+    /// its neighbours' captions either side and the Amazon header under it, so any tile drawn
+    /// much larger than the phone draws it cuts into text. The guppy's, at the end of the row,
+    /// has nothing to its right, and the dolphin's and the stingray's have the grid's next row
+    /// under them. The betta stays in the grid beside the guppy, which keeps the tie to frame 1.
+    private static let collectTiles = ["river-dolphin", "river-stingray", "guppy"]
 
     // MARK: - Watch deck
 

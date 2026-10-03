@@ -1,15 +1,18 @@
 import type React from "react";
-import { AbsoluteFill, useVideoConfig } from "remotion";
-import { DeviceFrame, frameHeight } from "../devices/DeviceFrame";
+import { AbsoluteFill, Img, staticFile, useVideoConfig } from "remotion";
+import { capturePlacement, DeviceFrame, frameHeight } from "../devices/DeviceFrame";
 import type { DeviceFrameKind, ScreenshotProps } from "../types";
 import { Headline, type HeadlineStyle } from "./Headline";
+import { Breakout, type CaptureToCanvas, Cutout } from "./Lifted";
 
 /** System type, as on the device: SF on the Mac, with the system's own CJK fallbacks. */
 const FONT_STACK = `-apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif`;
 
 /**
- * Where the headline and the device sit, as shares of the canvas. A bigger device than the
- * old decks drew, running off the bottom edge, so the capture reads at search size.
+ * Where the headline and the device sit, as shares of the canvas. The iPhone is whole on the
+ * canvas and narrow enough that a zoom-out drawn at its own pixels, the most it may be,
+ * overhangs it clearly: the phone draws the screen at 0.72 of its pixels, so such a piece is
+ * 1.39 times the phone's. The iPad's is a first pass.
  */
 type Layout = {
   /** The headline's type size and widest line, as shares of the canvas width. */
@@ -21,7 +24,7 @@ type Layout = {
 };
 
 const LAYOUTS: Record<DeviceFrameKind, Layout> = {
-  iphone: { fontSize: 0.106, textWidth: 0.88, deviceWidth: 0.86, deviceTop: 0.212 },
+  iphone: { fontSize: 0.112, textWidth: 0.9, deviceWidth: 0.8, deviceTop: 0.2 },
   ipad: { fontSize: 0.074, textWidth: 0.84, deviceWidth: 0.74, deviceTop: 0.198 },
 };
 
@@ -32,10 +35,27 @@ const HEADLINE_COLORS = {
   shadow: "0 0.03em 0.18em rgba(0, 0, 0, 0.28)",
 } as const;
 
-export const Screenshot: React.FC<ScreenshotProps> = ({ locale, device, capture, headline, water }) => {
+export const Screenshot: React.FC<ScreenshotProps> = ({
+  locale,
+  device,
+  capture,
+  captureSize,
+  headline,
+  water,
+  cutouts,
+  creature,
+}) => {
   const { width, height } = useVideoConfig();
   const layout = LAYOUTS[device];
   const deviceWidth = width * layout.deviceWidth;
+  const deviceLeft = (width - deviceWidth) / 2;
+  const deviceTop = height * layout.deviceTop;
+  const placement = capturePlacement(device, deviceWidth, captureSize);
+  const map: CaptureToCanvas = {
+    left: deviceLeft + placement.left,
+    top: deviceTop + placement.top,
+    scale: placement.scale,
+  };
   const style: HeadlineStyle = {
     ...HEADLINE_COLORS,
     fontSize: width * layout.fontSize,
@@ -43,14 +63,12 @@ export const Screenshot: React.FC<ScreenshotProps> = ({ locale, device, capture,
   };
 
   return (
-    <AbsoluteFill
-      lang={locale}
-      style={{
-        // The app's own water, top to bottom, as its water gradient draws it.
-        background: `linear-gradient(180deg, ${water.join(", ")})`,
-        fontFamily: FONT_STACK,
-      }}
-    >
+    <AbsoluteFill lang={locale} style={{ fontFamily: FONT_STACK, background: "#000" }}>
+      {/* The app's own water behind the frame, captured full screen at the canvas size. */}
+      <Img
+        src={staticFile(water)}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+      />
       {/* Centred above the device, so a headline that had to shrink to fit stays balanced. */}
       <div
         style={{
@@ -58,7 +76,7 @@ export const Screenshot: React.FC<ScreenshotProps> = ({ locale, device, capture,
           left: 0,
           right: 0,
           top: 0,
-          height: height * layout.deviceTop,
+          height: deviceTop,
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
@@ -69,15 +87,19 @@ export const Screenshot: React.FC<ScreenshotProps> = ({ locale, device, capture,
       <div
         style={{
           position: "absolute",
-          left: (width - deviceWidth) / 2,
-          top: height * layout.deviceTop,
+          left: deviceLeft,
+          top: deviceTop,
           width: deviceWidth,
           height: frameHeight(device, deviceWidth),
           filter: "drop-shadow(0 30px 60px rgba(0, 0, 0, 0.35))",
         }}
       >
-        <DeviceFrame kind={device} capture={capture} width={deviceWidth} />
+        <DeviceFrame kind={device} capture={capture} captureSize={captureSize} width={deviceWidth} />
       </div>
+      {creature && <Breakout creature={creature} canvasWidth={width} map={map} />}
+      {cutouts.map((cutout, index) => (
+        <Cutout key={index} cutout={cutout} capture={capture} captureSize={captureSize} map={map} />
+      ))}
     </AbsoluteFill>
   );
 };

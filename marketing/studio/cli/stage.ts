@@ -1,22 +1,25 @@
 // Staging: everything the bundle draws, gathered in one folder Remotion can serve.
 //
 // Remotion loads files over HTTP from its public folder, so a capture on disk can't be
-// handed to it as a file:// path. A stage folder holds a `public/` with the captures each
-// asset draws, hard-linked rather than copied from fastlane/screenshots, and `stage.json`:
-// every asset with its props resolved here, in Node, from the captures, the copy and the
-// app's colorsets. The bundle imports stage.json through the `@stage` alias, so Remotion
-// Studio and a render read exactly the same data.
+// handed to it as a file:// path. A stage folder holds a `public/` with every image the
+// assets draw, hard-linked rather than copied: the captures from fastlane/screenshots, the
+// water behind them from fastlane/water, and the creature art from the app's own catalog.
+// Beside it, `stage.json` holds every asset with its props resolved here, in Node, from the
+// captures and their regions files, the copy and the art. The bundle imports stage.json
+// through the `@stage` alias, so Remotion Studio and a render read exactly the same data.
 //
 // Studio and renders stage into separate folders, so a render never rewrites what a
 // running Studio is showing.
 
 import { copyFileSync, existsSync, linkSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { APPEARANCE, SCREENSHOT_DESIGNS } from "../src/designs.ts";
-import type { ScreenshotStill, StageData } from "../src/types.ts";
-import { waterStops } from "./colors.ts";
+import { type FrameLayout, layoutFor, type ScreenshotDesign, SCREENSHOT_DESIGNS } from "../src/designs.ts";
+import type { ScreenshotProps, ScreenshotStill, StageData, StagedCreature, StagedCutout } from "../src/types.ts";
+import { creatureSprite } from "./art.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
-import { type Deck, framesIn, StudioError } from "./repo.ts";
+import { waterRoot } from "./paths.ts";
+import { pixelRect, pixelsPerPoint, readRegions } from "./regions.ts";
+import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
 import { checkFrameQueries, frameMatches } from "./select.ts";
 
 export type StageMode = "studio" | "render";
@@ -27,17 +30,19 @@ export type StageOptions = {
   readonly locales: readonly string[];
   readonly decks: readonly Deck[];
   readonly frameQueries: readonly string[] | null;
-  /** The captures root: <locale>/<deck>/NN_Name.png. */
+  /** The captures root: <locale>/<deck>/NN_Name.png. The water is beside it (see paths.ts). */
   readonly captures: string;
   readonly dir: string;
 };
+
+/** A file the bundle draws: where it sits in the staged public folder, and where it comes from. */
+export type StagedFile = { readonly public: string; readonly source: string };
 
 export type StagedScreenshot = {
   readonly still: ScreenshotStill;
   readonly locale: string;
   readonly deck: Deck;
-  /** The capture it draws, which is a stand-in's while the frame's own isn't on disk. */
-  readonly source: string;
+  readonly files: readonly StagedFile[];
 };
 
 export type Passthrough = { readonly locale: string; readonly deck: Deck; readonly frame: string; readonly source: string };
@@ -71,19 +76,6 @@ export function stage(options: StageOptions): Stage {
   const designedFrames = SCREENSHOT_DESIGNS.map((design) => design.frame);
   const wanted = (frame: string) => frameQueries === null || frameQueries.some((query) => frameMatches(query, frame));
 
-  const water = new Map<string, readonly string[] | null>();
-  const waterFor = (family: string) => {
-    if (!water.has(family)) {
-      try {
-        water.set(family, waterStops(family, APPEARANCE));
-      } catch (error) {
-        problems.push((error as Error).message);
-        water.set(family, null);
-      }
-    }
-    return water.get(family) ?? null;
-  };
-
   // Every frame a query could name, so a typo fails rather than quietly rendering nothing.
   const nameable = new Set<string>(designedFrames);
   for (const locale of options.locales) {
@@ -92,6 +84,15 @@ export function stage(options: StageOptions): Stage {
     }
   }
   checkFrameQueries(frameQueries ? [...frameQueries] : null, nameable);
+
+  // A design's own mistakes stop every render of it, wherever it's captured: report them once.
+  const broken = new Set<string>();
+  for (const design of SCREENSHOT_DESIGNS) {
+    const found = designProblems(design);
+    if (found.length === 0 || !wanted(design.frame)) continue;
+    broken.add(design.frame);
+    (mode === "render" ? problems : notes).push(...found.map((problem) => `${design.frame}: ${problem}`));
+  }
 
   for (const locale of options.locales) {
     const localeDir = path.join(captures, locale);
@@ -134,31 +135,31 @@ export function stage(options: StageOptions): Stage {
         }
         used.add(capture);
         const lines = copyOnce()?.headlines.get(design.frame);
-        const stops = waterFor(design.water);
-        if (lines === undefined || stops === null) continue;
+        if (lines === undefined) continue;
         keep.add(design.frame);
-        if (!wanted(design.frame)) continue;
+        if (!wanted(design.frame) || broken.has(design.frame)) continue;
         if (capture !== design.frame) tally(standIns, `${design.frame} draws the stand-in capture ${capture}`);
-        const [width, height] = deck.screenshot;
-        screenshots.push({
-          locale,
-          deck,
-          source: path.join(deckDir, `${capture}.png`),
-          still: {
-            id: compositionId(locale, deck.name, design.frame),
-            width,
-            height,
-            props: {
-              locale,
-              deck: deck.name,
-              frame: design.frame,
-              capture: `captures/${locale}/${deck.name}/${capture}.png`,
-              device: deck.frame,
-              headline: lines,
-              water: stops,
+
+        const label = `${locale}/${deck.name}/${design.frame}`;
+        try {
+          const drawn = resolveScreenshot({ design, deck, deckDir, capture, water: waterRoot(captures), locale });
+          const [width, height] = deck.screenshot;
+          screenshots.push({
+            locale,
+            deck,
+            files: drawn.files,
+            still: {
+              id: compositionId(locale, deck.name, design.frame),
+              width,
+              height,
+              props: { ...drawn.props, locale, deck: deck.name, frame: design.frame, headline: lines },
             },
-          },
-        });
+          });
+        } catch (error) {
+          if (!(error instanceof StudioError)) throw error;
+          if (mode === "render") problems.push(`${label}: ${error.message}`);
+          else notes.push(`${label}: skipped - ${error.message}`);
+        }
       }
       for (const frame of onDisk) if (!used.has(frame)) tally(undesigned, frame);
       owned.push({ locale, deck, keep });
@@ -174,6 +175,122 @@ export function stage(options: StageOptions): Stage {
   return { dir, screenshots, passthrough, owned, problems, notes };
 }
 
+/**
+ * What a design asks for that no capture can make right: a piece drawn larger than its own
+ * pixels, or creature art the app doesn't have. `npm run check` reports these too.
+ */
+export function designProblems(design: ScreenshotDesign): string[] {
+  const problems: string[] = [];
+  const layouts: [string, FrameLayout | undefined][] = [
+    ["iphone", design.iphone],
+    ["ipad", design.ipad],
+  ];
+  for (const [device, layout] of layouts) {
+    if (layout === undefined) continue;
+    layout.cutouts.forEach((cutout, index) => {
+      const which = `${device} cutout ${index + 1} (${cutout.regions.join(" + ")})`;
+      if (cutout.regions.length === 0) problems.push(`${which} names no region`);
+      if (!(cutout.scale > 0 && cutout.scale <= 1)) {
+        problems.push(`${which} is drawn at ${cutout.scale} of its own pixels; a zoom-out is at most pixel for pixel`);
+      }
+      if (!(cutout.cornerRadius >= 0)) problems.push(`${which} has a negative corner radius`);
+    });
+    if (layout.creature) {
+      const { species, stage, width } = layout.creature;
+      if (!(width > 0 && width <= 1)) problems.push(`the ${device} creature's width is ${width}; a share of the canvas, 0 to 1`);
+      try {
+        creatureSprite(species, stage);
+      } catch (error) {
+        if (!(error instanceof StudioError)) throw error;
+        problems.push(error.message);
+      }
+    }
+  }
+  return problems;
+}
+
+type ResolveInput = {
+  readonly design: ScreenshotDesign;
+  readonly deck: Deck;
+  readonly deckDir: string;
+  /** The capture drawn: the frame's own, or its stand-in's. */
+  readonly capture: string;
+  readonly water: string;
+  readonly locale: string;
+};
+
+type Resolved = {
+  readonly props: Omit<ScreenshotProps, "locale" | "deck" | "frame" | "headline">;
+  readonly files: StagedFile[];
+};
+
+/**
+ * One screenshot's images and geometry: its capture, the water behind it, its zoom-outs cut
+ * by its regions file, and its creature art. Throws a StudioError naming what's missing.
+ */
+function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: ResolveInput): Resolved {
+  const device = deck.frame;
+  if (device === null) throw new StudioError(`the ${deck.name} deck has no device frame to draw in`);
+  const captureFile = path.join(deckDir, `${capture}.png`);
+  const captureSize = pngSize(captureFile);
+
+  // Captured once a device rather than once a locale: every locale's screenshot shares it.
+  const waterFile = path.join(water, deck.name, `${capture}.png`);
+  if (!existsSync(waterFile)) {
+    throw new StudioError(`no water at ${waterFile} - \`fastlane screenshots\` captures it beside the frame`);
+  }
+
+  const files: StagedFile[] = [
+    { public: `captures/${locale}/${deck.name}/${capture}.png`, source: captureFile },
+    { public: `water/${deck.name}/${capture}.png`, source: waterFile },
+  ];
+
+  const layout = layoutFor(design, device);
+  const needsRegions = layout.cutouts.length > 0 || layout.creature !== undefined;
+  const regions = needsRegions ? readRegions(path.join(deckDir, `${capture}.json`)) : null;
+  const perPoint = regions ? pixelsPerPoint(regions, captureSize) : 1;
+
+  const cutouts: StagedCutout[] = layout.cutouts.map((cutout) => ({
+    rect: pixelRect(regions!, cutout.regions, cutout.grow ?? 0, captureSize),
+    cornerRadius: cutout.cornerRadius * perPoint,
+    scale: cutout.scale,
+    rotate: cutout.rotate ?? 0,
+    offset: [(cutout.offset?.[0] ?? 0) * perPoint, (cutout.offset?.[1] ?? 0) * perPoint],
+  }));
+
+  let creature: StagedCreature | null = null;
+  if (layout.creature) {
+    const { species, stage, region, width } = layout.creature;
+    const sprite = creatureSprite(species, stage);
+    const drawn = width * deck.screenshot[0];
+    if (drawn > sprite.size[0] + 0.5) {
+      throw new StudioError(
+        `the ${species}-${stage} sprite is ${sprite.size[0]} px wide, and ${width} of the canvas would draw it at ${Math.round(drawn)}: larger than its own pixels`,
+      );
+    }
+    const publicPath = `art/${path.basename(sprite.file)}`;
+    files.push({ public: publicPath, source: sprite.file });
+    creature = {
+      sprite: publicPath,
+      spriteSize: sprite.size,
+      anchor: pixelRect(regions!, [region], 0, captureSize),
+      width,
+    };
+  }
+
+  return {
+    files,
+    props: {
+      capture: files[0]!.public,
+      captureSize,
+      device,
+      water: files[1]!.public,
+      cutouts,
+      creature,
+    },
+  };
+}
+
 /** A Remotion composition id: letters, digits and hyphens only. */
 export const compositionId = (locale: string, deck: string, frame: string) =>
   `${locale}-${deck}-${frame}`.replace(/[^A-Za-z0-9-]/g, "-");
@@ -182,16 +299,18 @@ function write(dir: string, screenshots: readonly StagedScreenshot[]) {
   rmSync(dir, { recursive: true, force: true });
   const publicDir = path.join(dir, "public");
   mkdirSync(publicDir, { recursive: true });
-  for (const { still, source } of screenshots) {
-    const target = path.join(publicDir, still.props.capture);
-    if (existsSync(target)) continue;
-    mkdirSync(path.dirname(target), { recursive: true });
-    // Remotion's file server refuses symlinks, so the capture is hard-linked: a real file
-    // to the server, no copy on disk. A copy only where a link can't be made.
-    try {
-      linkSync(source, target);
-    } catch {
-      copyFileSync(source, target);
+  for (const { files } of screenshots) {
+    for (const file of files) {
+      const target = path.join(publicDir, file.public);
+      if (existsSync(target)) continue;
+      mkdirSync(path.dirname(target), { recursive: true });
+      // Remotion's file server refuses symlinks, so each image is hard-linked: a real file
+      // to the server, no copy on disk. A copy only where a link can't be made (another volume).
+      try {
+        linkSync(file.source, target);
+      } catch {
+        copyFileSync(file.source, target);
+      }
     }
   }
   const data: StageData = { screenshots: screenshots.map(({ still }) => still) };

@@ -3,7 +3,7 @@
 
 import type React from "react";
 import { Img, staticFile } from "remotion";
-import type { DeviceFrameKind } from "../types";
+import type { DeviceFrameKind, PixelSize } from "../types";
 import bezel from "./iphone-bezel.png";
 
 /** The bezel artwork's size in pixels, and the screen opening measured inside it. */
@@ -12,29 +12,79 @@ const IPHONE_SCREEN = { left: 52, top: 46, width: 918, height: 1990, cornerRadiu
 
 /** The iPad body's proportions, and its screen as a share of the body. */
 const IPAD = { width: 770, height: 1000 };
+const IPAD_SCREEN = { left: 0.04, top: 0.028, width: 0.92, height: 0.944 };
 
 /** A frame's height for a given width. */
 export const frameHeight = (kind: DeviceFrameKind, width: number) =>
   kind === "iphone" ? (width * IPHONE.height) / IPHONE.width : (width * IPAD.height) / IPAD.width;
 
-const percent = (part: number, whole: number) => `${(part / whole) * 100}%`;
+/** The screen opening inside a frame of the given width, from the frame's top left. */
+export function screenOpening(kind: DeviceFrameKind, width: number) {
+  const height = frameHeight(kind, width);
+  if (kind === "iphone") {
+    return {
+      left: (IPHONE_SCREEN.left / IPHONE.width) * width,
+      top: (IPHONE_SCREEN.top / IPHONE.height) * height,
+      width: (IPHONE_SCREEN.width / IPHONE.width) * width,
+      height: (IPHONE_SCREEN.height / IPHONE.height) * height,
+    };
+  }
+  return {
+    left: IPAD_SCREEN.left * width,
+    top: IPAD_SCREEN.top * height,
+    width: IPAD_SCREEN.width * width,
+    height: IPAD_SCREEN.height * height,
+  };
+}
 
 /**
- * The capture fills the screen from the top, so a capture a hair taller than the opening
- * loses its bottom rows (the home indicator's) rather than the status bar.
+ * Where the capture lands in a frame of the given width: its top left, from the frame's,
+ * and the canvas pixels each of its own pixels takes. The capture covers the screen from
+ * the top, so one a hair taller than the opening loses its bottom rows (the home
+ * indicator's) rather than the status bar. Everything drawn over the phone from the capture,
+ * a zoom-out or the creature, is placed by this, so it lands on the pixels it came from.
  */
-const Capture: React.FC<{ capture: string }> = ({ capture }) => (
-  <Img
-    src={staticFile(capture)}
-    style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
-  />
-);
+export function capturePlacement(kind: DeviceFrameKind, width: number, capture: PixelSize) {
+  const screen = screenOpening(kind, width);
+  const scale = Math.max(screen.width / capture[0], screen.height / capture[1]);
+  return {
+    left: screen.left + (screen.width - capture[0] * scale) / 2,
+    top: screen.top,
+    scale,
+  };
+}
 
-export const DeviceFrame: React.FC<{ kind: DeviceFrameKind; capture: string; width: number }> = ({
+const percent = (part: number, whole: number) => `${(part / whole) * 100}%`;
+
+const Capture: React.FC<{ kind: DeviceFrameKind; capture: string; captureSize: PixelSize; width: number }> = ({
   kind,
   capture,
+  captureSize,
   width,
 }) => {
+  const screen = screenOpening(kind, width);
+  const placement = capturePlacement(kind, width, captureSize);
+  return (
+    <Img
+      src={staticFile(capture)}
+      style={{
+        position: "absolute",
+        display: "block",
+        left: placement.left - screen.left,
+        top: placement.top - screen.top,
+        width: captureSize[0] * placement.scale,
+        height: captureSize[1] * placement.scale,
+      }}
+    />
+  );
+};
+
+export const DeviceFrame: React.FC<{
+  kind: DeviceFrameKind;
+  capture: string;
+  captureSize: PixelSize;
+  width: number;
+}> = ({ kind, capture, captureSize, width }) => {
   const height = frameHeight(kind, width);
   if (kind === "iphone") {
     return (
@@ -55,7 +105,7 @@ export const DeviceFrame: React.FC<{ kind: DeviceFrameKind; capture: string; wid
             background: "#111",
           }}
         >
-          <Capture capture={capture} />
+          <Capture kind={kind} capture={capture} captureSize={captureSize} width={width} />
         </div>
       </div>
     );
@@ -89,16 +139,16 @@ export const DeviceFrame: React.FC<{ kind: DeviceFrameKind; capture: string; wid
       <div
         style={{
           position: "absolute",
-          left: "4%",
-          top: "2.8%",
-          width: "92%",
-          height: "94.4%",
+          left: percent(IPAD_SCREEN.left, 1),
+          top: percent(IPAD_SCREEN.top, 1),
+          width: percent(IPAD_SCREEN.width, 1),
+          height: percent(IPAD_SCREEN.height, 1),
           borderRadius: "2.2% / 1.6%",
           overflow: "hidden",
           background: "#000",
         }}
       >
-        <Capture capture={capture} />
+        <Capture kind={kind} capture={capture} captureSize={captureSize} width={width} />
       </div>
     </div>
   );

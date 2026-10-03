@@ -8,10 +8,15 @@ export const REPO = path.resolve(STUDIO, "..", "..");
 
 /** Where `fastlane screenshots` files its captures: <locale>/<deck>/NN_Name.png. */
 export const CAPTURES = path.join(REPO, "fastlane", "screenshots");
+/**
+ * Where it files the water behind each screenshot, <deck>/NN_Name.png: beside the captures
+ * root, as the lane lays them out, wherever that root is.
+ */
+export const waterRoot = (captures: string) => path.join(path.dirname(captures), "water");
 /** The Snapfile, which owns the locales. */
 export const SNAPFILE = path.join(REPO, "fastlane", "Snapfile");
-/** SharedUI's asset catalog, which owns the water colours. */
-export const COLORSETS = path.join(REPO, "Sources", "SharedUI", "Resources", "Assets.xcassets");
+/** The app's creature art: <species>/<species>-<stage>.imageset. */
+export const CREATURE_ART = path.join(REPO, "Packages", "CreatureArt", "Sources", "CreatureArt", "Resources", "Assets.xcassets");
 /** A feature target's String Catalog, which a caption may quote by key. */
 export const appCatalog = (target: string) =>
   path.join(REPO, "Sources", target, "Resources", "Localizable.xcstrings");

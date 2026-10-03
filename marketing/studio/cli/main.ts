@@ -2,26 +2,26 @@
 //
 //   npm run studio                     Stage every capture on disk, then open Remotion Studio on it.
 //   npm run render -- [selectors]      Render screenshots into out/<locale>/<deck>/NN_Name.png.
-//   npm run check                      Check every locale's copy and every design's water.
+//   npm run check                      Check every locale's copy and what every design asks for.
 //
 // Selectors, as the fastlane lanes take them, each a comma-separated list:
 //   --lang en-US,ja       a locale by its App Store Connect code or its language half
 //   --device iPhone       a deck from devices.json
 //   --frame 01,Walk       a frame by its number, its label or its name
 // and for render: --jobs N (stills at a time, default 4), --src DIR (the captures, default
-// fastlane/screenshots), --out DIR (default marketing/studio/out). Anything after `studio`
-// that isn't a selector goes to Remotion Studio (--port 3001, --no-open).
+// fastlane/screenshots, with the water beside it in fastlane/water), --out DIR (default
+// marketing/studio/out). Anything after `studio` that isn't a selector goes to Remotion
+// Studio (--port 3001, --no-open).
 
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { SCREENSHOT_DESIGNS, APPEARANCE } from "../src/designs.ts";
-import { waterStops } from "./colors.ts";
+import { SCREENSHOT_DESIGNS } from "../src/designs.ts";
 import { loadCopy } from "./copy.ts";
 import { CAPTURES, OUT, REPO, STAGE, STUDIO } from "./paths.ts";
 import { render } from "./render.ts";
 import { loadDecks, localesIn, snapfileLocales, StudioError } from "./repo.ts";
 import { selectDecks, selectLocales, splitList } from "./select.ts";
-import { stage } from "./stage.ts";
+import { designProblems, stage } from "./stage.ts";
 
 type Flags = Map<string, string | true>;
 
@@ -99,17 +99,15 @@ async function main() {
       const problems: string[] = [];
       const frames = SCREENSHOT_DESIGNS.map((design) => design.frame);
       for (const locale of locales) problems.push(...loadCopy(locale, frames).problems);
-      for (const water of new Set(SCREENSHOT_DESIGNS.map((design) => design.water))) {
-        try {
-          waterStops(water, APPEARANCE);
-        } catch (error) {
-          problems.push((error as Error).message);
-        }
+      // The captures, their regions and their water are checked as they're staged: they're
+      // regenerable and may not be on disk yet. What a design asks of the repo is checked here.
+      for (const design of SCREENSHOT_DESIGNS) {
+        problems.push(...designProblems(design).map((problem) => `${design.frame}: ${problem}`));
       }
       if (problems.length > 0) {
         throw new StudioError([`${problems.length} problem(s):`, ...problems.map((problem) => `  x ${problem}`)].join("\n"));
       }
-      console.log(`OK - copy for ${locales.length} locale(s) and water for ${SCREENSHOT_DESIGNS.length} design(s).`);
+      console.log(`OK - copy for ${locales.length} locale(s) and ${SCREENSHOT_DESIGNS.length} design(s).`);
       return;
     }
 

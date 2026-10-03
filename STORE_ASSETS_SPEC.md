@@ -10,7 +10,7 @@
 | --: | --------------------------------------------------------------------- | ---------- | ----------- |
 |   1 | The studio, and one screenshot through it                             | -          | Built       |
 |   2 | Capture plumbing, and frames 1 and 2 captured                         | -          | Built       |
-|   3 | Frames 1 and 2 designed                                               | 1, 2       | Not started |
+|   3 | Frames 1 and 2 designed                                               | 1, 2       | Built       |
 |   4 | Frames 3 to 5                                                         | 3          | Not started |
 |   5 | Frames 6 and 7                                                        | 3          | Not started |
 |   6 | Slow-motion capture mode in the app                                   | -          | Not started |
@@ -75,7 +75,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 |   # | Frame          | Headline (highlight in bold)              | In the phone                                 | Zoom-out                                                                                              | Background                                   |
 | --: | -------------- | ----------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 |   1 | `01_Walk`      | Every walk / **grows your fish**          | Bubbles' tank: sub-adult, Day 4              | The steps panel: bar, "Day 4 · Sub-adult", today's ring. Bubbles also swims out past the phone's edge | Bubbles' own freshwater, light rays, bubbles |
-|   2 | `02_Collect`   | Raise and collect / **32 real creatures** | The Gallery, 12 of 32 collected              | Three tiles popping out: the river dolphin, the river stingray and the betta                          | The Gallery's Open Water blue                |
+|   2 | `02_Collect`   | Raise and collect / **32 real creatures** | The Gallery, 12 of 32 collected              | Three tiles popping out: the river dolphin, the river stingray and the guppy                          | The Gallery's Open Water blue                |
 |   3 | `03_GrowUp`    | From hatchling / **to fully grown**       | "Tank complete!" for Bubbles                 | The Progress tab's Your companion card: each stage with its date, "Bubbles grew up in 5 days"         | Bubbles' water                               |
 |   4 | `04_Plan`      | Walk a little more / **every week**       | The Progress tab, the plan                   | The Goals met card with the week's rings                                                              | Calm teal                                    |
 |   5 | `05_NoStreaks` | Miss a day? / **Lose nothing.**           | Onboarding's "Pixfin works differently" page | Its row: "No streaks. Miss a day and lose nothing."                                                   | Firefly Dusk purple                          |
@@ -173,6 +173,7 @@ They are the design brief: the parts make every design call from them and the ru
     - Japanese and Traditional Chinese headlines fall back to Hiragino and PingFang TC in the headless shell, through the root's `lang`.
     - Remotion Studio shows `/en-US-iPhone-01-Walk` and hot-reloads an edited layout.
     - compose.mjs still renders 01_Hero with the moved bezel.
+  - **Since part 3** the background is the captured water: `cli/colors.ts` and the designs' `water` colour families are gone, and each design carries a layout per device frame (part 3's As built).
 
 ## Part 2. Capture plumbing, and frames 1 and 2 captured
 
@@ -256,7 +257,7 @@ They are the design brief: the parts make every design call from them and the ru
 
 ## Part 3. Frames 1 and 2 designed
 
-- **Status:** Not started.
+- **Status:** Built.
 - **Needs:** parts 1 and 2.
 - **Job:** the two screenshots that sit beside the video in search, for en-US iPhone.
 - **Build:**
@@ -268,6 +269,30 @@ They are the design brief: the parts make every design call from them and the ru
 - **Left to this part:** the layout itself: render, compare with the references, adjust, until it holds up beside them.
 - **Done when:** frames 1 and 2 hold up beside the references, judged in the part, with the reasoning in As built.
 - **README to fix:** none.
+- **As built:**
+  - **Where things live.**
+    - `src/designs.ts`: each design has an `iphone` layout and may have an `ipad` one (`FrameLayout`: its `cutouts` and its `creature`, read through `layoutFor`); without one, the iPad draws the iPhone's. A `Cutout` names the regions whose union it cuts, its `grow` and `cornerRadius` in the capture's points, its `scale` as a share of the capture's own pixels (1 is pixel for pixel, the most it may be), and an optional `rotate` (degrees) and `offset` (points). A `CreatureBreakout` names the sprite (`species`, `stage`), the region it's centred on, and its `width` as a share of the canvas, never more than the sprite's own pixels.
+    - `cli/stage.ts` resolves each still in Node: the capture's size, its water (`fastlane/water/<deck>/<capture>.png`, beside the captures root as the lane files it, `waterRoot` in `cli/paths.ts`), its regions (`cli/regions.ts`: the named regions' union, grown, kept on the screen and rounded out to whole capture pixels) and the sprite (`cli/art.ts`, through its imageset's `Contents.json`). They're hard-linked into the stage's `public/` under `captures/`, `water/` and `art/`. A missing water or regions file, an unknown region or a missing sprite fails a render and skips the still in Studio, naming what's missing.
+    - `src/devices/DeviceFrame.tsx`: `capturePlacement` is where a capture lands in its frame. The frame draws the capture by it, no longer by `object-fit`, and everything drawn over the device is placed by it, so a zoom-out lands on the pixels it came from.
+    - `src/screenshot/Lifted.tsx`: `Cutout` (the region in its rounded mask under a soft shadow, on whole canvas pixels) and `Breakout` (the sprite, its drop shadow following its outline).
+    - The colorset gradient is gone with the designs' colour families: `cli/colors.ts` is deleted, and `npm run check` checks the copy and what each design asks of the repo (its sprite and its scales).
+  - **The layout, on the iPhone** (`LAYOUTS.iphone` in `src/screenshot/Screenshot.tsx`):
+    - **The headline** is SF Heavy at 0.112 of the canvas width, up from part 1's 0.106, which read lighter than Brainrot's at search-result size, and a line may run to 0.9 of the width. White, with part 1's gold `#FFD45E` highlight and soft shadow. Both headlines fit at full size, so the two frames' type matches.
+    - **The phone** is 0.8 of the width (part 1's 0.86), its top at 0.2 of the height, whole on the canvas with water under it, as Cal AI's and Strava's are. At 0.86, a zoom-out drawn at its own pixel size, the most it may be, overhung the phone by 2.5% a side and read as part of the screen. At 0.8 the phone draws the screen at 0.72 of its pixels, so a piece drawn pixel for pixel is 1.39 times the phone's size and clearly overhangs it, as Cal AI's card does.
+  - **Frame 1.** The steps panel pixel for pixel (1200 × 345 px, on its 20 pt corners), centred on the panel in the phone and overhanging it by 72 px a side. Bubbles is the sub-adult sprite at 0.92 of the canvas width (1214 px of its 1363), centred on the `creature` region: it covers the betta in the phone, and its tail and head run past both sides of the phone to 53 px from the canvas edge. Without people the creature is the face, so it's the biggest thing in the frame. The day line stays in the phone: it isn't in the panel, and cutting it into the zoom-out would draw a panel the app doesn't have.
+  - **Frame 2's tiles are the guppy, the river stingray and the river dolphin, not the betta**, which reverses part 2's pick:
+    - A card drawn over its own tile has to cover that tile and its caption without cutting into anyone else's text, and on the phone the betta's tile has text close on three sides: the Freshwater header's count 17 pt above, its neighbours' captions either side, the Amazon header 28 pt below. Drawn more than about 1.2 times the phone's size it cuts into one of them, and at 1.2 the lift barely reads (tried). The guppy's tile ends its row with nothing to its right, and the stingray's and the dolphin's have only the grid's next row under them.
+    - A fanned hand of the three across the Amazon row was tried too and dropped: it put the betta under the "Amazon River" header, as if it lived there, and left its own tile showing in the Freshwater row.
+    - The betta stays in the grid beside the guppy, and frame 1 has it big. Still three kinds of animal: a fish, a ray and a mammal. The suite's `collectTiles` records the guppy as `tile3`, and frame 2 was re-captured for en-US on both devices.
+  - **Frame 2's cards.** Each is its cell, the tile and the caption under it, with 4 pt of the water around it and 18 pt corners concentric with the tile's 14, at 0.98 of the capture's pixels (1.36 times the phone's). The guppy's is turned 4°, the stingray's -2° and the dolphin's 5°, the dolphin's on top. The guppy's and the dolphin's run off the phone's right edge, and the stingray's sits between the Amazon header and the tab bar. The offsets come from checking each card's corners against the header and caption extents measured off the en-US capture, with 2 pt to spare. Every other locale's header and caption under a card's edge is shorter than en-US's (the longest, the Japanese angelfish caption, ends 12 pt short of the stingray's card), but a render per locale is still part 11's check.
+  - **The iPad** draws a first pass of each design's `ipad` layout, for part 12 to replace: the panel at 0.85 of its pixels, the betta at 0.62 of the canvas (the sprite is too narrow for more, so here it only covers the betta in the device), and the tiles in their own places at 0.8.
+  - **The app's particles are live, so every capture has its own bubbles.** In this frame 1 one sits behind the steps panel's glass at the end of the bar, and part 13's re-capture will put them elsewhere. Re-capture if one lands where it reads as a fault.
+  - **fastlane needs a UTF-8 locale.** From a shell without one, `fastlane screenshots` stops before capturing on "invalid byte sequence in US-ASCII"; `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8` fixes it.
+  - **Checked:**
+    - `npm run render -- --lang en-US` renders both frames on both devices and copies the watch frame through, and two runs give byte-identical files. `npm run typecheck` passes, and `npm run check` lists only the eight copy files part 11 writes.
+    - Both frames judged beside Cal AI's, Strava's and Brainrot's first screenshots, at search-result width and at product-page width.
+    - `fastlane screenshots test:02 lang:en-US` captures frame 2 with the guppy's region on both devices, the suite's test passing on each.
+    - Remotion Studio stages and serves all four stills.
 
 ## Part 4. Frames 3 to 5
 
@@ -276,6 +301,7 @@ They are the design brief: the parts make every design call from them and the ru
 - **Job:** capture and design screenshots 3, 4 and 5 on the patterns part 3 set.
 - **Build:**
   - **Capturing them** follows part 2. Each frame gets a case in `ScreenshotWater`, its raw value the frame's name, and a line in `AppLaunch.screenshotWater(_:)` saying what its water draws; its test calls `recordRegions(of:_:)` after its `snapshot`, `capturePart(_:of:regions:)` for a second screen once it has navigated there, and `captureWater(_:)` last, since that relaunches the app. A journey's water is `.journey(_:theme:addingRays:)`, from `JourneyRepository.scene(journeyID:theme:progress:)` or a tank's `WatchTankSnapshot.glanceWater` (a finished tank's is its journey's last keyframe); a scene that belongs to no journey is `.ambient(_:)`.
+  - **Designing them** follows part 3: each frame is an entry in `SCREENSHOT_DESIGNS` (`src/designs.ts`) with an `iphone` layout, its cutouts and any creature. A zoom-out cut from a second screen is new: `Cutout` cuts from the frame's own capture and draws the piece over the spot it came from, so frame 3's needs a source part and a place of its own.
   - **Frame 3:** Bubbles' finished tank ("Tank complete!", 5 days, 40,000 steps) in the phone, and the Progress tab's Your companion card captured as a second screen in the same test. The card dates each stage from the mock's step history, so the seed needs one; the dates are the capture's, which a screenshot may show (only the preview avoids dates).
   - **Frame 4:** the Progress tab with the plan. `-uitest-screenshot-progress` already curates a plan six weeks old; its tank is a goldfish, so make it Bubbles. The zoom-out is Goals met with the week's rings.
   - **Frame 5:** the tour's `different` page with *"I broke my streak and gave up"* among the reasons, so its streak row leads. That needs a DEBUG seed opening the tour on a given page with given answers. The zoom-out is that row.
@@ -294,7 +320,7 @@ They are the design brief: the parts make every design call from them and the ru
   - The tank, the widget and the watch show the same creature in the same state: seed the tank from `GlanceShowcaseFixture`, or the fixture from the tank's seed. The watch deck (`08_WatchGlance`) draws from the same fixture, so it follows.
   - **Frame 7:** a species page with its photo, and one "Did you know?" fact as the zoom-out.
   - **Their water,** captured as part 2 captures it: frame 6's Still Water is `.ambient(.stillWater)` and frame 7's Kelp Garden `.ambient(.kelpGarden)`, the app's own scenes from `AmbientScene`.
-- **Left to this part:** frame 6's creature, so the phone doesn't repeat frame 1's betta; and frame 7's species, with a striking photo and a fact that lands in a few words (the mantis shrimp's colour vision, the electric eel's 860 volts).
+- **Left to this part:** frame 6's creature, so the phone doesn't repeat frame 1's betta (frame 2's cards are the guppy, the river stingray and the river dolphin, and `GlanceShowcaseFixture`'s creature, which the watch deck draws too, is a guppy); and frame 7's species, with a striking photo and a fact that lands in a few words (the mantis shrimp's colour vision, the electric eel's 860 volts).
 - **Done when:** frames 6 and 7 hold up beside the references and the rest of the set, with the reasoning in As built.
 - **README to fix:** none.
 
@@ -387,7 +413,7 @@ They are the design brief: the parts make every design call from them and the ru
 - **Job:** every screenshot and both previews in all nine locales.
 - **Build:**
   - The eight other copy files: headlines with their highlight, and the preview's captions, written straight in, then a separate review pass. Where a caption repeats the app, quote the app's string by key.
-  - Line breaks are the copy's (`\n`), and the browser must never add one inside a word (`word-break: keep-all` for Japanese and Chinese; Japanese also has `auto-phrase`). A headline's lines already never wrap: since part 1, a line too wide for the canvas scales the whole headline down instead, so for headlines fit means how far each one had to shrink. Captions need the same treatment. Every frame checked for fit in every locale.
+  - Line breaks are the copy's (`\n`), and the browser must never add one inside a word (`word-break: keep-all` for Japanese and Chinese; Japanese also has `auto-phrase`). A headline's lines already never wrap: since part 1, a line too wide for the canvas scales the whole headline down instead, so for headlines fit means how far each one had to shrink. Captions need the same treatment. Every frame checked for fit in every locale, frame 2's cards among them: they were placed against the en-US grid's text (part 3's As built), so look for one cutting into a header or a caption.
   - Captures and takes for all nine. Both are long runs (the takes are six recordings a locale on each of two devices, each eight times its length), so ask first.
 - **Done when:** all nine locales render with no fall back, and the part has checked every frame and caption for fit.
 - **README to fix:** none.
@@ -396,7 +422,7 @@ They are the design brief: the parts make every design call from them and the ru
 
 - **Status:** Not started.
 - **Needs:** parts 4 and 5.
-- **Job:** the seven screenshots for the 13-inch iPad (2064 × 2752), from the iPad captures, in screenshots-studio's iPad frame. A 3:4 canvas wants its own layout, not the phone's scaled. The frame is in `src/devices/DeviceFrame.tsx`, and part 1's first-pass iPad layout is `LAYOUTS.ipad` in `src/screenshot/Screenshot.tsx`.
+- **Job:** the seven screenshots for the 13-inch iPad (2064 × 2752), from the iPad captures, in screenshots-studio's iPad frame. A 3:4 canvas wants its own layout, not the phone's scaled. The frame is in `src/devices/DeviceFrame.tsx`, part 1's first-pass iPad layout is `LAYOUTS.ipad` in `src/screenshot/Screenshot.tsx`, and part 3's first-pass `ipad` layouts are in `src/designs.ts`.
 - **Known in the iPad captures** (part 2): iPadOS 27 draws the app's name in the status bar, the Debug build's "Pixfin Dev", beside the run's real date, which `simctl` can't override (it sets only the time); and a window's resize arc sits in the bottom-right corner. The water captures have neither, since `WaterShowcaseView` hides the status bar and the system overlays. Settle both in the captures rather than by painting over the app.
 - **Done when:** the iPad deck holds up beside the iPhone deck and the references, with the reasoning in As built.
 - **README to fix:** none.
