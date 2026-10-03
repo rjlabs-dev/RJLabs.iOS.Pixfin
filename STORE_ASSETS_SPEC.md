@@ -8,7 +8,7 @@
 
 |   # | Part                                                                  | Needs      | Status      |
 | --: | --------------------------------------------------------------------- | ---------- | ----------- |
-|   1 | The studio, and one screenshot through it                             | -          | Not started |
+|   1 | The studio, and one screenshot through it                             | -          | Built       |
 |   2 | Capture plumbing, and frames 1 and 2 captured                         | -          | Not started |
 |   3 | Frames 1 and 2 designed                                               | 1, 2       | Not started |
 |   4 | Frames 3 to 5                                                         | 3          | Not started |
@@ -104,10 +104,10 @@ They are the design brief: the parts make every design call from them and the ru
 
 ## How the studio is built (decided)
 
-- **Remotion, in `marketing/studio/`.** React rendered by headless Chrome to PNG stills and MP4. One engine for stills and video; `OffthreadVideo` embeds real takes frame-accurately; Chrome does the CJK font fallback and colour emoji that made compose.mjs use it; and Remotion Studio previews every asset live with its props, which replaces the Next.js editor. Tracked: sources, `package.json`, the lockfile. Ignored: `node_modules`, renders. The licence is free for companies of up to three people, which RJ Labs is.
+- **Remotion, in `marketing/studio/`.** React rendered by headless Chrome to PNG stills and MP4. One engine for stills and video; `OffthreadVideo` embeds real takes frame-accurately; Chrome does the CJK font fallback and colour emoji that made compose.mjs use it; and Remotion Studio previews every asset live with its props, which replaces the Next.js editor. Tracked: sources, `package.json`, the lockfile. Ignored: `node_modules`, the staging folders (`.stage/`), renders. The licence is free for companies of up to three people, which RJ Labs is.
 - **Not appshot.** `~/Desktop/appshot-main` (a Remotion template) mocks the app's UI in JSX, which Pixfin can't use. At most borrow a primitive or two and its render flags (`--codec h264 --crf 18 --pixel-format yuv420p --color-space bt709`).
 - **Only what these assets need:** a device frame with a capture in it, a two-line headline with a highlight, a zoom-out (a region of a capture, enlarged, masked, shadowed), a creature sprite breaking the frame (frame 1), the app's water behind it all, and a preview timeline cut on marks with captions and a slot for the delivered audio. Nothing else.
-- **Device frames:** screenshots-studio's own, moved in from compose.mjs, which ports them: the iPhone's gold bezel (`mockup.png`, 1022 × 2082, with its measured screen opening, `PHONE_SCREEN`) and the iPad frame it draws in code (a dark rounded body, 770 × 1000, the screen inset 4% across and 2.8% down). No other frames, and nothing downloaded.
+- **Device frames:** screenshots-studio's own, moved in from compose.mjs, which ports them: the iPhone's gold bezel (`mockup.png`, now `marketing/studio/src/devices/iphone-bezel.png`, 1022 × 2082, with its measured screen opening, `PHONE_SCREEN`) and the iPad frame it draws in code (a dark rounded body, 770 × 1000, the screen inset 4% across and 2.8% down). No other frames, and nothing downloaded.
 - **Inputs:** stills from `fastlane screenshots` (`fastlane/screenshots/<locale>/<deck>/NN_Name.png`, with a regions file beside each from part 2), and takes from the recorder (`fastlane/takes/<locale>/<take>.mp4` with their marks, part 7). Both are regenerable and stay ignored.
 - **Outputs:** `marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png`, the paths `metadata` already stages from, and `marketing/previews/<locale>/IPHONE_67-01_Preview.mp4` and `IPAD_PRO_3GEN_129-01_Preview.mp4` (deliver picks each preview's set from that token in its filename); both regenerable and ignored. Until part 13 switches them over, the studio renders into its own ignored `marketing/studio/out/`, so the live pipeline keeps working.
 - **Copy:** `marketing/studio/copy/<locale>.json`, each screenshot's headline with its highlight marked, and each preview caption. A caption that repeats the app's own words may quote the app's string by key, so it stays word for word what the app says (*"Walk more. Grow a companion."* is the tour's first headline).
@@ -115,7 +115,7 @@ They are the design brief: the parts make every design call from them and the ru
 
 ## Part 1. The studio, and one screenshot through it
 
-- **Status:** Not started.
+- **Status:** Built.
 - **Needs:** nothing.
 - **Job:** stand up `marketing/studio/` and render screenshot 1 for en-US iPhone, with today's `01_Hero` capture standing in for the new one, so every later part plugs into a working engine.
 - **Build:**
@@ -131,6 +131,48 @@ They are the design brief: the parts make every design call from them and the ru
   - Headline weight and highlight colour, phone size and position: a first pass, which part 3 settles.
 - **Done when:** Remotion Studio shows screenshot 1 for en-US iPhone, and the CLI writes it at the store size into `marketing/studio/out/`.
 - **README to fix:** none (Part IV is rewritten in part 14).
+- **As built:**
+  - **The project.** Remotion 4.0.532, React 19.3.0 and TypeScript 5.9.3, every version exact, with the lockfile tracked. `node_modules/` (which also holds Remotion's pinned Chrome Headless Shell, in `.remotion/`), `.stage/` and `out/` are ignored. A fresh checkout sets up with `npm ci` in `marketing/studio`, and the first render downloads the headless shell. The command line is TypeScript that Node runs directly with its built-in type stripping (`engines: node >=22.18`), so there is no build step:
+    - `npm run studio` stages every capture on disk into `.stage/studio` and starts Remotion Studio on it. Anything that isn't a selector goes to Studio, such as `--port 3001` or `--no-open`.
+    - `npm run render -- --lang en-US --device iPhone --frame 01` renders into `out/<locale>/<deck>/NN_Name.png`. A selector matches as loosely as the lanes' do. `--jobs N` (default 4), `--src` (default `fastlane/screenshots`) and `--out` (default `out/`) are the other flags; part 13 points `--out` at `marketing/screenshots`.
+    - `npm run check` checks every Snapfile locale's copy and every design's water.
+    - `npm run typecheck` runs tsc.
+  - **Where things live.**
+    - `cli/`: `main.ts` (the commands), `stage.ts`, `render.ts`, `copy.ts`, `colors.ts` (reads `.colorset` JSON, the Dark variant falling back to Any as iOS does), `repo.ts` (the Snapfile's locales, `devices.json`, PNG sizes), `select.ts` and `webpack.ts`.
+    - `src/`: `Root.tsx` registers one `<Still>` per staged asset, filed in Studio as `Screenshots / <locale> / <deck>`, with ids like `en-US-iPhone-01-Walk` (Remotion allows only letters, digits and hyphens).
+    - `src/designs.ts` holds the screenshot designs, keyed by frame (each with its water's colour family and an optional stand-in capture), and the preview's caption ids. It imports nothing, so Node and webpack both read it.
+    - `src/types.ts` holds the staged data's types, and `src/screenshot/` and `src/devices/` hold the layout.
+  - **How captures reach the bundle.** Each run stages into its own folder (`.stage/studio` or `.stage/render`), so a render never rewrites what a running Studio shows.
+    - The folder holds `public/` (the captures, hard-linked from `fastlane/screenshots`) and `stage.json`, which holds every asset with its props resolved in Node: the capture's public path, the headline split into lines and highlighted runs, and the water's CSS colours.
+    - The bundle imports `stage.json` through the webpack alias `@stage`. `remotion.config.ts` sets it for Studio, and `bundle()`'s `webpackOverride` sets it for a render.
+    - **Hard links, not symlinks:** Remotion's file server `lstat`s each file and returns 404 for a symlink. The public folder itself can be one, though, so a render's bundle (in `.stage/render/bundle`) uses `symlinkPublicDir` and copies nothing.
+    - Anything later parts add from outside the studio (regions files, creature art, takes) reaches the bundle the same way.
+  - **Device frames.** The bezel is `src/devices/iphone-bezel.png`, git-moved from compose.mjs's `assets/mockup.png`. `src/devices/DeviceFrame.tsx` holds its measured screen opening and draws the iPad body in code, both ported from compose.mjs. compose.mjs now reads the bezel from the studio, so the live pipeline renders exactly as before.
+  - **`devices.json`.** It lists each deck's `screenshot` size and `frame`: iPhone is 1320 × 2868 on `iphone`, iPad is 2064 × 2752 on `ipad`, and watch is 422 × 514 with no frame, copied through untouched after its size is checked. The iPhone and iPad entries also carry their `preview` size and App Store Connect set (886 × 1920 in `IPHONE_67`, 1200 × 1600 in `IPAD_PRO_3GEN_129`), since those are store sizes too.
+  - **Copy.** `copy/en-US.json` holds all seven headlines and the six captions. The format is in its `_comment` and in `cli/copy.ts`.
+    - A headline is at most two lines (`\n`), with exactly one `**highlight**` and at most six words in English.
+    - A caption takes at most one highlight, or quotes the app as `{ "app": "<target>", "key": "<catalog key>" }`. A quote resolves to the locale's language, so de-DE reads `de` and pt-BR reads `pt`, while the Chinese scripts only match themselves. It must be a translated plain string, never a format string or one with variations. `companion` quotes `Onboarding.Concept.Tank.Headline`.
+    - The check reports a missing file, headline or caption, an unknown key, and an em or en dash outside the CJK `——` and German `–` exceptions. It reports everything at once, before anything renders.
+    - Until part 11, `npm run check` lists the eight missing copy files, and a render of any locale but en-US stops on its missing file.
+  - **Frames.** The studio renders a frame when its capture is on disk and the frame has a design.
+    - A capture with no design is reported and skipped (compose.mjs skipped a frame with no caption the same way). The upload's deck check is what refuses an incomplete deck.
+    - `01_Walk` draws `01_Hero` through `standIn` until part 2 captures it.
+    - Pruning works as compose.mjs's does: in each output deck the run touches, it deletes every `NN_*.png` that no capture and design produce, whatever `--frame` narrows the render to.
+    - Every output's pixel size is checked against `devices.json`.
+  - **The iPhone size: 6.9", 1320 × 2868, the capture's own size.** Apple's specification, read on 2026-10-03, makes the 6.5" set "Required if app runs on iPhone and screenshots for 6.9" display aren't provided", and fills the smaller sizes with scaled 6.9" or 6.5" screenshots. fastlane 2.240.1's deliver files 1320 × 2868 under `APP_IPHONE_67`. The current upload sits in the 6.5" set, and part 13's purge deletes every set before uploading, so the old set goes with it.
+  - **First-pass design**, which part 3 settles:
+    - **The headline** is SF Heavy (800), white, at 0.106 of the canvas width on iPhone, a little under Brainrot's (about 0.12). It sits centred in the space above the device, with tracking at -0.01em, line height 1.06 and a soft shadow.
+    - **The highlight is a warm gold, `#FFD45E`.** It is the one colour that carries against every blue and teal of the app's water, and it echoes the gold bezel.
+    - **Lines never wrap.** A line wider than 88% of the canvas scales the whole headline down, measured from a hidden copy at full size, so no browser ever breaks inside a word in any language. Tested with an over-long English line and a German one.
+    - **The phone** is 86% of the width (the old deck drew 76%, Brainrot 67%, Cal AI 79%) and starts 21.2% down the canvas. Only its lower bezel runs off the bottom edge, so the capture and its tab bar stay whole. It has a soft drop shadow.
+    - **The iPad** keeps compose.mjs's proportions for now: 74% of the width, from 19.8% down.
+    - **The background** is Theme.Freshwater's Dark stops, top to bottom (Bubbles' water, and the set is Dark).
+  - **Checked.**
+    - en-US renders on both devices, with the watch frames copied through, in about 5 s.
+    - Eight stills in four locales rendered four at a time through one browser.
+    - Japanese and Traditional Chinese headlines fall back to Hiragino and PingFang TC in the headless shell, through the root's `lang`.
+    - Remotion Studio shows `/en-US-iPhone-01-Walk` and hot-reloads an edited layout.
+    - compose.mjs still renders 01_Hero with the moved bezel.
 
 ## Part 2. Capture plumbing, and frames 1 and 2 captured
 
@@ -145,6 +187,7 @@ They are the design brief: the parts make every design call from them and the ru
   - **Frame 1's seed:** Bubbles the betta, sub-adult, Day 4, with today's walk under the bar, in Freshwater water, posed (`screenshotPose`).
   - **Frame 2's seed:** the Gallery at 12 of 32. The video's Gallery take uses it too (part 8), so curate it once: a mix of biomes, Bubbles among them, and frame 2's three tiles on the first screen. The dev roster names its jellyfish Bubbles; rename one of the two.
   - The old tests 01 to 07 retire; `08_WatchGlance` stays. Keep their seeds, which parts 4 and 5 may reuse; part 14 deletes whatever is still unused.
+  - Once the suite captures `01_Walk`, remove its `standIn: "01_Hero"` from `marketing/studio/src/designs.ts` (part 1).
 - **Left to this part:** whether frame 2's three tiles can all be on the Gallery's first screen. The grid runs in biome order (Freshwater, Amazon, Tropical Reef, Satoyama, Deep Sea), so the octopus and the firefly sit low; if they can't, pick three that can.
 - **Done when:** an en-US capture on both devices leaves frames 1 and 2 with their regions, the backgrounds, and the watch frame as before.
 - **README to fix:** none.
@@ -158,7 +201,8 @@ They are the design brief: the parts make every design call from them and the ru
   - **The zoom-out:** a region cut from the capture, enlarged, with a rounded mask and a soft shadow, overlapping the phone's edge (Cal AI's `IMG_0634.PNG` is the reference).
   - **Frame 1:** the steps panel as the zoom-out, and Bubbles swimming out past the phone: the sub-adult betta from `Packages/CreatureArt`, drawn larger than in the phone and centred where the regions file puts the creature, so it covers the fish in the phone and breaks the frame's edge.
   - **Frame 2:** three gallery tiles popping out of the grid.
-  - Part 2's captured water behind both.
+  - Part 2's captured water behind both. Today `Screenshot.tsx` draws each design's `water` colour family (`src/designs.ts`) as a gradient; the captured water replaces it.
+  - The regions files, the captured water and the betta sprite reach the bundle the way captures do (part 1): `cli/stage.ts` reads the regions into each still's props and hard-links the images into the stage's `public/` (Remotion's file server refuses symlinks).
 - **Left to this part:** the layout itself: render, compare with the references, adjust, until it holds up beside them.
 - **Done when:** frames 1 and 2 hold up beside the references, judged in the part, with the reasoning in As built.
 - **README to fix:** none.
@@ -222,6 +266,7 @@ They are the design brief: the parts make every design call from them and the ru
   - **Conform:** `setpts=(PTS-STARTPTS)/8`, then `fps=30`, at full resolution for the edit.
   - **A stall gate:** the water always moves, so a repeated frame in a tank shot is a stall. A take with one fails and is recorded again, up to a limit, and the run names the take and the time.
   - `fastlane/takes/` goes into `.gitignore`.
+  - The recorder is a command beside `render` in `marketing/studio/cli/main.ts` (part 1), taking the same `--lang` and `--device` selectors.
 - **Done when:** the betta completion take records and conforms for en-US on both devices, passes the gate, and has its marks.
 - **README to fix:** none.
 
@@ -255,6 +300,7 @@ They are the design brief: the parts make every design call from them and the ru
   - One timeline, rendered twice at 30 fps, 720 frames, following the script: 886 × 1920 for the iPhone, which its 1320 × 2868 takes fill with a few rows to spare, and 1200 × 1600 for the iPad, the same 3:4 as its 2064 × 2752 takes, so they scale with no crop.
   - Captions in the screenshot headline's style (part 3), placed shot by shot and device by device clear of the app's own text and the creature, readable over moving water.
   - Render: H.264 High, yuv420p, BT.709, constant 30 fps, 10-12 Mbps; stereo AAC at 256 kbps and 48 kHz, silent until part 10 (Remotion's `enforceAudioTrack`).
+  - Part 1 left the pieces to build on: each device's preview size and set in `devices.json` (`decks.<deck>.preview`), the caption ids in `src/designs.ts` (`PREVIEW_CAPTIONS`, which every copy file carries), and the CLI's selectors, which gain the preview's.
   - Checks before anything ships: 15-30 s, 886 × 1920 or 1200 × 1600, at most 30 fps, a stereo audio track, under 500 MB. deliver only warns and skips a preview that fails these, so the studio fails loudly instead.
 - **Done when:** both en-US previews render and pass the checks, and the part has watched them, frame by frame where the motion matters, and judged them against the script, with the reasoning in As built.
 - **README to fix:** none.
@@ -277,7 +323,7 @@ They are the design brief: the parts make every design call from them and the ru
 - **Job:** every screenshot and both previews in all nine locales.
 - **Build:**
   - The eight other copy files: headlines with their highlight, and the preview's captions, written straight in, then a separate review pass. Where a caption repeats the app, quote the app's string by key.
-  - Line breaks are the copy's (`\n`), and the browser must never add one inside a word (`word-break: keep-all` for Japanese and Chinese; Japanese also has `auto-phrase`). Every frame checked for fit in every locale.
+  - Line breaks are the copy's (`\n`), and the browser must never add one inside a word (`word-break: keep-all` for Japanese and Chinese; Japanese also has `auto-phrase`). A headline's lines already never wrap: since part 1, a line too wide for the canvas scales the whole headline down instead, so for headlines fit means how far each one had to shrink. Captions need the same treatment. Every frame checked for fit in every locale.
   - Captures and takes for all nine. Both are long runs (the takes are six recordings a locale on each of two devices, each eight times its length), so ask first.
 - **Done when:** all nine locales render with no fall back, and the part has checked every frame and caption for fit.
 - **README to fix:** none.
@@ -286,7 +332,7 @@ They are the design brief: the parts make every design call from them and the ru
 
 - **Status:** Not started.
 - **Needs:** parts 4 and 5.
-- **Job:** the seven screenshots for the 13-inch iPad (2064 × 2752), from the iPad captures, in screenshots-studio's iPad frame. A 3:4 canvas wants its own layout, not the phone's scaled.
+- **Job:** the seven screenshots for the 13-inch iPad (2064 × 2752), from the iPad captures, in screenshots-studio's iPad frame. A 3:4 canvas wants its own layout, not the phone's scaled. The frame is in `src/devices/DeviceFrame.tsx`, and part 1's first-pass iPad layout is `LAYOUTS.ipad` in `src/screenshot/Screenshot.tsx`.
 - **Done when:** the iPad deck holds up beside the iPhone deck and the references, with the reasoning in As built.
 - **README to fix:** none.
 
@@ -299,7 +345,7 @@ They are the design brief: the parts make every design call from them and the ru
   - **`screenshots`:** build and install the Debug app, capture the stills (snapshot, as today), record the takes on both devices, and render with the studio into `marketing/screenshots/` and `marketing/previews/`. Keep `test:`, `device:` and `lang:`, add `take:`, plus `skip_capture:true` (render from what is on disk) and `skip_preview:true`.
   - **`store_screenshots`** folds in and goes; `listing` follows.
   - **`metadata`:** stage both previews beside the screenshots and pass `app_previews_path` and `preview_frame_time_code`. deliver's option reads hour:minute:second:centisecond; check what App Store Connect expects before writing 0:03.5. deliver skips a preview whose checksum is already up, but a changed one lands beside the old unless `overwrite_preview_videos` deletes every preview first, so purge before uploading, as the screenshots are. `skip_screenshots:true` must skip previews too.
-  - **`store_screenshot_sizes`** reads the studio's `devices.json` instead of parsing compose.mjs.
+  - **`store_screenshot_sizes`** reads the studio's `devices.json` (`decks.<deck>.screenshot`, and `decks.<deck>.preview` for the previews) instead of parsing compose.mjs. The render goes to `marketing/screenshots/` with the CLI's `--out`. The iPhone deck is now 6.9" (1320 × 2868, part 1), so its screenshots move from App Store Connect's 6.5" set to the 6.9" one; the purge clears the old set first.
 - **Done when:** `fastlane screenshots lang:en-US` makes the en-US decks and both previews, and `fastlane metadata lang:en-US` stages them. The upload is the user's call.
 - **README to fix:** Part IV §1 and §3, for the lanes as they now run; part 14 finishes Part IV once the old files are gone.
 

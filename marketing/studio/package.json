@@ -1,0 +1,28 @@
+{
+  "name": "pixfin-studio",
+  "private": true,
+  "description": "Pixfin's App Store assets: the screenshots and the App Preview videos, rendered with Remotion from captures of the real app.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "studio": "node cli/main.ts studio",
+    "render": "node cli/main.ts render",
+    "check": "node cli/main.ts check",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.532",
+    "@remotion/cli": "4.0.532",
+    "@remotion/renderer": "4.0.532",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remotion": "4.0.532"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.1",
+    "@types/react": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

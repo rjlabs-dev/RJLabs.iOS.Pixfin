@@ -49,6 +49,8 @@ import { fileURLToPath } from "node:url";
 
 const SRC_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(SRC_DIR, "..", "..", "..");
+// The iPhone bezel lives with the studio that is replacing this renderer; both draw it.
+const IPHONE_BEZEL = path.join(REPO, "marketing", "studio", "src", "devices", "iphone-bezel.png");
 
 // ---------- Design constants (ported from the studio; keep in sync by hand) ----------
 
@@ -159,9 +161,8 @@ const fileURL = (p) => `file://${encodeURI(path.resolve(p)).replace(/#/g, "%23")
 function deviceHTML(dev, shot) {
   const shotImg = `<img src="${fileURL(shot)}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:top">`;
   if (dev.frame === "iphone") {
-    const bezel = path.join(SRC_DIR, "assets", "mockup.png");
     return `
-      <img src="${fileURL(bezel)}" style="display:block;width:100%;height:100%">
+      <img src="${fileURL(IPHONE_BEZEL)}" style="display:block;width:100%;height:100%">
       <div style="position:absolute;z-index:10;overflow:hidden;
                   left:${PHONE_SCREEN.L}%;top:${PHONE_SCREEN.T}%;
                   width:${PHONE_SCREEN.W}%;height:${PHONE_SCREEN.H}%;

@@ -377,9 +377,8 @@ platform :ios do
     # non-zero if any frame missed, so a wrong-sized deck fails here rather than at upload.
     sh(*args)
 
-    # `src` sits alongside the locale folders (it holds the renderer, its captions and the iPhone
-    # bezel), so exclude it from both counts or the summary reports an extra locale and counts
-    # mockup.png as a screenshot.
+    # `src` sits alongside the locale folders (it holds the renderer and its captions), so exclude
+    # it from the count or the summary reports an extra locale.
     locale_dirs = Dir[File.join(out_dir, "*")].select { |path| File.directory?(path) && File.basename(path) != "src" }
     written = locale_dirs.sum { |path| Dir[File.join(path, "*", "*.png")].length }
     UI.success("🖼  #{written} screenshots across #{locale_dirs.length} locale(s) in #{out_dir}")
@@ -1333,8 +1332,8 @@ end
 # globs "<locale>/*.png" - one level, no recursion - so a per-device subfolder is never
 # visited and the upload carries zero screenshots while reporting success. The same
 # loader also hard-errors on any directory under its root whose name isn't an ASC
-# locale, which `marketing/screenshots/src` (the renderer, its captions and the bezel)
-# is. Neither tree can be handed over as it sits on disk.
+# locale, which `marketing/screenshots/src` (the renderer and its captions) is.
+# Neither tree can be handed over as it sits on disk.
 #
 # THE DECK PREFIX IS NOT COSMETIC EITHER. Every deck numbers its frames from 01, so
 # flattening without one collides iPhone/01_Hero.png with iPad/01_Hero.png. Prefixing
