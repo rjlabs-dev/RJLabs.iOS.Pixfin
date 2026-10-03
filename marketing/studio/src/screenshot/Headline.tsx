@@ -2,6 +2,7 @@ import type React from "react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useDelayRender } from "remotion";
 import type { TextLine } from "../types";
+import { displayLine, Runs } from "../typography";
 
 export type HeadlineStyle = {
   /** The type size before fitting, in pixels. */
@@ -46,14 +47,6 @@ export const Headline: React.FC<{ lines: readonly TextLine[]; style: HeadlineSty
     // layoutKey stands for everything the measurement reads.
   }, [layoutKey, continueRender, handle, style.maxWidth]);
 
-  const text = (fontSize: number) => ({
-    fontSize,
-    fontWeight: 800,
-    lineHeight: 1.06,
-    letterSpacing: "-0.01em",
-    whiteSpace: "nowrap" as const,
-  });
-
   return (
     <>
       <div
@@ -62,14 +55,14 @@ export const Headline: React.FC<{ lines: readonly TextLine[]; style: HeadlineSty
         style={{ position: "absolute", left: 0, top: 0, width: "max-content", visibility: "hidden" }}
       >
         {lines.map((line, index) => (
-          <div key={index} style={{ ...text(style.fontSize), width: "max-content" }}>
+          <div key={index} style={{ ...displayLine(style.fontSize), width: "max-content" }}>
             <Runs line={line} highlight={style.highlight} />
           </div>
         ))}
       </div>
       <div style={{ textAlign: "center", color: style.color, textShadow: style.shadow }}>
         {lines.map((line, index) => (
-          <div key={index} style={text(style.fontSize * scale)}>
+          <div key={index} style={displayLine(style.fontSize * scale)}>
             <Runs line={line} highlight={style.highlight} />
           </div>
         ))}
@@ -77,17 +70,3 @@ export const Headline: React.FC<{ lines: readonly TextLine[]; style: HeadlineSty
     </>
   );
 };
-
-const Runs: React.FC<{ line: TextLine; highlight: string }> = ({ line, highlight }) => (
-  <>
-    {line.map((run, index) =>
-      run.highlight ? (
-        <span key={index} style={{ color: highlight }}>
-          {run.text}
-        </span>
-      ) : (
-        <span key={index}>{run.text}</span>
-      ),
-    )}
-  </>
-);

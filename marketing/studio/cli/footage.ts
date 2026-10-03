@@ -13,7 +13,8 @@ import { StudioError } from "./repo.ts";
 /** The take's frame rate: the App Preview's. */
 export const TAKE_FPS = 30;
 
-function ffprobe(args: readonly string[]): string {
+/** ffprobe's output for `args`, quiet but for errors, which fail as a StudioError. */
+export function ffprobe(args: readonly string[]): string {
   try {
     return execFileSync("ffprobe", ["-v", "error", ...args], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   } catch (error) {
@@ -201,4 +202,41 @@ export function frameCount(file: string): number {
   );
   if (!Number.isInteger(count) || count <= 0) throw new StudioError(`${file} has no frames.`);
   return count;
+}
+
+/**
+ * Cuts `frames` frames of a take, from frame `from`, into a clip for a render to play: the same
+ * pixels, in 4:4:4.
+ *
+ * **Why 4:4:4:** a render's frames come from Remotion's compositor, whose decode of 4:2:0 H.264
+ * runs dark - by about 2.5 levels of 255 over the water (56, 57, 85 decoded as 54, 54, 82; 6 to
+ * 10% darker in light), as ffmpeg's own fast path does - where an exact BT.709 decode, the
+ * browser's, and the screenshots agree. It decodes 4:4:4 exactly. So the chroma is brought up to
+ * 4:4:4 here, precisely, and the clip is coded near-losslessly; Remotion Studio, which plays the
+ * takes in the browser, plays them as they are.
+ */
+export function cutClip(options: { readonly take: string; readonly out: string; readonly from: number; readonly frames: number }) {
+  const { take, out, from, frames } = options;
+  const filters = [
+    `trim=start_frame=${from}:end_frame=${from + frames}`,
+    "setpts=PTS-STARTPTS",
+    "scale=flags=accurate_rnd+full_chroma_int+lanczos",
+    "format=yuv444p",
+  ].join(",");
+  try {
+    execFileSync(
+      "ffmpeg",
+      [
+        "-y", "-v", "error", "-i", take, "-an", "-vf", filters,
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "4",
+        "-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709", "-color_range", "tv",
+        out,
+      ],
+      { stdio: ["ignore", "ignore", "pipe"] },
+    );
+  } catch (error) {
+    throw new StudioError(`ffmpeg couldn't cut ${take}: ${String((error as { stderr?: unknown }).stderr ?? error).trim()}`);
+  }
+  const cut = frameCount(out);
+  if (cut !== frames) throw new StudioError(`cutting ${frames} frames of ${take} from ${from} gave ${cut}`);
 }

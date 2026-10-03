@@ -102,6 +102,56 @@ export type ScreenshotStill = {
   readonly props: ScreenshotProps;
 };
 
+/** One shot of a preview, resolved against its take: which take, from which of its frames, for how long. */
+export type StagedShot = {
+  /** Its name in the timeline (`PREVIEW_SHOTS`). */
+  readonly name: string;
+  /** The take, as a path in the staged public folder. */
+  readonly video: string;
+  /** The take's size in pixels: the simulator's screen. */
+  readonly videoSize: PixelSize;
+  /** The preview's frame it starts on. */
+  readonly from: number;
+  readonly durationInFrames: number;
+  /** The take's frame its first frame shows. */
+  readonly trimBefore: number;
+};
+
+/** One caption of a preview, resolved: its words, its frames, and the screen it sits on. */
+export type StagedCaption = {
+  /** Its id in the copy (`PREVIEW_CAPTIONS`). */
+  readonly caption: string;
+  readonly lines: readonly TextLine[];
+  /** The preview's frame it comes in on. */
+  readonly from: number;
+  readonly durationInFrames: number;
+  /** The screen it sits on, which decides where: `CaptionPlace` in src/timeline.ts. */
+  readonly place: "tank" | "finished";
+  /** Whether it comes in with a short pop. Not on the preview's first frame, which has to be whole. */
+  readonly pops: boolean;
+  /** Whether it fades out. Not at a cut, which takes it, nor where another caption takes its place. */
+  readonly fades: boolean;
+};
+
+export type PreviewProps = {
+  readonly locale: string;
+  readonly deck: string;
+  readonly device: DeviceFrameKind;
+  readonly shots: readonly StagedShot[];
+  readonly captions: readonly StagedCaption[];
+};
+
+export type PreviewVideo = {
+  /** The Remotion composition id, which the command line renders by. */
+  readonly id: string;
+  readonly width: number;
+  readonly height: number;
+  readonly fps: number;
+  readonly durationInFrames: number;
+  readonly props: PreviewProps;
+};
+
 export type StageData = {
   readonly screenshots: readonly ScreenshotStill[];
+  readonly previews: readonly PreviewVideo[];
 };

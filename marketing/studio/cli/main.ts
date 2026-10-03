@@ -1,28 +1,34 @@
 // The studio's command line.
 //
-//   npm run studio                     Stage every capture on disk, then open Remotion Studio on it.
-//   npm run render -- [selectors]      Render screenshots into out/<locale>/<deck>/NN_Name.png.
+//   npm run studio                     Stage every capture and take on disk, then open Remotion
+//                                      Studio on it.
+//   npm run render -- [selectors]      Render the screenshots into out/<locale>/<deck>/NN_Name.png,
+//                                      and the previews into out/previews/<locale>/<set>-01_Preview.mp4.
 //   npm run record -- [selectors]      Record the preview's takes into fastlane/takes/<locale>/<deck>/.
-//   npm run check                      Check every locale's copy, what every design asks for, and the takes.
+//   npm run check                      Check every locale's copy, what every design asks for, the
+//                                      takes and the preview's timeline.
 //
 // Selectors, as the fastlane lanes take them, each a comma-separated list:
 //   --lang en-US,ja       a locale by its App Store Connect code or its language half
 //   --device iPhone       a deck from devices.json
-//   --frame 01,Walk       a frame by its number, its label or its name
+//   --frame 01,Walk       a frame by its number, its label or its name, or `preview` for the preview
 //   --take bubbles-complete  a take by its name (record)
-// and for render: --jobs N (stills at a time, default 4), --src DIR (the captures, default
-// fastlane/screenshots, with the water beside it in fastlane/water), --out DIR (default
-// marketing/studio/out). For record: --app PATH (the Debug simulator build, default
-// build/takes/Build/Products/Debug-iphonesimulator/Pixfin.app), --attempts N (how often a take
-// that stalls is recorded again, default 3), --out DIR (default fastlane/takes). Anything after
-// `studio` that isn't a selector goes to Remotion Studio (--port 3001, --no-open).
+// and for render: --jobs N (stills, or a preview's frames, at a time, default 4), --src DIR (the
+// captures, default fastlane/screenshots, with the water beside it in fastlane/water), --takes DIR
+// (the takes, default fastlane/takes), --out DIR (the screenshots, default marketing/studio/out),
+// --previews-out DIR (the previews, default marketing/studio/out/previews). For record: --app
+// PATH (the Debug simulator build, default build/takes/Build/Products/Debug-iphonesimulator/Pixfin.app),
+// --attempts N (how often a take that stalls is recorded again, default 3), --out DIR (default
+// fastlane/takes). Anything after `studio` that isn't a selector goes to Remotion Studio
+// (--port 3001, --no-open).
 
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { SCREENSHOT_DESIGNS } from "../src/designs.ts";
 import { TAKES } from "../src/takes.ts";
 import { loadCopy } from "./copy.ts";
-import { CAPTURES, OUT, REPO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
+import { CAPTURES, OUT, PREVIEWS_OUT, REPO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
+import { timelineProblems } from "./preview.ts";
 import { DEFAULT_APP, record, takeProblems } from "./record.ts";
 import { render } from "./render.ts";
 import { loadDecks, localesIn, snapfileLocales, StudioError } from "./repo.ts";
@@ -35,7 +41,7 @@ function parse(argv: string[]): { command: string | undefined; flags: Flags; res
   const [command, ...args] = argv;
   const flags: Flags = new Map();
   const rest: string[] = [];
-  const known = new Set(["lang", "device", "frame", "take", "jobs", "src", "out", "app", "attempts"]);
+  const known = new Set(["lang", "device", "frame", "take", "jobs", "src", "takes", "out", "previews-out", "app", "attempts"]);
   for (let index = 0; index < args.length; index++) {
     const arg = args[index] as string;
     const match = /^--([a-z-]+)(?:=(.*))?$/.exec(arg);
@@ -61,6 +67,7 @@ const text = (flags: Flags, key: string) => {
 async function main() {
   const { command, flags, rest } = parse(process.argv.slice(2));
   const captures = path.resolve(text(flags, "src") ?? CAPTURES);
+  const takes = path.resolve(text(flags, "takes") ?? TAKES_ROOT);
   const locales = selectLocales(splitList(text(flags, "lang")), snapfileLocales());
   const decks = selectDecks(splitList(text(flags, "device")), loadDecks());
   const frameQueries = splitList(text(flags, "frame"));
@@ -70,25 +77,35 @@ async function main() {
       if (rest.length > 0) throw new StudioError(`Unknown option(s) for render: ${rest.join(" ")}`);
       const jobs = Number.parseInt(text(flags, "jobs") ?? "4", 10);
       if (!Number.isInteger(jobs) || jobs < 1) throw new StudioError("--jobs takes a whole number from 1.");
-      await render({ locales, decks, frameQueries, captures, out: path.resolve(text(flags, "out") ?? OUT), jobs });
+      await render({
+        locales,
+        decks,
+        frameQueries,
+        captures,
+        takes,
+        out: path.resolve(text(flags, "out") ?? OUT),
+        previewsOut: path.resolve(text(flags, "previews-out") ?? PREVIEWS_OUT),
+        jobs,
+      });
       return;
     }
 
     case "studio": {
-      const onDisk = new Set(localesIn(captures));
+      const onDisk = new Set([...localesIn(captures), ...localesIn(takes)]);
       const staged = stage({
         mode: "studio",
         locales: locales.filter((locale) => onDisk.has(locale)),
         decks,
         frameQueries,
         captures,
+        takes,
         dir: path.join(STAGE, "studio"),
       });
       for (const note of [...staged.problems, ...staged.notes]) console.log(`  ! ${note}`);
       console.log(
-        staged.screenshots.length > 0
-          ? `Staged ${staged.screenshots.length} screenshot(s) for Remotion Studio.`
-          : `Nothing to show: no capture under ${path.relative(REPO, captures)} has a design and copy. Run \`fastlane screenshots\`.`,
+        staged.screenshots.length + staged.previews.length > 0
+          ? `Staged ${staged.screenshots.length} screenshot(s) and ${staged.previews.length} preview(s) for Remotion Studio.`
+          : `Nothing to show: no capture under ${path.relative(REPO, captures)} has a design and copy, and no takes under ${path.relative(REPO, takes)} make a preview. Run \`fastlane screenshots\` and \`npm run record\`.`,
       );
       const studio = spawn(path.join(STUDIO, "node_modules", ".bin", "remotion"), ["studio", ...rest], {
         cwd: STUDIO,
@@ -112,10 +129,15 @@ async function main() {
       }
       // The takes, against the launch keys, the shots and the marks the app's sources declare.
       problems.push(...takeProblems());
+      // The preview's timeline, against the takes and the marks. Its moments are resolved against
+      // each recorded take as a preview is staged.
+      problems.push(...timelineProblems().map((problem) => `the preview's timeline: ${problem}`));
       if (problems.length > 0) {
         throw new StudioError([`${problems.length} problem(s):`, ...problems.map((problem) => `  x ${problem}`)].join("\n"));
       }
-      console.log(`OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s) and ${TAKES.length} take(s).`);
+      console.log(
+        `OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s), ${TAKES.length} take(s) and the preview's timeline.`,
+      );
       return;
     }
 

@@ -1,13 +1,14 @@
 // Staging: everything the bundle draws, gathered in one folder Remotion can serve.
 //
 // Remotion loads files over HTTP from its public folder, so a capture on disk can't be
-// handed to it as a file:// path. A stage folder holds a `public/` with every image the
-// assets draw, hard-linked rather than copied: the captures from fastlane/screenshots, with
-// any second screens filed beside them, the water behind them from fastlane/water, and the
-// creature art from the app's own catalog. Beside it, `stage.json` holds every asset with its
-// props resolved here, in Node, from the captures and their regions files, the copy and the
-// art. The bundle imports stage.json through the `@stage` alias, so Remotion Studio and a
-// render read exactly the same data.
+// handed to it as a file:// path. A stage folder holds a `public/` with every image and video
+// the assets draw, hard-linked rather than copied: the captures from fastlane/screenshots, with
+// any second screens filed beside them, the water behind them from fastlane/water, the creature
+// art from the app's own catalog, and the previews' takes from fastlane/takes (for a render,
+// each shot's frames cut from its take: `cutClip`). Beside it, `stage.json` holds every asset
+// with its props resolved here, in Node, from the captures and their regions files, the takes
+// and their marks, the copy and the art. The bundle imports stage.json through the `@stage`
+// alias, so Remotion Studio and a render read exactly the same data.
 //
 // Studio and renders stage into separate folders, so a render never rewrites what a
 // running Studio is showing.
@@ -15,10 +16,20 @@
 import { copyFileSync, existsSync, linkSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type FrameLayout, layoutFor, type ScreenshotDesign, SCREENSHOT_DESIGNS } from "../src/designs.ts";
-import type { PixelSize, ScreenshotProps, ScreenshotStill, StageData, StagedCreature, StagedCutout } from "../src/types.ts";
+import type {
+  PixelSize,
+  PreviewVideo,
+  ScreenshotProps,
+  ScreenshotStill,
+  StageData,
+  StagedCreature,
+  StagedCutout,
+} from "../src/types.ts";
 import { appImage, creatureSprite } from "./art.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
+import { cutClip } from "./footage.ts";
 import { waterRoot } from "./paths.ts";
+import { PREVIEW_ASSET, type PreviewFile, resolvePreview, timelineProblems } from "./preview.ts";
 import { exactPixelRect, pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
 import { checkFrameQueries, frameMatches } from "./select.ts";
@@ -33,11 +44,16 @@ export type StageOptions = {
   readonly frameQueries: readonly string[] | null;
   /** The captures root: <locale>/<deck>/NN_Name.png. The water is beside it (see paths.ts). */
   readonly captures: string;
+  /** The takes root: <locale>/<deck>/<take>.mp4, with its marks in <take>.json. */
+  readonly takes: string;
   readonly dir: string;
 };
 
-/** A file the bundle draws: where it sits in the staged public folder, and where it comes from. */
-export type StagedFile = { readonly public: string; readonly source: string };
+/**
+ * A file the bundle draws: where it sits in the staged public folder, and where it comes from.
+ * A file with a `cut` is a span of a take, cut into a clip of its own (a preview's, for a render).
+ */
+export type StagedFile = PreviewFile;
 
 export type StagedScreenshot = {
   readonly still: ScreenshotStill;
@@ -48,12 +64,20 @@ export type StagedScreenshot = {
 
 export type Passthrough = { readonly locale: string; readonly deck: Deck; readonly frame: string; readonly source: string };
 
+export type StagedPreview = {
+  readonly video: PreviewVideo;
+  readonly locale: string;
+  readonly deck: Deck;
+  readonly files: readonly StagedFile[];
+};
+
 /** An output folder the run owns, with every frame it should hold when the run is done. */
 export type OwnedDeck = { readonly locale: string; readonly deck: Deck; readonly keep: ReadonlySet<string> };
 
 export type Stage = {
   readonly dir: string;
   readonly screenshots: readonly StagedScreenshot[];
+  readonly previews: readonly StagedPreview[];
   readonly passthrough: readonly Passthrough[];
   readonly owned: readonly OwnedDeck[];
   /** What stops a render. */
@@ -67,6 +91,7 @@ export function stage(options: StageOptions): Stage {
   const problems: string[] = [];
   const notes: string[] = [];
   const screenshots: StagedScreenshot[] = [];
+  const previews: StagedPreview[] = [];
   const passthrough: Passthrough[] = [];
   const owned: OwnedDeck[] = [];
   // Tallies, reported once at the end rather than once per locale and deck.
@@ -77,31 +102,32 @@ export function stage(options: StageOptions): Stage {
   const designedFrames = SCREENSHOT_DESIGNS.map((design) => design.frame);
   const wanted = (frame: string) => frameQueries === null || frameQueries.some((query) => frameMatches(query, frame));
 
-  // Every frame a query could name, so a typo fails rather than quietly rendering nothing.
-  const nameable = new Set<string>(designedFrames);
+  // Every frame a query could name, so a typo fails rather than quietly rendering nothing. The
+  // preview is named like a frame (`--frame preview`), and a frame query names no preview.
+  const nameable = new Set<string>([...designedFrames, PREVIEW_ASSET]);
   for (const locale of options.locales) {
     for (const deck of decks) {
       if (deck.frame === null) for (const frame of framesIn(path.join(captures, locale, deck.name))) nameable.add(frame);
     }
   }
   checkFrameQueries(frameQueries ? [...frameQueries] : null, nameable);
+  const wantsPreview = frameQueries === null || frameQueries.some((query) => frameMatches(query, PREVIEW_ASSET));
+  const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !frameMatches(query, PREVIEW_ASSET));
+
+  // The timeline's own mistakes stop every preview, in every locale: report them once.
+  const timeline = wantsPreview ? timelineProblems() : [];
+  (mode === "render" ? problems : notes).push(...timeline.map((problem) => `the preview's timeline: ${problem}`));
 
   // A design's own mistakes stop every render of it, wherever it's captured: report them once.
   const broken = new Set<string>();
   for (const design of SCREENSHOT_DESIGNS) {
     const found = designProblems(design);
-    if (found.length === 0 || !wanted(design.frame)) continue;
+    if (found.length === 0 || !wantsScreenshots || !wanted(design.frame)) continue;
     broken.add(design.frame);
     (mode === "render" ? problems : notes).push(...found.map((problem) => `${design.frame}: ${problem}`));
   }
 
   for (const locale of options.locales) {
-    const localeDir = path.join(captures, locale);
-    if (!existsSync(localeDir)) {
-      (mode === "render" ? problems : notes).push(`${locale}: no captures at ${localeDir} - run \`fastlane screenshots\``);
-      continue;
-    }
-
     let copy: LocaleCopy | null | undefined;
     const copyOnce = () => {
       if (copy === undefined) {
@@ -112,6 +138,30 @@ export function stage(options: StageOptions): Stage {
       }
       return copy;
     };
+
+    if (wantsPreview && timeline.length === 0) {
+      for (const deck of decks) {
+        if (deck.preview === undefined) continue;
+        const localeCopy = copyOnce();
+        if (!localeCopy) break;
+        try {
+          const resolved = resolvePreview({ locale, deck, takes: options.takes, copy: localeCopy, mode });
+          previews.push({ video: resolved.video, locale, deck, files: resolved.files });
+        } catch (error) {
+          if (!(error instanceof StudioError)) throw error;
+          const label = `${locale}/${deck.name}/${PREVIEW_ASSET}`;
+          if (mode === "render") problems.push(`${label}: ${error.message}`);
+          else notes.push(`${label}: skipped - ${error.message}`);
+        }
+      }
+    }
+
+    if (!wantsScreenshots) continue;
+    const localeDir = path.join(captures, locale);
+    if (!existsSync(localeDir)) {
+      (mode === "render" ? problems : notes).push(`${locale}: no captures at ${localeDir} - run \`fastlane screenshots\``);
+      continue;
+    }
 
     for (const deck of decks) {
       const deckDir = path.join(localeDir, deck.name);
@@ -172,8 +222,8 @@ export function stage(options: StageOptions): Stage {
   if (undesigned.size > 0) notes.push(`Captured with no design, so skipped: ${counted(undesigned)}`);
   if (uncaptured.size > 0) notes.push(`Designed but not captured yet: ${counted(uncaptured)}`);
 
-  write(dir, screenshots);
-  return { dir, screenshots, passthrough, owned, problems, notes };
+  write(dir, screenshots, previews);
+  return { dir, screenshots, previews, passthrough, owned, problems, notes };
 }
 
 /**
@@ -361,16 +411,20 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
 export const compositionId = (locale: string, deck: string, frame: string) =>
   `${locale}-${deck}-${frame}`.replace(/[^A-Za-z0-9-]/g, "-");
 
-function write(dir: string, screenshots: readonly StagedScreenshot[]) {
+function write(dir: string, screenshots: readonly StagedScreenshot[], previews: readonly StagedPreview[]) {
   rmSync(dir, { recursive: true, force: true });
   const publicDir = path.join(dir, "public");
   mkdirSync(publicDir, { recursive: true });
-  for (const { files } of screenshots) {
+  for (const { files } of [...screenshots, ...previews]) {
     for (const file of files) {
       const target = path.join(publicDir, file.public);
       if (existsSync(target)) continue;
       mkdirSync(path.dirname(target), { recursive: true });
-      // Remotion's file server refuses symlinks, so each image is hard-linked: a real file
+      if (file.cut) {
+        cutClip({ take: file.source, out: target, ...file.cut });
+        continue;
+      }
+      // Remotion's file server refuses symlinks, so each file is hard-linked: a real file
       // to the server, no copy on disk. A copy only where a link can't be made (another volume).
       try {
         linkSync(file.source, target);
@@ -379,7 +433,10 @@ function write(dir: string, screenshots: readonly StagedScreenshot[]) {
       }
     }
   }
-  const data: StageData = { screenshots: screenshots.map(({ still }) => still) };
+  const data: StageData = {
+    screenshots: screenshots.map(({ still }) => still),
+    previews: previews.map(({ video }) => video),
+  };
   writeFileSync(path.join(dir, "stage.json"), `${JSON.stringify(data, null, 2)}\n`);
 }
 

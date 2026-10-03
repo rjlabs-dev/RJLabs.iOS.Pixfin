@@ -1,0 +1,125 @@
+// The App Store preview's cut, as data: which take each shot plays and from which of its moments,
+// and which caption shows when and where. One timeline makes both previews, the iPhone's and the
+// iPad's, each cut from its own device's takes: every moment here is a mark the app wrote while
+// the take was recorded (`TakeMark`), so the command line resolves it against that take's own
+// marks file, device by device and locale by locale, and the cut lands on what happens on screen
+// rather than on a time that holds for one recording.
+//
+// Read by the command line, which resolves it into frames (cli/preview.ts), so this file imports
+// nothing at runtime: Node runs it with its types stripped, and webpack bundles it.
+
+import type { PreviewCaption } from "./designs.ts";
+
+/** The preview's frame rate: the takes' own, and the most App Store Connect takes. */
+export const PREVIEW_FPS = 30;
+
+/** Its length in seconds, inside App Store Connect's 15 to 30. */
+export const PREVIEW_SECONDS = 24;
+
+/**
+ * The poster frame, in seconds of the preview: what the store shows before the preview plays, and
+ * where it can't play. The peak of the completion's glow - the bloom's ring drawn round the grown
+ * betta, with "Tank complete!" whole above it - about a quarter of a second after the finished
+ * screen comes in, on both devices. One time for every preview, as App Store Connect takes it.
+ * (Its default, 0:05, is the calm finished tank: the glow has gone, and only sparkles show.)
+ */
+export const PREVIEW_POSTER_SECONDS = 2.4;
+
+/** A moment of a take: one of the marks it was recorded with, moved by `offset` seconds of the take. */
+export type MarkTime = { readonly mark: string; readonly offset?: number };
+
+/**
+ * One shot: a take played at its own speed from one of its moments, full screen, until the next
+ * shot cuts in (or the preview ends). Cuts are hard.
+ */
+export type PreviewShot = {
+  /** What a caption cue names it by. */
+  readonly name: string;
+  /** The take it plays (`TAKES`). */
+  readonly take: string;
+  /** Where it starts, in seconds of the preview. */
+  readonly at: number;
+  /** The take's moment its first frame shows. */
+  readonly from: MarkTime;
+  /**
+   * A moment the shot must end before. A shot that would run into it starts earlier instead, so
+   * it keeps its length and never shows what follows: the firefly's stage-up is its last, and
+   * its tank completes a little over a second after the flourish starts.
+   */
+  readonly endsBefore?: MarkTime;
+};
+
+/**
+ * A screen the takes show, for where a caption sits on it: the tank growing (`tank`), or the
+ * finished tank, under its "Tank complete!" header (`finished`).
+ */
+export type CaptionPlace = "tank" | "finished";
+
+/** A moment of the preview: a time in seconds of it, or a moment of one of its shots' take. */
+export type CueTime = { readonly at: number } | ({ readonly shot: string } & MarkTime);
+
+/** A caption on screen from one moment to another, in a place clear of the app's own words and the creature. */
+export type PreviewCaptionCue = {
+  readonly caption: PreviewCaption;
+  readonly from: CueTime;
+  readonly to: CueTime;
+  readonly place: CaptionPlace;
+};
+
+/**
+ * The script, shot by shot, each shot placed by its take's own marks:
+ *
+ * - `bubbles-complete` (Bubbles on Day 5, one stage short of grown) starts a second before its
+ *   stage-up: the walk lands, the bar travels to 40,000 and stops at its line at 1.0, and "Tank
+ *   complete!" comes 1.17 s after the stage-up starts.
+ * - `bubbles-day3` starts 1.3 s before its stage-up, as the count starts to climb: the bar stops
+ *   at 20,000 for the stage-up at 8.5, today's ring closes at 9.8, and Bubbles loops at 10.1.
+ * - Each of the three stage-ups starts 0.2 s before its mark: six frames of the creature as it
+ *   was, so the change reads, and room for a mark that lands a few frames after the flourish
+ *   starts (the frog's did, by six, so its ring is already showing). The firefly's would run into
+ *   its tank completing, so it ends before.
+ * - The Gallery starts 0.2 s before it starts scrolling itself, on its header: 12 of 32.
+ * - The finished tank closes the preview from seven seconds after it completed, when the
+ *   celebration has settled into the calm tank.
+ */
+export const PREVIEW_SHOTS: readonly PreviewShot[] = [
+  { name: "walk", take: "bubbles-complete", at: 0, from: { mark: "stageUp", offset: -1 } },
+  { name: "dayThree", take: "bubbles-day3", at: 7.2, from: { mark: "stageUp", offset: -1.3 } },
+  { name: "frog", take: "stage-up-poison-frog", at: 12, from: { mark: "stageUp", offset: -0.2 } },
+  { name: "squid", take: "stage-up-giant-squid", at: 13.2, from: { mark: "stageUp", offset: -0.2 } },
+  {
+    name: "firefly",
+    take: "stage-up-genji-firefly",
+    at: 14.4,
+    from: { mark: "stageUp", offset: -0.2 },
+    endsBefore: { mark: "complete", offset: -0.1 },
+  },
+  { name: "gallery", take: "gallery-12", at: 15.6, from: { mark: "scroll", offset: -0.2 } },
+  { name: "finished", take: "bubbles-complete", at: 19.2, from: { mark: "complete", offset: 7 } },
+];
+
+/**
+ * When today's ring closes in `bubbles-day3`, which has no mark of its own: "Goal met" lands a
+ * third of a second before the cheer, the frame measured on both devices (125 and 126 of the take,
+ * against cheers at 135).
+ */
+const GOAL_MET: MarkTime = { mark: "cheer", offset: -0.33 };
+
+/**
+ * The captions, in the order they show. "It grew up." leaves before "Tank complete!" comes in
+ * under it, since the finished screen's header sits where the growing tank's caption does. The
+ * Gallery carries none: its header says 12 of 32.
+ */
+export const PREVIEW_CAPTION_CUES: readonly PreviewCaptionCue[] = [
+  { caption: "walked", from: { at: 0 }, to: { shot: "walk", mark: "stageUp" }, place: "tank" },
+  {
+    caption: "grewUp",
+    from: { shot: "walk", mark: "stageUp" },
+    to: { shot: "walk", mark: "complete", offset: -0.15 },
+    place: "tank",
+  },
+  { caption: "newStage", from: { at: 7.2 }, to: { shot: "dayThree", ...GOAL_MET }, place: "tank" },
+  { caption: "goalMet", from: { shot: "dayThree", ...GOAL_MET }, to: { at: 12 }, place: "tank" },
+  { caption: "creatures", from: { at: 12 }, to: { at: 15.6 }, place: "tank" },
+  { caption: "companion", from: { at: 19.2 }, to: { at: PREVIEW_SECONDS }, place: "finished" },
+];

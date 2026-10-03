@@ -42,3 +42,5 @@ export const ENTRY = path.join(STUDIO, "src", "index.ts");
 export const STAGE = path.join(STUDIO, ".stage");
 /** Where renders land until fastlane renders into marketing/ itself. Regenerable and ignored. */
 export const OUT = path.join(STUDIO, "out");
+/** Where the previews land, likewise: <locale>/<set>-01_Preview.mp4. */
+export const PREVIEWS_OUT = path.join(OUT, "previews");

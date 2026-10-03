@@ -1,12 +1,14 @@
 // Rendering: stage the selection, bundle once, open one browser, render every still through
-// it several at a time, check every output's pixel size against the device table, delete the
-// frames no capture produces any more, and copy the decks without a frame through untouched.
+// it several at a time and every preview through it frame by frame, check every output against
+// what App Store Connect takes (a still's pixel size, a preview's encode), delete the frames no
+// capture produces any more, and copy the decks without a frame through untouched.
 
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
-import { ensureBrowser, getCompositions, openBrowser, renderStill } from "@remotion/renderer";
+import { ensureBrowser, type FfmpegOverrideFn, getCompositions, openBrowser, renderMedia, renderStill } from "@remotion/renderer";
 import { ENTRY, REPO, STAGE } from "./paths.ts";
+import { previewFileName, previewProblems } from "./preview.ts";
 import { FRAME_FILE, pngSize, StudioError, type Deck } from "./repo.ts";
 import { requireNoProblems, stage, type OwnedDeck } from "./stage.ts";
 import { stageAlias } from "./webpack.ts";
@@ -16,17 +18,21 @@ export type RenderOptions = {
   readonly decks: readonly Deck[];
   readonly frameQueries: readonly string[] | null;
   readonly captures: string;
+  readonly takes: string;
+  /** The screenshots' root: <locale>/<deck>/NN_Name.png. */
   readonly out: string;
+  /** The previews' root: <locale>/<set>-01_Preview.mp4. */
+  readonly previewsOut: string;
   readonly jobs: number;
 };
 
 export async function render(options: RenderOptions) {
-  const { out, jobs } = options;
+  const { out, previewsOut, jobs } = options;
   const shown = (file: string) => path.relative(REPO, file);
   const staged = stage({ ...options, mode: "render", dir: path.join(STAGE, "render") });
   for (const note of staged.notes) console.log(`  ! ${note}`);
   requireNoProblems(staged);
-  if (staged.screenshots.length === 0 && staged.passthrough.length === 0) {
+  if (staged.screenshots.length === 0 && staged.previews.length === 0 && staged.passthrough.length === 0) {
     throw new StudioError("Nothing to render for that selection.");
   }
 
@@ -38,7 +44,7 @@ export async function render(options: RenderOptions) {
   const failures: string[] = [];
   const written: string[] = [];
 
-  if (staged.screenshots.length > 0) {
+  if (staged.screenshots.length > 0 || staged.previews.length > 0) {
     console.log(`Bundling the studio...`);
     const started = Date.now();
     const serveUrl = await bundle({
@@ -57,7 +63,6 @@ export async function render(options: RenderOptions) {
     try {
       const compositions = await getCompositions(serveUrl, { puppeteerInstance: browser, inputProps: {} });
       const queue = [...staged.screenshots];
-      console.log(`Rendering ${queue.length} screenshot(s), ${Math.min(jobs, queue.length)} at a time`);
       const worker = async () => {
         for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
           const { still, deck } = next;
@@ -85,7 +90,56 @@ export async function render(options: RenderOptions) {
           }
         }
       };
-      await Promise.all(Array.from({ length: Math.max(1, Math.min(jobs, queue.length)) }, worker));
+      if (queue.length > 0) {
+        console.log(`Rendering ${queue.length} screenshot(s), ${Math.min(jobs, queue.length)} at a time`);
+        await Promise.all(Array.from({ length: Math.max(1, Math.min(jobs, queue.length)) }, worker));
+      }
+
+      // The previews one after another, each rendered `jobs` frames at a time.
+      if (staged.previews.length > 0) console.log(`Rendering ${staged.previews.length} preview(s), ${jobs} frames at a time`);
+      for (const { video, locale, deck } of staged.previews) {
+        const label = `${locale}/${deck.name}/${path.basename(previewFileName(deck), ".mp4")}`;
+        const output = path.join(previewsOut, locale, previewFileName(deck));
+        // Written beside its final name and moved into place once it passes, so a preview on
+        // disk is always one that does; one that fails leaves none, rather than the one before it.
+        const pending = path.join(previewsOut, locale, `.${previewFileName(deck)}`);
+        const started = Date.now();
+        try {
+          const composition = compositions.find((candidate) => candidate.id === video.id);
+          if (!composition) throw new StudioError(`the bundle has no composition "${video.id}"`);
+          mkdirSync(path.dirname(output), { recursive: true });
+          let reported = -1;
+          await renderMedia({
+            composition,
+            serveUrl,
+            outputLocation: pending,
+            puppeteerInstance: browser,
+            concurrency: jobs,
+            overwrite: true,
+            logLevel: "warn",
+            ...PREVIEW_ENCODE,
+            onProgress: ({ progress }) => {
+              const tenth = Math.floor(progress * 10);
+              if (tenth > reported) {
+                reported = tenth;
+                process.stdout.write(tenth === 0 ? `  ${label}: ` : tenth < 10 ? `${tenth * 10}% ` : "100%\n");
+              }
+            },
+          });
+          const { problems, facts } = previewProblems(pending, deck);
+          if (problems.length > 0) throw new StudioError(problems.join("; "));
+          renameSync(pending, output);
+          written.push(output);
+          console.log(
+            `    ${facts.seconds.toFixed(1)} s, ${facts.videoMbps.toFixed(2)} Mbps video at level ${(facts.level / 10).toFixed(1)}, ` +
+              `${Math.round(facts.audioKbps)} kbps audio, ${facts.megabytes.toFixed(1)} MB, in ${Math.round((Date.now() - started) / 1000)} s`,
+          );
+        } catch (error) {
+          rmSync(pending, { force: true });
+          rmSync(output, { force: true });
+          failures.push(`${label}: ${(error as Error).message.split("\n")[0]}`);
+        }
+      }
     } finally {
       await browser.close({ silent: false });
     }
@@ -107,8 +161,67 @@ export async function render(options: RenderOptions) {
     throw new StudioError([`${failures.length} failed:`, ...failures.map((failure) => `  x ${failure}`)].join("\n"));
   }
   const copied = staged.passthrough.length;
-  console.log(`\nOK - ${written.length - copied} rendered + ${copied} copied through -> ${shown(out)}/`);
+  const previews = staged.previews.length;
+  console.log(
+    `\nOK - ${written.length - copied - previews} rendered + ${copied} copied through -> ${shown(out)}/` +
+      (previews > 0 ? `, ${previews} preview(s) -> ${shown(previewsOut)}/` : ""),
+  );
 }
+
+/**
+ * Tags the preview's transfer as sRGB's, where Remotion's BT.709 tags BT.709's. The takes' values
+ * are sRGB's, tagged sRGB in BT.709's primaries (the recorder relabels them), and Chrome composes
+ * the preview's frames in sRGB, so the frames hold sRGB values: tagged BT.709, a colour-managed
+ * player (the App Store's is AVFoundation's) would decode them on BT.709's curve and draw every
+ * mid-tone lighter than the app does. The matrix, the range and the primaries stay BT.709's.
+ *
+ * The tag is the conversion's, not the encoder option's: ffmpeg 7 encodes a frame with the colour
+ * its filters gave it, over `-color_trc`. So Remotion's conversion into BT.709 (zscale) is told
+ * the transfer is sRGB's on both sides, which converts nothing (measured: the same YUV, byte for
+ * byte, as from 709 to 709) and tags the frames sRGB.
+ *
+ * And pins the H.264 profile and level App Store Connect names, High at 4.0, where x264 would
+ * otherwise pick its own: on the encode, whichever step does it.
+ */
+const appStoreEncode: FfmpegOverrideFn = ({ args }) => {
+  const result = args.map((arg) =>
+    typeof arg === "string" && arg.startsWith("zscale=")
+      ? arg.replace("transferin=709", "transferin=iec61966-2-1").replace(/(:|^)transfer=709/, "$1transfer=iec61966-2-1")
+      : arg,
+  );
+  for (let index = 0; index < result.length - 1; index++) {
+    if (result[index] === "-color_trc:v") result[index + 1] = "iec61966-2-1";
+  }
+  const codec = result.findIndex((arg, index) => arg === "-c:v" && result[index + 1] === "libx264");
+  if (codec >= 0) result.splice(codec + 2, 0, "-profile:v", "high", "-level:v", "4.0");
+  return result;
+};
+
+/**
+ * The encode App Store Connect takes: H.264 High at level 4.0, 4:2:0 in BT.709, 10 to 12 Mbps, a
+ * constant 30 fps, and a stereo AAC track at 256 kbps and 48 kHz - silent until the delivered
+ * audio is laid under it, since App Store Connect refuses a preview with no audio track. Frames
+ * are handed to the encoder as PNG, losslessly.
+ *
+ * The rate is a one-pass target, and x264 spends less than it is given on footage this calm: 11
+ * Mbps came out at 10.1 on the iPhone and 9.9 on the iPad, 11.6 at 10.4 and 10.3. Asked for 11.8
+ * and held to 12 at most, it lands inside Apple's 10 to 12; `previewProblems` fails a preview
+ * that doesn't.
+ */
+const PREVIEW_ENCODE = {
+  codec: "h264",
+  imageFormat: "png",
+  pixelFormat: "yuv420p",
+  colorSpace: "bt709",
+  x264Preset: "slow",
+  videoBitrate: "11.8M",
+  encodingMaxRate: "12M",
+  encodingBufferSize: "24M",
+  audioCodec: "aac",
+  audioBitrate: "256k",
+  enforceAudioTrack: true,
+  ffmpegOverride: appStoreEncode,
+} as const;
 
 /** Every output must be exactly the size App Store Connect takes for its deck. */
 function checkSize(file: string, deck: Deck) {

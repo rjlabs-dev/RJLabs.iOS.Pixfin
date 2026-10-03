@@ -11,10 +11,10 @@
   },
   "preview": {
     "walked": "You walked.",
-    "grewUp": "It grew up.",
-    "newStage": "A new stage every few days",
-    "goalMet": "Hit today’s goal. It celebrates.",
-    "creatures": "32 creatures to raise",
+    "grewUp": "It **grew up.**",
+    "newStage": "A new stage\n**every few days**",
+    "goalMet": "Hit today’s goal.\n**It celebrates.**",
+    "creatures": "**32 creatures**\nto raise",
     "companion": { "app": "Onboarding", "key": "Onboarding.Concept.Tank.Headline" }
   }
 }

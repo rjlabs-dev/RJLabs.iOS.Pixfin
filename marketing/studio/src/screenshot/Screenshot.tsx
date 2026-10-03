@@ -2,11 +2,9 @@ import type React from "react";
 import { AbsoluteFill, Img, staticFile, useVideoConfig } from "remotion";
 import { capturePlacement, DeviceFrame, frameHeight } from "../devices/DeviceFrame";
 import type { DeviceFrameKind, ScreenshotProps } from "../types";
+import { DISPLAY_COLORS, FONT_STACK } from "../typography";
 import { Headline, type HeadlineStyle } from "./Headline";
 import { Breakout, type CaptureToCanvas, Cutout } from "./Lifted";
-
-/** System type, as on the device: SF on the Mac, with the system's own CJK fallbacks. */
-const FONT_STACK = `-apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif`;
 
 /**
  * Where the headline and the device sit, as shares of the canvas. The iPhone is whole on the
@@ -28,10 +26,9 @@ const LAYOUTS: Record<DeviceFrameKind, Layout> = {
   ipad: { fontSize: 0.074, textWidth: 0.84, deviceWidth: 0.74, deviceTop: 0.198 },
 };
 
-/** White headlines with one warm phrase, which carries against every blue of the water. */
+/** The set's display colours, and a soft shadow that lifts the headline off the water. */
 const HEADLINE_COLORS = {
-  color: "#FFFFFF",
-  highlight: "#FFD45E",
+  ...DISPLAY_COLORS,
   shadow: "0 0.03em 0.18em rgba(0, 0, 0, 0.28)",
 } as const;
 
