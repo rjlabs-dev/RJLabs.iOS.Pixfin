@@ -143,7 +143,15 @@ enum CreatureReactionAnimation {
     /// No SFX here: the tank plays the fart cue from its reducer's
     /// `simulation.activeReaction` onChange hook via SoundEffectService, keeping the
     /// scene free of audio / AppDependencies.
-    static func releaseFartBurst(from creature: SKSpriteNode, vent: TankScene.FartVent, in parent: SKNode) {
+    ///
+    /// Returns the plume, for a scene that runs it slower than it is configured to: the
+    /// tank, in a debug build's slow-motion take.
+    @discardableResult
+    static func releaseFartBurst(
+        from creature: SKSpriteNode,
+        vent: TankScene.FartVent,
+        in parent: SKNode
+    ) -> SKEmitterNode {
         let burst = makeFartBurst(vent: vent)
         let extent = creature.size
         let origin: CGPoint
@@ -163,6 +171,7 @@ enum CreatureReactionAnimation {
         parent.addChild(burst)
         let life = Double(burst.particleLifetime + burst.particleLifetimeRange) + 0.3
         burst.run(.sequence([.wait(forDuration: life), .removeFromParent()]))
+        return burst
     }
 
     /// The shove the creature takes as the gas expels: opposite to where the plume

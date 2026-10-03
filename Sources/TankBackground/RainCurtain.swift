@@ -349,6 +349,11 @@ final class RainCurtain {
             // the drop's own opacity, so a dissipating drop sheds less.
             trail.particleLifetime = CGFloat(s.duration) * Self.bubblePersistence
             trail.particleLifetimeRange = trail.particleLifetime * 0.15
+            #if DEBUG
+            // A take recorded in slow motion (`TimeScale`), where the scene's speed slows the
+            // fall: the wake slows with it. Its birth rate is set below, every frame.
+            trail.dilate(by: CGFloat(TimeScale.factor))
+            #endif
             body.addChild(trail)
 
             // Spread the drops evenly through the *cycle* rather than randomly,
@@ -364,7 +369,12 @@ final class RainCurtain {
             // that could drift apart. `moveBy` cannot do this at all: its timing
             // is linear, and a drop entering water is braked rather than falling
             // at a constant rate.
+            #if DEBUG
+            // Per second of slowed time in a slow-motion take, which the dilated wake runs on.
+            let baseRate = CGFloat(Self.bubblesPerFall) / CGFloat(s.duration) / CGFloat(TimeScale.factor)
+            #else
             let baseRate = CGFloat(Self.bubblesPerFall) / CGFloat(s.duration)
+            #endif
             let distance = s.distance
             let step: (SKNode, CGFloat) -> Void = { [weak body, weak bulb, weak trail] node, t in
                 // One `descent` drives both axes, which is what makes the path a
@@ -459,7 +469,13 @@ final class RainCurtain {
             return
         }
         let steps = Self.preRollSteps(phase: phase)
+        #if DEBUG
+        // The wake is dilated in a slow-motion take (`TimeScale`), so it is walked through the
+        // fall's slowed length.
+        let dt = duration * Double(phase) / Double(steps) * TimeScale.factor
+        #else
         let dt = duration * Double(phase) / Double(steps)
+        #endif
         for i in 0..<steps {
             // Position and shed rate at the start of this slice; the bubbles born
             // during it are deposited there. A left-hand sum, which is the same
@@ -518,6 +534,11 @@ final class RainCurtain {
         // the coverage budget bought spread over how long one bubble lasts. The
         // renderer solves the count; this only has to not contradict it.
         field.particleBirthRate = CGFloat(s.aerationCount) / CGFloat(Self.aerationLifetime)
+        #if DEBUG
+        // A take recorded in slow motion (`TimeScale`). Before the pre-roll below, which reads
+        // the dilated lifetime off the emitter.
+        field.dilate(by: CGFloat(TimeScale.factor))
+        #endif
         scene.addChild(field)
         // Run it forward before the first frame. An emitter starts empty and
         // fills over one lifetime, which here would read as the storm switching

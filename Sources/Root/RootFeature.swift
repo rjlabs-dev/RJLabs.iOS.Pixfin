@@ -203,6 +203,13 @@ public struct RootView: View {
         // scene. Reading `store.appearanceMode` here re-evaluates this on any
         // change written from Settings.
         .preferredColorScheme(preferredColorScheme)
+        #if DEBUG
+        // A take recorded in slow motion (`TimeScale`) slows the window's UIKit and
+        // Core Animation: pushes, presentations. Only the window, though: SwiftUI's
+        // animations are slowed on the screens a take shows, never from up here,
+        // where a transaction modifier above the tab view would take them away.
+        .timeScaledWindow()
+        #endif
     }
 
     #if DEBUG

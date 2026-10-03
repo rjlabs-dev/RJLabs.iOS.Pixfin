@@ -415,6 +415,12 @@ public enum UITestLaunchValue: String {
     /// before the take begins.
     case videoSteps = "uitest-video-steps"
 
+    /// How many times slower than real time the app runs, for a take recorded in slow motion
+    /// and sped back up: `8` is the App Store preview's. Read by `TimeScale`, and only under
+    /// `uiTestRun`, since the slowed clock it installs is a UI-test dependency; a value under 1,
+    /// or one that is not a number, runs the app at real time.
+    case timeScale = "uitest-time-scale"
+
     /// The `-<key> <value>` pair to append to `XCUIApplication.launchArguments` (test side).
     public func launchArguments(_ value: String) -> [String] { ["-\(rawValue)", value] }
 

@@ -197,7 +197,7 @@ public struct TankBackgroundView: View {
                         ) { context in
                             SurfaceShimmerView(
                                 depthFraction: depth,
-                                time: context.date.timeIntervalSince(Self.surfaceShimmerEpoch)
+                                time: WeatherClock.elapsed(at: context.date)
                             )
                         }
                     } else {
@@ -241,7 +241,7 @@ public struct TankBackgroundView: View {
                     .periodic(from: Self.surfaceShimmerEpoch, by: StormFlashView.tickInterval)
                 ) { context in
                     StormFlashView(
-                        time: context.date.timeIntervalSince(Self.surfaceShimmerEpoch)
+                        time: WeatherClock.elapsed(at: context.date)
                     )
                 }
                 .clipped(to: clip)

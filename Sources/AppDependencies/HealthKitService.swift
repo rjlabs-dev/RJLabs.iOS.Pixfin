@@ -402,6 +402,10 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     private static let walked = Mutex<[WalkedSteps]>([])
     private static let stepsRamp = Mutex<StepsRamp?>(nil)
     private static let curatedHistoryRequested = Mutex<Bool>(false)
+    #if DEBUG
+    /// How many times slower than real time the step climbs run (`slowDown(by:)`).
+    private static let timeScale = Mutex<Double>(1)
+    #endif
 
     /// A batch of steps the mock has walked, dated when it was written.
     ///
@@ -478,6 +482,27 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         curatedHistoryRequested.withLock { $0 = true }
     }
 
+    #if DEBUG
+    /// Dev seed - runs every step climb `factor` times slower than real time, for a take
+    /// recorded in slow motion: its wait, its climb and the pace it reports the count at, so
+    /// the count reaches the steps bar as it would at real time, in slowed time. `AppLaunch`
+    /// calls it with the take's time scale, which this target cannot read for itself, before
+    /// any seed schedules a climb.
+    public static func slowDown(by factor: Double) {
+        timeScale.withLock { $0 = max(1, factor) }
+    }
+    #endif
+
+    /// `duration` as long as it lasts in a slow-motion take (`slowDown(by:)`), and itself
+    /// otherwise.
+    private static func slowed(_ duration: Duration) -> Duration {
+        #if DEBUG
+        duration * timeScale.withLock { $0 }
+        #else
+        duration
+        #endif
+    }
+
     /// Delivers `count` as a SINGLE update `delay` from now - the way a walk taken while the app
     /// was closed arrives: one observer tick carrying the whole cumulative total, not a climb.
     ///
@@ -494,7 +519,12 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     public static func rampSteps(to target: Int, after delay: Duration, over duration: Duration) {
         let from = walkedSteps(since: .distantPast)
         stepsRamp.withLock {
-            $0 = StepsRamp(from: from, target: target, start: .now + delay, duration: duration)
+            $0 = StepsRamp(
+                from: from,
+                target: target,
+                start: .now + slowed(delay),
+                duration: slowed(duration)
+            )
         }
     }
 
@@ -606,13 +636,16 @@ public final class MockHealthKitService: HealthKitService, Sendable {
                 continuation.finish()
             }
         }
+        // Twenty updates a second: smooth enough for the count label, light on the reducer. As
+        // many in a second of slowed time when a take runs in slow motion, so the reducer is
+        // handed the same counts it would be at real time.
+        let interval = Self.slowed(.milliseconds(50))
         return AsyncStream { continuation in
             continuation.yield(current)
             let climb = Task {
                 let clock = ContinuousClock()
                 if ramp.start > clock.now { try? await clock.sleep(until: ramp.start) }
                 var last = current
-                // Twenty updates a second: smooth enough for the count label, light on the reducer.
                 while !Task.isCancelled {
                     let now = clock.now
                     let count = ramp.count(at: now)
@@ -622,7 +655,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
                         last = count
                     }
                     if now >= ramp.end { break }
-                    try? await clock.sleep(for: .milliseconds(50))
+                    try? await clock.sleep(for: interval)
                 }
                 continuation.finish()
             }

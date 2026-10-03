@@ -380,6 +380,12 @@ public struct GalleryListView: View {
         .sceneOverlayNavigationBarStyle()
         .sceneOverlayBackdrop(brightInLightMode: true)
         .onLoad { store.send(.onLoad) }
+        #if DEBUG
+        // A take recorded in slow motion (`TimeScale`) slows what animates here
+        // with everything else - here rather than above the tab view, where it
+        // would stop it animating.
+        .timeScaledAnimations()
+        #endif
     }
 }
 

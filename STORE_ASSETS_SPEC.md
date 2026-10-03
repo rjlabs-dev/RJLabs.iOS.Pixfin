@@ -13,7 +13,7 @@
 |   3 | Frames 1 and 2 designed                                               | 1, 2       | Built       |
 |   4 | Frames 3 to 5                                                         | 3          | Built       |
 |   5 | Frames 6 and 7                                                        | 3          | Built       |
-|   6 | Slow-motion capture mode in the app                                   | -          | Not started |
+|   6 | Slow-motion capture mode in the app                                   | -          | Built       |
 |   7 | The take recorder                                                     | 1, 6       | Not started |
 |   8 | The takes                                                             | 2, 7       | Not started |
 |   9 | The previews, silent                                                  | 3, 8       | Not started |
@@ -386,7 +386,7 @@ They are the design brief: the parts make every design call from them and the ru
 
 ## Part 6. Slow-motion capture mode in the app
 
-- **Status:** Not started.
+- **Status:** Built.
 - **Needs:** nothing.
 - **Job:** a DEBUG launch value, `-uitest-time-scale 8`, that runs everything the takes show eight times slower, in step, so the simulator's stalls vanish when the recording is sped back up.
 - **Why 8:** tested on 2026-10-03 with a betta completion take cut to 8.8 s at 30 fps. At normal speed it had 34 frozen frames, 4× slower 9, 8× slower 1, and that one was a real pause in the content. The simulator stalls for up to about 170 ms, more than one output frame at 4×. The user watched the 8× result and approved it; that build was thrown away, so these notes are what survives. It was measured on an iPhone simulator only: the iPad draws a bigger screen with more particles and may stall longer, so part 7's gate checks it, and the factor goes up for the iPad if it has to.
@@ -402,19 +402,45 @@ They are the design brief: the parts make every design call from them and the ru
 - **Decided:** DEBUG only; in Release the scale doesn't exist.
 - **Done when:** the existing `steps-completion` shot with `-uitest-video-species betta` and `-uitest-time-scale 8` plays everything eight times slower, in step, and a normal launch is unchanged.
 - **README to fix:** none.
+- **As built:**
+  - **Where things live.**
+    - **`Sources/SharedUI/TimeScale.swift`** (DEBUG): `TimeScale.factor`, read from `-uitest-time-scale` (`UITestLaunchValue.timeScale`) on a UI-test launch only, since the slowed clock is a UI-test dependency, and 1 for anything but a finite number of at least 1; `TimeScaledClock`, a continuous clock running `factor` times slower; `Animation.timeScaled`; `View.timeScaledAnimations()` and `View.timeScaledWindow()`, each no modifier at all at real time; and `SKEmitterNode.dilate(by:)`.
+    - **What slows each thing:**
+      - The reducers' timers sleep on `TimeScaledClock`, installed as `continuousClock` in `AppLaunch.prepareUITestDependencies`.
+      - The HealthKit mock: `MockHealthKitService.slowDown(by:)`, called there before any seed schedules a climb, stretches a climb's wait, its length and its poll (20 counts a second of slowed time), so the reducer is handed the counts it gets at real time. The video seed's 8 s hold and 3 s climb are 64 s and 24 s of wall time at 8×.
+      - SwiftUI: `timeScaledAnimations()` on `TankView` and `GalleryListView`, and the aura's three implicit loops paced where they are declared (`TankAuraView.paced`).
+      - UIKit and Core Animation: `timeScaledWindow()` on `RootView`, a probe view that sets its window's `layer.speed`.
+      - SpriteKit: `TankScene` and `TankParticleScene` run at `speed = 1 / factor` (the stage-up flourish, the reactions, a burst's lifetime, the storm's falling drops), `TankScene.update(_:)` divides the frame's timestamp by the factor before `frameDelta` clamps it (the swim, the far plane, the rest point's glide), and the particle scene's far-plane drift divides its elapsed time.
+      - Emitters: the driver dilates each ambient emitter as it is built, before it reads the profile, and divides the pace target; `TankScene` dilates the stage-up burst and the fart plume once their removal is scheduled in action time (`releaseFartBurst` now returns its plume), and the eel's crackle; `RainCurtain` dilates the wakes and the froth, divides the wakes' per-frame birth rate, and walks the pre-roll through the slowed fall.
+      - The weather: `WeatherClock.elapsed(at:)` divides by the factor, and `TankBackgroundView`'s shimmer and lightning read it now rather than their own copy of the sum (shipped code, the same value in Release). The thunder scheduled against them sleeps on the slowed clock, so it keeps in step too.
+    - **Left at real time,** since no take shows them: the onboarding tour's and the paywall's creatures (`CreatureShowcaseScene`, the carousel's crackle), and the SwiftUI animations of every sheet, cover and pushed screen. The Release build has none of it.
+  - **The root transaction, measured, reversed the plan.** In a standalone SwiftUI app on the iOS 27 simulator (a `TabView`, a `NavigationStack`, a `.linear(duration: 1)` change):
+    - A speed `.transaction` above the `TabView`, or on a `NavigationStack(path:)` with destinations, did not slow the screen inside, it took its animations away: every animated change snapped to its end. In the screen's own hosting graph it slowed `withAnimation` and `withTransaction` exactly eight times, 1 s to 8 s.
+    - An implicit `.animation(_:value:)` ran 1 s whatever sat above it: it sets its own animation after any modifier above it has run.
+    - A sheet presented from the screen and a screen pushed over it ran at 1 s, neither slowed nor snapped, unless their own content carried the modifier, and then at 8 s.
+    - The window's `layer.speed` at 1/8 took `UIView.animate` from 1 s to 8 s and left SwiftUI's animations at 1 s, so nothing slows twice. `-UIAnimationDragCoefficient 8` left SwiftUI at 1 s too.
+    - So `timeScaledAnimations()` goes on the root of each screen a take shows, never above a container, and the window carries UIKit's.
+  - **Checked:**
+    - The `steps-completion` shot with `-uitest-video-species betta`, on throwaway iPhone 18 Pro Max and iPad Pro 13-inch (M5) simulators (iOS 27, Dark), recorded with `xcrun simctl io <udid> recordVideo` at real time and at 8×, and on the iPad at 10× too. The slow takes were conformed with `setpts=(PTS-STARTPTS)/k,fps=30` and measured frame by frame against the real-time ones.
+      - **Frozen frames** (no change from the frame before, once the tank is up): 113 of 619 at real time on the iPhone, none of 715 at 8×, and none of 695 on a second 8× take.
+      - **In step:** the swim's period is 71 frames at real time and 72 at 8×; moving particles cover 1.0 and 0.96 px a frame at half size; the count reaches 40,000 71, 72 and 73 frames after the bar first moves (real time, then the two 8× takes); the stage-up ring is lit for 11 frames in each; the completion header settles in about 12 frames in each; and the aura's sparkles light on the same frames, its burst fading on the same curve. The two 8× takes repeat each other to the frame (the ring 81 frames after the climb starts, the header 118 and 119); at real time the archive came 0.2 s later after its stalls, 43 frames from the ring to the header against 37, about `StageTransition`'s 1.16 s.
+      - The window's layer speed read 0.125 under the scale, and the probe was absent at real time (a temporary log, removed).
+      - **The iPad needs more than 8.** Its stalls during the take ran to 282 ms (372 ms at real time), and five passed the 267 ms that 8× hides, each a repeated frame after the conform. At 10× the longest was 278 ms, under the 333 ms 10× hides. Part 7 now says so.
+    - `xcodebuild test` on the non-snapshot suites of the touched targets, 614 tests passing: TankBackgroundTests (TankParticleDriverTests, StaticParticleParityTests), CreatureSimulationTests, TankTests (StepsBarTravelTests, TankFeatureTests, TankNavigationStackFeatureTests), AppDependenciesTests, RootTests, GalleryTests (GalleryListFeatureTests, GalleryListNavigationStackFeatureTests) and SharedUITests (StormFlashTests, SurfaceShimmerTests, ThunderCueTests, UITestLaunchArgumentTests, ParticleEmitterFactoryTests). No tests added: capture tooling, DEBUG only. The app builds in Debug and Release with no warnings from the changed files.
 
 ## Part 7. The take recorder
 
 - **Status:** Not started.
 - **Needs:** parts 1 and 6.
-- **Job:** record any take on the iPhone and iPad simulators with no hands, at 8× slow motion, and conform it to clean 30 fps footage.
+- **Job:** record any take on the iPhone and iPad simulators with no hands, in slow motion (8× on the iPhone, 10× on the iPad: part 6 measured the iPad's stalls past what 8× hides), and conform it to clean 30 fps footage.
 - **Build,** in the studio, which fastlane will call (part 13), except the marks and the clap, which are the app's (capture mode only):
   - **Self-driving takes,** launched with `xcrun simctl launch --terminate-running-process <udid> app.rjlabs.pixfin.dev <arguments>`: the seed, the time scale, and `VideoLocale`'s language and region pair. No XCUITest: nothing gets tapped, and the accessibility loader is the one thing that times out in headless runs.
-  - **The simulators:** the Snapfile's iPhone and iPad, each booted; Dark (`xcrun simctl ui <udid> appearance dark`; part 2 found that on iOS 27 it reaches apps only after the simulator reboots, so set it before booting, or reboot after); the status bar overridden (`xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4`); the Debug build installed (`xcrun simctl install`; fastlane builds it from part 13, a path will do here). Xcode 27 has no Simulator app, so the simulators run headless.
+  - **The simulators:** the Snapfile's iPhone and iPad, each booted; Dark (`xcrun simctl ui <udid> appearance dark`; part 2 found that on iOS 27 it reaches apps only after the simulator reboots, and part 6 found `simctl ui` refuses a shut-down simulator, so set it once booted and reboot); the status bar overridden (`xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4`); the Debug build installed (`xcrun simctl install`; fastlane builds it from part 13, a path will do here). Xcode 27 has no Simulator app, so the simulators run headless.
   - **Recording:** `xcrun devicectl device capture screen-record --device <udid> --destination <file> --duration <s>` works on simulators (1320 × 2868 on the iPhone, 2064 × 2752 on the iPad, up to 120 fps; the user's iPhone 14 Pro Max refuses it). `xcrun simctl io <udid> recordVideo` is the fallback. `simctl`'s screenshots draw the Dynamic Island, where XCUITest's leave it out (part 2), so check whether a recording carries it.
+    - Part 6 recorded with `recordVideo` on booted headless iOS 27 simulators: it writes a frame only when the screen changes, about 60 a second over moving water, at the screen's own size, and its frames carry the Dynamic Island. A take's first frames can carry stray timestamps (0 s, 5.5 s, then a 27.6 s jump on one take), which the clap makes harmless.
   - **Marks:** in capture mode the app writes the moments the edit cuts on (launch, a stage-up starting, the completion, the cheer, the scroll) with wall-clock times into its own container, which the recorder reads through `xcrun simctl get_app_container`. A clap anchors them: the app opens on one solid-colour frame, logged as the first mark, and the recorder finds that frame in the video; every other mark is measured from it, so launch latency doesn't matter.
-  - **Conform:** `setpts=(PTS-STARTPTS)/8`, then `fps=30`, at full resolution for the edit.
-  - **A stall gate:** the water always moves, so a repeated frame in a tank shot is a stall. A take with one fails and is recorded again, up to a limit, and the run names the take and the time.
+  - **Conform:** `setpts=(PTS-STARTPTS)/k` with the take's factor, then `fps=30`, at full resolution for the edit.
+  - **A stall gate:** the water always moves, so a repeated frame in a tank shot is a stall. A take with one fails and is recorded again, up to a limit, and the run names the take and the time. Part 6 read stalls off the recording's own frame timestamps (`ffprobe -show_entries frame=pts_time`): a stall is a gap between them, and one longer than the factor times 33.3 ms is a repeated frame after the conform. A picture diff flagged slow-but-moving iPad frames as stills.
   - `fastlane/takes/` goes into `.gitignore`.
   - The recorder is a command beside `render` in `marketing/studio/cli/main.ts` (part 1), taking the same `--lang` and `--device` selectors.
 - **Done when:** the betta completion take records and conforms for en-US on both devices, passes the gate, and has its marks.
@@ -435,7 +461,7 @@ They are the design brief: the parts make every design call from them and the ru
 
 - **Build:**
   - `bubbles-day3` needs the goal cheer, which the takes switch off today: on for this take only. The cheer waits for the bar to rest and the stage-up to finish (README Features §3.7.3), which is the order the script wants. Its days before today can come from `MockHealthKitService.setWalks(_:)` (part 4), which seeds walking dated day by day, where every other write to the mock is dated now.
-  - The Gallery scrolls itself in capture mode, since an XCUITest swipe runs at real speed and can't be slowed. The iPad shows about eight columns, so check its scroll still has somewhere to go. On the iPhone the first screen holds the header, Freshwater and the Amazon's first row.
+  - The Gallery scrolls itself in capture mode, since an XCUITest swipe runs at real speed and can't be slowed. The iPad shows about eight columns, so check its scroll still has somewhere to go. On the iPhone the first screen holds the header, Freshwater and the Amazon's first row. Drive the scroll on the reducer's clock or with `withAnimation`: `GalleryListView` carries `timeScaledAnimations()` (part 6), so a transaction's animation slows there. Check that whatever else the scroll uses slows too.
   - Each take writes its marks (part 7).
 - **Left to this part:** the three creatures, picked from their sprites for the biggest change across one line.
 - **Done when:** all six takes record and pass the gate for en-US on both devices.

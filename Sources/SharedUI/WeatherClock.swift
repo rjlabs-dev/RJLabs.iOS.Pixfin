@@ -29,7 +29,15 @@ public enum WeatherClock {
     public static let epoch = Date()
 
     /// Seconds of weather elapsed at `date`.
+    ///
+    /// Slowed time in a debug build's slow-motion take (`TimeScale`), which is what keeps the
+    /// shimmer and the lightning in step with the rest of the scene there, and the thunder
+    /// scheduled against them, which sleeps on the slowed clock.
     public static func elapsed(at date: Date) -> Double {
+        #if DEBUG
+        date.timeIntervalSince(epoch) / TimeScale.factor
+        #else
         date.timeIntervalSince(epoch)
+        #endif
     }
 }

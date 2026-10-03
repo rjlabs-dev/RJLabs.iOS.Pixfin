@@ -299,6 +299,12 @@ final class TankParticleDriver {
                 let emitter = ParticleEmitterFactory.make(kind: config.kind)
                 if index < tints.count { emitter.particleColor = tints[index] }
                 if index < shapes.count { emitter.particleTexture = shapes[index] }
+                #if DEBUG
+                // A take recorded in slow motion (`TimeScale`). Before the profile below is
+                // read, so the whole of what the tick derives from it comes out slowed - the
+                // birth rate, the pace and the pre-roll - once the target pace is slowed too.
+                emitter.dilate(by: CGFloat(TimeScale.factor))
+                #endif
                 scene.addChild(emitter)
                 return emitter
             }
@@ -363,7 +369,14 @@ final class TankParticleDriver {
         // peaks at one end of the particle's life — never in the middle. Birth and
         // death are therefore the only two candidates worth measuring.
         let authoredPeak = max(particleBaseSpeed, terminal)
+        #if DEBUG
+        // Slowed with the profile it is measured against: the emitter was dilated when it was
+        // built, so its authored peak comes out `factor` times lower, and a full-speed target
+        // would scale it straight back up to real time.
+        let target = Self.standardSpeed * CGFloat(max(0, config.speed)) / CGFloat(TimeScale.factor)
+        #else
         let target = Self.standardSpeed * CGFloat(max(0, config.speed))
+        #endif
         let scale = authoredPeak > 0 ? target / authoredPeak : 0
 
         // Fill the scene edge to edge, and past it by the distance the field drifts

@@ -3454,6 +3454,12 @@ public struct TankView: View {
         .onAppear { store.send(.sceneVisibilityChanged(true)) }
         .onDisappear { store.send(.sceneVisibilityChanged(false)) }
         .onLoad { store.send(.onLoad) }
+        #if DEBUG
+        // A take recorded in slow motion (`TimeScale`) slows the bar's travel, the
+        // completion header's spring and the aura's entrance with everything else.
+        // Here rather than above the tab view, where it would stop them animating.
+        .timeScaledAnimations()
+        #endif
     }
 }
 

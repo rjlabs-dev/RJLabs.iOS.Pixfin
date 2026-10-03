@@ -216,6 +216,10 @@ final class TankScene: SKScene {
         // Cache the screenshot-pose flag once — a captured hero frame pins the creature to a
         // resting centered pose (see `applyCreature`) instead of a random swim phase.
         poseForScreenshot = UITestLaunchArgument.screenshotPose.isEnabled
+        // A take recorded in slow motion (`TimeScale`): every action - a stage-up's flourish,
+        // a reaction, a burst's lifetime - runs as much slower as the reducer timers that wait
+        // them out. The motion `update(_:)` drives and the emitters slow on their own.
+        speed = CGFloat(1 / TimeScale.factor)
         #endif
 
         // All three creature gestures are UIKit recognizers on the SKView
@@ -374,6 +378,12 @@ final class TankScene: SKScene {
     // MARK: - Per-frame update
 
     override func update(_ currentTime: TimeInterval) {
+        #if DEBUG
+        // Slow motion (`TimeScale`): the motion clocks count slowed time, the frame's timestamp
+        // over the factor. Scaled before `frameDelta` clamps it, so a stall the slow motion is
+        // there to hide moves the scene on by its own slowed length, in step with the rest.
+        let currentTime = currentTime / TimeScale.factor
+        #endif
         let delta = Self.frameDelta(from: lastUpdateTime, to: currentTime)
         lastUpdateTime = currentTime
         sceneClock += delta
@@ -771,11 +781,15 @@ final class TankScene: SKScene {
         let key = ElectricAuraKey(speciesID: species.id, reduceMotion: reduceMotion)
         if electricAuraKey != key {
             removeElectricAura()
-            electricAuraNode = Self.mountElectricAura(
+            let aura = Self.mountElectricAura(
                 reduceMotion: reduceMotion,
                 in: self,
                 inFrontOf: creatureNode
             )
+            #if DEBUG
+            aura.dilate(by: CGFloat(TimeScale.factor))
+            #endif
+            electricAuraNode = aura
             electricAuraKey = key
         }
 
@@ -1200,6 +1214,10 @@ final class TankScene: SKScene {
         // `CreatureReactionAnimation`, shared with `CreatureShowcaseScene`.
         if reaction == .fart {
             CreatureReactionAnimation.releaseFartBurst(from: creatureNode, vent: vent, in: self)
+                #if DEBUG
+                // After its removal is scheduled in action time, which this scene's speed slows.
+                .dilate(by: CGFloat(TimeScale.factor))
+                #endif
         }
         creatureNode.run(
             CreatureReactionAnimation.action(for: reaction, vent: vent),
@@ -1241,6 +1259,10 @@ final class TankScene: SKScene {
             tint: CreatureStageTransitionAnimation.tint(for: theme),
             swap: swap
         )
+        #if DEBUG
+        // After its removal is scheduled in action time, which this scene's speed slows.
+        flourish.burst.dilate(by: CGFloat(TimeScale.factor))
+        #endif
         transitionGlowNode = flourish.glow
         transitionBurstNode = flourish.burst
     }

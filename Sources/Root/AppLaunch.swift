@@ -170,7 +170,18 @@ public enum AppLaunch {
     /// rating prompt that shows nothing as well (`MockReviewPromptService`).
     private static func prepareUITestDependencies() {
         guard UITestLaunchArgument.uiTestRun.isEnabled else { return }
+        // A take recorded in slow motion (`TimeScale`): the mock's step climbs stretch with it,
+        // before any seed below schedules one.
+        if TimeScale.isSlowed {
+            MockHealthKitService.slowDown(by: TimeScale.factor)
+        }
         prepareDependencies {
+            // Slow motion again: every timer a reducer runs sleeps on this clock, so the bar's
+            // travel, a stage-up's hold and the celebration's beats last as much longer as the
+            // animations they wait out.
+            if TimeScale.isSlowed {
+                $0.continuousClock = TimeScaledClock(factor: TimeScale.factor)
+            }
             // Isolate appStorage to an ephemeral, wiped-each-run suite so preference writes
             // (`hasSeenOnboarding`, `soundEnabled`, the lifetime-steps cache) never leak into a
             // normal dev launch, which reads `UserDefaults.standard`. Mirrors the file-container
