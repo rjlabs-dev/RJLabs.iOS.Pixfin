@@ -9,6 +9,7 @@
   "scripts": {
     "studio": "node cli/main.ts studio",
     "render": "node cli/main.ts render",
+    "record": "node cli/main.ts record",
     "check": "node cli/main.ts check",
     "typecheck": "tsc --noEmit"
   },

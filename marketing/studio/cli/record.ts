@@ -1,0 +1,369 @@
+// Recording the takes: each take launched on each preview device's simulator in each locale,
+// filmed while the app runs in slow motion, checked for stalls, and sped back up into
+// fastlane/takes/<locale>/<deck>/<take>.mp4, with the moments it is cut on in <take>.json.
+//
+// Nothing gets tapped: a take is a state the app seeds and plays out by itself, so the app is
+// launched straight through simctl, with no UI test and none of the accessibility loading that
+// times out in headless runs.
+//
+// The app opens on the clap - its window solid magenta - and writes each moment the edit cuts on
+// into its own container as it happens, timed by the Mac's clock. The recorder finds the frame
+// that replaced the clap in the video, which is the app's `launch` mark, and measures every other
+// mark from it, so neither the launch's latency nor when the recording started ever matters.
+
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { type RecordedTake, type Take, TAKE_LAUNCH, takeLimit, TAKES, type TakeMoment } from "../src/takes.ts";
+import { type LaunchVocabulary, launchVocabulary, takeMarks, takeMarksFile, type VideoLocale, videoLocaleFor } from "./app.ts";
+import { conform, frameCount, frameTimes, gapsIn, longestHidden, revealTime, TAKE_FPS, videoInfo } from "./footage.ts";
+import { REPO } from "./paths.ts";
+import { type Deck, StudioError } from "./repo.ts";
+import {
+  container,
+  isRunning,
+  launch,
+  prepare,
+  reboot,
+  type Recording,
+  release,
+  type Simulator,
+  simulatorFor,
+  startRecording,
+  terminate,
+} from "./simulator.ts";
+
+/** The Debug build, where the build command in `appProblem` leaves it. */
+export const DEFAULT_APP = path.join(REPO, "build", "takes", "Build", "Products", "Debug-iphonesimulator", "Pixfin.app");
+
+export type RecordOptions = {
+  readonly locales: readonly string[];
+  readonly decks: readonly Deck[];
+  readonly takeQueries: readonly string[] | null;
+  readonly app: string;
+  /** The takes root: <locale>/<deck>/<take>.mp4 and .json. */
+  readonly out: string;
+  /** How many times a take is recorded before a stall in it fails the run. */
+  readonly attempts: number;
+};
+
+/** What the app writes into its marks file (`TakeMarks`): wall-clock times, and what it ran with. */
+type MarksDocument = {
+  readonly language?: string;
+  readonly locale: string;
+  readonly timeScale: number;
+  readonly marks: readonly { readonly mark: string; readonly time: number; readonly detail?: string }[];
+};
+
+const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** The takes a `--take` list names, by name, as loosely as the other selectors match. */
+export function selectTakes(queries: readonly string[] | null): Take[] {
+  if (queries === null) return [...TAKES];
+  const chosen = queries.map((query) => {
+    const match = TAKES.find((take) => normalize(take.name) === normalize(query));
+    if (!match) throw new StudioError(`Unknown take "${query}". Available: ${TAKES.map((take) => take.name).join(", ")}`);
+    return match;
+  });
+  return TAKES.filter((take) => chosen.includes(take));
+}
+
+/** What's wrong with the take table, read against what the app understands and writes. */
+export function takeProblems(vocabulary: LaunchVocabulary = launchVocabulary(), marks = takeMarks()): string[] {
+  const problems: string[] = [];
+  const names = new Set<string>();
+  for (const take of TAKES) {
+    const where = `take ${take.name}`;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(take.name)) problems.push(`${where}: a name is lowercase words joined by hyphens`);
+    if (names.has(take.name)) problems.push(`${where}: two takes share the name`);
+    names.add(take.name);
+    for (const [key, value] of Object.entries({ ...TAKE_LAUNCH, ...take.launch })) {
+      if (!vocabulary.keys.has(key)) problems.push(`${where}: the app has no launch key "${key}"`);
+      if (value.trim() === "") problems.push(`${where}: "${key}" has no value`);
+    }
+    const shot = take.launch["uitest-video-shot"];
+    if (shot !== undefined && !vocabulary.shots.has(shot)) {
+      problems.push(`${where}: the app has no video shot "${shot}" (it has ${[...vocabulary.shots].join(", ")})`);
+    }
+    if (!marks.has(take.until.mark)) {
+      problems.push(`${where}: the app writes no "${take.until.mark}" mark (it writes ${[...marks].join(", ")})`);
+    }
+    if (take.until.mark === "clap" || take.until.mark === "launch") {
+      problems.push(`${where}: a take runs until something after its launch`);
+    }
+    if (!(take.until.after >= 0)) problems.push(`${where}: until.after is seconds of the take, from 0`);
+    if (!(takeLimit(take) > 0)) problems.push(`${where}: limit is seconds of the take, more than 0`);
+  }
+  return problems;
+}
+
+/** Why the app at `app` can't record takes, or null. */
+function appProblem(app: string): string | null {
+  const plist = path.join(app, "Info.plist");
+  if (existsSync(plist) && plistValue(plist, "DTPlatformName") === "iphonesimulator") return null;
+  return [
+    `${shown(app)} isn't a simulator build of the app. Build the Debug app for the simulator with`,
+    `  xcodebuild -workspace RJLabs.iOS.Pixfin.xcworkspace -scheme Pixfin -configuration Debug \\`,
+    `    -destination 'generic/platform=iOS Simulator' -derivedDataPath build/takes build`,
+    `which leaves it at ${shown(DEFAULT_APP)}, or pass another with --app.`,
+  ].join("\n");
+}
+
+function plistValue(plist: string, key: string): string | undefined {
+  try {
+    return execFileSync("plutil", ["-extract", key, "raw", "-o", "-", plist], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return undefined;
+  }
+}
+
+/** The launch arguments of one take on one device in one locale. */
+function launchArguments(take: Take, timeScale: number, locale: VideoLocale): string[] {
+  const values = { ...TAKE_LAUNCH, ...take.launch, "uitest-time-scale": String(timeScale) };
+  return [
+    ...Object.entries(values).flatMap(([key, value]) => [`-${key}`, value]),
+    "-AppleLanguages", locale.language,
+    "-AppleLocale", locale.region,
+  ];
+}
+
+export async function record(options: RecordOptions) {
+  const { locales, out, attempts } = options;
+  const app = path.resolve(options.app);
+  const problem = appProblem(app);
+  if (problem) throw new StudioError(problem);
+  const vocabulary = launchVocabulary();
+  const problems = takeProblems(vocabulary);
+  if (problems.length > 0) {
+    throw new StudioError([`${problems.length} problem(s) with the takes:`, ...problems.map((line) => `  x ${line}`)].join("\n"));
+  }
+  const takes = selectTakes(options.takeQueries);
+  const decks = options.decks.filter((deck) => deck.preview !== undefined);
+  if (decks.length === 0) throw new StudioError("None of those decks has a preview, so none has takes.");
+  // Fail on a locale with no launch arguments before booting anything.
+  const videoLocales = new Map(locales.map((locale) => [locale, videoLocaleFor(locale, vocabulary)]));
+  const bundleID = plistValue(path.join(app, "Info.plist"), "CFBundleIdentifier");
+  if (!bundleID) throw new StudioError(`${app} has no bundle identifier.`);
+
+  console.log(`Recording ${takes.length} take(s) in ${locales.length} locale(s) on ${decks.map((deck) => deck.name).join(" and ")}`);
+  console.log(`  with ${shown(app)}, built ${statSync(app).mtime.toLocaleString()}`);
+  const written: string[] = [];
+
+  for (const deck of decks) {
+    const simulator = simulatorFor(deck);
+    const readying = Date.now();
+    const { bootedHere } = await prepare(simulator, app, bundleID);
+    console.log(`\n${deck.name}: ${simulator.name}, ${deck.preview?.timeScale}x slower (ready in ${seconds(readying)} s)`);
+    try {
+      for (const locale of locales) {
+        for (const take of takes) {
+          written.push(
+            await recordTake({
+              simulator,
+              bundleID,
+              deck,
+              locale,
+              videoLocale: videoLocales.get(locale) as VideoLocale,
+              take,
+              out,
+              attempts,
+            }),
+          );
+        }
+      }
+    } finally {
+      release(simulator, bundleID, bootedHere);
+    }
+  }
+  console.log(`\nOK - ${written.length} take(s) -> ${shown(out)}/`);
+}
+
+type TakeJob = {
+  readonly simulator: Simulator;
+  readonly bundleID: string;
+  readonly deck: Deck;
+  readonly locale: string;
+  readonly videoLocale: VideoLocale;
+  readonly take: Take;
+  readonly out: string;
+  readonly attempts: number;
+};
+
+/** Records one take until it has no stall, or fails the run once it has had its attempts. */
+async function recordTake(job: TakeJob): Promise<string> {
+  const { simulator, bundleID, deck, locale, videoLocale, take, out, attempts } = job;
+  const factor = deck.preview?.timeScale as number;
+  const label = `${locale}/${deck.name}/${take.name}`;
+  const folder = path.join(out, locale, deck.name);
+  const rawFolder = path.join(out, ".raw");
+  mkdirSync(folder, { recursive: true });
+  mkdirSync(rawFolder, { recursive: true });
+  const note = (line: string) => console.log(`    ${line}`);
+
+  for (let attempt = 1; ; attempt++) {
+    const started = Date.now();
+    terminate(simulator, bundleID);
+    // Found afresh each take: an install moves it.
+    const marksFile = path.join(container(simulator, bundleID), takeMarksFile());
+    rmSync(marksFile, { force: true });
+
+    const raw = path.join(rawFolder, `${locale}-${deck.name}-${take.name}`);
+    let recording: Recording;
+    try {
+      recording = await startRecording(simulator, raw, note);
+    } catch (error) {
+      // Whatever held the screen lets go of it when the simulator shuts down.
+      note(`${label}: ${(error as Error).message}. Booting ${simulator.name} again`);
+      reboot(simulator);
+      recording = await startRecording(simulator, raw, note);
+    }
+    let document: MarksDocument;
+    try {
+      const pid = launch(simulator, bundleID, launchArguments(take, factor, videoLocale));
+      document = await waitForTake(marksFile, take, factor, pid);
+    } catch (error) {
+      await recording.stop().catch(() => undefined);
+      terminate(simulator, bundleID);
+      rmSync(recording.file, { force: true });
+      throw new StudioError(`${label}: ${(error as Error).message}`);
+    }
+    await recording.stop();
+    terminate(simulator, bundleID);
+    const recorded = seconds(started);
+
+    // What the app ran with, as it says, against what the take asked for.
+    const ranWrong = [
+      document.timeScale !== factor && `ran ${document.timeScale}x slower, not ${factor}x`,
+      document.language !== videoLocale.code && `ran in "${document.language}", not "${videoLocale.code}"`,
+      document.locale !== videoLocale.region && `ran in the region ${document.locale}, not ${videoLocale.region}`,
+    ].filter((line): line is string => typeof line === "string");
+    if (ranWrong.length > 0) {
+      rmSync(recording.file, { force: true });
+      throw new StudioError(`${label}: the app ${ranWrong.join(", and ")}`);
+    }
+
+    const launchMark = document.marks.find((mark) => mark.mark === "launch") as MarksDocument["marks"][number];
+    const until = document.marks.find((mark) => mark.mark === take.until.mark && mark.time >= launchMark.time);
+    const duration = ((until?.time ?? launchMark.time) - launchMark.time) / factor + take.until.after;
+    const reveal = await revealTime(recording.file).catch((error: Error) => {
+      throw new StudioError(`${label}: ${error.message} (kept ${shown(recording.file)})`);
+    });
+
+    // The stall gate: no gap between frames a take frame can't hide.
+    const times = frameTimes(recording.file);
+    const end = reveal + duration * factor;
+    const gaps = gapsIn(times, reveal, end, factor);
+    const hidden = longestHidden(factor);
+    const longest = gaps.reduce((most, gap) => (gap.length > most.length ? gap : most));
+    const stalls = gaps.filter((gap) => gap.length > hidden);
+    const lastFrame = times.at(-1) ?? reveal;
+    if (stalls.length > 0) {
+      // A recording whose frames run out before the take does wasn't the app stalling: the
+      // recorder fell behind the screen, which simctl's does on the iPad's long takes.
+      const what =
+        lastFrame < end - hidden / 1000
+          ? `the recording stops ${((lastFrame - reveal) / factor).toFixed(2)} s into the take, short of its ${duration.toFixed(2)} s`
+          : `the app stalled: ${stalls.map((stall) => `${Math.round(stall.length)} ms at ${stall.at.toFixed(2)} s`).join(", ")}` +
+            ` (${Math.round(hidden)} ms is the most ${factor}x hides)`;
+      if (attempt < attempts) {
+        note(`${label}: ${what}. Recording again`);
+        rmSync(recording.file, { force: true });
+        continue;
+      }
+      throw new StudioError(
+        `${label}: every one of ${attempts} attempts failed; in the last, ${what}. Kept ${shown(recording.file)}.`,
+      );
+    }
+
+    // Written beside its final name and moved into place, so a take on disk is always whole.
+    const conforming = Date.now();
+    const video = path.join(folder, `${take.name}.mp4`);
+    const pending = path.join(folder, `.${take.name}.mp4`);
+    const info = videoInfo(recording.file);
+    conform({ raw: recording.file, out: pending, start: reveal, duration, factor, info });
+    const length = Math.round((frameCount(pending) / TAKE_FPS) * 1000) / 1000;
+    const moments: TakeMoment[] = document.marks
+      .filter((mark) => mark.time >= launchMark.time)
+      .map((mark) => ({
+        mark: mark.mark,
+        time: Math.round(((mark.time - launchMark.time) / factor) * 1000) / 1000,
+        ...(mark.detail !== undefined ? { detail: mark.detail } : {}),
+      }))
+      .filter((moment) => moment.time <= length);
+    const result: RecordedTake = {
+      take: take.name,
+      locale,
+      deck: deck.name,
+      size: [info.width, info.height],
+      fps: TAKE_FPS,
+      duration: length,
+      timeScale: factor,
+      marks: moments,
+    };
+    renameSync(pending, video);
+    writeFileSync(path.join(folder, `${take.name}.json`), `${JSON.stringify(result, null, 2)}\n`);
+    rmSync(recording.file, { force: true });
+    note(
+      `${label}: ${length.toFixed(2)} s, ${moments.map((moment) => `${moment.mark} ${moment.time.toFixed(2)}`).join(", ")}; ` +
+        `longest gap ${Math.round(longest.length)} ms at ${longest.at.toFixed(2)} s, of the ${Math.round(hidden)} ${factor}x hides` +
+        ` (recorded in ${recorded} s, conformed in ${seconds(conforming)} s${attempt > 1 ? `, attempt ${attempt}` : ""})`,
+    );
+    return video;
+  }
+}
+
+/** A path as the run prints it: from the repository when it is inside it. */
+const shown = (file: string) => (file.startsWith(`${REPO}${path.sep}`) ? path.relative(REPO, file) : file);
+
+/** Whole seconds since `since`, a `Date.now()`. */
+const seconds = (since: number) => Math.round((Date.now() - since) / 1000);
+
+/** The marks file, or null while the app hasn't written one. Written atomically, so always whole. */
+function readMarks(file: string): MarksDocument | null {
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as MarksDocument;
+  } catch {
+    return null;
+  }
+}
+
+const sleep = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+/**
+ * Waits for the take to play out: the clap to come down, the take's `until` mark, then `after`
+ * seconds of the take on top. Resolves with the marks the app wrote.
+ */
+async function waitForTake(file: string, take: Take, factor: number, pid: number): Promise<MarksDocument> {
+  const launchedAt = Date.now();
+  const find = (name: string, after = 0) => readMarks(file)?.marks.find((mark) => mark.mark === name && mark.time >= after);
+  const stillRunning = (when: string) => {
+    if (!isRunning(pid)) throw new StudioError(`the app quit ${when}`);
+  };
+
+  let launched = find("launch");
+  while (!launched) {
+    stillRunning("before the clap came down");
+    if (Date.now() - launchedAt > 60_000) {
+      throw new StudioError("the app wrote no marks within a minute of its launch: is it a Debug build with the take marks?");
+    }
+    await sleep(250);
+    launched = find("launch");
+  }
+
+  const deadline = launched.time * 1000 + (takeLimit(take) * factor + 30) * 1000;
+  let until = find(take.until.mark, launched.time);
+  while (!until) {
+    stillRunning(`${((Date.now() / 1000 - launched.time) / factor).toFixed(1)} s into the take`);
+    if (Date.now() > deadline) {
+      throw new StudioError(`no "${take.until.mark}" mark within ${takeLimit(take)} s of the take`);
+    }
+    await sleep(500);
+    until = find(take.until.mark, launched.time);
+  }
+
+  // The rest of the take, at the app's pace, and a second over for the recorder.
+  await sleep(Math.max(0, until.time * 1000 + (take.until.after * factor + 1) * 1000 - Date.now()));
+  stillRunning("before the take's end");
+  return readMarks(file) as MarksDocument;
+}

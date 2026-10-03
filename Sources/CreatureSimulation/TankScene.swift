@@ -526,6 +526,14 @@ final class TankScene: SKScene {
                 variantID: variantID
             )
             runStageTransition(texture: texture, baseSize: baseSize, theme: species.theme)
+            #if DEBUG
+            // A take for the App Store preview is cut on a stage-up starting. The completion
+            // bloom replays this flourish at the stage the creature is already at, which is no
+            // stage-up, so only a change of sprite counts.
+            if spriteChanged {
+                TakeMarks.record(.stageUp, detail: stage.id)
+            }
+            #endif
         } else if spriteChanged {
             // Instant swap - the initial appearance, a species change, or a
             // stage change with no matching transition (state restored

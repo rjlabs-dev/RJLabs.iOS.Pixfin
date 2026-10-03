@@ -13,8 +13,17 @@ export const CAPTURES = path.join(REPO, "fastlane", "screenshots");
  * root, as the lane lays them out, wherever that root is.
  */
 export const waterRoot = (captures: string) => path.join(path.dirname(captures), "water");
-/** The Snapfile, which owns the locales. */
+/** The Snapfile, which owns the locales and the simulators. */
 export const SNAPFILE = path.join(REPO, "fastlane", "Snapfile");
+/**
+ * Where `npm run record` files the takes: <locale>/<deck>/<take>.mp4, with the marks the preview
+ * is cut on beside each, <take>.json. Regenerable and ignored.
+ */
+export const TAKES_ROOT = path.join(REPO, "fastlane", "takes");
+/** The app's launch vocabulary: every launch key, the video shots and each language's arguments. */
+export const LAUNCH_VOCABULARY = path.join(REPO, "Sources", "SharedUI", "UITestLaunchArgument.swift");
+/** The marks the app writes while a take is recorded, and where it writes them. */
+export const TAKE_MARKS_SOURCE = path.join(REPO, "Sources", "SharedUI", "TakeMarks.swift");
 /** The app's creature art: <species>/<species>-<stage>.imageset. */
 export const CREATURE_ART = path.join(REPO, "Packages", "CreatureArt", "Sources", "CreatureArt", "Resources", "Assets.xcassets");
 /** A Swift package target's asset catalog: artwork the app draws a surface with. */

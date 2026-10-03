@@ -3459,6 +3459,11 @@ public struct TankView: View {
         // completion header's spring and the aura's entrance with everything else.
         // Here rather than above the tab view, where it would stop them animating.
         .timeScaledAnimations()
+        // A take for the App Store preview is cut on the day's goal being cheered,
+        // which is when the cheered day is written: in the turn that starts the loop.
+        .onChange(of: store.dailyWalkCheeredDay) { _, _ in
+            TakeMarks.record(.cheer)
+        }
         #endif
     }
 }
@@ -4110,6 +4115,10 @@ struct CompletedTankContent: View {
             // completed screen keeps it at scene center (≈ the completed band's
             // center, since the top / bottom chrome are roughly balanced).
             store.send(.simulation(.bandCenterChanged(nil)))
+            #if DEBUG
+            // A take for the App Store preview cuts to "Tank complete!" here.
+            TakeMarks.record(.complete)
+            #endif
         }
     }
 }

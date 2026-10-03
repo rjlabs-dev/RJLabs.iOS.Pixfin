@@ -327,7 +327,14 @@ public enum UITestLaunchArgument: String {
     // MARK: - Marketing video capture (fastlane clips)
 
     // The marketing-video seeds are NOT here — they carry a value (which species, which shot)
-    // rather than mere presence, so they live in `UITestLaunchValue` below.
+    // rather than mere presence, so they live in `UITestLaunchValue` below. The one flag here is
+    // the take recorder's own, which says how the launch is filmed rather than what it shows.
+
+    /// The launch is being recorded as a take for the App Store preview, by the studio's take
+    /// recorder rather than a test: the app opens on the clap - its window solid magenta for a
+    /// moment - and writes the moments the edit cuts on into its own container (`TakeMarks`),
+    /// timed from the clap coming down. Read only under `uiTestRun`.
+    case recordTake = "uitest-record-take"
 
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
@@ -492,11 +499,13 @@ public enum VideoShot: String, CaseIterable, Sendable {
     /// Only the species a take actually stars need an entry; anything else falls back to the
     /// pet name its species suggests (`Species.defaultCompanionName`), localized. "Sunny" matches
     /// the dev gallery roster's clownfish, so a clownfish
-    /// take never introduces a second name for the creature the gallery already shows.
+    /// take never introduces a second name for the creature the gallery already shows, and
+    /// "Bubbles" is the betta the App Store screenshots raise, the App Store preview's star.
     public static func creatureName(for speciesID: String) -> String? {
         switch speciesID {
         case "goldfish":      return "Goldie"
         case "clownfish":     return "Sunny"
+        case "betta":         return "Bubbles"
         case "river-dolphin": return "Pinky"
         default:              return nil
         }

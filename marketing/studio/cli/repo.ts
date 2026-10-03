@@ -8,28 +8,39 @@ export const FRAME_FILE = /^\d{2}_[^/]+\.png$/;
 
 export class StudioError extends Error {}
 
+/** A Snapfile list, `name([...])`: its quoted strings, its comments dropped. */
+function snapfileList(name: string): string[] {
+  const source = readFileSync(SNAPFILE, "utf8");
+  const block = new RegExp(`^${name}\\(\\[([\\s\\S]*?)\\]\\)`, "m").exec(source)?.[1];
+  if (block === undefined) throw new StudioError(`Couldn't read ${name}([...]) from ${SNAPFILE}.`);
+  const items = block
+    .split("\n")
+    .map((line) => line.replace(/#.*$/, ""))
+    .flatMap((line) => [...line.matchAll(/"([^"]+)"/g)].map((match) => match[1] as string));
+  if (items.length === 0) throw new StudioError(`fastlane/Snapfile's ${name}([...]) is empty.`);
+  return items;
+}
+
 /**
  * The Snapfile's `languages([...])`, parsed rather than restated: they are App Store
  * Connect's own locale codes, the folder names everything downstream is filed under.
  */
-export function snapfileLocales(): string[] {
-  const source = readFileSync(SNAPFILE, "utf8");
-  const block = /^languages\(\[([\s\S]*?)\]\)/m.exec(source)?.[1];
-  if (block === undefined) throw new StudioError(`Couldn't read languages([...]) from ${SNAPFILE}.`);
-  const locales = block
-    .split("\n")
-    .map((line) => line.replace(/#.*$/, ""))
-    .flatMap((line) => [...line.matchAll(/"([^"]+)"/g)].map((match) => match[1] as string));
-  if (locales.length === 0) throw new StudioError(`fastlane/Snapfile's languages([...]) is empty.`);
-  return locales;
-}
+export const snapfileLocales = (): string[] => snapfileList("languages");
+
+/** The Snapfile's `devices([...])`: the simulators, by name, that the screenshots and takes are made on. */
+export const snapfileDevices = (): string[] => snapfileList("devices");
 
 export type Deck = {
   readonly name: string;
   readonly screenshot: readonly [number, number];
   /** null for a deck copied through untouched. */
   readonly frame: DeviceFrameKind | null;
-  readonly preview?: { readonly size: readonly [number, number]; readonly set: string };
+  readonly preview?: {
+    readonly size: readonly [number, number];
+    readonly set: string;
+    /** How many times slower than real time the app runs while the preview's takes are recorded. */
+    readonly timeScale: number;
+  };
 };
 
 /** The studio's device table, in its own order. */
@@ -44,6 +55,10 @@ export function loadDecks(): Deck[] {
     }
     if (deck.frame !== null && deck.frame !== "iphone" && deck.frame !== "ipad") {
       throw new StudioError(`devices.json: ${name} names an unknown frame "${String(deck.frame)}".`);
+    }
+    const timeScale = deck.preview?.timeScale;
+    if (deck.preview && !(typeof timeScale === "number" && Number.isFinite(timeScale) && timeScale >= 1)) {
+      throw new StudioError(`devices.json: ${name}'s preview needs a timeScale of at least 1.`);
     }
     return { name, ...deck };
   });

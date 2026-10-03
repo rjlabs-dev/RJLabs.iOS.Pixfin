@@ -1,15 +1,15 @@
 {
-  "_comment": "The studio's device table: each deck the store takes, keyed by the deck folder fastlane files captures into (fastlane/screenshots/<locale>/<deck>/), with the pixel size App Store Connect accepts for its screenshots and the device frame the studio draws the capture in. A deck with no frame is copied through untouched. `preview` is the App Preview video for that device: its pixel size and the App Store Connect set it uploads into, which deliver reads from the token in the preview's filename. This file owns the store sizes; fastlane reads them from here.",
+  "_comment": "The studio's device table: each deck the store takes, keyed by the deck folder fastlane files captures into (fastlane/screenshots/<locale>/<deck>/), with the pixel size App Store Connect accepts for its screenshots and the device frame the studio draws the capture in. A deck with no frame is copied through untouched. `preview` is the App Preview video for that device: its pixel size and the App Store Connect set it uploads into, which deliver reads from the token in the preview's filename, and the time scale its takes are recorded at - how many times slower than real time the app runs on that device's simulator, enough to hide its stalls once the recording is sped back up (the iPad's run longer than the iPhone's, so it runs slower). This file owns the store sizes; fastlane reads them from here.",
   "decks": {
     "iPhone": {
       "screenshot": [1320, 2868],
       "frame": "iphone",
-      "preview": { "size": [886, 1920], "set": "IPHONE_67" }
+      "preview": { "size": [886, 1920], "set": "IPHONE_67", "timeScale": 8 }
     },
     "iPad": {
       "screenshot": [2064, 2752],
       "frame": "ipad",
-      "preview": { "size": [1200, 1600], "set": "IPAD_PRO_3GEN_129" }
+      "preview": { "size": [1200, 1600], "set": "IPAD_PRO_3GEN_129", "timeScale": 10 }
     },
     "watch": {
       "screenshot": [422, 514],

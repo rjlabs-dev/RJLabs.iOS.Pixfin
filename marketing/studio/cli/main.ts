@@ -2,22 +2,28 @@
 //
 //   npm run studio                     Stage every capture on disk, then open Remotion Studio on it.
 //   npm run render -- [selectors]      Render screenshots into out/<locale>/<deck>/NN_Name.png.
-//   npm run check                      Check every locale's copy and what every design asks for.
+//   npm run record -- [selectors]      Record the preview's takes into fastlane/takes/<locale>/<deck>/.
+//   npm run check                      Check every locale's copy, what every design asks for, and the takes.
 //
 // Selectors, as the fastlane lanes take them, each a comma-separated list:
 //   --lang en-US,ja       a locale by its App Store Connect code or its language half
 //   --device iPhone       a deck from devices.json
 //   --frame 01,Walk       a frame by its number, its label or its name
+//   --take bubbles-complete  a take by its name (record)
 // and for render: --jobs N (stills at a time, default 4), --src DIR (the captures, default
 // fastlane/screenshots, with the water beside it in fastlane/water), --out DIR (default
-// marketing/studio/out). Anything after `studio` that isn't a selector goes to Remotion
-// Studio (--port 3001, --no-open).
+// marketing/studio/out). For record: --app PATH (the Debug simulator build, default
+// build/takes/Build/Products/Debug-iphonesimulator/Pixfin.app), --attempts N (how often a take
+// that stalls is recorded again, default 3), --out DIR (default fastlane/takes). Anything after
+// `studio` that isn't a selector goes to Remotion Studio (--port 3001, --no-open).
 
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { SCREENSHOT_DESIGNS } from "../src/designs.ts";
+import { TAKES } from "../src/takes.ts";
 import { loadCopy } from "./copy.ts";
-import { CAPTURES, OUT, REPO, STAGE, STUDIO } from "./paths.ts";
+import { CAPTURES, OUT, REPO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
+import { DEFAULT_APP, record, takeProblems } from "./record.ts";
 import { render } from "./render.ts";
 import { loadDecks, localesIn, snapfileLocales, StudioError } from "./repo.ts";
 import { selectDecks, selectLocales, splitList } from "./select.ts";
@@ -29,7 +35,7 @@ function parse(argv: string[]): { command: string | undefined; flags: Flags; res
   const [command, ...args] = argv;
   const flags: Flags = new Map();
   const rest: string[] = [];
-  const known = new Set(["lang", "device", "frame", "jobs", "src", "out"]);
+  const known = new Set(["lang", "device", "frame", "take", "jobs", "src", "out", "app", "attempts"]);
   for (let index = 0; index < args.length; index++) {
     const arg = args[index] as string;
     const match = /^--([a-z-]+)(?:=(.*))?$/.exec(arg);
@@ -104,15 +110,38 @@ async function main() {
       for (const design of SCREENSHOT_DESIGNS) {
         problems.push(...designProblems(design).map((problem) => `${design.frame}: ${problem}`));
       }
+      // The takes, against the launch keys, the shots and the marks the app's sources declare.
+      problems.push(...takeProblems());
       if (problems.length > 0) {
         throw new StudioError([`${problems.length} problem(s):`, ...problems.map((problem) => `  x ${problem}`)].join("\n"));
       }
-      console.log(`OK - copy for ${locales.length} locale(s) and ${SCREENSHOT_DESIGNS.length} design(s).`);
+      console.log(`OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s) and ${TAKES.length} take(s).`);
+      return;
+    }
+
+    case "record": {
+      if (rest.length > 0) throw new StudioError(`Unknown option(s) for record: ${rest.join(" ")}`);
+      if (frameQueries !== null) throw new StudioError("record takes --take, not --frame.");
+      const attempts = Number.parseInt(text(flags, "attempts") ?? "3", 10);
+      if (!Number.isInteger(attempts) || attempts < 1) throw new StudioError("--attempts takes a whole number from 1.");
+      // Every deck with a preview unless --device names some; naming one with none is an error.
+      const unfilmed = text(flags, "device") === undefined ? [] : decks.filter((deck) => deck.preview === undefined);
+      if (unfilmed.length > 0) {
+        throw new StudioError(`${unfilmed.map((deck) => deck.name).join(" and ")} has no preview, so no takes.`);
+      }
+      await record({
+        locales,
+        decks: decks.filter((deck) => deck.preview !== undefined),
+        takeQueries: splitList(text(flags, "take")),
+        app: text(flags, "app") ?? DEFAULT_APP,
+        out: path.resolve(text(flags, "out") ?? TAKES_ROOT),
+        attempts,
+      });
       return;
     }
 
     default:
-      throw new StudioError("Usage: node cli/main.ts studio|render|check [--lang ...] [--device ...] [--frame ...]");
+      throw new StudioError("Usage: node cli/main.ts studio|render|record|check [--lang ...] [--device ...] [--frame ...] [--take ...]");
   }
 }
 

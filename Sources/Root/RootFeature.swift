@@ -209,6 +209,9 @@ public struct RootView: View {
         // animations are slowed on the screens a take shows, never from up here,
         // where a transaction modifier above the tab view would take them away.
         .timeScaledWindow()
+        // A take for the App Store preview opens on the clap, over everything, so the
+        // recorder can time the marks the app writes against the video.
+        .takeClap()
         #endif
     }
 
