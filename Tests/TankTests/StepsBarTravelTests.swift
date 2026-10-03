@@ -12,14 +12,25 @@ struct StepsBarTravelTests {
 
     /// Tank #1's budget over the goldfish's 4-segment bar: one segment is 10,000 steps.
     private static func duration(_ distance: Double, budget: Int = 40_000, segments: Int = 4) -> Double {
-        let travel = StepsBarTravel(
-            secondsPerStep: StepsBarTravel.secondsPerStep(
-                distance: distance,
-                stepBudget: budget,
-                segmentsPerBar: segments
-            )
+        var travel = StepsBarTravel()
+        return travel.setOffLeg(
+            from: 0,
+            to: distance,
+            toward: distance,
+            stepBudget: budget,
+            segmentsPerBar: segments
         )
-        return travel.legDuration(from: 0, to: distance)
+    }
+
+    /// Sets the next leg of `travel` off on tank #1's goldfish, toward the live count `target`,
+    /// and returns how long it takes.
+    private static func leg(
+        of travel: inout StepsBarTravel,
+        from: Double,
+        to stop: Double,
+        toward target: Double
+    ) -> Double {
+        travel.setOffLeg(from: from, to: stop, toward: target, stepBudget: 40_000, segmentsPerBar: 4)
     }
 
     /// Where the bar stops next on a tank #1 goldfish over a five-keyframe journey: growth
@@ -84,34 +95,71 @@ struct StepsBarTravelTests {
     /// The floor is spent across the whole travel, never per leg: a short delivery that
     /// crosses a line takes the floor in total, split by distance - not the floor once for
     /// the few steps before the line and again for the few after it.
+    ///
+    /// The pace is worked out again at the line, and with the live count holding still it
+    /// comes out the same: what is left of the floor over what is left of the distance.
     @Test("a floored travel keeps one pace across its legs")
     func flooredTravelKeepsOnePace() {
-        let travel = StepsBarTravel(
-            secondsPerStep: StepsBarTravel.secondsPerStep(
-                distance: 120,
-                stepBudget: 40_000,
-                segmentsPerBar: 4
-            )
-        )
+        var travel = StepsBarTravel()
         // 9,950 → 10,070 across the 10,000 line: 50 steps, then 70.
-        let first = travel.legDuration(from: 9_950, to: 10_000)
-        let second = travel.legDuration(from: 10_000, to: 10_070)
+        let first = Self.leg(of: &travel, from: 9_950, to: 10_000, toward: 10_070)
+        let second = Self.leg(of: &travel, from: 10_000, to: 10_070, toward: 10_070)
         #expect(Self.isClose(first + second, StepsBarTravel.minimumSeconds))
         #expect(Self.isClose(first / second, 50.0 / 70.0))
+    }
+
+    /// The crawl a marketing take caught. A travel that sets off on a single step spends the
+    /// whole floor on it - half a second for one step - and the pace used to be fixed there,
+    /// so a walk landing while that step was in flight went at half a second a step too:
+    /// 5,000 steps took over forty minutes. Paced again at the stop, the walk goes at a
+    /// segment's own pace.
+    @Test("a walk landing behind a single step goes at its own pace, not the step's")
+    func walkLandingBehindAStepGoesAtItsOwnPace() {
+        var travel = StepsBarTravel()
+        let step = Self.leg(of: &travel, from: 1_000, to: 1_001, toward: 1_001)
+        #expect(Self.isClose(step, StepsBarTravel.minimumSeconds))
+
+        // Half a segment, in half a segment's beat.
+        let walk = Self.leg(of: &travel, from: 1_001, to: 6_001, toward: 6_001)
+        #expect(Self.isClose(walk, StepsBarTravel.segmentSeconds / 2))
+    }
+
+    /// The floor belongs to a travel, not to a delivery. Deliveries landing one behind
+    /// another are charged the half second once, and every leg after it goes at a segment's
+    /// pace rather than buying the floor again.
+    @Test("the floor is spent once, not again on every delivery")
+    func floorIsSpentOnce() {
+        var travel = StepsBarTravel()
+        let first = Self.leg(of: &travel, from: 1_000, to: 1_100, toward: 1_100)
+        #expect(Self.isClose(first, StepsBarTravel.minimumSeconds))
+
+        // A hundred more steps: a hundredth of a segment, so a fiftieth of a second.
+        let second = Self.leg(of: &travel, from: 1_100, to: 1_200, toward: 1_200)
+        #expect(Self.isClose(second, StepsBarTravel.segmentSeconds / 100))
+    }
+
+    /// A delivery landing before the floor is spent is charged only what is left of it,
+    /// spread across the distance it adds - so the whole travel still spends the floor, and
+    /// no more.
+    @Test("what is left of the floor is spread across a walk landing mid-travel")
+    func floorLeftIsSpreadAcrossALateWalk() {
+        var travel = StepsBarTravel()
+        // 9,900 → 10,100, stopping at the 10,000 line: half the distance, so half the floor.
+        let first = Self.leg(of: &travel, from: 9_900, to: 10_000, toward: 10_100)
+        #expect(Self.isClose(first, StepsBarTravel.minimumSeconds / 2))
+
+        // Five hundred more land while the bar is on its way to the line.
+        let second = Self.leg(of: &travel, from: 10_000, to: 10_600, toward: 10_600)
+        #expect(Self.isClose(first + second, StepsBarTravel.minimumSeconds))
     }
 
     /// Health samples can be deleted, and the creature follows its bar down. Travelling down
     /// beats cutting down, at the pace travelling up has.
     @Test("a backwards travel takes the forward pace")
     func backwardsTravelTakesTheForwardPace() {
-        let travel = StepsBarTravel(
-            secondsPerStep: StepsBarTravel.secondsPerStep(
-                distance: 10_000,
-                stepBudget: 40_000,
-                segmentsPerBar: 4
-            )
-        )
-        #expect(Self.isClose(travel.legDuration(from: 20_000, to: 10_000), StepsBarTravel.segmentSeconds))
+        var travel = StepsBarTravel()
+        let down = Self.leg(of: &travel, from: 20_000, to: 10_000, toward: 10_000)
+        #expect(Self.isClose(down, StepsBarTravel.segmentSeconds))
     }
 
     // MARK: - Stops

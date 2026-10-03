@@ -1649,6 +1649,83 @@ struct TankFeatureTests {
         await store.finish()
     }
 
+    /// The crawl a marketing take caught on the `steps-completion` shot, whose climb opens on
+    /// a step or two. The travel those steps set off was paced to spend the whole half-second
+    /// floor on them - half a second a step - and the pace was fixed for the rest of the
+    /// travel, so the walk landing behind them went at it too: the bar crawled at a few steps
+    /// a second while the live count reached the top, and the stage-up and the completion
+    /// waiting there never played.
+    ///
+    /// Each leg is now paced from the distance still to go and charged only what is left of
+    /// the floor. The floor is spent on the first step, and the walk behind it goes at a
+    /// segment's own pace: half a segment in a second, where the first step's pace would have
+    /// taken over forty minutes.
+    @Test("a walk landing behind a single step arrives at its own pace, not the step's crawl")
+    func walkLandingMidTravelArrivesAtItsOwnPace() async {
+        let steps = Shared<Int>(value: 1_000)
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeStepsShared: steps,
+            continuousClock: clock,
+            configureState: { state in
+                state.isSceneVisible = true
+                // The rendering inputs every action pushes down, pushed once up front so the
+                // diffs below are the travel's own. Nothing here moves them: the walk crosses
+                // no line, so the creature and the water stay as they are.
+                let tank = state.currentTank
+                state.simulation.reduce(
+                    tank: tank,
+                    growthSegment: 0,
+                    stepsSegment: 0,
+                    journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
+                    reduceMotion: false
+                )
+            }
+        )
+        // A segment's own pace: tank #1's 40,000 steps over the goldfish's four segments.
+        let pace = StepsBarTravel.segmentSeconds / 10_000
+
+        // One step. The travel sets off to spend the whole floor on it.
+        steps.withLock { $0 = 1_001 }
+        await store.send(.progression(.stepsChanged)) {
+            $0.stepsBarTravel = StepsBarTravel(
+                phase: .moving,
+                secondsPerStep: StepsBarTravel.minimumSeconds,
+                movingSeconds: StepsBarTravel.minimumSeconds
+            )
+            $0.$daysActive.withLock { _ = $0.insert(DayKey(Self.fixedNow)) }
+        }
+        await store.receive(\.stepsBarLegStarted) {
+            $0.displayedStepDelta = 1_001
+        }
+
+        // The walk behind it lands while that step is still travelling. The leg in flight
+        // carries on, and the walk is picked up at its stop.
+        steps.withLock { $0 = 6_001 }
+        await store.send(.progression(.stepsChanged))
+
+        // At the stop the floor is spent, so the walk goes at a segment's pace.
+        await clock.advance(by: .seconds(StepsBarTravel.minimumSeconds))
+        await store.receive(\.stepsBarLegFinished) {
+            $0.stepsBarTravel = StepsBarTravel(
+                phase: .moving,
+                secondsPerStep: pace,
+                movingSeconds: StepsBarTravel.minimumSeconds + 5_000 * pace
+            )
+        }
+        await store.receive(\.stepsBarLegStarted) {
+            $0.displayedStepDelta = 6_001
+        }
+
+        // Half a segment, in a second, and the bar is there.
+        await clock.advance(by: .seconds(5_000 * pace))
+        await store.receive(\.stepsBarLegFinished) {
+            $0.stepsBarTravel = nil
+        }
+        await store.finish()
+    }
+
     /// The report this travel was rebuilt for, reduced to one line: the bar used to run
     /// straight through a stage's line with the stage-up racing along behind it. It now
     /// fills to the line, stops, and waits there while the creature changes, and only sets
@@ -2903,8 +2980,8 @@ struct TankFeatureTests {
     /// leg's duration is a pace times a distance and the pace is a division: recomputed
     /// another way it can disagree in the last bit, and a clock advanced a hair short of the
     /// leg's sleep leaves the leg unfinished and the test waiting on an action that never
-    /// comes. Call it right after receiving the leg's `stepsBarLegStarted`, so the travel it
-    /// reads is the one that timed the leg.
+    /// comes. Call it right after receiving the leg's `stepsBarLegStarted`, so the pace it
+    /// reads is the one that leg set off at: the travel paces every leg afresh.
     fileprivate static func advanceLeg(
         of store: TestStoreOf<TankFeature>,
         clock: TestClock<Duration>,

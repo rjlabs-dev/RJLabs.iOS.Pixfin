@@ -53,17 +53,36 @@ public struct StepsBarTravel: Equatable, Sendable {
 
     public var phase: Phase
 
-    /// The pace of this travel, fixed when it set off: `secondsPerStep(distance:...)`.
+    /// The pace of the leg in flight, in seconds per step: set as each leg sets off
+    /// (`setOffLeg(from:to:toward:stepBudget:segmentsPerBar:)`), from the distance the
+    /// travel still has to cover.
     ///
-    /// Fixed rather than re-derived per leg, so a travel keeps one speed from line to
-    /// line. A delivery landing mid-travel extends the journey at the pace it already
-    /// had, which is the pace of a walk, and a walk does not speed up because more of it
-    /// arrived.
-    public let secondsPerStep: Double
+    /// **Re-derived at every stop, and that is a reversal.** It used to be fixed when the
+    /// travel set off, on the reasoning that a delivery landing mid-travel extends a walk,
+    /// and a walk does not speed up because more of it arrived. What that missed is the
+    /// floor. A travel setting off on a step or two is paced to spend `minimumSeconds` on
+    /// them - half a second a step - and the walk landing behind them was then travelled at
+    /// that pace too. A marketing take caught it: a 5,000-step climb whose first delivery
+    /// was a step or two crawled at about four steps a second, and the stage-up and the
+    /// completion waiting at the top never played.
+    ///
+    /// Re-derived, a travel whose live count holds still keeps the pace it set off at - what
+    /// is left of the floor over what is left of the distance is the same pace at every
+    /// stop - and one whose live count has moved on goes at the pace of the distance it now
+    /// has.
+    public private(set) var secondsPerStep: Double
 
-    public init(phase: Phase = .moving, secondsPerStep: Double) {
+    /// How long this travel has spent moving the bar: every leg it has set off, in full.
+    ///
+    /// What the floor is charged against, so it is spent once per travel. Counted when a
+    /// leg sets off rather than when it arrives, which comes to the same thing: a leg that
+    /// never arrives belongs to a travel that was halted, and a halted travel is discarded.
+    public private(set) var movingSeconds: Double
+
+    public init(phase: Phase = .moving, secondsPerStep: Double = 0, movingSeconds: Double = 0) {
         self.phase = phase
         self.secondsPerStep = secondsPerStep
+        self.movingSeconds = movingSeconds
     }
 
     /// Whether the travel is waiting on a transformation rather than moving the bar.
@@ -93,10 +112,17 @@ public struct StepsBarTravel: Equatable, Sendable {
     ///
     /// Spent across the whole travel rather than per leg, by slowing the pace: a floor per
     /// leg would crawl across the few steps left before a line and then snap back to speed
-    /// after it.
+    /// after it. And spent once: `movingSeconds` keeps count, so a delivery landing
+    /// mid-travel is charged whatever is left of the floor rather than half a second of its
+    /// own.
     public static let minimumSeconds: Double = 0.5
 
-    /// The pace for a travel setting off across `distance` steps, in seconds per step.
+    /// The pace, in seconds per step, for a travel `distance` steps from the live count that
+    /// still owes `floorSeconds` of moving: a segment's own pace, or slower where that would
+    /// not spend the floor.
+    ///
+    /// `floorSeconds` is the whole `minimumSeconds` for a travel setting off, and whatever
+    /// its legs have not spent of it at each stop after that.
     ///
     /// Distance is measured in *segments* rather than steps so the pace means the same
     /// thing on every tank: a tank #3's 60,000-step budget is walked no faster than a
@@ -111,6 +137,7 @@ public struct StepsBarTravel: Equatable, Sendable {
     /// the one that has the most to show.
     public static func secondsPerStep(
         distance: Double,
+        floorSeconds: Double = StepsBarTravel.minimumSeconds,
         stepBudget: Int,
         segmentsPerBar: Int
     ) -> Double {
@@ -118,10 +145,39 @@ public struct StepsBarTravel: Equatable, Sendable {
         let stepsPerSegment = Double(stepBudget) / Double(max(1, segmentsPerBar))
         let pace = segmentSeconds / stepsPerSegment
         guard distance > 0 else { return pace }
-        return max(pace, minimumSeconds / distance)
+        return max(pace, floorSeconds / distance)
     }
 
-    /// How long a leg from `from` to `to` takes at this travel's pace.
+    /// Sets a leg off from `from` to `stop`, on the way to the live count `target`, and
+    /// returns how long it takes.
+    ///
+    /// Paced here, at every stop, from the distance to the live count as it stands now - so
+    /// a walk that landed while the last leg was in flight goes at its own pace - and
+    /// charged only what this travel has not yet spent of the floor.
+    ///
+    /// The leg in flight is never re-paced, and does not need to be: it runs either at a
+    /// segment's pace, which nothing beats, or slower only to spend what is left of the
+    /// floor. So however a walk arrives, the floor holds it back by half a second at most.
+    public mutating func setOffLeg(
+        from: Double,
+        to stop: Double,
+        toward target: Double,
+        stepBudget: Int,
+        segmentsPerBar: Int
+    ) -> Double {
+        secondsPerStep = Self.secondsPerStep(
+            distance: abs(target - from),
+            floorSeconds: max(0, Self.minimumSeconds - movingSeconds),
+            stepBudget: stepBudget,
+            segmentsPerBar: segmentsPerBar
+        )
+        let duration = legDuration(from: from, to: stop)
+        movingSeconds += duration
+        phase = .moving
+        return duration
+    }
+
+    /// How long a leg from `from` to `to` takes at the pace of the leg in flight.
     public func legDuration(from: Double, to: Double) -> Double {
         abs(to - from) * secondsPerStep
     }

@@ -1934,10 +1934,12 @@ extension TankFeature {
     /// completion - only the drawing waits.
     ///
     /// A travel already running is left alone: it reads the live count afresh at every
-    /// stop, so a delivery landing mid-way simply extends it. A completed tank sets off
-    /// nothing - its bar is not on the screen to travel - and nor does a tank the drawn
-    /// count does not describe: the reconcile snaps that one, because a held number from a
-    /// previous tank is staleness rather than anticipation.
+    /// stop, and paces its next leg from it there, so a delivery landing mid-way simply
+    /// extends it - at the pace of the distance it now has, not the pace the first
+    /// delivery set. A completed tank sets off nothing - its bar is not on the screen to
+    /// travel - and nor does a tank the drawn count does not describe: the reconcile snaps
+    /// that one, because a held number from a previous tank is staleness rather than
+    /// anticipation.
     private func syncStepsBar(state: inout State) -> Effect<Action> {
         guard state.canAnimateScene else { return haltStepsBar(state: &state) }
         guard
@@ -1947,13 +1949,7 @@ extension TankFeature {
             state.displayedTankID == tank.id,
             state.drawnTankLags
         else { return .none }
-        state.stepsBarTravel = StepsBarTravel(
-            secondsPerStep: StepsBarTravel.secondsPerStep(
-                distance: abs(Double(state.progression.creditedStepDelta) - state.displayedStepDelta),
-                stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
-                segmentsPerBar: tank.growthSegmentsPerBar
-            )
-        )
+        state.stepsBarTravel = StepsBarTravel()
         return advanceStepsBarTravel(state: &state)
     }
 
@@ -1972,11 +1968,11 @@ extension TankFeature {
     ///     the bar stopped at its milestone while the creature changes, which is the
     ///     whole point of the travel. A line with nothing owed - a stage the user has
     ///     already watched, walked back up after the count came down - is simply drawn.
-    ///  4. **The bar sets off for its next stop**, or, once it is at the live count with
-    ///     the creature caught up, the travel ends and a completion held for it goes
-    ///     ahead.
+    ///  4. **The bar sets off for its next stop**, paced from the live count it has just
+    ///     re-read, or, once it is at the live count with the creature caught up, the
+    ///     travel ends and a completion held for it goes ahead.
     private func advanceStepsBarTravel(state: inout State) -> Effect<Action> {
-        guard let travel = state.stepsBarTravel else { return .none }
+        guard var travel = state.stepsBarTravel else { return .none }
         // A tank archived by another path meanwhile - the launch reconcile - has no bar on
         // screen to carry anywhere, and a completion held for this travel has already
         // happened; a replaced tank is the reconcile's to snap.
@@ -2028,15 +2024,25 @@ extension TankFeature {
 
         let target = Double(state.progression.creditedStepDelta)
         guard drawn != target else { return finishStepsBarTravel(state: &state) }
+        let stepBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
         let stop = StepsBarTravel.nextStop(
             from: drawn,
             toward: target,
-            stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
+            stepBudget: stepBudget,
             growthSegments: tank.growthSegmentsPerBar,
             sceneSegments: tank.stepsSegmentsPerBar
         )
-        let duration = travel.legDuration(from: drawn, to: stop)
-        state.stepsBarTravel?.phase = .moving
+        // Paced here rather than when the travel set off: a walk that landed while the last
+        // leg was in flight is part of `target` now, and goes at its own pace instead of the
+        // one a delivery of a step or two would have fixed for the whole travel.
+        let duration = travel.setOffLeg(
+            from: drawn,
+            to: stop,
+            toward: target,
+            stepBudget: stepBudget,
+            segmentsPerBar: tank.growthSegmentsPerBar
+        )
+        state.stepsBarTravel = travel
         // Linear, so the bar fills at one steady pace, the way steps arrive. The leg's end
         // lands in the reducer at once and SwiftUI walks the drawn bar there; the sleep is
         // what tells the travel the bar has actually arrived.
