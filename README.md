@@ -5555,6 +5555,8 @@ This guide is the source of truth for TCA conventions in Pixfin. Update it whene
 >
 > **What lives in the separate `RJLabs.Marketing.Pixfin` repo:** the live links and social accounts (`@pixfin.app` on both TikTok and Instagram), and the creator-outreach method — the sourcing filter, the pitch template and its style rules. That is all of it; references read **Marketing repo §N**.
 >
+> **Being replaced:** both capture routes are moving into one Pixfin-specific tool, `marketing/studio/`, which also makes the App Preview video. It is built part by part from the temporary `STORE_ASSETS_SPEC.md`, which wins where it and this part disagree; until its fastlane cutover, the lanes below run as described.
+>
 
 ---
 
