@@ -9,7 +9,7 @@
 |   # | Part                                                                  | Needs      | Status      |
 | --: | --------------------------------------------------------------------- | ---------- | ----------- |
 |   1 | The studio, and one screenshot through it                             | -          | Built       |
-|   2 | Capture plumbing, and frames 1 and 2 captured                         | -          | Not started |
+|   2 | Capture plumbing, and frames 1 and 2 captured                         | -          | Built       |
 |   3 | Frames 1 and 2 designed                                               | 1, 2       | Not started |
 |   4 | Frames 3 to 5                                                         | 3          | Not started |
 |   5 | Frames 6 and 7                                                        | 3          | Not started |
@@ -75,7 +75,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 |   # | Frame          | Headline (highlight in bold)              | In the phone                                 | Zoom-out                                                                                              | Background                                   |
 | --: | -------------- | ----------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 |   1 | `01_Walk`      | Every walk / **grows your fish**          | Bubbles' tank: sub-adult, Day 4              | The steps panel: bar, "Day 4 · Sub-adult", today's ring. Bubbles also swims out past the phone's edge | Bubbles' own freshwater, light rays, bubbles |
-|   2 | `02_Collect`   | Raise and collect / **32 real creatures** | The Gallery, 12 of 32 collected              | Three tiles popping out (proposed: dolphin, octopus, firefly)                                         | The Gallery's Open Water blue                |
+|   2 | `02_Collect`   | Raise and collect / **32 real creatures** | The Gallery, 12 of 32 collected              | Three tiles popping out: the river dolphin, the river stingray and the betta                          | The Gallery's Open Water blue                |
 |   3 | `03_GrowUp`    | From hatchling / **to fully grown**       | "Tank complete!" for Bubbles                 | The Progress tab's Your companion card: each stage with its date, "Bubbles grew up in 5 days"         | Bubbles' water                               |
 |   4 | `04_Plan`      | Walk a little more / **every week**       | The Progress tab, the plan                   | The Goals met card with the week's rings                                                              | Calm teal                                    |
 |   5 | `05_NoStreaks` | Miss a day? / **Lose nothing.**           | Onboarding's "Pixfin works differently" page | Its row: "No streaks. Miss a day and lose nothing."                                                   | Firefly Dusk purple                          |
@@ -108,7 +108,7 @@ They are the design brief: the parts make every design call from them and the ru
 - **Not appshot.** `~/Desktop/appshot-main` (a Remotion template) mocks the app's UI in JSX, which Pixfin can't use. At most borrow a primitive or two and its render flags (`--codec h264 --crf 18 --pixel-format yuv420p --color-space bt709`).
 - **Only what these assets need:** a device frame with a capture in it, a two-line headline with a highlight, a zoom-out (a region of a capture, enlarged, masked, shadowed), a creature sprite breaking the frame (frame 1), the app's water behind it all, and a preview timeline cut on marks with captions and a slot for the delivered audio. Nothing else.
 - **Device frames:** screenshots-studio's own, moved in from compose.mjs, which ports them: the iPhone's gold bezel (`mockup.png`, now `marketing/studio/src/devices/iphone-bezel.png`, 1022 × 2082, with its measured screen opening, `PHONE_SCREEN`) and the iPad frame it draws in code (a dark rounded body, 770 × 1000, the screen inset 4% across and 2.8% down). No other frames, and nothing downloaded.
-- **Inputs:** stills from `fastlane screenshots` (`fastlane/screenshots/<locale>/<deck>/NN_Name.png`, with a regions file beside each from part 2), and takes from the recorder (`fastlane/takes/<locale>/<take>.mp4` with their marks, part 7). Both are regenerable and stay ignored.
+- **Inputs:** stills from `fastlane screenshots` (`fastlane/screenshots/<locale>/<deck>/NN_Name.png`, with its regions file `NN_Name.json` beside it and any second screens in `NN_Name/`), the water behind each screenshot (`fastlane/water/<deck>/NN_Name.png`, one a device, not a locale), all from part 2, and takes from the recorder (`fastlane/takes/<locale>/<take>.mp4` with their marks, part 7). Both are regenerable and stay ignored.
 - **Outputs:** `marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png`, the paths `metadata` already stages from, and `marketing/previews/<locale>/IPHONE_67-01_Preview.mp4` and `IPAD_PRO_3GEN_129-01_Preview.mp4` (deliver picks each preview's set from that token in its filename); both regenerable and ignored. Until part 13 switches them over, the studio renders into its own ignored `marketing/studio/out/`, so the live pipeline keeps working.
 - **Copy:** `marketing/studio/copy/<locale>.json`, each screenshot's headline with its highlight marked, and each preview caption. A caption that repeats the app's own words may quote the app's string by key, so it stays word for word what the app says (*"Walk more. Grow a companion."* is the tour's first headline).
 - **One command line,** with the selectors the lanes already use: locales, devices, frames, and the preview.
@@ -176,7 +176,7 @@ They are the design brief: the parts make every design call from them and the ru
 
 ## Part 2. Capture plumbing, and frames 1 and 2 captured
 
-- **Status:** Not started.
+- **Status:** Built.
 - **Needs:** nothing.
 - **Job:** the capture side every frame needs, proven on the two frames that matter most.
 - **Build:**
@@ -191,6 +191,68 @@ They are the design brief: the parts make every design call from them and the ru
 - **Left to this part:** whether frame 2's three tiles can all be on the Gallery's first screen. The grid runs in biome order (Freshwater, Amazon, Tropical Reef, Satoyama, Deep Sea), so the octopus and the firefly sit low; if they can't, pick three that can.
 - **Done when:** an en-US capture on both devices leaves frames 1 and 2 with their regions, the backgrounds, and the watch frame as before.
 - **README to fix:** none.
+- **As built:**
+  - **Where things live.**
+    - **The suite**, `PixfinUITests/ScreenshotUITests.swift`: `testScreenshot01Walk`, `testScreenshot02Collect` and `testScreenshot08WatchGlance`, and the three helpers a frame's test calls after its `snapshot(_:)`: `recordRegions(of:_:)`, `capturePart(_:of:regions:)` (unused until parts 4 and 5) and `captureWater(_:)`. The tests for 01_Hero to 07_WidgetAndWatch are gone.
+    - **The seeds**, in `Sources/Root/AppLaunch.swift`: `-uitest-screenshot-walk` and `-uitest-screenshot-collect` (`UITestLaunchArgument.screenshotWalk` and `.screenshotCollect`), with `walkTank`, `walkSteps` and `screenshotCollection(now:calendar:)` beside them. The old frames' seeds stay, and share one tank builder with the new one (`screenshotTank`).
+    - **The water**, `Sources/GlanceShowcase/WaterShowcaseView.swift` (DEBUG): `RootView` swaps the whole app for it when `-uitest-screenshot-water <frame>` names one (`UITestLaunchValue.screenshotWater`). The vocabulary is `ScreenshotWater` in `Sources/SharedUI/UITestLaunchArgument.swift`, one case per frame, each raw value the frame's name. What each frame's water draws is `AppLaunch.screenshotWater(_:)`, beside the seeds.
+    - **The scenes that belong to no journey** (Still Water, Open Water, Kelp Garden) are defined once, in `Sources/SharedUI/AmbientScene.swift`: their stops, particles and light rays. The app's Still Water, Gallery and Encyclopedia backgrounds and the glance backdrop draw from it, so a screenshot's water can't drift from the screen in its phone. Shipped code, behaviour unchanged: each case is what its screen spelled out before, and `SceneGradients.stillWater`, a second copy, went.
+    - **The creature's frame.** SpriteKit draws the creature and the accessibility tree can't see into the scene, so while `screenshotPose` holds it still, `TankScene` reports where it draws it and `CreatureSimulationView` lays an invisible element over that frame (`AccessibilityID.Tank.creature`, DEBUG, and only while posed).
+    - **The lane**, `fastlane/Fastfile`: `file_capture_extras!` (new), and `organize_screenshots!` and `prune_retired_screenshots!` taught about what sits beside a frame. `dark_mode(true)` in `fastlane/Snapfile`, and `fastlane/water` in `.gitignore`.
+  - **What a capture run leaves,** all ignored and regenerable:
+
+    ```
+    fastlane/screenshots/<locale>/<deck>/01_Walk.png         the capture
+    fastlane/screenshots/<locale>/<deck>/01_Walk.json        its regions
+    fastlane/screenshots/<locale>/<deck>/03_GrowUp/card.png  a second screen, with card.json (parts 4 and 5)
+    fastlane/water/<deck>/01_Walk.png                        the water behind the frame
+    ```
+
+    A second screen goes in a folder named after its frame, never beside the frame's PNG: every `NN_*.png` directly in a deck is a frame to the upload, the prune and the studio (`framesIn`), and a folder is none of those. A part is never a `snapshot(...)` call, so `screenshot_test_index` keeps one test to one frame. Re-capturing a frame drops its old regions and parts, and pruning a retired frame takes its PNG, its `.json` and its folder.
+  - **How they get there.** The suite writes them to `~/Library/Caches/tools.fastlane/pixfin/`, reached through `SIMULATOR_HOST_HOME` as SnapshotHelper reaches its own folder, beside snapshot's `screenshots/` rather than in it, since snapshot copies only PNGs and empties that folder after every pass:
+
+    ```
+    pixfin/<language>/<device>-01_Walk.json
+    pixfin/<language>/<device>-03_GrowUp+card.png    and +card.json
+    pixfin/water/<device>-01_Walk.png
+    ```
+
+    The language is snapshot's folder name (its `locale.txt` when it was given a locale, its language otherwise), and the device is the simulator's name, snapshot's own prefix. The lane empties the folder before capturing, and `file_capture_extras!` files everything once the run is done and removes it. Outside a fastlane run there is no language, and the suite writes nothing.
+  - **The regions file** holds every frame in points from the screen's top left, with the screen's size in points, so the studio scales by the PNG's own width (3× on the iPhone, 2× on the iPad). Each region names the accessibility id it was read from:
+
+    ```json
+    {
+      "regions": {
+        "stepsBar": { "element": "tank.bar.steps", "x": 37.7, "y": 744, "width": 366.3, "height": 36 }
+      },
+      "screen": { "width": 440, "height": 956 }
+    }
+    ```
+
+    - **01_Walk:** `creature` (the posed betta), `name` (the name button), `dayLine` ("Day 4 · Sub-adult", the label that carries `Tank.root`), `stepsBar` and `dailyWalk`. The steps panel the zoom-out cuts has no id of its own: it is `stepsBar` and `dailyWalk` together, grown by the glass panel's 16 pt padding.
+    - **02_Collect:** `tile1` to `tile3`, the river dolphin, the river stingray and the betta (`gallery.cell.<species>`), each the tile's square with its caption under it.
+    - **Read from one snapshot of the accessibility tree,** after the capture. Asking element by element cost 3 to 6 s apiece on these screens, 69 s and 135 s a test, on every pass of every language; one snapshot brings each test to about half a minute, its water capture included.
+  - **The water** is the app's own, drawn as a still by `WaterShowcaseView` from the share cards' pieces: the gradient with its hue shift, the light rays, a storm's surface, and `StaticParticleField` at the still-frame density. Not `ShareWaterBackdrop` itself, which washes and thins the bands a card writes on. Full screen, with no status bar or system overlays, in the simulators' Dark, and with a seeded scatter, so the same picture every run. It is captured once a device per run rather than once a locale: `captureWater` skips a frame's water when an earlier pass on that device has it, and every run starts on an empty cache, so it takes its own. It comes out at the capture's own size, which is the store size on both decks.
+    - **01_Walk's** is Bubbles' journey, `freshwater-drift`, at the keyframe the seeded tank draws, found by `WatchTankSnapshot.glanceWater`, the rule the widget and the watch use, so the water behind the phone is the water in it. The app's twilight light shafts go over it: Freshwater's journey has none of its own, and a background is a wide field of water under a headline, which reads flat without the depth the creature gives the tank. They are the shafts the Gallery and the Encyclopedia draw (`LightRays.twilight`), so nothing outside the phone is invented.
+    - **02_Collect's** is the Gallery's Open Water, shafts and bubbles, as the Gallery draws it.
+  - **Frame 1's seed:** Bubbles the betta on Day 4 of tank #1 (started three days ago at 08:30), 34,420 of 40,000 steps: past the sub-adult line at 30,000 and a day's goal from mature. Today's walk reads the curated week, so it shows "Today 6,968 / 6,400", "Goal met" and "Keep it up and Bubbles finishes growing tomorrow." ("tomorrow" doesn't date the capture, as a weekday would). Four days active, sound on.
+  - **Frame 2's seed:** `screenshotCollection`, 14 tanks raised back to back up to yesterday: 12 species from all five biomes, with Bubbles' betta as tank #1, so the preview's star is in the collection it shows, and the clownfish and the goldfish raised twice, so two cells carry a ×2 badge (a grid of ones looks staged). The header reads 12 / 32 species, 1 / 5 habitats (Freshwater), "Closest Tropical Reef · 4 to go", 14 creatures raised and 111 days active. No tank runs.
+  - **The three tiles are the river dolphin, the river stingray and Bubbles' betta,** the call this part was left. The octopus and the firefly can't be on the iPhone's first screen, which holds the header, Freshwater and the Amazon's first row; the reef and Satoyama are further down. Of that screen's collected tiles (goldfish, betta, guppy, stingray, dolphin) these three are three kinds of animal, a mammal, a ray and a fish, where three fish would only say "fish", and the betta ties frame 2 to frame 1. The test fails if a tile isn't whole above the tab bar (on the iPad, whose tab bar sits at the top, above the screen's bottom edge).
+  - **Opening the Gallery:** the test waits for the theme step the app opens on, then `openTab` finds the tab by its id on the iPad, whose tab bar sits at the top and carries the tab items' ids (`tabBars` finds no Gallery button there), and by its position on the iPhone, whose tab bar carries none.
+  - **"Bubbles" is the betta's alone now.** The dev roster's jellyfish, and the old completed-tank seed's, is Luna, a moon jellyfish's name. `GalleryEntrySnapshotTests` keeps the name Bubbles in its own fixture, so its recorded baseline stays valid.
+  - **Dark:** `dark_mode(true)` writes each simulator's appearance while it is shut down, before snapshot boots it. On iOS 27, `xcrun simctl ui <udid> appearance dark` on a booted simulator reached apps only after a reboot, which part 7 needs to know.
+  - **Xcode 27 has no Simulator app** (Device Hub took its place), so the lane's `open -a Simulator` ended the run before it captured anything. The lane now opens it only when the active Xcode has one, and snapshot's own open (`headless(false)`) only prints its error. Headless iOS 27 simulators ran every pass without the AX-loaded timeout.
+  - **snapshot runs a pass again when its xcodebuild ends with anything but a test failure** (exit 65), up to 20 times, whatever `number_of_retries` says: it takes any other exit for a failing simulator. Seen once here: after a failed test, an iPad pass's xcodebuild sat on "Resolve Package Graph" for four minutes, was stopped, and snapshot ran the pass again.
+  - **The iPad captures carry two things of iPadOS 27's own:** the app's name in the status bar (the Debug build's "Pixfin Dev") beside the run's real date, which `simctl` can't override, and a window's resize arc in the bottom-right corner. Part 12 now says so; the water has neither.
+  - **Captures leave out the Dynamic Island.** `XCUIScreen.main.screenshot()`, which SnapshotHelper and the suite's own captures use, draws the screen without it; `xcrun simctl io screenshot` draws it. Part 7 records through `simctl` and `devicectl`, so it should look.
+  - **The stand-in is gone** from `designs.ts`: `01_Walk` renders from its own capture. The `standIn` field stays, for a frame designed ahead of its capture.
+  - **Checked:**
+    - `fastlane screenshots lang:en-US`, run twice, the second time on the final code: on both devices it leaves `01_Walk` and `02_Collect` with their regions, the four water captures, and `watch/01_Glance.png` at 422 × 514 as before, with snapshot's table green on both. The first run also pruned the old frames from every language's decks: 135 files, 01_Hero to 07_WidgetAndWatch and the older 06_Stats and watch 02_LogWater.
+    - Every region, drawn over its capture, lands on its element on both devices, and every capture and every water is Dark.
+    - The organizer, against a fake run in a scratch tree: regions filed beside their frame, parts into its folder, a re-captured frame's stale regions and parts dropped, a retired frame's PNG, regions and folder pruned, the water filed by device, and the cache emptied.
+    - `npm run render -- --lang en-US --device iPhone --frame 01` renders `01_Walk` from its own capture. `npm run typecheck` passes, and `npm run check` lists only the eight copy files part 11 writes.
+    - The unit tests of the targets the part touches: SharedUITests, TankBackgroundTests, GalleryTests, EncyclopediaTests, AppDependenciesTests, CreatureSimulationTests, RootTests and WidgetsTests, 633 of 634 passing, the one failure a test of the iPad mockup's button geometry, which nothing the part changed reaches. GalleryEntrySnapshotTests passes against its recorded baselines; the other snapshot suites weren't run, since a run records any baseline it finds missing. The AllTests plan itself doesn't build at this commit, on stale test files the part didn't touch. The app builds in Release.
+    - A pass runs the three tests in 65 to 77 s.
 
 ## Part 3. Frames 1 and 2 designed
 
@@ -199,10 +261,10 @@ They are the design brief: the parts make every design call from them and the ru
 - **Job:** the two screenshots that sit beside the video in search, for en-US iPhone.
 - **Build:**
   - **The zoom-out:** a region cut from the capture, enlarged, with a rounded mask and a soft shadow, overlapping the phone's edge (Cal AI's `IMG_0634.PNG` is the reference).
-  - **Frame 1:** the steps panel as the zoom-out, and Bubbles swimming out past the phone: the sub-adult betta from `Packages/CreatureArt`, drawn larger than in the phone and centred where the regions file puts the creature, so it covers the fish in the phone and breaks the frame's edge.
-  - **Frame 2:** three gallery tiles popping out of the grid.
-  - Part 2's captured water behind both. Today `Screenshot.tsx` draws each design's `water` colour family (`src/designs.ts`) as a gradient; the captured water replaces it.
-  - The regions files, the captured water and the betta sprite reach the bundle the way captures do (part 1): `cli/stage.ts` reads the regions into each still's props and hard-links the images into the stage's `public/` (Remotion's file server refuses symlinks).
+  - **Frame 1:** the steps panel as the zoom-out, and Bubbles swimming out past the phone: the sub-adult betta from `Packages/CreatureArt`, drawn larger than in the phone and centred where the regions file puts the creature, so it covers the fish in the phone and breaks the frame's edge. The panel has no region of its own: it is `stepsBar` and `dailyWalk` together, grown by the glass panel's 16 pt padding, and `creature` is where the phone draws the betta (part 2's As built has the file's format).
+  - **Frame 2:** three gallery tiles popping out of the grid: `tile1` to `tile3`, the river dolphin, the river stingray and the betta, each region the tile's square with its caption under it.
+  - Part 2's captured water behind both: `fastlane/water/<deck>/<frame>.png`, at the capture's own size, which is the canvas's on both decks. Today `Screenshot.tsx` draws each design's `water` colour family (`src/designs.ts`) as a gradient; the captured water replaces it.
+  - The regions files (`fastlane/screenshots/<locale>/<deck>/<frame>.json`), the captured water and the betta sprite reach the bundle the way captures do (part 1): `cli/stage.ts` reads the regions into each still's props and hard-links the images into the stage's `public/` (Remotion's file server refuses symlinks).
 - **Left to this part:** the layout itself: render, compare with the references, adjust, until it holds up beside them.
 - **Done when:** frames 1 and 2 hold up beside the references, judged in the part, with the reasoning in As built.
 - **README to fix:** none.
@@ -213,6 +275,7 @@ They are the design brief: the parts make every design call from them and the ru
 - **Needs:** part 3.
 - **Job:** capture and design screenshots 3, 4 and 5 on the patterns part 3 set.
 - **Build:**
+  - **Capturing them** follows part 2. Each frame gets a case in `ScreenshotWater`, its raw value the frame's name, and a line in `AppLaunch.screenshotWater(_:)` saying what its water draws; its test calls `recordRegions(of:_:)` after its `snapshot`, `capturePart(_:of:regions:)` for a second screen once it has navigated there, and `captureWater(_:)` last, since that relaunches the app. A journey's water is `.journey(_:theme:addingRays:)`, from `JourneyRepository.scene(journeyID:theme:progress:)` or a tank's `WatchTankSnapshot.glanceWater` (a finished tank's is its journey's last keyframe); a scene that belongs to no journey is `.ambient(_:)`.
   - **Frame 3:** Bubbles' finished tank ("Tank complete!", 5 days, 40,000 steps) in the phone, and the Progress tab's Your companion card captured as a second screen in the same test. The card dates each stage from the mock's step history, so the seed needs one; the dates are the capture's, which a screenshot may show (only the preview avoids dates).
   - **Frame 4:** the Progress tab with the plan. `-uitest-screenshot-progress` already curates a plan six weeks old; its tank is a goldfish, so make it Bubbles. The zoom-out is Goals met with the week's rings.
   - **Frame 5:** the tour's `different` page with *"I broke my streak and gave up"* among the reasons, so its streak row leads. That needs a DEBUG seed opening the tour on a given page with given answers. The zoom-out is that row.
@@ -227,9 +290,10 @@ They are the design brief: the parts make every design call from them and the ru
 - **Job:** capture and design screenshots 6 and 7.
 - **Build:**
   - **Frame 6:** the phone shows Pixfin's own Home tab, the tank, as Strava's phone shows its own Home. No iOS Home Screen.
-  - **Frame 6's zoom-outs:** the widget and the Apple Watch, drawn by the app as today's widget-and-watch screenshot already is (`GlanceShowcaseView`: the real widget view, and the real watch page in the app's watch bezel, `watch-bezel.imageset`), so they follow the app's language like everything else. Captured as the frame's second screen and cut out with its regions (the widget by its rounded corners, the watch by the bezel artwork's own alpha), then laid over the phone the way Strava's watch overlaps its phone.
+  - **Frame 6's zoom-outs:** the widget and the Apple Watch, drawn by the app as today's widget-and-watch screenshot already is (`GlanceShowcaseView`: the real widget view, and the real watch page in the app's watch bezel, `watch-bezel.imageset`), so they follow the app's language like everything else. Captured as the frame's second screen (`capturePart`, part 2) and cut out with its regions (the widget by its rounded corners, the watch by the bezel artwork's own alpha), then laid over the phone the way Strava's watch overlaps its phone.
   - The tank, the widget and the watch show the same creature in the same state: seed the tank from `GlanceShowcaseFixture`, or the fixture from the tank's seed. The watch deck (`08_WatchGlance`) draws from the same fixture, so it follows.
   - **Frame 7:** a species page with its photo, and one "Did you know?" fact as the zoom-out.
+  - **Their water,** captured as part 2 captures it: frame 6's Still Water is `.ambient(.stillWater)` and frame 7's Kelp Garden `.ambient(.kelpGarden)`, the app's own scenes from `AmbientScene`.
 - **Left to this part:** frame 6's creature, so the phone doesn't repeat frame 1's betta; and frame 7's species, with a striking photo and a fact that lands in a few words (the mantis shrimp's colour vision, the electric eel's 860 volts).
 - **Done when:** frames 6 and 7 hold up beside the references and the rest of the set, with the reasoning in As built.
 - **README to fix:** none.
@@ -260,8 +324,8 @@ They are the design brief: the parts make every design call from them and the ru
 - **Job:** record any take on the iPhone and iPad simulators with no hands, at 8× slow motion, and conform it to clean 30 fps footage.
 - **Build,** in the studio, which fastlane will call (part 13), except the marks and the clap, which are the app's (capture mode only):
   - **Self-driving takes,** launched with `xcrun simctl launch --terminate-running-process <udid> app.rjlabs.pixfin.dev <arguments>`: the seed, the time scale, and `VideoLocale`'s language and region pair. No XCUITest: nothing gets tapped, and the accessibility loader is the one thing that times out in headless runs.
-  - **The simulators:** the Snapfile's iPhone and iPad, each booted; Dark (`xcrun simctl ui <udid> appearance dark`); the status bar overridden (`xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4`); the Debug build installed (`xcrun simctl install`; fastlane builds it from part 13, a path will do here).
-  - **Recording:** `xcrun devicectl device capture screen-record --device <udid> --destination <file> --duration <s>` works on simulators (1320 × 2868 on the iPhone, 2064 × 2752 on the iPad, up to 120 fps; the user's iPhone 14 Pro Max refuses it). `xcrun simctl io <udid> recordVideo` is the fallback.
+  - **The simulators:** the Snapfile's iPhone and iPad, each booted; Dark (`xcrun simctl ui <udid> appearance dark`; part 2 found that on iOS 27 it reaches apps only after the simulator reboots, so set it before booting, or reboot after); the status bar overridden (`xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4`); the Debug build installed (`xcrun simctl install`; fastlane builds it from part 13, a path will do here). Xcode 27 has no Simulator app, so the simulators run headless.
+  - **Recording:** `xcrun devicectl device capture screen-record --device <udid> --destination <file> --duration <s>` works on simulators (1320 × 2868 on the iPhone, 2064 × 2752 on the iPad, up to 120 fps; the user's iPhone 14 Pro Max refuses it). `xcrun simctl io <udid> recordVideo` is the fallback. `simctl`'s screenshots draw the Dynamic Island, where XCUITest's leave it out (part 2), so check whether a recording carries it.
   - **Marks:** in capture mode the app writes the moments the edit cuts on (launch, a stage-up starting, the completion, the cheer, the scroll) with wall-clock times into its own container, which the recorder reads through `xcrun simctl get_app_container`. A clap anchors them: the app opens on one solid-colour frame, logged as the first mark, and the recorder finds that frame in the video; every other mark is measured from it, so launch latency doesn't matter.
   - **Conform:** `setpts=(PTS-STARTPTS)/8`, then `fps=30`, at full resolution for the edit.
   - **A stall gate:** the water always moves, so a repeated frame in a tank shot is a stall. A take with one fails and is recorded again, up to a limit, and the run names the take and the time.
@@ -281,11 +345,11 @@ They are the design brief: the parts make every design call from them and the ru
 | `bubbles-complete`   | Day 5, steps 35,000 of 40,000, then the climb to 40,000                          | 0:00-7.2, and its calm end for 19.2-24.0 |
 | `bubbles-day3`       | Day 3, steps just under 20,000, today just under its goal; one walk crosses both | 7.2-12.0                                 |
 | `stage-up-<species>` | Three of them: each creature a little short of its biggest line                  | 12.0-15.6                                |
-| `gallery-12`         | The Gallery at 12 of 32 (part 2's seed), scrolled by the app                     | 15.6-19.2                                |
+| `gallery-12`         | The Gallery at 12 of 32 (`-uitest-screenshot-collect`), scrolled by the app      | 15.6-19.2                                |
 
 - **Build:**
   - `bubbles-day3` needs the goal cheer, which the takes switch off today: on for this take only. The cheer waits for the bar to rest and the stage-up to finish (README Features §3.7.3), which is the order the script wants.
-  - The Gallery scrolls itself in capture mode, since an XCUITest swipe runs at real speed and can't be slowed. The iPad shows about eight columns, so check its scroll still has somewhere to go.
+  - The Gallery scrolls itself in capture mode, since an XCUITest swipe runs at real speed and can't be slowed. The iPad shows about eight columns, so check its scroll still has somewhere to go. On the iPhone the first screen holds the header, Freshwater and the Amazon's first row.
   - Each take writes its marks (part 7).
 - **Left to this part:** the three creatures, picked from their sprites for the biggest change across one line.
 - **Done when:** all six takes record and pass the gate for en-US on both devices.
@@ -333,6 +397,7 @@ They are the design brief: the parts make every design call from them and the ru
 - **Status:** Not started.
 - **Needs:** parts 4 and 5.
 - **Job:** the seven screenshots for the 13-inch iPad (2064 × 2752), from the iPad captures, in screenshots-studio's iPad frame. A 3:4 canvas wants its own layout, not the phone's scaled. The frame is in `src/devices/DeviceFrame.tsx`, and part 1's first-pass iPad layout is `LAYOUTS.ipad` in `src/screenshot/Screenshot.tsx`.
+- **Known in the iPad captures** (part 2): iPadOS 27 draws the app's name in the status bar, the Debug build's "Pixfin Dev", beside the run's real date, which `simctl` can't override (it sets only the time); and a window's resize arc sits in the bottom-right corner. The water captures have neither, since `WaterShowcaseView` hides the status bar and the system overlays. Settle both in the captures rather than by painting over the app.
 - **Done when:** the iPad deck holds up beside the iPhone deck and the references, with the reasoning in As built.
 - **README to fix:** none.
 
@@ -342,7 +407,7 @@ They are the design brief: the parts make every design call from them and the ru
 - **Needs:** parts 10, 11 and 12.
 - **Job:** `fastlane screenshots` makes every App Store asset through the studio, and `fastlane metadata` uploads the previews with the screenshots.
 - **Build:**
-  - **`screenshots`:** build and install the Debug app, capture the stills (snapshot, as today), record the takes on both devices, and render with the studio into `marketing/screenshots/` and `marketing/previews/`. Keep `test:`, `device:` and `lang:`, add `take:`, plus `skip_capture:true` (render from what is on disk) and `skip_preview:true`.
+  - **`screenshots`:** build and install the Debug app, capture the stills (snapshot, as today, which since part 2 also leaves each frame's regions and its water), record the takes on both devices, and render with the studio into `marketing/screenshots/` and `marketing/previews/`. Keep `test:`, `device:` and `lang:`, add `take:`, plus `skip_capture:true` (render from what is on disk) and `skip_preview:true`.
   - **`store_screenshots`** folds in and goes; `listing` follows.
   - **`metadata`:** stage both previews beside the screenshots and pass `app_previews_path` and `preview_frame_time_code`. deliver's option reads hour:minute:second:centisecond; check what App Store Connect expects before writing 0:03.5. deliver skips a preview whose checksum is already up, but a changed one lands beside the old unless `overwrite_preview_videos` deletes every preview first, so purge before uploading, as the screenshots are. `skip_screenshots:true` must skip previews too.
   - **`store_screenshot_sizes`** reads the studio's `devices.json` (`decks.<deck>.screenshot`, and `decks.<deck>.preview` for the previews) instead of parsing compose.mjs. The render goes to `marketing/screenshots/` with the CLI's `--out`. The iPhone deck is now 6.9" (1320 × 2868, part 1), so its screenshots move from App Store Connect's 6.5" set to the 6.9" one; the purge clears the old set first.
@@ -355,7 +420,7 @@ They are the design brief: the parts make every design call from them and the ru
 - **Needs:** part 13.
 - **Build:**
   - **`web_screenshots`** renders from the studio: the phone alone in its frame on transparency, WebP, the nine web locales, as compose.mjs's `--web` does today. The new frame names go into the web repo's `tools/pixfin/content.json` and its pages are rebuilt; the lane refuses to commit while a page references a missing image.
-  - **Delete** `marketing/screenshots/src/` (compose.mjs and captions.json; the bezel moved to the studio in part 1), `tools/refresh_studio_screenshots.py`, the old studio's lines in `.gitignore`, and the DEBUG seeds and launch flags nothing uses any more. The untracked `tools/screenshots-studio/` can't be recovered once deleted, so the user deletes it after copying anything they want.
+  - **Delete** `marketing/screenshots/src/` (compose.mjs and captions.json; the bezel moved to the studio in part 1), `tools/refresh_studio_screenshots.py`, the old studio's lines in `.gitignore`, and the DEBUG seeds and launch flags nothing uses any more: part 2 kept the old frames' (`screenshotHome`, `screenshotCompleted`, `screenshotFloodedForest`, `screenshotGallery` with `AppLaunch.screenshotRoster()`, `screenshotMeet`, `screenshotGlances`, and the by-hand `screenshotWatch` and `screenshotWidget`) for parts 4 and 5 to take up. The untracked `tools/screenshots-studio/` can't be recovered once deleted, so the user deletes it after copying anything they want.
   - **README Part IV** rewritten for the studio: §1 the screenshots, §2 the takes and the preview (the TikTok take can move to the recorder too, ending its by-hand recording), §3 the upload; the two hand-captured extras retire. Fix the references elsewhere, such as Features §3.18's light and dark marketing variants (the set is Dark only).
   - **Memory** brought up to date.
   - Delete this file and README's pointer to it.

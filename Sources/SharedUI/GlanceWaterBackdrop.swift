@@ -154,8 +154,8 @@ public struct GlanceWaterBackdrop: View {
     nonisolated public static let defaultMinimumMarks = 4
 
     /// Seeds Still Water's scatter, as a journey's id seeds its own. Any stable
-    /// string would do; this one names the scene.
-    nonisolated public static let stillWaterSeedKey = "still-water"
+    /// string would do; this one names the scene, as `AmbientScene` names it.
+    nonisolated public static let stillWaterSeedKey = AmbientScene.stillWater.rawValue
 
     // MARK: - Scene
 
@@ -169,7 +169,7 @@ public struct GlanceWaterBackdrop: View {
                 ? theme.galleryGradientColors
                 : ids.map { Color($0, bundle: .module) }
         case .stillWater:
-            return SceneGradients.stillWater
+            return AmbientScene.stillWater.palette
         }
     }
 
@@ -189,7 +189,7 @@ public struct GlanceWaterBackdrop: View {
             return scene.keyframe.particleConfig
         case .stillWater:
             // Marine life in silhouette, as Still Water draws it in the app.
-            return ParticleConfig(kind: .driftingCreatures)
+            return AmbientScene.stillWater.particle
         }
     }
 

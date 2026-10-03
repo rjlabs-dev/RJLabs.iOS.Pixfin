@@ -1,6 +1,8 @@
 import AppDependencies
 import Dependencies
 import Foundation
+// `WaterShowcaseView`, the water behind an App Store screenshot, which the seeds decide.
+import GlanceShowcase
 import Models
 // `TrialReminder`'s launch-time withdrawal.
 import Paywall
@@ -292,28 +294,10 @@ public enum AppLaunch {
         func daysActive(_ n: Int) -> Set<DayKey> {
             Set((0..<n).compactMap { cal.date(byAdding: .day, value: -$0, to: now).map { DayKey($0, calendar: cal) } })
         }
-        // `time` pins the hour the tank started, which makes its first day a fixed share of a whole
-        // one wherever a capture reads that day's steps; without it the tank started at this
-        // moment's time of day, `startedDaysAgo` days back.
         func makeTank(_ speciesID: String, _ theme: SpeciesTheme, ordinal: Int, startedDaysAgo: Int,
                       at time: (hour: Int, minute: Int)? = nil, completed: Bool, name: String) -> Tank? {
-            guard let species = BundledSpeciesRepository().species(id: speciesID) else { return nil }
-            let journey = BundledJourneyRepository().defaultJourney(for: theme)
-            let day = cal.date(byAdding: .day, value: -startedDaysAgo, to: now) ?? now
-            let startedAt = time.flatMap {
-                cal.date(bySettingHour: $0.hour, minute: $0.minute, second: 0, of: day)
-            } ?? day
-            return Tank(
-                startedAt: startedAt,
-                tankStartStepsSnapshot: 0,
-                tankOrdinal: ordinal,
-                companionSpecies: species,
-                journeyID: journey.id,
-                growthSegmentsPerBar: max(1, species.stageCount - 1),
-                stepsSegmentsPerBar: journey.segmentsPerBar,
-                companionName: name,
-                completedAt: completed ? now : nil
-            )
+            screenshotTank(speciesID, theme, ordinal: ordinal, startedDaysAgo: startedDaysAgo, at: time,
+                           completed: completed, name: name, now: now, calendar: cal)
         }
         func setTank(_ t: Tank?) { Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = t } }
         func setDays(_ s: Set<DayKey>) { Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = s } }
@@ -328,6 +312,34 @@ public enum AppLaunch {
         // 04_FloodedForest) - a lit speaker signals the ambient-soundscape feature. Playback is
         // suppressed for UI-test runs (TankFeature.updateAmbientAudio), so capture stays silent.
         func setSound(_ on: Bool) { Shared(wrappedValue: false, .soundEnabled).withLock { $0 = on } }
+
+        // 01_Walk - Bubbles the betta on Day 4 of a first tank, a sub-adult a day's walk from
+        // growing up (`walkTank`, which the screenshot's water is drawn from as well). Paired
+        // test-side with `screenshotPose`, which holds the creature still where the capture can
+        // record its frame, and `premiumEntitlement`.
+        //
+        // Today's walk reads the curated week, as the hero frames' did: the mock's own count sits
+        // whole on today, so without it the line under the bar would read the tank's 34,420 as
+        // today's steps. With it, today is a met goal and the line under it says Bubbles finishes
+        // growing tomorrow - a word that does not date the capture the way a weekday would.
+        // The mock cannot read this flag itself, so the seed asks for the history.
+        if UITestLaunchArgument.screenshotWalk.isEnabled, let tank = walkTank(now: now, calendar: cal) {
+            setTank(tank); setOrdinal(tank.tankOrdinal)
+            setSteps(walkSteps)
+            setDays(daysActive(4))
+            setSound(true)
+            MockHealthKitService.useCuratedHistory()
+        }
+
+        // 02_Collect - the Gallery with 12 of the 32 species collected, and no tank running
+        // (`screenshotCollection`). Its tanks ran back to back, so the days active are their
+        // days, which is every day since the first of them started.
+        if UITestLaunchArgument.screenshotCollect.isEnabled {
+            let collection = screenshotCollection(now: now, calendar: cal)
+            Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords).withLock { $0 = collection }
+            setOrdinal(collection.count)
+            setDays(daysActive(collection.reduce(0) { $0 + $1.daysToComplete }))
+        }
 
         // 01_Hero — the companion-first lead: a tank-#3+ clownfish on the Tropical Reef, steps 4/5
         // of 60k, Day 10. 48,000 steps is the third of the clownfish's four growth segments, so it
@@ -369,23 +381,23 @@ public enum AppLaunch {
         //
         // The jellyfish is a 6-stage species, so its steps bar carries 5 segments against the
         // 4 a fish gets; the 60,000 steps below fill it either way, since the budget is per
-        // ordinal rather than per species. "Bubbles" matches the dev roster's jellyfish, the same
+        // ordinal rather than per species. "Luna" matches the dev roster's jellyfish, the same
         // fixture-bookkeeping rule that puts "Sunny" on the clownfish above.
         if UITestLaunchArgument.screenshotCompleted.isEnabled,
-           let tank = makeTank("jellyfish", .deepSea, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Bubbles") {
+           let tank = makeTank("jellyfish", .deepSea, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Luna") {
             setTank(tank); setOrdinal(15)
             setSteps(60_000)
             setDays(daysActive(340))
             setSound(true)
-            let bubbles = GalleryRecord(
-                tankID: tank.id, tankOrdinal: 15, creatureName: "Bubbles",
+            let luna = GalleryRecord(
+                tankID: tank.id, tankOrdinal: 15, creatureName: "Luna",
                 species: tank.companionSpecies, theme: .deepSea, journeyID: tank.journeyID,
                 growthSegmentsPerBar: tank.growthSegmentsPerBar, stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
                 startedAt: tank.startedAt, completedAt: now, daysToComplete: 10,
                 totalSteps: 60_000, seed: 1
             )
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
-                .withLock { $0 = screenshotRoster() + [bubbles] }
+                .withLock { $0 = screenshotRoster() + [luna] }
         }
 
         // 04_FloodedForest - Premium variety: an **angelfish in the Amazon**, swimming over
@@ -470,6 +482,150 @@ public enum AppLaunch {
         if UITestLaunchArgument.screenshotMeet.isEnabled {
             setDays(daysActive(340))
         }
+    }
+
+    /// A tank for a screenshot seed: `speciesID` in its theme's default journey, started
+    /// `startedDaysAgo` days before `now`.
+    ///
+    /// `time` pins the hour the tank started, which makes its first day a fixed share of a whole
+    /// one wherever a capture reads that day's steps; without it the tank started at this
+    /// moment's time of day, `startedDaysAgo` days back.
+    private static func screenshotTank(
+        _ speciesID: String,
+        _ theme: SpeciesTheme,
+        ordinal: Int,
+        startedDaysAgo: Int,
+        at time: (hour: Int, minute: Int)? = nil,
+        completed: Bool,
+        name: String,
+        now: Date,
+        calendar: Calendar
+    ) -> Tank? {
+        guard let species = BundledSpeciesRepository().species(id: speciesID) else { return nil }
+        let journey = BundledJourneyRepository().defaultJourney(for: theme)
+        let day = calendar.date(byAdding: .day, value: -startedDaysAgo, to: now) ?? now
+        let startedAt = time.flatMap {
+            calendar.date(bySettingHour: $0.hour, minute: $0.minute, second: 0, of: day)
+        } ?? day
+        return Tank(
+            startedAt: startedAt,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: ordinal,
+            companionSpecies: species,
+            journeyID: journey.id,
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
+            stepsSegmentsPerBar: journey.segmentsPerBar,
+            companionName: name,
+            completedAt: completed ? now : nil
+        )
+    }
+
+    /// 01_Walk's tank: Bubbles the betta, in Freshwater's default journey, on Day 4 of a first
+    /// tank. Bubbles stars in the preview video too, whose first tank grows up on Day 5, and the
+    /// grown betta is the app icon.
+    ///
+    /// Shared by the seed and by the screenshot's water, which is this tank's water at the
+    /// keyframe its steps reach, so the background and the phone in front of it cannot drift.
+    private static func walkTank(now: Date, calendar: Calendar) -> Tank? {
+        screenshotTank(
+            "betta", .freshwater, ordinal: 1, startedDaysAgo: 3, at: (8, 30),
+            completed: false, name: "Bubbles", now: now, calendar: calendar
+        )
+    }
+
+    /// The steps 01_Walk's tank has walked: past the sub-adult line, three quarters of a first
+    /// tank's budget, and within a day's goal of the last line, so the walk under the bar can
+    /// say Bubbles finishes growing tomorrow. Not round, as a real count never is.
+    private static let walkSteps = 34_420
+
+    /// What each App Store screenshot's background draws: the water of the screen in that
+    /// frame's phone, decided here beside the seed the frame launches with.
+    static func screenshotWater(_ water: ScreenshotWater) -> WaterShowcaseView.Water {
+        switch water {
+        case .walk:
+            // The tank's journey at the keyframe the tank itself draws, by the rule the glances
+            // use for it (`WatchTankSnapshot.glanceWater`), so the background is the water in the
+            // phone. Freshwater's journey has no light of its own, and the app's twilight shafts
+            // go over it: a background is a wide field of water with a headline on it, and the
+            // shafts give it the depth the creature gives the tank.
+            guard let tank = walkTank(now: Date(), calendar: .current) else { return .ambient(.stillWater) }
+            let snapshot = WatchTankSnapshot(
+                tank: tank,
+                currentLifetimeSteps: walkSteps,
+                dayNumber: 0,
+                creaturesRaised: 0,
+                daysActive: 0,
+                generatedAt: Date()
+            )
+            switch snapshot.glanceWater {
+            case let .journey(scene, theme): return .journey(scene, theme: theme, addingRays: .twilight)
+            case .stillWater: return .ambient(.stillWater)
+            }
+        case .collect:
+            return .ambient(.openWater)
+        }
+    }
+
+    /// 02_Collect's Gallery: 12 of the 32 species collected, across every biome, with Bubbles
+    /// the betta among them - the first tank, as 01_Walk and the preview video have it.
+    ///
+    /// The grid draws the catalog in biome order, so which tiles the first screen shows is fixed
+    /// by the layout rather than by this list. What the list decides is which of them are
+    /// collected: the screenshot pops three collected tiles out of the first screen
+    /// (`ScreenshotUITests.collectTiles`), and those have to be in here. Two species are raised
+    /// twice, so the grid carries a badge or two beside the ones; a grid of ones looks staged.
+    ///
+    /// The tanks run back to back up to yesterday, each on its theme's default journey, each its
+    /// ordinal's whole budget. The preview video's Gallery take scrolls the same collection.
+    static func screenshotCollection(now: Date, calendar: Calendar) -> [GalleryRecord] {
+        // Oldest first: the ordinals count up from Bubbles' first tank.
+        let raised: [(species: String, name: String, days: Int)] = [
+            ("betta", "Bubbles", 5),
+            ("goldfish", "Goldie", 7),
+            ("clownfish", "Sunny", 8),
+            ("river-dolphin", "Encantado", 9),
+            ("koi", "Kohaku", 10),
+            ("guppy", "Pip", 7),
+            ("octopus", "Octavia", 9),
+            ("poison-frog", "Varadero", 8),
+            ("jellyfish", "Luna", 10),
+            ("seahorse", "Pegasus", 8),
+            ("genji-firefly", "Hotaru", 9),
+            ("river-stingray", "Pérola", 8),
+            ("clownfish", "Marmalade", 7),
+            ("goldfish", "Nugget", 6),
+        ]
+        let species = BundledSpeciesRepository()
+        let journeys = BundledJourneyRepository()
+        var completedAt = calendar.date(byAdding: .day, value: -1, to: now) ?? now
+        var records: [GalleryRecord] = []
+        // Newest first, walking back from yesterday, each tank started the day after the one
+        // before it grew up. A tank's days are its day counter at completion, so it started
+        // one day fewer than that before it completed.
+        for (index, entry) in raised.enumerated().reversed() {
+            guard let creature = species.species(id: entry.species) else { continue }
+            let ordinal = index + 1
+            let journey = journeys.defaultJourney(for: creature.theme)
+            let startedAt = calendar.date(byAdding: .day, value: -(entry.days - 1), to: completedAt) ?? completedAt
+            records.append(GalleryRecord(
+                id: UUID(uuidString: String(format: "0c000000-0000-0000-0000-%012d", ordinal))!,
+                tankID: UUID(uuidString: String(format: "0d000000-0000-0000-0000-%012d", ordinal))!,
+                tankOrdinal: ordinal,
+                creatureName: entry.name,
+                species: creature,
+                theme: creature.theme,
+                journeyID: journey.id,
+                growthSegmentsPerBar: max(1, creature.stageCount - 1),
+                stepsSegmentsPerBar: journey.segmentsPerBar,
+                startedAt: startedAt,
+                completedAt: completedAt,
+                daysToComplete: entry.days,
+                totalSteps: ProgressionBudgets.stepsBudget(forTankOrdinal: ordinal),
+                seed: UInt64(ordinal)
+            ))
+            completedAt = calendar.date(byAdding: .day, value: -1, to: startedAt) ?? startedAt
+        }
+        return records
     }
 
     /// The dev gallery roster, re-ordered for the App Store capture so the most striking creatures

@@ -339,7 +339,9 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             id: "11111111-1111-1111-1111-111111111111",
             tankID: "21111111-1111-1111-1111-111111111111",
             ordinal: 14,
-            name: "Bubbles",
+            // Not "Bubbles", which is the betta that stars in the App Store screenshots and the
+            // preview video. A moon jellyfish, so the moon's name.
+            name: "Luna",
             speciesID: "jellyfish",
             theme: .deepSea,
             completedDaysAgo: 126,

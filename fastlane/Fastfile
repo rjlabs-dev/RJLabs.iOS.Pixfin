@@ -67,6 +67,23 @@ SCREENSHOT_TEST_SOURCE = "PixfinUITests/ScreenshotUITests.swift".freeze
 SNAPSHOT_CACHE_DIR = File.expand_path("~/Library/Caches/tools.fastlane").freeze
 SNAPSHOT_CACHE_FILES = %w[language.txt locale.txt snapshot-launch_arguments.txt].freeze
 
+# What the screenshot suite writes that snapshot doesn't collect: each capture's regions
+# (where the elements a zoom-out is cut from sit), a frame's second screens, and the water
+# behind each screenshot. The suite reaches snapshot's cache the way SnapshotHelper does,
+# through SIMULATOR_HOST_HOME, but writes beside snapshot's own `screenshots` folder rather
+# than into it, because snapshot copies only PNGs out of that folder and then deletes it after
+# every pass. file_capture_extras! files everything here once the run is done:
+#
+#   <language>/<device>-01_Walk.json         -> fastlane/screenshots/<language>/<deck>/01_Walk.json
+#   <language>/<device>-03_GrowUp+card.png   -> fastlane/screenshots/<language>/<deck>/03_GrowUp/card.png
+#   <language>/<device>-03_GrowUp+card.json  -> fastlane/screenshots/<language>/<deck>/03_GrowUp/card.json
+#   water/<device>-01_Walk.png               -> fastlane/water/<deck>/01_Walk.png
+#
+# The layout is the suite's (`CaptureExtras` in ScreenshotUITests.swift); keep the two in step.
+CAPTURE_EXTRAS_DIR = File.join(SNAPSHOT_CACHE_DIR, "pixfin").freeze
+# The folder in CAPTURE_EXTRAS_DIR that holds the water rather than a language's files.
+CAPTURE_WATER_FOLDER = "water".freeze
+
 # --- Watch deck ---------------------------------------------------------------
 #
 # watchOS has no XCUITest and no `snapshot(_:)`, so the two watch frames are
@@ -214,9 +231,9 @@ platform :ios do
     # language by ASC code or its language half:
     #
     #   fastlane screenshots                                            # the whole deck
-    #   fastlane screenshots test:05_Gallery                            # one frame, every device + language
-    #   fastlane screenshots test:05_Gallery lang:en-US device:iPhone   # one pass, minutes not hours
-    #   fastlane screenshots test:01,05,06 lang:en-US,ja
+    #   fastlane screenshots test:02_Collect                            # one frame, every device + language
+    #   fastlane screenshots test:02_Collect lang:en-US device:iPhone   # one pass, minutes not hours
+    #   fastlane screenshots test:01,02 lang:en-US,ja
     #
     # **A narrowed re-run is safe for an already-filed deck**, which is what makes this worth
     # having rather than just reaching for the standalone `fastlane snapshot`. snapshot's
@@ -229,6 +246,10 @@ platform :ios do
     # The same one-level glob means snapshot can never remove a frame the suite stopped capturing,
     # so organize_screenshots! does that itself - by the whole suite, not by this run's selection,
     # which is what keeps it safe here. See prune_retired_screenshots!.
+    #
+    # Each frame's test also captures the water behind it, once per device in the run (it skips
+    # the capture when an earlier language's pass has it), so a narrowed run refreshes the water of
+    # the frames it re-captures and leaves the rest of fastlane/water/ standing.
     selection = resolve_screenshot_selection(options[:test])
     frames = (selection || screenshot_test_index).map { |entry| entry[:frame] }
 
@@ -275,8 +296,20 @@ platform :ios do
     # buys the other eight is the OS-level caches the first boot populated, which is why a re-boot
     # of an already-used runtime comes up far faster than a first-ever one — but it does mean the
     # AX-timeout exposure scales with the number of languages rather than being paid once.
-    UI.message("Launching the Simulator GUI…")
-    sh("open -a Simulator")  # pre-warm the GUI (headless(false) reopens the right one)
+    #
+    # **Xcode 27 ships no Simulator app** - Device Hub took its place - so `open -a Simulator`
+    # finds nothing there and used to end the lane before it captured anything. The GUI is opened
+    # when the active Xcode has it, and the run carries on headless when it doesn't: the iOS 27
+    # runtime brings its accessibility bridge up without a window (every UI-test pass this lane's
+    # suite made on a headless iOS 27 simulator loaded it), and snapshot's own open of the missing
+    # app only prints its error.
+    simulator_app = File.join(`xcode-select -p`.strip, "Applications", "Simulator.app")
+    if File.directory?(simulator_app)
+      UI.message("Launching the Simulator GUI…")
+      sh("open", "-a", simulator_app)  # pre-warm the GUI (headless(false) reopens the right one)
+    else
+      UI.message("This Xcode has no Simulator app (#{simulator_app}) - the simulators run headless.")
+    end
     devices.each do |device|
       UI.message("Warm-booting #{device} so its AX loader initializes…")
       sh("xcrun simctl boot '#{device}' 2>/dev/null || true") # boot it (no-op if already booted)
@@ -299,6 +332,12 @@ platform :ios do
     if selection
       capture_arguments[:only_testing] = selection.map { |entry| "#{SCREENSHOT_TEST_SUITE}/#{entry[:method]}" }
     end
+
+    # Whatever a run that died before organize_screenshots! left in the cache would otherwise be
+    # filed by this one, and its water would stop this run capturing its own: a frame's test
+    # skips the water once the cache holds it.
+    FileUtils.rm_rf(CAPTURE_EXTRAS_DIR)
+
     begin
       capture_screenshots(capture_arguments)
     ensure
@@ -309,14 +348,17 @@ platform :ios do
     end
 
     # snapshot leaves everything flat and device-prefixed
-    # (`en-US/iPhone 18 Pro Max-01_Hero.png`). File it into per-device decks and
-    # cut the two watch frames down to the watch's own pixel size.
+    # (`en-US/iPhone 18 Pro Max-01_Walk.png`). File it into per-device decks, cut the
+    # watch frame down to the watch's own pixel size, and file what the suite wrote
+    # beside it: each capture's regions, any second screens, and the water.
     #
     # A run that selected no watch frame (or dropped the device they are cropped from) is
     # *expected* to produce none, so don't let it warn about a deck that isn't missing anything.
     expect_watch = devices.include?(WATCH_SOURCE_DEVICE) && frames.any? { |frame| WATCH_FRAMES.key?(frame) }
+    root = project_root(BUILD_NUMBER_XCCONFIG)
     organize_screenshots!(
-      File.join(project_root(BUILD_NUMBER_XCCONFIG), "fastlane", "screenshots"),
+      File.join(root, "fastlane", "screenshots"),
+      water_dir: File.join(root, "fastlane", "water"),
       expect_watch: expect_watch
     )
   end
@@ -767,7 +809,7 @@ end
 
 # The frames each deck folder holds when it is complete, derived from the suite:
 #
-#   { "iPhone" => ["01_Hero", ... "07_WidgetAndWatch"], "iPad" => [...], "watch" => ["01_Glance"] }
+#   { "iPhone" => ["01_Walk", "02_Collect"], "iPad" => [...], "watch" => ["01_Glance"] }
 #
 # Every capture but the watch frames in each device deck, and the watch frames - under
 # the names organize_screenshots! gives them - in `watch/`. The suite is the only list of
@@ -795,8 +837,8 @@ def snapfile_languages
   languages
 end
 
-# Selectors are matched case- and punctuation-insensitively, so `05_Gallery`,
-# `05_gallery`, `Gallery` and `testScreenshot05Gallery` all land on one frame, and
+# Selectors are matched case- and punctuation-insensitively, so `02_Collect`,
+# `02_collect`, `Collect` and `testScreenshot02Collect` all land on one frame, and
 # `iPhone` on the same device as `iPhone 18 Pro Max`. Typing an exact simulator
 # name at the shell is exactly the friction these options exist to remove.
 def normalize_selector(value)
@@ -816,7 +858,7 @@ def resolve_screenshot_selection(selector)
     key = normalize_selector(query)
     match = index.find do |entry|
       number, label = entry[:frame].split("_", 2)
-      # `05`, `5`, `Gallery`, `05_Gallery` and the method name all resolve here.
+      # `02`, `2`, `Collect`, `02_Collect` and the method name all resolve here.
       [entry[:frame], entry[:method], number, number.to_i.to_s, label]
         .compact
         .map { |candidate| normalize_selector(candidate) }
@@ -917,15 +959,24 @@ def prune_retired_screenshots!(dir)
   expected = expected_deck_frames
   retired = Dir.children(dir).sort.flat_map do |language|
     expected.flat_map do |deck, frames|
-      Dir[File.join(dir, language, deck, "*.png")].sort.reject do |path|
-        frames.include?(File.basename(path, ".png"))
+      # A frame is its PNG and what the suite files beside it - its regions (`<frame>.json`)
+      # and a folder of its second screens (`<frame>/`) - so all three go with a retired frame.
+      # Anything else in a deck folder is left alone.
+      Dir[File.join(dir, language, deck, "*")].sort.select do |path|
+        name = File.basename(path)
+        frame =
+          if File.directory?(path) then name
+          elsif name.end_with?(".png") then File.basename(name, ".png")
+          elsif name.end_with?(".json") then File.basename(name, ".json")
+          end
+        frame && !frames.include?(frame)
       end
     end
   end
   return 0 if retired.empty?
 
-  FileUtils.rm_f(retired)
-  names = retired.map { |path| File.basename(path, ".png") }.uniq.sort
+  FileUtils.rm_rf(retired)
+  names = retired.map { |path| File.basename(path).sub(/\.(png|json)\z/, "") }.uniq.sort
   UI.important(
     "Removed #{retired.length} file(s) for #{names.join(', ')} from #{dir} - " \
     "no test in #{SCREENSHOT_TEST_SOURCE} captures #{names.length == 1 ? 'that frame' : 'those frames'} any more."
@@ -970,11 +1021,12 @@ def landing_page_screenshot_references(web_repo, committed: true)
   pages.flat_map { |html| html.scan(pattern).flatten }.uniq.sort
 end
 
-# Re-file a finished `capture_screenshots` run into per-device decks, and cut the
-# watch frames out of the iPad capture at the watch's own pixel size.
+# Re-file a finished `capture_screenshots` run into per-device decks, cut the
+# watch frames out of the iPad capture at the watch's own pixel size, and file
+# what the suite wrote beside the captures (see file_capture_extras!).
 #
-#   en-US/iPhone 18 Pro Max-01_Hero.png  →  en-US/iPhone/01_Hero.png
-#   en-US/iPad Pro 13-inch (M5)-01_Hero.png  →  en-US/iPad/01_Hero.png
+#   en-US/iPhone 18 Pro Max-01_Walk.png  →  en-US/iPhone/01_Walk.png
+#   en-US/iPad Pro 13-inch (M5)-01_Walk.png  →  en-US/iPad/01_Walk.png
 #   en-US/iPad Pro 13-inch (M5)-08_WatchGlance.png  →  en-US/watch/01_Glance.png (cropped)
 #
 # Runs over the whole output directory rather than a single language, because
@@ -984,7 +1036,11 @@ end
 # over an already-organized directory is a no-op rather than a mess - though
 # `clear_previous_screenshots(true)` means a real run always starts flat. It then
 # prunes the decks, which is just as idempotent: see prune_retired_screenshots!.
-def organize_screenshots!(dir, expect_watch: true)
+#
+# `water_dir` is where the water behind each screenshot is filed: fastlane/water,
+# beside the captures rather than among them, since it is captured per device and
+# not per language, and everything under fastlane/screenshots is a language.
+def organize_screenshots!(dir, water_dir: File.join(File.dirname(dir), "water"), expect_watch: true)
   unless File.directory?(dir)
     UI.user_error!("No screenshots at #{dir} - did capture_screenshots run?")
   end
@@ -1018,13 +1074,18 @@ def organize_screenshots!(dir, expect_watch: true)
         end
         FileUtils.rm_f(path)
       else
-        destination = File.join(language_dir, SCREENSHOT_DEVICES[device][:folder], "#{frame}.png")
-        FileUtils.mkdir_p(File.dirname(destination))
-        FileUtils.mv(path, destination)
+        deck_dir = File.join(language_dir, SCREENSHOT_DEVICES[device][:folder])
+        FileUtils.mkdir_p(deck_dir)
+        # A frame's regions and second screens describe the capture they were taken with,
+        # so a re-captured frame drops its old ones. The ones this run took are filed below.
+        FileUtils.rm_rf([File.join(deck_dir, "#{frame}.json"), File.join(deck_dir, frame)])
+        FileUtils.mv(path, File.join(deck_dir, "#{frame}.png"))
         moved += 1
       end
     end
   end
+
+  extras, water = file_capture_extras!(dir, water_dir)
 
   # snapshot's index page links the flat filenames this just moved, so every image
   # on it would 404. Drop it rather than ship a broken artifact.
@@ -1037,7 +1098,65 @@ def organize_screenshots!(dir, expect_watch: true)
   if cropped.zero? && expect_watch
     UI.important("No watch frames found - is #{WATCH_SOURCE_DEVICE} still in SCREENSHOT_DEVICES?")
   end
-  UI.success("🗂  #{moved} device frames + #{cropped} watch frames across #{languages.length} languages in #{dir}")
+  UI.success(
+    "🗂  #{moved} device frames + #{cropped} watch frames across #{languages.length} languages in #{dir}, " \
+    "#{extras} region and second-screen file(s) beside them, #{water} water capture(s) in #{water_dir}"
+  )
+end
+
+# File what the screenshot suite wrote beside snapshot's captures, from CAPTURE_EXTRAS_DIR
+# into the decks, and return how many [regions and second-screen files, water captures]:
+#
+#   <language>/<device>-01_Walk.json         →  <language>/<deck>/01_Walk.json
+#   <language>/<device>-03_GrowUp+card.png   →  <language>/<deck>/03_GrowUp/card.png
+#   <language>/<device>-03_GrowUp+card.json  →  <language>/<deck>/03_GrowUp/card.json
+#   water/<device>-01_Walk.png               →  <water_dir>/<deck>/01_Walk.png
+#
+# A capture's regions go beside its PNG, under the same name. A second screen goes in a
+# folder named after its frame, never beside the frame's own PNG: every PNG directly in a
+# deck folder is a frame to the upload, to prune_retired_screenshots! and to the studio,
+# while a folder is none of those. The watch deck takes its frames bare, so nothing is
+# filed beside them.
+#
+# Empties the cache folder on the way out, so nothing is filed twice.
+def file_capture_extras!(screenshots_dir, water_dir)
+  return [0, 0] unless File.directory?(CAPTURE_EXTRAS_DIR)
+
+  extras = 0
+  water = 0
+  Dir.children(CAPTURE_EXTRAS_DIR).sort.each do |folder|
+    source_dir = File.join(CAPTURE_EXTRAS_DIR, folder)
+    next unless File.directory?(source_dir)
+
+    Dir.children(source_dir).sort.each do |file|
+      # Device names contain hyphens, so match the known prefixes rather than splitting.
+      device = SCREENSHOT_DEVICES.keys.find { |candidate| file.start_with?("#{candidate}-") }
+      unless device
+        UI.important("Skipping #{folder}/#{file} in #{CAPTURE_EXTRAS_DIR} - no known device prefix")
+        next
+      end
+      deck = SCREENSHOT_DEVICES[device][:folder]
+      name = file[(device.length + 1)..]
+      extension = File.extname(name)
+
+      if folder == CAPTURE_WATER_FOLDER
+        destination = File.join(water_dir, deck, name)
+        water += 1
+      else
+        frame, part = File.basename(name, extension).split("+", 2)
+        next if WATCH_FRAMES.key?(frame)
+
+        deck_dir = File.join(screenshots_dir, folder, deck)
+        destination = part ? File.join(deck_dir, frame, "#{part}#{extension}") : File.join(deck_dir, "#{frame}#{extension}")
+        extras += 1
+      end
+      FileUtils.mkdir_p(File.dirname(destination))
+      FileUtils.mv(File.join(source_dir, file), destination, force: true)
+    end
+  end
+
+  FileUtils.rm_rf(CAPTURE_EXTRAS_DIR)
+  [extras, water]
 end
 
 # Cut one watch frame out of a device capture and resample it to the exact size

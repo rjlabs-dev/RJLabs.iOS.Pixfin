@@ -41,18 +41,21 @@ public struct StillWaterBackground: View {
     }
 
     public var body: some View {
-        TankBackgroundView(
-            palette: SceneGradients.stillWater,
-            // Marine life in silhouette rather than bubbles - these are the
-            // screens with no creature in them, and a field of anonymous
-            // bubbles said nothing about what the app is for. Shapes you can
-            // name do.
-            //
-            // At the standard density and pace, like every journey. It used to
-            // trim its pace to a fifth of a ramp that quickened as a tank filled,
-            // so a full tank's pace would not read as restless behind static
-            // content; with no ramp there is no full tank's pace to escape.
-            particle: ParticleConfig(kind: .driftingCreatures),
+        // The scene's stops and particle layer live on `AmbientScene`, which the App
+        // Store backgrounds read too. Its particles are marine life in silhouette rather
+        // than bubbles - these are the screens with no creature in them, and a field of
+        // anonymous bubbles said nothing about what the app is for. Shapes you can name
+        // do.
+        //
+        // At the standard density and pace, like every journey. It used to trim its pace
+        // to a fifth of a ramp that quickened as a tank filled, so a full tank's pace
+        // would not read as restless behind static content; with no ramp there is no full
+        // tank's pace to escape.
+        let scene = AmbientScene.stillWater
+        return TankBackgroundView(
+            palette: scene.palette,
+            particle: scene.particle,
+            lightRays: scene.lightRays,
             reduceMotion: reduceMotion,
             showsDepthLayer: showsDepthLayer
         )

@@ -401,7 +401,8 @@ public enum AccessibilityID {
     /// With no tank the tab shows the new-tank flow's theme step instead, which
     /// is `CreateTank.themeRoot`; these cover the tank itself.
     public enum Tank {
-        /// Active-tank scroll container; assert visible to confirm a tank is shown.
+        /// The active tank's day line ("Day 4 · Sub-adult"), which doubles as its root anchor:
+        /// assert it visible to confirm a tank is shown.
         public static let root = "tank.active"
         /// The steps progress bar. A combined element whose label carries the "N / M"
         /// count, so a test reads `.label` to assert progress moved.
@@ -428,6 +429,14 @@ public enum AccessibilityID {
         /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to
         /// long-press the creature (hit-test relaxed under the `creatureLongPressAnywhere` flag).
         public static let creatureScene = "tank.creature-scene"
+
+        #if DEBUG
+        /// The creature itself, where the scene draws it: an invisible element laid over the
+        /// posed creature while a screenshot is captured (`screenshotPose`), and at no other
+        /// time. SpriteKit draws the creature, and the accessibility tree cannot see into the
+        /// scene, so this is how a capture learns the creature's frame on screen.
+        public static let creature = "tank.creature"
+        #endif
         /// The creature's name on the active tank's top row - a Button opening the same detail
         /// sheet the long-press does. Distinct from `creatureScene` so a test (and the
         /// analytics) can tell the two entry points apart, and because this one is the only
@@ -774,5 +783,14 @@ public enum AccessibilityID {
     /// the selector, so the two tests wait on the same id.
     public enum WatchShowcase {
         public static let root = "watch-showcase"
+    }
+
+    /// `WaterShowcaseView` - the DEBUG-only water behind an App Store screenshot, drawn full
+    /// screen with nothing over it so the capture is the water alone.
+    ///
+    /// One id for the whole screen, for the reason the two showcases above have one: the
+    /// view collapses to a single element, with no descendants for the id to leak onto.
+    public enum WaterShowcase {
+        public static let root = "water-showcase"
     }
 }

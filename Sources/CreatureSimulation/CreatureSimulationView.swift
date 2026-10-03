@@ -32,6 +32,12 @@ public struct CreatureSimulationView: View {
     /// stays continuous.
     @State private var scene = TankScene()
 
+    #if DEBUG
+    /// Where the scene draws its creature while a screenshot pose holds it still, which the
+    /// overlay below turns into an accessibility element the capture can read.
+    @State private var posedCreature = PosedCreatureFrame()
+    #endif
+
     public init(store: StoreOf<CreatureSimulationFeature>) {
         self.store = store
     }
@@ -53,6 +59,9 @@ public struct CreatureSimulationView: View {
             // background → foreground transition picks back up
             // automatically (the store is still alive in the parent).
             scene.store = store
+            #if DEBUG
+            scene.posedCreatureFrame = posedCreature
+            #endif
         }
         // The scene reports its OWN rect for the creature's vertical centring.
         // The Tank screen used to report this from an invisible slot standing
@@ -69,6 +78,11 @@ public struct CreatureSimulationView: View {
         .accessibilityLabel(creatureAccessibilityLabel)
         .accessibilityAddTraits(.isImage)
         .accessibilityIdentifier(AccessibilityID.Tank.creatureScene)
+        #if DEBUG
+        // Outside the scene's own element, which ignores its children, so this one is a
+        // sibling a capture can find.
+        .overlay { posedCreatureElement }
+        #endif
         .sheet(
             item: $store.scope(
                 \.creatureDetail,
@@ -88,5 +102,33 @@ public struct CreatureSimulationView: View {
         }
         return Text("CreatureSimulation.AccessibilityLabel.Empty", bundle: .module)
     }
+
+    #if DEBUG
+    /// An invisible element exactly over the posed creature, for the App Store capture to
+    /// read the creature's frame from. Nothing is drawn and nothing is hit: it exists only
+    /// in the accessibility tree, and only while a screenshot pose has reported a frame.
+    @ViewBuilder
+    private var posedCreatureElement: some View {
+        if let frame = posedCreature.frame {
+            Color.clear
+                .frame(width: frame.width, height: frame.height)
+                .accessibilityElement()
+                .accessibilityLabel(creatureAccessibilityLabel)
+                .accessibilityIdentifier(AccessibilityID.Tank.creature)
+                .position(x: frame.midX, y: frame.midY)
+                .allowsHitTesting(false)
+        }
+    }
+    #endif
 }
+
+#if DEBUG
+/// Where the scene draws its creature while a screenshot pose holds it still, in the
+/// scene view's own points: written by `TankScene`, read by the wrapper view.
+@MainActor
+@Observable
+final class PosedCreatureFrame {
+    var frame: CGRect?
+}
+#endif
 #endif

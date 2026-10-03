@@ -27,9 +27,6 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
     frame: "01_Walk",
     // Bubbles is a Freshwater betta, so frame 1 sits on Freshwater's water.
     water: "Theme.Freshwater",
-    // The suite still captures the old hero tank under this name. Remove the stand-in
-    // once it captures 01_Walk.
-    standIn: "01_Hero",
   },
 ];
 

@@ -264,20 +264,16 @@ struct EncyclopediaBackground: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Kelp Garden gradient stops (top → bottom), Light + Dark variants in
-    /// SharedUI's asset catalog.
-    private static let palette: [Color] = (1...4).map {
-        Color("Scene.KelpGarden.Stop\($0)", bundle: .sharedUI)
-    }
-
     var body: some View {
-        TankBackgroundView(
-            palette: Self.palette,
-            // Calm rising bubbles at the standard density and pace, the same as
-            // the Gallery "Open Water" and "Still Water" scenes and every journey.
-            particle: ParticleConfig(kind: .bubbles),
-            // A soft downwelling shaft — dappled sunlight through the kelp.
-            lightRays: .twilight,
+        // Kelp Garden's stops (Light + Dark variants in SharedUI's asset catalog), its
+        // calm rising bubbles at the standard density and pace, and a soft downwelling
+        // shaft - dappled sunlight through the kelp - from the one definition the App
+        // Store backgrounds read too.
+        let scene = AmbientScene.kelpGarden
+        return TankBackgroundView(
+            palette: scene.palette,
+            particle: scene.particle,
+            lightRays: scene.lightRays,
             reduceMotion: reduceMotion
         )
     }

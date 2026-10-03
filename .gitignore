@@ -64,6 +64,9 @@ secrets.json
 fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots
+# The water behind each App Store screenshot, captured by `fastlane screenshots` beside the
+# frames; regenerable like them.
+fastlane/water
 fastlane/test_output
 
 # CocoaPods / Carthage (not used in Pixfin — kept here as awareness reminders)

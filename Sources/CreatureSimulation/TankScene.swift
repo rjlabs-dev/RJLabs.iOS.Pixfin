@@ -180,6 +180,12 @@ final class TankScene: SKScene {
     /// deterministic rather than a random swim phase. Cached once in `didMove` — the flag
     /// can't change mid-run.
     private var poseForScreenshot = false
+
+    /// Where the posed creature is drawn, reported to the wrapper view so it can lay an
+    /// accessibility element over it: the App Store capture records the creature's frame,
+    /// and the accessibility tree cannot see into a SpriteKit scene. Written only while
+    /// posed. The view owns it; weak so the scene does not.
+    weak var posedCreatureFrame: PosedCreatureFrame?
     #endif
 
     // MARK: - Lifecycle
@@ -404,6 +410,9 @@ final class TankScene: SKScene {
             reduceMotion: state.reduceMotion
         )
         applyCreature(state, owner: owner, delta: delta)
+        #if DEBUG
+        reportPosedCreatureFrame()
+        #endif
         // After `applyCreature`, so the glow ring and the bubble burst frame this
         // frame's creature rather than last frame's.
         pinTransitionFlourish()
@@ -653,6 +662,35 @@ final class TankScene: SKScene {
         transitionGlowNode?.position = creatureNode.position
         transitionBurstNode?.position = creatureNode.position
     }
+
+    #if DEBUG
+    /// Hands the posed creature's frame, in the view's own points, to the wrapper view.
+    ///
+    /// The sprite's own frame - its size, scale and rotation, which the pose holds at rest -
+    /// rather than the accumulated frame of everything under it, which would take in an
+    /// emitter's reach. Converted corner by corner, since the scene counts up from the
+    /// bottom and the view down from the top. Only a move of more than half a point is
+    /// reported, so the view is not invalidated on every frame of a still pose.
+    private func reportPosedCreatureFrame() {
+        guard poseForScreenshot, let probe = posedCreatureFrame, view != nil, !creatureNode.isHidden else {
+            return
+        }
+        let sprite = creatureNode.frame
+        let topLeft = convertPoint(toView: CGPoint(x: sprite.minX, y: sprite.maxY))
+        let bottomRight = convertPoint(toView: CGPoint(x: sprite.maxX, y: sprite.minY))
+        let onScreen = CGRect(
+            x: topLeft.x,
+            y: topLeft.y,
+            width: bottomRight.x - topLeft.x,
+            height: bottomRight.y - topLeft.y
+        )
+        let moved = probe.frame.map {
+            abs($0.minX - onScreen.minX) > 0.5 || abs($0.minY - onScreen.minY) > 0.5
+                || abs($0.width - onScreen.width) > 0.5 || abs($0.height - onScreen.height) > 0.5
+        } ?? true
+        if moved { probe.frame = onScreen }
+    }
+    #endif
 
     // MARK: - Electric aura
 

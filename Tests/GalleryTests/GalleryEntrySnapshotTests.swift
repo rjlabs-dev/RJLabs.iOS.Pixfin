@@ -22,10 +22,31 @@ struct GalleryEntrySnapshotTests {
 
     /// A record with no per-day series, covering the breakdown-hidden layout
     /// (a pre-patch read or a rare archival-query failure).
+    ///
+    /// Named here rather than taking the dev roster's name for its jellyfish,
+    /// so a pet name changed there does not move this baseline: the hero draws
+    /// the name, and the layout is what this covers.
     private static let recordWithoutBreakdown: GalleryRecord = {
-        var record = MockGalleryRepository.seedRecord(speciesID: "jellyfish")
-        record.dailyEffort = []
-        return record
+        let seeded = MockGalleryRepository.seedRecord(speciesID: "jellyfish")
+        return GalleryRecord(
+            id: seeded.id,
+            tankID: seeded.tankID,
+            tankOrdinal: seeded.tankOrdinal,
+            creatureName: "Bubbles",
+            species: seeded.species,
+            theme: seeded.theme,
+            journeyID: seeded.journeyID,
+            growthSegmentsPerBar: seeded.growthSegmentsPerBar,
+            stepsSegmentsPerBar: seeded.stepsSegmentsPerBar,
+            startedAt: seeded.startedAt,
+            completedAt: seeded.completedAt,
+            daysToComplete: seeded.daysToComplete,
+            totalSteps: seeded.totalSteps,
+            decorPlacements: seeded.decorPlacements,
+            seed: seeded.seed,
+            dailyEffort: [],
+            variantID: seeded.variantID
+        )
     }()
 
     @Test(arguments: SnapshotLanguage.allCases)

@@ -443,19 +443,15 @@ struct GalleryBackground: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Open Water gradient stops (top to bottom), Light + Dark variants in
-    /// SharedUI's asset catalog.
-    private static let palette: [Color] = (1...4).map {
-        Color("Scene.OpenWater.Stop\($0)", bundle: .sharedUI)
-    }
-
     var body: some View {
-        TankBackgroundView(
-            palette: Self.palette,
-            // Calm rising bubbles at the standard density and pace, the same as
-            // the "Still Water" scene and every journey.
-            particle: ParticleConfig(kind: .bubbles),
-            lightRays: .twilight,
+        // Open Water's stops (Light + Dark variants in SharedUI's asset catalog), its
+        // calm rising bubbles at the standard density and pace, and its soft light
+        // shaft, from the one definition the App Store backgrounds read too.
+        let scene = AmbientScene.openWater
+        return TankBackgroundView(
+            palette: scene.palette,
+            particle: scene.particle,
+            lightRays: scene.lightRays,
             reduceMotion: reduceMotion
         )
     }

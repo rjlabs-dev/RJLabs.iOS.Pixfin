@@ -165,7 +165,11 @@ public struct RootView: View {
             // widget is a separate extension process and the watch a separate
             // device. Same shape as every other screenshot override in the
             // codebase - a DEBUG check at the exact render site.
-            if let page = watchShowcasePage {
+            if let water = screenshotWater {
+                // The water behind one App Store screenshot, alone, for the
+                // studio to draw that screenshot over.
+                WaterShowcaseView(water: AppLaunch.screenshotWater(water))
+            } else if let page = watchShowcasePage {
                 // The watch deck. watchOS has no XCUITest, so each page renders
                 // inside a real watch point canvas here and is cropped out of
                 // the capture to the exact watch pixel size by the lane.
@@ -195,6 +199,12 @@ public struct RootView: View {
     /// flag, the same shape the video capture's `videoShot` uses.
     private var watchShowcasePage: WatchShowcaseView.Page? {
         UITestLaunchValue.screenshotWatchPage.stringValue.flatMap(WatchShowcaseView.Page.init(rawValue:))
+    }
+
+    /// The App Store screenshot whose water to draw alone, if any - armed, like the watch
+    /// page, by a parseable value rather than a separate flag.
+    private var screenshotWater: ScreenshotWater? {
+        UITestLaunchValue.screenshotWater.stringValue.flatMap(ScreenshotWater.init(rawValue:))
     }
     #endif
 

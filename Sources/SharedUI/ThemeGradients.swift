@@ -163,39 +163,19 @@ public struct ThemeBackdrop: View {
 /// no theme — the screens that render water without a tank behind it.
 public enum SceneGradients {
 
-    /// Asset-catalog names of the Still Water stops, in order.
+    /// Asset-catalog names of the Still Water stops, in order. The colours
+    /// themselves are `AmbientScene.stillWater.palette`, which every surface that
+    /// paints the scene reads.
     ///
-    /// Exposed separately from `stillWater` for the same reason
-    /// `galleryGradientColorIDs` is — a named-color lookup that misses returns a
-    /// *blank* `Color` rather than failing, so the only guard is a test that can
-    /// ask the catalog whether these resolve. Spelled out literally rather than
-    /// generated from a prefix so a name is still greppable from the asset
-    /// folder it points at.
+    /// Exposed as names for the same reason `galleryGradientColorIDs` is - a
+    /// named-color lookup that misses returns a *blank* `Color` rather than
+    /// failing, so the only guard is a test that can ask the catalog whether
+    /// these resolve. Spelled out literally rather than generated from a prefix
+    /// so a name is still greppable from the asset folder it points at.
     public static let stillWaterColorIDs = [
         "Scene.StillWater.Stop1",
         "Scene.StillWater.Stop2",
         "Scene.StillWater.Stop3",
         "Scene.StillWater.Stop4",
     ]
-
-    /// The Still Water gradient stops (top → bottom) — a saturated,
-    /// theme-neutral aquarium teal deepening to blue, vivid in **both**
-    /// appearances.
-    ///
-    /// It was a pale wash before (7-27% saturation in Light, against 74-82% in
-    /// Dark), which made the one screen with nothing on it also the one screen
-    /// with no colour in it. Being vivid in both is what lets a single pale
-    /// creature silhouette read on either, without `particleColor` having to
-    /// become appearance-aware.
-    ///
-    /// Lives here rather than on one screen because four surfaces paint it, and
-    /// the whole point is that they cannot drift into different "nothing chosen
-    /// yet" scenes: the first onboarding page, the new-tank flow's theme step
-    /// before a theme is picked, and the App Store deck's glance-showcase frame.
-    /// They compose it through `TankBackground.StillWaterBackground` rather than
-    /// reaching for these stops directly. (The empty tank was the original; the
-    /// Tank tab with no tank is the theme step now.)
-    public static var stillWater: [Color] {
-        stillWaterColorIDs.map { Color($0, bundle: .module) }
-    }
 }

@@ -162,10 +162,26 @@ public enum UITestLaunchArgument: String {
 
     // MARK: - Screenshot capture (fastlane snapshot)
 
+    /// Seed 01_Walk, the first App Store screenshot: **Bubbles the betta** on Day 4 of a first
+    /// tank in Freshwater, a sub-adult a day's walk from growing up, today's walk under the bar.
+    /// Bubbles is the star of the preview video as well, and the grown betta is the app icon.
+    /// Today's walk reads the curated week the Progress frame reads, so it is a met goal with a
+    /// line under it saying Bubbles finishes growing tomorrow. Captured by
+    /// `ScreenshotUITests.testScreenshot01Walk`, paired with `screenshotPose`, which holds the
+    /// creature still where the capture can record its frame, and `premiumEntitlement`.
+    case screenshotWalk = "uitest-screenshot-walk"
+
+    /// Seed 02_Collect, the second App Store screenshot: the Gallery with 12 of the 32 species
+    /// collected - every biome represented, Bubbles the betta among them - and no tank running.
+    /// The preview video's Gallery take scrolls the same collection. Captured by
+    /// `ScreenshotUITests.testScreenshot02Collect`, paired with `premiumEntitlement`.
+    case screenshotCollect = "uitest-screenshot-collect"
+
     /// Seed the App Store hero state: a tank-#3+ **clownfish on the Tropical Reef** (ordinal 15 →
     /// the 60k budget), steps ~4/5 - a sub-adult one walk from maturing, the most grown a running
-    /// tank's creature can be - "Day 10", 340 days active. Captured by `ScreenshotUITests.testScreenshot01Hero`, paired with
-    /// `screenshotPose` so the creature lands centered and vibrant rather than mid-drift.
+    /// tank's creature can be - "Day 10", 340 days active. Captured by the retired 01_Hero frame,
+    /// paired with `screenshotPose` so the creature lands centered and vibrant rather than
+    /// mid-drift, and kept for the frames still to come to reuse.
     ///
     /// Clownfish-on-reef rather than the goldfish this used to seed, on two counts that both
     /// belong to frame 1 specifically: it is the most widely recognised fish there is, so it
@@ -214,16 +230,21 @@ public enum UITestLaunchArgument: String {
 
     /// Seed the "meet your fish" naming baseline: an experienced-user lifetime baseline (340 days
     /// active) with NO active tank, so the Home tab opens on the new-tank flow's theme step and
-    /// `ScreenshotUITests.testScreenshot02Meet` can walk it to the CreatureNaming step. Also read (DEBUG) by `CreatureNamingScreenContent` to suppress the field auto-focus,
-    /// so the captured frame is keyboard-free — a clean hero + name + Confirm shot.
+    /// the retired 02_Meet frame's test could walk it to the CreatureNaming step. Also read
+    /// (DEBUG) by `CreatureNamingScreenContent` to suppress the field auto-focus, so the captured
+    /// frame is keyboard-free - a clean hero + name + Confirm shot.
     case screenshotMeet = "uitest-screenshot-meet"
 
     /// Freeze the tank creature in a resting hero pose — centered, upright, resting scale — so a
     /// grabbed frame lands the creature deterministically instead of a random swim phase.
     /// On the completed scene it also suppresses the on-appearance bloom replay, which would
     /// otherwise set `activeStageTransition` and block the freeze. Read (DEBUG) by `TankScene`
-    /// (the pose) + `TankFeature` (the bloom skip); passed by `testScreenshot01Hero`,
-    /// `testScreenshot03Completed`, and `testScreenshot04Reef`.
+    /// (the pose) + `TankFeature` (the bloom skip); passed by `testScreenshot01Walk`.
+    ///
+    /// While posed, the scene also reports where it draws the creature, and the wrapper view lays
+    /// an invisible accessibility element over it (`AccessibilityID.Tank.creature`): SpriteKit
+    /// draws the creature, the accessibility tree cannot see into the scene, and the capture
+    /// records the creature's frame for the studio to draw it swimming out of the phone.
     case screenshotPose = "uitest-screenshot-pose"
 
     /// Manual watch-screenshot capture (07_Watch). WCSession doesn't sync in the simulator, so a
@@ -325,6 +346,12 @@ public enum UITestLaunchValue: String {
     /// - see `WatchShowcaseView` for the geometry.
     case screenshotWatchPage = "uitest-screenshot-watch-page"
 
+    /// Which screenshot's water to draw - a `ScreenshotWater` raw value. Its presence swaps the
+    /// whole app for `WaterShowcaseView`: the water alone, full screen, with no chrome and no
+    /// status bar, for the studio to draw that screenshot over. Like `screenshotWatchPage` it
+    /// seeds no state and navigates nowhere.
+    case screenshotWater = "uitest-screenshot-water"
+
     /// Which species stars in the shot (a `Species.id`, e.g. `octopus`, `snowflake-moray`).
     /// Defaults to `goldfish` app-side when absent.
     case videoSpecies = "uitest-video-species"
@@ -344,6 +371,26 @@ public enum UITestLaunchValue: String {
 
     /// The value set for the current process, or `nil` (app side, DEBUG).
     public var stringValue: String? { UserDefaults.standard.string(forKey: rawValue) }
+}
+
+/// The water behind each App Store screenshot: the vocabulary of
+/// `UITestLaunchValue.screenshotWater`, shared by the screenshot suite and the app.
+///
+/// **A background belongs to its screenshot**, so each raw value is the name of the frame
+/// it sits behind, and the capture is filed under it (`fastlane/water/<deck>/01_Walk.png`):
+/// the studio finds a frame's water by the frame's own name. The water is the water of the
+/// screen in that frame's phone, which is why the app decides what each one draws next to
+/// the seed that frame launches with (`AppLaunch.screenshotWater(_:)`).
+///
+/// Captured once per device in a run rather than once per language, since water has no
+/// words: the frame's test skips it when an earlier pass has it already.
+public enum ScreenshotWater: String, CaseIterable, Sendable {
+
+    /// Behind 01_Walk: Bubbles' Freshwater journey, at the keyframe the seeded tank draws.
+    case walk = "01_Walk"
+
+    /// Behind 02_Collect: the Gallery's Open Water.
+    case collect = "02_Collect"
 }
 
 /// The app states the marketing video takes (`VideoUITests`) are recorded from. A shot is a

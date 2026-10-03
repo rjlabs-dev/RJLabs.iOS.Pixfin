@@ -4,42 +4,33 @@
 #
 # Captures on iPhone 18 Pro Max (6.9") + iPad Pro 13-inch (M5) (13"), both on iOS 27.0 - Apple's
 # two required App Store display sizes, since Pixfin ships iPad - across all nine shipped
-# localizations, light mode. snapshot runs the whole ScreenshotUITests suite once per device per
-# language and writes the PNGs flat into one folder per language (fastlane/screenshots/<language>/),
-# each filename getting a per-device prefix (e.g. "iPhone 18 Pro Max-01_Hero.png") so nothing
-# collides.
+# localizations, in Dark (dark_mode below). snapshot runs the whole ScreenshotUITests suite once
+# per device per language and writes the PNGs flat into one folder per language
+# (fastlane/screenshots/<language>/), each filename getting a per-device prefix (e.g.
+# "iPhone 18 Pro Max-01_Walk.png") so nothing collides.
 #
 # **That flat layout is not the final one.** The Fastfile's `screenshots` lane runs
 # organize_screenshots! afterwards, which files each frame into its own deck and drops the prefix:
 #
-#   fastlane/screenshots/en-US/iPhone/01_Hero.png
-#   fastlane/screenshots/en-US/iPad/01_Hero.png
+#   fastlane/screenshots/en-US/iPhone/01_Walk.png
+#   fastlane/screenshots/en-US/iPad/01_Walk.png
 #   fastlane/screenshots/en-US/watch/01_Glance.png
 #
-# Nine ScreenshotUITests functions run per pass. Seven seed a deterministic state via a
+# and files beside them what the suite writes that snapshot doesn't collect - each frame's
+# regions (01_Walk.json), any second screens (03_GrowUp/<part>.png) - and the water behind each
+# screenshot, which is captured once per device rather than once per language, into
+# fastlane/water/<deck>/01_Walk.png. The studio in marketing/studio draws the screenshots from
+# all of it.
+#
+# Three ScreenshotUITests functions run per pass. Two seed a deterministic state via a
 # `screenshot*` launch flag (see AppLaunch.seedScreenshotStateIfRequested) and call snapshot(...):
-# 01_Hero, 02_Meet, 03_Completed, 04_FloodedForest, 05_Gallery, 06_Progress, 07_WidgetAndWatch. The last of
-# those seeds nothing - `screenshotGlances` swaps the root for GlanceShowcaseView, which composites
-# the real home-screen widget and the real watch glance over the empty tank's water, neither being
-# XCUITest-reachable in its own right.
+# 01_Walk and 02_Collect.
 #
 # The last is the **watch deck** - 08_WatchGlance. watchOS has no XCUITest, so it renders one real
 # watch page inside a real watch point canvas on the phone (WatchShowcaseView) and the lane crops
 # it out at the watch's own pixel size: 422 x 514, an Apple Watch Ultra 3 (49mm). It is cropped
 # from the **iPad** pass, where a 2x capture makes the crop exact in both origin and size with no
 # resampling; the iPhone's copy is discarded.
-#
-# The two hand-captured frames all this supersedes still exist and are now optional: 07_Watch (a
-# real watchOS simulator) and 08_Widget (a real widget on a real home screen). Each captures
-# something these can't - a real watch running the real watch app, and a real widget placed on a
-# real home screen - but neither is needed for the deck any more, and clear_previous_screenshots
-# wipes the directory, so re-add them after a run if you want them. Those two do NOT multiply
-# themselves across the nine languages: each is a by-hand capture, so a fully localized deck needs
-# the pair repeated per language (set -AppleLanguages / -AppleLocale in the scheme alongside the
-# existing seed flag). Capture them only for the locales whose metadata you actually ship.
-#
-# Still light-mode only. dark_mode is a single boolean rather than a list, so both appearances mean
-# a second capture_screenshots pass into its own output directory - see the Fastfile.
 #
 # Every name here must resolve to exactly ONE installed simulator (as both do today), so the
 # Fastfile's warm-boot isn't ambiguous. Verify with:
@@ -63,11 +54,11 @@ devices([
   "iPad Pro 13-inch (M5)", # 13"  - required iPad display
 ])
 # All nine shipped localizations. snapshot runs the whole suite once per (device, language), so
-# this is 9 x 2 x 9 = 162 captures from 18 xcodebuild passes, landing as 144 files (7 iPhone +
-# 7 iPad + 2 watch per language, the iPhone's watch copies being discarded) - budget well over
-# half an hour, and note number_of_retries(0) below means one failure ends the lane. Frames
-# already collected stay on disk, but organize_screenshots! only runs after capture_screenshots
-# returns, so a lane that dies mid-run leaves them flat and device-prefixed.
+# this is 9 x 2 x 3 = 54 captures from 18 xcodebuild passes, landing as 45 files (2 iPhone +
+# 2 iPad + 1 watch per language, the iPhone's watch copy being discarded), plus the water, once a
+# device - and note number_of_retries(0) below means one failure ends the lane. Frames already
+# collected stay on disk, but organize_screenshots! only runs after capture_screenshots returns,
+# so a lane that dies mid-run leaves them flat and device-prefixed.
 #
 # **These are App Store Connect locale codes, deliberately, and the bare ones are not oversights.**
 # ASC names some localizations with a region and some without (it, ja, zh-Hans, zh-Hant), and the
@@ -125,7 +116,16 @@ concurrent_simulators(false)
 # UI. headless(false) makes snapshot `open` the active Xcode's Simulator.app as part of its managed
 # launch (Helper.xcode_path/Applications/Simulator.app), which is what actually lets AX load. The
 # Fastfile's warm-boot complements this (a cold boot's AX took >60s on the iOS 26 runtimes).
+#
+# Xcode 27 ships no Simulator app (Device Hub replaced it), so there snapshot's open finds nothing,
+# says so, and the run goes on headless - which the iOS 27 runtimes take without the AX timeout.
 headless(false)
 
 # Clean status bar (full battery, strong signal, fixed 9:41 time) for App Store polish.
 override_status_bar(true)
+
+# Dark, for the whole run: snapshot sets each simulator's own appearance before the pass, so the
+# app follows it as it follows a device's, and every capture, second screen and water background
+# comes out in it. The App Store set is Dark to match the preview video, whose glow and bloom
+# read best on dark water - and Freshwater, the star's water, is pale in Light.
+dark_mode(true)
