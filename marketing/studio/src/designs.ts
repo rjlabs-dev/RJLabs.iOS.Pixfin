@@ -42,10 +42,39 @@ export type Cutout = {
    * Which edge of the piece stays on the same edge of its spot as it is enlarged: its top, so it
    * grows down over what sits under the spot, or its bottom, so it grows up over what sits above.
    * Absent, it grows from its centre both ways - and covers what sits on either side.
+   *
+   * Or where it sits against its spot: `above` it, its bottom edge on the spot's top, or `below`
+   * it, its top edge on the spot's bottom - for a piece laid beside a spot it must leave whole,
+   * however tall the piece comes out in a language.
    */
-  readonly pin?: "top" | "bottom";
+  readonly pin?: "top" | "bottom" | "above" | "below";
+  /**
+   * What it is centred on across: its spot, or the screen, for a spot whose width says nothing
+   * about where the piece belongs - a left-aligned line of text, which is as wide as its words
+   * are in each language. Its spot still decides where it sits down the screen.
+   */
+  readonly across?: "spot" | "screen";
   /** How far it is moved off that spot, in the frame capture's points. */
   readonly offset?: readonly [number, number];
+  /**
+   * The app's own artwork whose alpha cuts the piece, in place of its rounded corners: for a
+   * piece whose outline isn't a rounded rectangle - the watch, cut by its bezel.
+   */
+  readonly mask?: CutoutMask;
+};
+
+/**
+ * Artwork the app drew a surface with, which a piece of that surface is cut by. Read from the
+ * app's own asset catalog - never a copy - and laid over the region it names, at that region's
+ * size: where and how big the app drew it on the capture, so its alpha is the surface's outline.
+ */
+export type CutoutMask = {
+  /** The Swift package target whose asset catalog holds the artwork (`Sources/<target>`). */
+  readonly target: string;
+  /** The imageset's name in that catalog. */
+  readonly image: string;
+  /** The region of the piece's capture the app drew the artwork over, whole. */
+  readonly region: string;
 };
 
 /**
@@ -189,6 +218,72 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
     // whole width, so this piece is a long strip there.
     ipad: {
       cutouts: [{ regions: ["pixfinTitle", "pixfinStreak"], grow: [16, 9], cornerRadius: 16, scale: 0.85, pin: "bottom" }],
+    },
+  },
+  {
+    frame: "06_Glance",
+    iphone: {
+      cutouts: [
+        // The home-screen widget, from the second screen: Sunny's tank as the widget draws it,
+        // on its own 24 pt corners, lifted over the top of the tank in the phone.
+        { part: "glances", regions: ["widget"], cornerRadius: 24, scale: 1, over: ["name"], across: "screen", pin: "top" },
+        // The Apple Watch, cut by its bezel artwork's alpha, overlapping the bottom of the phone.
+        {
+          part: "glances",
+          regions: ["watch"],
+          cornerRadius: 0,
+          scale: 0.62,
+          over: ["dailyWalk"],
+          across: "screen",
+          pin: "bottom",
+          offset: [132, 179],
+          mask: { target: "GlanceShowcase", image: "watch-bezel", region: "watch" },
+        },
+      ],
+    },
+    // A first pass, which the iPad deck's own design replaces: the extra-large widget over the
+    // top of the screen, the watch over its bottom right.
+    ipad: {
+      cutouts: [
+        { part: "glances", regions: ["widget"], cornerRadius: 24, scale: 0.8, over: ["name"], across: "screen", pin: "top" },
+        {
+          part: "glances",
+          regions: ["watch"],
+          cornerRadius: 0,
+          scale: 0.55,
+          over: ["dailyWalk"],
+          across: "screen",
+          pin: "bottom",
+          offset: [480, 190],
+          mask: { target: "GlanceShowcase", image: "watch-bezel", region: "watch" },
+        },
+      ],
+    },
+  },
+  {
+    frame: "07_Facts",
+    iphone: {
+      // The fact, from the entry scrolled down to it, lifted out over the bottom of the
+      // photograph, just above the species' name: a caption for the real animal.
+      cutouts: [
+        {
+          part: "fact",
+          regions: ["fact"],
+          grow: [10, 9],
+          cornerRadius: 16,
+          scale: 1,
+          over: ["name"],
+          across: "screen",
+          pin: "above",
+          offset: [0, -8],
+        },
+      ],
+    },
+    // A first pass, which the iPad deck's own design replaces. An iPad's entry has its facts on
+    // screen at its top, so the fact lifts out of its own spot, pixel for pixel, rather than
+    // being laid over the photograph a second time.
+    ipad: {
+      cutouts: [{ regions: ["fact"], grow: [10, 9], cornerRadius: 16, scale: 1 }],
     },
   },
 ];

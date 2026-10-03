@@ -3,51 +3,53 @@ import Foundation
 import Models
 import SharedUI
 import SwiftUI
-import TankBackground
 import WatchUI
 import Widgets
 import WidgetKit
 
-/// The App Store deck's **07_WidgetAndWatch** frame: a home-screen widget above
-/// an Apple Watch, both showing the same guppy, floating over the empty
-/// tank's Still Water scene.
+/// The second screen of the App Store deck's **06_Glance** frame: the home-screen widget and
+/// an Apple Watch, both showing the tank the frame's phone shows, for the studio to cut out
+/// and lay over that phone.
 ///
-/// The widget is whichever family the device really offers, at the canvas it
-/// really has there — medium on a phone, extra-large on an iPad, which is the
-/// tile that dominates an iPad home screen the way the real one does.
+/// The widget is whichever family the device really offers, at the canvas it really has
+/// there: medium on a phone, extra-large on an iPad.
 ///
-/// It exists because neither surface is reachable from inside the app — the
-/// widget runs in a separate extension process and the watch is a separate
-/// device — so the deck used to need two hand-captured frames (one from a booted
-/// watch sim, one from the iOS home screen) that had to be re-added by hand after
-/// every `fastlane screenshots` run. This renders both from one XCUITest pass.
+/// It exists because neither surface is reachable from inside the app - the widget runs in a
+/// separate extension process and the watch is a separate device - so the test captures this
+/// screen beside the frame's own, in the same run, and records where each surface sits on it.
 ///
-/// **Both device surfaces are the real views**, not mock-ups of them:
-/// `TankWidgetShowcase` wraps the shipped `TankWidgetView` and
-/// `TankGlanceShowcase` wraps the shipped `TankGlancePage`. That is the whole
-/// point — a listing image is a claim about the product, and a hand-drawn
-/// replica of a widget is a claim that can quietly stop being true. What *is*
-/// fixture here is the creature state, not the chrome.
+/// **Both device surfaces are the real views**, not mock-ups of them: `TankWidgetShowcase`
+/// wraps the shipped `TankWidgetView` and `WatchGlanceMockup` puts the shipped
+/// `TankGlancePage` in the app's watch bezel. That is the whole point - a listing image is a
+/// claim about the product, and a hand-drawn replica of a widget is a claim that can quietly
+/// stop being true. What *is* fixture here is the creature state, not the chrome.
 ///
-/// **Both are forced to Dark.** A widget and a watch face are dark-chrome
-/// surfaces, and rendering them dark against the bright water is what makes them
-/// read as devices rather than as cards. Their own water no longer depends on
-/// it: both draw the tank's water on its journey's dark palette under white type
-/// whatever the appearance (`GlanceWaterBackdrop`), where the widget once took
-/// this environment to keep the Freshwater gradient's pale Light stops (white on
-/// them is roughly 2:1) out of the picture.
+/// **What the studio needs from it decides how it is drawn**, now that this is a piece of a
+/// screenshot rather than one:
 ///
-/// Marketing-only and DEBUG-only: `RootView` swaps the whole app for this when
-/// `UITestLaunchArgument.screenshotGlances` is set. Like every other frame in the
-/// deck it emits a bare device screen — no captions, no framing, no copy. Those
-/// are composed downstream.
+/// - **On black, with no shadow.** The studio cuts each surface out by its own outline - the
+///   widget by its rounded corners, the watch by its bezel artwork's alpha - and whatever is
+///   behind them survives only in the antialiased edge pixels. Black there reads as the edge of
+///   a dark widget or a dark watch case wherever the piece is laid; the water this used to float
+///   over would leave a coloured fringe, and its live particles a different one every run.
+/// - **The strap is not faded.** The watch carries its artwork's band flat to both cropped ends
+///   (`WatchGlanceMockup`'s `fadesStrap`), so the cut has a band of its own to trim rather than
+///   ends that fade into black.
+/// - **Each surface is an element of its own**, carrying its id, so the capture records where
+///   it sits. The screen's id is on the field behind them.
+///
+/// **Both are forced to Dark.** A widget and a watch face are dark-chrome surfaces, and they
+/// draw the tank's water on its journey's dark palette under white type whatever the
+/// appearance (`GlanceWaterBackdrop`).
+///
+/// Marketing-only: `RootView` swaps the whole app for this when
+/// `UITestLaunchArgument.screenshotGlances` is set (DEBUG).
 public struct GlanceShowcaseView: View {
 
     /// Held in `@State` so the fixture's `now` (and therefore the day counter) is
     /// resolved once, not on every re-render of the parent.
     @State private var snapshot = GlanceShowcaseFixture.snapshot(now: Date())
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
 
     public init() {}
@@ -65,30 +67,30 @@ public struct GlanceShowcaseView: View {
             let watchTop = size.height - size.height * Layout.bottomInsetFraction - watch.height
 
             ZStack {
-                // The Still Water scene. Composed rather than hand-assembled so it
-                // cannot drift from the other surfaces painting the same water.
-                StillWaterBackground(reduceMotion: reduceMotion)
+                // The field behind the two surfaces, and the screen's anchor for the test:
+                // an element of its own, so the id cannot leak onto either surface.
+                Color.black
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: "06_Glance"))
+                    .accessibilityIdentifier(AccessibilityID.GlanceShowcase.root)
 
-                WatchGlanceMockup(snapshot: snapshot, width: watch.width)
+                // Each surface's id goes on before its position, so the element's frame is the
+                // surface's own rather than the screen it is positioned in.
+                WatchGlanceMockup(snapshot: snapshot, width: watch.width, fadesStrap: false)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: AccessibilityID.GlanceShowcase.watch))
+                    .accessibilityIdentifier(AccessibilityID.GlanceShowcase.watch)
                     .position(x: size.width / 2, y: watchTop + watch.height / 2)
 
-                // Centred in the band between the navigation bar and the watch,
-                // so the water above and below it reads as one deliberate gap
-                // rather than two arbitrary insets.
+                // Centred in the band between the navigation bar and the watch, clear of both.
                 widget(tile)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: AccessibilityID.GlanceShowcase.widget))
+                    .accessibilityIdentifier(AccessibilityID.GlanceShowcase.widget)
                     .position(x: size.width / 2, y: (navBottom + watchTop) / 2)
             }
         }
         .ignoresSafeArea()
-        // One element for the whole screen. Nothing here is tappable or worth
-        // navigating, so collapsing it is both honest and the safest way to
-        // anchor the test: with no descendants left in the tree, the id cannot
-        // leak onto the widget's or the glance's own leaves. `.combine` rather
-        // than `.ignore` so the element carries the merged labels and is
-        // guaranteed to surface to XCUITest — the same shape the tank's steps
-        // bar uses for its own anchor.
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(AccessibilityID.GlanceShowcase.root)
     }
 
     // MARK: - Widget
@@ -105,8 +107,8 @@ public struct GlanceShowcaseView: View {
     ///
     /// Which is why this is per-device rather than one medium tile everywhere.
     /// iPadOS offers the extra-large family and iOS does not, and an iPhone-sized
-    /// medium tile stranded on an iPad canvas looks like a mistake next to how
-    /// the widget really sits on that home screen.
+    /// medium tile on an iPad screenshot would misstate how the widget really sits on
+    /// that home screen.
     private func widget(_ tile: WidgetTile) -> some View {
         TankWidgetShowcase(
             entry: TankWidgetEntry(date: snapshot.generatedAt, snapshot: snapshot),
@@ -114,7 +116,6 @@ public struct GlanceShowcaseView: View {
         )
         .frame(width: tile.canvas.width, height: tile.canvas.height)
         .clipShape(RoundedRectangle(cornerRadius: Layout.widgetCornerRadius, style: .continuous))
-        .shadow(color: .black.opacity(0.28), radius: 20, y: 10)
         .environment(\.colorScheme, .dark)
     }
 
@@ -155,36 +156,30 @@ public struct GlanceShowcaseView: View {
 
     // MARK: - Layout
 
-    /// A fixed share of the canvas height, bounded three ways.
+    /// A fixed share of the screen's height, bounded three ways.
     ///
     /// The **artwork** bound: the bezel is 1018 px, so it may be drawn at most
     /// `1018 / displayScale` points before it upscales — 339 pt on a 3× phone,
     /// 509 pt on a 2× iPad. Height-driven sizing lands at 334 pt on a 6.9" phone
-    /// (so it never binds there) and 477 pt on a 13" iPad, which is what lets the
-    /// watch grow into the taller canvas. An arbitrary fixed cap does the
-    /// opposite: it strands the widget above hundreds of points of dead water on
-    /// iPad.
+    /// (so it never binds there) and 481 pt on the 13" iPad the deck captures
+    /// (1032 × 1376 pt). Large on purpose: the studio draws the watch smaller than
+    /// this, and a piece is only ever drawn at or under the pixels it was captured at.
     ///
-    /// The **band** bound is what keeps the two from colliding. The widget
-    /// centres between the navigation bar and the watch, so that band has to be
-    /// able to hold it; this caps the watch at whatever leaves room for the tile
-    /// plus a gap either side. It binds on neither capture device (566 pt
-    /// available against 497 needed on the phone, 753 against 711 on the iPad) —
-    /// it is there so a shorter canvas degrades by shrinking the watch instead of
-    /// overlapping the widget.
+    /// The **band** bound keeps the two from colliding. The widget centres between
+    /// the navigation bar and the watch, so that band has to be able to hold it;
+    /// this caps the watch at whatever leaves room for the tile plus a gap either
+    /// side. It binds on neither capture device (566 pt available against 497
+    /// needed on the phone, 753 against 711 on the iPad) - it is there so a shorter
+    /// screen degrades by shrinking the watch instead of overlapping the widget,
+    /// which the studio could not cut cleanly.
     ///
     /// The **width** bound is a backstop for a canvas far wider than it is tall.
     ///
     /// **None of the three is the glance's own size.** The watch is `WatchGlanceMockup`,
     /// which onboarding's home-screen page draws too, and that page stops at
-    /// `WatchGlanceMockup.unmagnifiedHeight`. This frame grows past it, so the glance
-    /// inside is resampled up: ~1.37× on a 6.9" phone (a 3× screen, so still ~2.2
-    /// device px per point - sharper than any 2× display renders anything) and ~1.98×
-    /// on a 13" iPad. The iPad case is the real cost, and it is the deliberate half of
-    /// the trade: holding the glance at 1:1 would cap the watch near 243 pt wide,
-    /// which strands the iPad frame in dead water and makes the watch narrower than
-    /// the widget on both. A slightly soft watch screen reads as a photographed watch;
-    /// a third of a frame of empty water reads as a mistake.
+    /// `WatchGlanceMockup.unmagnifiedHeight`. This screen grows past it, so the glance
+    /// inside is resampled up: ~1.37× on a 6.9" phone and ~1.98× on a 13" iPad. The
+    /// studio draws the watch at about half that size, which takes the softness back out.
     private func watchSize(in size: CGSize, navBottom: CGFloat, widget: CGSize) -> CGSize {
         let bottomInset = size.height * Layout.bottomInsetFraction
         let minGap = size.height * Layout.minGapFraction
@@ -211,6 +206,7 @@ public struct GlanceShowcaseView: View {
         static let minimumWidgetMargin: CGFloat = 24
         /// Roughly the iOS home-screen widget radius; `ContainerRelativeShape`
         /// only resolves inside a real widget, so it is named rather than read.
+        /// The studio cuts the widget out on these corners.
         static let widgetCornerRadius: CGFloat = 24
 
         static let watchHeightFraction: CGFloat = 0.52
@@ -219,66 +215,85 @@ public struct GlanceShowcaseView: View {
         static let maxWatchWidthFraction: CGFloat = 0.86
 
         static let bottomInsetFraction: CGFloat = 0.045
-        /// Half the water the widget keeps clear of the watch and the navigation
-        /// bar. It sizes the watch only — the gap you actually see comes out of
-        /// centring the tile in the band between them.
+        /// Half the room the widget keeps clear of the watch and the navigation
+        /// bar. It sizes the watch only - where the widget actually sits comes out
+        /// of centring it in the band between them.
         static let minGapFraction: CGFloat = 0.06
     }
 }
 
 // MARK: - Fixture
 
-/// The creature state both devices render.
+/// The tank the App Store deck's 06_Glance frame shows on all three of its surfaces - the
+/// phone's Home tab, the widget and the watch - and the watch deck shows on its own.
 ///
-/// A fixture rather than a seed of the live `@Shared` slices, which is what every
-/// other frame in the deck uses. Those frames capture real app screens and so
-/// have to be driven by real state; this one composites two surfaces that belong
-/// to other processes, so there is no screen whose state could be wrong — only
-/// numbers to choose. Choosing them here keeps the whole frame in one file.
+/// **Sunny the clownfish**, on Day 10 of an experienced reader's fifteenth tank (the
+/// 60,000-step steady-state budget), a sub-adult one walk from growing up: 53,600 steps is
+/// the last of the clownfish's four growth segments, and today's goal from maturing. Not a
+/// full bar, which would complete the tank. The clownfish because it reads at the sizes a
+/// widget and a watch draw a creature at, where no other fish in the catalog is as quick to
+/// name, and because its orange carries against the reef's dark teal water, the colour the
+/// widget and the watch draw it over. "Sunny" is the clownfish's name in the dev roster and
+/// in the 02_Collect frame's collection.
 ///
-/// The numbers are 01_Hero's, on a guppy: an experienced user (tank #15 → the
-/// 60k-step steady-state budget), steps at 4/5 — 48,000 steps is the second of
-/// the guppy's three growth segments, so a sub-adult one walk from maturing, and
-/// deliberately *not* a full bar, which would complete the tank. "Pip" is the
-/// guppy's name in the dev gallery roster, so the frame agrees with every other
-/// fixture in the app.
+/// Today's walk is the showcases' own (`TankWidgetShowcase.illustrativeWalk`), three quarters
+/// of the way to a 6,400-step goal: an open ring, which is what a glance is for.
 ///
-/// Today's walk is the showcases' own (`TankWidgetShowcase.illustrativeWalk`),
-/// three quarters of the way to its goal for the day the frame is drawn: an open
-/// ring, which is the frame's point, where 01_Hero's is closed.
-enum GlanceShowcaseFixture {
+/// **The frame's phone draws this tank from the same numbers**: the 06_Glance seed in
+/// `AppLaunch` seats `tank(now:calendar:)` with `lifetimeSteps`, and walks the HealthKit mock
+/// so that the tank reads this walk for today. The surfaces cannot disagree, because there is
+/// one tank.
+public enum GlanceShowcaseFixture {
 
-    static let speciesID = "guppy"
-    static let creatureName = "Pip"
-    static let tankOrdinal = 15
-    static let startedDaysAgo = 9
-    /// 4/5 of the tank-#15 steps budget.
-    static let lifetimeSteps = 48_000
-    static let creaturesRaised = 32
-    static let daysActive = 340
+    public static let speciesID = "clownfish"
+    public static let creatureName = "Sunny"
+    public static let tankOrdinal = 15
+    /// Day 10.
+    public static let startedDaysAgo = 9
+    /// When on its first day the tank started: half past eight, as the deck's other tanks do.
+    public static let startedAt = (hour: 8, minute: 30)
+    /// The steps walked since the tank started: 6,400 short of tank #15's 60,000, which is
+    /// one day's goal.
+    public static let lifetimeSteps = 53_600
+    public static let creaturesRaised = 32
+    public static let daysActive = 340
 
-    static func snapshot(now: Date) -> WatchTankSnapshot {
-        guard let guppy = BundledSpeciesRepository().species(id: speciesID) else {
+    /// Today's walk, as every surface draws it on `day`.
+    public static func dailyWalk(on day: DayKey) -> DailyWalk {
+        TankWidgetShowcase.illustrativeWalk(on: day)
+    }
+
+    /// The tank, started `startedDaysAgo` days before `now` at `startedAt`, in the
+    /// clownfish's theme's default journey.
+    public static func tank(now: Date, calendar: Calendar = .current) -> Tank? {
+        guard let species = BundledSpeciesRepository().species(id: speciesID) else {
             assertionFailure("'\(speciesID)' is missing from the bundled species catalog")
-            return .empty
+            return nil
         }
-        let journey = BundledJourneyRepository().defaultJourney(for: guppy.theme)
-        let startedAt = Calendar.current
-            .date(byAdding: .day, value: -startedDaysAgo, to: now) ?? now
-        let tank = Tank(
-            startedAt: startedAt,
+        let journey = BundledJourneyRepository().defaultJourney(for: species.theme)
+        let day = calendar.date(byAdding: .day, value: -startedDaysAgo, to: now) ?? now
+        let started = calendar.date(
+            bySettingHour: startedAt.hour, minute: startedAt.minute, second: 0, of: day
+        ) ?? day
+        return Tank(
+            startedAt: started,
             tankStartStepsSnapshot: 0,
             tankOrdinal: tankOrdinal,
-            companionSpecies: guppy,
+            companionSpecies: species,
             journeyID: journey.id,
-            growthSegmentsPerBar: max(1, guppy.stageCount - 1),
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
             companionName: creatureName
         )
+    }
+
+    /// The snapshot the widget and the watch draw, for `now`.
+    public static func snapshot(now: Date) -> WatchTankSnapshot {
+        guard let tank = tank(now: now) else { return .empty }
         return .make(
             tank: tank,
             currentLifetimeSteps: lifetimeSteps,
-            dailyWalk: TankWidgetShowcase.illustrativeWalk(on: DayKey(now)),
+            dailyWalk: dailyWalk(on: DayKey(now)),
             creaturesRaised: creaturesRaised,
             daysActive: daysActive,
             now: now

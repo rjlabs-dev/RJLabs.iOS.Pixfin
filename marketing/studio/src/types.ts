@@ -46,10 +46,25 @@ export type StagedCutout = {
   readonly rotate: number;
   /** The spot on the phone's screen it is drawn over, in the frame's capture's pixels. */
   readonly spot: PixelRect;
-  /** Which edge of the piece stays on its spot's as it is enlarged, or its centre on the spot's. */
-  readonly pin: "center" | "top" | "bottom";
+  /**
+   * Which edge of the piece stays on its spot's as it is enlarged, or its centre on the spot's;
+   * or which side of the spot it sits on, against it.
+   */
+  readonly pin: "center" | "top" | "bottom" | "above" | "below";
+  /** What it is centred on across: its spot, or the screen. */
+  readonly across: "spot" | "screen";
   /** How far it is moved off its spot, in the frame's capture's pixels. */
   readonly offset: readonly [number, number];
+  /** The app's artwork whose alpha cuts the piece, or null for its rounded corners. */
+  readonly mask: StagedMask | null;
+};
+
+/** Artwork that cuts a piece by its alpha, as the app drew it on the piece's capture. */
+export type StagedMask = {
+  /** The artwork, as a path in the staged public folder. */
+  readonly image: string;
+  /** Where the app drew it, in that capture's pixels, unrounded: the artwork lies exactly here. */
+  readonly rect: PixelRect;
 };
 
 /** The creature drawn again over the phone, larger, so it swims out past the phone's edges. */

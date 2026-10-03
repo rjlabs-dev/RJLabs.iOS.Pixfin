@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { PixelSize } from "../src/types.ts";
-import { CREATURE_ART } from "./paths.ts";
+import { appAssets, CREATURE_ART } from "./paths.ts";
 import { pngSize, StudioError } from "./repo.ts";
 
 export type Sprite = { readonly file: string; readonly size: PixelSize };
@@ -13,8 +13,28 @@ export type Sprite = { readonly file: string; readonly size: PixelSize };
 export function creatureSprite(species: string, stage: string): Sprite {
   const name = `${species}-${stage}`;
   const imageset = path.join(CREATURE_ART, species, `${name}.imageset`);
+  if (!existsSync(path.join(imageset, "Contents.json"))) {
+    throw new StudioError(`The creature art has no ${name} imageset (${imageset}).`);
+  }
+  return imagesetImage(imageset);
+}
+
+/**
+ * Artwork from a Swift package target's own asset catalog: the `<name>` imageset in
+ * `Sources/<target>/Resources/Assets.xcassets`, as Xcode reads it - the watch bezel the app
+ * draws the watch with, say, which the studio cuts the captured watch by.
+ */
+export function appImage(target: string, name: string): Sprite {
+  const imageset = path.join(appAssets(target), `${name}.imageset`);
+  if (!existsSync(path.join(imageset, "Contents.json"))) {
+    throw new StudioError(`${target}'s asset catalog has no ${name} imageset (${imageset}).`);
+  }
+  return imagesetImage(imageset);
+}
+
+/** An imageset's universal image, its file named by its Contents.json. */
+function imagesetImage(imageset: string): Sprite {
   const contents = path.join(imageset, "Contents.json");
-  if (!existsSync(contents)) throw new StudioError(`The creature art has no ${name} imageset (${imageset}).`);
   const images = (JSON.parse(readFileSync(contents, "utf8")) as { images?: { filename?: string; idiom?: string }[] })
     .images;
   const filename = images?.find((image) => (image.idiom ?? "universal") === "universal" && image.filename)?.filename;

@@ -12,19 +12,28 @@ export type CaptureToCanvas = {
   readonly top: number;
   /** Canvas pixels per capture pixel, as the phone draws the screen. */
   readonly scale: number;
+  /** The middle of the screen across, on the canvas. */
+  readonly centerX: number;
 };
 
 /** A soft shadow under a piece lifted off the screen: wide and low, as from light above. */
 const LIFT_SHADOW = "0 26px 64px rgba(0, 0, 0, 0.42), 0 6px 18px rgba(0, 0, 0, 0.28)";
 
 /**
+ * The same lift under a piece cut by artwork's alpha, as a filter so it follows the outline
+ * rather than the piece's box. Its blurs were matched to the box shadow's by eye.
+ */
+const LIFT_DROP_SHADOW = "drop-shadow(0 26px 32px rgba(0, 0, 0, 0.42)) drop-shadow(0 6px 9px rgba(0, 0, 0, 0.28))";
+
+/**
  * A zoom-out: a region of a capture - the frame's own, or a second screen's - cut on the
- * element's own corners and drawn at its own pixel size or under it (so it stays sharp) over its
- * spot on the phone's screen, with a soft shadow. It is larger than its spot, so it grows past it:
- * from its centre both ways, or from the edge it is pinned by.
+ * element's own corners, or by the artwork the app drew it with, and drawn at its own pixel size
+ * or under it (so it stays sharp) over its spot on the phone's screen, with a soft shadow. It is
+ * larger than its spot, so it grows past it: from its centre both ways, or from the edge it is
+ * pinned by.
  */
 export const Cutout: React.FC<{ cutout: StagedCutout; map: CaptureToCanvas }> = ({ cutout, map }) => {
-  const { image, imageSize, rect, scale, cornerRadius, rotate, spot, pin, offset } = cutout;
+  const { image, imageSize, rect, scale, cornerRadius, rotate, spot, pin, across, offset, mask } = cutout;
   const width = rect.width * scale;
   const height = rect.height * scale;
   // The spot as the phone draws it, on the canvas.
@@ -32,41 +41,81 @@ export const Cutout: React.FC<{ cutout: StagedCutout; map: CaptureToCanvas }> = 
   const spotTop = map.top + (spot.y + offset[1]) * map.scale;
   const spotWidth = spot.width * map.scale;
   const spotHeight = spot.height * map.scale;
-  const centerX = spotLeft + spotWidth / 2;
+  // The offset moves it off the screen's middle as it does off its spot's.
+  const centerX = across === "screen" ? map.centerX + offset[0] * map.scale : spotLeft + spotWidth / 2;
   const top = {
     center: spotTop + spotHeight / 2 - height / 2,
     top: spotTop,
     bottom: spotTop + spotHeight - height,
+    above: spotTop - height,
+    below: spotTop + spotHeight,
   }[pin];
   // A whole-pixel corner, so a piece drawn pixel for pixel lands on the canvas's own grid.
   const left = Math.round(centerX - width / 2);
   const roundedTop = Math.round(top);
-  return (
-    <div
+  const capture = (
+    <Img
+      src={staticFile(image)}
       style={{
         position: "absolute",
-        left,
-        top: roundedTop,
-        width,
-        height,
-        borderRadius: cornerRadius * scale,
-        overflow: "hidden",
-        transform: rotate === 0 ? undefined : `rotate(${rotate}deg)`,
-        boxShadow: LIFT_SHADOW,
+        display: "block",
+        left: -rect.x * scale,
+        top: -rect.y * scale,
+        width: imageSize[0] * scale,
+        height: imageSize[1] * scale,
       }}
-    >
-      <Img
-        src={staticFile(image)}
-        style={{
-          position: "absolute",
-          display: "block",
-          left: -rect.x * scale,
-          top: -rect.y * scale,
-          width: imageSize[0] * scale,
-          height: imageSize[1] * scale,
-        }}
-      />
-    </div>
+    />
+  );
+  const box: React.CSSProperties = {
+    position: "absolute",
+    left,
+    top: roundedTop,
+    width,
+    height,
+    transform: rotate === 0 ? undefined : `rotate(${rotate}deg)`,
+  };
+
+  if (mask === null) {
+    return (
+      <div style={{ ...box, borderRadius: cornerRadius * scale, overflow: "hidden", boxShadow: LIFT_SHADOW }}>
+        {capture}
+      </div>
+    );
+  }
+
+  // The artwork where the app drew it, in the piece's own coordinates: its alpha is the outline.
+  const artwork = staticFile(mask.image);
+  const maskStyle = {
+    image: `url("${artwork}")`,
+    size: `${mask.rect.width * scale}px ${mask.rect.height * scale}px`,
+    position: `${(mask.rect.x - rect.x) * scale}px ${(mask.rect.y - rect.y) * scale}px`,
+  };
+  return (
+    <>
+      {/* The shadow on a wrapper: a filter on the masked element itself would be masked away. */}
+      <div style={{ ...box, filter: LIFT_DROP_SHADOW }}>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            overflow: "hidden",
+            maskImage: maskStyle.image,
+            maskSize: maskStyle.size,
+            maskPosition: maskStyle.position,
+            maskRepeat: "no-repeat",
+            WebkitMaskImage: maskStyle.image,
+            WebkitMaskSize: maskStyle.size,
+            WebkitMaskPosition: maskStyle.position,
+            WebkitMaskRepeat: "no-repeat",
+          }}
+        >
+          {capture}
+        </div>
+      </div>
+      {/* A CSS mask isn't something Remotion waits for. Loading the artwork through <Img> as
+          well holds the still until it has loaded, so the mask is there when it is taken. */}
+      <Img src={artwork} style={{ position: "absolute", left: 0, top: 0, width: 1, height: 1, opacity: 0 }} />
+    </>
   );
 };
 

@@ -15,13 +15,14 @@ import SwiftUI
 /// It is the one ambient scene whose subject is *variety* rather than a species,
 /// which is why it draws three silhouettes where every journey layer draws one.
 ///
-/// **It is a view rather than four loose arguments because four surfaces paint
-/// it**, and the whole point is that they cannot drift into different "no choice
-/// yet" scenes: the onboarding tour until the reader has a companion, the theme
-/// step of the new-tank flow before a theme is picked, and the App Store deck's
-/// glance-showcase frame.
+/// **It is a view rather than four loose arguments because more than one surface
+/// paints it**, and the whole point is that they cannot drift into different "no
+/// choice yet" scenes: the onboarding tour until the reader has a companion, and the
+/// theme step of the new-tank flow before a theme is picked.
 /// (The empty tank was the original and is gone - the Tank tab with no tank is
-/// the theme step now.)
+/// the theme step now - and the App Store frame of the widget and the watch drew it
+/// until that frame's background became a capture of `AmbientScene.stillWater`
+/// alone.)
 public struct StillWaterBackground: View {
 
     let reduceMotion: Bool

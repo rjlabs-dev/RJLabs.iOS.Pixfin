@@ -636,6 +636,16 @@ public enum AccessibilityID {
         /// The pushed species detail screen (root anchor on its `ScrollView`). Dismissed via the
         /// system back chevron, so there's no dedicated close-button id.
         public static let speciesDetail = "encyclopedia.species-detail"
+        /// The species' name and scientific name under the entry's photograph, one element.
+        /// The App Store deck's 07_Facts frame lays the fact it lifts out over the photograph,
+        /// just above it.
+        public static let speciesName = "encyclopedia.species-name"
+        /// The "Did you know?" heading over an entry's description and facts.
+        public static let didYouKnow = "encyclopedia.did-you-know"
+        /// A species' did-you-know fact on its entry, by its number (1 to 3): the row, its
+        /// sparkle and its words. On a container, so the words inside keep their own element;
+        /// the App Store deck's 07_Facts frame records where one sits.
+        public static func fact(_ index: Int) -> String { "encyclopedia.fact.\(index)" }
         /// The "Raise this one next" CTA on the species detail — switches to the Tank tab and
         /// opens the new-tank flow seeded with this species.
         public static let raiseNext = "encyclopedia.species-detail.raise-next"
@@ -785,15 +795,17 @@ public enum AccessibilityID {
         public static let root = "legal"
     }
 
-    /// `GlanceShowcaseView` — the DEBUG-only App Store frame that composites the home-screen
-    /// widget and the watch glance over the empty tank's water (07_WidgetAndWatch).
+    /// `GlanceShowcaseView` - the DEBUG-only second screen of the App Store deck's 06_Glance
+    /// frame: the home-screen widget and an Apple Watch on black, for the studio to cut out.
     ///
-    /// One id for the whole screen, because the screen collapses to a single accessibility
-    /// element (`.accessibilityElement(children: .combine)`): it is a marketing composite with nothing to navigate
-    /// and nothing to tap, so there are no descendants for the id to leak onto — the failure mode
-    /// a container-level id normally has here can't arise. The test waits on this, then snapshots.
+    /// Three elements, each of its own, so no id leaks onto another: the field behind the two
+    /// surfaces carries the screen's id, which the test waits on, and each surface carries one
+    /// the capture records its frame by - the widget's tile, and the watch's whole bezel artwork,
+    /// strap included, which is what the studio lays the bezel's alpha on to cut it.
     public enum GlanceShowcase {
         public static let root = "glance-showcase"
+        public static let widget = "glance-showcase.widget"
+        public static let watch = "glance-showcase.watch"
     }
 
     /// `WatchShowcaseView` - the DEBUG-only App Store **watch deck** frames, which render one

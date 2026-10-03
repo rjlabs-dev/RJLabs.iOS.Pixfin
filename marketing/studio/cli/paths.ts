@@ -17,6 +17,8 @@ export const waterRoot = (captures: string) => path.join(path.dirname(captures),
 export const SNAPFILE = path.join(REPO, "fastlane", "Snapfile");
 /** The app's creature art: <species>/<species>-<stage>.imageset. */
 export const CREATURE_ART = path.join(REPO, "Packages", "CreatureArt", "Sources", "CreatureArt", "Resources", "Assets.xcassets");
+/** A Swift package target's asset catalog: artwork the app draws a surface with. */
+export const appAssets = (target: string) => path.join(REPO, "Sources", target, "Resources", "Assets.xcassets");
 /** A feature target's String Catalog, which a caption may quote by key. */
 export const appCatalog = (target: string) =>
   path.join(REPO, "Sources", target, "Resources", "Localizable.xcstrings");

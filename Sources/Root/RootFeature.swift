@@ -171,11 +171,12 @@ public struct RootView: View {
     public var body: some View {
         Group {
             #if DEBUG
-            // Two App Store frames replace the app rather than living somewhere
-            // in it, because what they show isn't reachable from inside it: the
-            // widget is a separate extension process and the watch a separate
-            // device. Same shape as every other screenshot override in the
-            // codebase - a DEBUG check at the exact render site.
+            // Three App Store captures replace the app rather than living somewhere
+            // in it: a screenshot's water drawn alone, and the widget and the watch,
+            // which aren't reachable from inside it - the widget is a separate
+            // extension process and the watch a separate device. Same shape as every
+            // other screenshot override in the codebase - a DEBUG check at the exact
+            // render site.
             if let water = screenshotWater {
                 // The water behind one App Store screenshot, alone, for the
                 // studio to draw that screenshot over.
@@ -186,8 +187,8 @@ public struct RootView: View {
                 // the capture to the exact watch pixel size by the lane.
                 WatchShowcaseView(page: page)
             } else if UITestLaunchArgument.screenshotGlances.isEnabled {
-                // 07_WidgetAndWatch - the widget and the watch glance composited
-                // over the empty tank's water.
+                // 06_Glance's second screen - the widget and the watch, for the
+                // studio to cut out and lay over the frame's phone.
                 GlanceShowcaseView()
             } else {
                 screen

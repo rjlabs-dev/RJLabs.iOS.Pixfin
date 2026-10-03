@@ -175,6 +175,10 @@ public enum UITestLaunchArgument: String {
     /// collected - every biome represented, Bubbles the betta among them - and no tank running.
     /// The preview video's Gallery take scrolls the same collection. Captured by
     /// `ScreenshotUITests.testScreenshot02Collect`, paired with `premiumEntitlement`.
+    ///
+    /// 07_Facts, the seventh, opens the moon jellyfish's encyclopedia entry over the same
+    /// collection (`testScreenshot07Facts`), so the entry's line about the species' place in the
+    /// reader's collection agrees with the Gallery the deck shows: raised once, as Luna.
     case screenshotCollect = "uitest-screenshot-collect"
 
     /// Seed 03_GrowUp, the third App Store screenshot: **Bubbles the betta grown up**, the first
@@ -198,6 +202,16 @@ public enum UITestLaunchArgument: String {
     /// an element of its own, so the capture can record where the streak line sits: VoiceOver
     /// reads a card as one element, and nothing inside it has a frame of its own otherwise.
     case screenshotNoStreaks = "uitest-screenshot-no-streaks"
+
+    /// Seed 06_Glance, the sixth App Store screenshot: **Sunny the clownfish** on Day 10 of a
+    /// fifteenth tank, a sub-adult a day's walk from growing up, with today's walk three
+    /// quarters of the way to its goal - the tank the frame's widget and watch show too, from
+    /// one definition (`GlanceShowcaseFixture`). The HealthKit mock holds the walking behind it,
+    /// dated, so that the tank reads that walk for today. Captured by
+    /// `ScreenshotUITests.testScreenshot06Glance`, paired with `screenshotPose` and
+    /// `premiumEntitlement`; the test then relaunches with `screenshotGlances` for the widget
+    /// and the watch.
+    case screenshotGlance = "uitest-screenshot-glance"
 
     /// Seed the App Store hero state: a tank-#3+ **clownfish on the Tropical Reef** (ordinal 15 →
     /// the 60k budget), steps ~4/5 - a sub-adult one walk from maturing, the most grown a running
@@ -292,20 +306,22 @@ public enum UITestLaunchArgument: String {
     /// a throwaway screenshot sim.)
     case screenshotWidget = "uitest-screenshot-widget"
 
-    /// 07_WidgetAndWatch — the glance-showcase frame: a home-screen widget above an Apple Watch
-    /// mock, both starring the same guppy, over the empty tank's Still Water scene. The
-    /// widget takes the family the device actually offers — medium on a phone, extra-large on iPad.
+    /// The second screen of 06_Glance: the home-screen widget and an Apple Watch on black, both
+    /// starring the tank the frame's phone shows (`GlanceShowcaseFixture`), for the studio to cut
+    /// out and lay over that phone. The widget takes the family the device actually offers -
+    /// medium on a phone, extra-large on iPad.
     ///
     /// Unlike every other `screenshot*` flag this seeds no state and navigates nowhere. It swaps
     /// the whole root screen for `GlanceShowcaseView` (DEBUG, in `RootView`), because neither
     /// surface is reachable from the app: the widget is a separate extension process and the watch
-    /// is a separate device. The frame renders the real `TankWidgetView` and the real
+    /// is a separate device. The screen renders the real `TankWidgetView` and the real
     /// `TankGlancePage` rather than mock-ups of them, so it can't advertise a widget the app
-    /// doesn't ship — the creature state is a fixture inside the showcase, not the user's tank.
+    /// doesn't ship. `testScreenshot06Glance` relaunches with it after capturing the tank.
     ///
-    /// Supersedes the two hand-captured frames (`screenshotWatch` / `screenshotWidget`) for the
-    /// deck; those flags stay because they capture the real watch sim and the real home screen,
-    /// which is a different (and slower) kind of truth.
+    /// It drew the retired 07_WidgetAndWatch frame whole, the two surfaces over Still Water,
+    /// before they became pieces of 06_Glance. The two hand-captured frames it superseded
+    /// (`screenshotWatch` / `screenshotWidget`) stay, because they capture the real watch sim and
+    /// the real home screen, which is a different (and slower) kind of truth.
     case screenshotGlances = "uitest-screenshot-glances"
 
     // MARK: - Marketing video capture (fastlane clips)
@@ -436,6 +452,14 @@ public enum ScreenshotWater: String, CaseIterable, Sendable {
     /// Behind 05_NoStreaks: firefly dusk, the water of the tour's chosen companion, which the
     /// tour draws behind its pages.
     case noStreaks = "05_NoStreaks"
+
+    /// Behind 06_Glance: Still Water, the app's own water for a screen that belongs to no
+    /// biome - the frame's three surfaces each draw the tank's.
+    case glance = "06_Glance"
+
+    /// Behind 07_Facts: the Encyclopedia's Kelp Garden, the water behind the shelf the
+    /// species entry in the phone is pushed from.
+    case facts = "07_Facts"
 }
 
 /// The app states the marketing video takes (`VideoUITests`) are recorded from. A shot is a

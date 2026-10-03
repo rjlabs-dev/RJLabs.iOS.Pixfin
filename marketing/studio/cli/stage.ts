@@ -16,10 +16,10 @@ import { copyFileSync, existsSync, linkSync, mkdirSync, rmSync, writeFileSync } 
 import path from "node:path";
 import { type FrameLayout, layoutFor, type ScreenshotDesign, SCREENSHOT_DESIGNS } from "../src/designs.ts";
 import type { PixelSize, ScreenshotProps, ScreenshotStill, StageData, StagedCreature, StagedCutout } from "../src/types.ts";
-import { creatureSprite } from "./art.ts";
+import { appImage, creatureSprite } from "./art.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
 import { waterRoot } from "./paths.ts";
-import { pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
+import { exactPixelRect, pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
 import { checkFrameQueries, frameMatches } from "./select.ts";
 
@@ -205,6 +205,14 @@ export function designProblems(design: ScreenshotDesign): string[] {
       if (cutout.part !== undefined && (cutout.over === undefined || cutout.over.length === 0)) {
         problems.push(`${which} is cut from another screen, so it names the regions of this one it is drawn over`);
       }
+      if (cutout.mask) {
+        try {
+          appImage(cutout.mask.target, cutout.mask.image);
+        } catch (error) {
+          if (!(error instanceof StudioError)) throw error;
+          problems.push(`${which}'s mask: ${error.message}`);
+        }
+      }
     });
     if (layout.creature) {
       const { species, stage, width } = layout.creature;
@@ -293,6 +301,14 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
     // Over the spot it came from, unless it names another - which a piece of a part always does.
     const spot = cutout.over ? pixelRect(regions!, cutout.over, 0, captureSize) : rect;
     const [offsetX, offsetY] = cutout.offset ?? [0, 0];
+    // The artwork the app drew this surface with, laid where it drew it, to cut the piece by.
+    let mask: StagedCutout["mask"] = null;
+    if (cutout.mask) {
+      const art = appImage(cutout.mask.target, cutout.mask.image);
+      const publicPath = `art/${cutout.mask.target}/${path.basename(art.file)}`;
+      if (!files.some((file) => file.public === publicPath)) files.push({ public: publicPath, source: art.file });
+      mask = { image: publicPath, rect: exactPixelRect(source.regions, cutout.mask.region, source.size) };
+    }
     return {
       image: source.image,
       imageSize: source.size,
@@ -302,7 +318,9 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
       rotate: cutout.rotate ?? 0,
       spot,
       pin: cutout.pin ?? "center",
+      across: cutout.across ?? "spot",
       offset: [offsetX * perPoint, offsetY * perPoint],
+      mask,
     };
   });
 

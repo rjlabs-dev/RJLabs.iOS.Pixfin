@@ -792,6 +792,7 @@ struct SpeciesDetailContent: View {
             }
             // Name + scientific name read as one identity phrase.
             .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesName)
         }
     }
 }
@@ -927,6 +928,7 @@ public struct SpeciesInfoSections: View {
             Text("Encyclopedia.Detail.DidYouKnow", bundle: .module)
                 .font(.title3.bold())
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier(AccessibilityID.Encyclopedia.didYouKnow)
 
             if let variant = wornVariety {
                 Text(LocalizedStringKey(variant.originKey), bundle: .sharedUI)
@@ -1223,11 +1225,14 @@ private struct FactBullet: View {
 
     private let text: Text
     private let font: Font
+    /// The row's accessibility id, for a species fact: `AccessibilityID.Encyclopedia.fact`.
+    private let identifier: String
 
     /// A species fact, out of this target's own catalog.
     init(speciesID: String, index: Int) {
         text = speciesText("Encyclopedia.Species.\(speciesID).Fact\(index)")
         font = .body
+        identifier = AccessibilityID.Encyclopedia.fact(index)
     }
 
     /// A morph fact, out of `SharedUI`'s. It takes the assembled key rather
@@ -1238,6 +1243,7 @@ private struct FactBullet: View {
     init(morphFactKey: String) {
         text = Text(LocalizedStringKey(morphFactKey), bundle: .sharedUI)
         font = .body
+        identifier = ""
     }
 
     var body: some View {
@@ -1253,6 +1259,11 @@ private struct FactBullet: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+        // A container rather than an element, so VoiceOver reads the words as it always did
+        // while the row, sparkle and all, carries an id: the App Store deck's 07_Facts frame
+        // records where a fact sits by it.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(identifier)
     }
 }
 

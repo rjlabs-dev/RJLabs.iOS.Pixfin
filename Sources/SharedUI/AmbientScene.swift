@@ -16,8 +16,9 @@ public enum AmbientScene: String, CaseIterable, Sendable {
 
     /// A saturated aquarium teal deepening to blue, drifting with marine life in
     /// silhouette: the water of every screen where no biome has been chosen yet - the
-    /// first onboarding page, the new-tank flow's theme step before a theme is picked,
-    /// the glance showcase - composed through `TankBackground.StillWaterBackground`.
+    /// first onboarding page, the new-tank flow's theme step before a theme is picked -
+    /// composed through `TankBackground.StillWaterBackground`, and behind the App Store
+    /// screenshot of the widget and the watch, whose three surfaces each draw a tank's own.
     ///
     /// Vivid in **both** appearances. It was a pale wash before (7-27% saturation in
     /// Light, against 74-82% in Dark), which made the one screen with nothing on it also

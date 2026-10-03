@@ -388,6 +388,21 @@ public enum AppLaunch {
             }
         }
 
+        // 06_Glance - Sunny the clownfish on Day 10 of a fifteenth tank, a sub-adult a day's walk
+        // from growing up: the tank the frame's widget and watch show too, all three from
+        // `GlanceShowcaseFixture`. The HealthKit mock holds the walking behind it, dated
+        // (`glanceWalks`), so the tank reads the fixture's walk for today - three quarters of the
+        // way to a 6,400-step goal - where the curated history would read a met one. Paired
+        // test-side with `screenshotPose` and `premiumEntitlement`.
+        if UITestLaunchArgument.screenshotGlance.isEnabled,
+           let tank = GlanceShowcaseFixture.tank(now: now, calendar: cal) {
+            setTank(tank); setOrdinal(tank.tankOrdinal)
+            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = GlanceShowcaseFixture.lifetimeSteps }
+            MockHealthKitService.setWalks(glanceWalks(for: tank, now: now, calendar: cal))
+            setDays(daysActive(GlanceShowcaseFixture.daysActive))
+            setSound(true)
+        }
+
         // 01_Hero — the companion-first lead: a tank-#3+ clownfish on the Tropical Reef, steps 4/5
         // of 60k, Day 10. 48,000 steps is the third of the clownfish's four growth segments, so it
         // is a sub-adult one walk from maturing - the most grown a running tank's creature can be,
@@ -619,6 +634,32 @@ public enum AppLaunch {
         }
     }
 
+    /// The walking behind 06_Glance's tank, as the HealthKit mock holds it: each batch on the day
+    /// it was walked, together the fixture's steps since the tank started, so the tank's bar reads
+    /// what the widget's and the watch's do.
+    ///
+    /// The week before today is what sets the goal, so it averages the fixture's goal less the
+    /// stretch a goal adds (`DailyWalkGoal.stretchSteps`): 5,900 a day, varied as a real week is.
+    /// Today is the fixture's walk so far, dated now. The tank's first two days, before that week,
+    /// walk the rest - its first a short one, from the half past eight it started.
+    private static func glanceWalks(for tank: Tank, now: Date, calendar: Calendar) -> [(date: Date, count: Int)] {
+        let today = GlanceShowcaseFixture.dailyWalk(on: DayKey(now, calendar: calendar))
+        let average = today.goal - DailyWalkGoal.stretchSteps
+        // Seven days, oldest first, around that average: they sum to exactly seven of it.
+        let week = [-660, 280, -940, 820, -490, 1_130, -140].map { average + $0 }
+        let rest = GlanceShowcaseFixture.lifetimeSteps - week.reduce(0, +) - today.steps
+        let firstDays = [rest * 2 / 5, rest - rest * 2 / 5]
+        let firstDay = calendar.startOfDay(for: tank.startedAt)
+        let daily = firstDays + week
+        var walks: [(date: Date, count: Int)] = daily.enumerated().map { index, steps in
+            let day = calendar.date(byAdding: .day, value: index, to: firstDay) ?? firstDay
+            let evening = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: day) ?? day
+            return (date: evening, count: steps)
+        }
+        walks.append((date: now, count: today.steps))
+        return walks
+    }
+
     /// What each App Store screenshot's background draws: the water of the screen in that
     /// frame's phone, decided here beside the seed the frame launches with.
     static func screenshotWater(_ water: ScreenshotWater) -> WaterShowcaseView.Water {
@@ -653,6 +694,13 @@ public enum AppLaunch {
                 journeyID: BundledJourneyRepository.JourneyID.fireflyDusk, theme: .satoyama, progress: 0
             )
             return .journey(scene, theme: .satoyama)
+        case .glance:
+            // The phone, the widget and the watch each draw Sunny's reef water, so the field they
+            // sit in is the app's water for a screen that belongs to no biome.
+            return .ambient(.stillWater)
+        case .facts:
+            // The Encyclopedia's water, behind the shelf the entry in the phone is pushed from.
+            return .ambient(.kelpGarden)
         }
     }
 

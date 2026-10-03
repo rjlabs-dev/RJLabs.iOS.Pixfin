@@ -90,3 +90,17 @@ export function pixelRect(
     height: Math.min(capture[1], Math.ceil(bottom * scale)) - y,
   };
 }
+
+/**
+ * One region exactly as the capture records it, in the capture's pixels: not grown, not kept on
+ * the screen and not rounded, so artwork laid over it lies where the app drew it.
+ */
+export function exactPixelRect(regions: Regions, name: string, capture: PixelSize): PixelRect {
+  const rect = regions.regions[name];
+  if (rect === undefined) {
+    const known = Object.keys(regions.regions).join(", ") || "none";
+    throw new StudioError(`${regions.file} has no region ${name} (it has ${known})`);
+  }
+  const scale = pixelsPerPoint(regions, capture);
+  return { x: rect.x * scale, y: rect.y * scale, width: rect.width * scale, height: rect.height * scale };
+}

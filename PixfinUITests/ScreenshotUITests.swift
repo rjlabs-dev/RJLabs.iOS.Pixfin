@@ -46,14 +46,18 @@ import XCTest
 ///   04_Plan      - the Progress tab over a plan six weeks old, Goals met at its top
 ///   05_NoStreaks - the onboarding tour's page on how Pixfin works differently, the streak
 ///                  pair leading both of its cards
+///   06_Glance    - Sunny the clownfish's tank, and the home-screen widget and an Apple Watch
+///                  showing it, drawn by the app, as a second screen
+///   07_Facts     - the moon jellyfish's encyclopedia entry, its photograph and a fact
 ///
 /// Plus the **watch deck** - its own App Store screenshot slot at its own pixel size, so its
 /// one frame is cropped out of the phone capture rather than filed beside it:
-///   08_WatchGlance - guppy · Freshwater, the wrist's tank glance
+///   08_WatchGlance - Sunny the clownfish on the reef, the wrist's tank glance
 ///
 /// **The frames before this set have retired**: 01_Hero, 02_Meet, 03_Completed,
-/// 04_FloodedForest, 05_Gallery, 06_Progress and 07_WidgetAndWatch. The seeds the new frames
-/// do not take up stay in `AppLaunch` for the frames still to come.
+/// 04_FloodedForest, 05_Gallery, 06_Progress and 07_WidgetAndWatch. Their seeds stay in
+/// `AppLaunch` until the old pipeline goes; the new frames took up none of them but
+/// `screenshotProgress` and the glance showcase.
 ///
 /// Needs `SnapshotHelper.swift` in this target (provides `setupSnapshot` / `snapshot`).
 final class ScreenshotUITests: PixfinUITestCase {
@@ -253,10 +257,109 @@ final class ScreenshotUITests: PixfinUITestCase {
         captureWater(.noStreaks)
     }
 
+    /// 06_Glance - your fish, always with you: **Sunny the clownfish**'s tank on the Home tab, a
+    /// sub-adult on Day 10 with today's walk under the bar, and as a second screen the
+    /// home-screen widget and an Apple Watch, both drawn by the app and both showing that tank
+    /// (`GlanceShowcaseFixture`, which the seed seats it from), for the studio to lay over the
+    /// phone.
+    ///
+    /// `screenshotPose` holds the creature still where the capture records its frame, and
+    /// `premiumEntitlement` keeps the hard paywall down through the StoreKit reconcile.
+    ///
+    /// The regions on the tank are the places the studio lays the two surfaces over; on the
+    /// second screen, the widget's tile and the watch's whole bezel artwork, which the studio
+    /// cuts by the artwork's own alpha.
+    func testScreenshot06Glance() {
+        launchScreenshot(.screenshotGlance, .premiumEntitlement, .screenshotPose)
+        // Today's walk is what the widget and the watch show beside the creature, so a tank
+        // still waiting on its read is a failure rather than a quieter capture.
+        XCTAssertTrue(element(AccessibilityID.Tank.dailyWalk).waitForExistence(timeout: 15),
+                      "today's walk never drew under Sunny's bar")
+        XCTAssertTrue(element(AccessibilityID.Tank.creature).waitForExistence(timeout: 15),
+                      "the posed creature never reported where it is")
+        MainActor.assumeIsolated { snapshot("06_Glance") }
+        recordRegions(of: "06_Glance", [
+            "creature": AccessibilityID.Tank.creature,
+            "name": AccessibilityID.Tank.creatureName,
+            "dayLine": AccessibilityID.Tank.root,
+            "stepsBar": AccessibilityID.Tank.stepsBar,
+            "dailyWalk": AccessibilityID.Tank.dailyWalk,
+        ])
+
+        // The widget and the watch are another process and another device, so the app draws
+        // them on a screen of their own, relaunched into it.
+        app.launchArguments += UITestLaunchArgument.screenshotGlances.launchArguments
+        app.launch()
+        XCTAssertTrue(element(AccessibilityID.GlanceShowcase.root).waitForExistence(timeout: 15),
+                      "the widget and the watch never appeared")
+        XCTAssertTrue(element(AccessibilityID.GlanceShowcase.watch).waitForExistence(timeout: 15),
+                      "the watch never reported where it is")
+        // Give the screen the settle snapshot gives a frame before it is captured.
+        sleep(1)
+        capturePart("glances", of: "06_Glance", regions: [
+            "widget": AccessibilityID.GlanceShowcase.widget,
+            "watch": AccessibilityID.GlanceShowcase.watch,
+        ])
+        captureWater(.glance)
+    }
+
+    /// 07_Facts - real animals, real facts: the **moon jellyfish**'s encyclopedia entry at its
+    /// top, its photograph whole, reached the way a reader reaches it - the Gallery's Browse all
+    /// species, then the jellyfish's row - over 02_Collect's collection, so the entry's line about
+    /// the reader's collection agrees with the Gallery the deck shows. As a second screen, the
+    /// same entry scrolled down to the fact the studio lifts out (`factsFact`).
+    ///
+    /// The fact is a second screen rather than the frame's own because an entry runs a long
+    /// description between its photograph and its facts: a phone scrolled far enough to show a
+    /// fact has scrolled the photograph away, and the photograph is the frame's real animal.
+    ///
+    /// The regions on the entry's top are the species' name, which the studio lays the fact just
+    /// above, over the bottom of the photograph, the "Did you know?" heading, and the fact itself,
+    /// which is below the screen on a phone; on the second screen, the fact.
+    func testScreenshot07Facts() {
+        launchScreenshot(.screenshotCollect, .premiumEntitlement)
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 15),
+                      "the app never opened on the theme step")
+        openTab(AccessibilityID.Tab.gallery, label: "Gallery", fallbackIndex: 2, timeout: 15)
+        XCTAssertTrue(element(AccessibilityID.Gallery.root).waitForExistence(timeout: 15),
+                      "gallery never appeared")
+        tapButton(AccessibilityID.Gallery.browseAllSpecies, timeout: 15)
+        XCTAssertTrue(element(AccessibilityID.Encyclopedia.root).waitForExistence(timeout: 15),
+                      "the encyclopedia never appeared")
+        tapButton(AccessibilityID.Encyclopedia.speciesCell(Self.factsSpecies), timeout: 15)
+        XCTAssertTrue(element(AccessibilityID.Encyclopedia.speciesDetail).waitForExistence(timeout: 15),
+                      "the \(Self.factsSpecies) entry never opened")
+        XCTAssertTrue(element(AccessibilityID.Encyclopedia.didYouKnow).waitForExistence(timeout: 15),
+                      "the entry never drew its facts")
+        let fact = AccessibilityID.Encyclopedia.fact(Self.factsFact)
+        MainActor.assumeIsolated { snapshot("07_Facts") }
+        // The fact is recorded here too: an iPad's entry has its facts on screen at its top,
+        // where a phone's runs them below the screen and this region with them.
+        recordRegions(of: "07_Facts", [
+            "name": AccessibilityID.Encyclopedia.speciesName,
+            "didYouKnow": AccessibilityID.Encyclopedia.didYouKnow,
+            "fact": fact,
+        ])
+
+        bringWhollyOnScreen(fact)
+        capturePart("fact", of: "07_Facts", regions: ["fact": fact])
+        captureWater(.facts)
+    }
+
+    /// The species 07_Facts opens, and which of its three facts the studio lifts out.
+    ///
+    /// The moon jellyfish, for a photograph that holds up at the size the phone draws it - a
+    /// glowing bell in open water - and a fact that lands in a dozen words: *"Jellyfish are over
+    /// 95% water and have no brain, heart, or bones."* It is also the first of its three, so it
+    /// sits closest to the photograph on the page.
+    private static let factsSpecies = "jellyfish"
+    private static let factsFact = 1
+
     // MARK: - Watch deck
 
-    /// 08_WatchGlance - the watch deck's only frame: the tank glance, starring a **guppy "Pip" on
-    /// Freshwater** with an open ring for today's walk.
+    /// 08_WatchGlance - the watch deck's only frame: the tank glance, starring **Sunny the
+    /// clownfish on the reef** (`GlanceShowcaseFixture`, the tank 06_Glance shows too) with an
+    /// open ring for today's walk.
     ///
     /// The glance is the whole watch app, which is also why the showcase draws no page dots.
     ///

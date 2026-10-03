@@ -55,6 +55,7 @@ export const Screenshot: React.FC<ScreenshotProps> = ({
     left: deviceLeft + placement.left,
     top: deviceTop + placement.top,
     scale: placement.scale,
+    centerX: deviceLeft + placement.left + (captureSize[0] * placement.scale) / 2,
   };
   const style: HeadlineStyle = {
     ...HEADLINE_COLORS,
