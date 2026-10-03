@@ -874,20 +874,23 @@ public enum AppLaunch {
         }
     }
 
-    /// Seed the deterministic states the marketing VIDEO takes capture (`VideoUITests` — recorded
-    /// by hand on a real device; there is no lane). Unlike the screenshot seeds (frozen hero
+    /// Seed the deterministic states the marketing VIDEO takes capture: the TikTok take
+    /// (`VideoUITests`, recorded by hand on a real device) and the App Store preview's, which the
+    /// studio's take recorder films on the simulators. Unlike the screenshot seeds (frozen hero
     /// poses), these seat a LIVE, swimming creature, and the DEBUG HealthKit mock then counts its
-    /// steps up on camera so the walk itself triggers what the take is about - a stage-up, or the
-    /// completion bloom. There is no tap in either: walking is the only thing that grows a creature.
+    /// steps up on camera so the walk itself triggers what the take is about - a stage-up, the
+    /// completion bloom, or today's goal met and cheered. There is no tap in any of them: walking
+    /// is the only thing that grows a creature. The Gallery's shot seats nothing; it opens the
+    /// Gallery, which scrolls itself.
     ///
     /// Parameterized by launch VALUES rather than a flag per shot: `videoShot` picks the setup,
-    /// `videoSpecies` picks the star, and `videoSteps` moves where the climb starts. The tank is
-    /// always a first tank - the budgets a new user starts on. `Species.theme` resolves the biome
-    /// and therefore the journey, so one species id drives the whole scene. Runs only under
-    /// `uiTestRun`, after the clean-slate reset.
+    /// `videoSpecies` picks the star, `videoSteps` moves where the climb starts, `videoHold` and
+    /// `videoClimb` say when the walk arrives and how fast, and `videoJourney` puts the tank in
+    /// another of its theme's journeys. The tank is always a first tank - the budgets a new user
+    /// starts on. `Species.theme` resolves the biome and therefore the journey, so one species id
+    /// drives the whole scene. Runs only under `uiTestRun`, after the clean-slate reset.
     private static func seedVideoStateIfRequested() {
-        guard let raw = UITestLaunchValue.videoShot.stringValue,
-              let shot = VideoShot(rawValue: raw) else { return }
+        guard let shot = VideoShot.launched else { return }
 
         // Premium for EVERY video shot. Without it the take would open on the hard paywall - the
         // launch gate shuts on anybody who is not paying.
@@ -904,11 +907,21 @@ public enum AppLaunch {
         // app in a video about it.
         Shared(wrappedValue: false, .soundEnabled).withLock { $0 = true }
 
+        // The Gallery's shot runs no tank: its take pairs it with `screenshotCollect`, the
+        // collection the second screenshot shows, and the app opens on the Gallery and scrolls
+        // it (`AppFeature.State`, `GalleryListView`).
+        guard shot.seatsTank else { return }
+
         let now = Date()
         let cal = Calendar.current
         let speciesID = UITestLaunchValue.videoSpecies.stringValue ?? "goldfish"
         guard let species = BundledSpeciesRepository().species(id: speciesID) else { return }
-        let journey = BundledJourneyRepository().defaultJourney(for: species.theme)
+        let journeys = BundledJourneyRepository()
+        // The theme's default journey, unless the launch names another of the same theme's.
+        let journey = UITestLaunchValue.videoJourney.stringValue
+            .flatMap { journeys.journey(id: $0) }
+            .flatMap { $0.theme == species.theme ? $0 : nil }
+            ?? journeys.defaultJourney(for: species.theme)
 
         // A first tank, so the takes show the budgets a new user starts on.
         let ordinal = 1
@@ -921,11 +934,28 @@ public enum AppLaunch {
         // The last crossing short of the terminal one. The terminal crossing completes the tank.
         let lastMorph = max(1, segments - 1)
 
+        // When the walk arrives, from the launch, and how long it takes to: seconds of the take,
+        // which the mock stretches by a slow-motion take's time scale. Eight seconds of stillness
+        // by default, the time a take recorded by hand needs to start the screen recording once
+        // the tank is up, then a three-second climb, about how long the phone in the ride plate
+        // holds the screen before the bloom. The preview's takes are filmed from before the
+        // launch, and pass a beat and a walk that arrives at once.
+        func seconds(_ value: UITestLaunchValue, default fallback: Double) -> Double {
+            guard let seconds = value.stringValue.flatMap(Double.init), seconds.isFinite, seconds >= 0 else {
+                return fallback
+            }
+            return seconds
+        }
+        let hold = seconds(.videoHold, default: 8)
+        let climb = seconds(.videoClimb, default: 3)
+
         // Where the climb starts and where it ends. `videoSteps` moves the start; the end always
         // follows from the shot, so an override can never turn one shot into the other.
         let requestedSteps = UITestLaunchValue.videoSteps.stringValue.flatMap(Int.init)
         let seededSteps: Int
         let climbTarget: Int
+        // `steps-goal`'s walk, which dates its own week; every other shot walks what it seeds now.
+        var goalWalk: GoalWalk?
         switch shot {
         case .stepsMorph:
             // Clamped below the last morph's line, so a climb never has to reach the terminal line
@@ -937,7 +967,12 @@ public enum AppLaunch {
             // The next line above the start, which is the crossing the take shows.
             let crossing = (1...lastMorph).first(where: { boundary($0) > start }) ?? lastMorph
             seededSteps = start
-            climbTarget = boundary(crossing)
+            // On past the line as far as the line under the bar needs to keep saying the next
+            // stage comes tomorrow, within a day's goal of it, rather than naming a weekday, which
+            // would date the take. The goal is the curated week's, which the shot reads. Never as
+            // far as the next line, so the take still crosses exactly one.
+            let goal = DailyWalkGoal.steps(forAverage: MockHealthKitService.curatedWeekAverage)
+            climbTarget = max(boundary(crossing), boundary(crossing + 1) - goal)
         case .stepsCompletion:
             // Halfway through the last segment by default, so the creature is one stage short of
             // mature and the climb crosses exactly one line - the terminal one, which matures it
@@ -946,13 +981,28 @@ public enum AppLaunch {
             let lastSegmentStart = segments > 1 ? boundary(segments - 1) : 0
             seededSteps = min(max(requestedSteps ?? (lastSegmentStart + stepsBudget) / 2, 0), stepsBudget - 1)
             climbTarget = stepsBudget
+        case .stepsGoal:
+            // Placed by the walk itself (`GoalWalk`): `videoSteps` would move the line's crossing
+            // off its moment of the climb, so it is not read here.
+            let walk = GoalWalk(budget: stepsBudget, segments: segments)
+            seededSteps = walk.tankBefore
+            climbTarget = walk.tankAfter
+            goalWalk = walk
+        case .galleryScroll:
+            return
         }
 
         // Back-dated so the day counter reads "Day 5" and, for `steps-completion`, the celebration
         // archives a believable "5 days" — the target pace for a first tank. `daysToComplete` is
         // the day counter (calendar-day delta + 1) read at the moment of completion, so a tank
         // started today archives as "1 day", which looks like a bug on camera.
-        let startedAt = cal.date(byAdding: .day, value: -4, to: now) ?? now
+        //
+        // `steps-goal` is Day 3, the day Bubbles' walk reaches 20,000 steps, from half past eight
+        // two days ago, as the screenshots' tank started: its first day is a short one.
+        let startedAt = goalWalk == nil
+            ? cal.date(byAdding: .day, value: -4, to: now) ?? now
+            : cal.date(byAdding: .day, value: -2, to: now)
+                .flatMap { cal.date(bySettingHour: 8, minute: 30, second: 0, of: $0) } ?? now
         let tank = Tank(
             startedAt: startedAt,
             tankStartStepsSnapshot: 0,
@@ -982,12 +1032,25 @@ public enum AppLaunch {
         // rather than overwriting it toward 0 — otherwise the steps bar would render empty behind
         // the creature for the whole take.
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = seededSteps }
-        MockHealthKitService.setSteps(seededSteps)
+        // The climb's target is the whole of what the mock will have walked: the tank's steps,
+        // or, for a walk that dates its own week, that week as well.
+        let walkTarget: Int
+        if let goalWalk {
+            let walks = goalWalk.walks(now: now, calendar: cal)
+            MockHealthKitService.setWalks(walks)
+            walkTarget = walks.reduce(0) { $0 + $1.count } + (climbTarget - seededSteps)
+        } else {
+            MockHealthKitService.setSteps(seededSteps)
+            walkTarget = climbTarget
+        }
 
-        // Eight seconds of stillness first - the time a take recorded by hand needs to start the
-        // screen recording once the tank is up - then a three-second climb, which is about how
-        // long the phone in the ride plate holds the screen before the bloom.
-        MockHealthKitService.rampSteps(to: climbTarget, after: .seconds(8), over: .seconds(3))
+        // A walk that arrives at once, as a walk taken away from the app does on a return, leaves
+        // the bar to travel to it at its own pace; a climb counts it up as the take runs.
+        if climb > 0 {
+            MockHealthKitService.rampSteps(to: walkTarget, after: .seconds(hold), over: .seconds(climb))
+        } else {
+            MockHealthKitService.deliverSteps(walkTarget, after: .seconds(hold))
+        }
 
         // Comfortably more than the tank's 5-day life, so the lifetime days-active count is a real
         // number rather than the 1 the launch reset leaves behind, and never fewer days than the
@@ -997,6 +1060,84 @@ public enum AppLaunch {
             cal.date(byAdding: .day, value: -$0, to: now).map { DayKey($0, calendar: cal) }
         })
         Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = days }
+    }
+
+    /// `steps-goal`'s walk (`VideoShot.stepsGoal`): where the tank and today's walk stand before
+    /// it, the goal it meets, and the week before today that sets that goal.
+    ///
+    /// **Everything is placed along the climb**, which counts the walk up eased at both ends.
+    /// It crosses the creature's second growth line three tenths of the way through its time,
+    /// and today's goal five sixths of the way, so by the time the ring closes the bar has
+    /// stopped for the stage-up and set off again; the bar then comes to rest, which is when the
+    /// goal is cheered. For Bubbles' first tank and a three-second climb: 19,352 steps to
+    /// 22,352, crossing 20,000 at 0.9 s, and today's 5,122 to 8,122, crossing the goal of 7,900
+    /// at 2.5 s.
+    ///
+    /// **The goal is the least that keeps the line under the bar off weekdays.** It reads
+    /// "today" while the line is ahead. Once the walk is past it the next line is a segment on,
+    /// and until the goal is met, what is left of that segment once today's goal is walked stays
+    /// the same at every count: a segment, plus the climb before the line, less the climb before
+    /// the goal. A goal of at least that has the next stage "tomorrow" from the line on, where
+    /// one short of it names a weekday, which would date the take.
+    private struct GoalWalk {
+
+        /// The walk itself: three tenths of a growth segment, half an hour of walking on a
+        /// first tank.
+        let climb: Int
+        /// The tank's steps before the walk, and after it.
+        let tankBefore: Int
+        var tankAfter: Int { tankBefore + climb }
+        /// Today's steps before the walk.
+        let todayBefore: Int
+        /// The day's goal, which the week before today sets (`DailyWalkGoal`).
+        let goal: Int
+
+        init(budget: Int, segments: Int) {
+            func line(_ k: Int) -> Int { (k * budget + segments - 1) / segments }
+            // The second growth line, or the first on a ladder with no second short of the
+            // terminal one, which would complete the tank.
+            let crossing = min(2, max(1, segments - 1))
+            let climb = budget / segments * 3 / 10
+            func walked(atTimeFraction fraction: Double) -> Int {
+                Int((MockHealthKitService.climbProgress(atTimeFraction: fraction) * Double(climb)).rounded())
+            }
+            let beforeLine = walked(atTimeFraction: 0.3)
+            let beforeGoal = walked(atTimeFraction: 5.0 / 6.0)
+            let least = line(crossing + 1) - line(crossing) + beforeLine - beforeGoal
+            // A goal the week sets is its average to the nearest hundred, plus the stretch.
+            let goal = (least + 99) / 100 * 100
+            self.climb = climb
+            self.tankBefore = line(crossing) - beforeLine
+            self.goal = goal
+            self.todayBefore = goal - beforeGoal
+        }
+
+        /// The walking before the climb, dated: the five days before the tank, its two days -
+        /// the first a short one, from the half past eight it started - and today so far. The
+        /// seven days before today average the goal less its stretch, so the goal they set is
+        /// `goal`, and the tank's days and today come to `tankBefore`.
+        func walks(now: Date, calendar: Calendar) -> [(date: Date, count: Int)] {
+            let today = calendar.startOfDay(for: now)
+            func evening(daysAgo: Int) -> Date {
+                let day = calendar.date(byAdding: .day, value: -daysAgo, to: today) ?? today
+                return calendar.date(bySettingHour: 20, minute: 0, second: 0, of: day) ?? day
+            }
+            let tankDays = tankBefore - todayBefore
+            let firstDay = tankDays * 43 / 100
+            let earlier = 7 * (goal - DailyWalkGoal.stretchSteps) - tankDays
+            // Around their average, as a real week is: the shape sums to nothing, and the last day
+            // takes the remainder.
+            let shape = [350, -470, 200, 610, -690]
+            var earlierDays = shape.map { earlier / shape.count + $0 }
+            earlierDays[earlierDays.count - 1] += earlier - earlierDays.reduce(0, +)
+            var walks = earlierDays.enumerated().map { index, steps in
+                (date: evening(daysAgo: 7 - index), count: steps)
+            }
+            walks.append((date: evening(daysAgo: 2), count: firstDay))
+            walks.append((date: evening(daysAgo: 1), count: tankDays - firstDay))
+            walks.append((date: now, count: todayBefore))
+            return walks
+        }
     }
 
     /// Wipe every persisted `@Shared` slice back to its DEBUG default so no state survives from a

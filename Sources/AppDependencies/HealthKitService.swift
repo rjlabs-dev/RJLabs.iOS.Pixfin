@@ -426,16 +426,33 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         let target: Int
         let start: ContinuousClock.Instant
         let duration: Duration
+        /// What had been walked when the climb was scheduled. The climb walks on top of it, as
+        /// one batch dated as it goes, so the days a seed dated keep their dates: a take whose
+        /// week before today sets its goal (`setWalks(_:)`) still has that week mid-climb.
+        let walkedBefore: [WalkedSteps]
 
         var end: ContinuousClock.Instant { start + duration }
 
         /// Eased at both ends, the way a real count settles.
         func count(at now: ContinuousClock.Instant) -> Int {
             let t = min(max((now - start) / duration, 0), 1)
-            let eased = t * t * (3 - 2 * t)
-            return from + Int((Double(target - from) * eased).rounded())
+            return from + Int((Double(target - from) * MockHealthKitService.eased(t)).rounded())
         }
     }
+
+    /// A climb's curve: how much of it has been walked a fraction `t` of the way through its
+    /// time, eased at both ends.
+    static func eased(_ t: Double) -> Double {
+        t * t * (3 - 2 * t)
+    }
+
+    #if DEBUG
+    /// How much of a climb (`rampSteps(to:after:over:)`) has been walked `fraction` of the way
+    /// through its time, for a seed that places a crossing at a moment of the climb.
+    public static func climbProgress(atTimeFraction fraction: Double) -> Double {
+        eased(min(max(fraction, 0), 1))
+    }
+    #endif
 
     public init() {}
 
@@ -516,16 +533,25 @@ public final class MockHealthKitService: HealthKitService, Sendable {
 
     /// Marketing-video seed — schedules a climb from the stored count to `target`, starting `delay`
     /// from now and lasting `duration`. Every `stepUpdates` stream opened before it ends follows it.
+    ///
+    /// `target` is the whole of what will have been walked, every dated batch included.
     public static func rampSteps(to target: Int, after delay: Duration, over duration: Duration) {
-        let from = walkedSteps(since: .distantPast)
+        let before = walked.withLock { $0 }
         stepsRamp.withLock {
             $0 = StepsRamp(
-                from: from,
+                from: before.reduce(0) { $0 + $1.count },
                 target: target,
                 start: .now + slowed(delay),
-                duration: slowed(duration)
+                duration: slowed(duration),
+                walkedBefore: before
             )
         }
+    }
+
+    /// Makes what the mock has walked `ramp`'s climb as far as `count`: what was walked before
+    /// it, and the climb so far as one batch dated now.
+    private static func walk(_ count: Int, along ramp: StepsRamp) {
+        walked.withLock { $0 = ramp.walkedBefore + [WalkedSteps(date: Date(), count: count - ramp.from)] }
     }
 
     /// Throws when the UI-test `healthRequestFails` flag is set, reproducing the failure App
@@ -624,10 +650,10 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         return counts
     }
 
-    /// Yields the steps walked since `startDate` once and finishes - unless the `steps-completion`
-    /// video seed scheduled a climb that has not ended yet, in which case the stream stays open and
-    /// follows it. The walked steps move with the climb, so `cumulativeSteps` and the Progress
-    /// tab's reads agree with the bar mid-take.
+    /// Yields the steps walked since `startDate` once and finishes - unless a video seed scheduled
+    /// a climb that has not ended yet, in which case the stream stays open and follows it. The
+    /// walked steps move with the climb, so `cumulativeSteps`, today's walk and the Progress tab's
+    /// reads agree with the bar mid-take.
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         let current = Self.walkedSteps(since: startDate)
         guard let ramp = Self.stepsRamp.withLock({ $0 }), ContinuousClock.now < ramp.end else {
@@ -645,13 +671,15 @@ public final class MockHealthKitService: HealthKitService, Sendable {
             let climb = Task {
                 let clock = ContinuousClock()
                 if ramp.start > clock.now { try? await clock.sleep(until: ramp.start) }
-                var last = current
+                // The climb's own count is everything walked; what the stream yields is the part
+                // since `startDate`, which leaves out days a seed dated before the tank started.
+                var last = ramp.from
                 while !Task.isCancelled {
                     let now = clock.now
                     let count = ramp.count(at: now)
                     if count != last {
-                        Self.setSteps(count)
-                        continuation.yield(count)
+                        Self.walk(count, along: ramp)
+                        continuation.yield(Self.walkedSteps(since: startDate))
                         last = count
                     }
                     if now >= ramp.end { break }
@@ -683,13 +711,25 @@ public final class MockHealthKitService: HealthKitService, Sendable {
 
     /// The rule behind `usesCuratedHistory`, split out so it can be tested against a defaults suite
     /// of its own rather than the process's, and without asking for the history process-wide.
+    ///
+    /// Every video shot reads the curated week but `steps-goal` (`VideoShot.stepsGoal`), whose walk
+    /// meets today's goal on camera: its seed dates its own week and today's walk under the goal
+    /// (`setWalks(_:)`), and the curated week's today is over its goal from the start.
     static func usesCuratedHistory(requested: Bool, defaults: UserDefaults) -> Bool {
         requested
             || defaults.bool(forKey: "uitest-screenshot-progress")
             || defaults.bool(forKey: "uitest-screenshot-home")
             || defaults.bool(forKey: "uitest-screenshot-flooded-forest")
-            || defaults.string(forKey: "uitest-video-shot") != nil
+            || defaults.string(forKey: "uitest-video-shot").map { $0 != "steps-goal" } == true
     }
+
+    #if DEBUG
+    /// What the curated history's week before today averages a day: 5,900, which sets today's
+    /// goal on a capture that reads it, for a seed that places a walk against that goal.
+    public static var curatedWeekAverage: Int {
+        CuratedHistory.startLevel + CuratedHistory.planRise
+    }
+    #endif
 
     /// The shape of the curated history (`curatedStepsSeries(from:to:calendar:now:)`), by days
     /// before today: `0` is today, `1` yesterday.

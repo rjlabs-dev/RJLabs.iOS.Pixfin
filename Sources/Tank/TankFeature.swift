@@ -1837,8 +1837,10 @@ extension TankFeature {
         // Marketing capture. A screenshot freezes the creature in its hero pose, and a video
         // take is timed to the second - and both read the curated week, whose today is over
         // its goal, so the loop would land in the frame or at the top of the take. Left
-        // uncheered rather than marked, so nothing is recorded.
-        if UITestLaunchArgument.screenshotPose.isEnabled || UITestLaunchValue.videoShot.stringValue != nil {
+        // uncheered rather than marked, so nothing is recorded. The one take made to film the
+        // cheer walks its own goal on camera (`VideoShot.cheersDailyWalk`).
+        if UITestLaunchArgument.screenshotPose.isEnabled { return .none }
+        if UITestLaunchValue.videoShot.stringValue != nil, VideoShot.launched?.cheersDailyWalk != true {
             return .none
         }
         #endif

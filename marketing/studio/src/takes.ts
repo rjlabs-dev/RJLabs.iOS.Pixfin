@@ -39,15 +39,75 @@ export const TAKE_LAUNCH: Readonly<Record<string, string>> = {
   "uitest-record-take": "YES",
 };
 
+/**
+ * What a take's walk launches with: two seconds of the take from the launch before it arrives,
+ * and all at once (a climb of 0 s), the way a walk taken away from the app arrives on a return.
+ * The steps bar then travels to it at its own pace, a growth segment every two seconds. The
+ * recorder films from before the launch and the clap comes down within about half a second of
+ * the take, so two seconds is a beat of the tank at rest before the action.
+ */
+const WALK_AT_ONCE = { "uitest-video-hold": "2", "uitest-video-climb": "0" } as const;
+
 export const TAKES: readonly Take[] = [
   {
-    // Bubbles' first tank on Day 5, one stage short of grown: the steps climb from 35,000 to
-    // 40,000, the bar stops at its last line for the stage-up, and "Tank complete!" lands. The
-    // preview opens on its climb and ends on its finished tank, so it runs on well past the
-    // completion.
+    // Bubbles' first tank on Day 5, one stage short of grown: 5,000 steps arrive, the bar travels
+    // from 35,000 to 40,000 in a second, stops at its last line for the stage-up, and "Tank
+    // complete!" lands. The preview opens on its climb and ends on its finished tank, so it runs
+    // on well past the completion.
     name: "bubbles-complete",
-    launch: { "uitest-video-shot": "steps-completion", "uitest-video-species": "betta" },
+    launch: { "uitest-video-shot": "steps-completion", "uitest-video-species": "betta", ...WALK_AT_ONCE },
     until: { mark: "complete", after: 12 },
+  },
+  {
+    // Bubbles' first tank on Day 3, back from a walk: one walk counts up over three seconds,
+    // crossing 20,000 a little under a second in, where the bar stops for the stage-up to
+    // juvenile, then closing today's ring; the bar comes to rest and Bubbles loops the loop. The
+    // shot places both crossings along the climb, so it needs one (`VideoShot.stepsGoal`).
+    name: "bubbles-day3",
+    launch: {
+      "uitest-video-shot": "steps-goal",
+      "uitest-video-species": "betta",
+      "uitest-video-hold": "2",
+      "uitest-video-climb": "3",
+    },
+    until: { mark: "cheer", after: 3 },
+  },
+  // Three creatures' biggest stage-ups, each over its own water, for a second apiece of the
+  // preview: the stage-up mark is the flourish starting, and it runs on past it.
+  {
+    // Four-limb tadpole to froglet: beige tadpole to a black, orange and turquoise frog, over the
+    // Amazon's flooded forest. The frog's last line short of grown, which a morph shot aims at;
+    // its walk goes on past the line, so the bar moves again once the flourish has played.
+    name: "stage-up-poison-frog",
+    launch: { "uitest-video-shot": "steps-morph", "uitest-video-species": "poison-frog", ...WALK_AT_ONCE },
+    until: { mark: "stageUp", after: 3 },
+  },
+  {
+    // Juvenile to sub-adult: a clear squid turning red, over the deep sea's navy descent. Its
+    // last line short of grown too.
+    name: "stage-up-giant-squid",
+    launch: { "uitest-video-shot": "steps-morph", "uitest-video-species": "giant-squid", ...WALK_AT_ONCE },
+    until: { mark: "stageUp", after: 3 },
+  },
+  {
+    // Pupa to the winged adult, among the fireflies of firefly dusk, its own journey rather than
+    // its theme's default. Its last line, so the tank completes about a second after the
+    // flourish starts.
+    name: "stage-up-genji-firefly",
+    launch: {
+      "uitest-video-shot": "steps-completion",
+      "uitest-video-species": "genji-firefly",
+      "uitest-video-journey": "firefly-dusk",
+      ...WALK_AT_ONCE,
+    },
+    until: { mark: "stageUp", after: 3 },
+  },
+  {
+    // The Gallery at 12 of 32, scrolling itself from its header to its last row: a beat after the
+    // take starts, over six seconds (`VideoShot.galleryScrollSeconds`), and a second more.
+    name: "gallery-12",
+    launch: { "uitest-video-shot": "gallery-scroll", "uitest-screenshot-collect": "YES" },
+    until: { mark: "scroll", after: 7 },
   },
 ];
 

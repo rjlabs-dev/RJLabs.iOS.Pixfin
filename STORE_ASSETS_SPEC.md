@@ -15,7 +15,7 @@
 |   5 | Frames 6 and 7                                                        | 3          | Built       |
 |   6 | Slow-motion capture mode in the app                                   | -          | Built       |
 |   7 | The take recorder                                                     | 1, 6       | Built       |
-|   8 | The takes                                                             | 2, 7       | Not started |
+|   8 | The takes                                                             | 2, 7       | Built       |
 |   9 | The previews, silent                                                  | 3, 8       | Not started |
 |  10 | The previews' audio slot                                              | 9          | Not started |
 |  11 | Nine languages                                                        | 4, 5, 9    | Not started |
@@ -57,7 +57,7 @@ Accepted on 2026-10-03. **One timeline makes two previews**, the iPhone's and th
 | 19.2-24.0 | Grown Bubbles swimming calmly in the finished tank                                                 | Walk more. Grow a companion.     |
 
 - **Poster frame 0:03.5**, the peak of the completion glow (Apple's default 0:05 falls as the glow fades). deliver takes one time code for every preview, which suits one timeline in nine languages.
-- **The three creatures** at 12.0-15.6 are picked from their sprites in part 8. Candidates: the poison frog (tadpole to frog), the firefly (pupa to glowing adult), the sea pig (larva to the pink animal on legs).
+- **The three creatures** at 12.0-15.6, picked from their sprites in part 8: the poison frog (four-limb tadpole to froglet, over the Amazon's flooded forest), the giant squid (a clear juvenile to the red sub-adult, over the deep sea's descent) and the genji firefly (pupa to the winged adult, in firefly dusk).
 - **Left out on purpose:** the widget, the Progress tab and the colour morphs (features, not moments), the paywall (prices) and the plan's dated line (dates).
 - **Sound** (part 10): delivered by the user later, as one stereo track timed to this timeline, which serves both previews. The studio makes no audio: it lays the delivered track under the previews, with a silent one until it arrives. The plan as of 2026-10-03, for whoever makes it: the app's own sound effects on each event, over a music bed in four sections that change on the cuts.
   - **Sound effects:** `stage-up.m4a` at 1.0, about 8.3 and on each 1.2 s clip; `tank-complete.m4a` at 2.2; `reaction-loop.m4a` on the loop, about 10.5. The studio writes the exact times (part 10).
@@ -486,7 +486,7 @@ They are the design brief: the parts make every design call from them and the ru
 
 ## Part 8. The takes
 
-- **Status:** Not started.
+- **Status:** Built.
 - **Needs:** parts 2 and 7.
 - **Job:** the takes the previews need, recorded for en-US on both devices. Each is a `VideoShot` with launch values; the star is Bubbles the betta unless noted.
 
@@ -505,6 +505,71 @@ They are the design brief: the parts make every design call from them and the ru
 - **Left to this part:** the three creatures, picked from their sprites for the biggest change across one line.
 - **Done when:** all six takes record and pass the gate for en-US on both devices.
 - **README to fix:** none.
+- **As built:**
+  - **Where things live.**
+    - **The takes:** six in `TAKES` (`marketing/studio/src/takes.ts`): `bubbles-complete`, `bubbles-day3`, `stage-up-poison-frog`, `stage-up-giant-squid`, `stage-up-genji-firefly` and `gallery-12`. Five of them launch their walk with `WALK_AT_ONCE`, beside the table: two seconds from the launch, then the whole walk in one delivery. `bubbles-day3` launches with a three-second climb instead.
+    - **The launch values**, in `Sources/SharedUI/UITestLaunchArgument.swift`, read by `AppLaunch.seedVideoStateIfRequested`:
+      - `UITestLaunchValue.videoHold` (`-uitest-video-hold`): seconds of the take from the launch before the walk arrives, 8 when absent.
+      - `.videoClimb` (`-uitest-video-climb`): seconds the walk takes to arrive, eased at both ends, 0 for one delivery and 3 when absent. The defaults are the hand-recorded TikTok take's, which passes neither.
+      - `.videoJourney` (`-uitest-video-journey`): another journey of the species' own theme.
+    - **The shots,** beside the TikTok's two: `VideoShot.stepsGoal` (`steps-goal`, `bubbles-day3`'s), with `AppLaunch.GoalWalk` holding its numbers, and `.galleryScroll` (`gallery-scroll`, `gallery-12`'s). `VideoShot` also has:
+      - `launched`, the shot the launch names;
+      - `seatsTank`, false only for the Gallery's;
+      - `cheersDailyWalk`, true only for `steps-goal`, which `TankFeature.cheerDailyWalkIfDue` reads to let the cheer play;
+      - `galleryScrollHold` (1 s) and `galleryScrollSeconds` (6 s).
+    - **The HealthKit mock** (`MockHealthKitService`, DEBUG where new):
+      - A climb used to replace every batch the mock had walked with one dated now (`setSteps`). It now walks on top of them, so a seed's dated week survives the climb.
+      - The stream yields the steps since its own start date, which leaves out days dated before the tank.
+      - `usesCuratedHistory` leaves out `steps-goal`, and `CuratedHistorySwitchTests` says so.
+      - `climbProgress(atTimeFraction:)` exposes the climb's curve, and `curatedWeekAverage` the curated week's daily average.
+    - **The Gallery's scroll:** `View.scrollsByItself(_:after:over:)` in `Sources/SharedUI/TakeScroll.swift`. `GalleryListView` carries it on its scroll view's content, and `AppFeature.State.init` opens on the Gallery tab for `gallery-scroll`. `TakeMark.scroll` and `TakeMarks.launchedAt` are in `TakeMarks.swift`.
+  - **The walk arrives at once, two seconds in.** The hold counts from the launch, where the mock schedules the walk, and the launch brings the clap down 0.3 to 0.5 s of the take after it, so the walk lands about 1.7 s into every take: a beat of the tank at rest. Delivered whole, it leaves the steps bar to travel at its own pace, two seconds a growth segment, the way a walk taken away from the app arrives on a return. That is the script's opening exactly. 35,000 to 40,000 is half of one of Bubbles' 10,000-step segments, so the bar fills over the first second and stops at its line, the stage-up starts at 1.0, and "Tank complete!" comes at 2.2. The TikTok's eased three-second climb would have filled it over three seconds, ending in a crawl. The old eight-second hold also cost 64 s of recording on the iPhone and 80 s on the iPad before anything happened.
+  - **`bubbles-day3` climbs, so the order is the script's.** Today's walk under the bar is read afresh on every step delivery, while the bar travels at its own pace and waits at its line for the stage-up. A walk delivered at once would close today's ring before the bar had even reached 20,000. So the walk is counted up over three seconds and both crossings are placed along it: 20,000 at three tenths of its time, and today's goal at five sixths.
+    - **The numbers** (`GoalWalk`, from the first tank's budget and the betta's ladder): Day 3 from half past eight two days ago, as the screenshots' tank started. The tank climbs from 19,352 to 22,352, a walk of three tenths of a segment. Today climbs from 5,122 to 8,122 against a goal of 7,900, set by a dated week averaging 7,400: five days before the tank and its own two.
+    - **Why that goal:** it is the least that keeps the line under the bar off weekdays. It reads "...reaches the next stage today." until the bar passes 20,000, then "...reaches the next stage tomorrow." A weekday would date the take, as the screenshots avoid. From the line until the goal is met, what is left to the next line once today's goal is walked stays the same at every count: a segment, plus the climb before the line, less the climb before the goal, 7,870 steps. A goal under that would leave more than a day's walking after today, and the line would name a weekday for that whole stretch.
+    - **Why not "just under its goal",** as the table has it: that is the goal from two thirds of the way, so the ring sweeps closed rather than ticking over.
+    - **Measured on the iPhone take:** the climb starts at 1.62 s. The bar reaches 20,000 and the stage-up starts at 2.87, 1.25 s in, since the bar's first leg spends its half-second floor on the climb's first few steps. The bar holds at the line while today's count runs on. "Goal met" lands at about 4.12, 2.5 s in. The bar catches up and comes to rest, and Bubbles loops at 4.50, 2.88 s in. The script has 1.1, 2.6 and 3.3 s after 7.2. The loop comes straight after the ring, since the climb's slow tail lets the bar catch up between deliveries.
+  - **The three creatures, the call this part was left,** from every species' ladder laid side by side (all 32, stage by stage):
+    - **The poison frog's four-limb tadpole to froglet:** a beige tadpole becomes a black, orange and turquoise frog. The catalog's biggest change across one line, in shape and colour both.
+    - **The genji firefly's pupa to the winged adult:** the next biggest. Its last line, so it takes `steps-completion` and its tank completes about 1.17 s after the flourish starts (the `complete` mark).
+    - **The giant squid's clear juvenile to the red sub-adult.** It is the third in place of the sea pig, the brief's other candidate, whose biggest line takes a pale larva to a pale pink animal: less of a change, and its moment reads less at a glance.
+    - **Why these three:** none is a fish, since Bubbles is the preview's fish, and they are three biomes and three animal groups. Each tank is a different water, and none is Bubbles' violet: the Amazon's flooded-forest green, the deep sea's navy descent, and firefly dusk's purple with its rising fireflies.
+    - **Firefly dusk, not dragon gate:** the firefly launches with `-uitest-video-journey firefly-dusk`. Satoyama's default, dragon gate, is an olive green that would sit beside the frog's green, and firefly dusk is the firefly's own scene.
+    - **Rejected after the sheets:** the fish whose biggest change comes close (the blue tang's clear larva to blue, the clownfish's pale fry to orange, the koi's yellow chigyo to red and white), since Bubbles is the preview's fish, and the sea pig.
+  - **The morph shot walks on past its line.** It used to stop exactly on its line, which left the line under the bar naming a weekday: "Mango finishes growing by Monday." It now walks on to within a day's goal of the next line, so the line says "tomorrow", and never as far as that next line. The goal is the curated week's 6,400, which the shot reads. For the frog that is 30,000 to 33,600 across 32,000; for the squid, 23,334 to 33,600 across 26,667, stopping without a wait at the scenery line at 32,000. The bar sets off again once the flourish has played. The firefly and Bubbles say "tomorrow" without it, since their last line ends the line under the bar.
+  - **The Gallery scrolls itself, frame by frame on the take's own time.** A display link puts the scroll view where an eased curve says it is by now, counting the curve in seconds of the take. So it runs at the time scale by construction, with nothing animated to find and slow, and a stalled frame is followed by one in the right place. It starts 1 s after the clap comes down (`TakeMarks.launchedAt`) and takes 6 s, writing `scroll` on its first frame, which falls at 1.00 in both takes.
+    - **On the iPhone** it runs from the header to the Deep Sea's last row, about 1,890 pt. The per-frame shift, read off the take, is a clean ease peaking at 48 px a frame, 480 pt/s.
+    - **The iPad has little to scroll,** as feared. Its eight columns put the whole collection on one screen, so the scroll moves about 70 pt: it collapses the large title and brings the Deep Sea row whole on screen. Its 3.6 s in the preview show all 32 at once, settling, which tells the collection better than a scroll would.
+  - **What the run left,** in `fastlane/takes/en-US/{iPhone,iPad}/` (ignored), every take passing the gate on its first attempt. Times are seconds of the take; gaps are ms of recording, against the 267 that 8× hides and the 333 of 10×.
+
+    | Take                     | Length (iPhone / iPad) | Marks, iPhone                      | Marks, iPad                        | Longest gap (iPhone / iPad) |
+    | ------------------------ | ---------------------: | ---------------------------------- | ---------------------------------- | --------------------------: |
+    | `bubbles-complete`       |          15.90 / 15.87 | stageUp 2.71 mature, complete 3.88 | stageUp 2.70 mature, complete 3.87 |                   185 / 263 |
+    | `bubbles-day3`           |            7.50 / 7.50 | stageUp 2.87 juvenile, cheer 4.50  | stageUp 2.86 juvenile, cheer 4.50  |                   157 / 257 |
+    | `stage-up-poison-frog`   |            5.30 / 5.23 | stageUp 2.19 froglet               | stageUp 2.24 froglet               |                   168 / 253 |
+    | `stage-up-giant-squid`   |            5.30 / 5.23 | stageUp 2.19 sub-adult             | stageUp 2.24 sub-adult             |                   198 / 258 |
+    | `stage-up-genji-firefly` |            5.77 / 5.70 | stageUp 2.74 adult, complete 3.92  | stageUp 2.71 adult, complete 3.88  |                   175 / 272 |
+    | `gallery-12`             |            8.00 / 8.00 | scroll 1.00                        | scroll 1.00                        |                     57 / 28 |
+
+    Every take also has `launch` at 0.
+  - **The run** (`npm run record -- --lang en-US`, from both simulators shut down) took about 9 minutes on the iPhone and 12 on the iPad, each with its minute of booting and warming up, and left both shut down. The iPad's first take hit the screen being held: devicectl hadn't started after 10 s, and simctl said "Host recording is already in progress". The recorder's fallback rebooted the iPad and the take recorded on its first attempt.
+  - **Checked:**
+    - Each take watched frame by frame around its marks and across its length on both devices.
+    - `bubbles-complete`: Bubbles at rest on Day 5, the walk landing, the bar climbing to 40,000 as "Day 5 · Mature" comes in, the stage-up, then "Tank complete!" with 5 days and 40,000 steps, and the finished tank to the end.
+    - `bubbles-day3`: as measured above.
+    - The three stage-ups: each flourish over its own water.
+    - The Gallery's scroll from its header, 12 of 32, to its last row.
+    - The line under the bar never names a weekday in any take.
+    - Before the takes, each new shot was run once at real time on the iPhone (frog, squid, firefly, the goal walk and the Gallery's scroll) to check what it draws.
+    - `npm run typecheck` passes, and `npm run check` lists only the eight copy files part 11 writes. The app builds in Debug and Release.
+    - The unit tests of the targets touched, from the AllTests plan, pass, 363 of them: AppDependenciesTests (120, with the new `CuratedHistorySwitchTests` case for `steps-goal`), RootTests (8), TankTests' TankFeatureTests, StepsBarTravelTests and TankNavigationStackFeatureTests (195), GalleryTests' GalleryListFeatureTests and GalleryListNavigationStackFeatureTests (34), and SharedUITests' UITestLaunchArgumentTests (6). The snapshot suites weren't run.
+    - **AppRootTests has four failing tests (81 of 85 pass), all in code this part didn't change:**
+      - two in `CloudSyncFeatureTests`, whose state carries the cloud's gallery record before the test expects it;
+      - `WatchSyncFeatureTests`' "a change to today's walk distributes a snapshot carrying it";
+      - `AppFeatureTests`' "a gate that shuts over another tab's sheet...", whose strict `skipReceivedActions()` finds nothing to skip for five of its six sheets.
+
+      The first three fail the same way when their suites run alone. The one change in AppRoot, `AppFeature.State.init` opening on the Gallery, is DEBUG and needs `-uitest-video-shot gallery-scroll`, which no test passes.
+    - No other tests added: capture tooling, DEBUG only.
 
 ## Part 9. The previews, silent
 
@@ -517,6 +582,12 @@ They are the design brief: the parts make every design call from them and the ru
   - Render: H.264 High, yuv420p, BT.709, constant 30 fps, 10-12 Mbps; stereo AAC at 256 kbps and 48 kHz, silent until part 10 (Remotion's `enforceAudioTrack`).
   - Part 1 left the pieces to build on: each device's preview size and set in `devices.json` (`decks.<deck>.preview`), the caption ids in `src/designs.ts` (`PREVIEW_CAPTIONS`, which every copy file carries), and the CLI's selectors, which gain the preview's.
   - **The takes** (part 7): `fastlane/takes/<locale>/<deck>/<take>.mp4`, at the simulator's own size and 30 fps, time 0 the first frame after the clap, tagged sRGB in BT.709's primaries; beside each, `<take>.json` (`RecordedTake` in `src/takes.ts`) gives every mark in seconds of the take. They reach the bundle the way captures do, hard-linked into the stage (part 1). The iPhone takes carry the Dynamic Island, where the screenshots don't, and the iPad's status bar carries "Pixfin Dev" and the recording's date (part 7's As built): a caption at the top of the frame meets both.
+  - **The six takes** are part 8's, with every mark measured in its As built. What they give the cut:
+    - **0:00 is `bubbles-complete`'s walk landing,** a second before its `stageUp`. The bar travels to 40,000 at its own pace and stops at 1.0, and "Tank complete!" is its `complete` mark, 1.17 s after the stage-up starts.
+    - **19.2-24.0, Bubbles in the finished tank,** comes from the same take, which runs 12 s past `complete`.
+    - **`bubbles-day3`'s climb starts about 1.25 s before its `stageUp`.** "Goal met" lands about 0.4 s before its `cheer`, and the cheer is the loop-the-loop.
+    - **Each stage-up's 1.2 s starts at its `stageUp` mark,** the flourish starting. The firefly's tank completes at its `complete` mark, 1.17 s later, so its clip ends there.
+    - **The Gallery's scroll starts at its `scroll` mark,** 1.0 s in. On the iPad the whole collection is on screen and the scroll moves only about 70 pt.
   - Checks before anything ships: 15-30 s, 886 × 1920 or 1200 × 1600, at most 30 fps, a stereo audio track, under 500 MB. deliver only warns and skips a preview that fails these, so the studio fails loudly instead.
 - **Done when:** both en-US previews render and pass the checks, and the part has watched them, frame by frame where the motion matters, and judged them against the script, with the reasoning in As built.
 - **README to fix:** none.
@@ -528,7 +599,7 @@ They are the design brief: the parts make every design call from them and the ru
 - **Job:** a place for the audio the user delivers later, and what they need to make it to the cut. No audio is generated or fetched.
 - **Build:**
   - **The slot:** one delivered stereo file, kept in `marketing/studio/audio/`, laid under both previews, since the timeline is the same on both devices and in every language. Its length is checked against the timeline; until it exists, the previews carry a silent stereo track.
-  - **A cue sheet** written beside the previews: the time of every event the sound should hit (each stage-up, the completion, the cheer, every cut), read from the takes' marks (each take's `<take>.json`, part 7), so the audio can be made to the frame.
+  - **A cue sheet** written beside the previews: the time of every event the sound should hit (each stage-up, the completion, the cheer, every cut), read from the takes' marks (each take's `<take>.json`, part 7), so the audio can be made to the frame. The marks are `stageUp`, `complete`, `cheer` (the loop-the-loop, where `reaction-loop.m4a` goes) and `scroll` (part 8). Today's ring closing in `bubbles-day3` has no mark of its own: it lands about 0.4 s before the cheer.
 - **Done when:** a stand-in track (silence or a tone of the right length) goes in and comes out under both previews, and the cue sheet lists every event.
 - **README to fix:** none.
 
@@ -540,7 +611,11 @@ They are the design brief: the parts make every design call from them and the ru
 - **Build:**
   - The eight other copy files: headlines with their highlight, and the preview's captions, written straight in, then a separate review pass. Where a caption repeats the app, quote the app's string by key.
   - Line breaks are the copy's (`\n`), and the browser must never add one inside a word (`word-break: keep-all` for Japanese and Chinese; Japanese also has `auto-phrase`). A headline's lines already never wrap: since part 1, a line too wide for the canvas scales the whole headline down instead, so for headlines fit means how far each one had to shrink. Captions need the same treatment. Every frame checked for fit in every locale, frame 2's cards among them: they were placed against the en-US grid's text (part 3's As built), so look for one cutting into a header or a caption. Frames 3 to 5's pieces were fitted to en-US too (part 4's As built): frame 3's card grows up from the screen's bottom edge, so a taller card (a stage or a date that wraps) reaches further up toward the betta; frame 5's piece grows up from under the streak line, so a line that wraps makes it taller and brings it toward the card above; and frame 4's Goals met grows down over Your plan. Frame 3's dates are the capture's own, in each locale's format. Frames 6 and 7 too (part 5's As built): frame 7's fact card sits just above the species' name and grows up from there, so a fact that wraps to a third line covers more of the photograph (check it leaves the jellyfish's bell), and the entry's title shares the navigation bar with Raise; frame 6's widget and watch draw the app's own words, and its watch was placed 65 px clear of the canvas's right edge.
-  - Captures and takes for all nine. Both are long runs (the captures are 18 passes of about five minutes each since part 5; the takes are six recordings a locale on each of two devices, each eight or ten times its length: part 7's `bubbles-complete`, 24 s, took under four minutes on the iPhone and under five on the iPad, recorded and conformed, plus a minute a device to boot and warm up), so ask first. `npm run record -- --lang <locales>` records them, one device at a time.
+  - Captures and takes for all nine. Both are long runs, so ask first:
+    - **The captures** are 18 passes of about five minutes each since part 5.
+    - **The takes** are six recordings a locale on each of two devices, each eight or ten times its length. Part 8's en-US run took about 8 minutes of recording and conforming on the iPhone and about 11 on the iPad, plus a minute a device to boot and warm up.
+    - `npm run record -- --lang <locales>` records them, one device at a time.
+    - **The words in the takes follow the locale:** the line under the bar ("today", then "tomorrow", never a weekday) and the day line's stage. Part 8 placed the walks by steps, so no locale changes them.
 - **Done when:** all nine locales render with no fall back, and the part has checked every frame and caption for fit.
 - **README to fix:** none.
 
@@ -573,6 +648,6 @@ They are the design brief: the parts make every design call from them and the ru
 - **Build:**
   - **`web_screenshots`** renders from the studio: the phone alone in its frame on transparency, WebP, the nine web locales, as compose.mjs's `--web` does today. The new frame names go into the web repo's `tools/pixfin/content.json` and its pages are rebuilt; the lane refuses to commit while a page references a missing image.
   - **Delete** `marketing/screenshots/src/` (compose.mjs and captions.json; the bezel moved to the studio in part 1), `tools/refresh_studio_screenshots.py`, the old studio's lines in `.gitignore`, and the DEBUG seeds and launch flags nothing uses any more: part 2 kept the old frames' (`screenshotHome`, `screenshotCompleted`, `screenshotFloodedForest`, `screenshotGallery` with `AppLaunch.screenshotRoster()`, `screenshotMeet`, `screenshotGlances`, and the by-hand `screenshotWatch` and `screenshotWidget`) for parts 4 and 5 to take up. Part 4 took up none of them: frame 3 has its own seed (`screenshotGrowUp`) rather than `screenshotCompleted`'s jellyfish, and frame 4 reuses `screenshotProgress`, which `ProgressUITests` uses too, so it stays. Part 5 took up `screenshotGlances`, so it stays too: `GlanceShowcaseView` is 06_Glance's second screen now, and `GlanceShowcaseFixture` the tank frame 6 and the watch deck show. Frame 6 has its own seed (`screenshotGlance`) rather than `screenshotHome`'s clownfish, and frame 7 reuses `screenshotCollect`. The untracked `tools/screenshots-studio/` can't be recovered once deleted, so the user deletes it after copying anything they want.
-  - **README Part IV** rewritten for the studio: §1 the screenshots, §2 the takes and the preview (the TikTok take can move to the recorder too, ending its by-hand recording), §3 the upload; the two hand-captured extras retire, and §1's 06_Progress paragraph, which still describes the goldfish the seed had before part 4, goes with the old frames, as does its 07_WidgetAndWatch paragraph; its 08_WatchGlance is Sunny the clownfish now (`GlanceShowcaseFixture`), not "07's guppy". Fix the references elsewhere, such as Features §3.18's light and dark marketing variants (the set is Dark only), and Stack §4.1's module tree and §4.4, which still describe `GlanceShowcase` as the 07_WidgetAndWatch frame over the empty tank's water.
+  - **README Part IV** rewritten for the studio: §1 the screenshots, §2 the takes and the preview (the TikTok take can move to the recorder too, ending its by-hand recording), §3 the upload; the two hand-captured extras retire, and §1's 06_Progress paragraph, which still describes the goldfish the seed had before part 4, goes with the old frames, as does its 07_WidgetAndWatch paragraph; its 08_WatchGlance is Sunny the clownfish now (`GlanceShowcaseFixture`), not "07's guppy". Fix the references elsewhere, such as Features §3.18's light and dark marketing variants (the set is Dark only), and Stack §4.1's module tree and §4.4, which still describe `GlanceShowcase` as the 07_WidgetAndWatch frame over the empty tank's water. Features §3.7.3 says the video takes suppress the goal cheer: since part 8 one of them, `bubbles-day3` (`steps-goal`), walks its own goal on camera and films the cheer. §2's account of the takes gains part 8's: the walk's hold and climb as launch values (`-uitest-video-hold`, `-uitest-video-climb`, whose defaults are still the TikTok take's 8 s and 3 s), `-uitest-video-journey`, the morph shot walking on past its line, and the Gallery scrolling itself.
   - **Memory** brought up to date.
   - Delete this file and README's pointer to it.

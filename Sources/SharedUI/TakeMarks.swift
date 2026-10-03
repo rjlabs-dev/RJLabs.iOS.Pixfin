@@ -27,6 +27,10 @@ public enum TakeMark: String, Sendable {
 
     /// The day's goal cheered: the creature's loop-the-loop.
     case cheer
+
+    /// The Gallery starting to scroll by itself (`VideoShot.galleryScroll`): the first frame it
+    /// moves.
+    case scroll
 }
 
 /// The marks a take is cut on, written into the app's own container while the studio's take
@@ -69,6 +73,13 @@ public enum TakeMarks {
     /// Where the marks are written: the app's own container, which the recorder reaches from the
     /// Mac through `xcrun simctl get_app_container`.
     public static let file: URL = URL.cachesDirectory.appending(path: "take-marks.json")
+
+    /// When the clap came down, on the display's clock (`CACurrentMediaTime()`): the take's
+    /// first moment. Nil while the clap is up, and on any launch that isn't a take.
+    ///
+    /// What an action timed on screen counts its beat from (`View.scrollsByItself`), so the
+    /// beat lasts as long into the take however long the launch took.
+    @MainActor public fileprivate(set) static var launchedAt: CFTimeInterval?
 
     /// Writes `mark` down, stamped now. Nothing unless this launch is a take.
     ///
@@ -174,6 +185,7 @@ private struct TakeClap: ViewModifier {
                                 var transaction = Transaction()
                                 transaction.disablesAnimations = true
                                 withTransaction(transaction) { isUp = false }
+                                TakeMarks.launchedAt = CACurrentMediaTime()
                                 TakeMarks.record(.launch)
                             }
                         }

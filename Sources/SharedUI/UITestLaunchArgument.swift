@@ -422,6 +422,25 @@ public enum UITestLaunchValue: String {
     /// before the take begins.
     case videoSteps = "uitest-video-steps"
 
+    /// Seconds before the walk arrives, counted from the launch: how long the tank is on screen
+    /// before its steps move. 8 when absent - the time a take recorded by hand needs to start
+    /// the screen recording once the tank is up. The studio's take recorder films from before
+    /// the launch, so its takes need only a beat, and pass a short one. Seconds of the take: a
+    /// take in slow motion (`timeScale`) waits as many times longer.
+    case videoHold = "uitest-video-hold"
+
+    /// Seconds the walk takes to arrive once it starts: the HealthKit mock counts the steps up
+    /// over this long, eased at both ends. `0` delivers the whole walk at once, the way a walk
+    /// taken away from the app arrives on a return, and the steps bar then travels to it at its
+    /// own pace, two seconds a growth segment. 3 when absent: about how long the phone in the
+    /// dolphin-ride plate holds the screen before the bloom.
+    case videoClimb = "uitest-video-climb"
+
+    /// The journey the shot's tank swims, by id, in place of its theme's default, for a creature
+    /// whose own water is another of its theme's journeys - the genji firefly's is firefly
+    /// dusk. An id that is not one of the species' own theme's journeys leaves the default.
+    case videoJourney = "uitest-video-journey"
+
     /// How many times slower than real time the app runs, for a take recorded in slow motion
     /// and sped back up: `8` is the App Store preview's. Read by `TimeScale`, and only under
     /// `uiTestRun`, since the slowed clock it installs is a UI-test dependency; a value under 1,
@@ -475,16 +494,19 @@ public enum ScreenshotWater: String, CaseIterable, Sendable {
     case facts = "07_Facts"
 }
 
-/// The app states the marketing video takes (`VideoUITests`) are recorded from. A shot is a
-/// seeded starting state, not a take - one shot can feed several takes with different overrides,
-/// so there is deliberately no `index` here. Both seat a live first tank, and in both the DEBUG
-/// HealthKit mock counts steps up on camera: there is no tap in either, because walking is the
-/// only thing that grows a creature now.
+/// The app states the marketing video takes are recorded from: the TikTok take recorded by hand
+/// (`VideoUITests`), and the App Store preview's, which the studio's take recorder films. A shot
+/// is a seeded starting state, not a take - one shot can feed several takes with different
+/// overrides, so there is deliberately no `index` here. Three seat a live first tank whose steps
+/// the DEBUG HealthKit mock counts up on camera: there is no tap in any of them, because walking
+/// is the only thing that grows a creature now. The fourth seats nothing and scrolls the Gallery.
 public enum VideoShot: String, CaseIterable, Sendable {
 
     /// A walk crosses one growth segment and the creature morphs. Seeds the steps just short of
     /// the creature's next segment and climbs them across it, so it works for ANY species whether
-    /// it has 3 stages or 7; `videoSteps` aims the climb at a different crossing.
+    /// it has 3 stages or 7; `videoSteps` aims the climb at a different crossing. The walk goes
+    /// on past the line to within a day's goal of the next one, so the line under the bar says
+    /// the next stage comes tomorrow rather than naming a weekday, which would date the take.
     case stepsMorph = "steps-morph"
 
     /// The payoff. Steps are seeded at half and the HealthKit mock counts them up to the target on
@@ -492,6 +514,50 @@ public enum VideoShot: String, CaseIterable, Sendable {
     /// the bloom plays and the celebration card lands. Made for footage of someone who is plainly
     /// not walking while their steps bar fills - the dolphin ride.
     case stepsCompletion = "steps-completion"
+
+    /// One walk crosses a growth line and then the day's goal: the creature grows a stage, today's
+    /// ring closes, and the creature loops the loop - the one shot whose goal is cheered on camera
+    /// (`cheersDailyWalk`). Seeds Day 3 of a first tank a little short of the creature's second
+    /// growth line, with today's walk about two thirds of the way to its goal and the week before
+    /// it dated day by day, so the goal is that week's own and the walk can meet it.
+    ///
+    /// **The crossings are placed along the climb**, the line at three tenths of its time and the
+    /// goal at five sixths, so the ring closes after the stage-up has played rather than over it:
+    /// it needs a climb (`videoClimb` over 0) of about three seconds. The goal is the least that
+    /// keeps the line under the bar on "today" and then "tomorrow" all the way up, never a
+    /// weekday, which would date the take. Tuned for Bubbles the betta: its second line is
+    /// 20,000 steps, Day 3 · Juvenile.
+    case stepsGoal = "steps-goal"
+
+    /// The Gallery on its own tab, scrolling itself from its header down through the whole
+    /// collection: `galleryScrollHold` seconds after the take starts, over `galleryScrollSeconds`,
+    /// eased at both ends. Seeds nothing of its own - the take pairs it with
+    /// `UITestLaunchArgument.screenshotCollect`, the 12-of-32 collection the second screenshot
+    /// shows - and runs no tank.
+    case galleryScroll = "gallery-scroll"
+
+    /// The shot this launch names, if any.
+    public static var launched: VideoShot? {
+        UITestLaunchValue.videoShot.stringValue.flatMap(VideoShot.init(rawValue:))
+    }
+
+    /// Whether the shot seats a running tank: all but the Gallery's.
+    public var seatsTank: Bool { self != .galleryScroll }
+
+    /// Whether the day's goal is cheered on camera. Only `stepsGoal`'s walk meets it while the
+    /// take runs. Every other tank shot reads the curated week, whose today is over its goal
+    /// before the take starts, so a cheer would land at the top of the take.
+    public var cheersDailyWalk: Bool { self == .stepsGoal }
+
+    /// Seconds of the Gallery's take before it starts to scroll, counted from the clap coming
+    /// down: a beat on its header, 12 of 32, before the grid moves.
+    public static let galleryScrollHold: Double = 1
+
+    /// Seconds the Gallery's scroll takes, top to bottom. About 1,900 points on a phone, so it
+    /// passes a row of creatures in about a third of a second at its fastest - quick enough to
+    /// say how many there are, slow enough to see which are raised and which are still to raise.
+    /// An iPad's eight columns put the whole collection on one screen, and its scroll is short.
+    public static let galleryScrollSeconds: Double = 6
 
     /// The creature's on-screen name for a given species, used by the seeded tanks so the
     /// completion card reads as somebody's pet rather than a label.
