@@ -3,9 +3,10 @@
 //
 // Every moment in the timeline is a mark the app wrote while a take was recorded, so the cut is
 // resolved here, take by take, from fastlane/takes/<locale>/<deck>/<take>.json: which frame of
-// each take each shot starts on, and which frame of the preview each caption comes in and goes on.
-// A take that is missing, recorded at another frame rate, short of a mark, or too short for its
-// shot is an error naming it: a preview is never cut from a guess.
+// each take each shot starts on, which frame of the preview each caption comes in and goes on, and
+// which frame each moment the preview's sound is made to falls on (cli/cues.ts). A take that is
+// missing, recorded at another frame rate, short of a mark, or too short for its shot is an error
+// naming it: a preview is never cut from a guess.
 
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -16,15 +17,20 @@ import {
   type MarkTime,
   PREVIEW_CAPTION_CUES,
   PREVIEW_FPS,
+  PREVIEW_MARK_SOUNDS,
   PREVIEW_POSTER_SECONDS,
   PREVIEW_SECONDS,
   PREVIEW_SHOTS,
+  PREVIEW_TEMPO,
+  PREVIEW_UNMARKED_MOMENTS,
   type PreviewShot,
 } from "../src/timeline.ts";
 import type { PixelSize, PreviewVideo, StagedCaption, StagedShot } from "../src/types.ts";
 import { takeMarks } from "./app.ts";
+import { decibels, levels, type TrackFacts } from "./audio.ts";
 import type { LocaleCopy } from "./copy.ts";
 import { ffprobe } from "./footage.ts";
+import { APP_AUDIO } from "./paths.ts";
 import { type Deck, StudioError } from "./repo.ts";
 
 /** The preview's name to the selectors (`--frame preview`), and in its file name. */
@@ -103,6 +109,14 @@ export function timelineProblems(marks: ReadonlySet<string> = takeMarks()): stri
   if (shown.join(",") !== PREVIEW_CAPTIONS.join(",")) {
     problems.push(`the captions show as ${shown.join(", ")}; the copy lists ${PREVIEW_CAPTIONS.join(", ")}`);
   }
+
+  // What the cue sheet lists and names beside it.
+  for (const moment of PREVIEW_UNMARKED_MOMENTS) cueTimeProblem(`the moment "${moment.what}"`, { shot: moment.shot, ...moment.at });
+  for (const [mark, sound] of Object.entries(PREVIEW_MARK_SOUNDS)) {
+    if (!marks.has(mark)) problems.push(`the "${mark}" moment's sound: the app writes no "${mark}" mark`);
+    if (!existsSync(appSound(sound))) problems.push(`the "${mark}" moment's sound: the app has no ${path.relative(APP_AUDIO, appSound(sound))}`);
+  }
+  if (!(PREVIEW_TEMPO > 0 && Number.isFinite(PREVIEW_TEMPO))) problems.push(`the tempo, ${PREVIEW_TEMPO}, isn't beats a minute`);
   return problems;
 }
 
@@ -128,24 +142,25 @@ export type ResolvedPreview = {
   readonly files: readonly PreviewFile[];
 };
 
-/**
- * One preview: the timeline cut from `deck`'s takes in `locale`, with that locale's captions.
- * Throws a StudioError naming the take, the shot or the caption that can't be resolved.
- *
- * Remotion Studio plays each shot from its take as it is, which the browser decodes exactly. A
- * render plays each from a clip of just its frames, cut in 4:4:4, which the compositor decodes
- * exactly where it doesn't the take (`cutClip`). Both draw the same frames.
- */
-export function resolvePreview(options: {
+/** One shot of a cut: the timeline's shot, where it plays, and the take it plays from. */
+type CutShot = { readonly shot: PreviewShot; readonly staged: StagedShot; readonly recording: Recorded };
+
+/** One preview's cut: the timeline's shots resolved against one deck's takes in one locale. */
+export type Cut = {
   readonly locale: string;
   readonly deck: Deck;
-  readonly takes: string;
-  readonly copy: LocaleCopy;
-  readonly mode: "studio" | "render";
-}): ResolvedPreview {
-  const { locale, deck, takes, copy, mode } = options;
-  const preview = requirePreview(deck);
-  if (deck.frame === null) throw new StudioError(`the ${deck.name} deck has no device to lay captions out for`);
+  readonly shots: readonly CutShot[];
+  /** A moment of the preview as its frame, inside the shot it names. Throws a StudioError naming it. */
+  readonly frameAt: (time: CueTime, where: string) => number;
+};
+
+/**
+ * The timeline cut from `deck`'s takes in `locale`: which frame of its take each shot starts on.
+ * Throws a StudioError naming the take or the shot that can't be resolved.
+ */
+export function resolveCut(options: { readonly locale: string; readonly deck: Deck; readonly takes: string }): Cut {
+  const { locale, deck, takes } = options;
+  requirePreview(deck);
   const folder = path.join(takes, locale, deck.name);
 
   const recorded = new Map<string, Recorded>();
@@ -185,9 +200,7 @@ export function resolvePreview(options: {
     return (matches[0]?.time as number) + (time.offset ?? 0);
   };
 
-  const shots: StagedShot[] = [];
-  const resolvedShots = new Map<string, { shot: PreviewShot; staged: StagedShot; recording: Recorded }>();
-  PREVIEW_SHOTS.forEach((shot, index) => {
+  const shots: CutShot[] = PREVIEW_SHOTS.map((shot, index) => {
     const where = `shot ${shot.name}`;
     const recording = takeOf(shot.take);
     const from = frameOf(shot.at);
@@ -212,27 +225,12 @@ export function resolvePreview(options: {
       durationInFrames,
       trimBefore,
     };
-    shots.push(staged);
-    resolvedShots.set(shot.name, { shot, staged, recording });
+    return { shot, staged, recording };
   });
 
-  // What the shots play: the takes whole for Studio, or each shot's own frames cut for a render.
-  const files: PreviewFile[] = [];
-  const played: StagedShot[] = shots.map((shot) => {
-    const take = resolvedShots.get(shot.name)?.recording as Recorded;
-    if (mode === "studio") {
-      if (!files.some((file) => file.public === shot.video)) files.push({ public: shot.video, source: take.file });
-      return shot;
-    }
-    const clip = `clips/${locale}/${deck.name}/${shot.name}.mp4`;
-    files.push({ public: clip, source: take.file, cut: { from: shot.trimBefore, frames: shot.durationInFrames } });
-    return { ...shot, video: clip, trimBefore: 0 };
-  });
-
-  /** A cue's moment as a frame of the preview, inside the shot it names. */
-  const cueFrame = (time: CueTime, where: string) => {
+  const frameAt = (time: CueTime, where: string) => {
     if ("at" in time) return frameOf(time.at);
-    const resolved = resolvedShots.get(time.shot);
+    const resolved = shots.find((cutShot) => cutShot.shot.name === time.shot);
     if (!resolved) throw new StudioError(`${where}: there's no shot "${time.shot}"`);
     const { staged, recording } = resolved;
     const frame = staged.from + frameOf(markIn(recording, time, where)) - staged.trimBefore;
@@ -242,11 +240,50 @@ export function resolvePreview(options: {
     return frame;
   };
 
+  return { locale, deck, shots, frameAt };
+}
+
+/**
+ * One preview: the timeline cut from `deck`'s takes in `locale`, with that locale's captions and
+ * the delivered track under it (`audio`, its path in the staged public folder, or null for a
+ * silent one). Throws a StudioError naming the take, the shot or the caption that can't be
+ * resolved.
+ *
+ * Remotion Studio plays each shot from its take as it is, which the browser decodes exactly. A
+ * render plays each from a clip of just its frames, cut in 4:4:4, which the compositor decodes
+ * exactly where it doesn't the take (`cutClip`). Both draw the same frames.
+ */
+export function resolvePreview(options: {
+  readonly locale: string;
+  readonly deck: Deck;
+  readonly takes: string;
+  readonly copy: LocaleCopy;
+  readonly audio: string | null;
+  readonly mode: "studio" | "render";
+}): ResolvedPreview {
+  const { locale, deck, takes, copy, audio, mode } = options;
+  const preview = requirePreview(deck);
+  if (deck.frame === null) throw new StudioError(`the ${deck.name} deck has no device to lay captions out for`);
+  const cut = resolveCut({ locale, deck, takes });
+  const shots = cut.shots.map((cutShot) => cutShot.staged);
+
+  // What the shots play: the takes whole for Studio, or each shot's own frames cut for a render.
+  const files: PreviewFile[] = [];
+  const played: StagedShot[] = cut.shots.map(({ staged: shot, recording: take }) => {
+    if (mode === "studio") {
+      if (!files.some((file) => file.public === shot.video)) files.push({ public: shot.video, source: take.file });
+      return shot;
+    }
+    const clip = `clips/${locale}/${deck.name}/${shot.name}.mp4`;
+    files.push({ public: clip, source: take.file, cut: { from: shot.trimBefore, frames: shot.durationInFrames } });
+    return { ...shot, video: clip, trimBefore: 0 };
+  });
+
   const cuts = new Set([...shots.map((shot) => shot.from), PREVIEW_FRAMES]);
   const timed = PREVIEW_CAPTION_CUES.map((cue) => ({
     cue,
-    from: cueFrame(cue.from, `caption ${cue.caption}'s start`),
-    to: cueFrame(cue.to, `caption ${cue.caption}'s end`),
+    from: cut.frameAt(cue.from, `caption ${cue.caption}'s start`),
+    to: cut.frameAt(cue.to, `caption ${cue.caption}'s end`),
   }));
   const captions: StagedCaption[] = timed.map(({ cue, from, to }) => {
     if (!(to > from)) throw new StudioError(`caption ${cue.caption} ends (frame ${to}) before it starts (frame ${from})`);
@@ -271,11 +308,78 @@ export function resolvePreview(options: {
       height,
       fps: PREVIEW_FPS,
       durationInFrames: PREVIEW_FRAMES,
-      props: { locale, deck: deck.name, device: deck.frame, shots: played, captions },
+      props: { locale, deck: deck.name, device: deck.frame, shots: played, captions, audio },
     },
     files,
   };
 }
+
+/** The marks a take carries that aren't moments of its content: the recording's own. */
+const RECORDING_MARKS = new Set(["clap", "launch"]);
+
+/** A moment of a preview the sound is made to, on one preview: its frame and what happens there. */
+export type PreviewMoment = {
+  /** What it is across previews: the same moment has the same key in every preview. */
+  readonly key: string;
+  readonly frame: number;
+  /** A cut to a shot, the end of the preview, a moment a take marks, or one the timeline names. */
+  readonly kind: "cut" | "end" | "mark" | "unmarked";
+  /** The shot it falls in, or that a cut cuts to. */
+  readonly shot?: string;
+  /** That shot's take. */
+  readonly take?: string;
+  /** The mark, for a moment a take marks, with what it carries (the stage a stage-up grows into). */
+  readonly mark?: string;
+  readonly detail?: string;
+  /** What happens, for a moment the timeline names. */
+  readonly what?: string;
+};
+
+/**
+ * Every moment of a cut the sound is made to, in the preview's order: each cut, every moment a
+ * shot's take marks while the shot plays it (a stage-up, the tank completing, the cheer, the
+ * Gallery scrolling), each moment the timeline names that no take marks, and the end.
+ */
+export function previewMoments(cut: Cut): PreviewMoment[] {
+  const moments: PreviewMoment[] = [];
+  for (const { shot, staged, recording } of cut.shots) {
+    moments.push({ key: `cut:${shot.name}`, frame: staged.from, kind: "cut", shot: shot.name, take: shot.take });
+    const seen = new Map<string, number>();
+    for (const moment of recording.take.marks) {
+      // Numbered by kind within the take, so the same moment has the same key in every preview.
+      const index = seen.get(moment.mark) ?? 0;
+      seen.set(moment.mark, index + 1);
+      if (RECORDING_MARKS.has(moment.mark)) continue;
+      const frame = staged.from + frameOf(moment.time) - staged.trimBefore;
+      if (frame < staged.from || frame >= staged.from + staged.durationInFrames) continue;
+      moments.push({
+        key: `mark:${shot.name}:${moment.mark}:${index}`,
+        frame,
+        kind: "mark",
+        shot: shot.name,
+        take: shot.take,
+        mark: moment.mark,
+        ...(moment.detail !== undefined ? { detail: moment.detail } : {}),
+      });
+    }
+  }
+  PREVIEW_UNMARKED_MOMENTS.forEach((moment, index) => {
+    const take = PREVIEW_SHOTS.find((shot) => shot.name === moment.shot)?.take;
+    moments.push({
+      key: `unmarked:${moment.shot}:${index}`,
+      frame: cut.frameAt({ shot: moment.shot, ...moment.at }, `the ${moment.shot} shot's "${moment.what}"`),
+      kind: "unmarked",
+      shot: moment.shot,
+      ...(take !== undefined ? { take } : {}),
+      what: moment.what,
+    });
+  });
+  moments.push({ key: "end", frame: PREVIEW_FRAMES, kind: "end" });
+  return moments.sort((a, b) => a.frame - b.frame);
+}
+
+/** One of the app's sounds: `<name>.m4a` in its audio catalog. */
+export const appSound = (name: string) => path.join(APP_AUDIO, `${name}.m4a`);
 
 /** A stream as ffprobe describes it: what a rendered preview is checked by. */
 type ProbedStream = {
@@ -302,17 +406,27 @@ export type PreviewFacts = {
   readonly megabytes: number;
   readonly videoMbps: number;
   readonly audioKbps: number;
+  /** Its audio's loudest sample, in dB of full scale: -Infinity for the silent track. */
+  readonly audioPeak: number;
   readonly level: number;
 };
+
+/**
+ * How far a preview's loudest sample may sit from its track's, in dB. The encode is AAC, which
+ * moves peaks a little - a stand-in of hard-edged tone bursts came out 1.1 dB over - and a track
+ * that went missing is silence, a hundred dB or more off.
+ */
+const PEAK_TOLERANCE = 3;
 
 /**
  * Everything about a rendered preview App Store Connect would refuse, which deliver would only
  * warn about and skip: its length (15 to 30 s), its size (the deck's), its frame rate (at most 30,
  * constant), its video (H.264 High, at most level 4.0, 4:2:0, 10 to 12 Mbps), its audio (a stereo
  * AAC track at 44.1 or 48 kHz) and its file (under 500 MB). And its colour, the takes' own, which
- * App Store Connect doesn't ask about and the studio does.
+ * App Store Connect doesn't ask about and the studio does; and its sound, `track` - the delivered
+ * track, its loudest sample within a dB or two of the track's, or silence where none is delivered.
  */
-export function previewProblems(file: string, deck: Deck): { problems: string[]; facts: PreviewFacts } {
+export function previewProblems(file: string, deck: Deck, track: TrackFacts | null): { problems: string[]; facts: PreviewFacts } {
   const preview = requirePreview(deck);
   const probed = JSON.parse(ffprobe(["-show_streams", "-show_format", "-count_frames", "-of", "json", file])) as {
     streams: (ProbedStream & { nb_read_frames?: string })[];
@@ -355,6 +469,7 @@ export function previewProblems(file: string, deck: Deck): { problems: string[];
   }
 
   const audioKbps = Number.parseInt(audio?.bit_rate ?? "0", 10) / 1000;
+  let audioPeak = Number.NEGATIVE_INFINITY;
   if (audios.length !== 1 || !audio) {
     problems.push(`it has ${audios.length} audio tracks; App Store Connect wants one stereo track`);
   } else {
@@ -363,10 +478,18 @@ export function previewProblems(file: string, deck: Deck): { problems: string[];
     if (audio.sample_rate !== "48000" && audio.sample_rate !== "44100") {
       problems.push(`its audio runs at ${audio.sample_rate} Hz, not 44.1 or 48 kHz`);
     }
+    audioPeak = levels(file).samplePeak;
+    if (track === null) {
+      if (Number.isFinite(audioPeak)) problems.push(`its audio peaks at ${decibels(audioPeak)} dBFS, where no track is delivered and it should be silent`);
+    } else if (Number.isFinite(track.samplePeak) && !(Math.abs(audioPeak - track.samplePeak) <= PEAK_TOLERANCE)) {
+      problems.push(
+        `its audio peaks at ${decibels(audioPeak)} dBFS, and the delivered track at ${decibels(track.samplePeak)}: it doesn't carry the track`,
+      );
+    }
   }
 
   return {
     problems,
-    facts: { seconds, megabytes: bytes / 1e6, videoMbps, audioKbps, level: video?.level ?? 0 },
+    facts: { seconds, megabytes: bytes / 1e6, videoMbps, audioKbps, audioPeak, level: video?.level ?? 0 },
   };
 }

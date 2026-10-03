@@ -1,13 +1,16 @@
 // Rendering: stage the selection, bundle once, open one browser, render every still through
 // it several at a time and every preview through it frame by frame, check every output against
-// what App Store Connect takes (a still's pixel size, a preview's encode), delete the frames no
-// capture produces any more, and copy the decks without a frame through untouched.
+// what App Store Connect takes (a still's pixel size, a preview's encode and its sound), delete
+// the frames no capture produces any more, copy the decks without a frame through untouched, and
+// write the cue sheet the previews' sound is made to beside them.
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { ensureBrowser, type FfmpegOverrideFn, getCompositions, openBrowser, renderMedia, renderStill } from "@remotion/renderer";
-import { ENTRY, REPO, STAGE } from "./paths.ts";
+import { decibels, describeTrack } from "./audio.ts";
+import { writeCueSheet } from "./cues.ts";
+import { AUDIO, ENTRY, REPO, STAGE } from "./paths.ts";
 import { previewFileName, previewProblems } from "./preview.ts";
 import { FRAME_FILE, pngSize, StudioError, type Deck } from "./repo.ts";
 import { requireNoProblems, stage, type OwnedDeck } from "./stage.ts";
@@ -34,6 +37,14 @@ export async function render(options: RenderOptions) {
   requireNoProblems(staged);
   if (staged.screenshots.length === 0 && staged.previews.length === 0 && staged.passthrough.length === 0) {
     throw new StudioError("Nothing to render for that selection.");
+  }
+
+  if (staged.previews.length > 0) {
+    console.log(
+      staged.track === null
+        ? `Sound: nothing delivered in ${shown(AUDIO)}/ yet, so the previews carry a silent track`
+        : `Sound: the delivered track, ${describeTrack(staged.track)}`,
+    );
   }
 
   const retired = prune(staged.owned, out);
@@ -126,13 +137,14 @@ export async function render(options: RenderOptions) {
               }
             },
           });
-          const { problems, facts } = previewProblems(pending, deck);
+          const { problems, facts } = previewProblems(pending, deck, staged.track);
           if (problems.length > 0) throw new StudioError(problems.join("; "));
           renameSync(pending, output);
           written.push(output);
+          const sound = staged.track === null ? "silent" : `the delivered track, peaking at ${decibels(facts.audioPeak)} dBFS`;
           console.log(
             `    ${facts.seconds.toFixed(1)} s, ${facts.videoMbps.toFixed(2)} Mbps video at level ${(facts.level / 10).toFixed(1)}, ` +
-              `${Math.round(facts.audioKbps)} kbps audio, ${facts.megabytes.toFixed(1)} MB, in ${Math.round((Date.now() - started) / 1000)} s`,
+              `${Math.round(facts.audioKbps)} kbps audio (${sound}), ${facts.megabytes.toFixed(1)} MB, in ${Math.round((Date.now() - started) / 1000)} s`,
           );
         } catch (error) {
           rmSync(pending, { force: true });
@@ -142,6 +154,18 @@ export async function render(options: RenderOptions) {
       }
     } finally {
       await browser.close({ silent: false });
+    }
+  }
+
+  // The cue sheet, from every preview the takes on disk make: one track carries them all.
+  let cues: string | undefined;
+  if (staged.previews.length > 0) {
+    try {
+      const sheet = writeCueSheet({ takes: options.takes, out: previewsOut });
+      cues = sheet.file;
+      for (const skipped of sheet.skipped) console.log(`  ! the cue sheet leaves out ${skipped}`);
+    } catch (error) {
+      failures.push(`the cue sheet: ${(error as Error).message.split("\n")[0]}`);
     }
   }
 
@@ -164,7 +188,8 @@ export async function render(options: RenderOptions) {
   const previews = staged.previews.length;
   console.log(
     `\nOK - ${written.length - copied - previews} rendered + ${copied} copied through -> ${shown(out)}/` +
-      (previews > 0 ? `, ${previews} preview(s) -> ${shown(previewsOut)}/` : ""),
+      (previews > 0 ? `, ${previews} preview(s) -> ${shown(previewsOut)}/` : "") +
+      (cues === undefined ? "" : `, their cue sheet -> ${shown(cues)}`),
   );
 }
 

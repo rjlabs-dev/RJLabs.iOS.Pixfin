@@ -139,6 +139,11 @@ export type PreviewProps = {
   readonly device: DeviceFrameKind;
   readonly shots: readonly StagedShot[];
   readonly captions: readonly StagedCaption[];
+  /**
+   * The delivered track every preview carries, as a path in the staged public folder, from the
+   * preview's first frame; or null until one is delivered, when a render lays a silent one.
+   */
+  readonly audio: string | null;
 };
 
 export type PreviewVideo = {

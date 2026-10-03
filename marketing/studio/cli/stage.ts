@@ -4,11 +4,12 @@
 // handed to it as a file:// path. A stage folder holds a `public/` with every image and video
 // the assets draw, hard-linked rather than copied: the captures from fastlane/screenshots, with
 // any second screens filed beside them, the water behind them from fastlane/water, the creature
-// art from the app's own catalog, and the previews' takes from fastlane/takes (for a render,
-// each shot's frames cut from its take: `cutClip`). Beside it, `stage.json` holds every asset
-// with its props resolved here, in Node, from the captures and their regions files, the takes
-// and their marks, the copy and the art. The bundle imports stage.json through the `@stage`
-// alias, so Remotion Studio and a render read exactly the same data.
+// art from the app's own catalog, the previews' takes from fastlane/takes (for a render, each
+// shot's frames cut from its take: `cutClip`), and the previews' delivered track, decoded
+// (cli/audio.ts). Beside it, `stage.json` holds every asset with its props resolved here, in
+// Node, from the captures and their regions files, the takes and their marks, the copy and the
+// art. The bundle imports stage.json through the `@stage` alias, so Remotion Studio and a render
+// read exactly the same data.
 //
 // Studio and renders stage into separate folders, so a render never rewrites what a
 // running Studio is showing.
@@ -26,9 +27,10 @@ import type {
   StagedCutout,
 } from "../src/types.ts";
 import { appImage, creatureSprite } from "./art.ts";
+import { decodeTrack, deliveredTrack, STAGED_TRACK, type TrackFacts, trackProblems } from "./audio.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
 import { cutClip } from "./footage.ts";
-import { waterRoot } from "./paths.ts";
+import { REPO, waterRoot } from "./paths.ts";
 import { PREVIEW_ASSET, type PreviewFile, resolvePreview, timelineProblems } from "./preview.ts";
 import { exactPixelRect, pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
@@ -80,6 +82,8 @@ export type Stage = {
   readonly previews: readonly StagedPreview[];
   readonly passthrough: readonly Passthrough[];
   readonly owned: readonly OwnedDeck[];
+  /** The delivered track the staged previews carry, or null when they carry a silent one. */
+  readonly track: TrackFacts | null;
   /** What stops a render. */
   readonly problems: readonly string[];
   /** What a run reports and carries on past. */
@@ -118,6 +122,27 @@ export function stage(options: StageOptions): Stage {
   const timeline = wantsPreview ? timelineProblems() : [];
   (mode === "render" ? problems : notes).push(...timeline.map((problem) => `the preview's timeline: ${problem}`));
 
+  // The delivered track, which every preview carries: decoded once, beside the stage folder, and
+  // linked into it with the rest. One that's wrong for the previews stops a render; Studio plays
+  // it anyway, to hear it against the cut.
+  let track: TrackFacts | null = null;
+  const decoded = path.join(path.dirname(dir), `.${path.basename(dir)}-track.wav`);
+  rmSync(decoded, { force: true });
+  if (wantsPreview && timeline.length === 0) {
+    try {
+      const source = deliveredTrack();
+      if (source !== null) {
+        track = decodeTrack(source, decoded);
+        const found = trackProblems(track).map((problem) => `the delivered track, ${path.relative(REPO, source)}: ${problem}`);
+        (mode === "render" ? problems : notes).push(...found);
+      }
+    } catch (error) {
+      if (!(error instanceof StudioError)) throw error;
+      (mode === "render" ? problems : notes).push(`the previews' sound: ${error.message}`);
+      track = null;
+    }
+  }
+
   // A design's own mistakes stop every render of it, wherever it's captured: report them once.
   const broken = new Set<string>();
   for (const design of SCREENSHOT_DESIGNS) {
@@ -145,8 +170,16 @@ export function stage(options: StageOptions): Stage {
         const localeCopy = copyOnce();
         if (!localeCopy) break;
         try {
-          const resolved = resolvePreview({ locale, deck, takes: options.takes, copy: localeCopy, mode });
-          previews.push({ video: resolved.video, locale, deck, files: resolved.files });
+          const resolved = resolvePreview({
+            locale,
+            deck,
+            takes: options.takes,
+            copy: localeCopy,
+            audio: track === null ? null : STAGED_TRACK,
+            mode,
+          });
+          const files = track === null ? resolved.files : [...resolved.files, { public: STAGED_TRACK, source: decoded }];
+          previews.push({ video: resolved.video, locale, deck, files });
         } catch (error) {
           if (!(error instanceof StudioError)) throw error;
           const label = `${locale}/${deck.name}/${PREVIEW_ASSET}`;
@@ -223,7 +256,9 @@ export function stage(options: StageOptions): Stage {
   if (uncaptured.size > 0) notes.push(`Designed but not captured yet: ${counted(uncaptured)}`);
 
   write(dir, screenshots, previews);
-  return { dir, screenshots, previews, passthrough, owned, problems, notes };
+  // Linked into the stage, so the decoded track lives on there alone.
+  rmSync(decoded, { force: true });
+  return { dir, screenshots, previews, passthrough, owned, track: previews.length > 0 ? track : null, problems, notes };
 }
 
 /**

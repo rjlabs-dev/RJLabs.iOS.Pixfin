@@ -24,6 +24,8 @@ export const TAKES_ROOT = path.join(REPO, "fastlane", "takes");
 export const LAUNCH_VOCABULARY = path.join(REPO, "Sources", "SharedUI", "UITestLaunchArgument.swift");
 /** The marks the app writes while a take is recorded, and where it writes them. */
 export const TAKE_MARKS_SOURCE = path.join(REPO, "Sources", "SharedUI", "TakeMarks.swift");
+/** The app's sounds, <name>.m4a: the effects it plays on a moment and the loops it plays under them. */
+export const APP_AUDIO = path.join(REPO, "Sources", "AudioServices", "Resources", "Audio");
 /** The app's creature art: <species>/<species>-<stage>.imageset. */
 export const CREATURE_ART = path.join(REPO, "Packages", "CreatureArt", "Sources", "CreatureArt", "Resources", "Assets.xcassets");
 /** A Swift package target's asset catalog: artwork the app draws a surface with. */
@@ -36,6 +38,11 @@ export const appCatalog = (target: string) =>
 export const DEVICES = path.join(STUDIO, "devices.json");
 /** The store copy, one file per locale. */
 export const COPY = path.join(STUDIO, "copy");
+/**
+ * The previews' sound: the one stereo track delivered for them, alone in this folder, which every
+ * preview carries. Tracked, since it is made by hand and nothing regenerates it.
+ */
+export const AUDIO = path.join(STUDIO, "audio");
 /** The bundle's entry point. */
 export const ENTRY = path.join(STUDIO, "src", "index.ts");
 /** Staging folders: one for Remotion Studio, one per render. Regenerable and ignored. */

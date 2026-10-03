@@ -105,6 +105,39 @@ export const PREVIEW_SHOTS: readonly PreviewShot[] = [
  */
 const GOAL_MET: MarkTime = { mark: "cheer", offset: -0.33 };
 
+/** A moment a shot shows that no take marks, with what happens there in the cue sheet's words. */
+export type UnmarkedMoment = { readonly shot: string; readonly at: MarkTime; readonly what: string };
+
+/**
+ * The moments the preview shows that no take marks, which the cue sheet lists beside the ones
+ * the takes do: today's ring closing.
+ */
+export const PREVIEW_UNMARKED_MOMENTS: readonly UnmarkedMoment[] = [
+  { shot: "dayThree", at: GOAL_MET, what: "today's ring closes, its goal met" },
+];
+
+/**
+ * The app's own sound for each kind of moment a take marks, by its file in the app's audio
+ * catalog (Sources/AudioServices/Resources/Audio), which the cue sheet names beside every moment
+ * of that kind: the stage-up flourish's on a stage-up, the finished tank's celebration loop, which
+ * the app switches to as the tank completes, and the loop-the-loop's on the cheer. The preview's
+ * track is made outside the studio and delivered; these tell whoever makes it which of the app's
+ * sounds goes where.
+ */
+export const PREVIEW_MARK_SOUNDS: Readonly<Record<string, string>> = {
+  stageUp: "stage-up",
+  complete: "tank-complete",
+  cheer: "reaction-loop",
+};
+
+/**
+ * The tempo the preview's music is made at, in beats a minute: the app's own pace of 100 steps a
+ * minute. At it a beat is 0.6 s, the cuts that change the music - 7.2, 12.0 and 19.2 s - land on
+ * bar lines of four beats, and the preview's 24 s is ten bars. The cue sheet counts bars and beats
+ * at it, so the music can be made to the cut.
+ */
+export const PREVIEW_TEMPO = 100;
+
 /**
  * The captions, in the order they show. "It grew up." leaves before "Tank complete!" comes in
  * under it, since the finished screen's header sits where the growing tank's caption does. The

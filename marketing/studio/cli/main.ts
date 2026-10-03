@@ -3,10 +3,13 @@
 //   npm run studio                     Stage every capture and take on disk, then open Remotion
 //                                      Studio on it.
 //   npm run render -- [selectors]      Render the screenshots into out/<locale>/<deck>/NN_Name.png,
-//                                      and the previews into out/previews/<locale>/<set>-01_Preview.mp4.
+//                                      and the previews into out/previews/<locale>/<set>-01_Preview.mp4,
+//                                      over the track delivered into audio/ (silent until there is
+//                                      one), with the cue sheet it is made to beside them,
+//                                      out/previews/cue-sheet.txt.
 //   npm run record -- [selectors]      Record the preview's takes into fastlane/takes/<locale>/<deck>/.
 //   npm run check                      Check every locale's copy, what every design asks for, the
-//                                      takes and the preview's timeline.
+//                                      takes, the preview's timeline and the delivered track.
 //
 // Selectors, as the fastlane lanes take them, each a comma-separated list:
 //   --lang en-US,ja       a locale by its App Store Connect code or its language half
@@ -23,11 +26,13 @@
 // (--port 3001, --no-open).
 
 import { spawn } from "node:child_process";
+import { rmSync } from "node:fs";
 import path from "node:path";
 import { SCREENSHOT_DESIGNS } from "../src/designs.ts";
 import { TAKES } from "../src/takes.ts";
+import { decodeTrack, deliveredTrack, describeTrack, trackProblems } from "./audio.ts";
 import { loadCopy } from "./copy.ts";
-import { CAPTURES, OUT, PREVIEWS_OUT, REPO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
+import { AUDIO, CAPTURES, OUT, PREVIEWS_OUT, REPO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
 import { timelineProblems } from "./preview.ts";
 import { DEFAULT_APP, record, takeProblems } from "./record.ts";
 import { render } from "./render.ts";
@@ -102,6 +107,13 @@ async function main() {
         dir: path.join(STAGE, "studio"),
       });
       for (const note of [...staged.problems, ...staged.notes]) console.log(`  ! ${note}`);
+      if (staged.previews.length > 0) {
+        console.log(
+          staged.track === null
+            ? `Sound: nothing delivered in ${path.relative(REPO, AUDIO)}/ yet, so the previews play silent`
+            : `Sound: the delivered track, ${describeTrack(staged.track)}`,
+        );
+      }
       console.log(
         staged.screenshots.length + staged.previews.length > 0
           ? `Staged ${staged.screenshots.length} screenshot(s) and ${staged.previews.length} preview(s) for Remotion Studio.`
@@ -132,11 +144,31 @@ async function main() {
       // The preview's timeline, against the takes and the marks. Its moments are resolved against
       // each recorded take as a preview is staged.
       problems.push(...timelineProblems().map((problem) => `the preview's timeline: ${problem}`));
+      // The delivered track, if there is one yet: decoded as a render decodes it, and checked.
+      let sound = `no track delivered in ${path.relative(REPO, AUDIO)}/ yet, so the previews carry a silent one`;
+      try {
+        const source = deliveredTrack();
+        if (source !== null) {
+          const decoded = path.join(STAGE, ".check-track.wav");
+          try {
+            const track = decodeTrack(source, decoded);
+            problems.push(...trackProblems(track).map((problem) => `the delivered track, ${path.relative(REPO, source)}: ${problem}`));
+            sound = `the delivered track, ${describeTrack(track)}`;
+          } finally {
+            rmSync(decoded, { force: true });
+          }
+        }
+      } catch (error) {
+        if (!(error instanceof StudioError)) throw error;
+        problems.push(`the previews' sound: ${error.message}`);
+        sound = "no track read, for the reason below";
+      }
+      console.log(`Sound: ${sound}`);
       if (problems.length > 0) {
         throw new StudioError([`${problems.length} problem(s):`, ...problems.map((problem) => `  x ${problem}`)].join("\n"));
       }
       console.log(
-        `OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s), ${TAKES.length} take(s) and the preview's timeline.`,
+        `OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s), ${TAKES.length} take(s), the preview's timeline and its sound.`,
       );
       return;
     }
