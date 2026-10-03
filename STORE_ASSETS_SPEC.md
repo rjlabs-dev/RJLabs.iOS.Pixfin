@@ -1,6 +1,6 @@
 # Store assets: the Pixfin studio
 
-**Temporary working spec** for one tool that makes all of Pixfin's App Store assets: the App Preview video and the screenshot decks, in all nine locales, from captures of the real app, with nothing recorded by hand. It replaces `tools/screenshots-studio` (a vendored Next.js editor, exported by hand in a browser), `marketing/screenshots/src/compose.mjs` (its port, kept in sync by hand) and `tools/refresh_studio_screenshots.py`, and `fastlane screenshots` drives it. README Part IV points here; where this file and README disagree, this file and the code win. The file is deleted once part 14 is done.
+**Temporary working spec** for one tool that makes all of Pixfin's App Store assets: the App Preview videos for iPhone and iPad and the screenshot decks, in all nine locales, from captures of the real app, with nothing recorded by hand. It replaces `tools/screenshots-studio` (a vendored Next.js editor, exported by hand in a browser), `marketing/screenshots/src/compose.mjs` (its port, kept in sync by hand) and `tools/refresh_studio_screenshots.py`, and `fastlane screenshots` drives it. README Part IV points here; where this file and README disagree, this file and the code win. The file is deleted once part 14 is done.
 
 **How to use it.** One part per conversation: start with *"Build part N from STORE_ASSETS_SPEC.md"*. Check the part's **Needs** first and build nothing until they hold. When it is built, set its **Status** to *Built*, add an **As built** note (where things live, and how the calls it left open went), do its **README to fix**, and correct any later part that relied on something this one changed.
 
@@ -16,8 +16,8 @@
 |   6 | Slow-motion capture mode in the app                                   | -          | Not started |
 |   7 | The take recorder                                                     | 1, 6       | Not started |
 |   8 | The takes                                                             | 2, 7       | Not started |
-|   9 | The preview, silent                                                   | 3, 8       | Not started |
-|  10 | The preview's sound                                                   | 9          | Not started |
+|   9 | The previews, silent                                                  | 3, 8       | Not started |
+|  10 | The previews' sound                                                   | 9          | Not started |
 |  11 | Nine languages                                                        | 4, 5, 9    | Not started |
 |  12 | The iPad deck                                                         | 4, 5       | Not started |
 |  13 | One lane: `fastlane screenshots` makes everything, `metadata` uploads | 10, 11, 12 | Not started |
@@ -41,7 +41,7 @@ Parts 1, 2 and 6 need nothing, so the screenshots (2, 3, then 4, 5 and 12) and t
 
 ### The preview video
 
-Accepted on 2026-10-03. App only: Apple's guideline 2.3.4 allows screen captures of the app with text overlays and narration, so no people, no hands and no device frame. Full-screen captures, hard cuts, Dark appearance (the glow and the bloom read best on dark water, and Freshwater is pale in Light), no logo card, since the store shows the icon beside the video. The first frame is the payoff, and it works muted. The star is **Bubbles, a betta**: the grown betta is the app icon, and its last two stage-ups are the biggest of any fish.
+Accepted on 2026-10-03. **One timeline makes two previews**, the iPhone's and the iPad's, each from its own device's takes, with the same captions and sound. App only: Apple's guideline 2.3.4 allows screen captures of the app with text overlays and narration, so no people, no hands and no device frame. Full-screen captures, hard cuts, Dark appearance (the glow and the bloom read best on dark water, and Freshwater is pale in Light), no logo card, since the store shows the icon beside the video. The first frame is the payoff, and it works muted. The star is **Bubbles, a betta**: the grown betta is the app icon, and its last two stage-ups are the biggest of any fish.
 
 | Time      | On screen                                                                                          | Caption                          |
 | --------- | -------------------------------------------------------------------------------------------------- | -------------------------------- |
@@ -63,7 +63,7 @@ Accepted on 2026-10-03. App only: Apple's guideline 2.3.4 allows screen captures
   - **Collection, 12.0-19.2:** brighter and fuller, glockenspiel accents, gently building.
   - **Resolve, 19.2-24.0:** the home chord, a bell fading to silence by 24.0.
   - **Whole track:** instrumental, cozy, warm, hopeful, playful, acoustic, 100 BPM (the app's own 100 steps a minute), major key; no vocals, EDM drops, trap hi-hats, trailer hits or minor keys. Check the model's terms allow commercial use.
-- **Apple's limits:** 886 × 1920 for the 6.1-6.9" iPhones (the `IPHONE_67` set), 15-30 s, at most 30 fps, H.264 at 10-12 Mbps (or ProRes 422 HQ), stereo AAC at 256 kbps and 44.1 or 48 kHz, under 500 MB, up to three per device size per locale. A preview without an audio track is rejected, so a silent stereo track goes on until the music exists. It autoplays muted.
+- **Apple's limits:** 886 × 1920 for the 6.1-6.9" iPhones (the `IPHONE_67` set) and 1200 × 1600 for the 13-inch iPad (the `IPAD_PRO_3GEN_129` set), both portrait, 15-30 s, at most 30 fps, H.264 at 10-12 Mbps (or ProRes 422 HQ), stereo AAC at 256 kbps and 44.1 or 48 kHz, under 500 MB, up to three per device size per locale. A preview without an audio track is rejected, so a silent stereo track goes on until the music exists. It autoplays muted.
 
 ### The screenshots
 
@@ -76,7 +76,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 |   3 | `03_GrowUp`    | From hatchling / **to fully grown**       | "Tank complete!" for Bubbles                 | The Progress tab's Your companion card: each stage with its date, "Bubbles grew up in 5 days"         | Bubbles' water                               |
 |   4 | `04_Plan`      | Walk a little more / **every week**       | The Progress tab, the plan                   | The Goals met card with the week's rings                                                              | Calm teal                                    |
 |   5 | `05_NoStreaks` | Miss a day? / **Lose nothing.**           | Onboarding's "Pixfin works differently" page | Its row: "No streaks. Miss a day and lose nothing."                                                   | Firefly Dusk purple                          |
-|   6 | `06_Glance`    | Your fish, / **always with you**          | The Home Screen with the widget              | The widget and an Apple Watch overlapping the phone, as Strava does                                   | Still Water                                  |
+|   6 | `06_Glance`    | Your fish, / **always with you**          | Pixfin's own Home tab: the tank              | The widget and an Apple Watch, both drawn by the app, overlapping the phone as Strava's watch does    | Still Water                                  |
 |   7 | `07_Facts`     | Real animals, / **real facts**            | A species page with its photo                | A "Did you know?" fact                                                                                | The Encyclopedia's Kelp Garden green         |
 
 - **Headline only:** two lines, at most six words in English, one phrase highlighted. The small uppercase label goes, since nobody can read it at search size.
@@ -94,7 +94,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 
 ### References
 
-- **The converting sets,** while they exist: `~/Desktop/Strava` (9 screenshots and a recording of its preview), `~/Desktop/Brainrot`, `~/Desktop/Cal AI`. Cal AI's `IMG_0634.PNG` is the zoom-out reference; Strava's widget screenshot is frame 6's.
+- **The converting sets,** while they exist: `~/Desktop/Strava` (9 screenshots and a recording of its preview), `~/Desktop/Brainrot`, `~/Desktop/Cal AI`. Cal AI's `IMG_0634.PNG` is the zoom-out reference. Strava's first screenshot is frame 6's: its own Home tab in the phone, its watch overlapping it. None of Strava's nine shows the iOS Home Screen.
 - **The App Masters talk** (YouTube `4RpS1BMJEaw`, its first 5:12): the first three assets show in search; a themed background beat a plain one (+10-13%); feature close-ups enlarged beyond the phone made the biggest jump (+45%); faces in the first three lift conversion, and without people the creature is the face; seasonal screenshots lost; test one thing at a time; video sometimes hurts non-games.
 
 ## How the studio is built (decided)
@@ -103,7 +103,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 - **Not appshot.** `~/Desktop/appshot-main` (a Remotion template) mocks the app's UI in JSX, which Pixfin can't use. At most borrow a primitive or two and its render flags (`--codec h264 --crf 18 --pixel-format yuv420p --color-space bt709`).
 - **Only what these assets need:** a device frame with a capture in it, a two-line headline with a highlight, a zoom-out (a region of a capture, enlarged, masked, shadowed), a creature sprite breaking the frame (frame 1), the app's water behind it all, and a preview timeline cut on marks with captions and sound. Nothing else.
 - **Inputs:** stills from `fastlane screenshots` (`fastlane/screenshots/<locale>/<deck>/NN_Name.png`, with a regions file beside each from part 2), and takes from the recorder (`fastlane/takes/<locale>/<take>.mp4` with their marks, part 7). Both are regenerable and stay ignored.
-- **Outputs:** `marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png`, the paths `metadata` already stages from, and `marketing/previews/<locale>/IPHONE_67-01_Preview.mp4` (deliver picks the preview set from that token in the filename); both regenerable and ignored. Until part 13 switches them over, the studio renders into its own ignored `marketing/studio/out/`, so the live pipeline keeps working.
+- **Outputs:** `marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png`, the paths `metadata` already stages from, and `marketing/previews/<locale>/IPHONE_67-01_Preview.mp4` and `IPAD_PRO_3GEN_129-01_Preview.mp4` (deliver picks each preview's set from that token in its filename); both regenerable and ignored. Until part 13 switches them over, the studio renders into its own ignored `marketing/studio/out/`, so the live pipeline keeps working.
 - **Copy:** `marketing/studio/copy/<locale>.json`, each screenshot's headline with its highlight marked, and each preview caption. A caption that repeats the app's own words may quote the app's string by key, so it stays word for word what the app says (*"Walk more. Grow a companion."* is the tour's first headline).
 - **One command line,** with the selectors the lanes already use: locales, devices, frames, and the preview.
 
@@ -133,7 +133,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 - **Needs:** nothing.
 - **Job:** the capture side every frame needs, proven on the two frames that matter most.
 - **Build:**
-  - **Dark captures:** `dark_mode(true)` in the Snapfile, which sets the simulators' own appearance for the whole run. Frame 6's Home Screen needs the system setting, not just the app's.
+  - **Dark captures:** `dark_mode(true)` in the Snapfile, which sets the simulators' own appearance for the whole run.
   - **Regions:** each test records the frames of the elements its zoom-out is cut from, read by `AccessibilityID` (`XCUIElement.frame`, in points, with the screen's size in points so the studio scales by the PNG's own size). SnapshotHelper reaches the Mac's cache folder through `SIMULATOR_HOST_HOME`; the regions file goes the same way, and `organize_screenshots!` files it beside its PNG. Snapshot itself collects only PNGs, which is why organize has to. What has no accessibility element (the SpriteKit creature) gets a DEBUG-only one carrying its frame.
   - **Second screens:** a frame whose zoom-out is another screen (3 and 6) captures that screen in the same test (`XCUIScreen.main.screenshot()`, written the same way) as a part. Name and place it so `screenshot_test_index` keeps its one-test-one-frame mapping, `prune_retired_screenshots!` leaves it alone, and the upload never stages it.
   - **The water behind each screenshot:** a DEBUG view that draws a journey's or scene's water full screen with no chrome (the share cards' `ShareWaterBackdrop` already draws the gradient, the light rays and a still particle field without SpriteKit), captured once per device for each background the set uses, not once per locale.
@@ -177,10 +177,11 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 - **Needs:** part 3.
 - **Job:** capture and design screenshots 6 and 7.
 - **Build:**
-  - **Frame 6, the real Home Screen first.** XCUITest can drive SpringBoard (`com.apple.springboard`) to add the widget once the app has written Bubbles' state for it, and a simulator keeps its Home Screen between runs. The catch is language: SpringBoard and the widget run in the simulator's own language, not the app's launch arguments, and `localize_simulator` is off in the Snapfile, so a real Home Screen in nine languages needs it on (for this frame at least). If that can't be made reliable on both devices in nine languages, fall back to the app drawing the Home Screen around the real widget (the widget how-to already draws iOS's Home Screen, measured off iOS 27), which follows the app's language.
-  - **Frame 6's zoom-outs:** the widget, and the watch: the watch deck's own capture inside the app's watch bezel artwork (`Sources/GlanceShowcase/Resources/Assets.xcassets/watch-bezel.imageset`), both overlapping the phone.
+  - **Frame 6:** the phone shows Pixfin's own Home tab, the tank, as Strava's phone shows its own Home. No iOS Home Screen.
+  - **Frame 6's zoom-outs:** the widget and the Apple Watch, drawn by the app as today's widget-and-watch screenshot already is (`GlanceShowcaseView`: the real widget view, and the real watch page in the app's watch bezel, `watch-bezel.imageset`), so they follow the app's language like everything else. Captured as the frame's second screen and cut out with its regions (the widget by its rounded corners, the watch by the bezel artwork's own alpha), then laid over the phone the way Strava's watch overlaps its phone.
+  - The tank, the widget and the watch show the same creature in the same state: seed the tank from `GlanceShowcaseFixture`, or the fixture from the tank's seed. The watch deck (`08_WatchGlance`) draws from the same fixture, so it follows.
   - **Frame 7:** a species page with its photo, and one "Did you know?" fact as the zoom-out.
-- **Left to this part:** frame 7's species, with the user: a striking photo and a fact that lands in a few words (the mantis shrimp's colour vision, the electric eel's 860 volts).
+- **Left to this part:** frame 6's creature, so the phone doesn't repeat frame 1's betta; and frame 7's species, both with the user. For frame 7: a striking photo and a fact that lands in a few words (the mantis shrimp's colour vision, the electric eel's 860 volts).
 - **Done when:** the user signs off frames 6 and 7.
 - **README to fix:** none.
 
@@ -189,7 +190,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 - **Status:** Not started.
 - **Needs:** nothing.
 - **Job:** a DEBUG launch value, `-uitest-time-scale 8`, that runs everything the takes show eight times slower, in step, so the simulator's stalls vanish when the recording is sped back up.
-- **Why 8:** tested on 2026-10-03 with a betta completion take cut to 8.8 s at 30 fps. At normal speed it had 34 frozen frames, 4× slower 9, 8× slower 1, and that one was a real pause in the content. The simulator stalls for up to about 170 ms, more than one output frame at 4×. The user watched the 8× result and approved it; that build was thrown away, so these notes are what survives.
+- **Why 8:** tested on 2026-10-03 with a betta completion take cut to 8.8 s at 30 fps. At normal speed it had 34 frozen frames, 4× slower 9, 8× slower 1, and that one was a real pause in the content. The simulator stalls for up to about 170 ms, more than one output frame at 4×. The user watched the 8× result and approved it; that build was thrown away, so these notes are what survives. It was measured on an iPhone simulator only: the iPad draws a bigger screen with more particles and may stall longer, so part 7's gate checks it, and the factor goes up for the iPad if it has to.
 - **Build:** everything visible slows by the same factor:
   - the TCA `continuousClock`: a slowed clock installed in `AppLaunch.prepareUITestDependencies`;
   - `MockHealthKitService`'s step ramps, which run on their own `ContinuousClock`;
@@ -207,23 +208,23 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 
 - **Status:** Not started.
 - **Needs:** parts 1 and 6.
-- **Job:** record any take on the simulator with no hands, at 8× slow motion, and conform it to clean 30 fps footage.
+- **Job:** record any take on the iPhone and iPad simulators with no hands, at 8× slow motion, and conform it to clean 30 fps footage.
 - **Build,** in the studio, which fastlane will call (part 13), except the marks and the clap, which are the app's (capture mode only):
   - **Self-driving takes,** launched with `xcrun simctl launch --terminate-running-process <udid> app.rjlabs.pixfin.dev <arguments>`: the seed, the time scale, and `VideoLocale`'s language and region pair. No XCUITest: nothing gets tapped, and the accessibility loader is the one thing that times out in headless runs.
-  - **The simulator:** the Snapfile's iPhone, booted; Dark (`xcrun simctl ui <udid> appearance dark`); the status bar overridden (`xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4`); the Debug build installed (`xcrun simctl install`; fastlane builds it from part 13, a path will do here).
-  - **Recording:** `xcrun devicectl device capture screen-record --device <udid> --destination <file> --duration <s>` works on simulators (1320 × 2868, up to 120 fps; the user's iPhone 14 Pro Max refuses it). `xcrun simctl io <udid> recordVideo` is the fallback.
+  - **The simulators:** the Snapfile's iPhone and iPad, each booted; Dark (`xcrun simctl ui <udid> appearance dark`); the status bar overridden (`xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4`); the Debug build installed (`xcrun simctl install`; fastlane builds it from part 13, a path will do here).
+  - **Recording:** `xcrun devicectl device capture screen-record --device <udid> --destination <file> --duration <s>` works on simulators (1320 × 2868 on the iPhone, 2064 × 2752 on the iPad, up to 120 fps; the user's iPhone 14 Pro Max refuses it). `xcrun simctl io <udid> recordVideo` is the fallback.
   - **Marks:** in capture mode the app writes the moments the edit cuts on (launch, a stage-up starting, the completion, the cheer, the scroll) with wall-clock times into its own container, which the recorder reads through `xcrun simctl get_app_container`. A clap anchors them: the app opens on one solid-colour frame, logged as the first mark, and the recorder finds that frame in the video; every other mark is measured from it, so launch latency doesn't matter.
   - **Conform:** `setpts=(PTS-STARTPTS)/8`, then `fps=30`, at full resolution for the edit.
   - **A stall gate:** the water always moves, so a repeated frame in a tank shot is a stall. A take with one fails and is recorded again, up to a limit, and the run names the take and the time.
   - `fastlane/takes/` goes into `.gitignore`.
-- **Done when:** the betta completion take records and conforms for en-US, passes the gate, and has its marks.
+- **Done when:** the betta completion take records and conforms for en-US on both devices, passes the gate, and has its marks.
 - **README to fix:** none.
 
 ## Part 8. The takes
 
 - **Status:** Not started.
 - **Needs:** parts 2 and 7.
-- **Job:** the takes the preview needs, recorded for en-US. Each is a `VideoShot` with launch values; the star is Bubbles the betta unless noted.
+- **Job:** the takes the previews need, recorded for en-US on both devices. Each is a `VideoShot` with launch values; the star is Bubbles the betta unless noted.
 
 | Take                 | Seed                                                                             | Covers                                   |
 | -------------------- | -------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -234,43 +235,43 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 
 - **Build:**
   - `bubbles-day3` needs the goal cheer, which the takes switch off today: on for this take only. The cheer waits for the bar to rest and the stage-up to finish (README Features §3.7.3), which is the order the script wants.
-  - The Gallery scrolls itself in capture mode, since an XCUITest swipe runs at real speed and can't be slowed.
+  - The Gallery scrolls itself in capture mode, since an XCUITest swipe runs at real speed and can't be slowed. The iPad shows about eight columns, so check its scroll still has somewhere to go.
   - Each take writes its marks (part 7).
 - **Left to this part:** the three creatures, picked with the user from their sprites.
-- **Done when:** all six takes record and pass the gate for en-US.
+- **Done when:** all six takes record and pass the gate for en-US on both devices.
 - **README to fix:** none.
 
-## Part 9. The preview, silent
+## Part 9. The previews, silent
 
 - **Status:** Not started.
 - **Needs:** parts 3 and 8.
-- **Job:** the 24 s preview for en-US, from the takes, cut on their marks.
+- **Job:** the two 24 s previews for en-US, the iPhone's and the iPad's, from each device's takes, cut on their marks.
 - **Build:**
-  - A Remotion composition at 886 × 1920, 30 fps, 720 frames, following the script. The 1320 × 2868 takes fill it with a few rows to spare.
-  - Captions in the screenshot headline's style (part 3), placed shot by shot clear of the app's own text and the creature, readable over moving water.
+  - One timeline, rendered twice at 30 fps, 720 frames, following the script: 886 × 1920 for the iPhone, which its 1320 × 2868 takes fill with a few rows to spare, and 1200 × 1600 for the iPad, the same 3:4 as its 2064 × 2752 takes, so they scale with no crop.
+  - Captions in the screenshot headline's style (part 3), placed shot by shot and device by device clear of the app's own text and the creature, readable over moving water.
   - Render: H.264 High, yuv420p, BT.709, constant 30 fps, 10-12 Mbps; stereo AAC at 256 kbps and 48 kHz, silent until part 10 (Remotion's `enforceAudioTrack`).
-  - Checks before anything ships: 15-30 s, 886 × 1920, at most 30 fps, a stereo audio track, under 500 MB. deliver only warns and skips a preview that fails these, so the studio fails loudly instead.
-- **Done when:** the user has watched the en-US preview and signed it off.
+  - Checks before anything ships: 15-30 s, 886 × 1920 or 1200 × 1600, at most 30 fps, a stereo audio track, under 500 MB. deliver only warns and skips a preview that fails these, so the studio fails loudly instead.
+- **Done when:** the user has watched both en-US previews and signed them off.
 - **README to fix:** none.
 
-## Part 10. The preview's sound
+## Part 10. The previews' sound
 
 - **Status:** Not started.
 - **Needs:** part 9. The user leads this one; the sound plan above is the starting point.
-- **Job:** the music bed and the app's own sounds, mixed under the preview.
+- **Job:** the music bed and the app's own sounds, mixed under both previews. The timeline is the same on both devices, so one mix serves both.
 - **Build:** the bed generated once with fal.ai and committed (one file for every locale, since the timeline is the same in every language); each sound effect placed on its mark; the mix levelled, sound effects over the bed, with no clipping; the model's commercial-use terms checked.
-- **Done when:** the user signs off the en-US preview with sound.
+- **Done when:** the user signs off the en-US previews with sound.
 - **README to fix:** none.
 
 ## Part 11. Nine languages
 
 - **Status:** Not started.
 - **Needs:** parts 4, 5 and 9.
-- **Job:** every screenshot and the preview in all nine locales.
+- **Job:** every screenshot and both previews in all nine locales.
 - **Build:**
   - The eight other copy files: headlines with their highlight, and the preview's captions, written straight in, then a separate review pass. Where a caption repeats the app, quote the app's string by key.
   - Line breaks are the copy's (`\n`), and the browser must never add one inside a word (`word-break: keep-all` for Japanese and Chinese; Japanese also has `auto-phrase`). Every frame checked for fit in every locale.
-  - Captures and takes for all nine. Both are long runs (the takes are six recordings a locale, each eight times its length), so ask first.
+  - Captures and takes for all nine. Both are long runs (the takes are six recordings a locale on each of two devices, each eight times its length), so ask first.
 - **Done when:** all nine locales render with no fall back, and the user has reviewed them.
 - **README to fix:** none.
 
@@ -279,7 +280,6 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 - **Status:** Not started.
 - **Needs:** parts 4 and 5.
 - **Job:** the seven screenshots for the 13-inch iPad (2064 × 2752), from the iPad captures, in Apple's iPad frame. A 3:4 canvas wants its own layout, not the phone's scaled.
-- **Decided:** no iPad preview for now (it would be 1200 × 1600; without one, the iPad product page shows screenshots).
 - **Done when:** the user signs off the iPad deck.
 - **README to fix:** none.
 
@@ -287,13 +287,13 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 
 - **Status:** Not started.
 - **Needs:** parts 10, 11 and 12.
-- **Job:** `fastlane screenshots` makes every App Store asset through the studio, and `fastlane metadata` uploads the preview with the screenshots.
+- **Job:** `fastlane screenshots` makes every App Store asset through the studio, and `fastlane metadata` uploads the previews with the screenshots.
 - **Build:**
-  - **`screenshots`:** build and install the Debug app, capture the stills (snapshot, as today), record the takes, and render with the studio into `marketing/screenshots/` and `marketing/previews/`. Keep `test:`, `device:` and `lang:`, add `take:`, plus `skip_capture:true` (render from what is on disk) and `skip_preview:true`.
+  - **`screenshots`:** build and install the Debug app, capture the stills (snapshot, as today), record the takes on both devices, and render with the studio into `marketing/screenshots/` and `marketing/previews/`. Keep `test:`, `device:` and `lang:`, add `take:`, plus `skip_capture:true` (render from what is on disk) and `skip_preview:true`.
   - **`store_screenshots`** folds in and goes; `listing` follows.
-  - **`metadata`:** stage the previews beside the screenshots and pass `app_previews_path` and `preview_frame_time_code`. deliver's option reads hour:minute:second:centisecond; check what App Store Connect expects before writing 0:03.5. deliver skips a preview whose checksum is already up, but a changed one lands beside the old unless `overwrite_preview_videos` deletes every preview first, so purge before uploading, as the screenshots are. `skip_screenshots:true` must skip previews too.
+  - **`metadata`:** stage both previews beside the screenshots and pass `app_previews_path` and `preview_frame_time_code`. deliver's option reads hour:minute:second:centisecond; check what App Store Connect expects before writing 0:03.5. deliver skips a preview whose checksum is already up, but a changed one lands beside the old unless `overwrite_preview_videos` deletes every preview first, so purge before uploading, as the screenshots are. `skip_screenshots:true` must skip previews too.
   - **`store_screenshot_sizes`** reads the studio's `devices.json` instead of parsing compose.mjs.
-- **Done when:** `fastlane screenshots lang:en-US` makes the en-US deck and preview, and `fastlane metadata lang:en-US` stages both. The upload is the user's call.
+- **Done when:** `fastlane screenshots lang:en-US` makes the en-US decks and both previews, and `fastlane metadata lang:en-US` stages them. The upload is the user's call.
 - **README to fix:** Part IV §1 and §3, for the lanes as they now run; part 14 finishes Part IV once the old files are gone.
 
 ## Part 14. Landing pages, retirement, README
