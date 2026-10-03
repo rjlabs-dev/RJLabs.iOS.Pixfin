@@ -341,6 +341,53 @@ public enum AppLaunch {
             setDays(daysActive(collection.reduce(0) { $0 + $1.daysToComplete }))
         }
 
+        // 03_GrowUp - Bubbles grown up: 01_Walk's tank a day on, finished on Day 5 at its whole
+        // 40,000 steps (`grownTank`), with the record it archived, so the completed screen reads
+        // its frozen days and steps. The HealthKit mock holds those five days of walking
+        // (`grownWalks`), which is what the Progress tab's Your companion card dates its stages
+        // from - the second screen this frame lifts out beside the finished tank. Paired test-side
+        // with `screenshotPose` and `premiumEntitlement`.
+        //
+        // The only creature raised, as a first tank's is: the gallery holds its record alone.
+        if UITestLaunchArgument.screenshotGrowUp.isEnabled, let tank = grownTank(now: now, calendar: cal) {
+            setTank(tank); setOrdinal(tank.tankOrdinal)
+            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = walkStepsAtCompletion }
+            MockHealthKitService.setWalks(grownWalks(for: tank, now: now, calendar: cal))
+            setDays(daysActive(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now, calendar: cal)))
+            setSound(true)
+            let record = GalleryRecord(
+                tankID: tank.id, tankOrdinal: tank.tankOrdinal, creatureName: tank.companionName,
+                species: tank.companionSpecies, theme: tank.companionSpecies.theme, journeyID: tank.journeyID,
+                growthSegmentsPerBar: tank.growthSegmentsPerBar, stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
+                startedAt: tank.startedAt, completedAt: tank.completedAt ?? now,
+                daysToComplete: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now, calendar: cal),
+                totalSteps: walkStepsAtCompletion, seed: 1
+            )
+            Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords).withLock { $0 = [record] }
+        }
+
+        // 05_NoStreaks - the onboarding tour's answers up to its page on how Pixfin works
+        // differently, which the test opens the tour on (`UITestLaunchValue.onboardingPage`).
+        // A genji firefly called Hotaru, chosen in the firefly-dusk tank the companion page's
+        // carousel draws it in - the water the tour then draws behind its pages, and the
+        // screenshot's background - and "I broke my streak and gave up" as the reason another
+        // app was dropped, so the streak pair leads both of the page's cards. Hotaru is the name
+        // 02_Collect's collection gives its firefly. The answers after that page stay unasked.
+        if UITestLaunchArgument.screenshotNoStreaks.isEnabled {
+            Shared(wrappedValue: OnboardingProfile(), .onboardingProfile).withLock {
+                $0 = OnboardingProfile(
+                    companionSpeciesID: "genji-firefly",
+                    companionJourneyID: BundledJourneyRepository.JourneyID.fireflyDusk,
+                    companionName: "Hotaru",
+                    goals: [.energy, .habit],
+                    activity: .someWalking,
+                    obstacles: [.forget, .motivation],
+                    triedOtherApps: .yes,
+                    otherAppsReasons: [.streak]
+                )
+            }
+        }
+
         // 01_Hero — the companion-first lead: a tank-#3+ clownfish on the Tropical Reef, steps 4/5
         // of 60k, Day 10. 48,000 steps is the third of the clownfish's four growth segments, so it
         // is a sub-adult one walk from maturing - the most grown a running tank's creature can be,
@@ -443,25 +490,26 @@ public enum AppLaunch {
             setDays(daysActive(580))
         }
 
-        // 06_Progress - the Progress tab, over a plan six weeks old. Every card's steps come from
+        // 04_Plan - the Progress tab, over a plan six weeks old. Every card's steps come from
         // `MockHealthKitService`'s curated history (reading the `screenshotProgress` raw key),
         // which the tab reads once and slices: walking that rose over those weeks, so the plan's
         // goal went from 4,800 a day to today's 6,400, half the way to 8,000, with this week
-        // mostly met and today's goal met.
+        // mostly met and today's goal met. It seeded the retired 06_Progress frame before.
         //
         // The plan starts on the day the history's walking starts to rise
         // (`MockHealthKitService.curatedPlanStart`) - seated on any other day it would not start
         // from 4,800 - and stays: the launch seats a plan's first day only while none is set.
         //
-        // Behind it a goldfish a week into tank #15, started at half past seven six days ago, whose
-        // live count is exactly the steps the history holds since then
-        // (`MockHealthKitService.curatedSteps(since:)`). So the tank, the days Your companion dates
-        // its stages from and the history agree: a juvenile reached yesterday, the fry two days
-        // after the tank started, and the sub-adult due tomorrow. "Goldie" is the name
-        // `ProgressUITests` looks for, whichever seed seats its tank.
+        // Behind it Bubbles the betta, a week into tank #15, started at half past seven six days
+        // ago, whose live count is exactly the steps the history holds since then
+        // (`MockHealthKitService.curatedSteps(since:)`). So the tank, the days Your companion
+        // dates its stages from and the history agree: a juvenile reached yesterday, the fry two
+        // days after the tank started, and the sub-adult due tomorrow. It was a goldfish called
+        // Goldie while it seeded 06_Progress; the betta is the set's star. `ProgressUITests` looks
+        // for Bubbles on Your companion.
         if UITestLaunchArgument.screenshotProgress.isEnabled,
-           let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 6, at: (7, 30),
-                               completed: false, name: "Goldie") {
+           let tank = makeTank("betta", .freshwater, ordinal: 15, startedDaysAgo: 6, at: (7, 30),
+                               completed: false, name: "Bubbles") {
             setTank(tank); setOrdinal(15)
             setSteps(MockHealthKitService.curatedSteps(since: tank.startedAt))
             setDays(daysActive(340))
@@ -538,6 +586,39 @@ public enum AppLaunch {
     /// say Bubbles finishes growing tomorrow. Not round, as a real count never is.
     private static let walkSteps = 34_420
 
+    /// 03_GrowUp's tank: 01_Walk's a day on, Bubbles grown up. Started four days ago at half past
+    /// eight, as 01_Walk's was three, and finished now, on Day 5 - the day the preview video's
+    /// Bubbles grows up on too.
+    ///
+    /// Shared by the seed and by the screenshot's water, which is the water a finished tank draws.
+    private static func grownTank(now: Date, calendar: Calendar) -> Tank? {
+        screenshotTank(
+            "betta", .freshwater, ordinal: 1, startedDaysAgo: 4, at: (8, 30),
+            completed: true, name: "Bubbles", now: now, calendar: calendar
+        )
+    }
+
+    /// The steps a first tank finishes at: its whole budget.
+    private static let walkStepsAtCompletion = ProgressionBudgets.stepsBudget(forTankOrdinal: 1)
+
+    /// The steps 03_GrowUp's tank walked on each of its days, its first day first: 01_Walk's
+    /// 34,420 by the end of Day 4, and the rest of the budget on Day 5. Each day after the first
+    /// crosses one of the betta's growth lines - 10,000, 20,000, 30,000, 40,000 - so Your
+    /// companion dates every stage on a day of its own: the hatchling on the day the tank
+    /// started, mature on Day 5.
+    private static let grownDailySteps = [6_180, 9_040, 8_760, 10_440, 5_580]
+
+    /// `grownDailySteps` as the walks the HealthKit mock holds, each dated on its own day: in the
+    /// evening, after the tank's half-past-eight start, and today's now, which is when it finished.
+    private static func grownWalks(for tank: Tank, now: Date, calendar: Calendar) -> [(date: Date, count: Int)] {
+        let firstDay = calendar.startOfDay(for: tank.startedAt)
+        return grownDailySteps.enumerated().map { index, steps in
+            let day = calendar.date(byAdding: .day, value: index, to: firstDay) ?? firstDay
+            let evening = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: day) ?? day
+            return (date: calendar.isDate(day, inSameDayAs: now) ? now : evening, count: steps)
+        }
+    }
+
     /// What each App Store screenshot's background draws: the water of the screen in that
     /// frame's phone, decided here beside the seed the frame launches with.
     static func screenshotWater(_ water: ScreenshotWater) -> WaterShowcaseView.Water {
@@ -548,21 +629,49 @@ public enum AppLaunch {
             // phone. Freshwater's journey has no light of its own, and the app's twilight shafts
             // go over it: a background is a wide field of water with a headline on it, and the
             // shafts give it the depth the creature gives the tank.
-            guard let tank = walkTank(now: Date(), calendar: .current) else { return .ambient(.stillWater) }
-            let snapshot = WatchTankSnapshot(
-                tank: tank,
-                currentLifetimeSteps: walkSteps,
-                dayNumber: 0,
-                creaturesRaised: 0,
-                daysActive: 0,
-                generatedAt: Date()
-            )
-            switch snapshot.glanceWater {
-            case let .journey(scene, theme): return .journey(scene, theme: theme, addingRays: .twilight)
-            case .stillWater: return .ambient(.stillWater)
-            }
+            return tankWater(walkTank(now: Date(), calendar: .current), steps: walkSteps)
         case .collect:
             return .ambient(.openWater)
+        case .growUp:
+            // The finished tank's water, by the same rule: its journey's last keyframe, the water
+            // the completed screen in the phone draws. The same shafts as 01_Walk's, over the
+            // same journey.
+            return tankWater(grownTank(now: Date(), calendar: .current), steps: walkStepsAtCompletion)
+        case .plan:
+            // No water in the phone: the Progress tab is drawn on the plain ground. The calm teal
+            // the set wants here is Quiet Pond, Freshwater's still scene, at its first keyframe -
+            // its tealest, and a pond with nobody walking in it yet - under the twilight shafts
+            // 01_Walk's water carries, since Freshwater's journeys have none of their own.
+            let scene = BundledJourneyRepository().scene(
+                journeyID: BundledJourneyRepository.JourneyID.quietPond, theme: .freshwater, progress: 0
+            )
+            return .journey(scene, theme: .freshwater, addingRays: .twilight)
+        case .noStreaks:
+            // The tour's water behind its pages (`OnboardingBackdrop`): the chosen companion's
+            // journey on a just-started tank's keyframe. Firefly dusk carries its own moonlight.
+            let scene = BundledJourneyRepository().scene(
+                journeyID: BundledJourneyRepository.JourneyID.fireflyDusk, theme: .satoyama, progress: 0
+            )
+            return .journey(scene, theme: .satoyama)
+        }
+    }
+
+    /// `tank`'s water at the keyframe it draws with `steps` walked - by the rule the glances use
+    /// (`WatchTankSnapshot.glanceWater`), so a background is the water in the phone - under the
+    /// app's twilight shafts where its journey has no light of its own.
+    private static func tankWater(_ tank: Tank?, steps: Int) -> WaterShowcaseView.Water {
+        guard let tank else { return .ambient(.stillWater) }
+        let snapshot = WatchTankSnapshot(
+            tank: tank,
+            currentLifetimeSteps: steps,
+            dayNumber: 0,
+            creaturesRaised: 0,
+            daysActive: 0,
+            generatedAt: Date()
+        )
+        switch snapshot.glanceWater {
+        case let .journey(scene, theme): return .journey(scene, theme: theme, addingRays: .twilight)
+        case .stillWater: return .ambient(.stillWater)
         }
     }
 

@@ -47,7 +47,7 @@ class PixfinUITestCase: XCTestCase {
     /// denied-permission UI (the Progress tab's "Connect Apple Health" prompt, Settings' "Not connected" rows,
     /// the reminders card's "Open Settings" route); `notificationsNotDetermined` makes the
     /// Notifications mock report never-asked instead, so that card offers "Allow";
-    /// `screenshotProgress` seats the 06_Progress screenshot's plan, six weeks old, and its
+    /// `screenshotProgress` seats the 04_Plan screenshot's plan, six weeks old, and its
     /// running tank, and gives the HealthKit mock the readable, varied history shaped for them,
     /// so a week of steps comes back wherever the app reads one (onboarding's plan page among
     /// them).

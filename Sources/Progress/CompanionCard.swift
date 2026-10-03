@@ -60,8 +60,11 @@ struct CompanionCard: View {
             }
         }
         .statCardSurface()
-        // A container, so VoiceOver reads the title, the creature, and then each stage in turn.
+        // A container, so VoiceOver reads the title, the creature, and then each stage in turn,
+        // and so the card's own id stays on the card: where it sits is what the App Store capture
+        // records to lift it out of the tab.
         .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(AccessibilityID.Progress.companionCard)
     }
 
     // MARK: The creature

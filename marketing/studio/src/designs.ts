@@ -3,26 +3,48 @@
 // file imports nothing: Node runs it with its types stripped, and webpack bundles it.
 
 /**
- * A piece of the capture drawn out of the phone, larger: a zoom-out. Cut from the elements
- * the capture's regions file names, by their accessibility ids, and drawn over the spot it
- * was cut from, so it reads as that piece of the screen lifted toward the viewer.
+ * A piece of a capture drawn out of the phone, larger: a zoom-out. Cut from the elements a
+ * regions file names, by their accessibility ids: the frame's own capture's, drawn over the spot
+ * it was cut from so it reads as that piece of the screen lifted toward the viewer, or a second
+ * screen's the suite captured in the same test (a part), drawn over a spot it names on the
+ * frame's screen.
  */
 export type Cutout = {
-  /** The regions, by name in the capture's regions file, whose union is cut out. */
+  /**
+   * The second screen it is cut from, by the name the suite gave it (`NN_Name/<part>.png`), or
+   * absent for the frame's own capture.
+   */
+  readonly part?: string;
+  /** The regions, by name in its capture's regions file, whose union is cut out. */
   readonly regions: readonly string[];
-  /** Points the union grows by on every side: the padding of the panel around them, say. */
-  readonly grow?: number;
+  /**
+   * Points the union grows by on every side - the padding of the panel around them, say - or
+   * across and down apiece, for a row whose neighbours sit closer above and below than beside it.
+   */
+  readonly grow?: number | readonly [number, number];
   /** The mask's corner radius in points: the element's own, so the cut follows its edge. */
   readonly cornerRadius: number;
   /**
-   * Its size as a share of the capture's own pixels: 1 draws it pixel for pixel, the
-   * sharpest it can be, and larger is refused. The phone draws the screen smaller than
-   * that, so even a piece drawn at 1 is enlarged against the phone.
+   * Its size as a share of its capture's own pixels: 1 draws it pixel for pixel, the sharpest it
+   * can be, and larger is refused. The phone draws the screen smaller than that, so even a piece
+   * drawn at 1 is enlarged against the phone.
    */
   readonly scale: number;
   /** Degrees it is turned by, clockwise. */
   readonly rotate?: number;
-  /** How far it is moved off the spot it was cut from, in the capture's points. */
+  /**
+   * The regions of the frame's own capture it is centred over. A piece cut from the frame's
+   * capture is centred over the spot it came from when this is absent; a piece cut from a part
+   * has no spot on this screen, so it names one.
+   */
+  readonly over?: readonly string[];
+  /**
+   * Which edge of the piece stays on the same edge of its spot as it is enlarged: its top, so it
+   * grows down over what sits under the spot, or its bottom, so it grows up over what sits above.
+   * Absent, it grows from its centre both ways - and covers what sits on either side.
+   */
+  readonly pin?: "top" | "bottom";
+  /** How far it is moved off that spot, in the frame capture's points. */
   readonly offset?: readonly [number, number];
 };
 
@@ -117,6 +139,56 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
         { regions: ["tile2"], grow: 4, cornerRadius: 18, scale: 0.8, rotate: -2 },
         { regions: ["tile1"], grow: 4, cornerRadius: 18, scale: 0.8, rotate: 3 },
       ],
+    },
+  },
+  {
+    frame: "03_GrowUp",
+    iphone: {
+      // Your companion from the Progress tab, the second screen: the ladder Bubbles climbed, a
+      // stage a day, pixel for pixel over the bottom of the finished tank - the stats, the button
+      // and the tab bar, whose labels would otherwise peek out from under it. Pinned by its bottom
+      // to the button's and moved down to the screen's bottom edge, so it grows up only as far as
+      // the water under the grown betta: the title and the betta stay whole above it. Its 20 pt
+      // corners are the card's own.
+      cutouts: [
+        { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 109] },
+      ],
+    },
+    // A first pass, which the iPad deck's own design replaces: the iPhone's, on the iPad's screen.
+    ipad: {
+      cutouts: [
+        { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 40] },
+      ],
+    },
+  },
+  {
+    frame: "04_Plan",
+    iphone: {
+      // Goals met, at the top of the Progress tab: the count and this week's rings, lifted over
+      // the spot it came from, pixel for pixel. Pinned by its top, so it grows down over Your
+      // plan's header rather than up into the tab's large title, which half covered reads as a
+      // fault. Its 20 pt corners are the card's own.
+      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1, pin: "top" }],
+    },
+    // A first pass, which the iPad deck's own design replaces.
+    ipad: {
+      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 0.85, pin: "top" }],
+    },
+  },
+  {
+    frame: "05_NoStreaks",
+    iphone: {
+      // Pixfin's card down to its streak line: the title and the line under it, lifted out over
+      // the spot they came from. The card's whole width - the line runs it, and 16 pt is its
+      // padding beside the line - and only part of the 10 pt gap under the line, so nothing of
+      // the next line is cut. Pinned by its bottom, so it grows up over the gap between the cards
+      // and leaves the next line whole under it. On the card's own 16 pt corners.
+      cutouts: [{ regions: ["pixfinTitle", "pixfinStreak"], grow: [16, 9], cornerRadius: 16, scale: 1, pin: "bottom" }],
+    },
+    // A first pass, which the iPad deck's own design replaces: the iPad's card runs the screen's
+    // whole width, so this piece is a long strip there.
+    ipad: {
+      cutouts: [{ regions: ["pixfinTitle", "pixfinStreak"], grow: [16, 9], cornerRadius: 16, scale: 0.85, pin: "bottom" }],
     },
   },
 ];

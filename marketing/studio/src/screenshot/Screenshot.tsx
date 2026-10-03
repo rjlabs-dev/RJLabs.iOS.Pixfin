@@ -98,7 +98,7 @@ export const Screenshot: React.FC<ScreenshotProps> = ({
       </div>
       {creature && <Breakout creature={creature} canvasWidth={width} map={map} />}
       {cutouts.map((cutout, index) => (
-        <Cutout key={index} cutout={cutout} capture={capture} captureSize={captureSize} map={map} />
+        <Cutout key={index} cutout={cutout} map={map} />
       ))}
     </AbsoluteFill>
   );

@@ -39,6 +39,17 @@ public struct RootFeature {
         public var screen: Screen.State
 
         public init() {
+            #if DEBUG
+            // An App Store screenshot of a page deep in the tour opens the tour on that page,
+            // over the answers its seed wrote (`UITestLaunchValue.onboardingPage`).
+            if !_hasSeenOnboarding.wrappedValue,
+               UITestLaunchArgument.uiTestRun.isEnabled,
+               let page = UITestLaunchValue.onboardingPage.stringValue,
+               let tour = OnboardingFeature.State(openingOn: page) {
+                self.screen = .onboarding(tour)
+                return
+            }
+            #endif
             self.screen = _hasSeenOnboarding.wrappedValue
                 ? .app(.init())
                 : .onboarding(.init())

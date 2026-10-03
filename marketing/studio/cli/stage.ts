@@ -2,11 +2,12 @@
 //
 // Remotion loads files over HTTP from its public folder, so a capture on disk can't be
 // handed to it as a file:// path. A stage folder holds a `public/` with every image the
-// assets draw, hard-linked rather than copied: the captures from fastlane/screenshots, the
-// water behind them from fastlane/water, and the creature art from the app's own catalog.
-// Beside it, `stage.json` holds every asset with its props resolved here, in Node, from the
-// captures and their regions files, the copy and the art. The bundle imports stage.json
-// through the `@stage` alias, so Remotion Studio and a render read exactly the same data.
+// assets draw, hard-linked rather than copied: the captures from fastlane/screenshots, with
+// any second screens filed beside them, the water behind them from fastlane/water, and the
+// creature art from the app's own catalog. Beside it, `stage.json` holds every asset with its
+// props resolved here, in Node, from the captures and their regions files, the copy and the
+// art. The bundle imports stage.json through the `@stage` alias, so Remotion Studio and a
+// render read exactly the same data.
 //
 // Studio and renders stage into separate folders, so a render never rewrites what a
 // running Studio is showing.
@@ -14,11 +15,11 @@
 import { copyFileSync, existsSync, linkSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type FrameLayout, layoutFor, type ScreenshotDesign, SCREENSHOT_DESIGNS } from "../src/designs.ts";
-import type { ScreenshotProps, ScreenshotStill, StageData, StagedCreature, StagedCutout } from "../src/types.ts";
+import type { PixelSize, ScreenshotProps, ScreenshotStill, StageData, StagedCreature, StagedCutout } from "../src/types.ts";
 import { creatureSprite } from "./art.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
 import { waterRoot } from "./paths.ts";
-import { pixelRect, pixelsPerPoint, readRegions } from "./regions.ts";
+import { pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
 import { checkFrameQueries, frameMatches } from "./select.ts";
 
@@ -188,12 +189,22 @@ export function designProblems(design: ScreenshotDesign): string[] {
   for (const [device, layout] of layouts) {
     if (layout === undefined) continue;
     layout.cutouts.forEach((cutout, index) => {
-      const which = `${device} cutout ${index + 1} (${cutout.regions.join(" + ")})`;
+      const source = cutout.part === undefined ? "" : ` of the ${cutout.part} part`;
+      const which = `${device} cutout ${index + 1} (${cutout.regions.join(" + ")}${source})`;
       if (cutout.regions.length === 0) problems.push(`${which} names no region`);
       if (!(cutout.scale > 0 && cutout.scale <= 1)) {
         problems.push(`${which} is drawn at ${cutout.scale} of its own pixels; a zoom-out is at most pixel for pixel`);
       }
       if (!(cutout.cornerRadius >= 0)) problems.push(`${which} has a negative corner radius`);
+      const grow = cutout.grow === undefined ? [] : typeof cutout.grow === "number" ? [cutout.grow] : cutout.grow;
+      if (grow.some((points) => !Number.isFinite(points))) problems.push(`${which} grows by something other than points`);
+      if (cutout.part !== undefined && !/^[A-Za-z0-9-]+$/.test(cutout.part)) {
+        problems.push(`${which} names a part that isn't a part's name (letters, digits and hyphens)`);
+      }
+      // A piece of another screen has no spot on this one to be drawn over: it has to name one.
+      if (cutout.part !== undefined && (cutout.over === undefined || cutout.over.length === 0)) {
+        problems.push(`${which} is cut from another screen, so it names the regions of this one it is drawn over`);
+      }
     });
     if (layout.creature) {
       const { species, stage, width } = layout.creature;
@@ -218,6 +229,9 @@ type ResolveInput = {
   readonly water: string;
   readonly locale: string;
 };
+
+/** An image a cutout is cut from: where it sits in the staged public folder, its size, its regions. */
+type Source = { readonly image: string; readonly size: PixelSize; readonly regions: Regions };
 
 type Resolved = {
   readonly props: Omit<ScreenshotProps, "locale" | "deck" | "frame" | "headline">;
@@ -250,13 +264,47 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
   const regions = needsRegions ? readRegions(path.join(deckDir, `${capture}.json`)) : null;
   const perPoint = regions ? pixelsPerPoint(regions, captureSize) : 1;
 
-  const cutouts: StagedCutout[] = layout.cutouts.map((cutout) => ({
-    rect: pixelRect(regions!, cutout.regions, cutout.grow ?? 0, captureSize),
-    cornerRadius: cutout.cornerRadius * perPoint,
-    scale: cutout.scale,
-    rotate: cutout.rotate ?? 0,
-    offset: [(cutout.offset?.[0] ?? 0) * perPoint, (cutout.offset?.[1] ?? 0) * perPoint],
-  }));
+  // Each image a cutout is cut from: the frame's own capture, or a second screen of it, which the
+  // suite files in a folder named after the frame. A part is read once, however many pieces it gives.
+  const own: Source = { image: files[0]!.public, size: captureSize, regions: regions! };
+  const parts = new Map<string, Source>();
+  const sourceOf = (part: string | undefined): Source => {
+    if (part === undefined) return own;
+    const known = parts.get(part);
+    if (known) return known;
+    const file = path.join(deckDir, capture, `${part}.png`);
+    if (!existsSync(file)) {
+      throw new StudioError(`no ${part} part at ${file} - the screenshot suite captures it in the frame's test`);
+    }
+    const source: Source = {
+      image: `captures/${locale}/${deck.name}/${capture}/${part}.png`,
+      size: pngSize(file),
+      regions: readRegions(path.join(deckDir, capture, `${part}.json`)),
+    };
+    files.push({ public: source.image, source: file });
+    parts.set(part, source);
+    return source;
+  };
+
+  const cutouts: StagedCutout[] = layout.cutouts.map((cutout) => {
+    const source = sourceOf(cutout.part);
+    const sourcePerPoint = pixelsPerPoint(source.regions, source.size);
+    const rect = pixelRect(source.regions, cutout.regions, cutout.grow ?? 0, source.size);
+    // Over the spot it came from, unless it names another - which a piece of a part always does.
+    const spot = cutout.over ? pixelRect(regions!, cutout.over, 0, captureSize) : rect;
+    const [offsetX, offsetY] = cutout.offset ?? [0, 0];
+    return {
+      image: source.image,
+      imageSize: source.size,
+      rect,
+      cornerRadius: cutout.cornerRadius * sourcePerPoint,
+      scale: cutout.scale,
+      rotate: cutout.rotate ?? 0,
+      spot,
+      pin: cutout.pin ?? "center",
+      offset: [offsetX * perPoint, offsetY * perPoint],
+    };
+  });
 
   let creature: StagedCreature | null = null;
   if (layout.creature) {

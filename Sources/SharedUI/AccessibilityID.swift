@@ -93,6 +93,21 @@ public enum AccessibilityID {
         public static let differentMostApps = "onboarding.different.most-apps"
         public static let differentPixfin = "onboarding.different.pixfin"
 
+        #if DEBUG
+        /// One line on a different-page card, by the card's id and the kebab-case id of the
+        /// reason it answers (`onboarding.different.pixfin.streak`), and the card's title
+        /// (`onboarding.different.pixfin.title`): invisible elements over their frames, there
+        /// only while the 05_NoStreaks screenshot is captured (`screenshotNoStreaks`). A card is
+        /// one element to VoiceOver otherwise, so nothing inside it has a frame of its own for the
+        /// capture to record a line's place from.
+        public static func differentLine(card: String, reason: String) -> String {
+            "\(card).\(reason)"
+        }
+        public static func differentTitle(card: String) -> String {
+            "\(card).title"
+        }
+        #endif
+
         /// The first page's forward CTA, "Get started". A distinct id from when a paged
         /// `TabView` kept off-screen pages in the hierarchy, where a shared id was ambiguous;
         /// the shell shows one page at a time now, and shipped ids stay frozen - it keeps
@@ -493,6 +508,10 @@ public enum AccessibilityID {
         /// figure it replaced had one: a count only exists once something draws it, and what a
         /// test needs to assert is that the tab states it.
         public static let goalsMet = "progress.goals-met"
+        /// The Goals met card itself, the container its heading, line and week sit in: where the
+        /// card is on screen, which the App Store capture records to lift the card out of the tab.
+        /// On a container of its own, so it stays on the card rather than replacing the heading's.
+        public static let goalsMetCard = "progress.goals-met.card"
         /// Your plan's headline figure, today's goal ("5,300 steps a day"). On the figure rather
         /// than the card, which holds two controls of its own: an id on the card would land on
         /// them. Assert it carries a digit to confirm the card states a plan.
@@ -506,11 +525,15 @@ public enum AccessibilityID {
         /// sentence) once it draws the plan; absent while it waits or shows the Connect prompt.
         public static let planProgress = "progress.plan-progress"
         /// Your companion's heading: the running tank's creature's name, over its species, today's
-        /// stage and the ladder of stages it has reached. On the name rather than the card, which
-        /// holds a stage element per step of the ladder that an id on the card would land on.
-        /// Absent with no tank, when the card is not drawn at all. Assert its label names the
-        /// creature to confirm the card describes the tank that is running.
+        /// stage and the ladder of stages it has reached. On the name, whose label a test reads,
+        /// rather than the card. Absent with no tank, when the card is not drawn at all. Assert its
+        /// label names the creature to confirm the card describes the tank that is running.
         public static let companion = "progress.companion"
+        /// The Your companion card itself, the container its heading, ladder and stages sit in:
+        /// where the card is on screen, which the App Store capture records to lift the card out
+        /// of the tab. Set after the card becomes a container, so it stays on the card and the
+        /// heading and the stage elements keep their own.
+        public static let companionCard = "progress.companion.card"
         /// Your steps' headline: the week's average a day ("5,300 steps a day on average"), or
         /// today's steps so far on the week's first day. On the headline rather than the card,
         /// which holds the week's menu. Absent while the card waits or shows the Connect prompt.

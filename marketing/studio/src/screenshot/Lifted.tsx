@@ -4,7 +4,7 @@
 
 import type React from "react";
 import { Img, staticFile } from "remotion";
-import type { PixelSize, StagedCreature, StagedCutout } from "../types";
+import type { StagedCreature, StagedCutout } from "../types";
 
 /** Maps a point in the capture's pixels to the canvas: where the phone draws it. */
 export type CaptureToCanvas = {
@@ -18,29 +18,35 @@ export type CaptureToCanvas = {
 const LIFT_SHADOW = "0 26px 64px rgba(0, 0, 0, 0.42), 0 6px 18px rgba(0, 0, 0, 0.28)";
 
 /**
- * A zoom-out: a region of the capture, cut on the element's own corners, drawn at its own
- * pixel size or under it (so it stays sharp) over the spot it came from, with a soft shadow.
+ * A zoom-out: a region of a capture - the frame's own, or a second screen's - cut on the
+ * element's own corners and drawn at its own pixel size or under it (so it stays sharp) over its
+ * spot on the phone's screen, with a soft shadow. It is larger than its spot, so it grows past it:
+ * from its centre both ways, or from the edge it is pinned by.
  */
-export const Cutout: React.FC<{
-  cutout: StagedCutout;
-  capture: string;
-  captureSize: PixelSize;
-  map: CaptureToCanvas;
-}> = ({ cutout, capture, captureSize, map }) => {
-  const { rect, scale, cornerRadius, rotate, offset } = cutout;
+export const Cutout: React.FC<{ cutout: StagedCutout; map: CaptureToCanvas }> = ({ cutout, map }) => {
+  const { image, imageSize, rect, scale, cornerRadius, rotate, spot, pin, offset } = cutout;
   const width = rect.width * scale;
   const height = rect.height * scale;
-  const centerX = map.left + (rect.x + rect.width / 2 + offset[0]) * map.scale;
-  const centerY = map.top + (rect.y + rect.height / 2 + offset[1]) * map.scale;
+  // The spot as the phone draws it, on the canvas.
+  const spotLeft = map.left + (spot.x + offset[0]) * map.scale;
+  const spotTop = map.top + (spot.y + offset[1]) * map.scale;
+  const spotWidth = spot.width * map.scale;
+  const spotHeight = spot.height * map.scale;
+  const centerX = spotLeft + spotWidth / 2;
+  const top = {
+    center: spotTop + spotHeight / 2 - height / 2,
+    top: spotTop,
+    bottom: spotTop + spotHeight - height,
+  }[pin];
   // A whole-pixel corner, so a piece drawn pixel for pixel lands on the canvas's own grid.
   const left = Math.round(centerX - width / 2);
-  const top = Math.round(centerY - height / 2);
+  const roundedTop = Math.round(top);
   return (
     <div
       style={{
         position: "absolute",
         left,
-        top,
+        top: roundedTop,
         width,
         height,
         borderRadius: cornerRadius * scale,
@@ -50,14 +56,14 @@ export const Cutout: React.FC<{
       }}
     >
       <Img
-        src={staticFile(capture)}
+        src={staticFile(image)}
         style={{
           position: "absolute",
           display: "block",
           left: -rect.x * scale,
           top: -rect.y * scale,
-          width: captureSize[0] * scale,
-          height: captureSize[1] * scale,
+          width: imageSize[0] * scale,
+          height: imageSize[1] * scale,
         }}
       />
     </div>

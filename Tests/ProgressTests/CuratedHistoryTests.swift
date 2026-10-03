@@ -7,7 +7,7 @@ import Testing
 @testable import AppDependencies
 @testable import Progress
 
-/// Pins what the 06_Progress App Store frame draws from the DEBUG HealthKit mock's curated history,
+/// Pins what the 04_Plan App Store frame draws from the DEBUG HealthKit mock's curated history,
 /// and what the hero frames draw under their tanks from it.
 ///
 /// A listing image is a claim about the product, and every number on this one is the tab's own
@@ -23,7 +23,7 @@ struct CuratedHistoryTests {
 
     // MARK: - The plan
 
-    /// The plan the 06_Progress seed seats six weeks back starts at 4,800 a day and has come half
+    /// The plan the 04_Plan seed seats six weeks back starts at 4,800 a day and has come half
     /// the way to 8,000: today's goal is 6,400, met, with 23 days of the plan left to walk.
     @Test("the plan started at 4,800 and today's 6,400 is half the way to 8,000")
     func planIsHalfway() throws {
@@ -147,13 +147,13 @@ struct CuratedHistoryTests {
 
     // MARK: - Your companion
 
-    /// The seed's goldfish, a week into tank #15, started at half past seven six days ago, its live
+    /// The seed's betta, Bubbles, a week into tank #15, started at half past seven six days ago, its live
     /// count the steps the history holds since then: a juvenile reached yesterday, the fry two days
     /// after the tank started, and the sub-adult due tomorrow - partway up its ladder, every stage it
     /// has reached dated.
-    @Test("the goldfish is a juvenile, every stage reached dated, the sub-adult due tomorrow")
+    @Test("the betta is a juvenile, every stage reached dated, the sub-adult due tomorrow")
     func companionIsPartwayUp() throws {
-        let tank = try Self.goldfish()
+        let tank = try Self.bubbles()
         let history = Self.history()
         let today = Self.today()
         let tomorrow = try #require(Self.calendar.date(byAdding: .day, value: 1, to: Self.calendar.startOfDay(for: Self.now)))
@@ -186,7 +186,7 @@ struct CuratedHistoryTests {
     /// tank and the card agree about the stage.
     @Test("the tank's count is the sum of its days")
     func tankCountIsItsDays() throws {
-        let tank = try Self.goldfish()
+        let tank = try Self.bubbles()
         let tomorrow = try #require(Self.calendar.date(byAdding: .day, value: 1, to: Self.calendar.startOfDay(for: Self.now)))
         let days = MockHealthKitService.curatedStepsSeries(
             since: tank.startedAt, to: tomorrow, calendar: Self.calendar, now: Self.now
@@ -199,8 +199,8 @@ struct CuratedHistoryTests {
 
     // MARK: - The hero frames
 
-    /// 01_Hero and 04_FloodedForest draw today's walk under their tanks from the same history, read
-    /// the way the tank reads it: today is over its goal, so the frames show the check.
+    /// 01_Walk draws today's walk under its tank from the same history, as the video takes do,
+    /// read the way the tank reads it: today is over its goal, so the frame shows the check.
     @Test("today's walk under a tank is met")
     func todaysWalkIsMet() {
         let window = DailyWalk.window(endingAt: Self.now, calendar: Self.calendar)
@@ -250,9 +250,9 @@ struct CuratedHistoryTests {
         )
     }
 
-    /// The seed's tank: a goldfish, tank #15, started at half past seven six days before now.
-    private static func goldfish() throws -> Tank {
-        let species = try #require(BundledSpeciesRepository().species(id: "goldfish"))
+    /// The seed's tank: Bubbles the betta, tank #15, started at half past seven six days before now.
+    private static func bubbles() throws -> Tank {
+        let species = try #require(BundledSpeciesRepository().species(id: "betta"))
         let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
         let sixDaysAgo = try #require(calendar.date(byAdding: .day, value: -6, to: now))
         let startedAt = try #require(calendar.date(bySettingHour: 7, minute: 30, second: 0, of: sixDaysAgo))
@@ -264,7 +264,7 @@ struct CuratedHistoryTests {
             journeyID: journey.id,
             growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
-            companionName: "Goldie"
+            companionName: "Bubbles"
         )
     }
 }

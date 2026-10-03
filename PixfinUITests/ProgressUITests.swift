@@ -71,14 +71,15 @@ final class ProgressUITests: PixfinUITestCase {
     }
 
     /// Your companion names the running tank's creature, over the ladder of stages its walking has
-    /// reached. The seeded tank's creature is Goldie, whichever seed seats it; `readableSteps` gives
-    /// the HealthKit mock a week of steps, so the ladder draws rather than the prompt.
+    /// reached. `readableSteps` gives the HealthKit mock a week of steps, so the ladder draws
+    /// rather than the prompt, and seats the 04_Plan screenshot's running tank, whose creature is
+    /// Bubbles.
     func testProgressShowsTheCompanion() {
         openProgress(readableSteps: true)
 
         let companion = element(AccessibilityID.Progress.companion)
         XCTAssertTrue(companion.waitForExistence(timeout: 5), "The Progress tab does not show Your companion")
-        assertLabel(companion, contains: "Goldie")
+        assertLabel(companion, contains: "Bubbles")
     }
 
     /// Your steps states the week in a number - its average a day, or today's steps so far on the
@@ -151,7 +152,7 @@ final class ProgressUITests: PixfinUITestCase {
     private func openProgress(denyPermissions: Bool = false, readableSteps: Bool = false,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         // A seeded tank alone leaves the HealthKit mock at no steps, which reads as no access;
-        // `screenshotProgress` gives it the 06_Progress frame's history, seats its own running
+        // `screenshotProgress` gives it the 04_Plan frame's history, seats its own running
         // tank and starts the plan six weeks back.
         launch(onboardingSeen: true, seedActiveTank: true, denyPermissions: denyPermissions,
                screenshotProgress: readableSteps)

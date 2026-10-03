@@ -156,6 +156,9 @@ struct OnboardingDifferentCard: View {
             title
                 .font(.title3.bold())
                 .fixedSize(horizontal: false, vertical: true)
+                #if DEBUG
+                .modifier(CaptureMarker(id: AccessibilityID.Onboarding.differentTitle(card: cardID)))
+                #endif
 
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(lines) { line in
@@ -165,6 +168,12 @@ struct OnboardingDifferentCard: View {
                             .font(line.isEmphasised ? .body.weight(.semibold) : .body)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    #if DEBUG
+                    .modifier(CaptureMarker(
+                        id: AccessibilityID.Onboarding.differentLine(card: cardID, reason: line.id.rawValue),
+                        spansRow: true
+                    ))
+                    #endif
                 }
             }
         }
@@ -175,8 +184,29 @@ struct OnboardingDifferentCard: View {
         .overlay {
             shape.strokeBorder(Color.secondary.opacity(0.2), lineWidth: 0.5)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: Self.linesAreElements ? .contain : .combine)
     }
+
+    /// Whether the card's title and lines are elements of their own rather than parts of the
+    /// card's one: only while the 05_NoStreaks screenshot is captured (`CaptureMarker`), never
+    /// otherwise.
+    private static var linesAreElements: Bool {
+        #if DEBUG
+        CaptureMarker.isCapturing
+        #else
+        false
+        #endif
+    }
+
+    #if DEBUG
+    /// The card's id, which the page sets on it and a captured title's or line's id extends.
+    private var cardID: String {
+        switch side {
+        case .mostApps: AccessibilityID.Onboarding.differentMostApps
+        case .pixfin:   AccessibilityID.Onboarding.differentPixfin
+        }
+    }
+    #endif
 
     @ViewBuilder
     private var mark: some View {
@@ -190,6 +220,42 @@ struct OnboardingDifferentCard: View {
         }
     }
 }
+
+#if DEBUG
+/// Where a different-page card's title or line sits, for the 05_NoStreaks capture: an invisible
+/// element over its frame, under `id`, while the screenshot is captured
+/// (`UITestLaunchArgument.screenshotNoStreaks`), and nothing at any other time. The capture
+/// records where Pixfin's title and streak line are, to lift them out of the page; the card is
+/// one element to VoiceOver otherwise, so nothing inside it has a frame of its own.
+///
+/// Over the view's own frame rather than on it: an element made of the line's words would take
+/// the frame of the words alone, where the line is a row of the card. `spansRow` runs it the
+/// card's width, as its row does - the lines are already set to the card's leading edge, so
+/// nothing drawn moves.
+private struct CaptureMarker: ViewModifier {
+
+    let id: String
+    var spansRow = false
+
+    /// Read once: the flag is a launch argument, so it cannot change while the app runs.
+    static let isCapturing = UITestLaunchArgument.screenshotNoStreaks.isEnabled
+
+    func body(content: Content) -> some View {
+        if Self.isCapturing {
+            content
+                .frame(maxWidth: spansRow ? .infinity : nil, alignment: .leading)
+                .background {
+                    Color.clear
+                        .accessibilityElement()
+                        .accessibilityLabel(Text(verbatim: id))
+                        .accessibilityIdentifier(id)
+                }
+        } else {
+            content
+        }
+    }
+}
+#endif
 
 // MARK: - What each pair says
 

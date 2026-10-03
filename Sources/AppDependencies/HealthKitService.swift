@@ -453,6 +453,16 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         }
     }
 
+    #if DEBUG
+    /// Dev seed - makes `walks` the whole of what the mock has walked, each batch dated when it
+    /// was walked: days of walking rather than one count dated now, for an App Store capture
+    /// whose screen dates what the steps bought - the Progress tab's Your companion card, which
+    /// dates each stage on the day the tank's steps reached its line.
+    public static func setWalks(_ walks: [(date: Date, count: Int)]) {
+        walked.withLock { $0 = walks.map { WalkedSteps(date: $0.date, count: $0.count) } }
+    }
+    #endif
+
     /// Everything the mock has walked since `start`.
     private static func walkedSteps(since start: Date) -> Int {
         walked.withLock { batches in
@@ -529,10 +539,11 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     }
 
     /// Mock semantics: each day carries the steps walked on it, which in practice is all of them
-    /// on today - the mock only walks when something writes to it, and nothing back-dates a
-    /// write. So the bar series is honest about what the mock knows: every day in the window is
-    /// zero except today. Walks the calendar day-by-day so the returned array length matches
-    /// `(to - from) / 1 day` exactly, mirroring the live impl's contract.
+    /// on today - the mock only walks when something writes to it, and only a screenshot seed's
+    /// `setWalks(_:)` dates a write on another day. So the bar series is honest about what the
+    /// mock knows: every day in the window is zero except today and the days a seed walked.
+    /// Walks the calendar day-by-day so the returned array length matches `(to - from) / 1 day`
+    /// exactly, mirroring the live impl's contract.
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
         // App Store screenshot / marketing-video mode.
@@ -658,7 +669,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         static let days = 400
 
         /// The plan's first day, six weeks before today: where the walking starts to rise, and the
-        /// day the 06_Progress seed seats as the plan's start (`curatedPlanStart(calendar:now:)`).
+        /// day the 04_Plan seed seats as the plan's start (`curatedPlanStart(calendar:now:)`).
         static let planAgeDays = 42
 
         /// Steps a day before the plan, on average. The week before its first day averages exactly
@@ -773,7 +784,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// `curatedStepsSeries(since:to:calendar:now:)` cuts it: what a tank started at `start` has
     /// walked, if the curated history is its walking.
     ///
-    /// The 06_Progress seed makes this its tank's live count, so the tank, the days Your companion
+    /// The 04_Plan seed makes this its tank's live count, so the tank, the days Your companion
     /// dates its stages from and the history all agree.
     public static func curatedSteps(since start: Date, calendar: Calendar = .current, now: Date = Date()) -> Int {
         let todayStart = calendar.startOfDay(for: now)
@@ -783,7 +794,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     }
 
     /// The day the curated history's plan started, six weeks before `now`: the day its walking
-    /// starts to rise. The 06_Progress seed seats `planStartedOn` here; a plan seated on any other
+    /// starts to rise. The 04_Plan seed seats `planStartedOn` here; a plan seated on any other
     /// day would not start from 4,800.
     public static func curatedPlanStart(calendar: Calendar = .current, now: Date = Date()) -> DayKey {
         let todayStart = calendar.startOfDay(for: now)

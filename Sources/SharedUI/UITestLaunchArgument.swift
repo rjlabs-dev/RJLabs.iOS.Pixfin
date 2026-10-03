@@ -177,6 +177,28 @@ public enum UITestLaunchArgument: String {
     /// `ScreenshotUITests.testScreenshot02Collect`, paired with `premiumEntitlement`.
     case screenshotCollect = "uitest-screenshot-collect"
 
+    /// Seed 03_GrowUp, the third App Store screenshot: **Bubbles the betta grown up**, the first
+    /// tank finished on Day 5 at 40,000 steps, with its archived record, and the five days of
+    /// walking behind it in the HealthKit mock - a stage reached on each of them, so the Progress
+    /// tab's Your companion card, which the screenshot lifts out beside the finished tank, dates
+    /// every stage on a day of its own. Captured by `ScreenshotUITests.testScreenshot03GrowUp`,
+    /// paired with `screenshotPose`, which holds the grown betta still and skips the bloom
+    /// replay, and `premiumEntitlement`, since a finished tank is no running tank to the
+    /// launch gate.
+    case screenshotGrowUp = "uitest-screenshot-grow-up"
+
+    /// Seed 05_NoStreaks, the fifth App Store screenshot: the onboarding tour's answers up to its
+    /// page on how Pixfin works differently - a **genji firefly named Hotaru** chosen in the
+    /// firefly-dusk tank the carousel draws it in, and *"I broke my streak and gave up"* as the
+    /// reason another app was dropped, so the streak pair leads both of that page's cards. Opened
+    /// on that page with `UITestLaunchValue.onboardingPage`. Captured by
+    /// `ScreenshotUITests.testScreenshot05NoStreaks`.
+    ///
+    /// Also read (DEBUG) by the page's cards, which while it is set expose each of their lines as
+    /// an element of its own, so the capture can record where the streak line sits: VoiceOver
+    /// reads a card as one element, and nothing inside it has a frame of its own otherwise.
+    case screenshotNoStreaks = "uitest-screenshot-no-streaks"
+
     /// Seed the App Store hero state: a tank-#3+ **clownfish on the Tropical Reef** (ordinal 15 →
     /// the 60k budget), steps ~4/5 - a sub-adult one walk from maturing, the most grown a running
     /// tank's creature can be - "Day 10", 340 days active. Captured by the retired 01_Hero frame,
@@ -220,12 +242,14 @@ public enum UITestLaunchArgument: String {
     /// creatures occupy the visible rows (see `AppLaunch`'s screenshot-roster helper).
     case screenshotGallery = "uitest-screenshot-gallery"
 
-    /// Seed the 06_Progress screenshot, which is the Progress tab: a plan started six weeks ago and
-    /// a running tank behind it, a **goldfish** a week in, whose steps are the steps the curated
-    /// history holds since it started. Also read by `MockHealthKitService` (via its raw key, since
-    /// `AppDependencies` can't import this enum), which then reads that curated history: walking
-    /// that rose over those six weeks, so the plan's goal went from 4,800 a day to 6,400, half the
-    /// way to 8,000. Every card on the tab is a slice of it, and so is today's walk under the tank.
+    /// Seed 04_Plan, the fourth App Store screenshot, which is the Progress tab: a plan started six
+    /// weeks ago and a running tank behind it, **Bubbles the betta** a week in, whose steps are the
+    /// steps the curated history holds since it started. Also read by `MockHealthKitService` (via
+    /// its raw key, since `AppDependencies` can't import this enum), which then reads that curated
+    /// history: walking that rose over those six weeks, so the plan's goal went from 4,800 a day to
+    /// 6,400, half the way to 8,000. Every card on the tab is a slice of it, and so is today's walk
+    /// under the tank. Captured by `ScreenshotUITests.testScreenshot04Plan`; it seeded the retired
+    /// 06_Progress frame, whose tank was a goldfish.
     case screenshotProgress = "uitest-screenshot-progress"
 
     /// Seed the "meet your fish" naming baseline: an experienced-user lifetime baseline (340 days
@@ -352,6 +376,15 @@ public enum UITestLaunchValue: String {
     /// seeds no state and navigates nowhere.
     case screenshotWater = "uitest-screenshot-water"
 
+    /// The onboarding tour's page to open on, by the page's name in accessibility ids
+    /// (`different`, `other-apps-reason`), for an App Store screenshot of a page deep in the
+    /// tour that walking there would make slow and fragile: the companion page's carousel drifts
+    /// under the tap that chooses a creature. Read by `RootFeature` (DEBUG) on a launch that shows
+    /// the tour, and only under `uiTestRun`. The page reads its answers from the profile, so the
+    /// screenshot's seed writes them first (`screenshotNoStreaks`); a name no page has opens the
+    /// tour on its first page as usual.
+    case onboardingPage = "uitest-onboarding-page"
+
     /// Which species stars in the shot (a `Species.id`, e.g. `octopus`, `snowflake-moray`).
     /// Defaults to `goldfish` app-side when absent.
     case videoSpecies = "uitest-video-species"
@@ -391,6 +424,18 @@ public enum ScreenshotWater: String, CaseIterable, Sendable {
 
     /// Behind 02_Collect: the Gallery's Open Water.
     case collect = "02_Collect"
+
+    /// Behind 03_GrowUp: Bubbles' Freshwater journey at its last keyframe, the water a
+    /// finished tank draws.
+    case growUp = "03_GrowUp"
+
+    /// Behind 04_Plan: Quiet Pond, Freshwater's calm scene, at its first keyframe - the calm
+    /// teal of the set.
+    case plan = "04_Plan"
+
+    /// Behind 05_NoStreaks: firefly dusk, the water of the tour's chosen companion, which the
+    /// tour draws behind its pages.
+    case noStreaks = "05_NoStreaks"
 }
 
 /// The app states the marketing video takes (`VideoUITests`) are recorded from. A shot is a

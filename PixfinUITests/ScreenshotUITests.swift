@@ -38,17 +38,22 @@ import XCTest
 /// a title is the Gallery tab, which is why that call passes an explicit `fallbackIndex`.
 ///
 /// The frames:
-///   01_Walk    - Bubbles the betta, a sub-adult on Day 4 of a first tank, today's walk under
-///                the bar (how it works)
-///   02_Collect - the Gallery at 12 of 32 (how much there is to collect)
+///   01_Walk      - Bubbles the betta, a sub-adult on Day 4 of a first tank, today's walk under
+///                  the bar (how it works)
+///   02_Collect   - the Gallery at 12 of 32 (how much there is to collect)
+///   03_GrowUp    - Bubbles grown up on Day 5, and the Progress tab's Your companion card,
+///                  every stage dated, as a second screen
+///   04_Plan      - the Progress tab over a plan six weeks old, Goals met at its top
+///   05_NoStreaks - the onboarding tour's page on how Pixfin works differently, the streak
+///                  pair leading both of its cards
 ///
 /// Plus the **watch deck** - its own App Store screenshot slot at its own pixel size, so its
 /// one frame is cropped out of the phone capture rather than filed beside it:
 ///   08_WatchGlance - guppy · Freshwater, the wrist's tank glance
 ///
 /// **The frames before this set have retired**: 01_Hero, 02_Meet, 03_Completed,
-/// 04_FloodedForest, 05_Gallery, 06_Progress and 07_WidgetAndWatch. Their seeds stay in
-/// `AppLaunch` for the frames still to come to reuse.
+/// 04_FloodedForest, 05_Gallery, 06_Progress and 07_WidgetAndWatch. The seeds the new frames
+/// do not take up stay in `AppLaunch` for the frames still to come.
 ///
 /// Needs `SnapshotHelper.swift` in this target (provides `setupSnapshot` / `snapshot`).
 final class ScreenshotUITests: PixfinUITestCase {
@@ -150,6 +155,104 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// under them. The betta stays in the grid beside the guppy, which keeps the tie to frame 1.
     private static let collectTiles = ["river-dolphin", "river-stingray", "guppy"]
 
+    /// 03_GrowUp - from hatchling to fully grown: **Bubbles grown up**, the first tank finished on
+    /// Day 5 at 40,000 steps, and as a second screen the Progress tab's Your companion card, which
+    /// dates every stage of the ladder Bubbles climbed, one a day.
+    ///
+    /// `screenshotPose` holds the grown betta still and skips the bloom replay, and
+    /// `premiumEntitlement` keeps the hard paywall down: a finished tank is no running tank to the
+    /// launch gate.
+    ///
+    /// The regions on the finished tank are its title, the creature and the button under it,
+    /// which the studio places the card by; on the second screen, the card.
+    func testScreenshot03GrowUp() {
+        launchScreenshot(.screenshotGrowUp, .premiumEntitlement, .screenshotPose)
+        XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 15),
+                      "the finished tank never appeared")
+        XCTAssertTrue(element(AccessibilityID.Tank.creature).waitForExistence(timeout: 15),
+                      "the posed creature never reported where it is")
+        MainActor.assumeIsolated { snapshot("03_GrowUp") }
+        recordRegions(of: "03_GrowUp", [
+            "title": AccessibilityID.Tank.completedRoot,
+            "creature": AccessibilityID.Tank.creature,
+            "startNewTank": AccessibilityID.Tank.startNewTank,
+        ])
+
+        // By position on the phone, as 02_Collect opens the Gallery: the position is the same in
+        // every language, where the tab's title is not.
+        openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1, timeout: 15)
+        XCTAssertTrue(element(AccessibilityID.Progress.root).waitForExistence(timeout: 15),
+                      "the Progress tab never appeared")
+        let card = element(AccessibilityID.Progress.companionCard)
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "Your companion never drew")
+        // The ladder is hidden while the card waits for the tank's days, and every stage it then
+        // draws reads out the day it was reached - so a stage whose words carry a digit is a card
+        // that has its days, in any language.
+        let dated = card.descendants(matching: .any)
+            .matching(NSPredicate(format: "label MATCHES %@", ".*[0-9].*"))
+            .firstMatch
+        XCTAssertTrue(dated.waitForExistence(timeout: 15), "Your companion never dated Bubbles' stages")
+        bringWhollyOnScreen(AccessibilityID.Progress.companionCard)
+        capturePart("card", of: "03_GrowUp", regions: ["card": AccessibilityID.Progress.companionCard])
+        captureWater(.growUp)
+    }
+
+    /// 04_Plan - a little more every week: the Progress tab over the plan six weeks old the seed
+    /// curates, Goals met at its top with this week's rings, Bubbles' tank running behind it.
+    ///
+    /// The regions are Goals met's card, which the studio lifts out, and what sits under it.
+    func testScreenshot04Plan() {
+        launchScreenshot(.screenshotProgress, .premiumEntitlement)
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
+                      "Bubbles' tank never appeared")
+        openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1, timeout: 15)
+        XCTAssertTrue(element(AccessibilityID.Progress.root).waitForExistence(timeout: 15),
+                      "the Progress tab never appeared")
+        // The frame is the plan, so a tab still waiting on its read - or showing the Connect
+        // prompt for want of steps - is a failure rather than a quieter capture. Goals met's
+        // heading only exists once the card draws the reader's goals.
+        XCTAssertTrue(element(AccessibilityID.Progress.goalsMet).waitForExistence(timeout: 15),
+                      "Goals met never counted the plan")
+        XCTAssertTrue(element(AccessibilityID.Progress.planProgress).waitForExistence(timeout: 15),
+                      "the plan never drew")
+        MainActor.assumeIsolated { snapshot("04_Plan") }
+        recordRegions(of: "04_Plan", [
+            "goalsMetCard": AccessibilityID.Progress.goalsMetCard,
+            "goalsMet": AccessibilityID.Progress.goalsMet,
+            "plan": AccessibilityID.Progress.plan,
+        ])
+        captureWater(.plan)
+    }
+
+    /// 05_NoStreaks - miss a day and lose nothing: the onboarding tour's page on how Pixfin works
+    /// differently, opened straight on it over the answers the seed writes, so *"I broke my streak
+    /// and gave up"* leads both of its cards. Firefly dusk behind it: the water of the tour's chosen
+    /// companion, a genji firefly.
+    ///
+    /// The regions are the two cards, Pixfin's title, and the streak line on each, which the
+    /// seed's flag marks for the capture; the studio lifts out Pixfin's title and streak line.
+    func testScreenshot05NoStreaks() {
+        launchScreenshot(.screenshotNoStreaks, onboardingSeen: false, value: (.onboardingPage, "different"))
+        XCTAssertTrue(element(AccessibilityID.Onboarding.page("different")).waitForExistence(timeout: 15),
+                      "the tour never opened on its different page")
+        let pixfinStreak = AccessibilityID.Onboarding.differentLine(
+            card: AccessibilityID.Onboarding.differentPixfin, reason: "streak"
+        )
+        XCTAssertTrue(element(pixfinStreak).waitForExistence(timeout: 15),
+                      "Pixfin's card never drew its streak line")
+        MainActor.assumeIsolated { snapshot("05_NoStreaks") }
+        recordRegions(of: "05_NoStreaks", [
+            "pixfinTitle": AccessibilityID.Onboarding.differentTitle(card: AccessibilityID.Onboarding.differentPixfin),
+            "pixfinStreak": pixfinStreak,
+            "pixfinCard": AccessibilityID.Onboarding.differentPixfin,
+            "mostAppsStreak": AccessibilityID.Onboarding.differentLine(
+                card: AccessibilityID.Onboarding.differentMostApps, reason: "streak"
+            ),
+            "mostAppsCard": AccessibilityID.Onboarding.differentMostApps,
+        ])
+        captureWater(.noStreaks)
+    }
+
     // MARK: - Watch deck
 
     /// 08_WatchGlance - the watch deck's only frame: the tank glance, starring a **guppy "Pip" on
@@ -183,12 +286,17 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// the main UI) plus the given screenshot seed flags. **Appends** to `app.launchArguments`
     /// (rather than replacing, as the base `launch()` does) so the fastlane arguments that
     /// `setupSnapshot` added in `setUp` survive.
+    ///
+    /// `onboardingSeen: false` leaves the tour up instead, for a frame of one of its pages.
     private func launchScreenshot(
         _ flags: UITestLaunchArgument...,
+        onboardingSeen: Bool = true,
         value: (key: UITestLaunchValue, value: String)? = nil
     ) {
         var args = UITestLaunchArgument.uiTestRun.launchArguments
-        args += UITestLaunchArgument.completeOnboarding.launchArguments
+        if onboardingSeen {
+            args += UITestLaunchArgument.completeOnboarding.launchArguments
+        }
         for flag in flags { args += flag.launchArguments }
         if let value { args += value.key.launchArguments(value.value) }
         app.launchArguments += args
@@ -212,7 +320,7 @@ final class ScreenshotUITests: PixfinUITestCase {
     @discardableResult
     private func recordRegions(of name: String, _ elements: [String: String],
                                file: StaticString = #filePath,
-                               line: UInt = #line) -> (elements: [String: CGRect], tabBar: CGRect?) {
+                               line: UInt = #line) -> OnScreen {
         let found = framesOnScreen(of: Set(elements.values))
         var regions: [String: CaptureRegions.Region] = [:]
         for (key, id) in elements {
@@ -229,27 +337,68 @@ final class ScreenshotUITests: PixfinUITestCase {
         return found
     }
 
-    /// The frames of the elements carrying `ids`, and of the first tab bar, from one snapshot of
-    /// the app's accessibility tree, walked breadth first so an id's first match wins as it does
-    /// for a query.
-    private func framesOnScreen(of ids: Set<String>) -> (elements: [String: CGRect], tabBar: CGRect?) {
-        guard let root = try? app.snapshot() else { return ([:], nil) }
+    /// What one snapshot of the screen says: each element's frame by id, and the bars' frames.
+    private struct OnScreen {
         var elements: [String: CGRect] = [:]
         var tabBar: CGRect?
+        var navigationBar: CGRect?
+    }
+
+    /// The frames of the elements carrying `ids`, and of the first tab bar and navigation bar,
+    /// from one snapshot of the app's accessibility tree, walked breadth first so an id's first
+    /// match wins as it does for a query.
+    private func framesOnScreen(of ids: Set<String>) -> OnScreen {
+        guard let root = try? app.snapshot() else { return OnScreen() }
+        var found = OnScreen()
         var queue: [XCUIElementSnapshot] = [root]
         var index = 0
         while index < queue.count {
             let node = queue[index]
             index += 1
-            if ids.contains(node.identifier), elements[node.identifier] == nil {
-                elements[node.identifier] = node.frame
+            if ids.contains(node.identifier), found.elements[node.identifier] == nil {
+                found.elements[node.identifier] = node.frame
             }
-            if tabBar == nil, node.elementType == .tabBar {
-                tabBar = node.frame
+            if found.tabBar == nil, node.elementType == .tabBar {
+                found.tabBar = node.frame
+            }
+            if found.navigationBar == nil, node.elementType == .navigationBar {
+                found.navigationBar = node.frame
             }
             queue.append(contentsOf: node.children)
         }
-        return (elements, tabBar)
+        return found
+    }
+
+    /// Scrolls until the element carrying `id` is whole on screen: below the navigation bar, and
+    /// above a phone's tab bar, which floats over the bottom of the content - an iPad's sits across
+    /// the top. For a second screen whose zoom-out is that element, which has to be cut whole and
+    /// with nothing laid over it.
+    ///
+    /// Each move brings the element's middle to the middle of the room between the bars, rather
+    /// than just past their edge: a scroll view takes a drag of a few points as a touch rather than
+    /// a scroll, and a move that small is exactly what the edge asks for when the element is
+    /// nearly in. Each is a drag held still at its end, so the content stops where it is let go
+    /// rather than flinging on past it.
+    private func bringWhollyOnScreen(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
+        let margin: CGFloat = 24
+        for _ in 0..<5 {
+            let found = framesOnScreen(of: [id])
+            guard let frame = found.elements[id] else {
+                XCTFail("\(id) was not on screen to scroll to", file: file, line: line)
+                return
+            }
+            let screen = app.frame
+            let tabBar = found.tabBar ?? .zero
+            let top = max(found.navigationBar?.maxY ?? 0, tabBar.midY < screen.midY ? tabBar.maxY : 0) + margin
+            let bottom = (tabBar.midY > screen.midY ? tabBar.minY : screen.maxY) - margin
+            if frame.minY >= top && frame.maxY <= bottom { return }
+            let rise = frame.midY - (top + bottom) / 2
+            guard abs(rise) > 20, frame.height <= bottom - top else { break }
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let end = start.withOffset(CGVector(dx: 0, dy: -rise))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+        }
+        XCTFail("\(id) never came wholly on screen", file: file, line: line)
     }
 
     /// Captures the screen as it is now as a second screen of `frame`, named `part`, with the

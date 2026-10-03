@@ -2542,6 +2542,20 @@ extension OnboardingFeature.State {
         self.step = step
     }
 
+    #if DEBUG
+    /// A first-run tour opened on the page named `page` - its name in accessibility ids,
+    /// `different` or `other-apps-reason` - rather than on its first, for an App Store
+    /// screenshot of a page deep in the tour (`UITestLaunchValue.onboardingPage`). What the page
+    /// shows comes from the answers already in the profile, which the screenshot's seed writes
+    /// before the store is built. `nil` for a name no page has.
+    public init?(openingOn page: String) {
+        guard let step = OnboardingFeature.Step.allCases.first(where: { $0.accessibilityName == page }) else {
+            return nil
+        }
+        self.init(startingOn: step)
+    }
+    #endif
+
     /// The pages this reader walks, in order (`OnboardingFlow.path`), which the answers kept
     /// so far decide as well: a page shown only after an answer joins once it is kept.
     var path: [OnboardingFeature.Step] {

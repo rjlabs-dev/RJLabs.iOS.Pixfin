@@ -53,6 +53,11 @@ struct GoalsMetCard: View {
             }
         }
         .statCardSurface()
+        // A container, as the cards under it are, for the card's own id: where it sits is what
+        // the App Store capture records to lift it out of the tab. On a plain stack the id would
+        // be handed down to every element inside and replace the heading's.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(AccessibilityID.Progress.goalsMetCard)
     }
 
     private func counted(_ goalsMet: ProgressGoalsMet) -> some View {

@@ -22,9 +22,9 @@
 # fastlane/water/<deck>/01_Walk.png. The studio in marketing/studio draws the screenshots from
 # all of it.
 #
-# Three ScreenshotUITests functions run per pass. Two seed a deterministic state via a
+# Six ScreenshotUITests functions run per pass. Five seed a deterministic state via a
 # `screenshot*` launch flag (see AppLaunch.seedScreenshotStateIfRequested) and call snapshot(...):
-# 01_Walk and 02_Collect.
+# 01_Walk, 02_Collect, 03_GrowUp, 04_Plan and 05_NoStreaks.
 #
 # The last is the **watch deck** - 08_WatchGlance. watchOS has no XCUITest, so it renders one real
 # watch page inside a real watch point canvas on the phone (WatchShowcaseView) and the lane crops
@@ -54,11 +54,12 @@ devices([
   "iPad Pro 13-inch (M5)", # 13"  - required iPad display
 ])
 # All nine shipped localizations. snapshot runs the whole suite once per (device, language), so
-# this is 9 x 2 x 3 = 54 captures from 18 xcodebuild passes, landing as 45 files (2 iPhone +
-# 2 iPad + 1 watch per language, the iPhone's watch copy being discarded), plus the water, once a
-# device - and note number_of_retries(0) below means one failure ends the lane. Frames already
-# collected stay on disk, but organize_screenshots! only runs after capture_screenshots returns,
-# so a lane that dies mid-run leaves them flat and device-prefixed.
+# this is 9 x 2 x 6 = 108 captures from 18 xcodebuild passes, landing as 99 files (5 iPhone +
+# 5 iPad + 1 watch per language, the iPhone's watch copy being discarded), plus 03_GrowUp's second
+# screen in each language and the water, once a device - and note number_of_retries(0) below
+# means one failure ends the lane. Frames already collected stay on disk, but
+# organize_screenshots! only runs after capture_screenshots returns, so a lane that dies mid-run
+# leaves them flat and device-prefixed.
 #
 # **These are App Store Connect locale codes, deliberately, and the bare ones are not oversights.**
 # ASC names some localizations with a region and some without (it, ja, zh-Hans, zh-Hant), and the

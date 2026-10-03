@@ -27,20 +27,28 @@ export type PixelRect = {
 };
 
 /**
- * A piece of the capture drawn again over the phone, larger and in front of it: a zoom-out.
- * Placed by the spot it was cut from, so it reads as that piece of the screen lifted toward
- * the viewer.
+ * A piece of a capture drawn again over the phone, larger and in front of it: a zoom-out. Cut
+ * from the frame's own capture or from a second screen of it, and centred over a spot on the
+ * phone's screen - the one it came from, for a piece of the frame's own capture - so it reads as
+ * that piece of the app lifted toward the viewer.
  */
 export type StagedCutout = {
-  /** What is cut, in the capture's own pixels: whole pixels, so a piece drawn 1:1 stays sharp. */
+  /** The capture it is cut from, as a path in the staged public folder: the frame's, or a part's. */
+  readonly image: string;
+  readonly imageSize: PixelSize;
+  /** What is cut, in that capture's own pixels: whole pixels, so a piece drawn 1:1 stays sharp. */
   readonly rect: PixelRect;
-  /** The mask's corner radius, in the capture's pixels: the element's own corners. */
+  /** The mask's corner radius, in that capture's pixels: the element's own corners. */
   readonly cornerRadius: number;
-  /** Its size as a share of the capture's own pixels: 1 draws it pixel for pixel, never more. */
+  /** Its size as a share of that capture's own pixels: 1 draws it pixel for pixel, never more. */
   readonly scale: number;
   /** Degrees it is turned by, clockwise. */
   readonly rotate: number;
-  /** How far it is moved off the spot it was cut from, in the capture's pixels. */
+  /** The spot on the phone's screen it is drawn over, in the frame's capture's pixels. */
+  readonly spot: PixelRect;
+  /** Which edge of the piece stays on its spot's as it is enlarged, or its centre on the spot's. */
+  readonly pin: "center" | "top" | "bottom";
+  /** How far it is moved off its spot, in the frame's capture's pixels. */
   readonly offset: readonly [number, number];
 };
 

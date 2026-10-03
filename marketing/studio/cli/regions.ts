@@ -59,11 +59,16 @@ export function pixelsPerPoint(regions: Regions, capture: PixelSize): number {
 }
 
 /**
- * The union of the named regions, grown by `grow` points on every side and kept on the
- * screen, in the capture's pixels: whole pixels, rounded outward, so a piece drawn pixel
- * for pixel lands on the capture's own grid.
+ * The union of the named regions, grown by `grow` points on every side - or across and down
+ * apiece, as `[across, down]` - and kept on the screen, in the capture's pixels: whole pixels,
+ * rounded outward, so a piece drawn pixel for pixel lands on the capture's own grid.
  */
-export function pixelRect(regions: Regions, names: readonly string[], grow: number, capture: PixelSize): PixelRect {
+export function pixelRect(
+  regions: Regions,
+  names: readonly string[],
+  grow: number | readonly [number, number],
+  capture: PixelSize,
+): PixelRect {
   const missing = names.filter((name) => regions.regions[name] === undefined);
   if (missing.length > 0) {
     const known = Object.keys(regions.regions).join(", ") || "none";
@@ -71,10 +76,11 @@ export function pixelRect(regions: Regions, names: readonly string[], grow: numb
   }
   const rects = names.map((name) => regions.regions[name] as PointRect);
   const scale = pixelsPerPoint(regions, capture);
-  const left = Math.max(0, Math.min(...rects.map((rect) => rect.x)) - grow);
-  const top = Math.max(0, Math.min(...rects.map((rect) => rect.y)) - grow);
-  const right = Math.min(regions.screen.width, Math.max(...rects.map((rect) => rect.x + rect.width)) + grow);
-  const bottom = Math.min(regions.screen.height, Math.max(...rects.map((rect) => rect.y + rect.height)) + grow);
+  const [across, down] = typeof grow === "number" ? [grow, grow] : grow;
+  const left = Math.max(0, Math.min(...rects.map((rect) => rect.x)) - across);
+  const top = Math.max(0, Math.min(...rects.map((rect) => rect.y)) - down);
+  const right = Math.min(regions.screen.width, Math.max(...rects.map((rect) => rect.x + rect.width)) + across);
+  const bottom = Math.min(regions.screen.height, Math.max(...rects.map((rect) => rect.y + rect.height)) + down);
   const x = Math.max(0, Math.floor(left * scale));
   const y = Math.max(0, Math.floor(top * scale));
   return {
