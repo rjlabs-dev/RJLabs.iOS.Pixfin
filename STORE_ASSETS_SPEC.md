@@ -2,7 +2,7 @@
 
 **Temporary working spec** for one tool that makes all of Pixfin's App Store assets: the App Preview videos for iPhone and iPad and the screenshot decks, in all nine locales, from captures of the real app, with nothing recorded by hand. It replaces `tools/screenshots-studio` (a vendored Next.js editor, exported by hand in a browser), `marketing/screenshots/src/compose.mjs` (its port, kept in sync by hand) and `tools/refresh_studio_screenshots.py`, and `fastlane screenshots` drives it. README Part IV points here; where this file and README disagree, this file and the code win. The file is deleted once part 14 is done.
 
-**How to use it.** One part per conversation: start with *"Build part N from STORE_ASSETS_SPEC.md"*. Check the part's **Needs** first and build nothing until they hold. When it is built, set its **Status** to *Built*, add an **As built** note (where things live, and how the calls it left open went), do its **README to fix**, and correct any later part that relied on something this one changed.
+**How to use it.** One part per conversation: start with *"Build part N from STORE_ASSETS_SPEC.md"*. Check the part's **Needs** first and build nothing until they hold. When it is built, set its **Status** to *Built*, add an **As built** note (where things live, and how the calls it left open went), do its **README to fix**, and correct any later part that relied on something this one changed. **Parts run to the end without the user:** nothing waits for a sign-off, a pick or an approval (see the rules). They can be run one at a time, or chained by a conductor conversation that runs each part in a fresh subagent and commits it.
 
 ## The work
 
@@ -17,7 +17,7 @@
 |   7 | The take recorder                                                     | 1, 6       | Not started |
 |   8 | The takes                                                             | 2, 7       | Not started |
 |   9 | The previews, silent                                                  | 3, 8       | Not started |
-|  10 | The previews' sound                                                   | 9          | Not started |
+|  10 | The previews' audio slot                                              | 9          | Not started |
 |  11 | Nine languages                                                        | 4, 5, 9    | Not started |
 |  12 | The iPad deck                                                         | 4, 5       | Not started |
 |  13 | One lane: `fastlane screenshots` makes everything, `metadata` uploads | 10, 11, 12 | Not started |
@@ -29,13 +29,15 @@ Parts 1, 2 and 6 need nothing, so the screenshots (2, 3, then 4, 5 and 12) and t
 
 ## Rules for every part
 
-- **Pixfin-specific.** The studio makes exactly the assets below: no editor, no templates, no other apps, no Android, no mocked UI. A new screenshot or shot is code and data in the repo, reviewed in Remotion Studio.
+- **Pixfin-specific.** The studio makes exactly the assets below: no editor, no templates, no other apps, no Android, no mocked UI. A new screenshot or shot is code and data in the repo, previewed in Remotion Studio.
+- **No design calls for the user.** The user is not a designer and has given the brief: the converting sets and the App Masters findings (References, below). Every design decision, pick and judgement is made in the part against that brief and these rules: render it, look at it beside the references, and iterate until it holds up. The reasons go in As built.
 - **Real captures.** Every pixel inside a phone, and every zoom-out, is a capture of the app. Outside the phone the studio adds only backgrounds (the app's own water), device frames, headlines, captions and the app's own creature art.
 - **Read the app, never restate it.** Water colours come from the app's colorsets (`Sources/SharedUI/Resources/Assets.xcassets`, the `Journey.*`, `Theme.*` and `Scene.*` stops), creatures from `Packages/CreatureArt`, sounds from `Sources/AudioServices/Resources/Audio`, frames and takes from what is on disk. No second list of locales, frames or sizes: the Snapfile owns locales and devices, the screenshot suite owns frames, and the studio's device table owns store sizes (fastlane reads it from part 13).
-- **Swift side.** Capture tooling is DEBUG-only and takes no tests (say so in the commit); a change to shipped code keeps its tests. Snapshot baselines are never created, moved or deleted. A new file in an Xcode target (`PixfinUITests`, `App`) is added to its target by the user in Xcode; SPM targets need nothing. Code comments never cite this file or README sections.
-- **Runs.** The user builds and runs tests in Xcode. Capture runs and recordings take long: say when one is needed and ask before starting it. Rendering the studio is how a design gets reviewed, so render and show the result.
+- **Swift side.** Capture tooling is DEBUG-only and takes no tests (say so in the commit); a change to shipped code keeps its tests. Snapshot baselines are never created, moved or deleted. A new file in an Xcode target (`PixfinUITests`, `App`) would need the user to add it in Xcode, which would stop the run, so extend the existing files there; SPM targets take new files freely. Code comments never cite this file or README sections.
+- **Runs, unattended.** Parts build the app and run tests, captures and recordings as the work needs, without asking. Rendering the studio is how a design gets judged, so render and look at the result.
+- **Nothing fetched or generated.** The device frames are screenshots-studio's own, and the audio is delivered by the user later (part 10).
 - **Copy.** Spaced hyphens, never em dashes (CJK `——` and German `–` excepted). The nine languages are written straight into the copy files, then reviewed in a separate pass. Store copy never goes into the app's catalogs.
-- **Nothing is committed** unless the user asks.
+- **Nothing is committed** unless the user asks; a conductor run asks for one commit per finished part.
 
 ## What the studio makes
 
@@ -57,13 +59,14 @@ Accepted on 2026-10-03. **One timeline makes two previews**, the iPhone's and th
 - **Poster frame 0:03.5**, the peak of the completion glow (Apple's default 0:05 falls as the glow fades). deliver takes one time code for every preview, which suits one timeline in nine languages.
 - **The three creatures** at 12.0-15.6 are picked from their sprites in part 8. Candidates: the poison frog (tadpole to frog), the firefly (pupa to glowing adult), the sea pig (larva to the pink animal on legs).
 - **Left out on purpose:** the widget, the Progress tab and the colour morphs (features, not moments), the paywall (prices) and the plan's dated line (dates).
-- **Sound** (part 10): the app's own sound effects on each event (`stage-up.m4a` at 1.0, about 8.3 and on each 1.2 s clip; `tank-complete.m4a` at 2.2; `reaction-loop.m4a` on the loop, about 10.5) over a music bed from fal.ai. ElevenLabs Music v2.5 takes a composition plan with a length per section (3 s at least), so four sections land on the cuts:
+- **Sound** (part 10): delivered by the user later, as one stereo track timed to this timeline, which serves both previews. The studio makes no audio: it lays the delivered track under the previews, with a silent one until it arrives. The plan as of 2026-10-03, for whoever makes it: the app's own sound effects on each event, over a music bed in four sections that change on the cuts.
+  - **Sound effects:** `stage-up.m4a` at 1.0, about 8.3 and on each 1.2 s clip; `tank-complete.m4a` at 2.2; `reaction-loop.m4a` on the loop, about 10.5. The studio writes the exact times (part 10).
   - **Hook, 0:00-7.2:** the main melody from the first beat, kalimba and marimba over a soft pad, lifting at the completion.
   - **Walk, 7.2-12.0:** a soft kick on every beat like footsteps, shaker, round bass.
   - **Collection, 12.0-19.2:** brighter and fuller, glockenspiel accents, gently building.
   - **Resolve, 19.2-24.0:** the home chord, a bell fading to silence by 24.0.
-  - **Whole track:** instrumental, cozy, warm, hopeful, playful, acoustic, 100 BPM (the app's own 100 steps a minute), major key; no vocals, EDM drops, trap hi-hats, trailer hits or minor keys. Check the model's terms allow commercial use.
-- **Apple's limits:** 886 × 1920 for the 6.1-6.9" iPhones (the `IPHONE_67` set) and 1200 × 1600 for the 13-inch iPad (the `IPAD_PRO_3GEN_129` set), both portrait, 15-30 s, at most 30 fps, H.264 at 10-12 Mbps (or ProRes 422 HQ), stereo AAC at 256 kbps and 44.1 or 48 kHz, under 500 MB, up to three per device size per locale. A preview without an audio track is rejected, so a silent stereo track goes on until the music exists. It autoplays muted.
+  - **Whole track:** instrumental, cozy, warm, hopeful, playful, acoustic, 100 BPM (the app's own 100 steps a minute), major key; no vocals, EDM drops, trap hi-hats, trailer hits or minor keys.
+- **Apple's limits:** 886 × 1920 for the 6.1-6.9" iPhones (the `IPHONE_67` set) and 1200 × 1600 for the 13-inch iPad (the `IPAD_PRO_3GEN_129` set), both portrait, 15-30 s, at most 30 fps, H.264 at 10-12 Mbps (or ProRes 422 HQ), stereo AAC at 256 kbps and 44.1 or 48 kHz, under 500 MB, up to three per device size per locale. A preview without an audio track is rejected, so a silent stereo track goes on until the delivered audio is in place. It autoplays muted.
 
 ### The screenshots
 
@@ -81,7 +84,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 
 - **Headline only:** two lines, at most six words in English, one phrase highlighted. The small uppercase label goes, since nobody can read it at search size.
 - **One zoom-out per screenshot,** cut from a real capture: the same screen, or a second screen captured in the same test (3 and 6). Drawn at or under the capture's own pixel size, so it stays sharp; the phone already draws the screen smaller than that.
-- **A bigger phone in a current frame:** Apple's own device frames (Apple Design Resources) in place of today's gold one. The phone may run off the bottom edge.
+- **A bigger phone, in screenshots-studio's frames:** its gold iPhone bezel and its drawn iPad frame, moved into the studio. The phone may run off the bottom edge.
 - **Rich water, not pale:** each background is the water of the creature in the phone, drawn by the app itself (part 2).
 - **Dark captures,** to match the video.
 - **No ratings, awards or user counts** until there are real reviews to quote; a reviews screenshot can then take slot 3. Nothing seasonal.
@@ -94,6 +97,8 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 
 ### References
 
+They are the design brief: the parts make every design call from them and the rules above.
+
 - **The converting sets,** while they exist: `~/Desktop/Strava` (9 screenshots and a recording of its preview), `~/Desktop/Brainrot`, `~/Desktop/Cal AI`. Cal AI's `IMG_0634.PNG` is the zoom-out reference. Strava's first screenshot is frame 6's: its own Home tab in the phone, its watch overlapping it. None of Strava's nine shows the iOS Home Screen.
 - **The App Masters talk** (YouTube `4RpS1BMJEaw`, its first 5:12): the first three assets show in search; a themed background beat a plain one (+10-13%); feature close-ups enlarged beyond the phone made the biggest jump (+45%); faces in the first three lift conversion, and without people the creature is the face; seasonal screenshots lost; test one thing at a time; video sometimes hurts non-games.
 
@@ -101,7 +106,8 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 
 - **Remotion, in `marketing/studio/`.** React rendered by headless Chrome to PNG stills and MP4. One engine for stills and video; `OffthreadVideo` embeds real takes frame-accurately; Chrome does the CJK font fallback and colour emoji that made compose.mjs use it; and Remotion Studio previews every asset live with its props, which replaces the Next.js editor. Tracked: sources, `package.json`, the lockfile. Ignored: `node_modules`, renders. The licence is free for companies of up to three people, which RJ Labs is.
 - **Not appshot.** `~/Desktop/appshot-main` (a Remotion template) mocks the app's UI in JSX, which Pixfin can't use. At most borrow a primitive or two and its render flags (`--codec h264 --crf 18 --pixel-format yuv420p --color-space bt709`).
-- **Only what these assets need:** a device frame with a capture in it, a two-line headline with a highlight, a zoom-out (a region of a capture, enlarged, masked, shadowed), a creature sprite breaking the frame (frame 1), the app's water behind it all, and a preview timeline cut on marks with captions and sound. Nothing else.
+- **Only what these assets need:** a device frame with a capture in it, a two-line headline with a highlight, a zoom-out (a region of a capture, enlarged, masked, shadowed), a creature sprite breaking the frame (frame 1), the app's water behind it all, and a preview timeline cut on marks with captions and a slot for the delivered audio. Nothing else.
+- **Device frames:** screenshots-studio's own, moved in from compose.mjs, which ports them: the iPhone's gold bezel (`mockup.png`, 1022 × 2082, with its measured screen opening, `PHONE_SCREEN`) and the iPad frame it draws in code (a dark rounded body, 770 × 1000, the screen inset 4% across and 2.8% down). No other frames, and nothing downloaded.
 - **Inputs:** stills from `fastlane screenshots` (`fastlane/screenshots/<locale>/<deck>/NN_Name.png`, with a regions file beside each from part 2), and takes from the recorder (`fastlane/takes/<locale>/<take>.mp4` with their marks, part 7). Both are regenerable and stay ignored.
 - **Outputs:** `marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png`, the paths `metadata` already stages from, and `marketing/previews/<locale>/IPHONE_67-01_Preview.mp4` and `IPAD_PRO_3GEN_129-01_Preview.mp4` (deliver picks each preview's set from that token in its filename); both regenerable and ignored. Until part 13 switches them over, the studio renders into its own ignored `marketing/studio/out/`, so the live pipeline keeps working.
 - **Copy:** `marketing/studio/copy/<locale>.json`, each screenshot's headline with its highlight marked, and each preview caption. A caption that repeats the app's own words may quote the app's string by key, so it stays word for word what the app says (*"Walk more. Grow a companion."* is the tour's first headline).
@@ -110,20 +116,19 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 ## Part 1. The studio, and one screenshot through it
 
 - **Status:** Not started.
-- **Needs:** nothing to start. From the user, when they can: Apple's device frames from developer.apple.com/design/resources (behind Apple's licence page, so downloaded by hand), the newest iPhone Pro Max and iPad Pro 13-inch in a dark finish, into `marketing/studio/assets/frames/`. Until then compose.mjs's `mockup.png` stands in.
+- **Needs:** nothing.
 - **Job:** stand up `marketing/studio/` and render screenshot 1 for en-US iPhone, with today's `01_Hero` capture standing in for the new one, so every later part plugs into a working engine.
 - **Build:**
   - The Remotion project with pinned versions, `npm run studio` for the live preview, and a CLI that bundles once and renders every still with one shared browser, several at a time.
   - How captures reach the bundle. Remotion serves files over HTTP, so `file://` paths won't load; its `publicDir` pointed at a staging folder is the expected route.
-  - The screenshot composition: the background, the device frame with the capture in its screen (find the screen opening from the frame PNG's alpha rather than hardcoding it), and the two-line headline with its highlight.
+  - The screenshot composition: the background, screenshots-studio's device frames with the capture in their screens (move `mockup.png`, its measured screen opening and the drawn iPad frame in from compose.mjs), and the two-line headline with its highlight.
   - The copy file format, its loader and its checks: every locale has every headline and caption.
   - `devices.json`: each deck's store size and frame, which fastlane reads from part 13.
   - From compose.mjs: the pixel-size check on every output, pruning frames no capture produces any more, and copying the watch deck through untouched.
 - **Decided:** fonts as compose.mjs has them (`-apple-system`, so SF on the Mac, with the system's CJK fallbacks). The background is a gradient from the app's colorsets until part 2's captured water arrives.
 - **Left to this part:**
   - **The iPhone size.** Today's deck is 6.5" (1284 × 2778), scaled down from the 6.9" capture. Check Apple's current screenshot specification; if 6.9" (1320 × 2868) alone is accepted, use it, since it is the capture's own size.
-  - Apple's terms for its device images: check what they allow (cropping at the canvas edge, tilting) before the design relies on either.
-  - Headline weight and highlight colour, phone size and position: a first pass, which part 3 settles with the user.
+  - Headline weight and highlight colour, phone size and position: a first pass, which part 3 settles.
 - **Done when:** Remotion Studio shows screenshot 1 for en-US iPhone, and the CLI writes it at the store size into `marketing/studio/out/`.
 - **README to fix:** none (Part IV is rewritten in part 14).
 
@@ -140,7 +145,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
   - **Frame 1's seed:** Bubbles the betta, sub-adult, Day 4, with today's walk under the bar, in Freshwater water, posed (`screenshotPose`).
   - **Frame 2's seed:** the Gallery at 12 of 32. The video's Gallery take uses it too (part 8), so curate it once: a mix of biomes, Bubbles among them, and frame 2's three tiles on the first screen. The dev roster names its jellyfish Bubbles; rename one of the two.
   - The old tests 01 to 07 retire; `08_WatchGlance` stays. Keep their seeds, which parts 4 and 5 may reuse; part 14 deletes whatever is still unused.
-- **Left to this part:** whether frame 2's three tiles can all be on the Gallery's first screen. The grid runs in biome order (Freshwater, Amazon, Tropical Reef, Satoyama, Deep Sea), so the octopus and the firefly sit low; if they can't, pick three that can, with the user.
+- **Left to this part:** whether frame 2's three tiles can all be on the Gallery's first screen. The grid runs in biome order (Freshwater, Amazon, Tropical Reef, Satoyama, Deep Sea), so the octopus and the firefly sit low; if they can't, pick three that can.
 - **Done when:** an en-US capture on both devices leaves frames 1 and 2 with their regions, the backgrounds, and the watch frame as before.
 - **README to fix:** none.
 
@@ -148,14 +153,14 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 
 - **Status:** Not started.
 - **Needs:** parts 1 and 2.
-- **Job:** the two screenshots that sit beside the video in search, signed off by the user for en-US iPhone.
+- **Job:** the two screenshots that sit beside the video in search, for en-US iPhone.
 - **Build:**
   - **The zoom-out:** a region cut from the capture, enlarged, with a rounded mask and a soft shadow, overlapping the phone's edge (Cal AI's `IMG_0634.PNG` is the reference).
   - **Frame 1:** the steps panel as the zoom-out, and Bubbles swimming out past the phone: the sub-adult betta from `Packages/CreatureArt`, drawn larger than in the phone and centred where the regions file puts the creature, so it covers the fish in the phone and breaks the frame's edge.
   - **Frame 2:** three gallery tiles popping out of the grid.
   - Part 2's captured water behind both.
-- **Left to this part:** the layout itself, iterated with the user: render, show, adjust.
-- **Done when:** the user signs off frames 1 and 2.
+- **Left to this part:** the layout itself: render, compare with the references, adjust, until it holds up beside them.
+- **Done when:** frames 1 and 2 hold up beside the references, judged in the part, with the reasoning in As built.
 - **README to fix:** none.
 
 ## Part 4. Frames 3 to 5
@@ -168,7 +173,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
   - **Frame 4:** the Progress tab with the plan. `-uitest-screenshot-progress` already curates a plan six weeks old; its tank is a goldfish, so make it Bubbles. The zoom-out is Goals met with the week's rings.
   - **Frame 5:** the tour's `different` page with *"I broke my streak and gave up"* among the reasons, so its streak row leads. That needs a DEBUG seed opening the tour on a given page with given answers. The zoom-out is that row.
 - **Left to this part:** which water is frame 4's "calm teal".
-- **Done when:** the user signs off frames 3 to 5.
+- **Done when:** frames 3 to 5 hold up beside the references and frames 1 and 2, with the reasoning in As built.
 - **README to fix:** none.
 
 ## Part 5. Frames 6 and 7
@@ -181,8 +186,8 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
   - **Frame 6's zoom-outs:** the widget and the Apple Watch, drawn by the app as today's widget-and-watch screenshot already is (`GlanceShowcaseView`: the real widget view, and the real watch page in the app's watch bezel, `watch-bezel.imageset`), so they follow the app's language like everything else. Captured as the frame's second screen and cut out with its regions (the widget by its rounded corners, the watch by the bezel artwork's own alpha), then laid over the phone the way Strava's watch overlaps its phone.
   - The tank, the widget and the watch show the same creature in the same state: seed the tank from `GlanceShowcaseFixture`, or the fixture from the tank's seed. The watch deck (`08_WatchGlance`) draws from the same fixture, so it follows.
   - **Frame 7:** a species page with its photo, and one "Did you know?" fact as the zoom-out.
-- **Left to this part:** frame 6's creature, so the phone doesn't repeat frame 1's betta; and frame 7's species, both with the user. For frame 7: a striking photo and a fact that lands in a few words (the mantis shrimp's colour vision, the electric eel's 860 volts).
-- **Done when:** the user signs off frames 6 and 7.
+- **Left to this part:** frame 6's creature, so the phone doesn't repeat frame 1's betta; and frame 7's species, with a striking photo and a fact that lands in a few words (the mantis shrimp's colour vision, the electric eel's 860 volts).
+- **Done when:** frames 6 and 7 hold up beside the references and the rest of the set, with the reasoning in As built.
 - **README to fix:** none.
 
 ## Part 6. Slow-motion capture mode in the app
@@ -237,7 +242,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
   - `bubbles-day3` needs the goal cheer, which the takes switch off today: on for this take only. The cheer waits for the bar to rest and the stage-up to finish (README Features §3.7.3), which is the order the script wants.
   - The Gallery scrolls itself in capture mode, since an XCUITest swipe runs at real speed and can't be slowed. The iPad shows about eight columns, so check its scroll still has somewhere to go.
   - Each take writes its marks (part 7).
-- **Left to this part:** the three creatures, picked with the user from their sprites.
+- **Left to this part:** the three creatures, picked from their sprites for the biggest change across one line.
 - **Done when:** all six takes record and pass the gate for en-US on both devices.
 - **README to fix:** none.
 
@@ -251,16 +256,18 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
   - Captions in the screenshot headline's style (part 3), placed shot by shot and device by device clear of the app's own text and the creature, readable over moving water.
   - Render: H.264 High, yuv420p, BT.709, constant 30 fps, 10-12 Mbps; stereo AAC at 256 kbps and 48 kHz, silent until part 10 (Remotion's `enforceAudioTrack`).
   - Checks before anything ships: 15-30 s, 886 × 1920 or 1200 × 1600, at most 30 fps, a stereo audio track, under 500 MB. deliver only warns and skips a preview that fails these, so the studio fails loudly instead.
-- **Done when:** the user has watched both en-US previews and signed them off.
+- **Done when:** both en-US previews render and pass the checks, and the part has watched them, frame by frame where the motion matters, and judged them against the script, with the reasoning in As built.
 - **README to fix:** none.
 
-## Part 10. The previews' sound
+## Part 10. The previews' audio slot
 
 - **Status:** Not started.
-- **Needs:** part 9. The user leads this one; the sound plan above is the starting point.
-- **Job:** the music bed and the app's own sounds, mixed under both previews. The timeline is the same on both devices, so one mix serves both.
-- **Build:** the bed generated once with fal.ai and committed (one file for every locale, since the timeline is the same in every language); each sound effect placed on its mark; the mix levelled, sound effects over the bed, with no clipping; the model's commercial-use terms checked.
-- **Done when:** the user signs off the en-US previews with sound.
+- **Needs:** part 9.
+- **Job:** a place for the audio the user delivers later, and what they need to make it to the cut. No audio is generated or fetched.
+- **Build:**
+  - **The slot:** one delivered stereo file, kept in `marketing/studio/audio/`, laid under both previews, since the timeline is the same on both devices and in every language. Its length is checked against the timeline; until it exists, the previews carry a silent stereo track.
+  - **A cue sheet** written beside the previews: the time of every event the sound should hit (each stage-up, the completion, the cheer, every cut), read from the takes' marks, so the audio can be made to the frame.
+- **Done when:** a stand-in track (silence or a tone of the right length) goes in and comes out under both previews, and the cue sheet lists every event.
 - **README to fix:** none.
 
 ## Part 11. Nine languages
@@ -272,15 +279,15 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
   - The eight other copy files: headlines with their highlight, and the preview's captions, written straight in, then a separate review pass. Where a caption repeats the app, quote the app's string by key.
   - Line breaks are the copy's (`\n`), and the browser must never add one inside a word (`word-break: keep-all` for Japanese and Chinese; Japanese also has `auto-phrase`). Every frame checked for fit in every locale.
   - Captures and takes for all nine. Both are long runs (the takes are six recordings a locale on each of two devices, each eight times its length), so ask first.
-- **Done when:** all nine locales render with no fall back, and the user has reviewed them.
+- **Done when:** all nine locales render with no fall back, and the part has checked every frame and caption for fit.
 - **README to fix:** none.
 
 ## Part 12. The iPad deck
 
 - **Status:** Not started.
 - **Needs:** parts 4 and 5.
-- **Job:** the seven screenshots for the 13-inch iPad (2064 × 2752), from the iPad captures, in Apple's iPad frame. A 3:4 canvas wants its own layout, not the phone's scaled.
-- **Done when:** the user signs off the iPad deck.
+- **Job:** the seven screenshots for the 13-inch iPad (2064 × 2752), from the iPad captures, in screenshots-studio's iPad frame. A 3:4 canvas wants its own layout, not the phone's scaled.
+- **Done when:** the iPad deck holds up beside the iPhone deck and the references, with the reasoning in As built.
 - **README to fix:** none.
 
 ## Part 13. One lane
@@ -302,7 +309,7 @@ Planned on 2026-10-03. Search results show the video and screenshots 1 and 2, so
 - **Needs:** part 13.
 - **Build:**
   - **`web_screenshots`** renders from the studio: the phone alone in its frame on transparency, WebP, the nine web locales, as compose.mjs's `--web` does today. The new frame names go into the web repo's `tools/pixfin/content.json` and its pages are rebuilt; the lane refuses to commit while a page references a missing image.
-  - **Delete** `marketing/screenshots/src/` (compose.mjs, captions.json, mockup.png), `tools/refresh_studio_screenshots.py`, the old studio's lines in `.gitignore`, and the DEBUG seeds and launch flags nothing uses any more. The untracked `tools/screenshots-studio/` can't be recovered once deleted, so the user deletes it after copying anything they want.
+  - **Delete** `marketing/screenshots/src/` (compose.mjs and captions.json; the bezel moved to the studio in part 1), `tools/refresh_studio_screenshots.py`, the old studio's lines in `.gitignore`, and the DEBUG seeds and launch flags nothing uses any more. The untracked `tools/screenshots-studio/` can't be recovered once deleted, so the user deletes it after copying anything they want.
   - **README Part IV** rewritten for the studio: §1 the screenshots, §2 the takes and the preview (the TikTok take can move to the recorder too, ending its by-hand recording), §3 the upload; the two hand-captured extras retire. Fix the references elsewhere, such as Features §3.18's light and dark marketing variants (the set is Dark only).
   - **Memory** brought up to date.
   - Delete this file and README's pointer to it.
