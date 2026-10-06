@@ -7,7 +7,16 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
-import { ensureBrowser, type FfmpegOverrideFn, getCompositions, openBrowser, renderMedia, renderStill } from "@remotion/renderer";
+import {
+  type EmittedArtifact,
+  ensureBrowser,
+  type FfmpegOverrideFn,
+  getCompositions,
+  openBrowser,
+  renderMedia,
+  renderStill,
+} from "@remotion/renderer";
+import { FIT_ARTIFACT, type FitReport } from "../src/fit.ts";
 import { decibels, describeTrack } from "./audio.ts";
 import { writeCueSheet } from "./cues.ts";
 import { AUDIO, ENTRY, REPO, STAGE } from "./paths.ts";
@@ -54,6 +63,8 @@ export async function render(options: RenderOptions) {
 
   const failures: string[] = [];
   const written: string[] = [];
+  /** How far each asset's type had to shrink, as the bundle reports it. */
+  const fits: Fit[] = [];
 
   if (staged.screenshots.length > 0 || staged.previews.length > 0) {
     console.log(`Bundling the studio...`);
@@ -91,6 +102,10 @@ export async function render(options: RenderOptions) {
               imageFormat: "png",
               overwrite: true,
               logLevel: "warn",
+              onArtifact: (artifact) => {
+                const report = fitReport(artifact);
+                if (report) fits.push({ locale: still.props.locale, deck: deck.name, asset: still.props.frame, report });
+              },
             });
             checkSize(output, deck);
             written.push(output);
@@ -129,6 +144,10 @@ export async function render(options: RenderOptions) {
             overwrite: true,
             logLevel: "warn",
             ...PREVIEW_ENCODE,
+            onArtifact: (artifact) => {
+              const report = fitReport(artifact);
+              if (report) fits.push({ locale, deck: deck.name, asset: "preview", report });
+            },
             onProgress: ({ progress }) => {
               const tenth = Math.floor(progress * 10);
               if (tenth > reported) {
@@ -180,6 +199,8 @@ export async function render(options: RenderOptions) {
       failures.push(`${locale}/${deck.name}/${frame}: ${(error as Error).message}`);
     }
   }
+
+  if (fits.length > 0) console.log(`\n${fitTable(fits)}`);
 
   if (failures.length > 0) {
     throw new StudioError([`${failures.length} failed:`, ...failures.map((failure) => `  x ${failure}`)].join("\n"));
@@ -247,6 +268,44 @@ const PREVIEW_ENCODE = {
   enforceAudioTrack: true,
   ffmpegOverride: appStoreEncode,
 } as const;
+
+type Fit = { readonly locale: string; readonly deck: string; readonly asset: string; readonly report: FitReport };
+
+/** The fit an asset reports, or null for any other artifact. */
+function fitReport(artifact: EmittedArtifact): FitReport | null {
+  if (artifact.filename !== FIT_ARTIFACT || typeof artifact.content !== "string") return null;
+  return JSON.parse(artifact.content) as FitReport;
+}
+
+/**
+ * A table of how far the display type shrank: for each locale's deck, every headline's size as a
+ * share of its full size (100% is a headline whose every line fits), and the size the preview's
+ * captions share, in pixels and as a share of their base. The numbers are what say a language's
+ * copy still reads at search-result size; the pictures say the rest.
+ */
+function fitTable(fits: readonly Fit[]): string {
+  const frames = [...new Set(fits.filter((fit) => fit.report.kind === "headline").map((fit) => fit.asset))].sort();
+  const rows = [...new Set(fits.map((fit) => `${fit.locale}/${fit.deck}`))];
+  const cell = (locale: string, deck: string, asset: string) => {
+    const report = fits.find((fit) => fit.locale === locale && fit.deck === deck && fit.asset === asset)?.report;
+    if (report === undefined) return "";
+    const share = `${Math.round(report.scale * 100)}%`;
+    return report.kind === "captions" ? `${Math.round(report.fontSize)} px, ${share}` : share;
+  };
+  const header = ["", "", ...frames.map((frame) => frame.slice(0, 2)), "captions"];
+  const body = rows.map((row) => {
+    const [locale, deck] = row.split("/") as [string, string];
+    return [locale, deck, ...frames.map((frame) => cell(locale, deck, frame)), cell(locale, deck, "preview")];
+  });
+  const widths = header.map((_, column) => Math.max(...[header, ...body].map((line) => (line[column] ?? "").length)));
+  const format = (line: readonly string[]) =>
+    `  ${line.map((value, column) => (column < 2 ? value.padEnd(widths[column] ?? 0) : value.padStart(widths[column] ?? 0))).join("  ")}`.trimEnd();
+  return [
+    "Fit: each headline's size as a share of its full size, and the size the preview's captions share:",
+    format(header),
+    ...body.map(format),
+  ].join("\n");
+}
 
 /** Every output must be exactly the size App Store Connect takes for its deck. */
 function checkSize(file: string, deck: Deck) {

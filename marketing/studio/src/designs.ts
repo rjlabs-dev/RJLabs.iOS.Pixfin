@@ -49,6 +49,14 @@ export type Cutout = {
    */
   readonly pin?: "top" | "bottom" | "above" | "below";
   /**
+   * A region of the frame's own capture whose words a piece pinned by its bottom must leave
+   * whole above it, and how far into that region the piece may reach, in points: its top stays
+   * at or below the region's bottom edge, less `reach`. A piece that would reach further - its
+   * words wrapped onto another line in a language - is drawn smaller instead, as large as the
+   * room allows, so it never cuts into the words above.
+   */
+  readonly under?: CutoutCeiling;
+  /**
    * What it is centred on across: its spot, or the screen, for a spot whose width says nothing
    * about where the piece belongs - a left-aligned line of text, which is as wide as its words
    * are in each language. Its spot still decides where it sits down the screen.
@@ -61,6 +69,12 @@ export type Cutout = {
    * piece whose outline isn't a rounded rectangle - the watch, cut by its bezel.
    */
   readonly mask?: CutoutMask;
+};
+
+/** The region a piece stays under (`Cutout.under`), and how far into it, in points, it may reach. */
+export type CutoutCeiling = {
+  readonly region: string;
+  readonly reach: number;
 };
 
 /**
@@ -212,12 +226,36 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
       // padding beside the line - and only part of the 10 pt gap under the line, so nothing of
       // the next line is cut. Pinned by its bottom, so it grows up over the gap between the cards
       // and leaves the next line whole under it. On the card's own 16 pt corners.
-      cutouts: [{ regions: ["pixfinTitle", "pixfinStreak"], grow: [16, 9], cornerRadius: 16, scale: 1, pin: "bottom" }],
+      //
+      // It grows up into the card above's 16 pt bottom padding, at most 11 pt in: pixel for pixel
+      // the English piece reaches 10, a little under its "Easy to forget". Where the streak line
+      // wraps onto a second line, as it does in every other language, the piece is taller, and
+      // pixel for pixel it would cut through the card above's last line, so it is drawn a little
+      // smaller instead (about 0.94 of its pixels, 1.3 times the phone's size).
+      cutouts: [
+        {
+          regions: ["pixfinTitle", "pixfinStreak"],
+          grow: [16, 9],
+          cornerRadius: 16,
+          scale: 1,
+          pin: "bottom",
+          under: { region: "mostAppsCard", reach: 11 },
+        },
+      ],
     },
     // A first pass, which the iPad deck's own design replaces: the iPad's card runs the screen's
     // whole width, so this piece is a long strip there.
     ipad: {
-      cutouts: [{ regions: ["pixfinTitle", "pixfinStreak"], grow: [16, 9], cornerRadius: 16, scale: 0.85, pin: "bottom" }],
+      cutouts: [
+        {
+          regions: ["pixfinTitle", "pixfinStreak"],
+          grow: [16, 9],
+          cornerRadius: 16,
+          scale: 0.85,
+          pin: "bottom",
+          under: { region: "mostAppsCard", reach: 11 },
+        },
+      ],
     },
   },
   {

@@ -1,0 +1,20 @@
+{
+  "_comment": "Store copy for pt-BR, in the shape en-US.json describes. Brazilian Portuguese with você, as the app speaks.",
+  "screenshots": {
+    "01_Walk": "A cada passo,\n**seu peixe cresce**",
+    "02_Collect": "Crie e colecione\n**32 criaturas reais**",
+    "03_GrowUp": "Da eclosão\n**à fase adulta**",
+    "04_Plan": "Um pouco mais\n**a cada semana**",
+    "05_NoStreaks": "Pulou um dia?\n**Não perde nada.**",
+    "06_Glance": "Seu peixe,\n**sempre por perto**",
+    "07_Facts": "Animais reais,\n**fatos reais**"
+  },
+  "preview": {
+    "walked": "Você caminhou.",
+    "grewUp": "Ele **cresceu.**",
+    "newStage": "Uma nova fase\n**em poucos dias**",
+    "goalMet": "Meta cumprida.\n**Ele comemora.**",
+    "creatures": "**32 criaturas**\npara ver crescer",
+    "companion": { "app": "Onboarding", "key": "Onboarding.Concept.Tank.Headline" }
+  }
+}

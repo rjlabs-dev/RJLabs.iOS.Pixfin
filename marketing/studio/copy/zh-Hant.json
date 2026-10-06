@@ -1,0 +1,20 @@
+{
+  "_comment": "Store copy for zh-Hant, in the shape en-US.json describes: Taiwan's words, not zh-Hans' run through a converter, and 牠 for an animal. The app's words: 生物, 夥伴, 養大. No full-width mark (，。！？) at a line's end, as in subtitles and display type: its em box leaves blank after its ink, so it pulls a centred line off centre, and the line break already says it.",
+  "screenshots": {
+    "01_Walk": "每走一步\n**魚就長大一點**",
+    "02_Collect": "養育並收集\n**32 種真實生物**",
+    "03_GrowUp": "從剛孵化\n**到完全長大**",
+    "04_Plan": "多走一點點\n**每週都進步**",
+    "05_NoStreaks": "就算哪天沒走\n**也毫無損失**",
+    "06_Glance": "你的魚\n**隨時陪著你**",
+    "07_Facts": "真實的生物\n**真實的知識**"
+  },
+  "preview": {
+    "walked": "你去散步了",
+    "grewUp": "牠**長大了**",
+    "newStage": "**每隔幾天**\n就進入新階段",
+    "goalMet": "今日目標達成\n**牠也來慶祝**",
+    "creatures": "**32 種生物**\n等你養大",
+    "companion": { "app": "Onboarding", "key": "Onboarding.Concept.Tank.Headline" }
+  }
+}

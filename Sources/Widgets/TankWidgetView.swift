@@ -369,7 +369,7 @@ struct TankWidgetView: View {
     /// the bar it sits under: its ring in the bar's icon column, a little narrower
     /// than the column, today's count set semibold, and the time left a size down
     /// from the count.
-    private struct BarStyle {
+    struct BarStyle {
         let barHeight: CGFloat
         let iconWidth: CGFloat
         let font: Font
@@ -521,7 +521,7 @@ struct TankWidgetView: View {
     }
 
     /// Icon + capsule + trailing count, for the medium/large/extra-large families.
-    private func labelledBar(
+    func labelledBar(
         icon: String,
         value: Double,
         trailing: String,
@@ -533,8 +533,14 @@ struct TankWidgetView: View {
                 .font(style.font)
                 .frame(width: style.iconWidth)
             miniBar(value, tint: tint, height: style.barHeight)
+            // On one line at its own width, the bar beside it giving way. Offered its share of
+            // the row, a long count wrapped inside a number: German's compact notation keeps
+            // thousands whole, so a medium tile drew "53.600/60.0" over "00", and Spanish and
+            // Portuguese broke "54 mil/60 mil" in two.
             Text(verbatim: trailing)
                 .font(style.font.monospacedDigit())
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
         }
     }
 

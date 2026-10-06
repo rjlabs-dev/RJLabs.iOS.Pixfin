@@ -245,9 +245,21 @@ async function recordTake(job: TakeJob): Promise<string> {
     const launchMark = document.marks.find((mark) => mark.mark === "launch") as MarksDocument["marks"][number];
     const until = document.marks.find((mark) => mark.mark === take.until.mark && mark.time >= launchMark.time);
     const duration = ((until?.time ?? launchMark.time) - launchMark.time) / factor + take.until.after;
-    const reveal = await revealTime(recording.file).catch((error: Error) => {
-      throw new StudioError(`${label}: ${error.message} (kept ${shown(recording.file)})`);
-    });
+    // A recording that doesn't show the clap whole failed as a recording, not as a take: on the
+    // iPad the screen recorder has stalled for a second around the launch and caught up with the
+    // clap still fading in, and once showed the Home Screen while the app ran its take. So it is
+    // recorded again, as one with a gap is.
+    let reveal: number;
+    try {
+      reveal = await revealTime(recording.file);
+    } catch (error) {
+      if (attempt < attempts) {
+        note(`${label}: ${(error as Error).message}. Recording again`);
+        rmSync(recording.file, { force: true });
+        continue;
+      }
+      throw new StudioError(`${label}: ${(error as Error).message} (kept ${shown(recording.file)})`);
+    }
 
     // The stall gate: no gap between frames a take frame can't hide.
     const times = frameTimes(recording.file);

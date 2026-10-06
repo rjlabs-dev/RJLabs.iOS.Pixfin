@@ -1,0 +1,23 @@
+{
+  "_comment": "Store copy for fr-FR, in the shape en-US.json describes. Vous, as the app speaks, the typographic apostrophe, and a no-break space before ? ! : and ;.",
+  "screenshots": {
+    "01_Walk": "Votre poisson\n**grandit pas à pas**",
+    "02_Collect": "Élevez-les tous :\n**32 animaux réels**",
+    "03_GrowUp": "De l’éclosion\n**à l’âge adulte**",
+    "04_Plan": "Un peu plus loin\n**chaque semaine**",
+    "05_NoStreaks": "Un jour sauté ?\n**Rien n’est perdu.**",
+    "06_Glance": "Votre poisson\n**vous suit partout**",
+    "07_Facts": "De vrais animaux,\n**de vrais faits**"
+  },
+  "preview": {
+    "walked": "Vous marchez.",
+    "grewUp": "Il **grandit.**",
+    "newStage": "Nouveau stade\n**tous les 2-3 jours**",
+    "goalMet": "Objectif atteint.\n**Il fête ça.**",
+    "creatures": "**32 créatures**\nà élever",
+    "companion": {
+      "app": "Onboarding",
+      "key": "Onboarding.Concept.Tank.Headline"
+    }
+  }
+}

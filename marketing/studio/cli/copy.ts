@@ -89,7 +89,7 @@ export function loadCopy(locale: string, frames: readonly string[]): CopyResult 
         problem(`screenshots.${frame}: ${words} words; an English headline takes at most ${ENGLISH_HEADLINE_WORDS}`);
       }
     }
-    headlines.set(frame, lines);
+    headlines.set(frame, withHangingMarks(lines, locale));
   }
   for (const frame of frames) {
     if (!headlines.has(frame) && !(frame in screenshots)) problem(`screenshots: no headline for ${frame}`);
@@ -105,7 +105,7 @@ export function loadCopy(locale: string, frames: readonly string[]): CopyResult 
       continue;
     }
     const lines = caption(value as Caption, `preview.${id}`, locale, problem);
-    if (lines !== null) captions.set(id as PreviewCaption, lines);
+    if (lines !== null) captions.set(id as PreviewCaption, withHangingMarks(lines, locale));
   }
   for (const id of PREVIEW_CAPTIONS) {
     if (!(id in preview)) problem(`preview: no caption "${id}"`);
@@ -129,6 +129,32 @@ function caption(value: Caption, where: string, locale: string, problem: (messag
   }
   // The app's words, verbatim: no highlight, and no store-copy rules applied to them.
   return lines(quoted, where, problem, 2) ?? null;
+}
+
+/**
+ * How far a line-final full-width mark is pulled in, in ems, by language: about the blank its
+ * glyph leaves after its ink. The copy keeps marks off its own line ends, but a caption quoting
+ * the app quotes its marks too ("もっと歩こう。", "多走一点，"), and a centred line ending on one
+ * sits left of centre by half that blank: a 。or ，sits in the left half of its em box in
+ * Japanese and Simplified Chinese type, and in the middle in Taiwan's. Measured in the studio's
+ * own headless Chrome at the captions' size, the quoted lines sat 25 to 31 px left of the
+ * iPhone preview's centre in ja and zh-Hans and 16 px in zh-Hant; pulled in by these, within 4.
+ */
+const MARK_TRIM: Readonly<Record<string, number>> = { ja: 0.5, "zh-Hans": 0.55, "zh-Hant": 0.33 };
+const FULL_WIDTH_MARKS = "。，、．！？：；";
+
+/** The lines with a line-final full-width mark split into a run of its own, pulled in (`MARK_TRIM`). */
+function withHangingMarks(lines: TextLine[], locale: string): TextLine[] {
+  const trim = MARK_TRIM[locale];
+  if (trim === undefined) return lines;
+  return lines.map((line) => {
+    const last = line.at(-1);
+    const mark = last?.text.slice(-1) ?? "";
+    if (last === undefined || mark === "" || !FULL_WIDTH_MARKS.includes(mark)) return line;
+    const head = last.text.slice(0, -1);
+    const pulled: TextRun = { text: mark, highlight: last.highlight, trim };
+    return [...line.slice(0, -1), ...(head === "" ? [] : [{ ...last, text: head }]), pulled];
+  });
 }
 
 /** Parse display copy into lines of runs, checking the shape every locale shares. */

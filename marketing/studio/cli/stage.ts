@@ -290,6 +290,11 @@ export function designProblems(design: ScreenshotDesign): string[] {
       if (cutout.part !== undefined && (cutout.over === undefined || cutout.over.length === 0)) {
         problems.push(`${which} is cut from another screen, so it names the regions of this one it is drawn over`);
       }
+      // A ceiling holds a piece that grows up: one pinned by its bottom.
+      if (cutout.under !== undefined) {
+        if (cutout.pin !== "bottom") problems.push(`${which} stays under a region, which only a piece pinned by its bottom can`);
+        if (!(cutout.under.reach >= 0)) problems.push(`${which} reaches into the region it stays under by a negative distance`);
+      }
       if (cutout.mask) {
         try {
           appImage(cutout.mask.target, cutout.mask.image);
@@ -394,6 +399,12 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
       if (!files.some((file) => file.public === publicPath)) files.push({ public: publicPath, source: art.file });
       mask = { image: publicPath, rect: exactPixelRect(source.regions, cutout.mask.region, source.size) };
     }
+    // The region above it, on the frame's own screen, whose words it leaves whole.
+    let ceiling: number | null = null;
+    if (cutout.under) {
+      const above = exactPixelRect(regions!, cutout.under.region, captureSize);
+      ceiling = above.y + above.height - cutout.under.reach * perPoint;
+    }
     return {
       image: source.image,
       imageSize: source.size,
@@ -406,6 +417,7 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
       across: cutout.across ?? "spot",
       offset: [offsetX * perPoint, offsetY * perPoint],
       mask,
+      ceiling,
     };
   });
 

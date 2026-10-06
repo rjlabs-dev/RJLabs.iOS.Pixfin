@@ -7,6 +7,11 @@
 export type TextRun = {
   readonly text: string;
   readonly highlight: boolean;
+  /**
+   * Ems its end is pulled in by: a line-final full-width mark's blank after its ink, so a centred
+   * line is centred on its ink. Absent for any other run.
+   */
+  readonly trim?: number;
 };
 
 /** One line of display copy. Lines never wrap: the copy decides where they break. */
@@ -55,6 +60,11 @@ export type StagedCutout = {
   readonly across: "spot" | "screen";
   /** How far it is moved off its spot, in the frame's capture's pixels. */
   readonly offset: readonly [number, number];
+  /**
+   * The highest its top may be drawn, in the frame's capture's pixels, for a piece pinned by its
+   * bottom: one that would grow past it at `scale` is drawn smaller instead. Null for none.
+   */
+  readonly ceiling: number | null;
   /** The app's artwork whose alpha cuts the piece, or null for its rounded corners. */
   readonly mask: StagedMask | null;
 };

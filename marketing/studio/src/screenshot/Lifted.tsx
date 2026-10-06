@@ -30,17 +30,22 @@ const LIFT_DROP_SHADOW = "drop-shadow(0 26px 32px rgba(0, 0, 0, 0.42)) drop-shad
  * element's own corners, or by the artwork the app drew it with, and drawn at its own pixel size
  * or under it (so it stays sharp) over its spot on the phone's screen, with a soft shadow. It is
  * larger than its spot, so it grows past it: from its centre both ways, or from the edge it is
- * pinned by.
+ * pinned by. A piece pinned by its bottom under a ceiling grows up at most to it, drawn smaller
+ * where its words make it taller than the room.
  */
 export const Cutout: React.FC<{ cutout: StagedCutout; map: CaptureToCanvas }> = ({ cutout, map }) => {
-  const { image, imageSize, rect, scale, cornerRadius, rotate, spot, pin, across, offset, mask } = cutout;
-  const width = rect.width * scale;
-  const height = rect.height * scale;
+  const { image, imageSize, rect, cornerRadius, rotate, spot, pin, across, offset, mask, ceiling } = cutout;
   // The spot as the phone draws it, on the canvas.
   const spotLeft = map.left + (spot.x + offset[0]) * map.scale;
   const spotTop = map.top + (spot.y + offset[1]) * map.scale;
   const spotWidth = spot.width * map.scale;
   const spotHeight = spot.height * map.scale;
+  const scale =
+    ceiling === null || pin !== "bottom"
+      ? cutout.scale
+      : Math.min(cutout.scale, (spotTop + spotHeight - (map.top + ceiling * map.scale)) / rect.height);
+  const width = rect.width * scale;
+  const height = rect.height * scale;
   // The offset moves it off the screen's middle as it does off its spot's.
   const centerX = across === "screen" ? map.centerX + offset[0] * map.scale : spotLeft + spotWidth / 2;
   const top = {

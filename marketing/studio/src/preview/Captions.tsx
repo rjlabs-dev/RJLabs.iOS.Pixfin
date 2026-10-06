@@ -2,8 +2,9 @@
 // band its screen leaves clear of the app's words and the creature.
 
 import type React from "react";
-import { useLayoutEffect, useRef, useState } from "react";
-import { Easing, interpolate, Sequence, useCurrentFrame, useDelayRender, useVideoConfig } from "remotion";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Artifact, Easing, interpolate, Sequence, useCurrentFrame, useDelayRender, useVideoConfig } from "remotion";
+import { FIT_ARTIFACT, type FitReport } from "../fit";
 import type { CaptionPlace } from "../timeline";
 import type { DeviceFrameKind, StagedCaption } from "../types";
 import { DISPLAY_COLORS, displayLine, Runs } from "../typography";
@@ -64,17 +65,23 @@ const FADE_FRAMES = 4;
 /**
  * Every caption of a preview, each over its frames. One type size for all of them, the largest
  * at which every caption fits its band and every line the width, so the captions read as one
- * voice from the first to the last rather than each set to its own length.
+ * voice from the first to the last rather than each set to its own length. A render reports that
+ * size from its first frame (`FitReport`), so a language whose captions run long shows in the
+ * numbers.
  */
 export const Captions: React.FC<{ captions: readonly StagedCaption[]; device: DeviceFrameKind }> = ({ captions, device }) => {
   const { width, height } = useVideoConfig();
+  const frame = useCurrentFrame();
   const layout = CAPTION_LAYOUTS[device];
   const base = width * layout.fontSize;
   const measure = useRef<HTMLDivElement>(null);
   const fontSize = useSharedSize(measure, captions, layout, base, width, height);
+  // Once per render: an artifact's file name may be emitted on one frame only.
+  const report: FitReport | null = fontSize === null || frame !== 0 ? null : { kind: "captions", fontSize, scale: fontSize / base };
 
   return (
     <>
+      {report && <Artifact filename={FIT_ARTIFACT} content={JSON.stringify(report)} />}
       <MeasureLayer layerRef={measure} captions={captions} fontSize={base} />
       {fontSize !== null &&
         captions.map((caption) => (
@@ -139,16 +146,20 @@ function useSharedSize(
         scale = Math.min(scale, ((band.bottom - band.top) * height) / tall);
       });
       setSize(base * scale);
-      if (!released.current) {
-        released.current = true;
-        continueRender(handle);
-      }
     });
     return () => {
       live = false;
     };
     // `key` stands for everything the measurement reads.
-  }, [key, continueRender, handle, measure]);
+  }, [key, measure]);
+
+  // Released once the captions at their size, and the report of it, are drawn: an effect runs
+  // only after the render that drew them is committed.
+  useEffect(() => {
+    if (size === null || released.current) return;
+    released.current = true;
+    continueRender(handle);
+  }, [size, continueRender, handle]);
 
   return size;
 }

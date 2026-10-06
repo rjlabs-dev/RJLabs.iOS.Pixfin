@@ -1,0 +1,20 @@
+{
+  "_comment": "Store copy for es-ES, in the shape en-US.json describes. Neutral Spanish with tú, as the app speaks, for Spain and Latin America alike: no regionalisms, the past as the app has it (Saliste, not Has salido).",
+  "screenshots": {
+    "01_Walk": "Con cada paso\n**tu pez crece**",
+    "02_Collect": "Cría y colecciona\n**32 especies**",
+    "03_GrowUp": "De recién nacido\n**a pez adulto**",
+    "04_Plan": "Camina algo más\n**cada semana**",
+    "05_NoStreaks": "¿Te saltas un día?\n**No pierdes nada.**",
+    "06_Glance": "Tu pez,\n**siempre contigo**",
+    "07_Facts": "Animales reales,\n**datos reales**"
+  },
+  "preview": {
+    "walked": "Saliste a caminar.",
+    "grewUp": "Y **creció.**",
+    "newStage": "Una nueva etapa\n**cada pocos días**",
+    "goalMet": "Objetivo cumplido.\n**Y lo celebra.**",
+    "creatures": "**32 especies**\npara criar",
+    "companion": { "app": "Onboarding", "key": "Onboarding.Concept.Tank.Headline" }
+  }
+}
