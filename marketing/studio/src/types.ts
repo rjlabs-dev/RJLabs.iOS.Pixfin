@@ -86,6 +86,8 @@ export type StagedCreature = {
   readonly anchor: PixelRect;
   /** The sprite's width as a share of the canvas width. */
   readonly width: number;
+  /** How far the sprite is moved off the anchor's centre, in the capture's pixels. */
+  readonly offset: readonly [number, number];
 };
 
 export type ScreenshotProps = {

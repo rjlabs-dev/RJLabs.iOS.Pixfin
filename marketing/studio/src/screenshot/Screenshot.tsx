@@ -10,7 +10,14 @@ import { Breakout, type CaptureToCanvas, Cutout } from "./Lifted";
  * Where the headline and the device sit, as shares of the canvas. The iPhone is whole on the
  * canvas and narrow enough that a zoom-out drawn at its own pixels, the most it may be,
  * overhangs it clearly: the phone draws the screen at 0.72 of its pixels, so such a piece is
- * 1.39 times the phone's. The iPad's is a first pass.
+ * 1.39 times the phone's.
+ *
+ * The iPad is drawn at the width that gives the same 1.39, and from the same 0.2 of the height,
+ * whole on the canvas with water under it: it fills its 3:4 canvas as the phone fills its own.
+ * Its headline is sized against the canvas's height rather than its width, so the two decks'
+ * headlines read alike side by side, where the phone's share of the wider canvas would set it
+ * half as large again: 5.6% of the height against the phone's 5.2%, a little larger, since the
+ * iPad's screen draws everything in it smaller.
  */
 type Layout = {
   /** The headline's type size and widest line, as shares of the canvas width. */
@@ -23,7 +30,7 @@ type Layout = {
 
 const LAYOUTS: Record<DeviceFrameKind, Layout> = {
   iphone: { fontSize: 0.112, textWidth: 0.9, deviceWidth: 0.8, deviceTop: 0.2 },
-  ipad: { fontSize: 0.074, textWidth: 0.84, deviceWidth: 0.74, deviceTop: 0.198 },
+  ipad: { fontSize: 0.075, textWidth: 0.86, deviceWidth: 0.78, deviceTop: 0.2 },
 };
 
 /** The set's display colours, and a soft shadow that lifts the headline off the water. */

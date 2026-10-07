@@ -11,6 +11,8 @@ import { type Deck, snapfileDevices, StudioError } from "./repo.ts";
 export type Simulator = {
   readonly name: string;
   readonly udid: string;
+  /** Its device family, `iPhone` or `iPad`: the deck it records for. */
+  readonly family: string;
 };
 
 const tools = new Map<string, string>();
@@ -66,15 +68,57 @@ export function simulatorFor(deck: Deck): Simulator {
     );
   }
   const [match] = matches as [ListedDevice];
-  return { name: match.name, udid: match.udid };
+  return { name: match.name, udid: match.udid, family: deck.name };
 }
 
 const isBooted = (simulator: Simulator) =>
   listedDevices().some((device) => device.udid === simulator.udid && device.state === "Booted");
 
 /**
- * Readies a simulator for takes: booted, Dark, its status bar at 9:41 and full, the app installed
- * and launched once. Says whether it booted the simulator, so `release` can shut it down again.
+ * The defaults key an iPad's multitasking mode lives in: false is Settings' Full Screen Apps, and
+ * without it the simulators come up in Windowed Apps. There, iPadOS 27 draws a resize handle in the
+ * bottom-right corner of the app's window and names the app in the status bar beside the date -
+ * the Debug build's "Pixfin Dev" - so the takes, like the screenshots, are made full screen. The
+ * screenshot lane sets the same key, into the preferences of the iPad it has just erased
+ * (fastlane/Fastfile): its XCUITest needs a first boot after an erase, which these takes don't.
+ */
+const FULL_SCREEN_APPS = ["com.apple.springboard", "SBMedusaMultitaskingEnabled"] as const;
+
+/** Whether a booted simulator is in Full Screen Apps: the key written false, not merely unset. */
+function inFullScreenApps(simulator: Simulator): boolean {
+  try {
+    return simctl(["spawn", simulator.udid, "defaults", "read", ...FULL_SCREEN_APPS]).trim() === "0";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 09:41 on Tuesday 9 January 2007, in the Mac's time zone, which a simulator keeps: the time every
+ * status bar shows, and the date an iPad's shows beside it in place of the day the take was
+ * recorded. simctl takes a date only in this form, an ISO 8601 time with its milliseconds
+ * ("2007-01-09T07:41:00.000Z" in Vilnius); given "9:41" it sets the time and leaves the date.
+ * The screenshot lane sets the same (fastlane/Fastfile).
+ */
+export const STATUS_BAR_TIME = new Date(2007, 0, 9, 9, 41).toISOString();
+
+/**
+ * The status bar full and at 09:41 on 9 January. The time goes in a call of its own, after the
+ * rest: set in the same call as the battery or the signal, an iPad's date came out "Sun 9 Jan",
+ * the wrong weekday, and set alone after them it reads "Tue 9 Jan".
+ */
+function overrideStatusBar(simulator: Simulator) {
+  simctl([
+    "status_bar", simulator.udid, "override",
+    "--batteryState", "charged", "--batteryLevel", "100", "--wifiBars", "3", "--cellularBars", "4",
+  ]);
+  simctl(["status_bar", simulator.udid, "override", "--time", STATUS_BAR_TIME]);
+}
+
+/**
+ * Readies a simulator for takes: booted, Dark, an iPad in Full Screen Apps, its status bar at 09:41
+ * on 9 January and full, the app installed and launched once. Says whether it booted the simulator,
+ * so `release` can shut it down again.
  *
  * The launch is a warm-up. The first launch after a boot is slow - simctl took the better part of
  * a minute to return from it - and the simulator stays busy with its startup a while after, so a
@@ -83,17 +127,18 @@ const isBooted = (simulator: Simulator) =>
 export async function prepare(simulator: Simulator, app: string, bundleID: string): Promise<{ bootedHere: boolean }> {
   const bootedHere = !isBooted(simulator);
   simctl(["bootstatus", simulator.udid, "-b"]);
-  // Dark, as the screenshots are. simctl sets the appearance only on a booted simulator, and on
-  // iOS 27 an app sees the change only once the simulator has booted again.
-  if (simctl(["ui", simulator.udid, "appearance"]).trim() !== "dark") {
-    simctl(["ui", simulator.udid, "appearance", "dark"]);
+  // Dark, as the screenshots are, and an iPad full screen. simctl sets either only on a booted
+  // simulator, and on iOS 27 an app sees the appearance, and SpringBoard the multitasking mode,
+  // only once the simulator has booted again: one boot for both.
+  const dark = simctl(["ui", simulator.udid, "appearance"]).trim() === "dark";
+  const fullScreen = simulator.family !== "iPad" || inFullScreenApps(simulator);
+  if (!dark || !fullScreen) {
+    if (!dark) simctl(["ui", simulator.udid, "appearance", "dark"]);
+    if (!fullScreen) simctl(["spawn", simulator.udid, "defaults", "write", ...FULL_SCREEN_APPS, "-bool", "false"]);
     simctl(["shutdown", simulator.udid]);
     simctl(["bootstatus", simulator.udid, "-b"]);
   }
-  simctl([
-    "status_bar", simulator.udid, "override",
-    "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100", "--wifiBars", "3", "--cellularBars", "4",
-  ]);
+  overrideStatusBar(simulator);
   simctl(["install", simulator.udid, app]);
   launch(simulator, bundleID, ["-uitest-run", "YES"]);
   await new Promise((resolve) => setTimeout(resolve, 10_000));
@@ -193,14 +238,14 @@ export async function startRecording(simulator: Simulator, file: string, note: (
   }
 }
 
-/** Shuts a simulator down and boots it again, Dark and at 9:41 as `prepare` left it. */
+/**
+ * Shuts a simulator down and boots it again as `prepare` left it: its appearance and multitasking
+ * mode are kept on its disk, and its status bar, which a boot clears, is set again.
+ */
 export function reboot(simulator: Simulator) {
   simctl(["shutdown", simulator.udid]);
   simctl(["bootstatus", simulator.udid, "-b"]);
-  simctl([
-    "status_bar", simulator.udid, "override",
-    "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100", "--wifiBars", "3", "--cellularBars", "4",
-  ]);
+  overrideStatusBar(simulator);
 }
 
 /**

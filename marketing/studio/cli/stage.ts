@@ -423,7 +423,7 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
 
   let creature: StagedCreature | null = null;
   if (layout.creature) {
-    const { species, stage, region, width } = layout.creature;
+    const { species, stage, region, width, offset = [0, 0] } = layout.creature;
     const sprite = creatureSprite(species, stage);
     const drawn = width * deck.screenshot[0];
     if (drawn > sprite.size[0] + 0.5) {
@@ -438,6 +438,7 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
       spriteSize: sprite.size,
       anchor: pixelRect(regions!, [region], 0, captureSize),
       width,
+      offset: [offset[0] * perPoint, offset[1] * perPoint],
     };
   }
 

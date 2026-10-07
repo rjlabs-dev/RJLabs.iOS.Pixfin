@@ -104,6 +104,12 @@ export type CreatureBreakout = {
   readonly region: string;
   /** The sprite's width as a share of the canvas width. Never more than its own pixels. */
   readonly width: number;
+  /**
+   * How far it is moved off the creature in the phone, in the capture's points: the way it faces,
+   * so it swims out past one edge of a device wider than the sprite can overhang on both. Keep it
+   * short enough that the sprite still covers the creature in the phone.
+   */
+  readonly offset?: readonly [number, number];
 };
 
 /** What a screenshot draws over its device: its zoom-outs and its creature. */
@@ -153,11 +159,14 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
       ],
       creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.92 },
     },
-    // A first pass, which the iPad deck's own design replaces: the sprite is narrower than the
-    // iPad canvas, so here the betta only covers the one in the device.
+    // On the iPad the panel runs the screen's whole width: at 0.95 of its pixels it spans 91% of
+    // the canvas, as the phone's does. Bubbles is the sprite at its own pixels, 0.66 of the iPad
+    // canvas - narrower than the device, so it can't overhang both of its sides as on the phone.
+    // It is moved 149 pt toward its head instead, and swims out past the device's right edge
+    // while still covering the betta in the tank.
     ipad: {
-      cutouts: [{ regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 0.85 }],
-      creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.62 },
+      cutouts: [{ regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 0.95 }],
+      creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.66, offset: [149, 0] },
     },
   },
   {
@@ -175,12 +184,18 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
         { regions: ["tile1"], grow: 4, cornerRadius: 18, scale: 0.98, offset: [38, 6], rotate: 5 },
       ],
     },
-    // A first pass, which the iPad deck's own design replaces: each tile in its own place.
+    // The same three cards over the iPad's grid, which shows the whole collection at once. A
+    // card can't be more than 1.4x the device's tile, and the stingray's is boxed in: pixel for
+    // pixel, its card is taller than the room between "Amazon River" above it and "Tropical
+    // Reef" below, so all three are drawn at 0.9 of their pixels (1.25x the tile), and the
+    // stingray's moved down to sit between the two headers. The dolphin's moved left off the
+    // piranha's caption and the guppy's right, into the empty end of its row. Fitted to the
+    // en-US grid, as the phone's are.
     ipad: {
       cutouts: [
-        { regions: ["tile3"], grow: 4, cornerRadius: 18, scale: 0.8, rotate: 3 },
-        { regions: ["tile2"], grow: 4, cornerRadius: 18, scale: 0.8, rotate: -2 },
-        { regions: ["tile1"], grow: 4, cornerRadius: 18, scale: 0.8, rotate: 3 },
+        { regions: ["tile3"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [8, -4], rotate: 4 },
+        { regions: ["tile2"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [0, 12.75], rotate: -2 },
+        { regions: ["tile1"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [-6.5, 0], rotate: 5 },
       ],
     },
   },
@@ -197,10 +212,12 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
         { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 109] },
       ],
     },
-    // A first pass, which the iPad deck's own design replaces: the iPhone's, on the iPad's screen.
+    // The iPad's card is narrower than its screen, so pixel for pixel it floats inside the
+    // device: pinned by its bottom, it is moved down to sit as far above the screen's bottom edge
+    // as it sits in from its sides, over the stats and the button.
     ipad: {
       cutouts: [
-        { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 40] },
+        { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 41] },
       ],
     },
   },
@@ -213,9 +230,11 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
       // fault. Its 20 pt corners are the card's own.
       cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1, pin: "top" }],
     },
-    // A first pass, which the iPad deck's own design replaces.
+    // On the iPad, pinned by its top it ends just short of the foot of Your plan's header, leaving
+    // the label's descenders and the bottom of its Goal met pill showing under it. Centred and
+    // moved 10 pt down, it grows between the tab's large title and that header and covers neither.
     ipad: {
-      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 0.85, pin: "top" }],
+      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1, offset: [0, 10] }],
     },
   },
   {
@@ -243,15 +262,16 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
         },
       ],
     },
-    // A first pass, which the iPad deck's own design replaces: the iPad's card runs the screen's
-    // whole width, so this piece is a long strip there.
+    // The iPad's card runs the screen's whole width, so the piece is a long band across the
+    // device: at 0.95 of its pixels it spans 91% of the canvas, as the phone's does, and overhangs
+    // the device on both sides. Its line never wraps on the iPad, so the ceiling doesn't bind.
     ipad: {
       cutouts: [
         {
           regions: ["pixfinTitle", "pixfinStreak"],
           grow: [16, 9],
           cornerRadius: 16,
-          scale: 0.85,
+          scale: 0.95,
           pin: "bottom",
           under: { region: "mostAppsCard", reach: 11 },
         },
@@ -279,20 +299,23 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
         },
       ],
     },
-    // A first pass, which the iPad deck's own design replaces: the extra-large widget over the
-    // top of the screen, the watch over its bottom right.
+    // The extra-large widget, pixel for pixel, a little wider than the iPad's screen: its top
+    // moved up to 28 pt, under the status bar, so it covers the tab bar and the top row whole and
+    // ends clear of the clownfish. The watch at 0.66 of its pixels over the device's lower right,
+    // past its right edge, clear of the clownfish and 80 px clear of the canvas's right and bottom
+    // edges.
     ipad: {
       cutouts: [
-        { part: "glances", regions: ["widget"], cornerRadius: 24, scale: 0.8, over: ["name"], across: "screen", pin: "top" },
+        { part: "glances", regions: ["widget"], cornerRadius: 24, scale: 1, over: ["name"], across: "screen", pin: "top", offset: [0, -67] },
         {
           part: "glances",
           regions: ["watch"],
           cornerRadius: 0,
-          scale: 0.55,
+          scale: 0.66,
           over: ["dailyWalk"],
           across: "screen",
           pin: "bottom",
-          offset: [480, 190],
+          offset: [442, 132],
           mask: { target: "GlanceShowcase", image: "watch-bezel", region: "watch" },
         },
       ],
@@ -317,11 +340,25 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
         },
       ],
     },
-    // A first pass, which the iPad deck's own design replaces. An iPad's entry has its facts on
-    // screen at its top, so the fact lifts out of its own spot, pixel for pixel, rather than
-    // being laid over the photograph a second time.
+    // The iPad's entry has its facts on screen under the photograph, so the fact is cut from the
+    // frame's own capture and laid over the photograph as a caption, a pull quote of the line in
+    // the list. Inside the device a card on the page's black shows no edge, so this one sits on
+    // the picture itself: at 0.9 of its pixels it fits inside the photograph's width, and moved
+    // up off the name it lies in the open water under the jelly, as far above the photograph's
+    // bottom edge as it sits in from its sides.
     ipad: {
-      cutouts: [{ regions: ["fact"], grow: [10, 9], cornerRadius: 16, scale: 1 }],
+      cutouts: [
+        {
+          regions: ["fact"],
+          grow: [10, 9],
+          cornerRadius: 16,
+          scale: 0.9,
+          over: ["name"],
+          across: "screen",
+          pin: "above",
+          offset: [0, -47.5],
+        },
+      ],
     },
   },
 ];

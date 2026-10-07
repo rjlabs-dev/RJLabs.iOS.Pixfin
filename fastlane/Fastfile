@@ -84,6 +84,66 @@ CAPTURE_EXTRAS_DIR = File.join(SNAPSHOT_CACHE_DIR, "pixfin").freeze
 # The folder in CAPTURE_EXTRAS_DIR that holds the water rather than a language's files.
 CAPTURE_WATER_FOLDER = "water".freeze
 
+# --- The status bar, and the iPad's windows ------------------------------------
+#
+# iPadOS 27 draws two things into an iPad capture that aren't Pixfin's, and both are settled on
+# the simulator rather than painted over afterwards. The studio's take recorder settles the same
+# two for the preview's takes (marketing/studio/cli/simulator.ts), with the same key and the same
+# time; keep the two in step.
+#
+# **The date.** An iPad's status bar shows the date beside the time. snapshot's
+# `override_status_bar` (the Snapfile) passes simctl the time as "09:41", which fixes the time and
+# leaves the date at the day of the run. simctl takes a date only as an ISO 8601 time with its
+# milliseconds, so this is 09:41 on Tuesday 9 January 2007 in the Mac's time zone, which the
+# simulators keep. DatedStatusBar sets it after snapshot's own override, in a call of its own:
+# set in the same call as the battery or the signal, the date came out "Sun 9 Jan", the wrong
+# weekday, where alone it reads "Tue 9 Jan". An iPhone's status bar shows only the time, and
+# reads "09:41" either way, pixel for pixel.
+SCREENSHOT_STATUS_BAR_TIME = Time.new(2007, 1, 9, 9, 41, 0).utc.strftime("%Y-%m-%dT%H:%M:%S.000Z").freeze
+#
+# **The windows.** A new simulator comes up in Windowed Apps, where the app's window carries a
+# resize handle in its bottom-right corner and the status bar names the app beside the date -
+# the Debug build's "Pixfin Dev". Full Screen Apps, Settings' other choice, draws neither. This is
+# the key in SpringBoard's preferences it lives in, false for Full Screen Apps. FullScreenAppsOnErase
+# writes it into an iPad's preferences file each time snapshot erases the iPad (the Snapfile's
+# `erase_simulator`), before the boot that reads it, the way snapshot writes the Dark appearance.
+FULL_SCREEN_APPS_KEY = "SBMedusaMultitaskingEnabled".freeze
+
+# snapshot's status bar override, followed by the time on its own (SCREENSHOT_STATUS_BAR_TIME).
+# Prepended to snapshot's simulator launcher by the `screenshots` lane, so it runs wherever
+# snapshot overrides the status bar: after every boot, since an override doesn't survive one.
+module DatedStatusBar
+  def override_status_bar(device_type, arguments = nil)
+    super
+    udid = Snapshot::TestCommandGenerator.device_udid(device_type)
+    FastlaneCore::UI.message("Dating #{device_type}'s status bar: 09:41 on 9 January 2007")
+    system("xcrun", "simctl", "status_bar", udid, "override", "--time", SCREENSHOT_STATUS_BAR_TIME) ||
+      FastlaneCore::UI.important("Couldn't date #{device_type}'s status bar - it shows the day of the run")
+  end
+end
+
+# snapshot's erase, followed on an iPad by Full Screen Apps (FULL_SCREEN_APPS_KEY), written straight
+# into the erased simulator's SpringBoard preferences while it is shut down, so its next boot comes up
+# in it. Written to the file rather than with `simctl spawn defaults write`, which needs the simulator
+# booted and so a second boot to take - and a second boot is what doesn't load the accessibility
+# the suite needs (the Snapfile's `erase_simulator`). Prepended by the `screenshots` lane.
+module FullScreenAppsOnErase
+  def erase_simulator(device_type)
+    super
+    return unless SCREENSHOT_DEVICES.dig(device_type, :folder) == "iPad"
+
+    udid = Snapshot::TestCommandGenerator.device_udid(device_type)
+    preferences = File.expand_path("~/Library/Developer/CoreSimulator/Devices/#{udid}/data/Library/Preferences")
+    FileUtils.mkdir_p(preferences)
+    plist = File.join(preferences, "com.apple.springboard.plist")
+    FastlaneCore::UI.message("#{device_type} in Full Screen Apps: no resize handle, and no app name beside the date")
+    buddy = "/usr/libexec/PlistBuddy"
+    system(buddy, "-c", "Add :#{FULL_SCREEN_APPS_KEY} bool false", plist, out: File::NULL, err: File::NULL) ||
+      system(buddy, "-c", "Set :#{FULL_SCREEN_APPS_KEY} false", plist) ||
+      FastlaneCore::UI.user_error!("Couldn't put #{device_type} in Full Screen Apps (#{plist})")
+  end
+end
+
 # --- Watch deck ---------------------------------------------------------------
 #
 # watchOS has no XCUITest and no `snapshot(_:)`, so the two watch frames are
@@ -254,12 +314,11 @@ platform :ios do
     frames = (selection || screenshot_test_index).map { |entry| entry[:frame] }
 
     # The XCUITest accessibility loader times out ("Failed to initialize for UI testing -
-    # XCTDaemonErrorDomain Code=18: Timed out waiting for AX loaded notification") when a
-    # simulator is cold-booted by the test run - measured on the iOS 26.x runtimes, where the AX
-    # system took >60s to come up from cold. The same simulator passes warm in Xcode. So fully boot
-    # and settle EVERY target simulator FIRST, then let snapshot reuse them warm. The pre-warm
-    # stays for iOS 27 without having been tested either way: it costs one boot, and a cold-boot
-    # timeout costs a whole pass.
+    # XCTDaemonErrorDomain Code=18: Timed out waiting for AX loaded notification") on an iOS 27
+    # simulator's second boot and every one after it, since 2026-10-07: test or no test in between,
+    # on a simulator made that day as on the capture ones, where the first boot after an erase loads
+    # it every time. The Snapfile's `erase_simulator` makes every pass that first boot. (On the iOS
+    # 26.x runtimes it was a cold boot that timed out instead, which a warm boot here used to cure.)
     #
     # snapshot runs the suite once per device PER LANGUAGE, so the default list must match
     # fastlane/Snapfile's devices([...]): iPhone 18 Pro Max (6.9") + iPad Pro 13-inch (M5) (13"),
@@ -284,25 +343,17 @@ platform :ios do
     #
     # The operative fix lives in the Snapfile: `headless(false)`. snapshot defaults to headless
     # (headless: true) and, per its simulator_launcher_base, only `open`s the active Xcode's
-    # Simulator.app when headless is false — so without it, snapshot runs windowless no matter what
-    # we boot here. The manual `open -a Simulator` + warm-boot below just PRE-warm each target so a
-    # cold boot's AX delay (>60s on iOS 26) is over by the time snapshot launches; `headless(false)`
-    # is what keeps the GUI attached for snapshot's own run.
+    # Simulator.app when headless is false — so without it, snapshot runs windowless.
     #
-    # Worth knowing before trusting this too far: the warm boot below is NOT held across the run.
     # snapshot's prepare_simulators_for_launch kills the Simulator app and runs
-    # `simctl shutdown booted` at the start of EVERY language iteration, unconditionally, so only
-    # the first language actually launches into the simulators warmed here. What the pre-warm still
-    # buys the other eight is the OS-level caches the first boot populated, which is why a re-boot
-    # of an already-used runtime comes up far faster than a first-ever one — but it does mean the
-    # AX-timeout exposure scales with the number of languages rather than being paid once.
+    # `simctl shutdown booted` at the start of EVERY language iteration, unconditionally - every
+    # booted simulator, this lane's or not - then erases and boots the run's own.
     #
     # **Xcode 27 ships no Simulator app** - Device Hub took its place - so `open -a Simulator`
     # finds nothing there and used to end the lane before it captured anything. The GUI is opened
     # when the active Xcode has it, and the run carries on headless when it doesn't: the iOS 27
-    # runtime brings its accessibility bridge up without a window (every UI-test pass this lane's
-    # suite made on a headless iOS 27 simulator loaded it), and snapshot's own open of the missing
-    # app only prints its error.
+    # runtime brings its accessibility bridge up without a window on a first boot after an erase
+    # (above), and snapshot's own open of the missing app only prints its error.
     simulator_app = File.join(`xcode-select -p`.strip, "Applications", "Simulator.app")
     if File.directory?(simulator_app)
       UI.message("Launching the Simulator GUI…")
@@ -310,12 +361,18 @@ platform :ios do
     else
       UI.message("This Xcode has no Simulator app (#{simulator_app}) - the simulators run headless.")
     end
-    devices.each do |device|
-      UI.message("Warm-booting #{device} so its AX loader initializes…")
-      sh("xcrun simctl boot '#{device}' 2>/dev/null || true") # boot it (no-op if already booted)
-      sh("xcrun simctl bootstatus '#{device}'")               # block until fully booted
+    # No warm boot any more: snapshot shuts every simulator down at the start of each pass, then
+    # erases it (the Snapfile's `erase_simulator`) and boots it once, and that first boot after an
+    # erase is the one that loads the accessibility the suite needs. A boot here would only be shut
+    # down and erased again.
+
+    # The date beside an iPad's time: snapshot's own status bar override, then the time again,
+    # dated (DatedStatusBar). And an iPad in Full Screen Apps, written as snapshot erases it
+    # (FullScreenAppsOnErase). `require` loads snapshot, which the capture action would anyway.
+    require "snapshot"
+    [DatedStatusBar, FullScreenAppsOnErase].each do |hook|
+      Snapshot::SimulatorLauncherBase.prepend(hook) unless Snapshot::SimulatorLauncherBase.ancestors.include?(hook)
     end
-    sleep(8)  # let the accessibility daemons settle on every booted device
 
     # Reads fastlane/Snapfile — builds the Pixfin scheme, runs only PixfinUITests/ScreenshotUITests
     # on each simulator for each language, and collects the PNGs into

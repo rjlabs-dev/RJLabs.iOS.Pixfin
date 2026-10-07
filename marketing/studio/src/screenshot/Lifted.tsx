@@ -125,19 +125,20 @@ export const Cutout: React.FC<{ cutout: StagedCutout; map: CaptureToCanvas }> = 
 };
 
 /**
- * The creature from the app's own sprite, centred where the phone draws it and larger, so
- * it covers the creature in the phone and swims out past the phone's edges.
+ * The creature from the app's own sprite, centred where the phone draws it, or moved off that
+ * the way it faces, and larger, so it covers the creature in the phone and swims out past the
+ * phone's edges.
  */
 export const Breakout: React.FC<{ creature: StagedCreature; canvasWidth: number; map: CaptureToCanvas }> = ({
   creature,
   canvasWidth,
   map,
 }) => {
-  const { anchor, sprite, spriteSize } = creature;
+  const { anchor, sprite, spriteSize, offset } = creature;
   const width = creature.width * canvasWidth;
   const height = (width * spriteSize[1]) / spriteSize[0];
-  const centerX = map.left + (anchor.x + anchor.width / 2) * map.scale;
-  const centerY = map.top + (anchor.y + anchor.height / 2) * map.scale;
+  const centerX = map.left + (anchor.x + anchor.width / 2 + offset[0]) * map.scale;
+  const centerY = map.top + (anchor.y + anchor.height / 2 + offset[1]) * map.scale;
   return (
     <Img
       src={staticFile(sprite)}
