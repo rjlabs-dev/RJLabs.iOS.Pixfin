@@ -3104,7 +3104,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Habitats terminés"
+            "value" : "Habitats complets"
           }
         },
         "it" : {
@@ -3170,7 +3170,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Specie raccolte"
+            "value" : "Specie collezionate"
           }
         },
         "ja" : {

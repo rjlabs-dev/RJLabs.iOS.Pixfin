@@ -38,7 +38,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべての種類を見る"
+            "value" : "すべての種を見る"
           }
         },
         "pt" : {
@@ -350,13 +350,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的珊瑚礁正在等待"
+            "value" : "你的珊瑚礁在等你"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的珊瑚礁正在等待"
+            "value" : "你的珊瑚礁正等著你"
           }
         }
       }
@@ -386,7 +386,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Record · Jour %lld"
+            "value" : "Pic · Jour %lld"
           }
         },
         "it" : {
@@ -398,7 +398,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最高・%lld日目"
+            "value" : "ピーク・%lld日目"
           }
         },
         "pt" : {
@@ -410,13 +410,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "峰值 · 第 %lld 天"
+            "value" : "最高 · 第 %lld 天"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "峰值 · 第 %lld 天"
+            "value" : "最高 · 第 %lld 天"
           }
         }
       }
@@ -488,7 +488,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Becken-Verlauf"
+            "value" : "Beckenverlauf"
           }
         },
         "en" : {
@@ -500,13 +500,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detalle del acuario"
+            "value" : "Desglose del acuario"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Détail de l’aquarium"
+            "value" : "Bilan jour par jour"
           }
         },
         "it" : {
@@ -524,19 +524,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detalhes do aquário"
+            "value" : "Aquário dia a dia"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "鱼缸详情"
+            "value" : "逐日明细"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "魚缸詳情"
+            "value" : "逐日明細"
           }
         }
       }
@@ -650,13 +650,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · 阶段 %2$lld / %3$lld"
+            "value" : "%1$@ · 第 %2$lld / %3$lld 阶段"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · 階段 %2$lld / %3$lld"
+            "value" : "%1$@ · 第 %2$lld / %3$lld 階段"
           }
         }
       }
@@ -866,7 +866,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Habitats terminés"
+            "value" : "Habitats complets"
           }
         },
         "it" : {
@@ -926,7 +926,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld habitats terminés sur %2$lld"
+            "value" : "%1$lld habitats complets sur %2$lld"
           }
         },
         "it" : {
@@ -938,7 +938,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$lldか所中%1$lldか所の生息地が完成"
+            "value" : "生息地%2$lldか所中%1$lldか所が完成"
           }
         },
         "pt" : {
@@ -950,13 +950,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已完成 %2$lld 个栖息地中的 %1$lld 个"
+            "value" : "共 %2$lld 个栖息地，已完成 %1$lld 个"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已完成 %2$lld 個棲息地中的 %1$lld 個"
+            "value" : "共 %2$lld 個棲息地，已完成 %1$lld 個"
           }
         }
       }
@@ -968,7 +968,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Am nächsten"
+            "value" : "Fast komplett"
           }
         },
         "en" : {
@@ -980,19 +980,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El más cercano"
+            "value" : "Casi completo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plus proche"
+            "value" : "Le plus avancé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Più vicino"
+            "value" : "Ci sei quasi"
           }
         },
         "ja" : {
@@ -1010,13 +1010,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最接近"
+            "value" : "最接近完成"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最接近"
+            "value" : "最接近完成"
           }
         }
       }
@@ -1211,7 +1211,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "还差 %lld"
+                  "value" : "还差 %lld 种"
                 }
               }
             }
@@ -1223,7 +1223,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "還差 %lld"
+                  "value" : "還差 %lld 種"
                 }
               }
             }
@@ -1262,7 +1262,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Specie raccolte"
+            "value" : "Specie collezionate"
           }
         },
         "ja" : {
@@ -1322,7 +1322,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld specie raccolte su %2$lld"
+            "value" : "%1$lld specie collezionate su %2$lld"
           }
         },
         "ja" : {
@@ -1340,13 +1340,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已收集 %2$lld 种物种中的 %1$lld 种"
+            "value" : "共 %2$lld 个物种，已收集 %1$lld 个"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已收集 %2$lld 種物種中的 %1$lld 種"
+            "value" : "共 %2$lld 個物種，已收集 %1$lld 個"
           }
         }
       }
@@ -1802,7 +1802,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld su %2$lld raccolte"
+            "value" : "%1$lld su %2$lld collezionate"
           }
         },
         "ja" : {
@@ -1820,13 +1820,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已收集 %2$lld 种中的 %1$lld 种"
+            "value" : "共 %2$lld 种，已收集 %1$lld 种"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已收集 %2$lld 種中的 %1$lld 種"
+            "value" : "共 %2$lld 種，已收集 %1$lld 種"
           }
         }
       }
