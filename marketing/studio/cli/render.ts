@@ -29,6 +29,8 @@ export type RenderOptions = {
   readonly locales: readonly string[];
   readonly decks: readonly Deck[];
   readonly frameQueries: readonly string[] | null;
+  /** Leave the previews out: no preview rendered, and no cue sheet written. */
+  readonly skipPreview?: boolean;
   readonly captures: string;
   readonly takes: string;
   /** The screenshots' root: <locale>/<deck>/NN_Name.png. */

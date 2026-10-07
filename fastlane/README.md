@@ -29,15 +29,7 @@ Build a Release archive, upload to TestFlight, then commit the build-number bump
 [bundle exec] fastlane ios screenshots
 ```
 
-Capture App Store screenshots (all frames × both devices × nine localizations, or a slice via test:/device:/lang:)
-
-### ios store_screenshots
-
-```sh
-[bundle exec] fastlane ios store_screenshots
-```
-
-Compose App Store-ready screenshots from the raw captures (all locales, or a slice via lang:/device:/frame:)
+Make the App Store assets: capture the screenshots, record the preview's takes, render both through the studio (all of it, or a slice via test:/take:/device:/lang:)
 
 ### ios web_screenshots
 
@@ -53,7 +45,7 @@ Render framed landing-page screenshots into the rjlabs.app repo and commit them 
 [bundle exec] fastlane ios metadata
 ```
 
-Upload App Store metadata + screenshots for the MARKETING_VERSION in Shared.xcconfig
+Upload App Store metadata, screenshots and App Previews for the MARKETING_VERSION in Shared.xcconfig (stage_only:true stages them and stops)
 
 ### ios web_store_links
 
@@ -69,7 +61,7 @@ Refresh the App Store links the landing pages use, from what the store serves no
 [bundle exec] fastlane ios listing
 ```
 
-Capture, compose and ship everything the captures feed: App Store frames, the landing pages, then the upload
+Make every App Store asset and upload it: the screenshots and previews (screenshots), then the copy with them (metadata)
 
 ----
 

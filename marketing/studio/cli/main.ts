@@ -1,12 +1,15 @@
-// The studio's command line.
+// The studio's command line. `fastlane screenshots` runs it to record the takes and render
+// everything; it runs by hand too.
 //
 //   npm run studio                     Stage every capture and take on disk, then open Remotion
 //                                      Studio on it.
-//   npm run render -- [selectors]      Render the screenshots into out/<locale>/<deck>/NN_Name.png,
-//                                      and the previews into out/previews/<locale>/<set>-01_Preview.mp4,
+//   npm run render -- [selectors]      Render the screenshots into
+//                                      marketing/screenshots/<locale>/<deck>/NN_Name.png, and the
+//                                      previews into marketing/previews/<locale>/<set>-01_Preview.mp4,
 //                                      over the track delivered into audio/ (silent until there is
 //                                      one), with the cue sheet it is made to beside them,
-//                                      out/previews/cue-sheet.txt.
+//                                      marketing/previews/cue-sheet.txt: the set `fastlane metadata`
+//                                      uploads.
 //   npm run record -- [selectors]      Record the preview's takes into fastlane/takes/<locale>/<deck>/.
 //   npm run check                      Check every locale's copy, what every design asks for, the
 //                                      takes, the preview's timeline and the delivered track.
@@ -16,12 +19,14 @@
 //   --device iPhone       a deck from devices.json
 //   --frame 01,Walk       a frame by its number, its label or its name, or `preview` for the preview
 //   --take bubbles-complete  a take by its name (record)
-// and for render: --jobs N (stills, or a preview's frames, at a time, default 4), --src DIR (the
-// captures, default fastlane/screenshots, with the water beside it in fastlane/water), --takes DIR
-// (the takes, default fastlane/takes), --out DIR (the screenshots, default marketing/studio/out),
-// --previews-out DIR (the previews, default marketing/studio/out/previews). For record: --app
-// PATH (the Debug simulator build, default build/takes/Build/Products/Debug-iphonesimulator/Pixfin.app),
-// --attempts N (how often a take that stalls is recorded again, default 3), --out DIR (default
+// and for render: --skip-preview (everything but the previews), --jobs N (stills, or a preview's
+// frames, at a time, default 4), --src DIR (the captures, default fastlane/screenshots, with the
+// water beside it in fastlane/water), --takes DIR (the takes, default fastlane/takes), --out DIR
+// (the screenshots, default marketing/screenshots), --previews-out DIR (the previews, default
+// marketing/previews). For record: --app PATH (the Debug simulator build, default
+// build/takes/Build/Products/Debug-iphonesimulator/Pixfin.app), --attempts N (how often a take that
+// stalls, or whose marks land off its picture, is recorded, default 5), --src DIR (the captures,
+// whose regions say where the day line a take's marks are checked against is), --out DIR (default
 // fastlane/takes). Anything after `studio` that isn't a selector goes to Remotion Studio
 // (--port 3001, --no-open).
 
@@ -34,7 +39,7 @@ import { decodeTrack, deliveredTrack, describeTrack, trackProblems } from "./aud
 import { loadCopy } from "./copy.ts";
 import { AUDIO, CAPTURES, OUT, PREVIEWS_OUT, REPO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
 import { timelineProblems } from "./preview.ts";
-import { DEFAULT_APP, record, takeProblems } from "./record.ts";
+import { DEFAULT_APP, DEFAULT_ATTEMPTS, record, takeProblems } from "./record.ts";
 import { render } from "./render.ts";
 import { loadDecks, localesIn, snapfileLocales, StudioError } from "./repo.ts";
 import { selectDecks, selectLocales, splitList } from "./select.ts";
@@ -47,9 +52,15 @@ function parse(argv: string[]): { command: string | undefined; flags: Flags; res
   const flags: Flags = new Map();
   const rest: string[] = [];
   const known = new Set(["lang", "device", "frame", "take", "jobs", "src", "takes", "out", "previews-out", "app", "attempts"]);
+  // Flags that take no value.
+  const switches = new Set(["skip-preview"]);
   for (let index = 0; index < args.length; index++) {
     const arg = args[index] as string;
     const match = /^--([a-z-]+)(?:=(.*))?$/.exec(arg);
+    if (match && switches.has(match[1] as string) && match[2] === undefined) {
+      flags.set(match[1] as string, true);
+      continue;
+    }
     if (!match || !known.has(match[1] as string)) {
       rest.push(arg);
       continue;
@@ -76,6 +87,10 @@ async function main() {
   const locales = selectLocales(splitList(text(flags, "lang")), snapfileLocales());
   const decks = selectDecks(splitList(text(flags, "device")), loadDecks());
   const frameQueries = splitList(text(flags, "frame"));
+  const skipPreview = flags.get("skip-preview") === true;
+  if (skipPreview && command !== "render" && command !== "studio") {
+    throw new StudioError(`--skip-preview is for render and studio, not ${command ?? "nothing"}.`);
+  }
 
   switch (command) {
     case "render": {
@@ -86,6 +101,7 @@ async function main() {
         locales,
         decks,
         frameQueries,
+        skipPreview,
         captures,
         takes,
         out: path.resolve(text(flags, "out") ?? OUT),
@@ -102,6 +118,7 @@ async function main() {
         locales: locales.filter((locale) => onDisk.has(locale)),
         decks,
         frameQueries,
+        skipPreview,
         captures,
         takes,
         dir: path.join(STAGE, "studio"),
@@ -176,7 +193,7 @@ async function main() {
     case "record": {
       if (rest.length > 0) throw new StudioError(`Unknown option(s) for record: ${rest.join(" ")}`);
       if (frameQueries !== null) throw new StudioError("record takes --take, not --frame.");
-      const attempts = Number.parseInt(text(flags, "attempts") ?? "3", 10);
+      const attempts = Number.parseInt(text(flags, "attempts") ?? String(DEFAULT_ATTEMPTS), 10);
       if (!Number.isInteger(attempts) || attempts < 1) throw new StudioError("--attempts takes a whole number from 1.");
       // Every deck with a preview unless --device names some; naming one with none is an error.
       const unfilmed = text(flags, "device") === undefined ? [] : decks.filter((deck) => deck.preview === undefined);
@@ -189,6 +206,7 @@ async function main() {
         takeQueries: splitList(text(flags, "take")),
         app: text(flags, "app") ?? DEFAULT_APP,
         out: path.resolve(text(flags, "out") ?? TAKES_ROOT),
+        captures,
         attempts,
       });
       return;

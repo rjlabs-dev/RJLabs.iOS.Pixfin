@@ -6,6 +6,7 @@
 
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, rmSync, statSync } from "node:fs";
+import { cpus, loadavg } from "node:os";
 import { type Deck, snapfileDevices, StudioError } from "./repo.ts";
 
 export type Simulator = {
@@ -117,14 +118,19 @@ function overrideStatusBar(simulator: Simulator) {
 
 /**
  * Readies a simulator for takes: booted, Dark, an iPad in Full Screen Apps, its status bar at 09:41
- * on 9 January and full, the app installed and launched once. Says whether it booted the simulator,
- * so `release` can shut it down again.
+ * on 9 January and full, the app installed and launched once, and, when it booted here, settled.
+ * Says whether it booted the simulator, so `release` can shut it down again.
  *
  * The launch is a warm-up. The first launch after a boot is slow - simctl took the better part of
  * a minute to return from it - and the simulator stays busy with its startup a while after, so a
  * take filmed through either would carry the wait and stall more. Unfilmed, they cost nothing.
  */
-export async function prepare(simulator: Simulator, app: string, bundleID: string): Promise<{ bootedHere: boolean }> {
+export async function prepare(
+  simulator: Simulator,
+  app: string,
+  bundleID: string,
+  note: (line: string) => void,
+): Promise<{ bootedHere: boolean }> {
   const bootedHere = !isBooted(simulator);
   simctl(["bootstatus", simulator.udid, "-b"]);
   // Dark, as the screenshots are, and an iPad full screen. simctl sets either only on a booted
@@ -132,7 +138,8 @@ export async function prepare(simulator: Simulator, app: string, bundleID: strin
   // only once the simulator has booted again: one boot for both.
   const dark = simctl(["ui", simulator.udid, "appearance"]).trim() === "dark";
   const fullScreen = simulator.family !== "iPad" || inFullScreenApps(simulator);
-  if (!dark || !fullScreen) {
+  const rebooted = !dark || !fullScreen;
+  if (rebooted) {
     if (!dark) simctl(["ui", simulator.udid, "appearance", "dark"]);
     if (!fullScreen) simctl(["spawn", simulator.udid, "defaults", "write", ...FULL_SCREEN_APPS, "-bool", "false"]);
     simctl(["shutdown", simulator.udid]);
@@ -141,9 +148,36 @@ export async function prepare(simulator: Simulator, app: string, bundleID: strin
   overrideStatusBar(simulator);
   simctl(["install", simulator.udid, app]);
   launch(simulator, bundleID, ["-uitest-run", "YES"]);
-  await new Promise((resolve) => setTimeout(resolve, 10_000));
+  await sleep(10_000);
   terminate(simulator, bundleID);
+  if (bootedHere || rebooted) await settle(note);
   return { bootedHere };
+}
+
+const sleep = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+/** The longest `settle` waits, in seconds: past it, the load is the Mac's other work, not the boot. */
+const SETTLE_LIMIT = 300;
+
+/**
+ * Waits for a simulator that has just booted to settle, so its first take isn't filmed through its
+ * startup: at least 20 s, then until the Mac's load average over the last minute is down to half
+ * its cores (4 at least), for up to five minutes. A booting simulator's daemons held the load near
+ * 40 to 60 for a minute or two in October 2026, and the iPad's first recording after a boot then
+ * showed the Home Screen while the app ran its take.
+ */
+export async function settle(note: (line: string) => void) {
+  const started = Date.now();
+  const ceiling = Math.max(4, cpus().length / 2);
+  const load = () => loadavg()[0] ?? 0;
+  await sleep(20_000);
+  while (load() > ceiling && Date.now() - started < SETTLE_LIMIT * 1000) await sleep(5_000);
+  const waited = Math.round((Date.now() - started) / 1000);
+  note(
+    load() > ceiling
+      ? `settled as far as ${SETTLE_LIMIT} s goes: the load is still ${load().toFixed(1)}, over ${ceiling}`
+      : `settled in ${waited} s, the load down to ${load().toFixed(1)}`,
+  );
 }
 
 /** Leaves a simulator as `prepare` found it: the app closed, the status bar its own, shut down if it was. */

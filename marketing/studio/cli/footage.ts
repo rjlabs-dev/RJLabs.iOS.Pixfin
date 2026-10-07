@@ -194,6 +194,75 @@ export function conform(options: {
   }
 }
 
+/** A rectangle of a take, in its pixels. */
+export type Band = { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+
+/** How many frames either side of a mark `changeNear` looks: a mark can come several frames late, never this many. */
+const CHANGE_WINDOW = { before: 30, after: 8 } as const;
+
+/**
+ * How far a change must stand out from the frame-to-frame motion around it to count as seen: at
+ * least this many levels of 255, averaged over the band, and this many times the window's median.
+ * Measured over the 67 tank takes on disk in October 2026, in the band the recorder looks at: a
+ * stage-up's day line swaps its text in one frame, by 2.5 to 7.8 levels, at least 17 times the
+ * window's median; the water moving behind it changes the band by 0.23 at the median and 0.79 in
+ * any other frame.
+ */
+const SEEN = { levels: 1, overMedian: 8 } as const;
+
+/**
+ * Where in a take the picture changes near a moment: the frame, from a second before `time` (in
+ * seconds of the take) to a little after it, that differs most from the frame before it inside
+ * `band`, and how much it differs. Null when nothing in the band stands out from the water moving
+ * behind it, so the moment can't be seen there.
+ *
+ * Made for a band whose content swaps in a single frame at the moment: the tank's day line, which
+ * takes its new stage as a stage-up starts.
+ */
+export function changeNear(take: string, time: number, band: Band): { readonly frame: number; readonly levels: number } | null {
+  const around = Math.round(time * TAKE_FPS);
+  const first = Math.max(1, around - CHANGE_WINDOW.before);
+  const last = around + CHANGE_WINDOW.after;
+  const [x, y, width, height] = [band.x, band.y, band.width, band.height].map((value) => Math.max(0, Math.round(value))) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  if (width === 0 || height === 0) throw new StudioError(`an empty band (${width} x ${height}) to look for a change in`);
+  let pixels: Buffer;
+  try {
+    // The frame before the window too, so its first frame has one to differ from. Grey, then
+    // cropped: grey has no subsampled chroma for an odd crop to round.
+    pixels = execFileSync(
+      "ffmpeg",
+      [
+        "-v", "error", "-i", take, "-an",
+        "-vf", `select='between(n\\,${first - 1}\\,${last})',format=gray,crop=${width}:${height}:${x}:${y}`,
+        "-fps_mode", "passthrough", "-f", "rawvideo", "-",
+      ],
+      { maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] },
+    );
+  } catch (error) {
+    throw new StudioError(`ffmpeg couldn't read ${take}: ${String((error as { stderr?: unknown }).stderr ?? error).trim()}`);
+  }
+  const size = width * height;
+  const frames = Math.floor(pixels.length / size);
+  const changes: { frame: number; levels: number }[] = [];
+  for (let index = 1; index < frames; index++) {
+    let total = 0;
+    for (let offset = 0; offset < size; offset++) {
+      total += Math.abs((pixels[index * size + offset] as number) - (pixels[(index - 1) * size + offset] as number));
+    }
+    changes.push({ frame: first - 1 + index, levels: total / size });
+  }
+  if (changes.length < 3) return null;
+  const peak = changes.reduce((most, change) => (change.levels > most.levels ? change : most));
+  const sorted = changes.map((change) => change.levels).sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)] as number;
+  return peak.levels >= SEEN.levels && peak.levels >= SEEN.overMedian * median ? peak : null;
+}
+
 /** A take's length in frames, as written. */
 export function frameCount(file: string): number {
   const count = Number.parseInt(

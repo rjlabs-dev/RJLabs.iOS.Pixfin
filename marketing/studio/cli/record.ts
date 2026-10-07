@@ -10,15 +10,36 @@
 // into its own container as it happens, timed by the Mac's clock. The recorder finds the frame
 // that replaced the clap in the video, which is the app's `launch` mark, and measures every other
 // mark from it, so neither the launch's latency nor when the recording started ever matters.
+//
+// A take is recorded again when it can't be used, up to its attempts: when the app stalled (a gap
+// between frames the conform can't hide), when the recording shows no clap, and when its marks
+// land off what they mark on screen. That last happens when the frame that replaced the clap
+// reached the recording late - about a second of real time, by October 2026 a third of the
+// iPhone's tank takes - which leaves every mark the same few frames after its moment, and no gap
+// shows it. So each take's stage-up mark is checked against the picture: the frame its day line
+// takes the new stage in.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type RecordedTake, type Take, TAKE_LAUNCH, takeLimit, TAKES, type TakeMoment } from "../src/takes.ts";
+import type { PixelSize } from "../src/types.ts";
 import { type LaunchVocabulary, launchVocabulary, takeMarks, takeMarksFile, type VideoLocale, videoLocaleFor } from "./app.ts";
-import { conform, frameCount, frameTimes, gapsIn, longestHidden, revealTime, TAKE_FPS, videoInfo } from "./footage.ts";
+import {
+  type Band,
+  changeNear,
+  conform,
+  frameCount,
+  frameTimes,
+  gapsIn,
+  longestHidden,
+  revealTime,
+  TAKE_FPS,
+  videoInfo,
+} from "./footage.ts";
 import { REPO } from "./paths.ts";
-import { type Deck, StudioError } from "./repo.ts";
+import { pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
+import { type Deck, localesIn, StudioError } from "./repo.ts";
 import {
   container,
   isRunning,
@@ -27,6 +48,7 @@ import {
   reboot,
   type Recording,
   release,
+  settle,
   type Simulator,
   simulatorFor,
   startRecording,
@@ -36,6 +58,21 @@ import {
 /** The Debug build, where the build command in `appProblem` leaves it. */
 export const DEFAULT_APP = path.join(REPO, "build", "takes", "Build", "Products", "Debug-iphonesimulator", "Pixfin.app");
 
+/**
+ * How many times a take is recorded before the run fails on it. Five, since a take can come out
+ * late (14 of the iPhone's 45 tank takes did in October 2026, and one landed on its fourth
+ * attempt): at that rate five late attempts in a row are about three in a thousand, where three
+ * were three in a hundred.
+ */
+export const DEFAULT_ATTEMPTS = 5;
+
+/**
+ * How far, in frames, a take's stage-up mark may sit from the frame its day line changes in. On
+ * time a mark lands within 0.75 of a frame of it; the late takes of October 2026 landed 2.3 to 5.1
+ * frames after.
+ */
+const MARK_TOLERANCE = 1.5;
+
 export type RecordOptions = {
   readonly locales: readonly string[];
   readonly decks: readonly Deck[];
@@ -43,7 +80,12 @@ export type RecordOptions = {
   readonly app: string;
   /** The takes root: <locale>/<deck>/<take>.mp4 and .json. */
   readonly out: string;
-  /** How many times a take is recorded before a stall in it fails the run. */
+  /**
+   * The screenshot captures' root: <locale>/<deck>/NN_Name.json, whose regions say where the
+   * tank draws its day line, which a take's marks are checked against.
+   */
+  readonly captures: string;
+  /** How many times a take is recorded before a stall in it, or its marks landing off, fails the run. */
   readonly attempts: number;
 };
 
@@ -128,7 +170,7 @@ function launchArguments(take: Take, timeScale: number, locale: VideoLocale): st
 }
 
 export async function record(options: RecordOptions) {
-  const { locales, out, attempts } = options;
+  const { locales, out, captures, attempts } = options;
   const app = path.resolve(options.app);
   const problem = appProblem(app);
   if (problem) throw new StudioError(problem);
@@ -152,10 +194,18 @@ export async function record(options: RecordOptions) {
   for (const deck of decks) {
     const simulator = simulatorFor(deck);
     const readying = Date.now();
-    const { bootedHere } = await prepare(simulator, app, bundleID);
-    console.log(`\n${deck.name}: ${simulator.name}, ${deck.preview?.timeScale}x slower (ready in ${seconds(readying)} s)`);
+    console.log(`\n${deck.name}: ${simulator.name}, ${deck.preview?.timeScale}x slower`);
+    const { bootedHere } = await prepare(simulator, app, bundleID, (line) => console.log(`  ${line}`));
+    console.log(`  ready in ${seconds(readying)} s`);
     try {
       for (const locale of locales) {
+        const dayLine = dayLineRegions(captures, locale, deck);
+        if (dayLine === null) {
+          console.log(
+            `  ! ${locale}/${deck.name}: no capture under ${shown(captures)} measures the tank's day line, so its takes' marks ` +
+              `aren't checked against their pictures. \`fastlane screenshots\` captures it.`,
+          );
+        }
         for (const take of takes) {
           written.push(
             await recordTake({
@@ -166,6 +216,7 @@ export async function record(options: RecordOptions) {
               videoLocale: videoLocales.get(locale) as VideoLocale,
               take,
               out,
+              dayLine,
               attempts,
             }),
           );
@@ -186,12 +237,69 @@ type TakeJob = {
   readonly videoLocale: VideoLocale;
   readonly take: Take;
   readonly out: string;
+  /** Where the tank draws its day line, as the screenshot suite measured it; null to leave the marks unchecked. */
+  readonly dayLine: Regions | null;
   readonly attempts: number;
 };
 
-/** Records one take until it has no stall, or fails the run once it has had its attempts. */
+/**
+ * The regions file of a capture of the tank in `deck`, which says where its day line is: from the
+ * take's own locale if it has one, any other locale's otherwise, since only the words differ. Null
+ * when no capture on disk has measured it.
+ */
+export function dayLineRegions(captures: string, locale: string, deck: Deck): Regions | null {
+  const locales = [locale, ...localesIn(captures).filter((other) => other !== locale)];
+  for (const name of locales) {
+    const folder = path.join(captures, name, deck.name);
+    if (!existsSync(folder)) continue;
+    for (const file of readdirSync(folder).filter((entry) => /^\d{2}_[^/]+\.json$/.test(entry)).sort()) {
+      try {
+        const regions = readRegions(path.join(folder, file));
+        if (regions.regions.dayLine !== undefined) return regions;
+      } catch (error) {
+        if (!(error instanceof StudioError)) throw error;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Where to look for a take's day line taking its new stage, in the take's pixels: the line as
+ * measured, a few points round it, twice its width to the right, since a stage's name can be
+ * longer than the one the capture shows, and a second line down, for a language that wraps it.
+ * Its left half holds the "Day N" the stage-up leaves alone; the rest is water.
+ */
+export function dayLineBand(regions: Regions, size: PixelSize): Band {
+  const line = regions.regions.dayLine;
+  if (line === undefined) throw new StudioError(`${regions.file} has no day line`);
+  const scale = pixelsPerPoint(regions, size);
+  const left = Math.max(0, line.x - 4);
+  const right = Math.min(regions.screen.width, line.x + 2 * line.width);
+  const top = Math.max(0, line.y - 4);
+  const bottom = Math.min(regions.screen.height, line.y + 2 * line.height + 4);
+  return { x: left * scale, y: top * scale, width: (right - left) * scale, height: (bottom - top) * scale };
+}
+
+/**
+ * How far, in frames, a take's marks land from what they mark: its stage-up mark against the frame
+ * its day line takes the new stage in, positive when the mark comes after it. Null when the take
+ * has no stage-up, and a string saying so when its day line can't be seen changing.
+ */
+export function markOffset(take: string, marks: readonly TakeMoment[], band: Band): number | string | null {
+  const stageUp = marks.find((moment) => moment.mark === "stageUp");
+  if (stageUp === undefined) return null;
+  const seen = changeNear(take, stageUp.time, band);
+  if (seen === null) return `nothing changes where the day line is around its stage-up mark, at ${stageUp.time.toFixed(2)} s`;
+  return stageUp.time * TAKE_FPS - seen.frame;
+}
+
+/**
+ * Records one take until it has no stall and its marks land on what they mark, or fails the run
+ * once it has had its attempts.
+ */
 async function recordTake(job: TakeJob): Promise<string> {
-  const { simulator, bundleID, deck, locale, videoLocale, take, out, attempts } = job;
+  const { simulator, bundleID, deck, locale, videoLocale, take, out, dayLine, attempts } = job;
   const factor = deck.preview?.timeScale as number;
   const label = `${locale}/${deck.name}/${take.name}`;
   const folder = path.join(out, locale, deck.name);
@@ -215,6 +323,7 @@ async function recordTake(job: TakeJob): Promise<string> {
       // Whatever held the screen lets go of it when the simulator shuts down.
       note(`${label}: ${(error as Error).message}. Booting ${simulator.name} again`);
       reboot(simulator);
+      await settle(note);
       recording = await startRecording(simulator, raw, note);
     }
     let document: MarksDocument;
@@ -302,6 +411,30 @@ async function recordTake(job: TakeJob): Promise<string> {
         ...(mark.detail !== undefined ? { detail: mark.detail } : {}),
       }))
       .filter((moment) => moment.time <= length);
+
+    // The marks against the picture: a take whose clap came down late on screen has every mark
+    // the same few frames after its moment, which no gap shows.
+    let offset: number | string | null = null;
+    if (dayLine !== null) {
+      offset = markOffset(pending, moments, dayLineBand(dayLine, [info.width, info.height]));
+      if (offset !== null && (typeof offset === "string" || Math.abs(offset) > MARK_TOLERANCE)) {
+        const what =
+          typeof offset === "string"
+            ? offset
+            : `its marks land ${Math.abs(offset).toFixed(1)} frames ${offset > 0 ? "after" : "before"} what they mark on screen ` +
+              `(more than ${MARK_TOLERANCE})`;
+        rmSync(pending, { force: true });
+        if (attempt < attempts) {
+          note(`${label}: ${what}. Recording again`);
+          rmSync(recording.file, { force: true });
+          continue;
+        }
+        throw new StudioError(
+          `${label}: every one of ${attempts} attempts failed; in the last, ${what}. Kept ${shown(recording.file)}.`,
+        );
+      }
+    }
+
     const result: RecordedTake = {
       take: take.name,
       locale,
@@ -315,9 +448,12 @@ async function recordTake(job: TakeJob): Promise<string> {
     renameSync(pending, video);
     writeFileSync(path.join(folder, `${take.name}.json`), `${JSON.stringify(result, null, 2)}\n`);
     rmSync(recording.file, { force: true });
+    // Signed to a tenth of a frame, and a plain 0.0 under half a tenth rather than "-0.0".
+    const signed = (frames: number) => (Math.abs(frames) < 0.05 ? "0.0" : `${frames > 0 ? "+" : ""}${frames.toFixed(1)}`);
+    const onTime = typeof offset === "number" ? `; marks ${signed(offset)} frames from the picture` : "";
     note(
       `${label}: ${length.toFixed(2)} s, ${moments.map((moment) => `${moment.mark} ${moment.time.toFixed(2)}`).join(", ")}; ` +
-        `longest gap ${Math.round(longest.length)} ms at ${longest.at.toFixed(2)} s, of the ${Math.round(hidden)} ${factor}x hides` +
+        `longest gap ${Math.round(longest.length)} ms at ${longest.at.toFixed(2)} s, of the ${Math.round(hidden)} ${factor}x hides${onTime}` +
         ` (recorded in ${recorded} s, conformed in ${seconds(conforming)} s${attempt > 1 ? `, attempt ${attempt}` : ""})`,
     );
     return video;

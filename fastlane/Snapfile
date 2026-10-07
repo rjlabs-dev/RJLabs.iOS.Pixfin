@@ -2,6 +2,9 @@
 #
 #   fastlane screenshots
 #
+# The capture step of the lane, which then records the App Preview's takes and renders the
+# screenshot decks and the previews through the studio in marketing/studio (the Fastfile has it).
+#
 # Captures on iPhone 18 Pro Max (6.9") + iPad Pro 13-inch (M5) (13"), both on iOS 27.0 - Apple's
 # two required App Store display sizes, since Pixfin ships iPad - across all nine shipped
 # localizations, in Dark (dark_mode below). snapshot runs the whole ScreenshotUITests suite once
@@ -22,9 +25,10 @@
 # fastlane/water/<deck>/01_Walk.png. The studio in marketing/studio draws the screenshots from
 # all of it.
 #
-# Six ScreenshotUITests functions run per pass. Five seed a deterministic state via a
+# Eight ScreenshotUITests functions run per pass. Seven seed a deterministic state via a
 # `screenshot*` launch flag (see AppLaunch.seedScreenshotStateIfRequested) and call snapshot(...):
-# 01_Walk, 02_Collect, 03_GrowUp, 04_Plan and 05_NoStreaks.
+# 01_Walk, 02_Collect, 03_GrowUp, 04_Plan, 05_NoStreaks, 06_Glance and 07_Facts, three of them
+# capturing a second screen too (03, 06 and 07).
 #
 # The last is the **watch deck** - 08_WatchGlance. watchOS has no XCUITest, so it renders one real
 # watch page inside a real watch point canvas on the phone (WatchShowcaseView) and the lane crops
@@ -55,12 +59,12 @@ devices([
   "iPad Pro 13-inch (M5)", # 13"  - required iPad display
 ])
 # All nine shipped localizations. snapshot runs the whole suite once per (device, language), so
-# this is 9 x 2 x 6 = 108 captures from 18 xcodebuild passes, landing as 99 files (5 iPhone +
-# 5 iPad + 1 watch per language, the iPhone's watch copy being discarded), plus 03_GrowUp's second
-# screen in each language and the water, once a device - and note number_of_retries(0) below
-# means one failure ends the lane. Frames already collected stay on disk, but
-# organize_screenshots! only runs after capture_screenshots returns, so a lane that dies mid-run
-# leaves them flat and device-prefixed.
+# this is 9 x 2 x 8 = 144 captures from 18 xcodebuild passes, landing as 135 files (7 iPhone +
+# 7 iPad + 1 watch per language, the iPhone's watch copy being discarded), plus three frames'
+# second screens in each deck and language, each frame's regions, and the water, once a device -
+# and note number_of_retries(0) below means one failure ends the lane. Frames already collected
+# stay on disk, but organize_screenshots! only runs after capture_screenshots returns, so a lane
+# that dies mid-run leaves them flat and device-prefixed.
 #
 # **These are App Store Connect locale codes, deliberately, and the bare ones are not oversights.**
 # ASC names some localizations with a region and some without (it, ja, zh-Hans, zh-Hant), and the
@@ -108,7 +112,7 @@ clear_previous_screenshots(true)
 # giving up, doubling the time to a red result. 0 = fail fast on the first error.
 number_of_retries(0)
 
-# One simulator at a time keeps the seeded App-Group state deterministic across the six tests.
+# One simulator at a time keeps the seeded App-Group state deterministic across the eight tests.
 concurrent_simulators(false)
 
 # Run WITH the Simulator GUI. snapshot defaults to headless (headless: true) and never opens the

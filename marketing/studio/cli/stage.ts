@@ -44,6 +44,8 @@ export type StageOptions = {
   readonly locales: readonly string[];
   readonly decks: readonly Deck[];
   readonly frameQueries: readonly string[] | null;
+  /** Leave the previews out: everything else `frameQueries` names (all of it when null). */
+  readonly skipPreview?: boolean;
   /** The captures root: <locale>/<deck>/NN_Name.png. The water is beside it (see paths.ts). */
   readonly captures: string;
   /** The takes root: <locale>/<deck>/<take>.mp4, with its marks in <take>.json. */
@@ -115,7 +117,11 @@ export function stage(options: StageOptions): Stage {
     }
   }
   checkFrameQueries(frameQueries ? [...frameQueries] : null, nameable);
-  const wantsPreview = frameQueries === null || frameQueries.some((query) => frameMatches(query, PREVIEW_ASSET));
+  const namesPreview = frameQueries === null || frameQueries.some((query) => frameMatches(query, PREVIEW_ASSET));
+  if (options.skipPreview && frameQueries !== null && frameQueries.every((query) => frameMatches(query, PREVIEW_ASSET))) {
+    throw new StudioError("--frame names only the preview, which --skip-preview leaves out.");
+  }
+  const wantsPreview = namesPreview && options.skipPreview !== true;
   const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !frameMatches(query, PREVIEW_ASSET));
 
   // The timeline's own mistakes stop every preview, in every locale: report them once.

@@ -34,8 +34,10 @@ import WatchUI
 /// scale would show as a black seam.
 ///
 /// `canvas` and `outputPixelSize` (below) are mirrored in the Fastfile's
-/// `WATCH_CANVAS_PT` / `WATCH_OUTPUT_PX`. Keep the two in sync - the crop is
-/// arithmetic over those numbers, so a change here silently mis-crops there.
+/// `WATCH_CANVAS_PT` and in the watch deck's store size in the studio's device
+/// table (`marketing/studio/devices.json`), which the Fastfile reads. Keep them in
+/// sync - the crop is arithmetic over those numbers, so a change here silently
+/// mis-crops there.
 public struct WatchShowcaseView: View {
 
     /// Which of the watch app's pages this frame shows. The raw values are the
@@ -124,7 +126,8 @@ public struct WatchShowcaseView: View {
     public static let canvas = CGSize(width: 211, height: 257)
 
     /// The exact size App Store Connect wants a watch screenshot at. Mirrored in
-    /// the Fastfile as `WATCH_OUTPUT_PX`.
+    /// the studio's device table (`marketing/studio/devices.json`) as the watch
+    /// deck's store size, which the Fastfile crops to.
     ///
     /// The capture device renders `canvas` at its own scale, so the crop the lane
     /// takes is `canvas × displayScale`. It crops the **2× iPad** pass for that

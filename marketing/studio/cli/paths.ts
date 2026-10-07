@@ -47,7 +47,13 @@ export const AUDIO = path.join(STUDIO, "audio");
 export const ENTRY = path.join(STUDIO, "src", "index.ts");
 /** Staging folders: one for Remotion Studio, one per render. Regenerable and ignored. */
 export const STAGE = path.join(STUDIO, ".stage");
-/** Where renders land until fastlane renders into marketing/ itself. Regenerable and ignored. */
-export const OUT = path.join(STUDIO, "out");
-/** Where the previews land, likewise: <locale>/<set>-01_Preview.mp4. */
-export const PREVIEWS_OUT = path.join(OUT, "previews");
+/**
+ * Where the screenshots land, <locale>/<deck>/NN_Name.png: the decks `fastlane metadata` uploads.
+ * Regenerable and ignored.
+ */
+export const OUT = path.join(REPO, "marketing", "screenshots");
+/**
+ * Where the previews land, <locale>/<set>-01_Preview.mp4, with the cue sheet their sound is made to
+ * beside the locales: the previews `fastlane metadata` uploads. Regenerable and ignored.
+ */
+export const PREVIEWS_OUT = path.join(REPO, "marketing", "previews");
