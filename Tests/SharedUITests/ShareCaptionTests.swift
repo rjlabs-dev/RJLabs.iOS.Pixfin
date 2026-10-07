@@ -205,7 +205,7 @@ struct ShareCaptionTests {
     static let planData = ProgressShareData(
         goal: 5_300,
         rise: 1_200,
-        bar: .init(start: 4_800, target: 8_000, fraction: 0.15625),
+        bar: .fromStart(start: 4_800, target: 8_000, fraction: 0.15625),
         goalsMet: .init(
             count: 7,
             // Monday to Wednesday met, Thursday - today - 60% of the way, and three days to come.

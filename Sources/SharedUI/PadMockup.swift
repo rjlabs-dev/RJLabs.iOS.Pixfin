@@ -88,9 +88,12 @@ public enum PadMockupGeometry {
         let length: CGFloat
     }
 
-    /// The top button, its far end 73 pt in from the body's right side.
+    /// The top button, its far end 75 pt in from the body's right side, clear of the corner's
+    /// curve. The Simulator's bezel sets the button's picture 74 pt in from that side, and the
+    /// picture keeps a 1 pt shadow around the button, so the button itself ends a point further
+    /// in: the point the volume buttons below gain too, their pictures set 100 and 163 pt down.
     static let topButtons = [
-        EdgeButton(centre: body.width - 73 - 61 / 2, length: 61),
+        EdgeButton(centre: body.width - 75 - 61 / 2, length: 61),
     ]
 
     /// The volume buttons, on the right side near the top.

@@ -415,7 +415,7 @@ struct OnboardingConceptCarouselTests {
         #expect(gallery.speciesCollected == gallery.speciesTotal)
         #expect(gallery.habitatTotal == SpeciesTheme.allCases.count)
         #expect(gallery.habitatsComplete == gallery.habitatTotal)
-        #expect(gallery.sections.allSatisfy(\.isComplete))
+        #expect(gallery.sections.allSatisfy { $0.isComplete })
     }
 
     /// The reader came back to a few species - the three Freshwater fish and the angelfish - and the

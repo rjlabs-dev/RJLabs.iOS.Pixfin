@@ -832,7 +832,7 @@ struct ProgressFeatureTests {
             .progressSummary(ProgressShareData(
                 goal: 6_500,
                 rise: 1_700,
-                bar: .init(start: 4_800, target: 8_000, fraction: 0.53125),
+                bar: .fromStart(start: 4_800, target: 8_000, fraction: 0.53125),
                 goalsMet: .init(
                     count: 7,
                     week: goalsMet.week.map {
@@ -883,7 +883,7 @@ struct ProgressFeatureTests {
         #expect(await sharer.shared == [
             .progressSummary(ProgressShareData(
                 goal: 4_800,
-                bar: .init(start: 4_800, target: 8_000, fraction: 0)
+                bar: .fromStart(start: 4_800, target: 8_000, fraction: 0)
             )),
         ])
         #expect(await recorder.commands == [

@@ -15,7 +15,7 @@ import Testing
 @MainActor
 struct HealthAccessGuideStepsTests {
 
-    private typealias Picture = HealthAccessGuideSheet.Picture
+    typealias Picture = HealthAccessGuideSheet.Picture
 
     // MARK: The device
 

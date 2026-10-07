@@ -16,7 +16,7 @@ import Testing
 struct WidgetGuideStepsTests {
 
     private typealias Place = WidgetGuide.Place
-    private typealias Picture = WidgetGuide.Place.Picture
+    typealias Picture = WidgetGuide.Place.Picture
 
     // MARK: The device
 
