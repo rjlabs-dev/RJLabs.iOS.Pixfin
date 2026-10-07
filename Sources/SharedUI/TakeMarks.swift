@@ -31,6 +31,10 @@ public enum TakeMark: String, Sendable {
     /// The Gallery starting to scroll by itself (`VideoShot.galleryScroll`): the first frame it
     /// moves.
     case scroll
+
+    /// The onboarding plan page's line starting to climb toward 8,000 a day (`VideoShot.plan`):
+    /// the first frame of its drawing.
+    case planLine
 }
 
 /// The marks a take is cut on, written into the app's own container while the studio's take

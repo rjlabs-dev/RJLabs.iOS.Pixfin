@@ -32,6 +32,8 @@ import UIKit
 ///   `update(_:)` divides the frame's timestamp by the factor for the motion it drives; an
 ///   emitter ignores both, so each one a take shows is dilated (`SKEmitterNode.dilate(by:)`).
 /// - **The weather** reads `WeatherClock`, which counts slowed time.
+/// - **The onboarding plan page's line**, the one page of the tour a take shows, divides the
+///   time since it started by the factor (`OnboardingPlanDrawing.timeScale`).
 ///
 /// What no take shows is left at real time: the onboarding tour's and the paywall's
 /// creatures (`CreatureShowcaseScene`, the carousel's crackle), and the content of every sheet

@@ -229,7 +229,8 @@ export async function render(options: RenderOptions) {
  * byte, as from 709 to 709) and tags the frames sRGB.
  *
  * And pins the H.264 profile and level App Store Connect names, High at 4.0, where x264 would
- * otherwise pick its own: on the encode, whichever step does it.
+ * otherwise pick its own, and makes the rate constant (`nal-hrd=cbr`): on the encode, whichever
+ * step does it.
  */
 const appStoreEncode: FfmpegOverrideFn = ({ args }) => {
   const result = args.map((arg) =>
@@ -241,7 +242,15 @@ const appStoreEncode: FfmpegOverrideFn = ({ args }) => {
     if (result[index] === "-color_trc:v") result[index + 1] = "iec61966-2-1";
   }
   const codec = result.findIndex((arg, index) => arg === "-c:v" && result[index + 1] === "libx264");
-  if (codec >= 0) result.splice(codec + 2, 0, "-profile:v", "high", "-level:v", "4.0");
+  if (codec >= 0) {
+    result.splice(codec + 2, 0, "-profile:v", "high", "-level:v", "4.0");
+    const params = result.indexOf("-x264-params");
+    if (params >= 0 && typeof result[params + 1] === "string") {
+      result[params + 1] = `${result[params + 1]}:nal-hrd=cbr`;
+    } else {
+      result.splice(codec + 2, 0, "-x264-params", "nal-hrd=cbr");
+    }
+  }
   return result;
 };
 
@@ -251,10 +260,12 @@ const appStoreEncode: FfmpegOverrideFn = ({ args }) => {
  * audio is laid under it, since App Store Connect refuses a preview with no audio track. Frames
  * are handed to the encoder as PNG, losslessly.
  *
- * The rate is a one-pass target, and x264 spends less than it is given on footage this calm: 11
- * Mbps came out at 10.1 on the iPhone and 9.9 on the iPad, 11.6 at 10.4 and 10.3. Asked for 11.8
- * and held to 12 at most, it lands inside Apple's 10 to 12; `previewProblems` fails a preview
- * that doesn't.
+ * **The rate is constant, 11 Mbps**, in the middle of Apple's 10 to 12: x264 in its constant-rate
+ * mode (`nal-hrd=cbr`, with the rate, its ceiling and a two-second buffer all at 11) pads calm
+ * stretches with filler rather than spending less. A one-pass target was used until 2026-10-07,
+ * and x264 spends less than it is given on calm footage: asked for 11.8 and held to 12, it landed
+ * near 10.5 - and at 9.5 once the plan page's still shot replaced the Gallery's scroll, twice in a
+ * row. `previewProblems` fails a preview outside 10 to 12.
  */
 const PREVIEW_ENCODE = {
   codec: "h264",
@@ -262,9 +273,9 @@ const PREVIEW_ENCODE = {
   pixelFormat: "yuv420p",
   colorSpace: "bt709",
   x264Preset: "slow",
-  videoBitrate: "11.8M",
-  encodingMaxRate: "12M",
-  encodingBufferSize: "24M",
+  videoBitrate: "11M",
+  encodingMaxRate: "11M",
+  encodingBufferSize: "22M",
   audioCodec: "aac",
   audioBitrate: "256k",
   enforceAudioTrack: true,

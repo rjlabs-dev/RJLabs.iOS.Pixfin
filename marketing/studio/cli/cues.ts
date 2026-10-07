@@ -1,7 +1,7 @@
 // The cue sheet: every moment of the preview its sound is made to, written beside the previews as
 // cue-sheet.txt, so the delivered track (cli/audio.ts) can be made to the frame. Each cut, every
 // moment a take marks while its shot plays it - a stage-up, the tank completing, the cheer, the
-// Gallery starting to scroll - the moments the timeline names that no take marks, such as today's
+// plan's line starting to climb - the moments the timeline names that no take marks, such as today's
 // ring closing, and the end; each moment a take marks with the app's own sound the timeline gives
 // its kind (`PREVIEW_MARK_SOUNDS`).
 //
@@ -187,6 +187,8 @@ function describe(moment: PreviewMoment): string {
           return "the cheer, a loop-the-loop";
         case "scroll":
           return "the Gallery starts scrolling";
+        case "planLine":
+          return "the plan's line starts to climb to 8,000";
         default:
           return moment.mark ?? "";
       }

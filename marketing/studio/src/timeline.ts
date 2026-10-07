@@ -78,7 +78,11 @@ export type PreviewCaptionCue = {
  *   was, so the change reads, and room for a mark that lands a few frames after the flourish
  *   starts (the frog's did, by six, so its ring is already showing). The firefly's would run into
  *   its tank completing, so it ends before.
- * - The Gallery starts 0.2 s before it starts scrolling itself, on its header: 12 of 32.
+ * - The plan page starts half a second before its line starts to climb, on "Your plan: 4,800
+ *   steps a day" over an empty chart: the line reaches 8,000 at 17.6, its end pops, and the
+ *   finished chart holds for a second before the cut. A longer start was an empty chart for two
+ *   seconds; the take leaves the dated words under the chart undrawn, so nothing has to be cut
+ *   away before.
  * - The finished tank closes the preview from seven seconds after it completed, when the
  *   celebration has settled into the calm tank.
  */
@@ -94,7 +98,7 @@ export const PREVIEW_SHOTS: readonly PreviewShot[] = [
     from: { mark: "stageUp", offset: -0.2 },
     endsBefore: { mark: "complete", offset: -0.1 },
   },
-  { name: "gallery", take: "gallery-12", at: 15.6, from: { mark: "scroll", offset: -0.2 } },
+  { name: "plan", take: "onboarding-plan", at: 15.6, from: { mark: "planLine", offset: -0.5 } },
   { name: "finished", take: "bubbles-complete", at: 19.2, from: { mark: "complete", offset: 7 } },
 ];
 
@@ -141,7 +145,7 @@ export const PREVIEW_TEMPO = 100;
 /**
  * The captions, in the order they show. "It grew up." leaves before "Tank complete!" comes in
  * under it, since the finished screen's header sits where the growing tank's caption does. The
- * Gallery carries none: its header says 12 of 32.
+ * plan page carries none: its title says "Your plan" and the line under it "your usual".
  */
 export const PREVIEW_CAPTION_CUES: readonly PreviewCaptionCue[] = [
   { caption: "walked", from: { at: 0 }, to: { shot: "walk", mark: "stageUp" }, place: "tank" },

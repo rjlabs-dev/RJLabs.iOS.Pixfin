@@ -338,7 +338,7 @@ export type PreviewMoment = {
 /**
  * Every moment of a cut the sound is made to, in the preview's order: each cut, every moment a
  * shot's take marks while the shot plays it (a stage-up, the tank completing, the cheer, the
- * Gallery scrolling), each moment the timeline names that no take marks, and the end.
+ * plan's line climbing), each moment the timeline names that no take marks, and the end.
  */
 export function previewMoments(cut: Cut): PreviewMoment[] {
   const moments: PreviewMoment[] = [];

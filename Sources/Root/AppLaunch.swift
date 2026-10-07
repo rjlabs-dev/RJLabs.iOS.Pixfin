@@ -711,6 +711,13 @@ public enum AppLaunch {
         // app in a video about it.
         Shared(wrappedValue: false, .soundEnabled).withLock { $0 = true }
 
+        // The plan page's shot runs no tank either: it seeds the answers and the week the tour's
+        // plan page reads, and the take opens the tour on that page.
+        if shot == .plan {
+            seedPlanTake(now: Date(), calendar: .current)
+            return
+        }
+
         // The Gallery's shot runs no tank: its take pairs it with `screenshotCollect`, the
         // collection the second screenshot shows, and the app opens on the Gallery and scrolls
         // it (`AppFeature.State`, `GalleryListView`).
@@ -792,7 +799,7 @@ public enum AppLaunch {
             seededSteps = walk.tankBefore
             climbTarget = walk.tankAfter
             goalWalk = walk
-        case .galleryScroll:
+        case .galleryScroll, .plan:
             return
         }
 
@@ -943,6 +950,43 @@ public enum AppLaunch {
             return walks
         }
     }
+
+    /// The plan page's take (`VideoShot.plan`): the tour's answers for Bubbles the betta, chosen
+    /// in the freshwater-drift tank the carousel draws a betta in - the water the tour draws
+    /// behind its pages, and Bubbles' water everywhere else in the preview - and a week of
+    /// walking that averages 4,300 a day, dated evening by evening, which sets a plan of 4,800.
+    /// The tour reads that week as it opens on the page (`OnboardingFeature`'s `.onLoad`), where
+    /// the loader before it would have.
+    ///
+    /// No walk time, so the page's answers name no reminder, and nothing today: the plan reads
+    /// the seven days before it.
+    private static func seedPlanTake(now: Date, calendar: Calendar) {
+        Shared(wrappedValue: OnboardingProfile(), .onboardingProfile).withLock {
+            $0 = OnboardingProfile(
+                companionSpeciesID: "betta",
+                companionJourneyID: BundledJourneyRepository.JourneyID.freshwaterDrift,
+                companionName: VideoShot.creatureName(for: "betta") ?? "Bubbles",
+                goals: [.energy, .habit],
+                activity: .someWalking,
+                obstacles: [.forget, .motivation]
+            )
+        }
+        // Around the average, as a real week is: the shape sums to nothing.
+        let shape = [-620, 410, 180, -350, 760, -90, -290]
+        let today = calendar.startOfDay(for: now)
+        let walks: [(date: Date, count: Int)] = shape.enumerated().compactMap { index, offset in
+            guard
+                let day = calendar.date(byAdding: .day, value: -(shape.count - index), to: today),
+                let evening = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: day)
+            else { return nil }
+            return (date: evening, count: planTakeUsualSteps + offset)
+        }
+        MockHealthKitService.setWalks(walks)
+    }
+
+    /// What the plan take's week averages a day: the 4,300 the curated history walks before its
+    /// plan starts, so the plan the page draws is the one 04_Plan's starts from.
+    private static let planTakeUsualSteps = 4_300
 
     /// Wipe every persisted `@Shared` slice back to its DEBUG default so no state survives from a
     /// prior XCUITest run. Mirrors the `default:` of each key in `SharedKeys.swift`. The in-memory

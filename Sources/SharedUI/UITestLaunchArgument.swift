@@ -423,7 +423,8 @@ public enum ScreenshotWater: String, CaseIterable, Sendable {
 /// is a seeded starting state, not a take - one shot can feed several takes with different
 /// overrides, so there is deliberately no `index` here. Three seat a live first tank whose steps
 /// the DEBUG HealthKit mock counts up on camera: there is no tap in any of them, because walking
-/// is the only thing that grows a creature now. The fourth seats nothing and scrolls the Gallery.
+/// is the only thing that grows a creature now. The fourth seats nothing and scrolls the Gallery,
+/// and the fifth opens the onboarding tour on its plan page, whose line draws itself in.
 public enum VideoShot: String, CaseIterable, Sendable {
 
     /// A walk crosses one growth segment and the creature morphs. Seeds the steps just short of
@@ -460,13 +461,22 @@ public enum VideoShot: String, CaseIterable, Sendable {
     /// shows - and runs no tank.
     case galleryScroll = "gallery-scroll"
 
+    /// The onboarding tour's plan page, for the App Store preview: Bubbles the betta's plan,
+    /// "Your plan: 4,800 steps a day" over a usual 4,300, its line holding for `planLineHold`
+    /// seconds of the take and then climbing to 8,000 a day (`TakeMark.planLine`), with the words
+    /// under the chart, which name a date, left undrawn (`OnboardingPlanLine.showsWords`). Seeds the
+    /// tour's answers and a dated week of walking that averages 4,300, which sets that plan - the
+    /// plan 04_Plan's Progress tab shows six weeks on - and runs no tank. The take opens the tour
+    /// on the page with `UITestLaunchValue.onboardingPage` and leaves `completeOnboarding` off.
+    case plan = "plan"
+
     /// The shot this launch names, if any.
     public static var launched: VideoShot? {
         UITestLaunchValue.videoShot.stringValue.flatMap(VideoShot.init(rawValue:))
     }
 
-    /// Whether the shot seats a running tank: all but the Gallery's.
-    public var seatsTank: Bool { self != .galleryScroll }
+    /// Whether the shot seats a running tank: all but the Gallery's and the plan page's.
+    public var seatsTank: Bool { self != .galleryScroll && self != .plan }
 
     /// Whether the day's goal is cheered on camera. Only `stepsGoal`'s walk meets it while the
     /// take runs. Every other tank shot reads the curated week, whose today is over its goal
@@ -482,6 +492,11 @@ public enum VideoShot: String, CaseIterable, Sendable {
     /// say how many there are, slow enough to see which are raised and which are still to raise.
     /// An iPad's eight columns put the whole collection on one screen, and its scroll is short.
     public static let galleryScrollSeconds: Double = 6
+
+    /// Seconds of the plan page's take before its line starts to climb, counted from the clap
+    /// coming down: room for the preview's shot to start on the page at rest, which it does half
+    /// a second before the line moves. The line arrives a second and a half after it starts.
+    public static let planLineHold: Double = 2
 
     /// The creature's on-screen name for a given species, used by the seeded tanks so the
     /// completion card reads as somebody's pet rather than a label.

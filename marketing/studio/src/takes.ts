@@ -28,16 +28,22 @@ export type Take = {
 };
 
 /**
- * What every take launches with: a UI-test run, past the onboarding tour, premium - the takes
- * star premium creatures, and a launch that isn't opens on the hard paywall - and recorded, so it
- * opens on the clap and writes its marks.
+ * What every take launches with: a UI-test run, premium - the takes star premium creatures, and
+ * a launch past the tour that isn't opens on the hard paywall - and recorded, so it opens on the
+ * clap and writes its marks.
  */
 export const TAKE_LAUNCH: Readonly<Record<string, string>> = {
   "uitest-run": "YES",
-  "uitest-complete-onboarding": "YES",
   "uitest-premium-entitlement": "YES",
   "uitest-record-take": "YES",
 };
+
+/**
+ * What a take in the app past the onboarding tour launches with: every take but the plan page's,
+ * which opens the tour. Not part of `TAKE_LAUNCH` because a flag can't be switched off again: the
+ * app reads a flag's presence as on, whatever value follows it.
+ */
+const PAST_THE_TOUR = { "uitest-complete-onboarding": "YES" } as const;
 
 /**
  * What a take's walk launches with: two seconds of the take from the launch before it arrives,
@@ -55,7 +61,7 @@ export const TAKES: readonly Take[] = [
     // complete!" lands. The preview opens on its climb and ends on its finished tank, so it runs
     // on well past the completion.
     name: "bubbles-complete",
-    launch: { "uitest-video-shot": "steps-completion", "uitest-video-species": "betta", ...WALK_AT_ONCE },
+    launch: { ...PAST_THE_TOUR, "uitest-video-shot": "steps-completion", "uitest-video-species": "betta", ...WALK_AT_ONCE },
     until: { mark: "complete", after: 12 },
   },
   {
@@ -65,6 +71,7 @@ export const TAKES: readonly Take[] = [
     // shot places both crossings along the climb, so it needs one (`VideoShot.stepsGoal`).
     name: "bubbles-day3",
     launch: {
+      ...PAST_THE_TOUR,
       "uitest-video-shot": "steps-goal",
       "uitest-video-species": "betta",
       "uitest-video-hold": "2",
@@ -79,14 +86,14 @@ export const TAKES: readonly Take[] = [
     // Amazon's flooded forest. The frog's last line short of grown, which a morph shot aims at;
     // its walk goes on past the line, so the bar moves again once the flourish has played.
     name: "stage-up-poison-frog",
-    launch: { "uitest-video-shot": "steps-morph", "uitest-video-species": "poison-frog", ...WALK_AT_ONCE },
+    launch: { ...PAST_THE_TOUR, "uitest-video-shot": "steps-morph", "uitest-video-species": "poison-frog", ...WALK_AT_ONCE },
     until: { mark: "stageUp", after: 3 },
   },
   {
     // Juvenile to sub-adult: a clear squid turning red, over the deep sea's navy descent. Its
     // last line short of grown too.
     name: "stage-up-giant-squid",
-    launch: { "uitest-video-shot": "steps-morph", "uitest-video-species": "giant-squid", ...WALK_AT_ONCE },
+    launch: { ...PAST_THE_TOUR, "uitest-video-shot": "steps-morph", "uitest-video-species": "giant-squid", ...WALK_AT_ONCE },
     until: { mark: "stageUp", after: 3 },
   },
   {
@@ -95,6 +102,7 @@ export const TAKES: readonly Take[] = [
     // flourish starts.
     name: "stage-up-genji-firefly",
     launch: {
+      ...PAST_THE_TOUR,
       "uitest-video-shot": "steps-completion",
       "uitest-video-species": "genji-firefly",
       "uitest-video-journey": "firefly-dusk",
@@ -103,11 +111,14 @@ export const TAKES: readonly Take[] = [
     until: { mark: "stageUp", after: 3 },
   },
   {
-    // The Gallery at 12 of 32, scrolling itself from its header to its last row: a beat after the
-    // take starts, over six seconds (`VideoShot.galleryScrollSeconds`), and a second more.
-    name: "gallery-12",
-    launch: { "uitest-video-shot": "gallery-scroll", "uitest-screenshot-collect": "YES" },
-    until: { mark: "scroll", after: 7 },
+    // The onboarding tour's plan page, for Bubbles: "Your plan: 4,800 steps a day" over a usual
+    // 4,300, at rest for two seconds of the take (`VideoShot.planLineHold`), then the line
+    // climbing to 8,000 a day, its end popping a second and a half later. The words under the
+    // chart name a date, so the take leaves them undrawn. It opens the tour, so it carries no
+    // `PAST_THE_TOUR`.
+    name: "onboarding-plan",
+    launch: { "uitest-video-shot": "plan", "uitest-onboarding-page": "plan" },
+    until: { mark: "planLine", after: 4 },
   },
 ];
 

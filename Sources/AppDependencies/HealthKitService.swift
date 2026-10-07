@@ -711,14 +711,20 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// The rule behind `usesCuratedHistory`, split out so it can be tested against a defaults suite
     /// of its own rather than the process's, and without asking for the history process-wide.
     ///
-    /// Every video shot reads the curated week but `steps-goal` (`VideoShot.stepsGoal`), whose walk
-    /// meets today's goal on camera: its seed dates its own week and today's walk under the goal
-    /// (`setWalks(_:)`), and the curated week's today is over its goal from the start.
+    /// Every video shot reads the curated week but two, whose seeds date weeks of their own
+    /// (`setWalks(_:)`): `steps-goal` (`VideoShot.stepsGoal`), whose walk meets today's goal on
+    /// camera where the curated week's today is over its goal from the start, and `plan`
+    /// (`VideoShot.plan`), whose week sets the plan the curated history starts from rather than
+    /// the one it has risen to.
     static func usesCuratedHistory(requested: Bool, defaults: UserDefaults) -> Bool {
         requested
             || defaults.bool(forKey: "uitest-screenshot-progress")
-            || defaults.string(forKey: "uitest-video-shot").map { $0 != "steps-goal" } == true
+            || defaults.string(forKey: "uitest-video-shot").map { !ownWeekVideoShots.contains($0) } == true
     }
+
+    /// The video shots whose seeds date a week of their own: `VideoShot` raw values, which this
+    /// target can't import.
+    private static let ownWeekVideoShots: Set<String> = ["steps-goal", "plan"]
 
     #if DEBUG
     /// What the curated history's week before today averages a day: 5,900, which sets today's
