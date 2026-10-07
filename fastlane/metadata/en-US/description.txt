@@ -1,43 +1,30 @@
-Meet the fish that grows up when you take care of yourself.
+Walk more. Grow a companion.
 
-Pixfin is a cozy cartoon aquarium built around one simple idea: walk, and your creature explores its world; drink water, and it grows from a tiny hatchling into a fully-grown fish. No streaks to lose. No guilt. No "your pet died" - just a little companion that thrives when you do.
+Pixfin is a cozy step tracker with a tiny aquarium inside: a walking plan made for you, and a little creature that grows with every step.
 
-Every tank stars one creature you name and raise. Log a glass of water and it advances through real biological growth stages. Take a walk and it swims somewhere new, the whole scene shifting around it. When both are complete, your creature matures - and fills its slot in a gallery of all 32 species, where the fish, octopus, jellyfish, seahorse and more you haven't raised yet are already waiting.
+HOW IT WORKS
 
-GROW A CREATURE, NOT A NUMBER
-• Walk and drink water to grow a real aquatic creature through its natural life stages
-• Name every creature and watch it develop - coloration, fins, detail
-• Every species grows on its own real timeline - three stages for an octopus, seven for a moray eel
+1) Pick a creature and give it a name
 
-COLLECT ALL 32 SPECIES
-• Every species has a slot from day one, across five habitats - you always know what's left to raise
-• Raise the same species more than once and each creature keeps its own name, journey and history
-• Scrub back through any creature's growth stages, and see which days you walked and drank the most
+2) Answer a few questions to build your plan
 
-FREE FOREVER - NO CATCH
-• Home-screen widget, so your tank lives on your Home Screen
-• Apple Watch app + complications to log and glance from your wrist
-• iCloud sync across all your devices
-• No ads. No tracking. Ever.
+3) Walk - Pixfin reads your steps from Apple Health
 
-LEARN AS YOU GO
-• Every creature is a real species with accurate "did you know?" facts
-• Tap any creature to explore its habitat, behavior and biology
+YOUR PLAN
 
-CALM BY DESIGN
-• Missed a day? Nothing bad happens. Progress is always kept.
-• Gentle milestone notifications only - no nags, no shame
-• Beautiful in light and dark mode, built for iPhone and iPad
+Your daily goal starts a few minutes above your usual walk. Walk it, and it rises a little each week toward 8,000 steps a day, a target backed by research.
 
-PIXFIN PREMIUM (optional)
-Unlock the full experience with a subscription:
-• The full roster of 32 creatures - octopus, jellyfish, seahorse, moray eel, giant squid, koi, firefly, piranha, electric eel, pink river dolphin and more (29 premium species vs 3 free)
-• Four premium worlds: Tropical Reef, Deep Sea, Japan's Satoyama countryside and the Amazon River - 15 more scenes to swim through, from reef sunsets to blackwater nights
-• Unlimited gallery - keep every creature you ever raise
-• All five species encyclopedias
-• The Progress tab - a plan made for you, goals met, activity calendar, personal bests and more
+WHAT YOU GET
 
-Take a walk, drink some water, and watch something grow.
+- 32 real creatures to collect, from a goldfish to a pink river dolphin
+
+- Home Screen, Lock Screen and Apple Watch widgets
+
+- No streaks. Miss a day and you lose nothing.
+
+- Your steps are never shared. No ads, no tracking.
+
+Pixfin requires a subscription. Yearly starts with a 7-day free trial for new subscribers. Cancel anytime.
 
 Terms of Use: https://rjlabs.app/pixfin/v2/terms.html
 Privacy Policy: https://rjlabs.app/pixfin/v2/privacy.html
