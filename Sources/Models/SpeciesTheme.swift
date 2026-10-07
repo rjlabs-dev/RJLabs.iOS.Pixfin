@@ -1,15 +1,9 @@
 import Foundation
 
 /// The five biome families, in the order every theme-grouped surface renders
-/// them: the theme picker, the Encyclopedia's sections, the Gallery's
-/// collection sections and the paywall's gradient strip all iterate
-/// `allCases`, so they cannot disagree about the order.
-///
-/// **One surface names that order without iterating it.** The paywall's biomes
-/// sentence (`Paywall.Benefit.Themes.Body`) sits right beside the gradient strip
-/// as hand-written copy in all nine catalogs, so reordering the cases means
-/// rewriting it by hand. It has drifted once already, listing the biomes in
-/// release order next to bands in this one.
+/// them: the theme picker, the Encyclopedia's sections and the Gallery's
+/// collection sections all iterate `allCases`, so they cannot disagree about
+/// the order.
 ///
 /// **Declaration order is display order, and it is a merchandising decision
 /// rather than a shipping log.** The first four cases were declared in the
@@ -25,9 +19,9 @@ import Foundation
 /// piece of evidence pointing this way already is the Gallery, where Amazon
 /// out-tapped Deep Sea from an even deeper position.
 ///
-/// Read `paywall_viewed`'s `theme` before moving anything again - it is the
-/// first build to record which biome actually gated the user, which is a
-/// sharper question than which card got tapped.
+/// Read the picker's own `theme_picker_selected` taps before moving anything
+/// again. `paywall_viewed` recorded which biome gated the user only while the
+/// themes were locked, which ended with the hard paywall.
 ///
 /// **A new case appends to the end, which is the slot nobody taps.** Put it
 /// where it deserves to sit rather than where the diff is smallest.

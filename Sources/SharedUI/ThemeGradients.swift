@@ -130,14 +130,11 @@ extension SpeciesTheme {
 /// This is the same fix, for the same failure, that `CreatureRosterCard` makes
 /// for the Open Water stops it draws its own white labels over.
 ///
-/// Deliberately **not** used by two surfaces that also paint these stops:
-/// - `GalleryCell`, which draws them at 0.5 opacity over clear glass so the
-///   Gallery water scene reads through, and puts its caption *below* the tile
-///   rather than on it. Nothing white sits on that gradient.
-/// - the paywall's theme-band tile, where the bands are swatches with their
-///   label underneath.
-///
-/// Both want the ambient appearance, and neither has the contrast problem.
+/// Deliberately **not** used by `GalleryCell`, which also paints these stops:
+/// it draws them at 0.5 opacity over clear glass so the Gallery water scene
+/// reads through, and puts its caption *below* the tile rather than on it.
+/// Nothing white sits on that gradient, so it wants the ambient appearance and
+/// has no contrast problem.
 public struct ThemeBackdrop: View {
 
     private let theme: SpeciesTheme
