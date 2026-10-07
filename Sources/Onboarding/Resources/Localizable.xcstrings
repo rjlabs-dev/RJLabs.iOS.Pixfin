@@ -1040,7 +1040,7 @@
       }
     },
     "Onboarding.Building.Row.Pace" : {
-      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. One row on the checklist, which gets a check when it is done; the same words, with an ellipsis, are the line under the bar while the row is worked on (Onboarding.Building.Line %@). Every row is something the app really does, so keep it plain and never promise more. Write it as a short task label that reads right both beside a check and as the line under the bar: an activity (English 'Reading...', 'Finding...'), a noun ('Lecture de...') or an infinitive ('...lesen'), whichever your language uses for a progress step. At most three lines on a small iPhone. This row: working out how much the reader usually walks in a day, from the week just read (or, with no week to read, from how active they said their days are). Use the tour's word for 'usual' (Onboarding.Pace.Plan.Usual %@).",
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. One row on the checklist, which gets a check when it is done; the same words, with an ellipsis, are the line under the bar while the row is worked on (Onboarding.Building.Line %@). Every row is something the app really does, so keep it plain and never promise more. Write it as a short task label that reads right both beside a check and as the line under the bar: an activity (English 'Reading...', 'Finding...'), a noun ('Lecture de...') or an infinitive ('...lesen'), whichever your language uses for a progress step. At most three lines on a small iPhone. This row: working out how much the reader usually walks in a day, from the week just read (or, with no week to read, from how active they said their days are). Use the tour's word for 'usual' (Onboarding.Plan.Usual %@).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1340,7 +1340,7 @@
       }
     },
     "Onboarding.Building.Title %@" : {
-      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. Its title, above the bar. %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name, so it has no grammatical gender - nothing may agree with it. Say it without a possessive ending on the name where that would change the name or depend on how it ends (German adds an -s, French elides 'de' before a vowel): 'the plan for {name}' is fine. The plan is the reader's daily step plan, the word Onboarding.Pace.Plan uses. A no-break space (U+00A0) keeps the name with the word before it, or the word for the plan with the name, so neither is left alone on a line; in Japanese a line break splits the title where a phrase ends. Onboarding.Building.Title.NoName is the same title without a name.",
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. Its title, above the bar. %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name, so it has no grammatical gender - nothing may agree with it. Say it without a possessive ending on the name where that would change the name or depend on how it ends (German adds an -s, French elides 'de' before a vowel): 'the plan for {name}' is fine. The plan is the reader's daily step plan, the word Onboarding.Plan.Title %@ uses. A no-break space (U+00A0) keeps the name with the word before it, or the word for the plan with the name, so neither is left alone on a line; in Japanese a line break splits the title where a phrase ends. Onboarding.Building.Title.NoName is the same title without a name.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1400,7 +1400,7 @@
       }
     },
     "Onboarding.Building.Title.NoName" : {
-      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. Its title when the reader kept no name for their companion. The plan is the reader's daily step plan, the word Onboarding.Pace.Plan uses. Onboarding.Building.Title %@ is the same title with the companion's name. A no-break space (U+00A0) keeps the word for the plan with the word before it, so it is never left alone on a line.",
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. Its title when the reader kept no name for their companion. The plan is the reader's daily step plan, the word Onboarding.Plan.Title %@ uses. Onboarding.Building.Title %@ is the same title with the companion's name. A no-break space (U+00A0) keeps the word for the plan with the word before it, so it is never left alone on a line.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1880,7 +1880,7 @@
       }
     },
     "Onboarding.Commit.Line %@" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title, while the tank is empty or filling: holding the button fills the companion's tank. Use your platform's words for pressing and holding something on screen, and the tour's word for the tank (Onboarding.Building.Row.Tank %@). %@ is the companion's name, with no grammatical gender: say 'the tank' with the name the way the paywall's line for the companion's tank does (Paywall.TrialOffer.Line %@): 'das Becken für %@', 'l'aquarium pour %@', 'l'acquario di %@', 'el acuario de %@', 'o aquário de %@'. Where a word for 'held' would agree with something, let it agree with the button, never with the reader. In Japanese and Chinese, keep a space beside the name. Once the tank is full it becomes Onboarding.Commit.Done.Line %@. Onboarding.Commit.Line.NoName is the same line without a name.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title, while the tank is empty or filling: holding the button fills the companion's tank. Use your platform's words for pressing and holding something on screen, and the tour's word for the tank (Onboarding.Building.Row.Tank %@). %@ is the companion's name, with no grammatical gender: say 'the tank' with the name this way: 'das Becken für %@', 'l'aquarium pour %@', 'l'acquario di %@', 'el acuario de %@', 'o aquário de %@'. Where a word for 'held' would agree with something, let it agree with the button, never with the reader. In Japanese and Chinese, keep a space beside the name. Once the tank is full it becomes Onboarding.Commit.Done.Line %@. Onboarding.Commit.Line.NoName is the same line without a name.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1940,7 +1940,7 @@
       }
     },
     "Onboarding.Commit.Line.NoName" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title when no name was kept, a fallback: holding the button fills the reader's first tank. Onboarding.Commit.Line %@ is the same line with the companion's name; keep the two alike, and use the paywall's words for the first tank (Paywall.TrialOffer.Line.FirstTank).",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title when no name was kept, a fallback: holding the button fills the reader's first tank. Onboarding.Commit.Line %@ is the same line with the companion's name; keep the two alike.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -4940,7 +4940,7 @@
       }
     },
     "Onboarding.Concept.Tank.Headline" : {
-      "comment" : "Onboarding screen 1, the first slide - the headline, two lines with a line break between them, under 'Welcome to Pixfin' (Onboarding.Concept.Tank.Label), while the drawn iPhone shows the app's tank with a fish partway grown. Line 1 is the app's promise, walk more: use the same words for walking as Paywall.Benefit.Walking.Title, an everyday word that cannot read as running or as leaving (German counts steps, since 'gehen' on its own also means 'leave'). Line 2 says what the walking buys: a creature that grows as you walk. Where the language's word for companion does not fit on the line, name the creature another way, or say that it grows. Each line must fit on one line of a small iPhone at a large bold size: about 19 Latin characters, or 9 Japanese or Chinese ones. End each line as the English does, with a full stop.",
+      "comment" : "Onboarding screen 1, the first slide - the headline, two lines with a line break between them, under 'Welcome to Pixfin' (Onboarding.Concept.Tank.Label), while the drawn iPhone shows the app's tank with a fish partway grown. Line 1 is the app's promise, walk more: use the same words for walking as the paywall's walk page (Paywall.Walk.Headline.Reach %@ %@), an everyday word that cannot read as running or as leaving (German counts steps, since 'gehen' on its own also means 'leave'). Line 2 says what the walking buys: a creature that grows as you walk. Where the language's word for companion does not fit on the line, name the creature another way, or say that it grows. Each line must fit on one line of a small iPhone at a large bold size: about 19 Latin characters, or 9 Japanese or Chinese ones. End each line as the English does, with a full stop.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7220,7 +7220,7 @@
       }
     },
     "Onboarding.HowItHelps.Busy.Sentence" : {
-      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'A few minutes a day' (Onboarding.HowItHelps.Busy.Line), answering 'I'm too busy': the reader's daily step plan is their usual day plus about five minutes of walking. Five minutes is the app's own arithmetic (500 steps at about 100 a minute), so keep the number, written the way your language writes a number of minutes. Use the tour's word for the plan (Onboarding.Pace.Plan %@). Reassuring, never judging. One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'A few minutes a day' (Onboarding.HowItHelps.Busy.Line), answering 'I'm too busy': the reader's daily step plan is their usual day plus about five minutes of walking. Five minutes is the app's own arithmetic (500 steps at about 100 a minute), so keep the number, written the way your language writes a number of minutes. Use the tour's word for the plan (Onboarding.Plan.Title %@). Reassuring, never judging. One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7460,7 +7460,7 @@
       }
     },
     "Onboarding.HowItHelps.Motivation.Line" : {
-      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'I lose motivation' (Onboarding.Obstacles.Option.Motivation): Pixfin keeps no streak, so there is nothing to lose by missing a day and no pressure to keep one going. Use your language's usual word for a streak of days in a row, as the Stats screen does (Stats.PersonalBests.Streak). A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'I lose motivation' (Onboarding.Obstacles.Option.Motivation): Pixfin keeps no streak, so there is nothing to lose by missing a day and no pressure to keep one going. Use your language's usual word for a streak of days in a row, as the different page does (Onboarding.Different.Streak.Pixfin). A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7640,7 +7640,7 @@
       }
     },
     "Onboarding.HowItHelps.Start.Line" : {
-      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'I don't know where to start' (Onboarding.Obstacles.Option.Start): the plan is set from what the reader already walks, so it starts at their level. Use the tour's word for the plan (Onboarding.Pace.Plan %@), and the wording the activity page uses for starting in the right place (Onboarding.Activity.Subtitle) where it fits. A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'I don't know where to start' (Onboarding.Obstacles.Option.Start): the plan is set from what the reader already walks, so it starts at their level. Use the tour's word for the plan (Onboarding.Plan.Title %@), and the wording the activity page uses for starting in the right place (Onboarding.Activity.Subtitle) where it fits. A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7700,7 +7700,7 @@
       }
     },
     "Onboarding.HowItHelps.Start.Sentence" : {
-      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'A plan that starts where you are' (Onboarding.HowItHelps.Start.Line), answering 'I don't know where to start': the daily step plan is set from how much the reader already walks, and rises as they walk more. Use the tour's word for the plan (Onboarding.Pace.Plan %@). One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'A plan that starts where you are' (Onboarding.HowItHelps.Start.Line), answering 'I don't know where to start': the daily step plan is set from how much the reader already walks, and rises as they walk more. Use the tour's word for the plan (Onboarding.Plan.Title %@). One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8180,7 +8180,7 @@
       }
     },
     "Onboarding.Meet.Growth.Label %@" : {
-      "comment" : "VoiceOver label of the meet page's steps bar, which the reader drags - or swipes up and down under VoiceOver - to watch their companion grow up. VoiceOver reads it before the bar's value (Onboarding.Meet.Growth.Value %@ %@ %@), then says the bar can be adjusted. %@ is the name the reader gave the companion: their own text of up to 32 characters. Short, like a control's name. A possessive with the name follows the paywall's line for the companion's tank (Paywall.TrialOffer.Line %@): the name has no grammatical gender, and where your language would put a preposition that changes before a vowel next to it, say it another way - French has the companion growing rather than 'de'. In Japanese and Chinese, keep a space beside the name. Onboarding.Meet.Growth.Label.NoName is the same with 'your companion' in the name's place.",
+      "comment" : "VoiceOver label of the meet page's steps bar, which the reader drags - or swipes up and down under VoiceOver - to watch their companion grow up. VoiceOver reads it before the bar's value (Onboarding.Meet.Growth.Value %@ %@ %@), then says the bar can be adjusted. %@ is the name the reader gave the companion: their own text of up to 32 characters. Short, like a control's name. A possessive with the name follows the commit page's line for the companion's tank (Onboarding.Commit.Line %@): the name has no grammatical gender, and where your language would put a preposition that changes before a vowel next to it, say it another way - French has the companion growing rather than 'de'. In Japanese and Chinese, keep a space beside the name. Onboarding.Meet.Growth.Label.NoName is the same with 'your companion' in the name's place.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8420,7 +8420,7 @@
       }
     },
     "Onboarding.Meet.Subtitle %@" : {
-      "comment" : "Onboarding, the meet page - the line under its title 'Say hi to %@', below the reader's companion at its first growth stage. %@ is the name the reader gave it: their own text, up to 32 characters. The first sentence says the creature on screen is only at the start of its life - some first stages are eggs, larvae or polyps - and that it grows up as the reader walks. The second leads into a few quick questions that shape the plan for the walks the reader and the companion take together. The name has no grammatical gender, so nothing may agree with it: where 'small' would have to agree with the name (French, Spanish, Italian, Portuguese), say it another way, such as that it is only at the very beginning, or starts on a small scale. Use the words the tour's plan page uses for growing up and for walking (Onboarding.Pace.Encouragement). In Japanese and Chinese, keep a space between the name and the characters after it. Onboarding.Meet.Subtitle.NoName is the same line with 'your companion' in the name's place.",
+      "comment" : "Onboarding, the meet page - the line under its title 'Say hi to %@', below the reader's companion at its first growth stage. %@ is the name the reader gave it: their own text, up to 32 characters. The first sentence says the creature on screen is only at the start of its life - some first stages are eggs, larvae or polyps - and that it grows up as the reader walks. The second leads into a few quick questions that shape the plan for the walks the reader and the companion take together. The name has no grammatical gender, so nothing may agree with it: where 'small' would have to agree with the name (French, Spanish, Italian, Portuguese), say it another way, such as that it is only at the very beginning, or starts on a small scale. Use the words the tour's plan page uses for growing up and for walking (Onboarding.Plan.Companion.Encouragement %@). In Japanese and Chinese, keep a space between the name and the characters after it. Onboarding.Meet.Subtitle.NoName is the same line with 'your companion' in the name's place.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8720,7 +8720,7 @@
       }
     },
     "Onboarding.Naming.Subtitle" : {
-      "comment" : "Onboarding, the naming page - the line under its title 'Name your companion'. The name is not final: it can be changed from the tank at any time until the creature has grown up and its tank is finished. 'It' is the companion from the title, whatever animal it is. Use the words the tour's plan page uses for growing up (Onboarding.Pace.Plan.Days). One short sentence.",
+      "comment" : "Onboarding, the naming page - the line under its title 'Name your companion'. The name is not final: it can be changed from the tank at any time until the creature has grown up and its tank is finished. 'It' is the companion from the title, whatever animal it is. Use the words the tour's plan page uses for growing up (Onboarding.Plan.Companion %@ %@). One short sentence.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8780,7 +8780,7 @@
       }
     },
     "Onboarding.Naming.Title" : {
-      "comment" : "Onboarding, the naming page - its title, at the top of the page, above the creature the reader chose on the page before and an empty text field showing a suggested pet name greyed out. The reader types the name of the companion they will walk with. Use the companion word the rest of the tour uses (Onboarding.Pace.Plan.Days), and the imperative or invitation your language uses for a page title.",
+      "comment" : "Onboarding, the naming page - its title, at the top of the page, above the creature the reader chose on the page before and an empty text field showing a suggested pet name greyed out. The reader types the name of the companion they will walk with. Use the companion word the rest of the tour uses (Onboarding.Plan.Companion.NoName %@), and the imperative or invitation your language uses for a page title.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -10784,7 +10784,7 @@
       }
     },
     "Onboarding.Plan.Companion.Encouragement.NoName" : {
-      "comment" : "The plan page, on the companion's card, shown instead of a number of days when the reader walks so little that the number would be more than two weeks, and no companion's name is known. It must encourage, never judge: every walk counts, and walking more makes the creature grow up sooner - both true, since the creature grows only with steps. Its first clause is the paywall's Paywall.Plans.Hero.EveryWalkCounts; keep the words the same. The Japanese here breaks the line after its first sentence, for the narrow card beside the companion. Onboarding.Plan.Companion.Encouragement %@ is the same line with the companion's name.",
+      "comment" : "The plan page, on the companion's card, shown instead of a number of days when the reader walks so little that the number would be more than two weeks, and no companion's name is known. It must encourage, never judge: every walk counts, and walking more makes the creature grow up sooner - both true, since the creature grows only with steps. The Japanese here breaks the line after its first sentence, for the narrow card beside the companion. Onboarding.Plan.Companion.Encouragement %@ is the same line with the companion's name; keep the two alike.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -10844,7 +10844,7 @@
       }
     },
     "Onboarding.Plan.Companion.NoName %@" : {
-      "comment" : "The plan page, the line on the companion's card when no name is known (a replay of the tour with no tank running): how soon the reader's companion grows up walking the plan. %@ is Onboarding.Plan.Companion.Days %lld ('in about 8 days'). Use the companion word from Paywall.Benefit.Species.Title, and the same verb as Onboarding.Plan.Companion %@ %@. The Japanese carries a line break of its own, as Onboarding.Plan.Companion %@ %@ does.",
+      "comment" : "The plan page, the line on the companion's card when no name is known (a replay of the tour with no tank running): how soon the reader's companion grows up walking the plan. %@ is Onboarding.Plan.Companion.Days %lld ('in about 8 days'). Use the companion word from Onboarding.Naming.Title, and the same verb as Onboarding.Plan.Companion %@ %@. The Japanese carries a line break of its own, as Onboarding.Plan.Companion %@ %@ does.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -11096,7 +11096,7 @@
       }
     },
     "Onboarding.Plan.NoSteps.Subtitle" : {
-      "comment" : "The plan page on iPhone, under 'Pixfin can't see your steps yet'. First why it matters - the creature grows only with steps - then that Steps has to be turned on for Pixfin, then the reward: the page will show how fast their creature would grow at the pace they walk. No path: the 'Open Health' button under it puts up a step-by-step guide. Use the companion word from Paywall.Benefit.Species.Title. An 'Open Health' button and a quiet 'Not now' follow.",
+      "comment" : "The plan page on iPhone, under 'Pixfin can't see your steps yet'. First why it matters - the creature grows only with steps - then that Steps has to be turned on for Pixfin, then the reward: the page will show how fast their creature would grow at the pace they walk. No path: the 'Open Health' button under it puts up a step-by-step guide. Use the companion word from Onboarding.Naming.Title. An 'Open Health' button and a quiet 'Not now' follow.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -11396,7 +11396,7 @@
       }
     },
     "Onboarding.Plan.Title %@" : {
-      "comment" : "Onboarding's plan page, headline: the daily step goal Pixfin sets for the reader - from their own week in Apple Health (their average plus a few minutes of walking), or, when Health has too little of it, from how active they said their days are. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the plan page and under the paywall's prices headline (Paywall.Plans.Hero.Plan %@).",
+      "comment" : "Onboarding's plan page, headline: the daily step goal Pixfin sets for the reader - from their own week in Apple Health (their average plus a few minutes of walking), or, when Health has too little of it, from how active they said their days are. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Use the word for the plan that the paywall's walk page uses (Paywall.Walk.Plan.Title).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
