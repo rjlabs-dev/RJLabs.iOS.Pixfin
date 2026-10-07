@@ -8,7 +8,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hast du einen Code? Jetzt einlösen"
+            "value": "Hast du einen Code? Einlösen"
           }
         },
         "en": {
@@ -26,7 +26,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous avez un code ? Utilisez-le"
+            "value": "Vous avez un code ? Utilisez-le"
           }
         },
         "it": {
@@ -110,7 +110,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点你喜欢的，让它成为你的伙伴"
+            "value": "轻点一只，让它成为你的伙伴"
           }
         },
         "zh-Hant": {
@@ -416,7 +416,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用兌換碼"
+            "value": "兌換代碼"
           }
         }
       }
@@ -488,7 +488,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bedingungen"
+            "value": "Nutzungsbedingungen"
           }
         },
         "en": {
@@ -716,7 +716,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "月度方案"
+            "value": "月繳方案"
           }
         }
       }
@@ -1196,7 +1196,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "年度方案"
+            "value": "年繳方案"
           }
         }
       }
@@ -1256,7 +1256,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "隨時取消"
+            "value": "可隨時取消"
           }
         }
       }
@@ -1358,7 +1358,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfinプラン"
+            "value": "Pixfin プラン"
           }
         },
         "pt": {
@@ -1538,7 +1538,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "課金開始"
+            "value": "お支払い開始"
           }
         },
         "pt": {
@@ -1592,7 +1592,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annulli gratis fino ad allora"
+            "value": "Annulla gratis fino ad allora"
           }
         },
         "ja": {
@@ -1616,7 +1616,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此前取消不收費"
+            "value": "在此之前取消不收費"
           }
         }
       }
@@ -1628,7 +1628,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Einstellungen kündigen"
+            "value": "In den Einstellungen kündigen"
           }
         },
         "en": {
@@ -1664,7 +1664,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancele em Ajustes"
+            "value": "Cancele nos Ajustes"
           }
         },
         "zh-Hans": {
@@ -1958,7 +1958,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべて解放"
+            "value": "全機能を利用可能"
           }
         },
         "pt": {
@@ -2108,7 +2108,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verlängert sich"
+            "value": "Verlängert sich automatisch"
           }
         },
         "en": {
@@ -2120,31 +2120,31 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se renueva solo"
+            "value": "Renovación automática"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se renouvelle"
+            "value": "Renouvellement automatique"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si rinnova da solo"
+            "value": "Rinnovo automatico"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自動で更新"
+            "value": "自動更新"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Renova sozinho"
+            "value": "Renovação automática"
           }
         },
         "zh-Hans": {
@@ -2510,13 +2510,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "立省%@"
+            "value": "立省 %@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "立省%@"
+            "value": "現省%@"
           }
         }
       }
@@ -2750,13 +2750,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每月 %1$@，原价 %2$@"
+            "value": "每月 %1$@，而不是 %2$@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每月 %1$@，原價 %2$@"
+            "value": "每月 %1$@，而非 %2$@"
           }
         }
       }
@@ -2780,7 +2780,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ al año, se renueva solo"
+            "value": "%@ al año, con renovación automática"
           }
         },
         "fr": {
@@ -2792,7 +2792,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ all’anno, si rinnova da solo"
+            "value": "%@ all’anno, si rinnova automaticamente"
           }
         },
         "ja": {
@@ -2804,7 +2804,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ por ano, renova sozinho"
+            "value": "%@ por ano, com renovação automática"
           }
         },
         "zh-Hans": {
@@ -2972,13 +2972,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continua a camminare con %1$@, oppure annulla nelle Impostazioni entro %2$@. Fino ad allora non paghi nulla."
+            "value": "Continua a camminare con %1$@, oppure annulla in Impostazioni entro %2$@. Fino ad allora non paghi nulla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ と歩き続けるか、%2$@ までに設定で解約してください。それまで料金はかかりません。"
+            "value": "このまま %1$@ と歩き続けるか、%2$@までに設定で解約できます。それまで料金はかかりません。"
           }
         },
         "pt": {
@@ -3032,13 +3032,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continua a camminare con il tuo compagno, oppure annulla nelle Impostazioni entro %@. Fino ad allora non paghi nulla."
+            "value": "Continua a camminare con il tuo compagno, oppure annulla in Impostazioni entro %@. Fino ad allora non paghi nulla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "相棒と歩き続けるか、%@ までに設定で解約してください。それまで料金はかかりません。"
+            "value": "このまま相棒と歩き続けるか、%@までに設定で解約できます。それまで料金はかかりません。"
           }
         },
         "pt": {
@@ -3086,7 +3086,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre semaine gratuite se termine dans 2 jours"
+            "value": "Votre semaine gratuite se termine dans 2 jours"
           }
         },
         "it": {
@@ -3116,7 +3116,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的免費試用將在 2 天後結束"
+            "value": "你的一週免費試用將在 2 天後結束"
           }
         }
       }
@@ -3146,7 +3146,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre essai gratuit se termine dans 2 jours"
+            "value": "Votre essai gratuit se termine dans 2 jours"
           }
         },
         "it": {
@@ -3200,7 +3200,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada criatura que crías se queda en tu Galería. Hay %lld especies por coleccionar."
+            "value": "Cada criatura que críes se queda en tu Galería. Hay %lld especies por coleccionar."
           }
         },
         "fr": {
@@ -3212,7 +3212,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ogni creatura che cresci resta nella tua Galleria. %lld specie da collezionare."
+            "value": "Ogni creatura che allevi resta nella tua Galleria. %lld specie da collezionare."
           }
         },
         "ja": {
@@ -3266,7 +3266,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une collection qui reste"
+            "value": "Une collection à garder"
           }
         },
         "it": {
@@ -3320,7 +3320,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mira a %@ y tu paseo de hoy en tu pantalla de inicio y en tu Apple Watch."
+            "value": "Mira a %@ y tu paseo de hoy en la pantalla de inicio y en el Apple Watch."
           }
         },
         "fr": {
@@ -3380,7 +3380,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mira a tu compañero y tu paseo de hoy en tu pantalla de inicio y en tu Apple Watch."
+            "value": "Mira a tu compañero y tu paseo de hoy en la pantalla de inicio y en el Apple Watch."
           }
         },
         "fr": {
@@ -3566,7 +3566,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une étape après l’autre, au fil de vos pas."
+            "value": "Votre compagnon grandit étape par étape, au fil de vos pas."
           }
         },
         "it": {
@@ -3596,7 +3596,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "隨著你走路，一步步長大。"
+            "value": "隨著你走路，一個階段一個階段長大。"
           }
         }
       }
@@ -3722,13 +3722,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "大约 %lld 天"
+            "value": "大约 %lld 天"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "大約 %lld 天"
+            "value": "大約 %lld 天"
           }
         }
       }
@@ -3944,7 +3944,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cammina fino ad arrivare a %@"
+            "value": "Cammina fino a %@"
           }
         },
         "ja": {
@@ -3962,7 +3962,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一步步走到%@"
+            "value": "一步步达到%@"
           }
         },
         "zh-Hant": {
@@ -4010,7 +4010,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ と歩いて、%2$@以上をキープ"
+            "value": "%1$@ と歩いて、%2$@以上をキープしよう"
           }
         },
         "pt": {
@@ -4343,7 +4343,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "大约 %lld 周后"
+                  "value": "大约 %lld 周后"
                 }
               }
             }
@@ -4355,7 +4355,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "大約 %lld 週後"
+                  "value": "大約 %lld 週後"
                 }
               }
             }
@@ -4412,7 +4412,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 项研究 · 47,471 名成年人 · 《柳叶刀·公共卫生》，2022 年"
+            "value": "15 项研究、47,471 名成年人 · 《柳叶刀·公共卫生》，2022 年"
           }
         },
         "zh-Hant": {
@@ -4448,13 +4448,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un objectif appuyé par la recherche"
+            "value": "Un objectif fondé sur la recherche"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un obiettivo sostenuto dalla ricerca"
+            "value": "Un obiettivo basato sulla ricerca"
           }
         },
         "ja": {
@@ -4502,7 +4502,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Día uno"
+            "value": "Primer día"
           }
         },
         "fr": {
@@ -4568,13 +4568,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre départ"
+            "value": "Point de départ"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo inizio"
+            "value": "Punto di partenza"
           }
         },
         "ja": {
@@ -4712,13 +4712,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最近 %lld 天"
+            "value": "最近 %lld 天"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "最近 %lld 天"
+            "value": "最近 %lld 天"
           }
         }
       }
