@@ -64,18 +64,15 @@ public struct FeedbackFeature {
             case .sendTapped:
                 guard state.canSend else { return .none }
                 state.isSending = true
-                // Compose the body here (not in the effect) so it's a pure,
+                // Compose here (not in the effect) so the outgoing mail is a pure,
                 // deterministic function of state + the injected AppInfo.
-                let body = Self.composeBody(message: state.message, appInfo: appInfo)
+                let message = Self.composerMessage(message: state.message, appInfo: appInfo)
+                let mailtoBody = Self.mailtoBody(message: state.message, appInfo: appInfo)
                 return .run { [mailComposeService, openURL] send in
                     if await mailComposeService.canSendMail() {
-                        let result = await mailComposeService.compose(MailMessage(
-                            recipients: [Self.recipient],
-                            subject: Self.subject,
-                            body: body
-                        ))
+                        let result = await mailComposeService.compose(message)
                         await send(.composeFinished(result))
-                    } else if let url = Self.mailtoURL(subject: Self.subject, body: body),
+                    } else if let url = Self.mailtoURL(subject: Self.subject, body: mailtoBody),
                               await openURL(url) {
                         // No system composer (no Mail account), but the default
                         // mail app accepted the draft — treat as handed off.
@@ -164,19 +161,45 @@ extension FeedbackFeature {
     static let errorTitle = TextState("Feedback.Error.Title", bundle: .module)
     static let noMailMessage = TextState("Feedback.Error.NoMail", bundle: .module)
 
-    /// The user's message plus a fixed, non-PII diagnostics footer (always
-    /// appended) so support can triage without a back-and-forth. Pure function
-    /// of its inputs — asserted directly in tests.
-    static func composeBody(message: String, appInfo: AppInfo) -> String {
+    /// Name of the diagnostics file attached to the composer's email.
+    static let diagnosticsFileName = "pixfin-diagnostics.txt"
+
+    /// The fixed, non-PII environment report support triages from. Left in
+    /// English in every locale: it is read by support, not by the user.
+    static func diagnostics(appInfo: AppInfo) -> String {
         """
-        \(message)
-
-
-        —
         App: Pixfin \(appInfo.version) (\(appInfo.build))
         iOS: \(appInfo.osVersion)
         Device: \(appInfo.deviceDescription)
         Locale: \(appInfo.locale)
+        """
+    }
+
+    /// The system composer's email: the body is the user's message alone, and
+    /// the diagnostics ride as an attached text file, so the person writing
+    /// sees their own words rather than a block of metadata under them.
+    static func composerMessage(message: String, appInfo: AppInfo) -> MailMessage {
+        MailMessage(
+            recipients: [recipient],
+            subject: subject,
+            body: message,
+            attachments: [MailAttachment(
+                data: Data(diagnostics(appInfo: appInfo).utf8),
+                mimeType: "text/plain",
+                fileName: diagnosticsFileName
+            )]
+        )
+    }
+
+    /// The `mailto:` fallback's body. A `mailto:` URL cannot carry an
+    /// attachment, so on that path the diagnostics are appended as a footer.
+    static func mailtoBody(message: String, appInfo: AppInfo) -> String {
+        """
+        \(message)
+
+
+        -
+        \(diagnostics(appInfo: appInfo))
         """
     }
 

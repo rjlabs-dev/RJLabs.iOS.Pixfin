@@ -76,7 +76,7 @@ struct FeedbackFeatureTests {
 
     // MARK: - Send: system composer path
 
-    @Test("sendTapped with a usable composer sends the pre-filled mail and dismisses on .sent")
+    @Test("sendTapped with a usable composer sends the message as the body, diagnostics attached, and dismisses on .sent")
     func sendTappedComposesAndDismisses() async {
         let recorder = RecordingAnalyticsProvider()
         let stub = StubMailComposeService(canSend: true, result: .sent)
@@ -103,11 +103,20 @@ struct FeedbackFeatureTests {
         await store.receive(\.delegate.dismissed)
 
         await store.finish()
-        let expectedBody = FeedbackFeature.composeBody(message: "Love the app!", appInfo: Self.fixedAppInfo)
         #expect(stub.captured.value == [MailMessage(
             recipients: [FeedbackFeature.recipient],
             subject: FeedbackFeature.subject,
-            body: expectedBody
+            body: "Love the app!",
+            attachments: [MailAttachment(
+                data: Data("""
+                    App: Pixfin 1.2.0 (42)
+                    iOS: 26.0.1
+                    Device: \(Self.fixedAppInfo.deviceDescription)
+                    Locale: en_US
+                    """.utf8),
+                mimeType: "text/plain",
+                fileName: "pixfin-diagnostics.txt"
+            )]
         )])
         let recorded = await recorder.commands
         #expect(recorded == [
@@ -196,7 +205,10 @@ struct FeedbackFeatureTests {
         await store.receive(\.delegate.dismissed)
 
         await store.finish()
-        let expectedBody = FeedbackFeature.composeBody(message: "Great", appInfo: Self.fixedAppInfo)
+        // A mailto: URL can't carry the attachment, so the diagnostics ride as a footer.
+        let expectedBody = FeedbackFeature.mailtoBody(message: "Great", appInfo: Self.fixedAppInfo)
+        #expect(expectedBody.hasPrefix("Great\n"))
+        #expect(expectedBody.hasSuffix(FeedbackFeature.diagnostics(appInfo: Self.fixedAppInfo)))
         // The composer was never used — only the mailto fallback.
         #expect(stub.captured.value.isEmpty)
         #expect(opened.value == [

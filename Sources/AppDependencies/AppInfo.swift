@@ -5,7 +5,7 @@ import Models
 import Darwin
 #endif
 
-/// A snapshot of the running environment, appended to outgoing support emails
+/// A snapshot of the running environment, attached to outgoing support emails
 /// so we can triage bug reports without a back-and-forth. All fields are
 /// non-PII (no account, no location, no device name) — just the app build and
 /// the OS/hardware/locale that shape most reproducibility questions.

@@ -1,16 +1,36 @@
 import Dependencies
 import Foundation
 
+/// A file attached to an outgoing email, e.g. a diagnostics report.
+public struct MailAttachment: Equatable, Sendable {
+    public var data: Data
+    public var mimeType: String
+    public var fileName: String
+
+    public init(data: Data, mimeType: String, fileName: String) {
+        self.data = data
+        self.mimeType = mimeType
+        self.fileName = fileName
+    }
+}
+
 /// A pre-filled outgoing email handed to the system mail composer.
 public struct MailMessage: Equatable, Sendable {
     public var recipients: [String]
     public var subject: String
     public var body: String
+    public var attachments: [MailAttachment]
 
-    public init(recipients: [String], subject: String, body: String) {
+    public init(
+        recipients: [String],
+        subject: String,
+        body: String,
+        attachments: [MailAttachment] = []
+    ) {
         self.recipients = recipients
         self.subject = subject
         self.body = body
+        self.attachments = attachments
     }
 }
 
@@ -68,6 +88,13 @@ private enum MailComposePresenter {
             controller.setToRecipients(message.recipients)
             controller.setSubject(message.subject)
             controller.setMessageBody(message.body, isHTML: false)
+            for attachment in message.attachments {
+                controller.addAttachmentData(
+                    attachment.data,
+                    mimeType: attachment.mimeType,
+                    fileName: attachment.fileName
+                )
+            }
             presenter.present(controller, animated: true)
         }
     }
