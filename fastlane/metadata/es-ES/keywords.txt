@@ -1,1 +1,1 @@
-simulador,dibujos,pecera,virtual,hidratación,contador,podómetro,widget,beber,bienestar,acuario
+contador,pasos,caminar,acuario,virtual,cuidar,autocuidado,relajante,cozy,kawaii,actividad,física

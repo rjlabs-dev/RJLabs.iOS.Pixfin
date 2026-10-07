@@ -5775,20 +5775,21 @@ The official account's second TikTok - *"getting my steps in"*, a ride on a pink
 
 The store copy is checked in beside the code, one folder per locale, and uploaded by the `metadata` lane. **Folder names are App Store Connect's own locale codes** - `en-US`, `de-DE`, `es-ES`, `fr-FR`, `it`, `pt-BR`, `ja`, `zh-Hans`, `zh-Hant`, some regioned and some not, exactly as Apple names them. They are the same codes the screenshot lane files its decks under (§1), and **that pairing is the point**: a locale's decks live in `marketing/screenshots/<locale>/` and its previews in `marketing/previews/<locale>/` (§1), and its copy in `fastlane/metadata/<locale>/`, so none can ship without the others being obviously absent. Staging reads all three, and errors by name - *"No iPhone deck for ja"*, *"No IPHONE_67 preview for ja's iPhone"*, *"No metadata for ja"* - before anything is uploaded.
 
-**Eight files per locale, all nine locales complete** (audited 2026-08-30 - every field inside its App Store limit; the marketing URL added 2026-09-01):
+**Seven files per locale, all nine locales complete** (audited 2026-10-07 - every field inside its App Store limit; the marketing URL added 2026-09-01, the promotional text removed 2026-10-07):
 
 | File                   | App Store field  | Limit |                                 Longest locale on disk |
 | ---------------------- | ---------------- | ----: | -----------------------------------------------------: |
-| `name.txt`             | App name         |    30 |                                           29 (`en-US`) |
-| `subtitle.txt`         | Subtitle         |    30 |                                     30 (`de-DE`, `it`) |
-| `keywords.txt`         | Keyword field    |   100 |                     100 (`en-US`, `es-ES`, `it`, `ja`) |
-| `promotional_text.txt` | Promotional text |   170 |                                          160 (`de-DE`) |
-| `description.txt`      | Description      |  4000 |                                         3344 (`fr-FR`) |
-| `release_notes.txt`    | What's New       |  4000 |                                         2020 (`fr-FR`) |
+| `name.txt`             | App name         |    30 |                         30 (`es-ES`, `fr-FR`, `pt-BR`) |
+| `subtitle.txt`         | Subtitle         |    30 |                                              30 (`it`) |
+| `keywords.txt`         | Keyword field    |   100 |                                          100 (`en-US`) |
+| `description.txt`      | Description      |  4000 |                                         1129 (`fr-FR`) |
+| `release_notes.txt`    | What's New       |  4000 |                                          632 (`fr-FR`) |
 | `support_url.txt`      | Support URL      |     - |            `https://rjlabs.app/pixfin/v2/support.html` |
 | `marketing_url.txt`    | Marketing URL    |     - | `https://rjlabs.app/apps/pixfin/`, a page per language |
 
-Limits are **characters, not bytes**, which matters for the three CJK locales: `ja` keywords measure 258 bytes but 100 characters, and `zh-Hans` / `zh-Hant` 232 bytes but 98. Count with `len()` on the decoded string, never `wc -c`.
+**Promotional text is not kept here, and deleting its files did not clear it.** deliver leaves alone any field it has no file for, and it skips an empty value rather than blanking the field (`next unless value.to_s.length > 0` in its `upload_metadata.rb`), so no lane run can clear or change it. App Store Connect keeps whatever promotional text a version already holds, including what a new version copies from the one before, and it is edited or cleared there, by hand.
+
+Limits are **characters, not bytes**, which matters for the three CJK locales: `zh-Hans` keywords measure 236 bytes but 98 characters, `zh-Hant` 99 bytes but 41, and `ja` 201 bytes but 79. Count with `len()` on the decoded string, never `wc -c`.
 
 **The ranked fields are localized per market, not translated from English.** Name, subtitle and keyword field are the three surfaces the App Store actually indexes, and each locale carries its own — `Pixfin: Fish Tank Pet Tracker` in `en-US`, `Pixfin: Aquarium-Haustier` in `de-DE`, `Pixfin: 水槽ペット育成` in `ja`, and so on, with a subtitle and a 100-character keyword field written for that market rather than machine-translated. The CJK locales run visibly shorter (a 14-character `zh-Hans` name against 29 in English) because the same meaning fits in fewer characters, not because they are unfinished. The App Store indexes name + subtitle + keyword field as **one pool** and recombines tokens into phrases, so a token repeated across the three is wasted pool — dedupe within a locale before adding anything.
 
@@ -5805,7 +5806,7 @@ fastlane metadata                       # every locale: text, all three decks an
 fastlane metadata lang:en-US            # one locale - do this first
 fastlane metadata lang:en-US stage_only:true  # stage it, say what deliver would upload, stop
 fastlane metadata skip_screenshots:true # copy only, the fast path: no screenshots, no previews
-fastlane metadata fields:release_notes,promotional_text  # only those two fields
+fastlane metadata fields:release_notes,description  # only those two fields
 fastlane metadata force:false           # confirm deliver's HTML preview before uploading
 ```
 
@@ -5822,7 +5823,7 @@ Five things about it are load-bearing. **It stages before it purges**, so a miss
 ```bash
 python3 -c "
 import glob, os
-LIM = {'name':30,'subtitle':30,'keywords':100,'promotional_text':170,'description':4000,'release_notes':4000}
+LIM = {'name':30,'subtitle':30,'keywords':100,'description':4000,'release_notes':4000}
 bad = 0
 for p in sorted(glob.glob('fastlane/metadata/*/*.txt')):
     lim = LIM.get(os.path.basename(p)[:-4])

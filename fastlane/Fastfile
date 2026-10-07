@@ -655,7 +655,7 @@ platform :ios do
     #   fastlane metadata lang:en-US               # one locale (do this first)
     #   fastlane metadata stage_only:true          # stage it all, say what deliver would upload, and stop
     #   fastlane metadata skip_screenshots:true    # copy only, the fast path: no screenshots, no previews
-    #   fastlane metadata fields:release_notes,promotional_text skip_screenshots:true
+    #   fastlane metadata fields:release_notes,description skip_screenshots:true
     #   fastlane metadata force:false              # confirm deliver's HTML preview first
     #   fastlane metadata sync:false               # deliver's delete-then-upload path
     #

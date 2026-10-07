@@ -1,1 +1,1 @@
-self,care,game,health,species,hydration,reminder,steps,counter,widget,simulator,aquarium,habit,calm
+gamified,habit,widget,tank,walk,reminder,steps,pedometer,cute,virtual,aquarium,self,care,betta,buddy
