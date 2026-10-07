@@ -729,7 +729,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu den Zeiten, die du festlegst, schickt dir Pixfin eine Mitteilung als Erinnerung an einen Spaziergang, mit deinem Schrittziel für den Tag."
+            "value" : "Zu den Zeiten, die du festlegst, erinnert dich Pixfin per Mitteilung an einen Spaziergang – mit deinem Schrittziel für heute."
           }
         },
         "en" : {
@@ -867,7 +867,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque pas que vous faites fait grandir votre compagnon."
+            "value" : "Chaque pas fait grandir votre compagnon."
           }
         },
         "it" : {
@@ -927,7 +927,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre objectif du jour : %@ pas. Chaque pas fait grandir votre compagnon."
+            "value" : "Votre objectif du jour : %@ pas. Chaque pas fait grandir votre compagnon."
           }
         },
         "it" : {
@@ -1071,7 +1071,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天走 %1$@ 步，%2$@进入最后阶段。"
+            "value" : "今天走 %1$@ 步，%2$@就能进入最后阶段。"
           }
         },
         "zh-Hant" : {
@@ -1131,7 +1131,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天走 %1$@ 步，%2$@进入下一阶段。"
+            "value" : "今天走 %1$@ 步，%2$@就能进入下一阶段。"
           }
         },
         "zh-Hant" : {
@@ -1209,7 +1209,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeit für einen Spaziergang mit %@"
+            "value" : "Auf zum Spaziergang mit %@"
           }
         },
         "en" : {
@@ -1227,7 +1227,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est l’heure de marcher avec %@"
+            "value" : "L’heure de marcher avec %@"
           }
         },
         "it" : {
@@ -1581,7 +1581,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS limita cada app a 64 notificaciones pendientes. Considera reducir tus recordatorios antes de alcanzar el límite."
+            "value" : "iOS permite un máximo de 64 notificaciones pendientes por app. Te recomendamos reducir tus recordatorios antes de llegar al límite."
           }
         },
         "fr" : {
@@ -1611,13 +1611,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS 限制每个 App 最多有 64 条待发送通知。建议在接近上限前精简你的提醒安排。"
+            "value" : "iOS 规定每个 App 最多只能有 64 条待发送的通知。建议在达到上限前精简你的提醒安排。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS 限制每個 App 最多有 64 條待發送通知。建議在接近上限前精簡你的提醒安排。"
+            "value" : "iOS 限制每個 App 最多只能有 64 則待傳送的通知。建議在接近上限前精簡你的提醒安排。"
           }
         }
       }

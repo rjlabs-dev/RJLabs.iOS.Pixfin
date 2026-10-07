@@ -38,7 +38,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水槽のシーン"
+            "value" : "水槽"
           }
         },
         "pt" : {
@@ -50,7 +50,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水族箱场景"
+            "value" : "鱼缸场景"
           }
         },
         "zh-Hant" : {

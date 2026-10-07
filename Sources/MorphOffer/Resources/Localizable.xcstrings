@@ -26,13 +26,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Élever celui-ci"
+            "value": "Élever cette variété"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cresci questo"
+            "value": "Alleva questa varietà"
           }
         },
         "ja": {
@@ -44,7 +44,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Criar este"
+            "value": "Criar com este visual"
           }
         },
         "zh-Hans": {
@@ -92,7 +92,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tenere l’aspetto abituale"
+            "value": "Mantieni l’aspetto originale"
           }
         },
         "ja": {
@@ -104,7 +104,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ficar com o visual comum"
+            "value": "Manter o visual padrão"
           }
         },
         "zh-Hans": {
@@ -187,7 +187,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diesen Look nehmen"
+            "value": "Diesen Look verwenden"
           }
         },
         "en": {
@@ -247,7 +247,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die natürliche Färbung der Art, ganz ohne Farbschlag."
+            "value": "Die natürliche Färbung der Art, ganz ohne Zuchtform."
           }
         },
         "en": {
@@ -277,7 +277,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この種本来の色。色彩変異はありません。"
+            "value": "色彩変異のない、この種本来の色。"
           }
         },
         "pt": {
@@ -307,7 +307,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nichts geht verloren. Du kannst jederzeit wieder einen Farbschlag anlegen."
+            "value": "Nichts geht verloren. Du kannst jederzeit wieder eine Zuchtform wählen."
           }
         },
         "en": {
@@ -337,7 +337,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "失われるものはありません。いつでも好きなときに色彩変異を付け直せます。"
+            "value": "失われるものはありません。いつでも好きなときに、また色彩変異に変えられます。"
           }
         },
         "pt": {
@@ -355,7 +355,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "什麼都不會丟失。你隨時可以再換上一種色彩變異。"
+            "value": "不會失去任何東西。你隨時可以再換上一種色彩變異。"
           }
         }
       }
@@ -367,7 +367,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "So sieht die Art in freier Natur aus. Jeder Farbschlag ist eine von Züchtern gezogene Varietät."
+            "value": "So sieht die Art in freier Natur aus. Jede Zuchtform stammt aus der Hand von Züchtern."
           }
         },
         "en": {
@@ -385,7 +385,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "C’est ainsi que l’espèce apparaît dans la nature. Chaque variété de couleur a été obtenue par des éleveurs."
+            "value": "C’est l’apparence de l’espèce à l’état sauvage. Chaque variété de couleur a été sélectionnée par des éleveurs."
           }
         },
         "it": {
@@ -427,7 +427,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du kannst die Farben deines Tiers bis zum Abschluss des Beckens jederzeit ändern. Danach wird es genau so archiviert, wie es aussieht."
+            "value": "Du kannst die Farben deines Tiers jederzeit ändern, bis das Becken fertig ist. Danach wird es genau so archiviert, wie es aussieht."
           }
         },
         "en": {
@@ -439,7 +439,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puedes cambiar los colores de tu criatura hasta que el acuario se complete. Después se archiva tal y como se ve."
+            "value": "Puedes cambiar los colores de tu criatura hasta que el acuario se complete. Después se archiva tal y como esté en ese momento."
           }
         },
         "fr": {

@@ -110,7 +110,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开始新的鱼缸"
+            "value": "开始新鱼缸"
           }
         },
         "zh-Hant": {
@@ -140,7 +140,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¡Acuario completo!"
+            "value": "¡Acuario completado!"
           }
         },
         "fr": {
@@ -164,7 +164,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aquário completo!"
+            "value": "Aquário concluído!"
           }
         },
         "zh-Hans": {
@@ -506,13 +506,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couleurs. Voir d’autres aspects pour cette créature"
+            "value": "Couleurs. Voir d’autres aspects de cette créature"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colori. Vedi altri aspetti per questa creatura"
+            "value": "Colori. Vedi altri aspetti di questa creatura"
           }
         },
         "ja": {
@@ -524,7 +524,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cores. Ver outros visuais para esta criatura"
+            "value": "Cores. Ver outros visuais desta criatura"
           }
         },
         "zh-Hans": {
@@ -770,7 +770,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "声音关闭"
+            "value": "声音已关闭"
           }
         },
         "zh-Hant": {
@@ -830,7 +830,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "声音开启"
+            "value": "声音已开启"
           }
         },
         "zh-Hant": {
@@ -2432,7 +2432,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo rodeo rosato"
+            "value": "Il tuo rodeo"
           }
         },
         "ja": {
@@ -2768,7 +2768,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin erhält keine Schritte, daher kann dieses Becken nicht abgeschlossen werden. Prüfe die Schritte in der Health-App."
+            "value": "Pixfin bekommt deine Schritte nicht, daher kann dieses Becken nicht fertig werden. Prüfe „Schritte“ in der Health-App."
           }
         },
         "en": {
@@ -2780,25 +2780,25 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin no recibe tus pasos, así que este acuario no puede completarse. Revisa los pasos en Salud."
+            "value": "Pixfin no recibe tus pasos, así que este acuario no puede completarse. Revisa Pasos en la app Salud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin ne reçoit pas vos pas, donc cet aquarium ne peut pas être terminé. Vérifiez les pas dans Santé."
+            "value": "Pixfin ne reçoit pas vos pas, donc cet aquarium ne peut pas être terminé. Vérifiez l’accès aux pas dans l’app Santé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin non riceve i tuoi passi, quindi questo acquario non può essere completato. Controlla i passi in Salute."
+            "value": "Pixfin non riceve i tuoi passi, quindi questo acquario non può essere completato. Controlla l’accesso a Passi nell’app Salute."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "歩数が Pixfin に届いていないため、この水槽は完成できません。「ヘルスケア」で歩数を確認してください。"
+            "value": "歩数が Pixfin に届いていないため、この水槽は完成できません。「ヘルスケア」で Pixfin の歩数へのアクセスを確認してください。"
           }
         },
         "pt": {
@@ -2810,13 +2810,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin 未获取到你的步数，此鱼缸无法完成。请在「健康」中检查步数。"
+            "value": "Pixfin 读取不到你的步数，所以这个鱼缸无法完成。请在「健康」中检查「步数」。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin 未取得你的步數，此魚缸無法完成。請在「健康」中檢查步數。"
+            "value": "Pixfin 未取得你的步數，此魚缸無法完成。請在「健康」App 中檢查「步數」。"
           }
         }
       }
@@ -2870,7 +2870,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPad 没有计步器，此鱼缸暂时无法完成。步数来自 iPhone 或 Apple Watch，通过「健康」App 同步。"
+            "value": "iPad 没有计步器，所以这个鱼缸暂时还无法完成。你的步数来自 iPhone 或 Apple Watch，通过「健康」App 同步。"
           }
         },
         "zh-Hant": {
@@ -2930,7 +2930,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "保持下去，%1$@ %2$@就能长大。"
+            "value": "保持下去，%1$@ %2$@就能完全长大。"
           }
         },
         "zh-Hant": {
