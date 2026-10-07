@@ -261,18 +261,22 @@ public extension TankBackgroundView {
     /// a specific journey's backdrop, because 3 journeys override the theme
     /// palette (`tropical-reef-swim`, `moonlit-reef`, `marine-snow`), so the
     /// keyframe's own `gradientColorIDs` — not the theme stops — are correct.
+    ///
+    /// `showsLightRays: false` drops the journey's light shafts and keeps everything else - for
+    /// a small card such as the tank's resubscribe banner, where shafts read as streaks.
     init(
         journey: Journey,
         progress: Double = 0,
         reduceMotion: Bool = false,
-        showsDepthLayer: Bool = false
+        showsDepthLayer: Bool = false,
+        showsLightRays: Bool = true
     ) {
         let keyframe = journey.keyframe(atProgress: progress)
         self.init(
             palette: TankBackgroundView.resolvePalette(keyframe.gradientColorIDs),
             hueShiftDegrees: keyframe.hueShiftDegrees,
             particle: keyframe.particleConfig,
-            lightRays: keyframe.lightRays,
+            lightRays: showsLightRays ? keyframe.lightRays : nil,
             progress: progress,
             reduceMotion: reduceMotion,
             showsDepthLayer: showsDepthLayer

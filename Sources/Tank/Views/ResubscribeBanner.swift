@@ -160,7 +160,10 @@ private struct ResubscribeBannerCard: View {
             TankBackgroundView(
                 journey: PaywallSpecialOfferStyle.journey,
                 progress: PaywallSpecialOfferStyle.progress,
-                reduceMotion: reduceMotion
+                reduceMotion: reduceMotion,
+                // The fireflies and not the moonlight: on a card this small the shafts read as
+                // streaks across the words.
+                showsLightRays: false
             )
             .overlay(Color.black.opacity(0.15))
             .accessibilityHidden(true)
