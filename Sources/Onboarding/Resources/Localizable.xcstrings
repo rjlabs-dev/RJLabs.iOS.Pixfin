@@ -110,7 +110,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compras, crianças, um trabalho em pé"
+            "value" : "Compras, crianças, trabalho em pé"
           }
         },
         "zh-Hans" : {
@@ -230,7 +230,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escrivaninha, carro, sofá"
+            "value" : "Escritório, carro, sofá"
           }
         },
         "zh-Hans" : {
@@ -818,7 +818,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impostazione del tuo obiettivo di passi di oggi"
+            "value" : "Impostazione del tuo obiettivo di passi di oggi"
           }
         },
         "ja" : {
@@ -857,7 +857,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Schritte des letzten %lld Tages aus Apple Health lesen"
+                  "value" : "Schritte von %lld Tag aus Apple Health lesen"
                 }
               },
               "other" : {
@@ -1136,7 +1136,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ のお知らせを設定"
+            "value" : "%@のお知らせを設定"
           }
         },
         "pt" : {
@@ -1196,7 +1196,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ のお知らせを設定"
+            "value" : "%@のお知らせを設定"
           }
         },
         "pt" : {
@@ -1250,7 +1250,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preparazione dell’acquario di %@"
+            "value" : "Preparazione dell’acquario di %@"
           }
         },
         "ja" : {
@@ -1262,7 +1262,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preparando o aquário de %@"
+            "value" : "Preparando o aquário de %@"
           }
         },
         "zh-Hans" : {
@@ -1370,7 +1370,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creazione del piano di %@"
+            "value" : "Creazione del piano di %@"
           }
         },
         "ja" : {
@@ -1442,7 +1442,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Criando seu plano"
+            "value" : "Criando seu plano"
           }
         },
         "zh-Hans" : {
@@ -1838,7 +1838,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Vamos!"
+            "value" : "Vamos allá"
           }
         },
         "fr" : {
@@ -4598,13 +4598,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Ya te suscribiste? %@"
+            "value" : "¿Ya tienes una suscripción? %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déjà un abonnement ? %@"
+            "value" : "Déjà un abonnement ? %@"
           }
         },
         "it" : {
@@ -5366,7 +5366,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Erinnerung zu deiner Zeit und %@ auf deinem Home-Bildschirm."
+            "value" : "Eine Erinnerung zu deiner Wunschzeit und %@ auf deinem Home-Bildschirm."
           }
         },
         "en" : {
@@ -5426,7 +5426,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Erinnerung zu deiner Zeit und dein Begleiter auf deinem Home-Bildschirm."
+            "value" : "Eine Erinnerung zu deiner Wunschzeit und dein Begleiter auf deinem Home-Bildschirm."
           }
         },
         "en" : {
@@ -6584,7 +6584,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accès à Apple Santé est désactivé. Touchez « Ouvrir Santé » pour voir comment activer les pas pour Pixfin."
+            "value" : "L’accès à Apple Santé est désactivé. Touchez « Ouvrir Santé » pour voir comment activer les pas pour Pixfin."
           }
         },
         "it" : {
@@ -6608,7 +6608,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 健康的访问权限已关闭。轻点下方按钮，看看如何为 Pixfin 打开步数。"
+            "value" : "Apple 健康的访问权限已关闭。轻点「打开『健康』」，看看如何为 Pixfin 打开步数。"
           }
         },
         "zh-Hant" : {
@@ -6704,7 +6704,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’iPad ne peut pas compter vos pas lui-même. Il vous faut un iPhone ou une Apple Watch qui compte vos pas, connecté au même compte Apple : l’app Santé les synchronise avec cet iPad."
+            "value" : "L’iPad ne peut pas compter vos pas lui-même. Il vous faut un iPhone ou une Apple Watch qui compte vos pas, connecté au même compte Apple : l’app Santé les synchronise avec cet iPad."
           }
         },
         "it" : {
@@ -6716,7 +6716,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPad だけでは歩数を計測できません。同じ Apple Account でサインインした、歩数を計測する iPhone または Apple Watch が必要です。歩数は「ヘルスケア」App からこの iPad に同期されます。"
+            "value" : "iPad だけでは歩数を計測できません。同じ Apple アカウント でサインインした、歩数を計測する iPhone または Apple Watch が必要です。歩数は「ヘルスケア」App からこの iPad に同期されます。"
           }
         },
         "pt" : {
@@ -6908,7 +6908,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让 %@ 看你的步数"
+            "value" : "让 %@ 看到你的步数"
           }
         },
         "zh-Hant" : {
@@ -6944,7 +6944,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecter Santé"
+            "value" : "Connecter Apple Santé"
           }
         },
         "it" : {
@@ -7250,13 +7250,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo piano ti chiede circa cinque minuti di camminata in più di quanto fai già."
+            "value" : "Il tuo piano ti chiede circa cinque minuti di camminata in più rispetto a quanto cammini già."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プランは、いつもより5分ほど多く歩くだけです。"
+            "value" : "このプランなら、いつもより5分ほど多く歩くだけです。"
           }
         },
         "pt" : {
@@ -7286,7 +7286,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Schubs zu deiner Zeit"
+            "value" : "Ein Schubs zu deiner Wunschzeit"
           }
         },
         "en" : {
@@ -7310,7 +7310,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una spintarella al tuo orario"
+            "value" : "Una spintarella all’ora che scegli"
           }
         },
         "ja" : {
@@ -7382,7 +7382,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ lembra você de caminhar na hora que preferir e espera por você na tela de início e no Apple Watch."
+            "value" : "%@ lembra você de caminhar no horário que você escolher e fica esperando na tela de início e no Apple Watch."
           }
         },
         "zh-Hans" : {
@@ -7442,7 +7442,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu companheiro lembra você de caminhar na hora que preferir e espera por você na tela de início e no Apple Watch."
+            "value" : "Seu companheiro lembra você de caminhar no horário que você escolher e fica esperando na tela de início e no Apple Watch."
           }
         },
         "zh-Hans" : {
@@ -7496,7 +7496,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "連続日数のプレッシャーなし"
+            "value" : "連続記録のプレッシャーなし"
           }
         },
         "pt" : {
@@ -7688,13 +7688,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从你现在的水平开始的计划"
+            "value" : "计划从你现在的水平起步"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從你現在的水準開始的計畫"
+            "value" : "從你現在的程度出發的計畫"
           }
         }
       }
@@ -7748,7 +7748,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的计划从你现在走的步数出发，并随着你一起提高。"
+            "value" : "计划从你现在的步数起步，会随你越走越多而逐步提高。"
           }
         },
         "zh-Hant" : {
@@ -8294,7 +8294,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的夥伴的成長"
+            "value" : "你夥伴的成長"
           }
         }
       }
@@ -8348,7 +8348,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@，%2$@ 步，共 %3$@ 步"
+            "value" : "%1$@，已走 %2$@ 步，目标 %3$@ 步"
           }
         },
         "zh-Hant" : {
@@ -8438,7 +8438,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ empieza en pequeño y crece con cada paso que das. Unas preguntas rápidas y planeamos juntos tus paseos."
+            "value" : "%@ empieza en pequeño y crece con cada paso que das. Unas preguntas rápidas y planeamos contigo tus paseos."
           }
         },
         "fr" : {
@@ -8456,13 +8456,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ はまだ小さな姿ですが、あなたが歩くたびに育っていきます。いくつかの簡単な質問に答えたら、一緒に歩くプランを立てましょう。"
+            "value" : "%@ はまだ小さな姿ですが、歩くたびに育っていきます。いくつかの簡単な質問に答えたら、一緒に歩くプランを立てましょう。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ainda está no comecinho e cresce a cada passo que você dá. Algumas perguntas rápidas e vamos planejar as caminhadas de vocês."
+            "value" : "%@ ainda está no comecinho e cresce a cada passo que você dá. Depois de algumas perguntas rápidas, vamos planejar as caminhadas de vocês."
           }
         },
         "zh-Hans" : {
@@ -8498,7 +8498,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero empieza en pequeño y crece con cada paso que das. Unas preguntas rápidas y planeamos juntos tus paseos."
+            "value" : "Tu compañero empieza en pequeño y crece con cada paso que das. Unas preguntas rápidas y planeamos contigo tus paseos."
           }
         },
         "fr" : {
@@ -8516,13 +8516,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相棒はまだ小さな姿ですが、あなたが歩くたびに育っていきます。いくつかの簡単な質問に答えたら、一緒に歩くプランを立てましょう。"
+            "value" : "相棒はまだ小さな姿ですが、歩くたびに育っていきます。いくつかの簡単な質問に答えたら、一緒に歩くプランを立てましょう。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu companheiro ainda está no comecinho e cresce a cada passo que você dá. Algumas perguntas rápidas e vamos planejar as caminhadas de vocês."
+            "value" : "Seu companheiro ainda está no comecinho e cresce a cada passo que você dá. Depois de algumas perguntas rápidas, vamos planejar as caminhadas de vocês."
           }
         },
         "zh-Hans" : {
@@ -8738,7 +8738,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes cambiarle el nombre cuando quieras hasta que se haga adulto."
+            "value" : "Puedes cambiarle el nombre cuando quieras hasta que termine de crecer."
           }
         },
         "fr" : {
@@ -8750,7 +8750,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puoi cambiarne il nome quando vuoi, finché non raggiunge l’età adulta."
+            "value" : "Puoi cambiarne il nome quando vuoi, finché non ha finito di crescere."
           }
         },
         "ja" : {
@@ -8762,7 +8762,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você pode mudar o nome quando quiser, até ele ficar adulto."
+            "value" : "Você pode mudar o nome quando quiser, até ele terminar de crescer."
           }
         },
         "zh-Hans" : {
@@ -8834,7 +8834,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "給你的夥伴起個名字"
+            "value" : "幫你的夥伴取個名字"
           }
         }
       }
@@ -9206,7 +9206,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was hält dich vom Spazierengehen ab?"
+            "value" : "Was hält dich davon ab, mehr zu gehen?"
           }
         },
         "en" : {
@@ -9284,7 +9284,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non, Pixfin est la première"
+            "value" : "Non, Pixfin est ma première"
           }
         },
         "it" : {
@@ -9302,7 +9302,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não, o Pixfin é o primeiro"
+            "value" : "Não, o Pixfin é o meu primeiro"
           }
         },
         "zh-Hans" : {
@@ -9716,7 +9716,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "連続記録が途切れて挫折"
+            "value" : "連続記録が途切れて挫折した"
           }
         },
         "pt" : {
@@ -10076,7 +10076,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "複数選べます。やり方はご案内します。"
+            "value" : "複数選べます。置き方もご案内します。"
           }
         },
         "pt" : {
@@ -10118,7 +10118,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Dónde vivirá %@?"
+            "value" : "¿Dónde quieres que viva %@?"
           }
         },
         "fr" : {
@@ -10148,7 +10148,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让 %@ 住在哪里？"
+            "value" : "想让 %@ 住在哪里？"
           }
         },
         "zh-Hant" : {
@@ -10178,7 +10178,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Dónde vivirá tu compañero?"
+            "value" : "¿Dónde quieres que viva tu compañero?"
           }
         },
         "fr" : {
@@ -10202,13 +10202,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Onde vai morar seu companheiro?"
+            "value" : "Onde seu companheiro vai morar?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让你的伙伴住在哪里？"
+            "value" : "想让你的伙伴住在哪里？"
           }
         },
         "zh-Hant" : {
@@ -10409,7 +10409,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Auf Basis deines letzten %lld Tages"
+                  "value" : "Auf Basis von %lld Tag"
                 }
               },
               "other" : {
@@ -10712,13 +10712,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大约 %lld 天"
+            "value" : "大约 %lld 天"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大約 %lld 天"
+            "value" : "大約 %lld 天"
           }
         }
       }
@@ -10802,7 +10802,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada paseo cuenta: cuanto más camines, antes se hará adulto tu compañero."
+            "value" : "Cada paseo cuenta: cuanto más camines, antes terminará de crecer tu compañero."
           }
         },
         "fr" : {
@@ -10814,7 +10814,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni camminata conta: più cammini, prima il tuo compagno diventa adulto."
+            "value" : "Ogni camminata conta: più cammini, prima il tuo compagno finisce di crescere."
           }
         },
         "ja" : {
@@ -10826,7 +10826,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada caminhada conta: quanto mais você caminha, mais cedo seu companheiro fica adulto."
+            "value" : "Cada caminhada conta: quanto mais você caminha, mais cedo seu companheiro termina de crescer."
           }
         },
         "zh-Hans" : {
@@ -11024,13 +11024,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "前 3 只伙伴大约 %lld 周就能养大"
+            "value" : "前 3 只伙伴大约 %lld 周就能养大"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "前 3 隻夥伴大約 %lld 週就能養大"
+            "value" : "前 3 隻夥伴大約 %lld 週就能養大"
           }
         }
       }
@@ -11240,7 +11240,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un petit signe à %@"
+            "value" : "Un petit rappel à %@"
           }
         },
         "it" : {
@@ -11252,7 +11252,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ に散歩のお知らせ"
+            "value" : "%@に散歩のお知らせ"
           }
         },
         "pt" : {
@@ -11300,7 +11300,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un petit signe à %@"
+            "value" : "Un petit rappel à %@"
           }
         },
         "it" : {
@@ -11312,7 +11312,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ に散歩のお知らせ"
+            "value" : "%@に散歩のお知らせ"
           }
         },
         "pt" : {
@@ -11462,7 +11462,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur ein paar Minuten mehr als deine üblichen %@ Schritte."
+            "value" : "Nur ein paar Minuten länger unterwegs als bei deinen üblichen %@ Schritten."
           }
         },
         "en" : {
@@ -11480,7 +11480,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Juste quelques minutes de plus que vos %@ pas habituels."
+            "value" : "Juste quelques minutes de marche de plus que vos %@ pas habituels."
           }
         },
         "it" : {
@@ -11678,7 +11678,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para onde ele vai"
+            "value" : "Para onde o plano leva"
           }
         },
         "zh-Hans" : {
@@ -11726,13 +11726,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È opera di una sola persona, e le valutazioni aiutano l’app a farsi scoprire."
+            "value" : "È opera di una sola persona, e le valutazioni aiutano altre persone che camminano a trovarla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin はひとりの開発者がつくっています。評価は、ほかの歩く人がこのアプリを見つける手がかりになります。"
+            "value" : "Pixfin は、たったひとりでつくっているアプリです。評価は、同じように歩く人たちが Pixfin と出会うきっかけになります。"
           }
         },
         "pt" : {
@@ -12020,7 +12020,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ vous le rappellera à %2$@"
+            "value" : "%1$@ vous fera signe à %2$@"
           }
         },
         "it" : {
@@ -12032,7 +12032,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ から\n%2$@ にお知らせ"
+            "value" : "%1$@ から\n%2$@にお知らせ"
           }
         },
         "pt" : {
@@ -12080,7 +12080,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous vous le rappellerons à %@"
+            "value" : "Nous vous ferons signe à %@"
           }
         },
         "it" : {
@@ -12092,7 +12092,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ に\nお知らせします"
+            "value" : "%@に\nお知らせします"
           }
         },
         "pt" : {
@@ -12140,7 +12140,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous vous le rappellerons à %@"
+            "value" : "Nous vous ferons signe à %@"
           }
         },
         "it" : {
@@ -12152,7 +12152,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ に\nお知らせします"
+            "value" : "%@に\nお知らせします"
           }
         },
         "pt" : {
@@ -12200,7 +12200,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ vous le rappellera à %2$@"
+            "value" : "%1$@ vous fera signe à %2$@"
           }
         },
         "it" : {
@@ -12212,7 +12212,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ から\n%2$@ にお知らせ"
+            "value" : "%1$@ から\n%2$@にお知らせ"
           }
         },
         "pt" : {
@@ -12344,13 +12344,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第 %1$lld 步，共 %2$lld 步"
+            "value" : "第 %1$lld 页，共 %2$lld 页"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第 %1$lld 步，共 %2$lld 步"
+            "value" : "第 %1$lld 頁，共 %2$lld 頁"
           }
         }
       }
@@ -12554,13 +12554,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Así un estudio pequeño ve qué funciona."
+            "value" : "Ayuda a un estudio pequeño a saber qué funciona."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un petit studio y voit ce qui marche."
+            "value" : "Ça aide un petit studio à voir ce qui marche."
           }
         },
         "it" : {
@@ -12590,7 +12590,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這能幫一個小工作室瞭解哪些方式有效。"
+            "value" : "這能幫我們這間小工作室了解哪些管道有效。"
           }
         }
       }
@@ -12626,7 +12626,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dove hai scoperto Pixfin?"
+            "value" : "Come hai scoperto Pixfin?"
           }
         },
         "ja" : {
@@ -12644,7 +12644,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从哪里知道 Pixfin？"
+            "value" : "你从哪里知道我们的？"
           }
         },
         "zh-Hant" : {
@@ -13220,7 +13220,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand pouvez-vous marcher ?"
+            "value" : "Quand pouvez-vous marcher, en général ?"
           }
         },
         "it" : {
@@ -13250,7 +13250,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "平時何時能去走走？"
+            "value" : "通常什麼時候散步？"
           }
         }
       }
