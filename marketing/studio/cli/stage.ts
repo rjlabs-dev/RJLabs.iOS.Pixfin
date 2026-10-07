@@ -9,7 +9,8 @@
 // (cli/audio.ts). Beside it, `stage.json` holds every asset with its props resolved here, in
 // Node, from the captures and their regions files, the takes and their marks, the copy and the
 // art. The bundle imports stage.json through the `@stage` alias, so Remotion Studio and a render
-// read exactly the same data.
+// read exactly the same data. The landing pages' screenshots (src/web.ts) are staged the same way,
+// by `stageWeb` for their own render and beside everything else for Remotion Studio.
 //
 // Studio and renders stage into separate folders, so a render never rewrites what a
 // running Studio is showing.
@@ -25,12 +26,14 @@ import type {
   StageData,
   StagedCreature,
   StagedCutout,
+  WebShotStill,
 } from "../src/types.ts";
+import { webCanvas } from "../src/web.ts";
 import { appImage, creatureSprite } from "./art.ts";
 import { decodeTrack, deliveredTrack, STAGED_TRACK, type TrackFacts, trackProblems } from "./audio.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
 import { cutClip } from "./footage.ts";
-import { REPO, waterRoot } from "./paths.ts";
+import { IPHONE_BEZEL, REPO, waterRoot } from "./paths.ts";
 import { PREVIEW_ASSET, type PreviewFile, resolvePreview, timelineProblems } from "./preview.ts";
 import { exactPixelRect, pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
@@ -50,6 +53,8 @@ export type StageOptions = {
   readonly captures: string;
   /** The takes root: <locale>/<deck>/<take>.mp4, with its marks in <take>.json. */
   readonly takes: string;
+  /** Stage the landing pages' screenshots too, for Remotion Studio to show beside the rest. */
+  readonly web?: boolean;
   readonly dir: string;
 };
 
@@ -75,6 +80,13 @@ export type StagedPreview = {
   readonly files: readonly StagedFile[];
 };
 
+/** A landing-page screenshot: a frame's iPhone capture in the phone alone (src/web.ts). */
+export type StagedWebShot = {
+  readonly still: WebShotStill;
+  readonly locale: string;
+  readonly files: readonly StagedFile[];
+};
+
 /** An output folder the run owns, with every frame it should hold when the run is done. */
 export type OwnedDeck = { readonly locale: string; readonly deck: Deck; readonly keep: ReadonlySet<string> };
 
@@ -84,6 +96,8 @@ export type Stage = {
   readonly previews: readonly StagedPreview[];
   readonly passthrough: readonly Passthrough[];
   readonly owned: readonly OwnedDeck[];
+  /** The landing pages' screenshots, when the stage asked for them. */
+  readonly web: readonly StagedWebShot[];
   /** The delivered track the staged previews carry, or null when they carry a silent one. */
   readonly track: TrackFacts | null;
   /** What stops a render. */
@@ -256,15 +270,89 @@ export function stage(options: StageOptions): Stage {
     }
   }
 
-  const counted = (counts: Map<string, number>) => [...counts].map(([key, count]) => `${key} (${count}x)`).join(", ");
   if (standIns.size > 0) notes.push(`Stand-ins: ${counted(standIns)}`);
   if (undesigned.size > 0) notes.push(`Captured with no design, so skipped: ${counted(undesigned)}`);
   if (uncaptured.size > 0) notes.push(`Designed but not captured yet: ${counted(uncaptured)}`);
 
-  write(dir, screenshots, previews);
+  let web: StagedWebShot[] = [];
+  if (options.web && wantsScreenshots) {
+    const staged = webShots({ locales: options.locales, decks, frameQueries, captures });
+    web = staged.shots;
+    notes.push(...staged.notes);
+  }
+
+  write(dir, screenshots, previews, web);
   // Linked into the stage, so the decoded track lives on there alone.
   rmSync(decoded, { force: true });
-  return { dir, screenshots, previews, passthrough, owned, track: previews.length > 0 ? track : null, problems, notes };
+  return { dir, screenshots, previews, passthrough, owned, web, track: previews.length > 0 ? track : null, problems, notes };
+}
+
+/** A tally as a note's list: `name (2x), other (1x)`. */
+const counted = (counts: Map<string, number>) => [...counts].map(([key, count]) => `${key} (${count}x)`).join(", ");
+
+type WebShotsInput = {
+  readonly locales: readonly string[];
+  readonly decks: readonly Deck[];
+  readonly frameQueries: readonly string[] | null;
+  readonly captures: string;
+};
+
+/**
+ * The landing pages' screenshots for a selection: every designed frame's capture in the deck the
+ * iPhone frame draws, for each locale, at the canvas `webCanvas` gives the bezel. A frame drawn from
+ * its stand-in, or with no capture yet, is noted rather than refused, as a render notes it: the
+ * page that names it is what stops (`fastlane web_screenshots` refuses to commit while a page
+ * names a missing image).
+ */
+function webShots({ locales, decks, frameQueries, captures }: WebShotsInput): { shots: StagedWebShot[]; notes: string[] } {
+  const deck = decks.find((candidate) => candidate.frame === "iphone");
+  if (deck === undefined) return { shots: [], notes: [] };
+  const [width, height] = webCanvas(pngSize(IPHONE_BEZEL));
+  const wanted = (frame: string) => frameQueries === null || frameQueries.some((query) => frameMatches(query, frame));
+  const shots: StagedWebShot[] = [];
+  const uncaptured = new Map<string, number>();
+  const standIns = new Map<string, number>();
+  const tally = (counts: Map<string, number>, key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
+  for (const locale of locales) {
+    const deckDir = path.join(captures, locale, deck.name);
+    const onDisk = framesIn(deckDir);
+    for (const design of SCREENSHOT_DESIGNS) {
+      if (!wanted(design.frame)) continue;
+      const capture = [design.frame, design.standIn].find((name) => name !== undefined && onDisk.includes(name));
+      if (capture === undefined) {
+        tally(uncaptured, design.frame);
+        continue;
+      }
+      // A page names the frame, so a stand-in goes up under the frame's own name: say so.
+      if (capture !== design.frame) tally(standIns, `${design.frame} draws the stand-in capture ${capture}`);
+      const source = path.join(deckDir, `${capture}.png`);
+      const image = `captures/${locale}/${deck.name}/${capture}.png`;
+      shots.push({
+        locale,
+        files: [{ public: image, source }],
+        still: {
+          id: compositionId("web", locale, design.frame),
+          width,
+          height,
+          props: { locale, frame: design.frame, capture: image, captureSize: pngSize(source) },
+        },
+      });
+    }
+  }
+  const notes: string[] = [];
+  if (standIns.size > 0) notes.push(`Stand-ins on the landing pages: ${counted(standIns)}`);
+  if (uncaptured.size > 0) notes.push(`No ${deck.name} capture for the landing pages yet: ${counted(uncaptured)}`);
+  return { shots, notes };
+}
+
+export type WebStage = { readonly dir: string; readonly web: readonly StagedWebShot[]; readonly notes: readonly string[] };
+
+/** Stages the landing pages' screenshots alone, for their own render (cli/web.ts). */
+export function stageWeb(options: WebShotsInput & { readonly dir: string }): WebStage {
+  checkFrameQueries(options.frameQueries ? [...options.frameQueries] : null, SCREENSHOT_DESIGNS.map((design) => design.frame));
+  const { shots, notes } = webShots(options);
+  write(options.dir, [], [], shots);
+  return { dir: options.dir, web: shots, notes };
 }
 
 /**
@@ -462,14 +550,18 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
 }
 
 /** A Remotion composition id: letters, digits and hyphens only. */
-export const compositionId = (locale: string, deck: string, frame: string) =>
-  `${locale}-${deck}-${frame}`.replace(/[^A-Za-z0-9-]/g, "-");
+export const compositionId = (...parts: string[]) => parts.join("-").replace(/[^A-Za-z0-9-]/g, "-");
 
-function write(dir: string, screenshots: readonly StagedScreenshot[], previews: readonly StagedPreview[]) {
+function write(
+  dir: string,
+  screenshots: readonly StagedScreenshot[],
+  previews: readonly StagedPreview[],
+  web: readonly StagedWebShot[],
+) {
   rmSync(dir, { recursive: true, force: true });
   const publicDir = path.join(dir, "public");
   mkdirSync(publicDir, { recursive: true });
-  for (const { files } of [...screenshots, ...previews]) {
+  for (const { files } of [...screenshots, ...previews, ...web]) {
     for (const file of files) {
       const target = path.join(publicDir, file.public);
       if (existsSync(target)) continue;
@@ -490,6 +582,7 @@ function write(dir: string, screenshots: readonly StagedScreenshot[], previews: 
   const data: StageData = {
     screenshots: screenshots.map(({ still }) => still),
     previews: previews.map(({ video }) => video),
+    web: web.map(({ still }) => still),
   };
   writeFileSync(path.join(dir, "stage.json"), `${JSON.stringify(data, null, 2)}\n`);
 }

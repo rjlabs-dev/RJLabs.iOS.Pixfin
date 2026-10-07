@@ -71,7 +71,7 @@ public enum UITestLaunchArgument: String {
     /// for a deterministic e2e run, useless for looking at the tank you were already raising.
     ///
     /// So this one seeds nothing, resets nothing, and is read in `AppLaunch.bootstrap` OUTSIDE the
-    /// `uiTestRun` gate, like `screenshotWidget`. One row, by hand, no value:
+    /// `uiTestRun` gate. One row, by hand, no value:
     /// `-uitest-fill-tank`. It is a no-op when there is no active tank, or when that tank has
     /// already completed.
     ///
@@ -213,98 +213,27 @@ public enum UITestLaunchArgument: String {
     /// and the watch.
     case screenshotGlance = "uitest-screenshot-glance"
 
-    /// Seed the App Store hero state: a tank-#3+ **clownfish on the Tropical Reef** (ordinal 15 →
-    /// the 60k budget), steps ~4/5 - a sub-adult one walk from maturing, the most grown a running
-    /// tank's creature can be - "Day 10", 340 days active. Captured by the retired 01_Hero frame,
-    /// paired with `screenshotPose` so the creature lands centered and vibrant rather than
-    /// mid-drift, and kept for the frames still to come to reuse.
-    ///
-    /// Clownfish-on-reef rather than the goldfish this used to seed, on two counts that both
-    /// belong to frame 1 specifically: it is the most widely recognised fish there is, so it
-    /// reads at listing-thumbnail size, and the reef's dedicated turquoise palette is vivid where
-    /// the freshwater stops render a pale wash in Light mode — the lead frame was the palest tile
-    /// in the deck. Pair with `premiumEntitlement`: the tank is seeded rather than created, but
-    /// the entitlement has to survive the StoreKit reconcile for the premium theme to keep
-    /// rendering.
-    case screenshotHome = "uitest-screenshot-home"
-
-    /// Seed a completed **moon jellyfish (Deep Sea)** tank plus its archived gallery record, so the
-    /// "Tank complete!" celebration scene shows with 10 days-to-complete / 60k steps.
-    /// Pair with `premiumEntitlement`: Deep Sea is a premium theme, and the guided completion
-    /// paywall fires for a free user at ordinal 1 and every third after - which the seeded 15 is.
-    ///
-    /// A non-fish is deliberate on the frame that renders the creature's own name and its archived
-    /// stats: a medusa says *creature* where a fish only says another fish, which is the whole
-    /// claim the deck's collection pitch rests on. It is also the deck's one dark tile, and the
-    /// completion aura over deep-sea-descent's navy is the best that flourish looks anywhere in
-    /// the app. This seeded a Freshwater betta and then an Amazon angelfish before it.
-    case screenshotCompleted = "uitest-screenshot-completed"
-
-    /// Seed a premium **angelfish (Amazon)** tank for the premium-variety screenshot, which
-    /// renders over `flooded-forest`'s igapó green. Pair with `premiumEntitlement` so the
-    /// entitlement survives the StoreKit reconcile and the premium theme keeps rendering.
-    ///
-    /// The angelfish is the catalog's most recognisable freshwater-aquarium silhouette, so it
-    /// carries a "there is more to unlock" frame without needing the caption to explain what it is
-    /// looking at - and its near-white body with black bars is the highest-contrast creature the
-    /// catalog has against green water. It seeded a Deep Sea jellyfish until that creature took
-    /// the completion frame, and a Tropical Reef octopus before that.
-    case screenshotFloodedForest = "uitest-screenshot-flooded-forest"
-
-    /// Seed the lifetime-stats header (580 days active, the roster's steps) atop the
-    /// **full 32-species roster** for the Gallery screenshot, ordered so the most striking
-    /// creatures occupy the visible rows (see `AppLaunch`'s screenshot-roster helper).
-    case screenshotGallery = "uitest-screenshot-gallery"
-
     /// Seed 04_Plan, the fourth App Store screenshot, which is the Progress tab: a plan started six
     /// weeks ago and a running tank behind it, **Bubbles the betta** a week in, whose steps are the
     /// steps the curated history holds since it started. Also read by `MockHealthKitService` (via
     /// its raw key, since `AppDependencies` can't import this enum), which then reads that curated
     /// history: walking that rose over those six weeks, so the plan's goal went from 4,800 a day to
     /// 6,400, half the way to 8,000. Every card on the tab is a slice of it, and so is today's walk
-    /// under the tank. Captured by `ScreenshotUITests.testScreenshot04Plan`; it seeded the retired
-    /// 06_Progress frame, whose tank was a goldfish.
+    /// under the tank. Captured by `ScreenshotUITests.testScreenshot04Plan`, and passed by the
+    /// onboarding and Progress UI tests that want readable steps.
     case screenshotProgress = "uitest-screenshot-progress"
-
-    /// Seed the "meet your fish" naming baseline: an experienced-user lifetime baseline (340 days
-    /// active) with NO active tank, so the Home tab opens on the new-tank flow's theme step and
-    /// the retired 02_Meet frame's test could walk it to the CreatureNaming step. Also read
-    /// (DEBUG) by `CreatureNamingScreenContent` to suppress the field auto-focus, so the captured
-    /// frame is keyboard-free - a clean hero + name + Confirm shot.
-    case screenshotMeet = "uitest-screenshot-meet"
 
     /// Freeze the tank creature in a resting hero pose — centered, upright, resting scale — so a
     /// grabbed frame lands the creature deterministically instead of a random swim phase.
     /// On the completed scene it also suppresses the on-appearance bloom replay, which would
     /// otherwise set `activeStageTransition` and block the freeze. Read (DEBUG) by `TankScene`
-    /// (the pose) + `TankFeature` (the bloom skip); passed by `testScreenshot01Walk`.
+    /// (the pose) + `TankFeature` (the bloom skip); passed by the tank frames' tests, 01, 03 and 06.
     ///
     /// While posed, the scene also reports where it draws the creature, and the wrapper view lays
     /// an invisible accessibility element over it (`AccessibilityID.Tank.creature`): SpriteKit
     /// draws the creature, the accessibility tree cannot see into the scene, and the capture
     /// records the creature's frame for the studio to draw it swimming out of the phone.
     case screenshotPose = "uitest-screenshot-pose"
-
-    /// Manual watch-screenshot capture (07_Watch). WCSession doesn't sync in the simulator, so a
-    /// standalone watch sim has no cached snapshot and `TankGlancePage` shows its empty state.
-    /// Passing this seeds a curated active-tank `WatchTankSnapshot` into the App Group file the
-    /// watch reads on launch (`WatchLaunch`, DEBUG), so the glance renders a real tank. Unlike the
-    /// iOS flags (which `XCUIApplication` appends as the two-token `-key YES` argument-domain
-    /// form), this is set BY HAND in the PixfinWatch scheme and read as a single-token presence
-    /// flag — add one Run-argument row `-uitest-screenshot-watch` (no `YES`).
-    case screenshotWatch = "uitest-screenshot-watch"
-
-    /// Manual widget-screenshot capture (08_Widget). The home-screen widget renders a static
-    /// snapshot from the App Group file `widget-snapshot.json`, which the *app* writes from
-    /// `currentTank` (`WatchSyncFeature`) — the widget extension is spawned by the OS and can't be
-    /// seeded directly. So this seeds the Sunny hero `currentTank` state on the *app* (Pixfin)
-    /// scheme; `WatchSyncFeature` then writes the matching snapshot and a placed widget renders it.
-    /// Today's walk under its bar comes from the curated week the hero frames read, which the seed
-    /// asks the HealthKit mock for.
-    /// Like `screenshotWatch`, it's set by hand and read as a single-token presence flag — add one
-    /// Run-argument row `-uitest-screenshot-widget`. (It writes `currentTank` locally, so run it on
-    /// a throwaway screenshot sim.)
-    case screenshotWidget = "uitest-screenshot-widget"
 
     /// The second screen of 06_Glance: the home-screen widget and an Apple Watch on black, both
     /// starring the tank the frame's phone shows (`GlanceShowcaseFixture`), for the studio to cut
@@ -317,11 +246,6 @@ public enum UITestLaunchArgument: String {
     /// is a separate device. The screen renders the real `TankWidgetView` and the real
     /// `TankGlancePage` rather than mock-ups of them, so it can't advertise a widget the app
     /// doesn't ship. `testScreenshot06Glance` relaunches with it after capturing the tank.
-    ///
-    /// It drew the retired 07_WidgetAndWatch frame whole, the two surfaces over Still Water,
-    /// before they became pieces of 06_Glance. The two hand-captured frames it superseded
-    /// (`screenshotWatch` / `screenshotWidget`) stay, because they capture the real watch sim and
-    /// the real home screen, which is a different (and slower) kind of truth.
     case screenshotGlances = "uitest-screenshot-glances"
 
     // MARK: - Marketing video capture (fastlane clips)

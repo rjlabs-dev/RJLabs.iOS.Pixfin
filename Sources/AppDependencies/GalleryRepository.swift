@@ -762,9 +762,8 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             id: "6a000000-0000-0000-0000-000000000047",
             tankID: "6b000000-0000-0000-0000-000000000047",
             ordinal: 47,
-            // Not "Sable": that is the seahorse's name, and while the two
-            // never share a screen, `screenshotRoster()` re-orders this roster
-            // for the App Store frame and can land both in the visible rows.
+            // Not "Sable": that is the seahorse's name, and one name per
+            // creature keeps the roster's rows telling them apart.
             name: "Onyx",
             speciesID: "guppy",
             theme: .freshwater,

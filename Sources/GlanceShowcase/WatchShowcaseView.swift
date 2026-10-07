@@ -8,8 +8,7 @@ import WatchUI
 /// iPhone and cropped out of the capture by `fastlane screenshots`.
 ///
 /// watchOS has no XCUITest and no `snapshot(_:)`, so the watch frames were
-/// hand-captured off a booted watch simulator and re-added after every run (the
-/// `screenshotWatch` flag still supports that path). This renders the real
+/// hand-captured off a booted watch simulator and re-added after every run. This renders the real
 /// page - `TankGlancePage`, via `WatchUI`'s store-seeding showcase wrapper -
 /// inside a real watch canvas on a phone screen, which makes it an ordinary
 /// member of `ScreenshotUITests`: captured on every device × language pass,

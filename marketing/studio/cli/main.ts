@@ -11,6 +11,9 @@
 //                                      marketing/previews/cue-sheet.txt: the set `fastlane metadata`
 //                                      uploads.
 //   npm run record -- [selectors]      Record the preview's takes into fastlane/takes/<locale>/<deck>/.
+//   npm run web -- [selectors]         Render the landing pages' screenshots, the phone alone, into
+//                                      the site's repo: <site>/public/apps/pixfin/img/<page>/nn_name.webp,
+//                                      the set `fastlane web_screenshots` commits.
 //   npm run check                      Check every locale's copy, what every design asks for, the
 //                                      takes, the preview's timeline and the delivered track.
 //
@@ -27,8 +30,10 @@
 // build/takes/Build/Products/Debug-iphonesimulator/Pixfin.app), --attempts N (how often a take that
 // stalls, or whose marks land off its picture, is recorded, default 5), --src DIR (the captures,
 // whose regions say where the day line a take's marks are checked against is), --out DIR (default
-// fastlane/takes). Anything after `studio` that isn't a selector goes to Remotion Studio
-// (--port 3001, --no-open).
+// fastlane/takes). For web: --site DIR (the site's repo, default PIXFIN_WEB_REPO or the
+// RJLabs.Web.RJLabs checkout beside this one), --src and --jobs; it takes no --device, since the
+// pages show the phone alone. Anything after `studio` that isn't a selector goes to Remotion
+// Studio (--port 3001, --no-open).
 
 import { spawn } from "node:child_process";
 import { rmSync } from "node:fs";
@@ -37,13 +42,14 @@ import { SCREENSHOT_DESIGNS } from "../src/designs.ts";
 import { TAKES } from "../src/takes.ts";
 import { decodeTrack, deliveredTrack, describeTrack, trackProblems } from "./audio.ts";
 import { loadCopy } from "./copy.ts";
-import { AUDIO, CAPTURES, OUT, PREVIEWS_OUT, REPO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
+import { AUDIO, CAPTURES, DEFAULT_SITE, OUT, PREVIEWS_OUT, REPO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
 import { timelineProblems } from "./preview.ts";
 import { DEFAULT_APP, DEFAULT_ATTEMPTS, record, takeProblems } from "./record.ts";
 import { render } from "./render.ts";
 import { loadDecks, localesIn, snapfileLocales, StudioError } from "./repo.ts";
 import { selectDecks, selectLocales, splitList } from "./select.ts";
 import { designProblems, stage } from "./stage.ts";
+import { renderWeb } from "./web.ts";
 
 type Flags = Map<string, string | true>;
 
@@ -51,7 +57,7 @@ function parse(argv: string[]): { command: string | undefined; flags: Flags; res
   const [command, ...args] = argv;
   const flags: Flags = new Map();
   const rest: string[] = [];
-  const known = new Set(["lang", "device", "frame", "take", "jobs", "src", "takes", "out", "previews-out", "app", "attempts"]);
+  const known = new Set(["lang", "device", "frame", "take", "jobs", "src", "takes", "out", "previews-out", "app", "attempts", "site"]);
   // Flags that take no value.
   const switches = new Set(["skip-preview"]);
   for (let index = 0; index < args.length; index++) {
@@ -121,6 +127,7 @@ async function main() {
         skipPreview,
         captures,
         takes,
+        web: true,
         dir: path.join(STAGE, "studio"),
       });
       for (const note of [...staged.problems, ...staged.notes]) console.log(`  ! ${note}`);
@@ -133,7 +140,7 @@ async function main() {
       }
       console.log(
         staged.screenshots.length + staged.previews.length > 0
-          ? `Staged ${staged.screenshots.length} screenshot(s) and ${staged.previews.length} preview(s) for Remotion Studio.`
+          ? `Staged ${staged.screenshots.length} screenshot(s), ${staged.previews.length} preview(s) and ${staged.web.length} landing-page screenshot(s) for Remotion Studio.`
           : `Nothing to show: no capture under ${path.relative(REPO, captures)} has a design and copy, and no takes under ${path.relative(REPO, takes)} make a preview. Run \`fastlane screenshots\` and \`npm run record\`.`,
       );
       const studio = spawn(path.join(STUDIO, "node_modules", ".bin", "remotion"), ["studio", ...rest], {
@@ -143,6 +150,25 @@ async function main() {
       await new Promise<void>((resolve, reject) => {
         studio.on("exit", (code) => (code === 0 || code === null ? resolve() : reject(new StudioError(`Remotion Studio exited ${code}`))));
         studio.on("error", reject);
+      });
+      return;
+    }
+
+    case "web": {
+      if (rest.length > 0) throw new StudioError(`Unknown option(s) for web: ${rest.join(" ")}`);
+      if (text(flags, "device") !== undefined) throw new StudioError("web renders the iPhone captures alone, so it takes no --device.");
+      for (const flag of ["take", "takes", "out", "previews-out", "app", "attempts"]) {
+        if (flags.has(flag)) throw new StudioError(`web takes no --${flag}.`);
+      }
+      const jobs = Number.parseInt(text(flags, "jobs") ?? "4", 10);
+      if (!Number.isInteger(jobs) || jobs < 1) throw new StudioError("--jobs takes a whole number from 1.");
+      await renderWeb({
+        locales,
+        decks,
+        frameQueries,
+        captures,
+        site: path.resolve(text(flags, "site") ?? DEFAULT_SITE),
+        jobs,
       });
       return;
     }
@@ -213,7 +239,7 @@ async function main() {
     }
 
     default:
-      throw new StudioError("Usage: node cli/main.ts studio|render|record|check [--lang ...] [--device ...] [--frame ...] [--take ...]");
+      throw new StudioError("Usage: node cli/main.ts studio|render|record|web|check [--lang ...] [--device ...] [--frame ...] [--take ...]");
   }
 }
 

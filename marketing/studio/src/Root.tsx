@@ -3,11 +3,12 @@ import { Composition, Folder, Still } from "remotion";
 import { Preview } from "./preview/Preview";
 import { Screenshot } from "./screenshot/Screenshot";
 import { stageData } from "./stage";
-import type { PreviewVideo, ScreenshotStill } from "./types";
+import type { PreviewVideo, ScreenshotStill, WebShotStill } from "./types";
+import { WebShot } from "./web/WebShot";
 
 // Every asset the staged captures and takes can draw, one composition each, filed the way the
-// decks are: Screenshots / <locale> / <deck> / <frame>, and Previews / <locale> / <deck>. The
-// command line renders them by id.
+// decks are: Screenshots / <locale> / <deck> / <frame>, Previews / <locale> / <deck>, and the
+// landing pages' Web / <locale> / <frame>. The command line renders them by id.
 export const Root: React.FC = () => (
   <>
     <Folder name="Screenshots">
@@ -48,11 +49,30 @@ export const Root: React.FC = () => (
         </Folder>
       ))}
     </Folder>
+    <Folder name="Web">
+      {groupBy(stageData.web, (still) => still.props.locale).map(([locale, stills]) => (
+        <Folder key={locale} name={locale}>
+          {stills.map((still) => (
+            <Still
+              key={still.id}
+              id={still.id}
+              component={WebShot}
+              width={still.width}
+              height={still.height}
+              defaultProps={still.props}
+            />
+          ))}
+        </Folder>
+      ))}
+    </Folder>
   </>
 );
 
 /** Groups in first-seen order, which is the order the command line staged them in. */
-function groupBy<Item extends ScreenshotStill | PreviewVideo>(items: readonly Item[], key: (item: Item) => string) {
+function groupBy<Item extends ScreenshotStill | PreviewVideo | WebShotStill>(
+  items: readonly Item[],
+  key: (item: Item) => string,
+) {
   const groups = new Map<string, Item[]>();
   for (const item of items) groups.set(key(item), [...(groups.get(key(item)) ?? []), item]);
   return [...groups];

@@ -84,31 +84,6 @@ public struct CreatureNamingFeature {
             self.theme = theme
             self.journey = journey
             self.species = species
-            #if DEBUG
-            // App Store "meet your fish" capture (02_Meet): show a chosen name rather than the
-            // empty field and its suggestion, so the frame reads as a personalized creature. The naming
-            // ScrollView has no scroll-to-dismiss, so typing the name in the UI test would leave
-            // the keyboard covering the Confirm CTA — prefilling here (under the same flag that
-            // already suppresses auto-focus) keeps the frame clean and deterministic.
-            //
-            // Screenshot capture only. The marketing video takes used to walk this same flow and
-            // needed a different name here; none of them reaches this screen any more.
-            if UITestLaunchArgument.screenshotMeet.isEnabled {
-                // Matches the dev roster's betta, the same fixture-bookkeeping rule that puts
-                // "Sunny" on the clownfish and "Seraph" on the angelfish: one name per species
-                // across every fixture, so a creature is never called two things in one deck.
-                // (It briefly did double duty as continuity with 03_Completed, which was a betta
-                // too; that frame is an Amazon angelfish now, so this name stands on its own.)
-                //
-                // A plain pet name, deliberately - where the koi this used to walk took a real
-                // nishikigoi variety name ("Kohaku"), because naming a koi by its variety is the
-                // point of naming one at all. On a betta that move backfires: the colour-morph row
-                // sits directly under this field offering five *named* varieties, so a fish called
-                // Marble or Nemo would read as a label for the row rather than as a name the user
-                // chose.
-                self.creatureName = "Ember"
-            }
-            #endif
         }
 
         var canConfirm: Bool { !committedName.isEmpty }
@@ -491,11 +466,6 @@ struct CreatureNamingScreenContent: View {
             }
         }
         .onAppear {
-            #if DEBUG
-            // Screenshot capture ("meet your fish" frame): skip the auto-focus so no keyboard
-            // covers the Confirm CTA — the captured shot shows the full hero + name + CTA.
-            if UITestLaunchArgument.screenshotMeet.isEnabled { return }
-            #endif
             // Focus a beat after the push so the keyboard reliably animates in — setting
             // @FocusState mid-transition is dropped by SwiftUI on a freshly pushed screen.
             Task { @MainActor in

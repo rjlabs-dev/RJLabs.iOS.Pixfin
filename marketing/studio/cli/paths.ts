@@ -57,3 +57,20 @@ export const OUT = path.join(REPO, "marketing", "screenshots");
  * beside the locales: the previews `fastlane metadata` uploads. Regenerable and ignored.
  */
 export const PREVIEWS_OUT = path.join(REPO, "marketing", "previews");
+/** The iPhone's bezel artwork, whose own pixel size gives the landing pages' screenshot its height. */
+export const IPHONE_BEZEL = path.join(STUDIO, "src", "devices", "iphone-bezel.png");
+
+/**
+ * The landing pages' repo, rjlabs.app's, which `npm run web` renders their screenshots into: by
+ * default the checkout beside this one, or PIXFIN_WEB_REPO, as `fastlane web_screenshots` finds it.
+ */
+export const DEFAULT_SITE = process.env.PIXFIN_WEB_REPO ?? path.join(REPO, "..", "RJLabs.Web.RJLabs");
+/** Where the site keeps the Pixfin pages' images: <siteLocale>/<frame>.webp, one folder a page. */
+export const siteImages = (site: string) => path.join(site, "public", "apps", "pixfin", "img");
+/**
+ * The site's own map of its pages: each page's locale (`de`, `pt-br`) with the App Store Connect
+ * locale it corresponds to, `LOCALE_MAP`, which the studio reads rather than restates.
+ */
+export const siteLocaleMap = (site: string) => path.join(site, "tools", "pixfin", "storefronts.mjs");
+/** The site's page builder, which declares the size the pages draw a screenshot at. */
+export const sitePageBuilder = (site: string) => path.join(site, "tools", "pixfin", "build-pages.mjs");

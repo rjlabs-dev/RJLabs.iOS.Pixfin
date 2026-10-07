@@ -169,8 +169,8 @@ end
 
 # --- Watch deck ---------------------------------------------------------------
 #
-# watchOS has no XCUITest and no `snapshot(_:)`, so the two watch frames are
-# rendered INSIDE the iOS app - one real watch page inside a real watch point
+# watchOS has no XCUITest and no `snapshot(_:)`, so the watch frame is
+# rendered INSIDE the iOS app - the real watch page inside a real watch point
 # canvas, centred on black (`WatchShowcaseView`) - and cut out of the device
 # capture here.
 #
@@ -513,42 +513,46 @@ platform :ios do
                (takes ? " and #{STORE_PREVIEWS_DIR}/" : ""))
   end
 
-  desc "Render framed landing-page screenshots into the rjlabs.app repo and commit them (push:true to publish)"
+  desc "Render the landing pages' screenshots into the rjlabs.app repo through the studio, and commit them (push:true to publish)"
   lane :web_screenshots do |options|
-    # Second consumer of the same captures. `screenshots` renders them for App Store
-    # Connect through the studio; this frames them for the nine localized landing pages
-    # at rjlabs.app/apps/pixfin/, which live in a separate repo, still with compose.mjs -
-    # whose captions name the frames the suite captured before the studio, so it frames
-    # none of today's, and the pages' check below stops it before it commits.
+    # Second consumer of the same captures. `screenshots` renders them for App Store Connect;
+    # this renders them for the nine localized landing pages at rjlabs.app/apps/pixfin/, which
+    # live in a separate repo, through the studio's web render (`npm run web` in marketing/studio):
     #
     #   in   fastlane/screenshots/<locale>/iPhone/NN_Name.png
     #   out  <web repo>/public/apps/pixfin/img/<webLocale>/nn_name.webp
     #
-    # Same bezel and the same pre-measured screen cut-out as the store deck, so the
-    # site and the listing show the same phone. What differs is everything a store
-    # slot needs and a web page does not: no baked caption (the page writes its own
-    # heading in real, translatable, selectable text beside the image), transparency
-    # around the device so the page's section colour shows through, and WebP at a
-    # web size rather than PNG at a store size.
+    # The same capture in the same gold bezel as the store deck, so the site and the listing show
+    # the same phone. What differs is everything a store slot needs and a web page does not: no
+    # headline (the page writes its own in real, translatable, selectable text beside the image),
+    # no water and no zoom-outs, transparency round the phone so the page's section colour shows
+    # through, and WebP at the size the pages draw it rather than PNG at a store size. The studio
+    # reads which pages there are, and the locale each shows, from the web repo's own
+    # tools/pixfin/storefronts.mjs, and checks the size it renders against the one the pages
+    # declare (SHOT_W and SHOT_H in tools/pixfin/build-pages.mjs).
     #
     #   fastlane web_screenshots                     # all nine locales, commit only
     #   fastlane web_screenshots lang:en-US          # one locale
+    #   fastlane web_screenshots frame:01,05         # some frames
     #   fastlane web_screenshots push:true           # commit AND push (deploys the site)
     #   fastlane web_screenshots web:/path/to/repo   # web repo isn't a sibling checkout
+    #
+    # A page whose own screenshots aren't made yet shows another locale's: its `screenshotsFrom`
+    # in the web repo's tools/pixfin/content.json. The lane's check below is what keeps that
+    # honest - it refuses to commit while a committed page names an image that isn't there.
     #
     # PUSH IS OFF BY DEFAULT, deliberately. The web repo's main branch is the Netlify
     # deploy source, so a push here republishes rjlabs.app. Refreshing screenshots
     # should not silently ship a website, so this stops at a commit and leaves the
     # decision to a human - or to an explicit push:true.
     root = project_root(BUILD_NUMBER_XCCONFIG)
-    script = File.join(root, "marketing", "screenshots", "src", "compose.mjs")
     src_dir = options[:src] || File.join(root, "fastlane", "screenshots")
     web_repo = File.expand_path(
       options[:web] || ENV["PIXFIN_WEB_REPO"] || File.join(root, "..", "RJLabs.Web.RJLabs")
     )
     out_dir = File.join(web_repo, "public", "apps", "pixfin", "img")
+    languages = resolve_screenshot_languages(options[:lang])
 
-    UI.user_error!("Renderer missing at #{script}") unless File.exist?(script)
     unless Dir.exist?(src_dir) && Dir[File.join(src_dir, "*", "*", "*.png")].any?
       UI.user_error!("No captures under #{src_dir} - run `fastlane screenshots` first.")
     end
@@ -564,21 +568,13 @@ platform :ios do
       next
     end
 
-    # A retired frame left in the raw deck was re-rendered on every run, which kept the
-    # jellyfish 04_deepsea.webp on the site after 04_FloodedForest replaced it.
-    # compose.mjs deletes the retired WebP.
-    prune_retired_screenshots!(src_dir)
-
-    args = ["node", script, "--web", "--src", src_dir, "--out", out_dir]
-    { lang: "--locales", frame: "--frames" }.each do |key, flag|
-      args += [flag, options[key].to_s] if options[key]
-    end
-    args += ["--jobs", options[:jobs].to_s] if options[:jobs]
-    args += ["--chrome", options[:chrome].to_s] if options[:chrome]
-
-    # The renderer asserts every frame's pixel size before converting it, so a
-    # mis-sized deck fails here rather than silently landing on the site.
-    sh(*args)
+    # The studio checks every image's size before converting it, so a mis-sized render fails
+    # here rather than landing on the site, and deletes from every page's folder the frames no
+    # design draws any more, whichever locales it renders.
+    render = ["web", "--site", web_repo, "--src", src_dir, "--lang", languages.join(",")]
+    render += ["--frame", options[:frame].to_s] if options[:frame]
+    render += ["--jobs", options[:jobs].to_s] if options[:jobs]
+    studio!(root, *render)
 
     # The pages name their screenshots by frame, in the web repo's tools/pixfin/content.json, and
     # nothing renames them there when a frame is renamed here. While retired WebPs lingered that
@@ -588,7 +584,8 @@ platform :ios do
     missing = lambda do |references|
       references.reject { |reference| File.exist?(File.join(out_dir, reference)) }
     end
-    dangling = missing.call(landing_page_screenshot_references(web_repo))
+    committed = landing_page_screenshot_references(web_repo)
+    dangling = missing.call(committed)
     unless dangling.empty?
       by_file = dangling.group_by { |reference| File.basename(reference) }
                         .map { |file, references| "#{file} (#{references.map { |r| File.dirname(r) }.join(', ')})" }
@@ -602,7 +599,8 @@ platform :ios do
           "with the image changes this run left in the working tree, as one commit; this lane then has " \
           "nothing left to do."
         else
-          "A frame was renamed or dropped. Point the pages at its new file - a tour frame's `img` in " \
+          "A frame was renamed or dropped, or a page shows a locale whose screenshots aren't made. Point " \
+          "the pages at files that exist - a tour frame's `img` or a locale's `screenshotsFrom` in " \
           "tools/pixfin/content.json, or the hero's pair in tools/pixfin/build-pages.mjs - rebuild them " \
           "with `node tools/pixfin/build-pages.mjs`, commit that, and re-run this lane."
         end
@@ -610,6 +608,17 @@ platform :ios do
         "The committed landing pages in #{web_repo} reference screenshots that no longer exist: " \
         "#{by_file.join('; ')}. #{fix} Nothing was committed."
       )
+    end
+
+    # A locale rendered here whose page still shows another's: say so, since its images are
+    # committed below but no page draws them until its `screenshotsFrom` goes.
+    shown_folders = committed.map { |reference| reference.split("/").first }.uniq
+    Dir.children(out_dir).sort.each do |folder|
+      next unless File.directory?(File.join(out_dir, folder)) && !shown_folders.include?(folder)
+      next if Dir[File.join(out_dir, folder, "[0-9][0-9]_*.webp")].empty?
+
+      UI.important("public/apps/pixfin/img/#{folder}/ holds screenshots no page shows yet: its page shows " \
+                   "another locale's until its `screenshotsFrom` leaves tools/pixfin/content.json.")
     end
 
     rel = "public/apps/pixfin/img"
@@ -871,16 +880,17 @@ platform :ios do
     end
   end
 
-  desc "Make every App Store asset and upload it: the screenshots and previews (screenshots), then the copy with them (metadata)"
+  desc "Make every App Store asset and upload it: the screenshots and previews (screenshots), the landing pages' screenshots (web_screenshots), then the copy with them (metadata)"
   lane :listing do |options|
-    # The two lanes this chains are each the slow part of a different loop and are
+    # The three lanes this chains are each the slow part of a different loop and are
     # each useful alone. This exists for the one case where you want all of it: a
-    # fresh capture and fresh takes, rendered and uploaded. Budget hours for the full
-    # matrix, nearly all of it in `screenshots` (18 xcodebuild passes and twelve takes a
-    # language), and about forty-five minutes for one language.
+    # fresh capture and fresh takes, rendered, on the site and uploaded. Budget hours for
+    # the full matrix, nearly all of it in `screenshots` (18 xcodebuild passes and twelve
+    # takes a language), and about fifty minutes for one language.
     #
     #   fastlane listing                  # every locale, end to end
     #   fastlane listing lang:en-US       # one locale, end to end
+    #   fastlane listing push:true        # also push the landing-page screenshots
     #   fastlane listing force:false      # confirm deliver's HTML preview at the end
     #
     # ONLY `lang:` IS FORWARDED to `screenshots`, and that is deliberate. `device:`,
@@ -890,20 +900,28 @@ platform :ios do
     # upload a freshly made iPhone deck beside a stale iPad one that nothing in this chain
     # regenerated. Narrow with the individual lanes when that is what you want.
     #
-    # The landing pages are left out of it: `web_screenshots` still frames with compose.mjs,
-    # which has nothing to frame of today's captures. Run it on its own once it renders from
-    # the studio.
+    # `push:` is forwarded only to web_screenshots, which is the only step it means
+    # anything to, and stays false unless asked for: see that lane on why refreshing
+    # screenshots must not silently redeploy rjlabs.app.
     forwarded = options[:lang] ? { lang: options[:lang] } : {}
 
-    UI.message("[1/2] Capturing, recording and rendering the App Store assets")
+    UI.message("[1/3] Capturing, recording and rendering the App Store assets")
     screenshots(forwarded)
 
-    UI.message("[2/2] Uploading the metadata, the screenshots and the previews")
+    # skip_missing: this chain's job is the App Store listing, and it should not fail
+    # on a machine that has no web checkout. Run the lane on its own to make an absent
+    # web repo an error instead of a warning.
+    UI.message("[2/3] Rendering the landing pages' screenshots")
+    web = forwarded.merge(skip_missing: true)
+    %i[push web].each { |key| web[key] = options[key] unless options[key].nil? }
+    web_screenshots(web)
+
+    UI.message("[3/3] Uploading the metadata, the screenshots and the previews")
     upload = forwarded.dup
     %i[force sync].each { |key| upload[key] = options[key] unless options[key].nil? }
     metadata(upload)
 
-    UI.success("🎬 App Store listing made and uploaded end to end")
+    UI.success("🎬 App Store listing and landing pages made end to end")
   end
 end
 
@@ -930,8 +948,8 @@ end
 # Every capture but the watch frames in each device deck, and the watch frames - under
 # the names organize_screenshots! gives them - in `watch/`. The suite is the only list of
 # frames there is, so this is what each stage measures its deck against: the organizer
-# and the compose lanes to delete what the suite no longer captures, and the App Store
-# upload to refuse a deck that doesn't match it.
+# to delete what the suite no longer captures, and the App Store upload to refuse a deck
+# that doesn't match it.
 def expected_deck_frames
   captured = screenshot_test_index.map { |entry| entry[:frame] }
   device_frames = captured.reject { |frame| WATCH_FRAMES.key?(frame) }
@@ -1078,10 +1096,10 @@ end
 # only globs `<output>/*/*.png`, one level deep, and every filed frame sits a level below
 # that - which is what lets a narrowed re-run leave the rest of the deck alone, and also
 # why a renamed frame lived on beside its replacement. When 04_DeepSea became
-# 04_FloodedForest, the old jellyfish capture stayed in every deck; compose.mjs framed
+# 04_FloodedForest, the old jellyfish capture stayed in every deck; the renderer then framed
 # whatever it found and the upload staged whatever was framed, so it went to App Store
 # Connect as the fourth screenshot of each deck, ahead of the angelfish that replaced it,
-# and web_screenshots kept re-rendering it for the landing pages.
+# and kept being rendered for the landing pages.
 #
 # Pruning by the whole suite rather than by what one run selected is what keeps this safe
 # for a narrowed run: `test:05` still only removes frames that no test captures at all.
@@ -1123,8 +1141,9 @@ end
 # the working tree with `committed: false`.
 #
 # Read out of the generated pages rather than content.json, because the pages are what
-# ship - and they carry two the page builder names itself (the hero's 01_hero and
-# 05_gallery) that content.json never lists.
+# ship - and they carry two the page builder names itself (the hero's 01_walk and
+# 02_collect) that content.json never lists, and a page showing another locale's
+# screenshots (its `screenshotsFrom`) names that locale's folder, which only the page says.
 #
 # Committed pages are what web_screenshots checks, because it commits only images. Its
 # commit deletes a retired WebP, so it is only safe to make once the pages that reference
@@ -1605,8 +1624,7 @@ end
 # globs "<locale>/*.png" - one level, no recursion - so a per-device subfolder is never
 # visited and the upload carries zero screenshots while reporting success. The same
 # loader also hard-errors on any directory under its root whose name isn't an ASC
-# locale, which `marketing/screenshots/src` (the old renderer and its captions) is.
-# Neither tree can be handed over as it sits on disk.
+# locale. Neither tree can be handed over as it sits on disk.
 #
 # THE DECK PREFIX IS NOT COSMETIC EITHER. Every deck numbers its frames from 01, so
 # flattening without one collides iPhone/01_Walk.png with iPad/01_Walk.png. Prefixing

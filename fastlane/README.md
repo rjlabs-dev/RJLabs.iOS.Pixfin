@@ -37,7 +37,7 @@ Make the App Store assets: capture the screenshots, record the preview's takes, 
 [bundle exec] fastlane ios web_screenshots
 ```
 
-Render framed landing-page screenshots into the rjlabs.app repo and commit them (push:true to publish)
+Render the landing pages' screenshots into the rjlabs.app repo through the studio, and commit them (push:true to publish)
 
 ### ios metadata
 
@@ -61,7 +61,7 @@ Refresh the App Store links the landing pages use, from what the store serves no
 [bundle exec] fastlane ios listing
 ```
 
-Make every App Store asset and upload it: the screenshots and previews (screenshots), then the copy with them (metadata)
+Make every App Store asset and upload it: the screenshots and previews (screenshots), the landing pages' screenshots (web_screenshots), then the copy with them (metadata)
 
 ----
 

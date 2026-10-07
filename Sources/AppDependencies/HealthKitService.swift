@@ -492,9 +492,8 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     }
 
     /// Dev seed - reads the curated history for the rest of the process (`usesCuratedHistory`),
-    /// for a capture whose flag this target cannot read: the hand-captured home-screen widget's
-    /// `-uitest-screenshot-widget`, typed as a lone token that `UserDefaults` has no value to parse.
-    /// `AppLaunch` reads that flag in every spelling and calls this.
+    /// for a capture whose flag this target doesn't read: 01_Walk's seed asks for it, so the history
+    /// follows the seed rather than a second raw key kept in step here.
     public static func useCuratedHistory() {
         curatedHistoryRequested.withLock { $0 = true }
     }
@@ -695,16 +694,16 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// than the mock's honest one-day series.
     ///
     /// The Progress frame was the only reader once. Today's walk on the tank is the second, and
-    /// it reads the same weeks: without this the hero frames, which seat a tank tens of
-    /// thousands of steps in, would put that whole count on *today* against a starter goal -
-    /// "Today 48,000 / 5,000" under the listing's lead creature - and the video takes would
-    /// do the same on camera. So every capture that draws a running tank gets the history the
-    /// Progress frame draws, and today's walk reads as a real day of a real week.
+    /// it reads the same weeks: without this a capture that seats a tank tens of thousands of
+    /// steps in would put that whole count on *today* against a starter goal - "Today 34,420 /
+    /// 5,000" under the listing's lead creature - and the video takes would do the same on camera.
+    /// So the captures that draw a running tank read the history the Progress frame draws, and
+    /// today's walk reads as a real day of a real week - those whose seed walks no dated days of
+    /// its own (`setWalks(_:)`).
     ///
     /// Raw keys mirror `UITestLaunchArgument` and `UITestLaunchValue`; this target can't
-    /// import `SharedUI`, so keep the strings in sync. The hand-captured widget frame is the one
-    /// capture without a key here: its flag is set by hand as a lone token, which `UserDefaults`
-    /// reads as false, so `AppLaunch` asks for the history instead (`useCuratedHistory()`).
+    /// import `SharedUI`, so keep the strings in sync. 01_Walk's capture has no key here: its seed
+    /// asks for the history instead (`useCuratedHistory()`).
     static var usesCuratedHistory: Bool {
         usesCuratedHistory(requested: curatedHistoryRequested.withLock { $0 }, defaults: .standard)
     }
@@ -718,8 +717,6 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     static func usesCuratedHistory(requested: Bool, defaults: UserDefaults) -> Bool {
         requested
             || defaults.bool(forKey: "uitest-screenshot-progress")
-            || defaults.bool(forKey: "uitest-screenshot-home")
-            || defaults.bool(forKey: "uitest-screenshot-flooded-forest")
             || defaults.string(forKey: "uitest-video-shot").map { $0 != "steps-goal" } == true
     }
 

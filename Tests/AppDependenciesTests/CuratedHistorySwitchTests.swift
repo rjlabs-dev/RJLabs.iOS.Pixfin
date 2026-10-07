@@ -24,21 +24,18 @@ struct CuratedHistorySwitchTests {
         #expect(!MockHealthKitService.usesCuratedHistory(requested: false, defaults: defaults))
     }
 
-    /// The hand-captured home-screen widget: its flag is typed as a lone token, which leaves nothing
-    /// in `UserDefaults`, so the widget seed asks for the history instead.
+    /// 01_Walk: this target doesn't read its flag, so its seed asks for the history instead.
     @Test("a seed's request reads the curated history with nothing in defaults")
     func requestReadsCuratedHistory() throws {
         let defaults = try freshDefaults()
         #expect(MockHealthKitService.usesCuratedHistory(requested: true, defaults: defaults))
     }
 
-    @Test(
-        "the captured frames that draw a running tank read the curated history",
-        arguments: ["uitest-screenshot-progress", "uitest-screenshot-home", "uitest-screenshot-flooded-forest"]
-    )
-    func capturedFramesReadCuratedHistory(key: String) throws {
+    /// 04_Plan, the Progress tab: every card on it is a slice of the curated history.
+    @Test("the Progress frame's flag reads the curated history")
+    func progressFrameReadsCuratedHistory() throws {
         let defaults = try freshDefaults()
-        defaults.set(true, forKey: key)
+        defaults.set(true, forKey: "uitest-screenshot-progress")
         #expect(MockHealthKitService.usesCuratedHistory(requested: false, defaults: defaults))
     }
 

@@ -1122,7 +1122,7 @@ extension TankFeature {
 
         case .completedSceneAppeared:
             #if DEBUG
-            // Screenshot capture (03_Completed): skip the transient bloom replay so the still-
+            // Screenshot capture (03_GrowUp): skip the transient bloom replay so the still-
             // mounted creature settles into its frozen hero pose. The bloom sets
             // `activeStageTransition`, which blocks the pose freeze in `TankScene` — without this
             // the creature renders mid-animation. The sustained celebration aura (a SwiftUI

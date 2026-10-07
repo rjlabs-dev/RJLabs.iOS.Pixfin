@@ -83,9 +83,6 @@ fastlane/test_output
 # Personal preferences for other coding agents, local-only.
 AGENTS.md
 
-# App Store screenshot studio — vendored Next.js editor (ParthJadhav/app-store-screenshots), local-only
-/tools/screenshots-studio/
-
 # Marketing clips — recordings and renders are large binaries and stay local-only, but the
 # tooling that produces them is tracked. Note the trailing `**`:
 # ignoring `marketing/clips/` outright would make the negations below impossible, because git
@@ -101,13 +98,8 @@ marketing/clips/src/__pycache__/
 marketing/clips/src/**/.DS_Store
 
 # The App Store screenshot decks the studio renders (`fastlane screenshots`) - 9 locales of large
-# PNGs, regenerable from fastlane/screenshots. Same trailing-`**` trick as marketing/clips above:
-# the old renderer and its captions in src/ ARE tracked until they retire, and git cannot
-# re-include a path whose parent directory is itself excluded.
-marketing/screenshots/**
-!marketing/screenshots/src/
-!marketing/screenshots/src/**
-marketing/screenshots/src/**/.DS_Store
+# PNGs, regenerable from fastlane/screenshots.
+marketing/screenshots/
 
 # The studio (marketing/studio) that makes the App Store screenshots and previews: its
 # sources, package.json and lockfile are tracked, and so is the track delivered for the previews'

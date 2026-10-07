@@ -168,7 +168,25 @@ export type PreviewVideo = {
   readonly props: PreviewProps;
 };
 
+/** A landing-page screenshot: a frame's iPhone capture in the phone alone (src/web.ts). */
+export type WebShotProps = {
+  readonly locale: string;
+  readonly frame: string;
+  /** The capture in the phone's screen, as a path in the staged public folder. */
+  readonly capture: string;
+  readonly captureSize: PixelSize;
+};
+
+export type WebShotStill = {
+  /** The Remotion composition id, which the command line renders by. */
+  readonly id: string;
+  readonly width: number;
+  readonly height: number;
+  readonly props: WebShotProps;
+};
+
 export type StageData = {
   readonly screenshots: readonly ScreenshotStill[];
   readonly previews: readonly PreviewVideo[];
+  readonly web: readonly WebShotStill[];
 };

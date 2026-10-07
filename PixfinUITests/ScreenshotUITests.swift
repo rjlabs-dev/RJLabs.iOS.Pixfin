@@ -54,10 +54,9 @@ import XCTest
 /// one frame is cropped out of the phone capture rather than filed beside it:
 ///   08_WatchGlance - Sunny the clownfish on the reef, the wrist's tank glance
 ///
-/// **The frames before this set have retired**: 01_Hero, 02_Meet, 03_Completed,
-/// 04_FloodedForest, 05_Gallery, 06_Progress and 07_WidgetAndWatch. Their seeds stay in
-/// `AppLaunch` until the old pipeline goes; the new frames took up none of them but
-/// `screenshotProgress` and the glance showcase.
+/// The frames before this set - 01_Hero to 07_WidgetAndWatch - have retired with their seeds;
+/// 04_Plan took up the old Progress frame's (`screenshotProgress`) and 06_Glance the glance
+/// showcase (`screenshotGlances`).
 ///
 /// Needs `SnapshotHelper.swift` in this target (provides `setupSnapshot` / `snapshot`).
 final class ScreenshotUITests: PixfinUITestCase {

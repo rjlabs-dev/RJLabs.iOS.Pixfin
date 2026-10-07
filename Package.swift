@@ -614,15 +614,16 @@ let package = Package(
 
         // MARK: Marketing
 
-        // The App Store deck's 07_WidgetAndWatch frame — the home-screen widget
-        // and the watch glance composited over the empty tank's water. Its own
-        // target rather than a corner of `Root` for two reasons: it is the only
-        // thing in the app that links BOTH `Widgets` and `WatchUI` (two surfaces
-        // that otherwise belong to other processes entirely), and it carries the
-        // watch bezel artwork, which has no business sitting in the app's
-        // routing spine. The frame is reached only from a DEBUG branch in
-        // `RootView`; its watch, `WatchGlanceMockup`, is also onboarding's, which
-        // draws the same watch under its home-screen page's copy.
+        // The DEBUG screens the App Store screenshots are captured from that
+        // aren't app screens: 06_Glance's home-screen widget and watch glance on
+        // black, the water behind each screenshot, and the watch deck's page. Its
+        // own target rather than a corner of `Root` for two reasons: it is the
+        // only thing in the app that links BOTH `Widgets` and `WatchUI` (two
+        // surfaces that otherwise belong to other processes entirely), and it
+        // carries the watch bezel artwork, which has no business sitting in the
+        // app's routing spine. The screens are reached only from a DEBUG branch
+        // in `RootView`; the watch, `WatchGlanceMockup`, is also onboarding's,
+        // which draws the same watch under its home-screen page's copy.
         .target(
             name: "GlanceShowcase",
             dependencies: [
