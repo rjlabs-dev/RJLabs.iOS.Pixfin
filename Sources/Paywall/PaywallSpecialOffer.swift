@@ -133,6 +133,10 @@ struct PaywallSpecialOfferScreen: View {
                         .controlSize(.large)
                         .padding(24)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                } else if store.specialOffer == nil {
+                    // Only opened on its own, from the resubscribe banner: over the prices it goes
+                    // up once they are in. Until they are, a spinner, and the retry if they fail.
+                    PaywallSpecialOfferPriceWait(store: store)
                 }
             }
             .toolbar {
@@ -153,6 +157,38 @@ struct PaywallSpecialOfferScreen: View {
         .sceneOverlayBackdrop(journeyID: PaywallSpecialOfferBackdrop.journeyID)
         // A modal screen, so VoiceOver stays inside it.
         .accessibilityAddTraits(.isModal)
+    }
+}
+
+/// What the offer draws before StoreKit has priced it, when it is opened on its own from the
+/// resubscribe banner: a spinner while the fetch is out, and the paywall's own retry once it has
+/// failed. White, over the offer's water.
+private struct PaywallSpecialOfferPriceWait: View {
+
+    @Bindable var store: StoreOf<PaywallFeature>
+
+    var body: some View {
+        if store.priceLoadState == .failed {
+            Button {
+                store.send(.retryProductsTapped)
+            } label: {
+                Label {
+                    Text("Paywall.Price.LoadFailed", bundle: .module)
+                } icon: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .font(.body.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.white)
+            .accessibilityIdentifier(AccessibilityID.Paywall.retryPrices)
+        } else {
+            ProgressView()
+                .controlSize(.large)
+                .tint(.white)
+        }
     }
 }
 
@@ -419,26 +455,48 @@ struct PaywallSpecialOfferPlanCard: View {
 
 // MARK: - The water
 
+/// What the tank's resubscribe banner borrows from the offer it opens: the water, so the screen
+/// it opens is recognisably the one it promised, and the saving, so the two never claim
+/// different numbers.
+public enum PaywallSpecialOfferStyle {
+
+    /// The saving the offer's card claims against the monthly plan (`PaywallSpecialOffer.discount`).
+    public static var discount: Decimal { PaywallSpecialOffer.discount }
+
+    /// The journey the offer's water is drawn from, `firefly-dusk`.
+    ///
+    /// Defined here rather than on `PaywallSpecialOfferBackdrop`, which is a view and so
+    /// main-actor isolated: a static there could not be read from this nonisolated enum. A
+    /// `Journey` is `Sendable`, so the one value serves both.
+    public static let journey: Journey = {
+        let repository = BundledJourneyRepository()
+        return repository.journey(id: journeyID) ?? repository.defaultJourney(for: .satoyama)
+    }()
+
+    static let journeyID = "firefly-dusk"
+
+    /// The keyframe's point in the journey the offer draws: the paywall's own and the new-tank
+    /// pickers'.
+    public static let progress: Double = 0.6
+}
+
 /// The offer's water: `firefly-dusk`, Satoyama's summer dusk - purple, with fireflies rising
 /// through it - darkened at the top. Its Light-mode stops open on a pale lavender, under the
 /// offer's white title, and the shade there keeps that legible; further down the water is dark
 /// enough on its own, in both appearances. Decorative, so hidden from VoiceOver.
 struct PaywallSpecialOfferBackdrop: View {
 
-    /// The journey the water is drawn from.
-    static let journeyID = "firefly-dusk"
+    /// The journey the water is drawn from (`PaywallSpecialOfferStyle.journey`).
+    static let journeyID = PaywallSpecialOfferStyle.journeyID
 
-    private static let journey: Journey = {
-        let repository = BundledJourneyRepository()
-        return repository.journey(id: journeyID) ?? repository.defaultJourney(for: .satoyama)
-    }()
+    static var journey: Journey { PaywallSpecialOfferStyle.journey }
 
     let reduceMotion: Bool
 
     var body: some View {
         // Progress 0.6, the keyframe the paywall's own water and the new-tank pickers draw; the
         // particles are the standard at any progress.
-        TankBackgroundView(journey: Self.journey, progress: 0.6, reduceMotion: reduceMotion)
+        TankBackgroundView(journey: Self.journey, progress: PaywallSpecialOfferStyle.progress, reduceMotion: reduceMotion)
             .overlay {
                 LinearGradient(
                     colors: [.black.opacity(0.3), .clear],

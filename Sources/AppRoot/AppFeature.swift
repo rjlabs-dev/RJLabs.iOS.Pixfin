@@ -251,6 +251,9 @@ public struct AppFeature {
     @Dependency(\.continuousClock)     var clock
     // Only for the day the plan's start is seated on.
     @Dependency(\.date.now)            var now
+    // Only to ask, on every return, whether the subscription will still renew: a cancellation
+    // is made in iOS Settings with the app in the background, and nothing reports it.
+    @Dependency(\.subscriptionService) var subscriptionService
     #if DEBUG
     // Only for Settings' DEBUG section, which keeps the development build's HealthKit mock
     // holding the steps it hands the tank.
@@ -616,8 +619,19 @@ public struct AppFeature {
                     // and capped at hourly while the app is away - so without a read of
                     // its own the bar keeps showing what it showed before the user left.
                     // Deduped downstream: a return with no new steps sends nothing on.
+                    //
+                    // And a cancellation: switching a subscription's renewal off is done in
+                    // iOS Settings, makes no transaction, and is only heard about by asking.
+                    // The answer lands in `@Shared(.subscriptionEnding)`, which puts the
+                    // tank's resubscribe banner up or takes it down.
                     let onReturn: Effect<Action> = returned
-                        ? .merge(Self.reprobePermissions(), .send(.healthSync(.refreshSteps)))
+                        ? .merge(
+                            Self.reprobePermissions(),
+                            .send(.healthSync(.refreshSteps)),
+                            .run { [subscriptionService] _ in
+                                await subscriptionService.refreshSubscriptionEnding()
+                            }
+                        )
                         : .none
                     guard isFirstActivation else { return onReturn }
 

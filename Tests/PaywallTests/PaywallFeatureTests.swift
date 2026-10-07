@@ -3623,3 +3623,140 @@ private struct SequencedEntitlementService: SubscriptionService {
 
     func restorePurchases() async throws -> Entitlement { .notSubscribed }
 }
+
+// MARK: - The special offer on its own (the resubscribe banner)
+
+extension PaywallFeatureTests {
+
+    private static func specialOfferAlone() -> PaywallFeature.State {
+        PaywallFeature.State(entryPoint: .resubscribeBanner, presentation: .specialOffer)
+    }
+
+    @Test("opened from the resubscribe banner, the special offer is up from the start, with nothing chosen")
+    func specialOfferAloneOpensOnTheOffer() {
+        let state = Self.specialOfferAlone()
+        #expect(state.showsSpecialOffer)
+        #expect(state.guidedSteps == [.plans])
+        #expect(state.chosenSpecies == nil)
+    }
+
+    /// The offer draws no week, so Health is never asked - the unimplemented service fails the
+    /// test if it is - and its impression names the offer's own screen.
+    @Test("its load reads no week, prices the offer, and reports the offer's screen")
+    func specialOfferAloneLoadsPricesOnly() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.specialOfferAlone()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.date.now = Self.fixedNow
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .screen(.paywallSpecialOffer),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:   .string("resubscribe_banner"),
+                .presentation: .string("special_offer"),
+            ])),
+        ])
+    }
+
+    /// Prices that arrive without the offer, or without the monthly plan it strikes through,
+    /// would leave the offer's screen empty; they are a failure, and draw the retry.
+    @Test("prices that cannot draw the offer are a failure, and are reported as one")
+    func specialOfferAloneNeedsItsTwoPrices() async {
+        let recorder = RecordingAnalyticsProvider()
+        let withoutTheOffer = SubscriptionProductInfo.mocks.filter { $0.plan != .yearlyDiscount }
+        let store = TestStore(initialState: Self.specialOfferAlone()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.productsResponse(.success(withoutTheOffer))) {
+            $0.productInfos = Dictionary(uniqueKeysWithValues: withoutTheOffer.map { ($0.plan, $0) })
+            $0.priceLoadState = .failed
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .paywallPricesLoadFailed, properties: [
+                .entryPoint:   .string("resubscribe_banner"),
+                .presentation: .string("special_offer"),
+            ])),
+        ])
+
+        // The same prices are no failure behind the gate, which draws the plans first.
+        #expect(!PaywallFeature.pricesFailed(withoutTheOffer, presentation: .guided))
+        #expect(PaywallFeature.pricesFailed([], presentation: .guided))
+    }
+
+    /// There are no prices under the offer to go back to, so its close is the presentation's.
+    /// The presenter announces the screen it closes onto, so the offer reports only the close.
+    @Test("its close asks the presenter to take it down, and reports only the close")
+    func specialOfferAloneCloseDismisses() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.specialOfferAlone()
+        initial.productInfos = SubscriptionProductInfo.mocksByPlan
+        initial.priceLoadState = .loaded
+        initial.errorMessage = .purchaseCancelled
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.specialOfferCloseTapped) { $0.errorMessage = nil }
+        await store.receive(\.delegate.dismissed)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .paywallSpecialOfferClosed, properties: [
+                .entryPoint:   .string("resubscribe_banner"),
+                .presentation: .string("special_offer"),
+            ])),
+        ])
+    }
+
+    /// The claim buys the discounted yearly plan, as it does over the prices, and a purchase
+    /// that lands premium hands back to the presenter. The reader is premium already - they are
+    /// still inside the period they cancelled - which is fine: the purchase is what switches
+    /// renewal back on.
+    @Test("its claim buys the discounted yearly plan and hands back to the presenter")
+    func specialOfferAloneClaimSubscribes() async {
+        let resubscribed = Entitlement(status: .subscribed(renewsOn: Self.fixedNow.addingTimeInterval(86_400)))
+        var initial = Self.specialOfferAlone()
+        initial.productInfos = SubscriptionProductInfo.mocksByPlan
+        initial.priceLoadState = .loaded
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.subscriptionService = StubSubscriptionService(purchase: .success(resubscribed))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.specialOfferClaimTapped) {
+            $0.isLoading = true
+            $0.isPurchasingSpecialOffer = true
+        }
+        await store.receive(\.purchaseComplete.success) {
+            $0.isLoading = false
+            $0.isPurchasingSpecialOffer = false
+            $0.entitlement = resubscribed
+        }
+        await store.receive(\.delegate.subscribed)
+    }
+}

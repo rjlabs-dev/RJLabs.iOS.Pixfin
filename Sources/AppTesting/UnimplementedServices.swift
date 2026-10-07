@@ -154,6 +154,9 @@ public struct UnimplementedSubscriptionService: SubscriptionService {
         Issue.record("SubscriptionService.freeTrialRenewal should not be called in this test")
         return .unknown
     }
+    public func refreshSubscriptionEnding() async {
+        Issue.record("SubscriptionService.refreshSubscriptionEnding should not be called in this test")
+    }
 }
 
 public struct UnimplementedVariantRepository: VariantRepository {

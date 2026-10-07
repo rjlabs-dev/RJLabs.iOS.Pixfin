@@ -695,6 +695,16 @@ public enum AnalyticsEventId: String, Sendable {
     /// reports. **Never the goal or the step count:** both are measurements of the user
     /// read from Health, and neither may reach a third party, not even bucketed.
     case tankDailyWalkMet                  = "tank_daily_walk_met"
+    /// The resubscribe banner came on screen: a subscriber who has switched renewal off - a
+    /// free trial, a paid month or year, the discounted plan or an offer code's free period -
+    /// is still inside the period they have. Counted per appearance of the banner, so read its
+    /// taps against this rather than against `tank_viewed`. Carries `is_free_trial`, `plan` (the
+    /// plan ending, absent for one this build does not know) and `days_left`.
+    case tankResubscribeBannerViewed       = "tank_resubscribe_banner_viewed"
+    /// The banner's Resubscribe button, which opens the special offer on its own: the paywall
+    /// funnel follows with `entry_point: resubscribe_banner` and `presentation: special_offer`.
+    /// The banner's impression's properties.
+    case tankResubscribeBannerTapped       = "tank_resubscribe_banner_tapped"
 
     // MARK: WalkReminders
     //
@@ -1098,6 +1108,12 @@ public enum AnalyticsParameterId: String, Sendable {
     case isPremium             = "is_premium"
     case creatureCount         = "creature_count"
     case plan                  = "plan"
+    /// Whether the subscription that is ending is a free period, on the resubscribe banner's
+    /// events.
+    case isFreeTrial           = "is_free_trial"
+    /// Whole days left before the subscription that is ending runs out, on the resubscribe
+    /// banner's events: 0 on its last day.
+    case daysLeft              = "days_left"
     /// The reference name of a redeemed App Store offer, on `offer_code_redeemed`.
     /// Absent rather than blank when StoreKit carried none.
     case offerId               = "offer_id"

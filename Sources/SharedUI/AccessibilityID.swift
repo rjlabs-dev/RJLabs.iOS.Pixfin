@@ -424,6 +424,11 @@ public enum AccessibilityID {
         public static let stepsBar = "tank.bar.steps"
         /// In-scene speaker toggle (ambient sound on/off).
         public static let soundToggle = "tank.sound-toggle"
+        /// The resubscribe banner, drawn while a subscription that will not renew is still
+        /// running: its words, combined into one element, so a test can assert it is shown.
+        public static let resubscribeBanner = "tank.resubscribe-banner"
+        /// The banner's Resubscribe button, which opens the special offer.
+        public static let resubscribeBannerButton = "tank.resubscribe-banner.button"
         /// The morph button on the active tank's bottom row, above the steps bar -
         /// a clear-glass circle carrying the hero of the creature in the tank: the
         /// morph it is wearing, or the species' own colouring. Opens the same sheet

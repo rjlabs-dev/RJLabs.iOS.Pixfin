@@ -56,6 +56,12 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// The one gate that opens on the carousel: this reader has raised the creature
     /// the tour chose, and picks the next one there before the walk page draws it.
     case newTankGate          = "new_tank_gate"
+    /// The resubscribe banner on the tank was tapped: a subscriber who has switched renewal off,
+    /// on a free trial or a paid plan, still inside the period they have, asked for the 80% off
+    /// offer. The only entry point that is not a gate, and the only one whose reader is premium
+    /// while the paywall is up, so it opens on the special offer alone
+    /// (`Presentation.specialOffer`) and closes like any sheet.
+    case resubscribeBanner    = "resubscribe_banner"
 }
 
 
@@ -249,6 +255,11 @@ public struct PaywallFeature {
     public enum Presentation: String, Hashable, Sendable {
         case standard
         case guided
+        /// The special offer alone (`PaywallSpecialOfferScreen`), opened from the tank's
+        /// resubscribe banner. No walk page and no prices under it: its close button closes
+        /// the whole presentation (`Delegate.dismissed`) rather than revealing the prices, and
+        /// its one button buys the discounted yearly plan.
+        case specialOffer = "special_offer"
     }
 
     /// The pages of the guided flow, in order: the carousel, the walk page, then the prices.
@@ -675,6 +686,8 @@ public struct PaywallFeature {
             self.priceLoadState = .loading
             self.legalDocument = nil
             self.step = guidedSteps.first ?? .value
+            // The special offer is the whole of that presentation, so it is up from the start.
+            self.showsSpecialOffer = presentation == .specialOffer
         }
 
         /// **Why the door is shut**: the moment the gate closed, and nothing
@@ -764,7 +777,7 @@ public struct PaywallFeature {
             break
         case .launchGate:
             guard startsFirstTank() else { return nil }
-        case .newTankGate:
+        case .newTankGate, .resubscribeBanner:
             return nil
         }
         @Shared(.onboardingProfile) var profile: OnboardingProfile
@@ -1042,6 +1055,17 @@ public struct PaywallFeature {
         )
     }
 
+    /// Whether a price fetch that returned `infos` left this presentation with nothing to draw:
+    /// no prices at all, or - on the special offer alone - not the two its card needs, the offer's
+    /// and the monthly plan's it strikes through. Either way the retry is what is drawn, rather
+    /// than a screen left empty until relaunch.
+    static func pricesFailed(_ infos: [SubscriptionProductInfo], presentation: Presentation) -> Bool {
+        guard !infos.isEmpty else { return true }
+        guard presentation == .specialOffer else { return false }
+        let plans = Set(infos.map(\.plan))
+        return !plans.contains(.yearlyDiscount) || !plans.contains(.monthly)
+    }
+
     /// The purchase of `plan` through Apple's sheet, reported back as `purchaseComplete`. The
     /// one effect every purchase on the paywall runs: the picked card's and the special
     /// offer's.
@@ -1089,9 +1113,15 @@ public struct PaywallFeature {
                 // on screen and the week only a line under their headline. One sequential
                 // effect keeps the action order deterministic. None of them gates the
                 // paywall from showing.
+                //
+                // The special offer alone draws no week, so it reads none: its prices are the
+                // whole of what it draws.
+                let readsWeek = state.presentation != .specialOffer
                 return .run { [subscriptionService, healthKitService, notifications] send in
-                    let days = try? await healthKitService.dailySteps(from: window.from, to: window.to)
-                    await send(.weekRead(days.flatMap { PaywallWeek(dailyCounts: $0, stepsBudget: stepsBudget) }))
+                    if readsWeek {
+                        let days = try? await healthKitService.dailySteps(from: window.from, to: window.to)
+                        await send(.weekRead(days.flatMap { PaywallWeek(dailyCounts: $0, stepsBudget: stepsBudget) }))
+                    }
                     await send(.productsResponse(Result {
                         try await subscriptionService.products()
                     }))
@@ -1125,7 +1155,9 @@ public struct PaywallFeature {
                 )
                 // An empty result is a soft failure (StoreKit returned nothing) —
                 // surface retry rather than stranding the cards on skeletons.
-                state.priceLoadState = infos.isEmpty ? .failed : .loaded
+                state.priceLoadState = Self.pricesFailed(infos, presentation: state.presentation)
+                    ? .failed
+                    : .loaded
                 return .none
 
             case .productsResponse(.failure):
@@ -1174,6 +1206,13 @@ public struct PaywallFeature {
             case .specialOfferCloseTapped:
                 // Not while its purchase is under way: Apple's sheet is over it then anyway.
                 guard state.showsSpecialOffer, !state.isLoading else { return .none }
+                // Opened on its own, from the resubscribe banner, there are no prices under the
+                // offer to go back to: the close is the presentation's, and the presenter takes
+                // it down. The offer stays drawn while it goes.
+                if state.presentation == .specialOffer {
+                    state.errorMessage = nil
+                    return .send(.delegate(.dismissed))
+                }
                 state.showsSpecialOffer = false
                 // A message on the offer was about the offer's own purchase, and goes with it.
                 state.errorMessage = nil
@@ -1423,7 +1462,9 @@ public struct PaywallFeature {
                 // comparison between them rather than merely inflating a total.
                 guard !state.didLoad else { return [] }
                 return [
-                    .screen(.paywall),
+                    // The special offer alone is a screen of its own, and named as the offer is
+                    // when it goes up over the prices.
+                    .screen(state.presentation == .specialOffer ? .paywallSpecialOffer : .paywall),
                     .track(.init(id: .paywallViewed, properties: funnel)),
                 ]
 
@@ -1438,7 +1479,7 @@ public struct PaywallFeature {
             case let .productsResponse(.success(infos)):
                 // An empty result is a soft failure (StoreKit returned nothing),
                 // so it counts toward the same price-load-failure signal.
-                return infos.isEmpty
+                return Self.pricesFailed(infos, presentation: state.presentation)
                     ? [.track(.init(id: .paywallPricesLoadFailed, properties: funnel))]
                     : []
 
@@ -1487,6 +1528,11 @@ public struct PaywallFeature {
             // again after it, which `$screen` has to say before anything else is reported.
             case .specialOfferCloseTapped:
                 guard state.showsSpecialOffer, !state.isLoading else { return [] }
+                // Opened on its own there are no prices to reveal: the screen it closes onto is
+                // the presenter's to announce.
+                guard state.presentation != .specialOffer else {
+                    return [.track(.init(id: .paywallSpecialOfferClosed, properties: funnel))]
+                }
                 return [
                     .track(.init(id: .paywallSpecialOfferClosed, properties: funnel)),
                     .screen(.paywall),
@@ -1770,8 +1816,18 @@ public struct PaywallView: View {
     }
 
     public var body: some View {
+        if store.presentation == .specialOffer {
+            // Opened from the tank's resubscribe banner: the offer alone, with nothing under it.
+            PaywallSpecialOfferScreen(store: store, reduceMotion: reduceMotion)
+                .onLoad { store.send(.onLoad) }
+        } else {
+            gatedBody
+        }
+    }
+
+    private var gatedBody: some View {
         let insets = Self.windowSafeArea
-        ZStack {
+        return ZStack {
             pages(insets: insets)
                 // Covered while the offer is up, so VoiceOver stays on the offer.
                 .accessibilityHidden(store.showsSpecialOffer)
