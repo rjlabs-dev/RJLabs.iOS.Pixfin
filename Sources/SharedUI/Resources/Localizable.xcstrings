@@ -13384,13 +13384,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Pixfin 养育了 %lld 位伙伴 🐠 #Pixfin"
+            "value": "在 Pixfin 养育了 %lld 只伙伴 🐠 #Pixfin"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Pixfin 養育了 %lld 位夥伴 🐠 #Pixfin"
+            "value": "在 Pixfin 養育了 %lld 隻夥伴 🐠 #Pixfin"
           }
         }
       }
@@ -17999,7 +17999,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Início: %@"
+            "value": "Partida: %@"
           }
         },
         "zh-Hans": {
@@ -18443,7 +18443,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プランは、直近%lld日間の平均歩数に約5分ぶんの散歩を足したものです。だから、あなたに合わせて変わっていきます。"
+            "value": "プランは、直近%lld日間の平均歩数に、約5分の散歩ぶんの歩数を足したものです。そのため、あなたの歩数に合わせて上下します。"
           }
         },
         "pt": {
@@ -18467,13 +18467,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的计划是你最近 %lld 天的平均步数，再加上大约五分钟的步行，所以会随你调整。"
+            "value": "你的计划是你最近 %lld 天的平均步数，再加上大约五分钟的步行，所以会随你调整。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的計畫是你最近 %lld 天的平均步數，再加上大約五分鐘的步行，所以會隨你調整。"
+            "value": "你的計畫是你最近 %lld 天的平均步數，再加上大約五分鐘的步行，所以會隨你調整。"
           }
         }
       }
@@ -18485,7 +18485,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warum %@ Schritte am Tag? Eine Analyse von 15 Studien mit 47.471 Erwachsenen, 2022 in The Lancet Public Health erschienen, zeigte: Je mehr Schritte am Tag, desto geringer das Risiko, früh zu sterben – bis etwa 6.000 bis 8.000 Schritte ab 60 Jahren und 8.000 bis 10.000 bei Jüngeren."
+            "value": "Warum %@ Schritte am Tag? Eine Analyse von 15 Studien mit 47.471 Erwachsenen, 2022 in The Lancet Public Health erschienen, zeigte: Je mehr Schritte am Tag, desto geringer das Risiko, früh zu sterben. Ab 60 Jahren flachte der Effekt bei etwa 6.000 bis 8.000 Schritten ab, bei Jüngeren bei 8.000 bis 10.000."
           }
         },
         "en": {
@@ -18521,7 +18521,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Por que %@ passos por dia? Uma análise de 15 estudos com 47.471 adultos, publicada em 2022 na The Lancet Public Health, mostrou que quanto mais passos por dia, menor o risco de morrer cedo, até se estabilizar em cerca de 6.000 a 8.000 passos para quem tem 60 anos ou mais e 8.000 a 10.000 para os adultos mais jovens."
+            "value": "Por que %@ passos por dia? Uma análise de 15 estudos com 47.471 adultos, publicada em 2022 na revista The Lancet Public Health, mostrou que quanto mais passos por dia, menor o risco de morrer cedo, até se estabilizar em cerca de 6.000 a 8.000 passos para quem tem 60 anos ou mais e 8.000 a 10.000 para os adultos mais jovens."
           }
         },
         "zh-Hans": {
@@ -18557,13 +18557,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu plan ya supera los %@ pasos al día. Síguelo para mantenerte por encima."
+            "value": "Tu plan ya supera los %@ pasos al día. Síguelo para mantenerte por encima."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre plan dépasse déjà %@ pas par jour. Suivez-le pour rester au-dessus."
+            "value": "Votre plan dépasse déjà %@ pas par jour. Suivez-le pour rester au-dessus."
           }
         },
         "it": {
@@ -18581,7 +18581,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu plano já passa de %@ passos por dia. Siga-o para se manter acima."
+            "value": "Seu plano já passa de %@ passos por dia. Siga-o para se manter acima."
           }
         },
         "zh-Hans": {
@@ -18605,7 +18605,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Plan erreicht schon %@ Schritte am Tag. Folge ihm, dann bleibst du dabei."
+            "value": "Dein Plan liegt schon bei %@ Schritten am Tag. Folge ihm, dann hältst du dieses Niveau."
           }
         },
         "en": {
@@ -18617,13 +18617,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu plan ya llega a los %@ pasos al día. Síguelo para mantenerte ahí."
+            "value": "Tu plan ya llega a los %@ pasos al día. Síguelo para mantenerte ahí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre plan atteint déjà %@ pas par jour. Suivez-le pour y rester."
+            "value": "Votre plan atteint déjà %@ pas par jour. Suivez-le pour y rester."
           }
         },
         "it": {
@@ -18641,7 +18641,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu plano já chega a %@ passos por dia. Siga-o para se manter aí."
+            "value": "Seu plano já chega a %@ passos por dia. Siga-o para se manter aí."
           }
         },
         "zh-Hans": {

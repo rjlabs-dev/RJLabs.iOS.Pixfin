@@ -290,13 +290,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "继续走路——你的第一位伙伴正在成长。"
+            "value" : "继续走路——你的第一只伙伴正在成长。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "繼續走路——你的第一位夥伴正在成長。"
+            "value" : "繼續走路——你的第一隻夥伴正在成長。"
           }
         }
       }

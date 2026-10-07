@@ -42,7 +42,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プランより先を歩いています"
+            "value" : "プラン以上に歩けています"
           }
         },
         "pt" : {
@@ -468,13 +468,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano mantém você em uma atividade alta"
+            "value" : "Seu plano mantém você no nível de atividade alta"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按计划走，你会保持在「高度活跃」"
+            "value" : "按计划走，你会保持「高度活跃」"
           }
         },
         "zh-Hant" : {
@@ -528,13 +528,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano mantém você em uma atividade moderada"
+            "value" : "Seu plano mantém você no nível de atividade moderada"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按计划走，你会保持在「中度活跃」"
+            "value" : "按计划走，你会保持「中度活跃」"
           }
         },
         "zh-Hant" : {
@@ -588,13 +588,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano mantém você em uma atividade muito alta"
+            "value" : "Seu plano mantém você no nível de atividade muito alta"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按计划走，你会保持在「极为活跃」"
+            "value" : "按计划走，你会保持「极为活跃」"
           }
         },
         "zh-Hant" : {
@@ -912,7 +912,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine letzten 30 Tage: %@ Schritte am Tag, Einstieg."
+            "value" : "Deine letzten 30 Tage: %@ Schritte am Tag, Einstiegsniveau."
           }
         },
         "en" : {
@@ -924,19 +924,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus últimos 30 días: %@ pasos al día, punto de partida."
+            "value" : "Tus últimos 30 días: %@ pasos al día, en el punto de partida."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos 30 derniers jours : %@ pas par jour, point de départ."
+            "value" : "Vos 30 derniers jours : %@ pas par jour, un point de départ."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I tuoi ultimi 30 giorni: %@ passi al giorno, punto di partenza."
+            "value" : "I tuoi ultimi 30 giorni: %@ passi al giorno, un punto di partenza."
           }
         },
         "ja" : {
@@ -948,19 +948,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seus últimos 30 dias: %@ passos por dia, ponto de partida."
+            "value" : "Seus últimos 30 dias: %@ passos por dia, um ponto de partida."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 30 天：每天 %@ 步，属于「起步阶段」。"
+            "value" : "最近 30 天：平均每天 %@ 步，属于「起步阶段」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 30 天：每天 %@ 步，屬於「起步階段」。"
+            "value" : "最近 30 天：平均每天 %@ 步，屬於「起步階段」。"
           }
         }
       }
@@ -1014,13 +1014,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 30 天：每天 %@ 步，属于「高度活跃」。"
+            "value" : "最近 30 天：平均每天 %@ 步，属于「高度活跃」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 30 天：每天 %@ 步，屬於「高度活躍」。"
+            "value" : "最近 30 天：平均每天 %@ 步，屬於「高度活躍」。"
           }
         }
       }
@@ -1074,13 +1074,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 30 天：每天 %@ 步，属于「轻度活跃」。"
+            "value" : "最近 30 天：平均每天 %@ 步，属于「轻度活跃」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 30 天：每天 %@ 步，屬於「輕度活躍」。"
+            "value" : "最近 30 天：平均每天 %@ 步，屬於「輕度活躍」。"
           }
         }
       }
@@ -1134,13 +1134,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 30 天：每天 %@ 步，属于「中度活跃」。"
+            "value" : "最近 30 天：平均每天 %@ 步，属于「中度活跃」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 30 天：每天 %@ 步，屬於「中度活躍」。"
+            "value" : "最近 30 天：平均每天 %@ 步，屬於「中度活躍」。"
           }
         }
       }
@@ -1194,13 +1194,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 30 天：每天 %@ 步，属于「极为活跃」。"
+            "value" : "最近 30 天：平均每天 %@ 步，属于「极为活跃」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 30 天：每天 %@ 步，屬於「極為活躍」。"
+            "value" : "最近 30 天：平均每天 %@ 步，屬於「極為活躍」。"
           }
         }
       }
@@ -1296,7 +1296,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni livello è una fascia di passi al giorno, in media."
+            "value" : "Ogni livello è una fascia di passi medi al giorno."
           }
         },
         "ja" : {
@@ -1314,7 +1314,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每一级对应一段每日平均步数的范围。"
+            "value" : "每一级对应一个每日平均步数区间。"
           }
         },
         "zh-Hant" : {
@@ -1488,7 +1488,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As faixas vêm de “How many steps/day are enough?”, uma revisão de Tudor-Locke e Bassett publicada em 2004 na Sports Medicine."
+            "value" : "As faixas vêm de “How many steps/day are enough?”, uma revisão de Tudor-Locke e Bassett publicada em 2004 na revista Sports Medicine."
           }
         },
         "zh-Hans" : {
@@ -1500,7 +1500,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這些範圍出自 Tudor-Locke 與 Bassett 2004 年刊登於 Sports Medicine 的綜述《How many steps/day are enough?》。"
+            "value" : "這些範圍出自 Tudor-Locke 與 Bassett 2004 年刊登於《Sports Medicine》的文獻回顧〈How many steps/day are enough?〉。"
           }
         }
       }
@@ -1668,7 +1668,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano leva você a uma atividade alta"
+            "value" : "Seu plano leva você ao nível de atividade alta"
           }
         },
         "zh-Hans" : {
@@ -1728,7 +1728,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano leva você a uma atividade moderada"
+            "value" : "Seu plano leva você ao nível de atividade moderada"
           }
         },
         "zh-Hans" : {
@@ -1788,7 +1788,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano leva você a uma atividade muito alta"
+            "value" : "Seu plano leva você ao nível de atividade muito alta"
           }
         },
         "zh-Hans" : {
@@ -2142,7 +2142,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アクティビティカレンダー"
+            "value" : "活動カレンダー"
           }
         },
         "pt" : {
@@ -2355,7 +2355,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld 天"
+                  "value" : "近 %lld 天"
                 }
               }
             }
@@ -2874,7 +2874,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ terminó de crecer %2$@."
+            "value" : "%1$@ ha terminado de crecer %2$@."
           }
         },
         "fr" : {
@@ -3354,13 +3354,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@，当前阶段，%2$@到达"
+            "value" : "%1$@，当前阶段，%2$@进入"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@，目前階段，%2$@到達"
+            "value" : "%1$@，目前階段，%2$@進入此階段"
           }
         }
       }
@@ -3594,13 +3594,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@，%2$@到达此阶段"
+            "value" : "%1$@，%2$@进入此阶段"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@，%2$@到達此階段"
+            "value" : "%1$@，%2$@進入此階段"
           }
         }
       }
@@ -3750,7 +3750,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez les pas pour Pixfin. « Ouvrir Santé » vous montre comment."
+            "value" : "Activez les pas pour Pixfin. « Ouvrir Santé » vous montre comment."
           }
         },
         "it" : {
@@ -3768,13 +3768,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ative os passos para o Pixfin. Abrir o Saúde mostra como."
+            "value" : "Ative os passos para o Pixfin. Toque em Abrir o Saúde para ver como."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为 Pixfin 打开步数。轻点下方按钮查看方法。"
+            "value" : "为 Pixfin 打开步数。轻点「打开『健康』」查看方法。"
           }
         },
         "zh-Hant" : {
@@ -3792,7 +3792,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schritte brauchen Apple Health"
+            "value" : "Deine Schritte kommen aus Apple Health"
           }
         },
         "en" : {
@@ -3804,13 +3804,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los pasos necesitan la app Salud"
+            "value" : "Tus pasos vienen de la app Salud"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les pas nécessitent Apple Santé"
+            "value" : "Les pas passent par Apple Santé"
           }
         },
         "it" : {
@@ -3822,7 +3822,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歩数にはヘルスケアが必要です"
+            "value" : "歩数の表示にはヘルスケアが必要です"
           }
         },
         "pt" : {
@@ -3834,13 +3834,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "步数需要 Apple 健康"
+            "value" : "步数需从 Apple 健康读取"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "步數需要 Apple 健康"
+            "value" : "需透過 Apple 健康取得步數"
           }
         }
       }
@@ -4188,19 +4188,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada dia em que você segue seu plano conta, e nenhum se perde nunca."
+            "value" : "Cada dia em que você segue seu plano conta, e nenhum jamais se perde."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按计划走完的每一天都会算数，一天也不会丢。"
+            "value" : "按计划走完的每一天都会算数，一天都不会少。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "照計畫走完的每一天都會算數，一天也不會丟。"
+            "value" : "照計畫走完的每一天都會算數，一天都不會少。"
           }
         }
       }
@@ -4302,7 +4302,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最高の1日"
+            "value" : "1日の最多"
           }
         },
         "pt" : {
@@ -4362,7 +4362,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最高の月"
+            "value" : "1か月の最多"
           }
         },
         "pt" : {
@@ -4422,7 +4422,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最高の週"
+            "value" : "1週間の最多"
           }
         },
         "pt" : {
@@ -4902,7 +4902,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最大の水槽"
+            "value" : "歩数最多の水槽"
           }
         },
         "pt" : {
@@ -4914,13 +4914,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最大鱼缸"
+            "value" : "步数最多"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最大魚缸"
+            "value" : "步數最多"
           }
         }
       }
@@ -5055,7 +5055,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld 位伙伴"
+                  "value" : "%lld 只伙伴"
                 }
               }
             }
@@ -5067,7 +5067,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld 位夥伴"
+                  "value" : "%lld 隻夥伴"
                 }
               }
             }
@@ -5268,7 +5268,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Complete um aquário para marcar seu primeiro recorde."
+            "value" : "Conclua um aquário para marcar seu primeiro recorde."
           }
         },
         "zh-Hans" : {
@@ -5322,7 +5322,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最速の水槽"
+            "value" : "最短で完成した水槽"
           }
         },
         "pt" : {
@@ -5334,13 +5334,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最快鱼缸"
+            "value" : "最快完成"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最快魚缸"
+            "value" : "最快完成"
           }
         }
       }
@@ -5565,7 +5565,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld個の水槽"
+                  "value" : "%lld回"
                 }
               }
             }
@@ -5622,7 +5622,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Becken-Rekorde"
+            "value" : "Beckenrekorde"
           }
         },
         "en" : {
@@ -5646,7 +5646,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Record d’acquario"
+            "value" : "Record degli acquari"
           }
         },
         "ja" : {
@@ -5694,13 +5694,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La más criada"
+            "value" : "Especie más criada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La plus souvent élevée"
+            "value" : "Espèce la plus fréquente"
           }
         },
         "it" : {
@@ -5724,13 +5724,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "养育最多"
+            "value" : "最常养育"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "養育最多"
+            "value" : "最常養育"
           }
         }
       }
@@ -6306,7 +6306,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oggi finora %@ passi"
+            "value" : "%@ passi oggi, finora"
           }
         },
         "ja" : {

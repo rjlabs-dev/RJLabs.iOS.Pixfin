@@ -3242,19 +3242,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada dia em que você segue seu plano conta, e nenhum se perde nunca."
+            "value" : "Cada dia em que você segue seu plano conta, e nenhum jamais se perde."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按计划走完的每一天都会算数，一天也不会丢。"
+            "value" : "按计划走完的每一天都会算数，一天都不会少。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "照計畫走完的每一天都會算數，一天也不會丟。"
+            "value" : "照計畫走完的每一天都會算數，一天都不會少。"
           }
         }
       }
