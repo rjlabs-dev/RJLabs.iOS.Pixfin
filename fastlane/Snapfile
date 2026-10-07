@@ -20,14 +20,14 @@
 #   fastlane/screenshots/en-US/watch/01_Glance.png
 #
 # and files beside them what the suite writes that snapshot doesn't collect - each frame's
-# regions (01_Walk.json), any second screens (03_GrowUp/<part>.png) - and the water behind each
+# regions (01_Walk.json), any second screens (04_GrowUp/<part>.png) - and the water behind each
 # screenshot, which is captured once per device rather than once per language, into
 # fastlane/water/<deck>/01_Walk.png. The studio in marketing/studio draws the screenshots from
 # all of it.
 #
 # Eight ScreenshotUITests functions run per pass. Seven seed a deterministic state via a
 # `screenshot*` launch flag (see AppLaunch.seedScreenshotStateIfRequested) and call snapshot(...):
-# 01_Walk, 02_Collect, 03_GrowUp, 04_Plan, 05_NoStreaks, 06_Glance and 07_Facts, three of them
+# 01_Walk, 03_Collect, 04_GrowUp, 02_Plan, 05_NoStreaks, 06_Glance and 07_Facts, three of them
 # capturing a second screen too (03, 06 and 07).
 #
 # The last is the **watch deck** - 08_WatchGlance. watchOS has no XCUITest, so it renders one real

@@ -318,7 +318,7 @@ public enum AppLaunch {
             Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = n }
             MockHealthKitService.setSteps(n)
         }
-        // Light the in-scene speaker toggle for the frames that render it (01_Walk, 03_GrowUp,
+        // Light the in-scene speaker toggle for the frames that render it (01_Walk, 04_GrowUp,
         // 06_Glance) - a lit speaker signals the ambient-soundscape feature. Playback is
         // suppressed for UI-test runs (TankFeature.updateAmbientAudio), so capture stays silent.
         func setSound(_ on: Bool) { Shared(wrappedValue: false, .soundEnabled).withLock { $0 = on } }
@@ -328,7 +328,7 @@ public enum AppLaunch {
         // test-side with `screenshotPose`, which holds the creature still where the capture can
         // record its frame, and `premiumEntitlement`.
         //
-        // Today's walk reads the curated week, as 04_Plan's does: the mock's own count sits
+        // Today's walk reads the curated week, as 02_Plan's does: the mock's own count sits
         // whole on today, so without it the line under the bar would read the tank's 34,420 as
         // today's steps. With it, today is a met goal and the line under it says Bubbles finishes
         // growing tomorrow - a word that does not date the capture the way a weekday would.
@@ -341,7 +341,7 @@ public enum AppLaunch {
             MockHealthKitService.useCuratedHistory()
         }
 
-        // 02_Collect - the Gallery with 12 of the 32 species collected, and no tank running
+        // 03_Collect - the Gallery with 12 of the 32 species collected, and no tank running
         // (`screenshotCollection`). Its tanks ran back to back, so the days active are their
         // days, which is every day since the first of them started.
         if UITestLaunchArgument.screenshotCollect.isEnabled {
@@ -351,7 +351,7 @@ public enum AppLaunch {
             setDays(daysActive(collection.reduce(0) { $0 + $1.daysToComplete }))
         }
 
-        // 03_GrowUp - Bubbles grown up: 01_Walk's tank a day on, finished on Day 5 at its whole
+        // 04_GrowUp - Bubbles grown up: 01_Walk's tank a day on, finished on Day 5 at its whole
         // 40,000 steps (`grownTank`), with the record it archived, so the completed screen reads
         // its frozen days and steps. The HealthKit mock holds those five days of walking
         // (`grownWalks`), which is what the Progress tab's Your companion card dates its stages
@@ -382,7 +382,7 @@ public enum AppLaunch {
         // carousel draws it in - the water the tour then draws behind its pages, and the
         // screenshot's background - and "I broke my streak and gave up" as the reason another
         // app was dropped, so the streak pair leads both of the page's cards. Hotaru is the name
-        // 02_Collect's collection gives its firefly. The answers after that page stay unasked.
+        // 03_Collect's collection gives its firefly. The answers after that page stay unasked.
         if UITestLaunchArgument.screenshotNoStreaks.isEnabled {
             Shared(wrappedValue: OnboardingProfile(), .onboardingProfile).withLock {
                 $0 = OnboardingProfile(
@@ -413,7 +413,7 @@ public enum AppLaunch {
             setSound(true)
         }
 
-        // 04_Plan - the Progress tab, over a plan six weeks old. Every card's steps come from
+        // 02_Plan - the Progress tab, over a plan six weeks old. Every card's steps come from
         // `MockHealthKitService`'s curated history (reading the `screenshotProgress` raw key),
         // which the tab reads once and slices: walking that rose over those weeks, so the plan's
         // goal went from 4,800 a day to today's 6,400, half the way to 8,000, with this week
@@ -494,7 +494,7 @@ public enum AppLaunch {
     /// say Bubbles finishes growing tomorrow. Not round, as a real count never is.
     private static let walkSteps = 34_420
 
-    /// 03_GrowUp's tank: 01_Walk's a day on, Bubbles grown up. Started four days ago at half past
+    /// 04_GrowUp's tank: 01_Walk's a day on, Bubbles grown up. Started four days ago at half past
     /// eight, as 01_Walk's was three, and finished now, on Day 5 - the day the preview video's
     /// Bubbles grows up on too.
     ///
@@ -509,7 +509,7 @@ public enum AppLaunch {
     /// The steps a first tank finishes at: its whole budget.
     private static let walkStepsAtCompletion = ProgressionBudgets.stepsBudget(forTankOrdinal: 1)
 
-    /// The steps 03_GrowUp's tank walked on each of its days, its first day first: 01_Walk's
+    /// The steps 04_GrowUp's tank walked on each of its days, its first day first: 01_Walk's
     /// 34,420 by the end of Day 4, and the rest of the budget on Day 5. Each day after the first
     /// crosses one of the betta's growth lines - 10,000, 20,000, 30,000, 40,000 - so Your
     /// companion dates every stage on a day of its own: the hatchling on the day the tank
@@ -616,7 +616,7 @@ public enum AppLaunch {
         }
     }
 
-    /// 02_Collect's Gallery: 12 of the 32 species collected, across every biome, with Bubbles
+    /// 03_Collect's Gallery: 12 of the 32 species collected, across every biome, with Bubbles
     /// the betta among them - the first tank, as 01_Walk and the preview video have it.
     ///
     /// The grid draws the catalog in biome order, so which tiles the first screen shows is fixed
@@ -985,7 +985,7 @@ public enum AppLaunch {
     }
 
     /// What the plan take's week averages a day: the 4,300 the curated history walks before its
-    /// plan starts, so the plan the page draws is the one 04_Plan's starts from.
+    /// plan starts, so the plan the page draws is the one 02_Plan's starts from.
     private static let planTakeUsualSteps = 4_300
 
     /// Wipe every persisted `@Shared` slice back to its DEBUG default so no state survives from a

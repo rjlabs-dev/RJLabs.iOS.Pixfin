@@ -170,7 +170,23 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
     },
   },
   {
-    frame: "02_Collect",
+    frame: "02_Plan",
+    iphone: {
+      // Goals met, at the top of the Progress tab: the count and this week's rings, lifted over
+      // the spot it came from, pixel for pixel. Pinned by its top, so it grows down over Your
+      // plan's header rather than up into the tab's large title, which half covered reads as a
+      // fault. Its 20 pt corners are the card's own.
+      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1, pin: "top" }],
+    },
+    // On the iPad, pinned by its top it ends just short of the foot of Your plan's header, leaving
+    // the label's descenders and the bottom of its Goal met pill showing under it. Centred and
+    // moved 10 pt down, it grows between the tab's large title and that header and covers neither.
+    ipad: {
+      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1, offset: [0, 10] }],
+    },
+  },
+  {
+    frame: "03_Collect",
     iphone: {
       // Three collected tiles lifted out of the grid as cards, the dolphin on top: each its
       // cell, the square and the caption under it, with 4 pt of the water around it and
@@ -200,7 +216,7 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
     },
   },
   {
-    frame: "03_GrowUp",
+    frame: "04_GrowUp",
     iphone: {
       // Your companion from the Progress tab, the second screen: the ladder Bubbles climbed, a
       // stage a day, pixel for pixel over the bottom of the finished tank - the stats, the button
@@ -219,22 +235,6 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
       cutouts: [
         { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 41] },
       ],
-    },
-  },
-  {
-    frame: "04_Plan",
-    iphone: {
-      // Goals met, at the top of the Progress tab: the count and this week's rings, lifted over
-      // the spot it came from, pixel for pixel. Pinned by its top, so it grows down over Your
-      // plan's header rather than up into the tab's large title, which half covered reads as a
-      // fault. Its 20 pt corners are the card's own.
-      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1, pin: "top" }],
-    },
-    // On the iPad, pinned by its top it ends just short of the foot of Your plan's header, leaving
-    // the label's descenders and the bottom of its Goal met pill showing under it. Centred and
-    // moved 10 pt down, it grows between the tab's large title and that header and covers neither.
-    ipad: {
-      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1, offset: [0, 10] }],
     },
   },
   {

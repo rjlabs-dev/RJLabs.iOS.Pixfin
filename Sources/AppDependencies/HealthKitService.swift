@@ -745,7 +745,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         static let days = 400
 
         /// The plan's first day, six weeks before today: where the walking starts to rise, and the
-        /// day the 04_Plan seed seats as the plan's start (`curatedPlanStart(calendar:now:)`).
+        /// day the 02_Plan seed seats as the plan's start (`curatedPlanStart(calendar:now:)`).
         static let planAgeDays = 42
 
         /// Steps a day before the plan, on average. The week before its first day averages exactly
@@ -860,7 +860,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// `curatedStepsSeries(since:to:calendar:now:)` cuts it: what a tank started at `start` has
     /// walked, if the curated history is its walking.
     ///
-    /// The 04_Plan seed makes this its tank's live count, so the tank, the days Your companion
+    /// The 02_Plan seed makes this its tank's live count, so the tank, the days Your companion
     /// dates its stages from and the history all agree.
     public static func curatedSteps(since start: Date, calendar: Calendar = .current, now: Date = Date()) -> Int {
         let todayStart = calendar.startOfDay(for: now)
@@ -870,7 +870,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     }
 
     /// The day the curated history's plan started, six weeks before `now`: the day its walking
-    /// starts to rise. The 04_Plan seed seats `planStartedOn` here; a plan seated on any other
+    /// starts to rise. The 02_Plan seed seats `planStartedOn` here; a plan seated on any other
     /// day would not start from 4,800.
     public static func curatedPlanStart(calendar: Calendar = .current, now: Date = Date()) -> DayKey {
         let todayStart = calendar.startOfDay(for: now)

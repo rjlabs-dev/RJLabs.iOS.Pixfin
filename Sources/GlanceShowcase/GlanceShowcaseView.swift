@@ -234,7 +234,7 @@ public struct GlanceShowcaseView: View {
 /// widget and a watch draw a creature at, where no other fish in the catalog is as quick to
 /// name, and because its orange carries against the reef's dark teal water, the colour the
 /// widget and the watch draw it over. "Sunny" is the clownfish's name in the dev roster and
-/// in the 02_Collect frame's collection.
+/// in the 03_Collect frame's collection.
 ///
 /// Today's walk is the showcases' own (`TankWidgetShowcase.illustrativeWalk`), three quarters
 /// of the way to a 6,400-step goal: an open ring, which is what a glance is for.

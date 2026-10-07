@@ -7,7 +7,7 @@ import Testing
 @testable import AppDependencies
 @testable import Progress
 
-/// Pins what the 04_Plan App Store frame draws from the DEBUG HealthKit mock's curated history,
+/// Pins what the 02_Plan App Store frame draws from the DEBUG HealthKit mock's curated history,
 /// and what the hero frames draw under their tanks from it.
 ///
 /// A listing image is a claim about the product, and every number on this one is the tab's own
@@ -23,7 +23,7 @@ struct CuratedHistoryTests {
 
     // MARK: - The plan
 
-    /// The plan the 04_Plan seed seats six weeks back starts at 4,800 a day and has come half
+    /// The plan the 02_Plan seed seats six weeks back starts at 4,800 a day and has come half
     /// the way to 8,000: today's goal is 6,400, met, with 23 days of the plan left to walk.
     @Test("the plan started at 4,800 and today's 6,400 is half the way to 8,000")
     func planIsHalfway() throws {

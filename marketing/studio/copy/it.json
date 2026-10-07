@@ -2,9 +2,9 @@
   "_comment": "Store copy for it, in the shape en-US.json describes. Informal tu, as the app speaks, and the typographic apostrophe. No line ends on a word that agrees with the creature's gender.",
   "screenshots": {
     "01_Walk": "A ogni tuo passo\n**il pesce cresce**",
-    "02_Collect": "Allevale tutte:\n**32 creature vere**",
-    "03_GrowUp": "Dalla schiusa\n**all’età adulta**",
-    "04_Plan": "Ogni settimana\n**un passo in più**",
+    "02_Plan": "Ogni settimana\n**un passo in più**",
+    "03_Collect": "Allevale tutte:\n**32 creature vere**",
+    "04_GrowUp": "Dalla schiusa\n**all’età adulta**",
     "05_NoStreaks": "Salti un giorno?\n**Non perdi nulla.**",
     "06_Glance": "Il tuo pesce,\n**sempre con te**",
     "07_Facts": "Animali veri,\n**fatti veri**"

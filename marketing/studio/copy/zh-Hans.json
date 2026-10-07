@@ -2,9 +2,9 @@
   "_comment": "Store copy for zh-Hans, in the shape en-US.json describes. The app's words: 生物, 伙伴, 养大, and 它 for an animal. No full-width mark (，。！？) at a line's end, as in subtitles and display type: its em box leaves blank after its ink, so it pulls a centred line off centre, and the line break already says it.",
   "screenshots": {
     "01_Walk": "每走一步\n**鱼就长大一点**",
-    "02_Collect": "养育并收集\n**32 种真实生物**",
-    "03_GrowUp": "从刚孵化\n**到完全长大**",
-    "04_Plan": "多走一点点\n**每周都进步**",
+    "02_Plan": "多走一点点\n**每周都进步**",
+    "03_Collect": "养育并收集\n**32 种真实生物**",
+    "04_GrowUp": "从刚孵化\n**到完全长大**",
     "05_NoStreaks": "就算哪天没走\n**也毫无损失**",
     "06_Glance": "你的鱼\n**时刻陪着你**",
     "07_Facts": "真实的生物\n**真实的知识**"

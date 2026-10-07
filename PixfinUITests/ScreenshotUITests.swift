@@ -40,10 +40,11 @@ import XCTest
 /// The frames:
 ///   01_Walk      - Bubbles the betta, a sub-adult on Day 4 of a first tank, today's walk under
 ///                  the bar (how it works)
-///   02_Collect   - the Gallery at 12 of 32 (how much there is to collect)
-///   03_GrowUp    - Bubbles grown up on Day 5, and the Progress tab's Your companion card,
+///   02_Plan      - the Progress tab over a plan six weeks old, Goals met at its top
+///                  (what you get: a little more walking every week)
+///   03_Collect   - the Gallery at 12 of 32 (how much there is to collect)
+///   04_GrowUp    - Bubbles grown up on Day 5, and the Progress tab's Your companion card,
 ///                  every stage dated, as a second screen
-///   04_Plan      - the Progress tab over a plan six weeks old, Goals met at its top
 ///   05_NoStreaks - the onboarding tour's page on how Pixfin works differently, the streak
 ///                  pair leading both of its cards
 ///   06_Glance    - Sunny the clownfish's tank, and the home-screen widget and an Apple Watch
@@ -55,7 +56,7 @@ import XCTest
 ///   08_WatchGlance - Sunny the clownfish on the reef, the wrist's tank glance
 ///
 /// The frames before this set - 01_Hero to 07_WidgetAndWatch - have retired with their seeds;
-/// 04_Plan took up the old Progress frame's (`screenshotProgress`) and 06_Glance the glance
+/// 02_Plan took up the old Progress frame's (`screenshotProgress`) and 06_Glance the glance
 /// showcase (`screenshotGlances`).
 ///
 /// Needs `SnapshotHelper.swift` in this target (provides `setupSnapshot` / `snapshot`).
@@ -107,13 +108,40 @@ final class ScreenshotUITests: PixfinUITestCase {
         captureWater(.walk)
     }
 
-    /// 02_Collect - how much there is to collect: the Gallery at 12 of 32, over Open Water.
+    /// 02_Plan - a little more every week: the Progress tab over the plan six weeks old the seed
+    /// curates, Goals met at its top with this week's rings, Bubbles' tank running behind it.
+    ///
+    /// The regions are Goals met's card, which the studio lifts out, and what sits under it.
+    func testScreenshot02Plan() {
+        launchScreenshot(.screenshotProgress, .premiumEntitlement)
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
+                      "Bubbles' tank never appeared")
+        openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1, timeout: 15)
+        XCTAssertTrue(element(AccessibilityID.Progress.root).waitForExistence(timeout: 15),
+                      "the Progress tab never appeared")
+        // The frame is the plan, so a tab still waiting on its read - or showing the Connect
+        // prompt for want of steps - is a failure rather than a quieter capture. Goals met's
+        // heading only exists once the card draws the reader's goals.
+        XCTAssertTrue(element(AccessibilityID.Progress.goalsMet).waitForExistence(timeout: 15),
+                      "Goals met never counted the plan")
+        XCTAssertTrue(element(AccessibilityID.Progress.planProgress).waitForExistence(timeout: 15),
+                      "the plan never drew")
+        MainActor.assumeIsolated { snapshot("02_Plan") }
+        recordRegions(of: "02_Plan", [
+            "goalsMetCard": AccessibilityID.Progress.goalsMetCard,
+            "goalsMet": AccessibilityID.Progress.goalsMet,
+            "plan": AccessibilityID.Progress.plan,
+        ])
+        captureWater(.plan)
+    }
+
+    /// 03_Collect - how much there is to collect: the Gallery at 12 of 32, over Open Water.
     ///
     /// The zoom-out pops three collected tiles out of the grid, so they have to be whole on the
     /// first screen, and the test fails if one is not. The grid draws the catalog in biome order,
     /// Freshwater then Amazon, which is what decides which tiles a phone's first screen holds
     /// (`collectTiles`).
-    func testScreenshot02Collect() {
+    func testScreenshot03Collect() {
         launchScreenshot(.screenshotCollect, .premiumEntitlement)
         // No tank runs, so the app opens on the new-tank flow's theme step. Waiting for it first
         // means the tab bar is up before `openTab`'s short look for the tab's id.
@@ -126,11 +154,11 @@ final class ScreenshotUITests: PixfinUITestCase {
         openTab(AccessibilityID.Tab.gallery, label: "Gallery", fallbackIndex: 2, timeout: 15)
         XCTAssertTrue(element(AccessibilityID.Gallery.root).waitForExistence(timeout: 15),
                       "gallery never appeared")
-        MainActor.assumeIsolated { snapshot("02_Collect") }
+        MainActor.assumeIsolated { snapshot("03_Collect") }
         let tiles = Dictionary(uniqueKeysWithValues: Self.collectTiles.enumerated().map {
             ("tile\($0.offset + 1)", AccessibilityID.Gallery.cell($0.element))
         })
-        let frames = recordRegions(of: "02_Collect", tiles)
+        let frames = recordRegions(of: "03_Collect", tiles)
         // A phone's tab bar floats over the bottom of the content, an iPad's sits across the top
         // above it, so only a bar in the lower half covers anything.
         let tabBar = frames.tabBar ?? .zero
@@ -142,7 +170,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         captureWater(.collect)
     }
 
-    /// The three tiles 02_Collect pops out of the grid, in order: species the seeded collection
+    /// The three tiles 03_Collect pops out of the grid, in order: species the seeded collection
     /// has raised (`AppLaunch.screenshotCollection`), each on the phone's first screen.
     ///
     /// A mammal, a ray and a fish: three kinds of animal, where three fish would only say
@@ -158,7 +186,7 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// under them. The betta stays in the grid beside the guppy, which keeps the tie to frame 1.
     private static let collectTiles = ["river-dolphin", "river-stingray", "guppy"]
 
-    /// 03_GrowUp - from hatchling to fully grown: **Bubbles grown up**, the first tank finished on
+    /// 04_GrowUp - from hatchling to fully grown: **Bubbles grown up**, the first tank finished on
     /// Day 5 at 40,000 steps, and as a second screen the Progress tab's Your companion card, which
     /// dates every stage of the ladder Bubbles climbed, one a day.
     ///
@@ -168,20 +196,20 @@ final class ScreenshotUITests: PixfinUITestCase {
     ///
     /// The regions on the finished tank are its title, the creature and the button under it,
     /// which the studio places the card by; on the second screen, the card.
-    func testScreenshot03GrowUp() {
+    func testScreenshot04GrowUp() {
         launchScreenshot(.screenshotGrowUp, .premiumEntitlement, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 15),
                       "the finished tank never appeared")
         XCTAssertTrue(element(AccessibilityID.Tank.creature).waitForExistence(timeout: 15),
                       "the posed creature never reported where it is")
-        MainActor.assumeIsolated { snapshot("03_GrowUp") }
-        recordRegions(of: "03_GrowUp", [
+        MainActor.assumeIsolated { snapshot("04_GrowUp") }
+        recordRegions(of: "04_GrowUp", [
             "title": AccessibilityID.Tank.completedRoot,
             "creature": AccessibilityID.Tank.creature,
             "startNewTank": AccessibilityID.Tank.startNewTank,
         ])
 
-        // By position on the phone, as 02_Collect opens the Gallery: the position is the same in
+        // By position on the phone, as 03_Collect opens the Gallery: the position is the same in
         // every language, where the tab's title is not.
         openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1, timeout: 15)
         XCTAssertTrue(element(AccessibilityID.Progress.root).waitForExistence(timeout: 15),
@@ -196,35 +224,8 @@ final class ScreenshotUITests: PixfinUITestCase {
             .firstMatch
         XCTAssertTrue(dated.waitForExistence(timeout: 15), "Your companion never dated Bubbles' stages")
         bringWhollyOnScreen(AccessibilityID.Progress.companionCard)
-        capturePart("card", of: "03_GrowUp", regions: ["card": AccessibilityID.Progress.companionCard])
+        capturePart("card", of: "04_GrowUp", regions: ["card": AccessibilityID.Progress.companionCard])
         captureWater(.growUp)
-    }
-
-    /// 04_Plan - a little more every week: the Progress tab over the plan six weeks old the seed
-    /// curates, Goals met at its top with this week's rings, Bubbles' tank running behind it.
-    ///
-    /// The regions are Goals met's card, which the studio lifts out, and what sits under it.
-    func testScreenshot04Plan() {
-        launchScreenshot(.screenshotProgress, .premiumEntitlement)
-        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
-                      "Bubbles' tank never appeared")
-        openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1, timeout: 15)
-        XCTAssertTrue(element(AccessibilityID.Progress.root).waitForExistence(timeout: 15),
-                      "the Progress tab never appeared")
-        // The frame is the plan, so a tab still waiting on its read - or showing the Connect
-        // prompt for want of steps - is a failure rather than a quieter capture. Goals met's
-        // heading only exists once the card draws the reader's goals.
-        XCTAssertTrue(element(AccessibilityID.Progress.goalsMet).waitForExistence(timeout: 15),
-                      "Goals met never counted the plan")
-        XCTAssertTrue(element(AccessibilityID.Progress.planProgress).waitForExistence(timeout: 15),
-                      "the plan never drew")
-        MainActor.assumeIsolated { snapshot("04_Plan") }
-        recordRegions(of: "04_Plan", [
-            "goalsMetCard": AccessibilityID.Progress.goalsMetCard,
-            "goalsMet": AccessibilityID.Progress.goalsMet,
-            "plan": AccessibilityID.Progress.plan,
-        ])
-        captureWater(.plan)
     }
 
     /// 05_NoStreaks - miss a day and lose nothing: the onboarding tour's page on how Pixfin works
@@ -304,7 +305,7 @@ final class ScreenshotUITests: PixfinUITestCase {
 
     /// 07_Facts - real animals, real facts: the **moon jellyfish**'s encyclopedia entry at its
     /// top, its photograph whole, reached the way a reader reaches it - the Gallery's Browse all
-    /// species, then the jellyfish's row - over 02_Collect's collection, so the entry's line about
+    /// species, then the jellyfish's row - over 03_Collect's collection, so the entry's line about
     /// the reader's collection agrees with the Gallery the deck shows. As a second screen, the
     /// same entry scrolled down to the fact the studio lifts out (`factsFact`).
     ///
@@ -581,8 +582,8 @@ private struct CaptureRegions: Encodable {
 /// every pass. The `screenshots` lane files everything here once the run is done.
 ///
 ///     pixfin/<language>/<device>-01_Walk.json            the regions of a capture
-///     pixfin/<language>/<device>-03_GrowUp+card.png      a second screen of a frame
-///     pixfin/<language>/<device>-03_GrowUp+card.json     its regions
+///     pixfin/<language>/<device>-04_GrowUp+card.png      a second screen of a frame
+///     pixfin/<language>/<device>-04_GrowUp+card.json     its regions
 ///     pixfin/water/<device>-01_Walk.png                  the water behind a frame
 ///
 /// Keep the layout in step with `file_capture_extras!` in the Fastfile, which parses it.

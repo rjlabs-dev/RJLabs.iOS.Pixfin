@@ -31,7 +31,7 @@ struct CuratedHistorySwitchTests {
         #expect(MockHealthKitService.usesCuratedHistory(requested: true, defaults: defaults))
     }
 
-    /// 04_Plan, the Progress tab: every card on it is a slice of the curated history.
+    /// 02_Plan, the Progress tab: every card on it is a slice of the curated history.
     @Test("the Progress frame's flag reads the curated history")
     func progressFrameReadsCuratedHistory() throws {
         let defaults = try freshDefaults()

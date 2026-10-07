@@ -76,8 +76,8 @@ SNAPSHOT_CACHE_FILES = %w[language.txt locale.txt snapshot-launch_arguments.txt]
 # every pass. file_capture_extras! files everything here once the run is done:
 #
 #   <language>/<device>-01_Walk.json         -> fastlane/screenshots/<language>/<deck>/01_Walk.json
-#   <language>/<device>-03_GrowUp+card.png   -> fastlane/screenshots/<language>/<deck>/03_GrowUp/card.png
-#   <language>/<device>-03_GrowUp+card.json  -> fastlane/screenshots/<language>/<deck>/03_GrowUp/card.json
+#   <language>/<device>-04_GrowUp+card.png   -> fastlane/screenshots/<language>/<deck>/04_GrowUp/card.png
+#   <language>/<device>-04_GrowUp+card.json  -> fastlane/screenshots/<language>/<deck>/04_GrowUp/card.json
 #   water/<device>-01_Walk.png               -> fastlane/water/<deck>/01_Walk.png
 #
 # The layout is the suite's (`CaptureExtras` in ScreenshotUITests.swift); keep the two in step.
@@ -943,7 +943,7 @@ end
 
 # The frames each deck folder holds when it is complete, derived from the suite:
 #
-#   { "iPhone" => ["01_Walk", "02_Collect"], "iPad" => [...], "watch" => ["01_Glance"] }
+#   { "iPhone" => ["01_Walk", "03_Collect"], "iPad" => [...], "watch" => ["01_Glance"] }
 #
 # Every capture but the watch frames in each device deck, and the watch frames - under
 # the names organize_screenshots! gives them - in `watch/`. The suite is the only list of
@@ -971,8 +971,8 @@ def snapfile_languages
   languages
 end
 
-# Selectors are matched case- and punctuation-insensitively, so `02_Collect`,
-# `02_collect`, `Collect` and `testScreenshot02Collect` all land on one frame, and
+# Selectors are matched case- and punctuation-insensitively, so `03_Collect`,
+# `03_collect`, `Collect` and `testScreenshot03Collect` all land on one frame, and
 # `iPhone` on the same device as `iPhone 18 Pro Max`. Typing an exact simulator
 # name at the shell is exactly the friction these options exist to remove.
 def normalize_selector(value)
@@ -992,7 +992,7 @@ def resolve_screenshot_selection(selector)
     key = normalize_selector(query)
     match = index.find do |entry|
       number, label = entry[:frame].split("_", 2)
-      # `02`, `2`, `Collect`, `02_Collect` and the method name all resolve here.
+      # `03`, `3`, `Collect`, `03_Collect` and the method name all resolve here.
       [entry[:frame], entry[:method], number, number.to_i.to_s, label]
         .compact
         .map { |candidate| normalize_selector(candidate) }
@@ -1261,8 +1261,8 @@ end
 # into the decks, and return how many [regions and second-screen files, water captures]:
 #
 #   <language>/<device>-01_Walk.json         →  <language>/<deck>/01_Walk.json
-#   <language>/<device>-03_GrowUp+card.png   →  <language>/<deck>/03_GrowUp/card.png
-#   <language>/<device>-03_GrowUp+card.json  →  <language>/<deck>/03_GrowUp/card.json
+#   <language>/<device>-04_GrowUp+card.png   →  <language>/<deck>/04_GrowUp/card.png
+#   <language>/<device>-04_GrowUp+card.json  →  <language>/<deck>/04_GrowUp/card.json
 #   water/<device>-01_Walk.png               →  <water_dir>/<deck>/01_Walk.png
 #
 # A capture's regions go beside its PNG, under the same name. A second screen goes in a
@@ -1631,7 +1631,7 @@ end
 # keeps them apart while leaving the NN_ ordering intact *within* a device, which is
 # the order that actually ships: after uploading, deliver re-sorts each screenshot set
 # in App Store Connect by natural filename order (Deliver::UploadScreenshots#sort_screenshots),
-# so the NN_ prefix is what pins 01_Walk, 02_Collect and the rest into place.
+# so the NN_ prefix is what pins 01_Walk, 03_Collect and the rest into place.
 # Sets are grouped by pixel size rather than by name, so the prefix can never move a
 # frame into the wrong device.
 #

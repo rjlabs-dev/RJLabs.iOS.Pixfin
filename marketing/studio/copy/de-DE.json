@@ -2,9 +2,9 @@
   "_comment": "Store copy for de-DE, in the shape en-US.json describes. Informal du, as the app speaks. A creature is a Tier, a fish on screen a Fisch, and Bubbles is er (der Kampffisch); a stage is a Phase, as the app has it. German's spaced dash is the – (U+2013), never the —.",
   "screenshots": {
     "01_Walk": "Mit jedem Schritt\n**wächst dein Fisch**",
-    "02_Collect": "Zieh sie alle groß:\n**32 echte Tiere**",
-    "03_GrowUp": "Klein geschlüpft,\n**groß geworden**",
-    "04_Plan": "Geh jede Woche\n**ein Stück weiter**",
+    "02_Plan": "Geh jede Woche\n**ein Stück weiter**",
+    "03_Collect": "Zieh sie alle groß:\n**32 echte Tiere**",
+    "04_GrowUp": "Klein geschlüpft,\n**groß geworden**",
     "05_NoStreaks": "Tag verpasst?\n**Nichts verloren.**",
     "06_Glance": "Dein Fisch,\n**immer dabei**",
     "07_Facts": "Echte Tiere,\n**echte Fakten**"

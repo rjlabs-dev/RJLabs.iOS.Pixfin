@@ -171,21 +171,21 @@ public enum UITestLaunchArgument: String {
     /// creature still where the capture can record its frame, and `premiumEntitlement`.
     case screenshotWalk = "uitest-screenshot-walk"
 
-    /// Seed 02_Collect, the second App Store screenshot: the Gallery with 12 of the 32 species
+    /// Seed 03_Collect, the third App Store screenshot: the Gallery with 12 of the 32 species
     /// collected - every biome represented, Bubbles the betta among them - and no tank running.
     /// The preview video's Gallery take scrolls the same collection. Captured by
-    /// `ScreenshotUITests.testScreenshot02Collect`, paired with `premiumEntitlement`.
+    /// `ScreenshotUITests.testScreenshot03Collect`, paired with `premiumEntitlement`.
     ///
     /// 07_Facts, the seventh, opens the moon jellyfish's encyclopedia entry over the same
     /// collection (`testScreenshot07Facts`), so the entry's line about the species' place in the
     /// reader's collection agrees with the Gallery the deck shows: raised once, as Luna.
     case screenshotCollect = "uitest-screenshot-collect"
 
-    /// Seed 03_GrowUp, the third App Store screenshot: **Bubbles the betta grown up**, the first
+    /// Seed 04_GrowUp, the fourth App Store screenshot: **Bubbles the betta grown up**, the first
     /// tank finished on Day 5 at 40,000 steps, with its archived record, and the five days of
     /// walking behind it in the HealthKit mock - a stage reached on each of them, so the Progress
     /// tab's Your companion card, which the screenshot lifts out beside the finished tank, dates
-    /// every stage on a day of its own. Captured by `ScreenshotUITests.testScreenshot03GrowUp`,
+    /// every stage on a day of its own. Captured by `ScreenshotUITests.testScreenshot04GrowUp`,
     /// paired with `screenshotPose`, which holds the grown betta still and skips the bloom
     /// replay, and `premiumEntitlement`, since a finished tank is no running tank to the
     /// launch gate.
@@ -213,13 +213,13 @@ public enum UITestLaunchArgument: String {
     /// and the watch.
     case screenshotGlance = "uitest-screenshot-glance"
 
-    /// Seed 04_Plan, the fourth App Store screenshot, which is the Progress tab: a plan started six
+    /// Seed 02_Plan, the second App Store screenshot, which is the Progress tab: a plan started six
     /// weeks ago and a running tank behind it, **Bubbles the betta** a week in, whose steps are the
     /// steps the curated history holds since it started. Also read by `MockHealthKitService` (via
     /// its raw key, since `AppDependencies` can't import this enum), which then reads that curated
     /// history: walking that rose over those six weeks, so the plan's goal went from 4,800 a day to
     /// 6,400, half the way to 8,000. Every card on the tab is a slice of it, and so is today's walk
-    /// under the tank. Captured by `ScreenshotUITests.testScreenshot04Plan`, and passed by the
+    /// under the tank. Captured by `ScreenshotUITests.testScreenshot02Plan`, and passed by the
     /// onboarding and Progress UI tests that want readable steps.
     case screenshotProgress = "uitest-screenshot-progress"
 
@@ -394,16 +394,16 @@ public enum ScreenshotWater: String, CaseIterable, Sendable {
     /// Behind 01_Walk: Bubbles' Freshwater journey, at the keyframe the seeded tank draws.
     case walk = "01_Walk"
 
-    /// Behind 02_Collect: the Gallery's Open Water.
-    case collect = "02_Collect"
+    /// Behind 03_Collect: the Gallery's Open Water.
+    case collect = "03_Collect"
 
-    /// Behind 03_GrowUp: Bubbles' Freshwater journey at its last keyframe, the water a
+    /// Behind 04_GrowUp: Bubbles' Freshwater journey at its last keyframe, the water a
     /// finished tank draws.
-    case growUp = "03_GrowUp"
+    case growUp = "04_GrowUp"
 
-    /// Behind 04_Plan: Quiet Pond, Freshwater's calm scene, at its first keyframe - the calm
+    /// Behind 02_Plan: Quiet Pond, Freshwater's calm scene, at its first keyframe - the calm
     /// teal of the set.
-    case plan = "04_Plan"
+    case plan = "02_Plan"
 
     /// Behind 05_NoStreaks: firefly dusk, the water of the tour's chosen companion, which the
     /// tour draws behind its pages.
@@ -466,7 +466,7 @@ public enum VideoShot: String, CaseIterable, Sendable {
     /// seconds of the take and then climbing to 8,000 a day (`TakeMark.planLine`), with the words
     /// under the chart, which name a date, left undrawn (`OnboardingPlanLine.showsWords`). Seeds the
     /// tour's answers and a dated week of walking that averages 4,300, which sets that plan - the
-    /// plan 04_Plan's Progress tab shows six weeks on - and runs no tank. The take opens the tour
+    /// plan 02_Plan's Progress tab shows six weeks on - and runs no tank. The take opens the tour
     /// on the page with `UITestLaunchValue.onboardingPage` and leaves `completeOnboarding` off.
     case plan = "plan"
 
