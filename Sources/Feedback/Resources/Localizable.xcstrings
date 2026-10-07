@@ -189,7 +189,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erzähle es uns hier …"
+            "value" : "Schreib uns hier …"
           }
         },
         "en" : {
@@ -213,7 +213,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raccontaci qui…"
+            "value" : "Scrivici qui…"
           }
         },
         "ja" : {
@@ -225,7 +225,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conte aqui…"
+            "value" : "Conte para a gente aqui…"
           }
         },
         "zh-Hans" : {
@@ -309,7 +309,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fehler gefunden oder eine Idee? Wir lesen jede Nachricht."
+            "value" : "Fehler gefunden? Eine Idee? Wir lesen jede Nachricht."
           }
         },
         "en" : {
@@ -357,7 +357,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "發現問題或有好點子？每一條留言我們都會認真閱讀。"
+            "value" : "發現問題或有好點子？每一則留言我們都會認真閱讀。"
           }
         }
       }

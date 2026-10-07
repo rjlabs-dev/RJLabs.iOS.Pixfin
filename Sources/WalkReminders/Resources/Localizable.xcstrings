@@ -87,7 +87,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir les Réglages"
+            "value" : "Ouvrir Réglages"
           }
         },
         "it" : {
@@ -105,7 +105,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir os Ajustes"
+            "value" : "Abrir Ajustes"
           }
         },
         "zh-Hans" : {

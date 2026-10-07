@@ -411,13 +411,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "撰写评价"
+            "value" : "撰写评论"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "撰寫評價"
+            "value" : "撰寫評論"
           }
         }
       }
@@ -711,13 +711,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新观看引导"
+            "value" : "重新查看引导"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新觀看引導"
+            "value" : "重新觀看新手導覽"
           }
         }
       }
@@ -747,7 +747,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez la langue de Pixfin sous « Langue préférée ». iOS redémarre l’app lorsque vous la changez."
+            "value" : "Choisissez la langue de Pixfin sous « Langue préférée ». iOS redémarre l’app lorsque vous la changez."
           }
         },
         "it" : {
@@ -771,13 +771,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「偏好语言」中选择 Pixfin 的语言。更改后 iOS 会重新启动 App。"
+            "value" : "在「首选语言」中选择 Pixfin 的语言。更改后 iOS 会重新启动 App。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「偏好語言」中選擇 Pixfin 的語言。更改後 iOS 會重新啟動 App。"
+            "value" : "在「偏好的語言」中選擇 Pixfin 的語言。更改後 iOS 會重新啟動 App。"
           }
         }
       }
@@ -903,7 +903,7 @@
       }
     },
     "Settings.Permissions.HealthKit.Connected" : {
-      "comment" : "Apple Health row - single status shown when both steps read and water write are allowed",
+      "comment" : "Apple Health row - status shown when Pixfin can read the reader's steps",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -963,7 +963,7 @@
       }
     },
     "Settings.Permissions.HealthKit.NotConnected" : {
-      "comment" : "Apple Health row - single status shown when neither steps read nor water write is allowed",
+      "comment" : "Apple Health row - status shown when Pixfin cannot read the reader's steps; tapping the row then opens the Health access guide",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1041,7 +1041,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Salud"
+            "value" : "Salud"
           }
         },
         "fr" : {
@@ -1299,7 +1299,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このAppについて"
+            "value" : "この App について"
           }
         },
         "pt" : {
@@ -1437,7 +1437,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "幫助"
+            "value" : "輔助說明"
           }
         }
       }
@@ -1533,7 +1533,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suono"
+            "value" : "Suoni"
           }
         },
         "ja" : {
@@ -1665,7 +1665,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sons ambiente"
+            "value" : "Sons ambientes"
           }
         },
         "zh-Hans" : {
