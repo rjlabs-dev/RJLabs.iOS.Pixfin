@@ -39,7 +39,7 @@ struct OnboardingFeatureTests {
     /// ambient entitlement slice, since the page's link follows it and a restore is only
     /// offered under the one that says Restore.
     fileprivate static func freeReader() -> OnboardingFeature.State {
-        var state = OnboardingFeature.State()
+        let state = OnboardingFeature.State()
         state.$entitlement = Shared(value: .notSubscribed)
         return state
     }
@@ -174,7 +174,7 @@ struct OnboardingFeatureTests {
           arguments: PageOneExit.allCases)
     func conceptCarouselStopsWhenPageOneIsLeft(exit: PageOneExit) async {
         let clock = TestClock()
-        var initial = Self.freeReader()
+        let initial = Self.freeReader()
         // Skip ahead is drawn only for a reader StoreKit already knows pays.
         if exit == .skipAhead { initial.$entitlement = Shared(value: .lifetime) }
         let store = TestStore(initialState: initial) {
@@ -593,7 +593,7 @@ struct OnboardingFeatureTests {
     @Test("Skip ahead takes a reader StoreKit already knows pays to Health, on the returning path")
     func skipAheadTakesTheReturningPath() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = OnboardingFeature.State()
+        let initial = OnboardingFeature.State()
         initial.$entitlement = Shared(value: .lifetime)
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -650,16 +650,16 @@ struct OnboardingFeatureTests {
         state.$entitlement = Shared(value: .notSubscribed)
         #expect(state.conceptLink == .restore)
 
-        state.$entitlement.withLock { $0 = .lifetime }
+        reseat(&state.$entitlement) { $0 = .lifetime }
         #expect(state.conceptLink == .skipAhead)
 
         state.isRestoring = true
         #expect(state.conceptLink == .restore)
 
-        var replay = OnboardingFeature.State(showsCloseButton: true)
+        let replay = OnboardingFeature.State(showsCloseButton: true)
         replay.$entitlement = Shared(value: .notSubscribed)
         #expect(replay.conceptLink == nil)
-        replay.$entitlement.withLock { $0 = .lifetime }
+        reseat(&replay.$entitlement) { $0 = .lifetime }
         #expect(replay.conceptLink == nil)
     }
 
@@ -669,7 +669,7 @@ struct OnboardingFeatureTests {
     @Test("Skip ahead for a free reader, and either link in the replay, change nothing and report nothing")
     func linkTapsNeedTheirLink() async {
         let recorder = RecordingAnalyticsProvider()
-        var free = OnboardingFeature.State()
+        let free = OnboardingFeature.State()
         free.$entitlement = Shared(value: .notSubscribed)
         let freeStore = TestStore(initialState: free) {
             OnboardingFeature()
@@ -680,7 +680,7 @@ struct OnboardingFeatureTests {
         await freeStore.send(.skipAheadTapped)
         await freeStore.finish()
 
-        var replay = OnboardingFeature.State(showsCloseButton: true)
+        let replay = OnboardingFeature.State(showsCloseButton: true)
         replay.$entitlement = Shared(value: .lifetime)
         let replayStore = TestStore(initialState: replay) {
             OnboardingFeature()
@@ -855,7 +855,7 @@ struct OnboardingFeatureTests {
             dailyStepsValue: Self.ordinaryWeek
         )
         // Value-backed, so the walk time kept below reaches no other test.
-        var initial = OnboardingFeature.State(startingOn: .healthKit)
+        let initial = OnboardingFeature.State(startingOn: .healthKit)
         initial.$profile = Shared(value: OnboardingProfile())
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -971,7 +971,7 @@ struct OnboardingFeatureTests {
         // records the window if asked, and the assertion below says it was not.
         let history = StubHealthKitService(result: .success(false), dailyStepsValue: Self.ordinaryWeek)
         // Value-backed, so the walk time kept below reaches no other test.
-        var initial = OnboardingFeature.State(startingOn: .healthKit)
+        let initial = OnboardingFeature.State(startingOn: .healthKit)
         initial.$profile = Shared(value: OnboardingProfile())
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -1099,7 +1099,7 @@ struct OnboardingFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         // Value-backed, so the walk time kept below reaches no other test.
-        var initial = OnboardingFeature.State(startingOn: .healthKit)
+        let initial = OnboardingFeature.State(startingOn: .healthKit)
         initial.$profile = Shared(value: OnboardingProfile())
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -1437,7 +1437,7 @@ struct OnboardingFeatureTests {
     /// the one the purchase starts, and a first launch has none anyway.
     @Test("the Health page says the name the tour kept, and has no name to say without one")
     func healthKitSaysTheKeptName() {
-        var state = OnboardingFeature.State(startingOn: .healthKit)
+        let state = OnboardingFeature.State(startingOn: .healthKit)
         state.$profile = Shared(value: OnboardingProfile(companionSpeciesID: "jellyfish", companionName: "Pip"))
         state.$currentTank = Shared<Tank?>(value: nil)
         #expect(state.readersCompanionName == "Pip")
@@ -1585,7 +1585,7 @@ struct OnboardingFeatureTests {
         // A reader past the obstacles page and the other-apps page, whose kept obstacles put
         // the page answering them on the path, and whose kept yes the question after it.
         // Value-backed, so the answers reach no other test.
-        var initial = OnboardingFeature.State(startingOn: .walkTime)
+        let initial = OnboardingFeature.State(startingOn: .walkTime)
         initial.$profile = Shared(value: OnboardingProfile(obstacles: [.busy], triedOtherApps: .yes))
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -2341,7 +2341,7 @@ struct OnboardingFeatureTests {
 
         // From the answers: a sitting reader's 3,500 is about eleven days, and five weeks.
         state.stepPace = nil
-        state.$profile.withLock { $0.activity = .sitting }
+        reseat(&state.$profile) { $0.activity = .sitting }
         #expect(state.plan.daysToGrowUp == 11)
         #expect(state.plan.firstThreeWeeks == 5)
 
@@ -2376,7 +2376,7 @@ struct OnboardingFeatureTests {
 
         // A very active reader with no week starts at 10,000: past it from the start.
         state.stepPace = nil
-        state.$profile.withLock { $0.activity = .very }
+        reseat(&state.$profile) { $0.activity = .very }
         #expect(state.plan.dailyGoal == 10_000)
         #expect(state.plan.daysToTarget == nil)
         #expect(state.plan.hasReachedTarget)
@@ -2429,7 +2429,7 @@ struct OnboardingFeatureTests {
         #expect(state.plan.reminderTime == OnboardingWalkTimeClock.date(hour: 12, minute: 30))
 
         // "It changes day to day" keeps no time, so there is nothing to remind at.
-        state.$profile.withLock { $0.walkTime = .suggested(.varies) }
+        reseat(&state.$profile) { $0.walkTime = .suggested(.varies) }
         #expect(state.plan.reminderTime == nil)
     }
 
@@ -2881,7 +2881,7 @@ struct OnboardingFeatureTests {
     @Test("the kept companion keeps its kept water, and another creature tapped brings in its own")
     func keptCompanionKeepsItsKeptWater() {
         var state = OnboardingFeature.State(startingOn: .concept)
-        state.$profile.withLock {
+        reseat(&state.$profile) {
             $0.companionSpeciesID = "betta"
             $0.companionJourneyID = "night-lilies"
         }
@@ -3363,7 +3363,7 @@ struct OnboardingFeatureTests {
         #expect(Self.meetPage(Self.poisonFrog, name: "").keptCompanionName == nil)
 
         // A companion the carousel no longer carries reads as none, and the page draws none.
-        var stale = OnboardingFeature.State(startingOn: .meet)
+        let stale = OnboardingFeature.State(startingOn: .meet)
         stale.$profile = Shared(value: OnboardingProfile(companionSpeciesID: "not-a-creature", companionName: "Pip"))
         #expect(stale.keptCompanion == nil)
     }
@@ -3789,7 +3789,7 @@ struct OnboardingFeatureTests {
         await offThePage.send(.meetGrowthStageUpFinished)
         await offThePage.finish()
 
-        var noCompanion = OnboardingFeature.State(startingOn: .meet)
+        let noCompanion = OnboardingFeature.State(startingOn: .meet)
         noCompanion.$profile = Shared(value: OnboardingProfile())
         let withoutACompanion = TestStore(initialState: noCompanion) {
             OnboardingFeature()
@@ -3986,7 +3986,7 @@ struct OnboardingFeatureTests {
     /// here reach no other test.
     fileprivate static func activityPage(chosen activity: OnboardingProfile.Activity? = nil) -> OnboardingFeature.State {
         var state = Self.goalPage(ticked: [.energy])
-        state.$profile.withLock { $0.goals = [.energy] }
+        reseat(&state.$profile) { $0.goals = [.energy] }
         state.step = .activity
         state.activity = OnboardingSelection(activity)
         return state
@@ -4175,7 +4175,7 @@ struct OnboardingFeatureTests {
     /// answers written here reach no other test.
     fileprivate static func obstaclesPage(ticked obstacles: Set<OnboardingProfile.Obstacle> = []) -> OnboardingFeature.State {
         var state = Self.activityPage(chosen: .someWalking)
-        state.$profile.withLock { $0.activity = .someWalking }
+        reseat(&state.$profile) { $0.activity = .someWalking }
         state.step = .obstacles
         state.obstacles = OnboardingSelection(obstacles)
         return state
@@ -4397,7 +4397,7 @@ struct OnboardingFeatureTests {
         name: String? = "Pip"
     ) -> OnboardingFeature.State {
         var state = Self.obstaclesPage(ticked: obstacles)
-        state.$profile.withLock {
+        reseat(&state.$profile) {
             $0.obstacles = obstacles
             $0.companionName = name
         }
@@ -4726,7 +4726,7 @@ struct OnboardingFeatureTests {
     /// and `reasons` ticked. Value-backed, so the answers written here reach no other test.
     fileprivate static func otherAppsReasonPage(chosen reasons: Set<OnboardingProfile.OtherAppsReason> = []) -> OnboardingFeature.State {
         var state = Self.otherAppsPage(chosen: .yes)
-        state.$profile.withLock { $0.triedOtherApps = .yes }
+        reseat(&state.$profile) { $0.triedOtherApps = .yes }
         state.step = .otherAppsReason
         state.otherAppsReason = OnboardingSelection(reasons)
         return state
@@ -4906,8 +4906,8 @@ struct OnboardingFeatureTests {
     @Test("the page is on the path after a yes and off it after a no, the bar's count following; a no leaves the reason kept")
     func otherAppsReasonFollowsTheYes() async throws {
         let recorder = RecordingAnalyticsProvider()
-        var initial = Self.otherAppsReasonPage(chosen: [.meaning])
-        initial.$profile.withLock { $0.otherAppsReasons = [.meaning] }
+        let initial = Self.otherAppsReasonPage(chosen: [.meaning])
+        reseat(&initial.$profile) { $0.otherAppsReasons = [.meaning] }
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
@@ -5030,7 +5030,7 @@ struct OnboardingFeatureTests {
         name: String? = "Pip"
     ) -> OnboardingFeature.State {
         var state = Self.otherAppsReasonPage(chosen: reasons ?? [])
-        state.$profile.withLock {
+        reseat(&state.$profile) {
             $0.otherAppsReasons = reasons
             $0.companionName = name
         }
@@ -5042,7 +5042,7 @@ struct OnboardingFeatureTests {
     /// asked after a yes never came, so there is no reason to lead with. Value-backed, as above.
     fileprivate static func differentPageAfterANo() -> OnboardingFeature.State {
         var state = Self.otherAppsPage(chosen: .no)
-        state.$profile.withLock { $0.triedOtherApps = .no }
+        reseat(&state.$profile) { $0.triedOtherApps = .no }
         state.step = .different
         return state
     }
@@ -5106,8 +5106,8 @@ struct OnboardingFeatureTests {
     func differentWithoutAReason() {
         #expect(Self.differentPageAfterANo().keptOtherAppsReasons == [])
 
-        var changedToNo = Self.differentPage(reasons: [.effort])
-        changedToNo.$profile.withLock { $0.triedOtherApps = .no }
+        let changedToNo = Self.differentPage(reasons: [.effort])
+        reseat(&changedToNo.$profile) { $0.triedOtherApps = .no }
         #expect(changedToNo.profile.otherAppsReasons == [.effort])
         #expect(changedToNo.keptOtherAppsReasons == [])
 
@@ -5463,7 +5463,7 @@ struct OnboardingFeatureTests {
         pairing: OnboardingFeature.WatchPairing = .notPaired
     ) -> OnboardingFeature.State {
         var state = Self.sourcePage(chosen: .tiktok)
-        state.$profile.withLock { $0.source = .tiktok }
+        reseat(&state.$profile) { $0.source = .tiktok }
         state.step = .placement
         state.watchPairing = pairing
         state.placements = OnboardingSelection(placements)
@@ -5821,7 +5821,7 @@ struct OnboardingFeatureTests {
         connected: Bool = true
     ) -> OnboardingFeature.State {
         var state = Self.placementPage(ticked: [.homeScreen])
-        state.$profile.withLock { $0.placements = [.homeScreen] }
+        reseat(&state.$profile) { $0.placements = [.homeScreen] }
         state.step = .walkTime
         state.healthKitConnected = connected
         state.healthKitAccessBlocked = !connected
@@ -5942,6 +5942,7 @@ struct OnboardingFeatureTests {
             // Any Health call fails the test.
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = StubNotificationsService(status: .notDetermined)
+            $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -5973,6 +5974,7 @@ struct OnboardingFeatureTests {
             // read later, on the way off it (`requestedWindows` stays empty).
             $0.healthKitService = health
             $0.notificationsService = StubNotificationsService(status: .notDetermined)
+            $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -6089,7 +6091,7 @@ struct OnboardingFeatureTests {
     func walkTimeHoldsStillWhileReading() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = Self.walkTimePage(chosen: .suggested(.lunch))
-        initial.$profile.withLock { $0.walkTime = .suggested(.lunch) }
+        reseat(&initial.$profile) { $0.walkTime = .suggested(.lunch) }
         initial.isLoadingNotifications = true
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -6244,7 +6246,7 @@ struct OnboardingFeatureTests {
     ) -> OnboardingFeature.State {
         let walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0)
         var state = Self.walkTimePage(chosen: walkTime, connected: connected)
-        state.$profile.withLock { $0.walkTime = walkTime }
+        reseat(&state.$profile) { $0.walkTime = walkTime }
         state.$reminderSchedule = Shared(value: schedule)
         state.notificationAuthorization = authorization
         state.step = .reminders
@@ -6607,11 +6609,19 @@ struct OnboardingFeatureTests {
             $0.awaitsNotificationSettings = false
             $0.isLoadingNotifications = true
         }
-        await store.receive(\.permissionStatusResolved)
+        // The reminder is set by `notificationSettingsReturned`, which the same effect sends right
+        // after this one. The store reads the schedule's shared slice by reference, so that write
+        // is already there when this action is asserted, and is asserted here.
+        if turnedOn {
+            await store.receive(\.permissionStatusResolved) {
+                $0.$reminderSchedule.withLock { $0 = [Self.tourReminder] }
+            }
+        } else {
+            await store.receive(\.permissionStatusResolved)
+        }
         await store.receive(\.notificationSettingsReturned) {
             $0.isLoadingNotifications = false
             $0.remindersGranted = turnedOn
-            if turnedOn { $0.$reminderSchedule.withLock { $0 = [Self.tourReminder] } }
             $0.planLoader = OnboardingFeature.PlanLoader(
                 rows: turnedOn ? [.health, .pace, .goal, .reminder, .tank] : [.health, .pace, .goal, .tank]
             )
@@ -6763,6 +6773,7 @@ struct OnboardingFeatureTests {
         } withDependencies: {
             $0.notificationsService = notifications
             $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
+            $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -6881,14 +6892,14 @@ struct OnboardingFeatureTests {
         #expect(yes.count == 20)
 
         var afterANo = Self.differentPageAfterANo()
-        afterANo.$profile.withLock { $0.walkTime = OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 30) }
+        reseat(&afterANo.$profile) { $0.walkTime = OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 30) }
         afterANo.step = .reminders
         let no = try #require(OnboardingFlow.progress(of: .reminders, on: afterANo.path))
         #expect(no.position == 15)
         #expect(no.count == 19)
 
-        var varies = Self.remindersPage()
-        varies.$profile.withLock { $0.walkTime = .suggested(.varies) }
+        let varies = Self.remindersPage()
+        reseat(&varies.$profile) { $0.walkTime = .suggested(.varies) }
         #expect(!varies.path.contains(.reminders))
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.reminders))
@@ -6903,7 +6914,7 @@ struct OnboardingFeatureTests {
     /// answers written here reach no other test.
     fileprivate static func buildingPage(connected: Bool = true) -> OnboardingFeature.State {
         var state = Self.walkTimePage(chosen: .suggested(.varies), connected: connected)
-        state.$profile.withLock { $0.walkTime = .suggested(.varies) }
+        reseat(&state.$profile) { $0.walkTime = .suggested(.varies) }
         state.step = .building
         state.planLoader = OnboardingFeature.PlanLoader(rows: state.planLoaderRows)
         state.isLoadingPace = true
@@ -7112,8 +7123,8 @@ struct OnboardingFeatureTests {
         #expect(state.planLoaderRows == [.pace, .goal, .reminder, .tank])
 
         // After "It changes day to day" there is no time to set a reminder at.
-        var varies = Self.walkTimePage(chosen: .suggested(.varies))
-        varies.$profile.withLock { $0.walkTime = .suggested(.varies) }
+        let varies = Self.walkTimePage(chosen: .suggested(.varies))
+        reseat(&varies.$profile) { $0.walkTime = .suggested(.varies) }
         #expect(varies.planLoaderRows == [.health, .pace, .goal, .tank])
     }
 
@@ -7761,7 +7772,7 @@ struct OnboardingFeatureTests {
             #expect(state.badgeCompanion == expected, "\(step)")
         }
 
-        var noCompanion = OnboardingFeature.State(startingOn: .goal)
+        let noCompanion = OnboardingFeature.State(startingOn: .goal)
         noCompanion.$profile = Shared(value: OnboardingProfile())
         #expect(noCompanion.badgeCompanion == nil)
     }
@@ -8042,4 +8053,13 @@ private extension Array where Element: Equatable {
         guard let index = firstIndex(of: element), index + 1 < endIndex else { return nil }
         return self[index + 1]
     }
+}
+
+/// Changes a test's starting shared value by seating a new one, never with `withLock`: a lock
+/// taken before the TestStore exists is recorded as a change still to assert, so the store's
+/// first send would report it as unexpected.
+private func reseat<Value>(_ shared: inout Shared<Value>, _ change: (inout Value) -> Void) {
+    var value = shared.wrappedValue
+    change(&value)
+    shared = Shared(value: value)
 }

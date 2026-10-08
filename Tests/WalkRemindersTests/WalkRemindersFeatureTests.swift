@@ -164,6 +164,7 @@ struct WalkRemindersFeatureTests {
         let store = TestStore(initialState: makeState(reminders: [Fixtures.reminder1])) {
             WalkRemindersFeature()
         } withDependencies: {
+            $0.date = .constant(Fixtures.now)
             $0.notificationsService = StubNotificationsService(
                 status: .notDetermined,
                 authResult: .success(true)
@@ -339,6 +340,7 @@ struct WalkRemindersFeatureTests {
         ) {
             WalkRemindersFeature()
         } withDependencies: {
+            $0.date = .constant(Fixtures.now)
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -574,6 +576,7 @@ struct WalkRemindersFeatureTests {
         ) {
             WalkRemindersFeature()
         } withDependencies: {
+            $0.date = .constant(Fixtures.now)
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -612,6 +615,7 @@ struct WalkRemindersFeatureTests {
         ) {
             WalkRemindersFeature()
         } withDependencies: {
+            $0.date = .constant(Fixtures.now)
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -653,6 +657,7 @@ struct WalkRemindersFeatureTests {
         ) {
             WalkRemindersFeature()
         } withDependencies: {
+            $0.date = .constant(Fixtures.now)
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -682,6 +687,7 @@ struct WalkRemindersFeatureTests {
         ) {
             WalkRemindersFeature()
         } withDependencies: {
+            $0.date = .constant(Fixtures.now)
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -722,6 +728,7 @@ struct WalkRemindersFeatureTests {
         ) {
             WalkRemindersFeature()
         } withDependencies: {
+            $0.date = .constant(Fixtures.now)
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -752,6 +759,7 @@ struct WalkRemindersFeatureTests {
         ) {
             WalkRemindersFeature()
         } withDependencies: {
+            $0.date = .constant(Fixtures.now)
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }

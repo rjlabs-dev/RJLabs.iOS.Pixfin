@@ -675,7 +675,7 @@ struct SettingsFeatureTests {
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -697,7 +697,7 @@ struct SettingsFeatureTests {
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -801,7 +801,7 @@ struct SettingsFeatureTests {
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 

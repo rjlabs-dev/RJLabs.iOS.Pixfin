@@ -960,6 +960,7 @@ struct OnboardingFeatureSnapshotTests {
                     let store = withDependencies {
                         $0.healthKitService = InertHealthKitService()
                         $0.analyticsService = InertAnalyticsService()
+                        $0.date = .constant(PlanVariant.today)
                     } operation: {
                         Store(initialState: variant.state, reducer: { OnboardingFeature() })
                     }

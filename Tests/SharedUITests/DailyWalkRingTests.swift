@@ -5,6 +5,7 @@ import Testing
 
 /// Covers how much of the day's ring the green arc covers - under the tank's steps bar, and on
 /// the Progress tab's Goals met card, once for each day of the week.
+@MainActor
 struct DailyWalkRingTests {
 
     /// Nothing walked is an empty track: today at midnight, a day with no steps, a day still to

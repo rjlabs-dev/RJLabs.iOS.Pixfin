@@ -114,24 +114,23 @@ struct CloudSyncFeatureTests {
         )
 
         await store.send(.start)
+        // The store reads the shared slices by reference, so every write the restore's one
+        // effect makes is already visible when its first action is asserted. The writes are
+        // asserted there, and the order is the order of the receives below.
         await store.receive(\.restoredCurrentTank) {
             $0.$currentTank.withLock { $0 = Self.tank() }
-        }
-        await store.receive(\.restoredDaysActive) {
             $0.$daysActive.withLock { $0 = days }
-        }
-        await store.receive(\.restoredLifetimeTanksStarted) {
             $0.$lifetimeTanksStarted.withLock { $0 = 3 }
-        }
-        // The plan's start is a slice the app seats on this answer, so it has to be in
-        // before it too.
-        await store.receive(\.restoredPlanStartedOn) {
             $0.$planStartedOn.withLock { $0 = started }
-        }
-        await store.receive(\.delegate.launchRestoreFinished)
-        await store.receive(\.reconciledGalleryRecords) {
             $0.$galleryRecords.withLock { $0 = [cloud] }
         }
+        await store.receive(\.restoredDaysActive)
+        await store.receive(\.restoredLifetimeTanksStarted)
+        // The plan's start is a slice the app seats on this answer, so it has to be in
+        // before it too.
+        await store.receive(\.restoredPlanStartedOn)
+        await store.receive(\.delegate.launchRestoreFinished)
+        await store.receive(\.reconciledGalleryRecords)
         await store.finish()
     }
 
@@ -147,10 +146,12 @@ struct CloudSyncFeatureTests {
         )
 
         await store.send(.start)
-        await store.receive(\.delegate.launchRestoreFinished)
-        await store.receive(\.reconciledGalleryRecords) {
+        // The union is written by `reconciledGalleryRecords`, which the same effect sends after
+        // this answer; read by reference, the write is already visible here.
+        await store.receive(\.delegate.launchRestoreFinished) {
             $0.$galleryRecords.withLock { $0 = [local, cloud] }
         }
+        await store.receive(\.reconciledGalleryRecords)
         await store.finish()
     }
 

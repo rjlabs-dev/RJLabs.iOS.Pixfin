@@ -588,6 +588,7 @@ struct OnboardingFlowTests {
     /// companion's journey decides for itself, and an id the catalog does not know falls
     /// back to Still Water rather than to a guess.
     @Test("the backdrop's text is white over Still Water and follows a companion's journey")
+    @MainActor
     func backdropBrightness() {
         #expect(!OnboardingBackdrop.isBrightInLightMode(journeyID: nil))
         #expect(OnboardingBackdrop.isBrightInLightMode(journeyID: "freshwater-drift"))

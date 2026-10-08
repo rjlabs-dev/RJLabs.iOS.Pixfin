@@ -35,17 +35,31 @@ struct WatchSyncFeatureTests {
         now: Date = Date(timeIntervalSince1970: 1000),
         sync: RecordingWatchSyncService
     ) -> TestStoreOf<WatchSyncFeature> {
-        let state = WatchSyncFeature.State(
-            currentLifetimeSteps: Shared(value: steps),
-            dailyWalk: dailyWalk
-        )
-        state.$currentTank.withLock { $0 = currentTank }
-        return TestStore(initialState: state) {
+        TestStore(initialState: makeState(currentTank: currentTank, steps: steps, dailyWalk: dailyWalk)) {
             WatchSyncFeature()
         } withDependencies: {
             $0.watchSyncService = sync
             $0.date.now = now
         }
+    }
+
+    /// The state `makeStore` starts from, every slice value-backed.
+    private static func makeState(
+        currentTank: Tank?,
+        steps: Int = 0,
+        dailyWalk: Shared<DailyWalk?> = Shared(value: nil)
+    ) -> WatchSyncFeature.State {
+        let state = WatchSyncFeature.State(
+            currentLifetimeSteps: Shared(value: steps),
+            dailyWalk: dailyWalk
+        )
+        // Value-backed too, rather than written into the persisted files: suites in other
+        // targets' tests run beside this one and write the same files, and a tank one of them
+        // clears or completes mid-case is a snapshot that rightly draws no walk.
+        state.$currentTank = Shared(value: currentTank)
+        state.$galleryRecords = Shared(value: [])
+        state.$daysActive = Shared(value: [])
+        return state
     }
 
     private static let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
@@ -78,18 +92,25 @@ struct WatchSyncFeatureTests {
         }
     }
 
-    /// Whether a push matching `isMatch` lands, yielding between looks. For the cases that run
+    /// Whether a push matching `isMatch` lands within a few seconds. For the cases that run
     /// the observation, which never completes, so the distribution it starts cannot be waited
     /// for with `finish()`.
+    ///
+    /// **Bounded by time, not by a count of yields.** Every distribution writes the widget's
+    /// file and re-encodes the creature's sprite before it pushes, and the ones the observation
+    /// starts with queue ahead of the one under test, so how many yields that takes depends on
+    /// the machine. Fifty were not always enough.
     private static func awaitPush(
         _ sync: RecordingWatchSyncService,
         where isMatch: (WatchTankSnapshot) -> Bool
     ) async -> Bool {
-        for _ in 0..<50 {
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .seconds(5))
+        while clock.now < deadline {
             if snapshotPushes(sync).contains(where: isMatch) { return true }
-            await Task.megaYield()
+            try? await clock.sleep(for: .milliseconds(10))
         }
-        return false
+        return snapshotPushes(sync).contains(where: isMatch)
     }
 
     /// Regression: a freshly launched (or reconnected) `WCSession` must re-push
@@ -162,34 +183,41 @@ struct WatchSyncFeatureTests {
         #expect(Self.snapshotPushes(sync).first?.dailyWalk == walk)
     }
 
-    /// A step delivery moves today's walk after the step count, when the tank's read of it
-    /// lands, so the walk is observed like every other synced slice: a change to it alone is a
-    /// fresh snapshot for the widget and the watch.
+    /// A change to today's walk is observed, and the snapshot it distributes carries the walk.
+    ///
+    /// **The walk is written from a reducer, as the tank writes it**, and that is load-bearing
+    /// rather than ceremony. A `Shared` publishes from the stored value's `willSet`, so an
+    /// observer reduced *inside* the write reads the value being replaced. Written from the test
+    /// body the store is idle, reduces the observation's action at once, still inside the write,
+    /// and pushes a snapshot with no walk on it - an order the app never runs in. Written from a
+    /// reducer the store is mid-send, holds the observation's action until that reduce returns,
+    /// and reads the walk once it is stored.
     ///
     /// Through `beginSync`, whose observation never completes, so the case is non-exhaustive
     /// and cannot `finish()`; it waits for the push instead.
     @Test("a change to today's walk distributes a snapshot carrying it")
     func walkChangeDistributes() async {
         let now = Date(timeIntervalSince1970: 1000)
-        let slice = Shared<DailyWalk?>(value: nil)
         let sync = RecordingWatchSyncService()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank,
-            dailyWalk: slice,
-            now: now,
-            sync: sync
-        )
+        let store = TestStore(
+            initialState: WalkWriter.State(sync: Self.makeState(currentTank: Self.activeTank))
+        ) {
+            WalkWriter()
+        } withDependencies: {
+            $0.watchSyncService = sync
+            $0.date.now = now
+        }
         store.exhaustivity = .off
 
-        await store.send(.beginSync)
+        await store.send(.sync(.beginSync))
         // Every observed slice announces itself once as the observation starts; none of those
         // carries a walk, since the slice holds none yet.
         await store.skipReceivedActions(strict: false)
         #expect(Self.snapshotPushes(sync).allSatisfy { $0.dailyWalk == nil })
 
         let walk = DailyWalk(day: DayKey(now), steps: 2_900, goal: 4_800)
-        slice.withLock { $0 = walk }
-        await store.receive(\.sharedStateChanged)
+        await store.send(.walkRead(walk))
+        await store.receive(\.sync.sharedStateChanged)
 
         let pushedTheWalk = await Self.awaitPush(sync) { $0.dailyWalk == walk }
         #expect(pushedTheWalk)
@@ -310,5 +338,29 @@ struct WatchSyncFeatureTests {
         // Once the (simulated) launch window elapses, beginSync fires.
         await clock.advance(by: .seconds(2))
         await store.receive(\.beginSync)
+    }
+}
+
+/// The tank's half of the walk, for `walkChangeDistributes`: a reducer that writes today's walk
+/// into the slice `WatchSyncFeature` observes, as `TankFeature` does when a read moves it.
+@Reducer
+private struct WalkWriter {
+    @ObservableState
+    struct State: Equatable {
+        var sync: WatchSyncFeature.State
+    }
+
+    enum Action {
+        case sync(WatchSyncFeature.Action)
+        case walkRead(DailyWalk)
+    }
+
+    var body: some ReducerOf<Self> {
+        Scope(state: \.sync, action: \.sync) { WatchSyncFeature() }
+        Reduce { state, action in
+            guard case let .walkRead(walk) = action else { return .none }
+            state.sync.$dailyWalk.withLock { $0 = walk }
+            return .none
+        }
     }
 }

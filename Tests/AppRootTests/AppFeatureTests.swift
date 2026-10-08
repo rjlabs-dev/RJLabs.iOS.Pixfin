@@ -1644,8 +1644,9 @@ struct AppFeatureTests {
         await store.receive(sheet.shut)
         await store.finish()
         // The replay's close and the re-read it starts arrive behind the shut, and a
-        // non-exhaustive store leaves `store.state` short of them until they are skipped.
-        await store.skipReceivedActions()
+        // non-exhaustive store leaves `store.state` short of them until they are skipped. The
+        // other sheets close with nothing behind them, so the skip is not strict.
+        await store.skipReceivedActions(strict: false)
 
         #expect(
             store.state.tank.tank.paywall

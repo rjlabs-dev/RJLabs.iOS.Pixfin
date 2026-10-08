@@ -28,7 +28,7 @@ struct ProgressFeatureTests {
         let history = Self.series([4_200, 0, 6_100, 5_800], endingOn: Self.expectedToday)
         let health = StubHealthKitService(lifetimeSteps: 10_000, dailyStepsResult: .success(history))
 
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
         initial.$currentTank = SharedReader(value: nil)
         let store = TestStore(initialState: initial) {
@@ -81,7 +81,7 @@ struct ProgressFeatureTests {
         let history = Self.series(values, endingOn: Self.expectedToday)
         let health = StubHealthKitService(lifetimeSteps: 10_000, dailyStepsResult: .success(history))
 
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         // Value-backed rather than written through the persisted `.iapEntitlements` key: the
         // cases of a parameterized test share one dependency cache, so a persisted write from
         // one case can land in the other.
@@ -130,7 +130,7 @@ struct ProgressFeatureTests {
         // prompt.
         let health = StubHealthKitService(lifetimeSteps: 0)
 
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
         let store = TestStore(initialState: initial) {
             ProgressFeature()
@@ -177,7 +177,7 @@ struct ProgressFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let health = StubHealthKitService(lifetimeSteps: 10_000, probeLocked: true)
 
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
         let store = TestStore(initialState: initial) {
             ProgressFeature()
@@ -214,7 +214,7 @@ struct ProgressFeatureTests {
     func lockedHistoryReadWaitsInsteadOfPrompting() async {
         let recorder = RecordingAnalyticsProvider()
 
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
         let store = TestStore(initialState: initial) {
             ProgressFeature()
@@ -251,7 +251,7 @@ struct ProgressFeatureTests {
     func historyReadFailureSilentFallback() async {
         let recorder = RecordingAnalyticsProvider()
 
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
         let store = TestStore(initialState: initial) {
             ProgressFeature()
@@ -298,7 +298,7 @@ struct ProgressFeatureTests {
     @Test("a return to a tab whose first load is in flight reports the visit and reads nothing more")
     func returnWhileTheFirstLoadIsInFlightReadsNothing() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .lifetime)
         let store = TestStore(initialState: initial) {
             ProgressFeature()
@@ -757,7 +757,7 @@ struct ProgressFeatureTests {
         } withDependencies: {
             $0.date.now = Self.fixedNow
             $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.stepsDelivered)
@@ -808,7 +808,7 @@ struct ProgressFeatureTests {
     func shareTappedPostsThePlan(isPremium: Bool) async throws {
         let sharer = RecordingSharingService()
         let recorder = RecordingAnalyticsProvider()
-        var initial = Self.planState(Self.twoWeekPlan, startedOn: Self.day(-13))
+        let initial = Self.planState(Self.twoWeekPlan, startedOn: Self.day(-13))
         // Value-backed, for the reason `everyCardSlicesTheOneRead` gives.
         initial.$entitlement = Shared(value: isPremium ? .lifetime : .notSubscribed)
         // A goldfish three days in, at 22,000 of its 40,000: the juvenile, in its morph.
@@ -865,7 +865,7 @@ struct ProgressFeatureTests {
     func shareTappedOnAPlansFirstDay() async {
         let sharer = RecordingSharingService()
         let recorder = RecordingAnalyticsProvider()
-        var initial = Self.planState([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 1_000], startedOn: Self.expectedToday)
+        let initial = Self.planState([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 1_000], startedOn: Self.expectedToday)
         initial.$entitlement = Shared(value: .lifetime)
         initial.$currentTank = SharedReader(value: nil)
         initial.$galleryRecords = Shared(value: [])
@@ -1124,7 +1124,7 @@ struct ProgressFeatureTests {
         } withDependencies: {
             $0.date.now = Self.fixedNow
             $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
         #expect(store.state.calendarSteps == may)
 
@@ -1153,7 +1153,7 @@ struct ProgressFeatureTests {
         } withDependencies: {
             $0.date.now = Self.fixedNow
             $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         // Forward onto the current month is allowed; only a step past it is not (the test
@@ -1175,7 +1175,7 @@ struct ProgressFeatureTests {
         } withDependencies: {
             $0.date.now = Self.fixedNow
             $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.calendarNextMonthTapped)
@@ -1739,7 +1739,7 @@ struct ProgressFeatureTests {
             companionStepsResult: .success(days)
         )
 
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
         initial.$currentTank = SharedReader(value: tank)
         initial.$lifetimeSteps = SharedReader(value: 10_500)
@@ -1906,7 +1906,7 @@ struct ProgressFeatureTests {
             companionStepsResult: .failure(.boom)
         )
 
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
         initial.$currentTank = SharedReader(value: tank)
         let store = TestStore(initialState: initial) {
@@ -1951,7 +1951,7 @@ struct ProgressFeatureTests {
     func lockedTankDaysReadWaits() async {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.companionTank(startedOn: -1)
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
         initial.$currentTank = SharedReader(value: tank)
         let store = TestStore(initialState: initial) {
@@ -2283,7 +2283,7 @@ struct ProgressFeatureTests {
         ])
 
         // Four days walked: no week before them to compare, but a band to place from.
-        var short = Self.planState([6_000, 6_000, 6_000, 6_000, 1_000], startedOn: nil)
+        let short = Self.planState([6_000, 6_000, 6_000, 6_000, 1_000], startedOn: nil)
         short.$currentTank = SharedReader(value: nil)
         #expect(short.drawnCards == [
             .goalsMet, .yourPlan, .planProgress, .yourSteps,
@@ -2336,7 +2336,7 @@ struct ProgressFeatureTests {
     func theFirstLoadCountsTheCardsAlreadyOnScreen() async {
         let recorder = RecordingAnalyticsProvider()
         let history = Self.series(Self.twoWeekPlan, endingOn: Self.expectedToday)
-        var initial = ProgressFeature.State()
+        let initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
         initial.$currentTank = SharedReader(value: nil)
         let store = TestStore(initialState: initial) {
@@ -2545,7 +2545,7 @@ struct ProgressFeatureTests {
     /// card of a tab full of them, in both tiers.
     @Test("the depth event names the card, its place and the tier, and nothing from Health", arguments: [false, true])
     func theDepthEventCarriesNothingFromHealth(isPremium: Bool) {
-        var state = Self.depthState(withTank: true)
+        let state = Self.depthState(withTank: true)
         // Value-backed, since the cases of a parameterized test share one dependency cache.
         state.$entitlement = Shared(value: isPremium ? .lifetime : .notSubscribed)
         for (index, card) in state.drawnCards.enumerated() {
@@ -2694,7 +2694,7 @@ extension ProgressFeatureTests {
     /// a week to compare and Activity level a band, so every card is drawn - ten with a tank running
     /// for Your companion, nine without one. Not in front: a tab the reader has left.
     fileprivate static func depthState(withTank: Bool) -> ProgressFeature.State {
-        var state = planState(twoWeekPlan, startedOn: day(-13))
+        let state = planState(twoWeekPlan, startedOn: day(-13))
         state.$entitlement = Shared(value: .notSubscribed)
         state.$currentTank = SharedReader(value: withTank ? companionTank(startedOn: -2) : nil)
         state.$lifetimeSteps = SharedReader(value: withTank ? 10_700 : 0)

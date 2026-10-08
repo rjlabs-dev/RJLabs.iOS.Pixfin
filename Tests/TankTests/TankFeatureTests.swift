@@ -1803,11 +1803,13 @@ struct TankFeatureTests {
     func wholeWalkPlaysEveryStageUpInTurn() async {
         let steps = Shared<Int>(value: 0)
         let spy = SpyHapticsService()
+        let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             lifetimeStepsShared: steps,
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             hapticsService: spy,
+            continuousClock: clock,
             // Reduce Motion keeps the completed tank's celebration-beat loop from starting,
             // which the immediate clock would otherwise spin forever. It changes nothing
             // about the travel: the bar still travels and every stage-up still plays.
@@ -1821,12 +1823,22 @@ struct TankFeatureTests {
 
         steps.withLock { $0 = 40_000 }
         await store.send(.progression(.stepsChanged))
+        // The delivery sets the bar off and has progression report each stage it bought, and
+        // the two run side by side. On a clock that never waits the bar could pass a line
+        // before its stage-up was owed, and a line passed with nothing owed plays nothing -
+        // which on a device, where every leg takes real time, never happens. So the first leg
+        // sleeps on a test clock until every advance is in (the completion is reported
+        // last), and the rest of the walk runs on a clock that never waits.
+        await store.receive(\.progression.delegate.tankCompleted)
+        store.dependencies.continuousClock = ImmediateClock()
 
         // The whole walk has landed and the creature has earned its last stage - and
-        // nothing on the scene has changed yet, because the bar has not moved.
+        // nothing on the scene has changed yet, because the bar has not reached a line.
         #expect(store.state.progression.computedStageIndex == 4)
+        #expect(store.state.pendingStageAdvances.map(\.index) == [1, 2, 3, 4])
         #expect(store.state.displayedStageIndex == 0)
         #expect(store.state.simulation.stageIndex == 0)
+        await clock.advance(by: .seconds(5))
 
         // Each line in turn: the bar reaches it, the creature transforms there, and the
         // tank stays on the active screen - bar and all - through the last one too.

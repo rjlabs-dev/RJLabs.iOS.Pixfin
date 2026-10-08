@@ -1609,7 +1609,7 @@ extension PaywallFeatureTests {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.productsResponse(.success(usedTrial))) {
@@ -1637,7 +1637,7 @@ extension PaywallFeatureTests {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.productsResponse(.failure(StubError.boom))) {
@@ -2967,7 +2967,7 @@ extension PaywallFeatureTests {
             $0.notificationsService = StubNotifications(authorization: authorization)
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.onLoad) { $0.didLoad = true }
@@ -2997,7 +2997,7 @@ extension PaywallFeatureTests {
             $0.notificationsService = UnimplementedNotificationsService()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.onLoad) { $0.didLoad = true }
@@ -3114,7 +3114,7 @@ extension PaywallFeatureTests {
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
             $0.subscriptionService = StubSubscriptionService(restore: .success(Self.trialEntitlement))
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.restoreTapped) { $0.isRestoring = true }
@@ -3171,7 +3171,7 @@ extension PaywallFeatureTests {
             $0.date.now = Self.fixedNow
             $0.notificationsService = UnimplementedNotificationsService()
             $0.subscriptionService = StubSubscriptionService(purchase: .success(shortWeek))
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.subscribeTapped) { $0.isLoading = true }
@@ -3199,7 +3199,7 @@ extension PaywallFeatureTests {
             $0.date.now = Self.fixedNow
             $0.notificationsService = notifications
             $0.subscriptionService = StubSubscriptionService(purchase: .success(Self.trialEntitlement))
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.subscribeTapped) { $0.isLoading = true }
@@ -3306,7 +3306,7 @@ extension PaywallFeatureTests {
                 $0.healthKitService = StubStepHistory(result: .success(Self.ordinaryWeek))
                 $0.date.now = Self.fixedNow
                 $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
-                $0.analyticsService = InertAnalyticsService()
+                $0.analyticsService = AnalyticsServiceImpl(providers: [])
             }
             store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -3350,7 +3350,7 @@ extension PaywallFeatureTests {
             $0.healthKitService = StubStepHistory(result: history.result.mapError { $0 as any Error })
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
-            $0.analyticsService = InertAnalyticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.onLoad) { $0.didLoad = true }
