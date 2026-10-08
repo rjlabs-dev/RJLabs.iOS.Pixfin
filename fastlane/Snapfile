@@ -85,6 +85,7 @@ devices([
 languages([
   "en-US",   # development region
   "en-GB",   # British spelling over en; the region gives day-month dates
+  "en-AU",   # Australian spelling over en: the British spelling, but program
   "en-CA",   # Canadian spelling over en: British -our/-re/-ll with American -ize
   "de-DE",   # also serves de-AT / de-CH
   "es-ES",   # also serves all of Latin America

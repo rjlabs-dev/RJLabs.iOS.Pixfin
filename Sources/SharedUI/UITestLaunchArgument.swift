@@ -543,6 +543,9 @@ public enum VideoLocale: String, CaseIterable, Sendable {
     /// British English: `en` with the en-GB spelling overrides on top, and the UK's
     /// day-month dates.
     case britishEnglish = "en-GB"
+    /// Australian English: `en` with the en-AU spelling overrides on top (the British
+    /// spelling, but program), and Australia's region.
+    case australianEnglish = "en-AU"
     /// Canadian English: `en` with the en-CA spelling overrides on top (colour,
     /// centre, travelled, but recognize and program), and Canada's region.
     case canadianEnglish = "en-CA"
@@ -573,6 +576,7 @@ public enum VideoLocale: String, CaseIterable, Sendable {
         switch self {
         case .english:            return "en_US"
         case .britishEnglish:     return "en_GB"
+        case .australianEnglish:  return "en_AU"
         case .canadianEnglish:    return "en_CA"
         case .german:             return "de_DE"
         case .spanish:            return "es_ES"

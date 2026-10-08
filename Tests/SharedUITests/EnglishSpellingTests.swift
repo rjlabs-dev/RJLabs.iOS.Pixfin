@@ -3,10 +3,11 @@ import Testing
 
 @testable import SharedUI
 
-/// The `en` catalog is American English, and `en-GB` and `en-CA` override
-/// only the strings whose spelling differs, falling back to `en` for
-/// everything else. Canadian takes the British -our, -re and -ll but keeps
-/// the American -ize and "program".
+/// The `en` catalog is American English, and `en-GB`, `en-AU` and `en-CA`
+/// override only the strings whose spelling differs, falling back to `en`
+/// for everything else. Australian is the British spelling but "program";
+/// Canadian takes the British -our, -re and -ll but keeps the American -ize
+/// and "program".
 ///
 /// The colour-morph copy was first written with British spellings straight
 /// into `en` (colour, grey, bicolour, programme), so a US reader saw both
@@ -86,6 +87,26 @@ struct EnglishSpellingTests {
         for (key, value) in try Self.strings("en-CA") {
             let found = Self.words(in: value).intersection(forbidden)
             #expect(found.isEmpty, "\(key) uses British -ise in en-CA: \(found.sorted())")
+        }
+    }
+
+    @Test("en-AU overrides every en string with an American spelling other than program")
+    func australianCatalogOverridesAmericanSpelling() throws {
+        let australian = try Self.strings("en-AU")
+        let americanOnly = Set(Self.american).subtracting(["program"])
+        for (key, value) in try Self.strings("en")
+        where !Self.words(in: value).isDisjoint(with: americanOnly) {
+            let override = try #require(australian[key], "\(key) has no en-AU override")
+            let found = Self.words(in: override).intersection(americanOnly)
+            #expect(found.isEmpty, "\(key) keeps American spelling in en-AU: \(found.sorted())")
+        }
+    }
+
+    @Test("en-AU writes program, not programme")
+    func australianCatalogHasNoProgramme() throws {
+        for (key, value) in try Self.strings("en-AU") {
+            let found = Self.words(in: value).intersection(["programme", "programmes"])
+            #expect(found.isEmpty, "\(key) uses programme in en-AU: \(found.sorted())")
         }
     }
 }

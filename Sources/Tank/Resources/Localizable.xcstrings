@@ -503,6 +503,12 @@
             "value": "Colors. See other looks for this creature"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colours. See other looks for this creature"
+          }
+        },
         "en-CA": {
           "stringUnit": {
             "state": "translated",
@@ -573,6 +579,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@. Change this creature's colors"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Change this creature's colours"
           }
         },
         "en-CA": {
