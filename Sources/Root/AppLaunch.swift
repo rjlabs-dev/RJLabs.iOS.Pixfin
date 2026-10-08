@@ -215,6 +215,9 @@ public enum AppLaunch {
                 $0.subscriptionService = MockSubscriptionServiceCancelledPurchase()
             } else if UITestLaunchArgument.specialOfferPurchaseSubscriptionMock.isEnabled {
                 $0.subscriptionService = MockSubscriptionServiceCancelledPurchase(specialOfferPurchaseSucceeds: true)
+            } else if UITestLaunchArgument.cancelledTrialSubscriptionMock.isEnabled {
+                // A cancelled free week - the resubscribe banner's state.
+                $0.subscriptionService = MockSubscriptionServiceCancelledTrial()
             } else if UITestLaunchArgument.failingProductLoadSubscriptionMock.isEnabled {
                 // Mock whose price fetch fails once then recovers — the paywall price-load
                 // failure → retry path.
@@ -286,6 +289,13 @@ public enum AppLaunch {
         }
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
+        }
+        // Premium from the first frame, as the lifetime seed above is, so the gate never shows
+        // before the mock's launch reconcile lands on the same trial.
+        if UITestLaunchArgument.cancelledTrialSubscriptionMock.isEnabled {
+            Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock {
+                $0 = Entitlement(status: .trialActive(until: MockSubscriptionServiceCancelledTrial.trialEnd))
+            }
         }
         seedScreenshotStateIfRequested()
         seedVideoStateIfRequested()

@@ -870,6 +870,55 @@ public struct MockSubscriptionServiceFailingPurchase: SubscriptionService {
     }
 }
 
+/// A free week the reader has cancelled, still running, 55 hours from its end - the state the
+/// tank's resubscribe banner is drawn in. Claiming the special offer resubscribes: the
+/// subscription renews from then on and nothing is ending. Every other purchase is cancelled.
+/// XCUITest-only (the `cancelledTrialSubscriptionMock` launch flag).
+public struct MockSubscriptionServiceCancelledTrial: SubscriptionService {
+
+    /// When the cancelled week ends: fixed once per process, so every read agrees.
+    public static let trialEnd = Date().addingTimeInterval(55 * 3_600 + 57 * 60 + 2)
+
+    /// Whether the special offer has been claimed in this process.
+    private static let resubscribed = OSAllocatedUnfairLock(initialState: false)
+
+    public init() {}
+
+    private var entitlement: Entitlement {
+        Self.resubscribed.withLock { $0 }
+            ? Entitlement(status: .subscribed(renewsOn: Self.trialEnd))
+            : Entitlement(status: .trialActive(until: Self.trialEnd))
+    }
+
+    public func currentEntitlement() async -> Entitlement { published(entitlement) }
+
+    public func refreshEntitlements() async throws -> Entitlement { published(entitlement) }
+
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        try await Task.sleep(for: .seconds(1))
+        guard plan == .yearlyDiscount else { throw SubscriptionError.cancelled }
+        Self.resubscribed.withLock { $0 = true }
+        publishedEnding(nil)
+        return published(entitlement)
+    }
+
+    public func restorePurchases() async throws -> Entitlement { published(entitlement) }
+
+    public func reconcileAtLaunch() async {
+        published(entitlement)
+        await refreshSubscriptionEnding()
+        markEntitlementResolved()
+    }
+
+    public func refreshSubscriptionEnding() async {
+        publishedEnding(
+            Self.resubscribed.withLock { $0 }
+                ? nil
+                : SubscriptionEnding(endsAt: Self.trialEnd, isFreeTrial: true, plan: .yearly)
+        )
+    }
+}
+
 /// Cancels purchases without a StoreKit dialog, as a reader backing out of Apple's sheet
 /// does - which is what opens the special offer. Optionally completes the offer's own
 /// purchase, so UI tests can prove that claiming the offer buys the discounted yearly plan

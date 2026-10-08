@@ -127,6 +127,43 @@ final class TankUITests: PixfinUITestCase {
                        "Rename did not persist — the reopened detail should show the new name")
     }
 
+    // MARK: - Resubscribe banner
+
+    /// A cancelled free week puts the banner on the tank; Resubscribe opens the special offer
+    /// on its own, and its close comes back to the tank with the banner still up.
+    func testResubscribeBannerOpensTheOfferAndCloses() {
+        launch(onboardingSeen: true, cancelledTrial: true, seedActiveTank: true)
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5), "Active tank did not appear")
+
+        let button = app.buttons[AccessibilityID.Tank.resubscribeBannerButton]
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "Resubscribe banner missing for a cancelled trial")
+        XCTAssertTrue(element(AccessibilityID.Tank.resubscribeBanner).exists, "Banner headline missing")
+        button.tap()
+
+        let claim = app.buttons[AccessibilityID.Paywall.specialOfferClaim]
+        XCTAssertTrue(claim.waitForExistence(timeout: 5), "Resubscribe did not open the special offer")
+        app.buttons[AccessibilityID.Paywall.specialOfferClose].tap()
+
+        XCTAssertTrue(claim.waitForNonExistence(timeout: 5), "Close did not take the offer down")
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "The banner should still be up after a close")
+    }
+
+    /// Claiming the offer resubscribes: the offer closes onto the tank and the banner is gone.
+    func testClaimingTheOfferTakesTheBannerDown() {
+        launch(onboardingSeen: true, cancelledTrial: true, seedActiveTank: true)
+        let button = app.buttons[AccessibilityID.Tank.resubscribeBannerButton]
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "Resubscribe banner missing for a cancelled trial")
+        button.tap()
+
+        let claim = app.buttons[AccessibilityID.Paywall.specialOfferClaim]
+        XCTAssertTrue(claim.waitForExistence(timeout: 5), "Resubscribe did not open the special offer")
+        claim.tap()
+
+        XCTAssertTrue(claim.waitForNonExistence(timeout: 10), "The purchase did not close the offer")
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5), "Did not return to the tank")
+        XCTAssertTrue(button.waitForNonExistence(timeout: 5), "The banner should be gone once resubscribed")
+    }
+
     // MARK: - Helpers
 
     /// Launches straight onto the active-tank layout (seeded freshwater betta) and asserts it appeared.
