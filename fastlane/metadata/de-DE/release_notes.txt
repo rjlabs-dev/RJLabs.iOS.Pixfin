@@ -1,5 +1,27 @@
-Mit Pixfin 2.3 kannst du Codes direkt in der App einlösen.
+Mit Pixfin 3.0 bekommst du für jeden Tag ein Schrittziel und einen neuen Tab „Fortschritt“, der deinen Plan verfolgt.
 
-Hast du einen Code für Pixfin und noch kein Premium, tippe auf der Premium-Seite auf „Hast du einen Code? Jetzt einlösen“ oder in den Einstellungen auf „Code einlösen“. Apples eigenes Fenster zur Eingabe des Codes öffnet sich direkt in Pixfin, und sobald dein Code Premium freischaltet, bist du sofort wieder dort, wo du warst.
+EIN ZIEL FÜR HEUTE
+• Unter dem Schrittbalken setzt dir Pixfin jetzt ein Schrittziel aus deiner eigenen Woche – mit den Minuten Spaziergang, die dir heute noch fehlen, und dem Tag, an dem dein Tier die nächste Phase erreicht, wenn du dranbleibst.
+• Auf dem Widget, dem Sperrbildschirm und deiner Apple Watch zeigt der Ring jetzt deinen heutigen Spaziergang und schließt sich, sobald du dein Tagesziel erreichst.
+• Spaziergang-Erinnerungen ersetzen die Wasser-Erinnerungen. Jede lädt dich zu einem Spaziergang mit deinem Tier ein und nennt dein Ziel für heute – an einem Tag, an dem du es schon erreicht hast, kommt keine. Deine bisherigen Zeiten bleiben erhalten.
 
-Außerdem läuft der Moment, in dem ein Becken fertig ist, jetzt runder. Dein Tier gleitet sanft in die Mitte des festlichen Leuchtens, statt kurz darüber zu schweben und dann an seinen Platz zu springen.
+DEIN FORTSCHRITT
+Der neue Tab „Fortschritt“ ersetzt die bisherige Statistik: erreichte Ziele, wie sich deine Schritte entwickeln, und dein Tier in jeder Phase, die es schon erreicht hat.
+
+SCHRITTE GENÜGEN
+Wassereinträge gibt es nicht mehr. Dein Tier wächst jetzt allein durch deine Schritte, die Pixfin aus Apple Health liest – du musst also nichts mehr von Hand eintragen.
+
+PIXFIN PREMIUM
+Für Pixfin brauchst du jetzt ein Premium-Abo. Ziehst du gerade ein Tier groß, behältst du alles, bis dieses Becken fertig ist, und hast du Premium auf Lebenszeit gekauft, bleibt es dir erhalten. Alle Zuchtformen sind jetzt ohne Aufpreis enthalten.
+
+AUSSERDEM IN DIESEM UPDATE
+• Kommst du nach einem Spaziergang in die App zurück, liest sie deine Schritte sofort und füllt dann den Schrittbalken auf – an jeder neuen Phase hält er an, während dein Tier wächst.
+• Das Widget auf dem Home-Bildschirm und Pixfin auf deiner Apple Watch zeigen jetzt das Wasser deines eigenen Beckens, mit seinen Farben, seinem Licht und treibenden Partikeln.
+• Ganz oben in den Einstellungen siehst du jetzt dein eigenes Becken, so wie es das Widget zeigt. Tippe darauf, und Bilder zeigen dir, wie du das Widget zum Home-Bildschirm oder Sperrbildschirm hinzufügst.
+• Goldfisch, Kampffisch und Guppy sind in jeder Phase und in jeder Farbe neu gezeichnet, und viele weitere Tiere haben ebenfalls neue Zeichnungen.
+• Wenn Pixfin deine Schritte nicht lesen kann, zeigt dir eine Anleitung Bildschirm für Bildschirm, wo du sie in den iOS-Einstellungen aktivierst.
+• Pixfin gibt es jetzt auch in britischem, kanadischem, australischem und neuseeländischem Englisch sowie in kanadischem Französisch, jeweils mit eigener Schreibweise und eigenem Wortgebrauch.
+• Wenn du Feedback sendest, beginnt die E-Mail jetzt mit deinen eigenen Worten. App-Version und Gerätedaten sind als Datei angehängt.
+
+FEHLERBEHEBUNGEN
+• Goldfische, Kampffische und Guppys saßen im Becken höher als die anderen Tiere. Jetzt sitzen sie mittig im Wasser.

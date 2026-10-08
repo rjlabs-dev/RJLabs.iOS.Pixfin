@@ -1,5 +1,27 @@
-Con Pixfin 2.3 puoi riscattare un codice senza uscire dall’app.
+Con Pixfin 3.0 hai un obiettivo di passi per ogni giorno e una nuova sezione Progressi che segue il tuo piano di camminata.
 
-Se hai un codice per Pixfin e non hai ancora Premium, tocca «Hai un codice? Riscattalo» nella schermata Premium, oppure «Riscatta un codice» in Impostazioni. La finestra di Apple per inserire il codice si apre direttamente in Pixfin e, appena il codice sblocca Premium, torni subito dov’eri.
+UN OBIETTIVO PER OGGI
+• Sotto la barra dei passi, Pixfin ora ti fissa un obiettivo a partire dalla tua settimana, con i minuti di camminata che ti mancano oggi e il giorno in cui la tua creatura raggiungerà la fase successiva se continui così.
+• Sul widget, sulla schermata di blocco e sul tuo Apple Watch, l’anello ora mostra la camminata di oggi e si chiude quando raggiungi l’obiettivo del giorno.
+• I promemoria per camminare prendono il posto di quelli per bere acqua. Ognuno ti invita a camminare con la tua creatura e ti dice l’obiettivo di oggi; nei giorni in cui l’hai già raggiunto non ne arriva nessuno. Gli orari che avevi impostato restano.
 
-Questo aggiornamento rende anche più fluido il momento in cui completi un acquario. Ora la tua creatura scivola al centro dell’alone luminoso della celebrazione, invece di restare un attimo più in alto e poi scendere di colpo al suo posto.
+I TUOI PROGRESSI
+La nuova sezione Progressi prende il posto della schermata Statistiche: gli obiettivi raggiunti, l’andamento dei tuoi passi e la tua creatura in ogni fase che ha già raggiunto.
+
+BASTANO I TUOI PASSI
+Niente più bicchieri d’acqua da registrare. Ora la tua creatura cresce solo con i tuoi passi, che Pixfin legge dall’app Salute, quindi non devi segnare niente a mano.
+
+PIXFIN PREMIUM
+Pixfin ora richiede un abbonamento Premium. Se stai crescendo una creatura, mantieni tutto finché quell’acquario non è completato, e un acquisto a vita resta tuo. Tutte le varietà di colore sono ora incluse senza costi aggiuntivi.
+
+ANCHE IN QUESTO AGGIORNAMENTO
+• Quando torni nell’app dopo una camminata, Pixfin legge subito i tuoi passi, poi riempie la barra dei passi fermandosi a ogni nuova fase mentre la tua creatura cresce.
+• Il widget della schermata Home e Pixfin sul tuo Apple Watch ora mostrano l’acqua del tuo acquario, con i suoi colori, la sua luce e le particelle sospese.
+• Impostazioni ora si apre sul tuo acquario così come lo mostra il widget. Toccalo per vedere per immagini come aggiungere il widget alla schermata Home o alla schermata di blocco.
+• Il pesce rosso, il betta e il guppy sono stati ridisegnati in ogni fase e in ogni colore, e anche molte altre creature hanno disegni nuovi.
+• Se Pixfin non riesce a leggere i tuoi passi, una guida ti mostra, schermata per schermata, dove attivarli nelle Impostazioni di iOS.
+• Pixfin ora parla anche l’inglese britannico, canadese, australiano e neozelandese e il francese canadese, ognuno con la sua ortografia e le sue parole.
+• Quando invii un feedback, l’email ora si apre con le tue parole, e la versione dell’app e i dati del dispositivo arrivano allegati in un file.
+
+CORREZIONI
+• Il pesce rosso, il betta e il guppy restavano più in alto nell’acquario rispetto alle altre creature. Ora sono centrati nell’acqua.
