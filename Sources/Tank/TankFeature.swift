@@ -423,6 +423,13 @@ public struct TankFeature {
         /// `.applied` delegate could be lost on the very tap that sends it.
         /// Tank outlives the stack, and the sheet overlays the pushed picker
         /// exactly as the paywall does.
+        ///
+        /// **The slot is here; the sheet is not**, for the paywall's reason.
+        /// `TankNavigationStack` presents it, because with no tank the naming
+        /// step is pushed over the tab's theme-step root and this view is not
+        /// mounted at all. Presented from `TankView`, the row seated a sheet
+        /// nothing drew: for anybody starting a tank with none running, it did
+        /// nothing.
         @Presents public var morphOffer: MorphOfferFeature.State?
 
         /// Colour morphs the active tank's species offers, re-derived on load
@@ -3533,15 +3540,14 @@ public struct TankView: View {
         .sheet(item: $store.scope(\.walkReminders, action: \.walkReminders)) { childStore in
             WalkRemindersView(store: childStore)
         }
-        // The hard paywall's cover is NOT here. It is presented by
-        // `TankNavigationStack`, over whichever root the tab is showing, because
-        // this view is not mounted at all when there is no tank - and a fresh
-        // install after onboarding, which is the gate's single most important
-        // moment, has none. The state slot is still Tank's (`paywall`); only the
-        // presentation moved.
-        .sheet(item: $store.scope(\.morphOffer, action: \.morphOffer)) { childStore in
-            MorphOfferView(store: childStore)
-        }
+        // The hard paywall's cover is NOT here, and neither is the colour-morph
+        // sheet. Both are presented by `TankNavigationStack`, over whichever root
+        // the tab is showing, because this view is not mounted at all when there
+        // is no tank - and a fresh install after onboarding, which is the gate's
+        // single most important moment, has none, while the naming step's morph
+        // row is reached from the theme-step root whenever nothing is running.
+        // The state slots are still Tank's (`paywall`, `morphOffer`); only the
+        // presentations moved.
         // The special offer the resubscribe banner opens, full screen as it is over the paywall.
         // Its close button is the only way down: a cover has no swipe.
         .fullScreenCover(item: $store.scope(\.resubscribeOffer, action: \.resubscribeOffer)) { childStore in

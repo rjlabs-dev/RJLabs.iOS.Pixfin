@@ -56,10 +56,12 @@ final class ProgressUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.Progress.planToday).exists, "Today's walk is missing beside the plan")
 
         // Read as the percentage and then the plan's sentence, which names the 8,000 a day it rises
-        // toward whether or not the plan has reached it.
+        // toward whether or not the plan has reached it. The target as the simulator formats it,
+        // which is how the app formats it too: a simulator on the Mac's en_LT region writes
+        // "8 000", so a literal "8,000" holds only where the region happens to group with commas.
         let planProgress = element(AccessibilityID.Progress.planProgress)
         XCTAssertTrue(planProgress.waitForExistence(timeout: 5), "Plan progress did not draw the plan")
-        assertLabel(planProgress, contains: "8,000")
+        assertLabel(planProgress, contains: 8_000.formatted())
         assertLabel(planProgress, contains: "50")
 
         let citation = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "2022")).firstMatch

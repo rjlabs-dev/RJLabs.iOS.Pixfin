@@ -257,15 +257,20 @@ struct PaywallWalkPage: View {
                     .frame(maxWidth: .infinity)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                // The page's root id, on the scroll view that holds everything but the pinned
+                // bar: a scroll view is an element of its own and keeps the id to itself.
+                //
+                // **Not on a container around the whole page, which is where it was.** The page
+                // is the only thing inside the guided flow's own container, and a container that
+                // is the only thing inside another merges into it, the outer id winning: the
+                // UI tests' accessibility tree had `paywall.guided` straight over this scroll
+                // view and no `paywall.walk` anywhere.
+                .accessibilityIdentifier(AccessibilityID.Paywall.walk)
                 .environment(\.paywallPageScale, pageScale)
             }
 
             bar
         }
-        // A container of its own, so the page's root id stays on it: an identifier on a plain
-        // stack would be handed down to every element inside and replace the button's.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(AccessibilityID.Paywall.walk)
     }
 
     /// How much larger than its phone size the page is drawn, in a page `width` wide with `room`

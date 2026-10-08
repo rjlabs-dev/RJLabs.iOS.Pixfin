@@ -21,15 +21,16 @@ import ThemePicker
 /// four separate pushed destinations — `ThemePickerFeature`,
 /// `JourneyPickerFeature`, `SpeciesPickerFeature`, `CreatureNamingFeature` —
 /// so the system back chevron handles step-to-step navigation between them
-/// naturally. The other Tank surfaces (walk reminders, creature detail, morph
-/// offer) stay as sheet presentations on the root `TankFeature`.
+/// naturally. The other Tank surfaces (walk reminders, creature detail) stay as
+/// sheet presentations on the root `TankFeature`.
 ///
-/// **Two things are this feature's rather than Tank's, and both for the same
+/// **Three things are this feature's rather than Tank's, and all for the same
 /// reason: `TankView` is not mounted when there is no tank.** The tab's *root*
 /// is the flow's theme step in that state (`newTankRoot`), and the **hard
 /// paywall's cover** is presented from here so it can appear over either root -
 /// a fresh install out of onboarding has no tank, and that is the gate's single
-/// most important moment.
+/// most important moment. The **colour-morph sheet** is presented from here
+/// too, since the naming step opens it with no tank running as well as with one.
 @Reducer
 public struct TankNavigationStackFeature {
 
@@ -681,8 +682,9 @@ public struct TankNavigationStackFeature {
 
             // Naming step Confirm → collapse the entire flow off the path and
             // hand the values to Tank for commit.
-            // Morph offer tap → present the sheet on Tank, without popping the
-            // naming step. Hosted there rather than on the step because
+            // Morph offer tap → seat the sheet in Tank's slot, without popping
+            // the naming step (this stack's view presents it). Seated there
+            // rather than on the step because
             // confirming a tank collapses this whole path, which cancels the
             // in-flight effects of every element removed - and choosing a morph
             // at this step is itself what confirms the tank.
@@ -1076,6 +1078,15 @@ public struct TankNavigationStack: View {
         // gesture at all. The only thing that takes it down is a purchase.
         .fullScreenCover(item: $store.scope(\.tank.paywall, action: \.tank.paywall)) { childStore in
             PaywallView(store: childStore)
+        }
+        // **The colour-morph sheet is presented here too, for the cover's reason.** Its slot
+        // is Tank's (`TankFeature.State.morphOffer`), seated by the morph button on a running
+        // tank and by the naming step's morph row - and with no tank that step is pushed over
+        // the theme-step root, with `TankView` not mounted. Left on `TankView`, the row seated
+        // a sheet nothing presented, so it did nothing for anybody starting a tank with none
+        // running.
+        .sheet(item: $store.scope(\.tank.morphOffer, action: \.tank.morphOffer)) { childStore in
+            MorphOfferView(store: childStore)
         }
     }
 }

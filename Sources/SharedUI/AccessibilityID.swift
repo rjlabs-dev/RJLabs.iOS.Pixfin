@@ -340,8 +340,10 @@ public enum AccessibilityID {
         public static let guidedRedeemCode = "paywall.guided.value.redeem-code"
         /// The walk page, "Walk with Pip and reach 8,000 steps a day": the reader's week
         /// beside their plan, before the prices. The guided flow's first page, and its second
-        /// on the new-tank gate, after the carousel. On the page's own container, so its button
-        /// keeps its id.
+        /// on the new-tank gate, after the carousel. On the page's scroll view, which holds
+        /// everything but the pinned bar under it: Continue and the small print are not inside
+        /// it. Not on a container around the page, which would merge into the guided flow's
+        /// own container and never reach the tree under this id.
         public static let walk = "paywall.walk"
         /// The walk page's card: the reader's walking now beside where their plan takes it.
         /// One combined element whose label carries both columns' figures, so a test reads
