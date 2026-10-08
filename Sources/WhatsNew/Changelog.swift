@@ -133,6 +133,8 @@ public enum Changelog {
                 ChangelogEntry(id: "daily-walk-ring", kind: .improvement),
                 ChangelogEntry(id: "glance-water", kind: .improvement),
                 ChangelogEntry(id: "health-access-guide", kind: .improvement),
+                ChangelogEntry(id: "regional-languages", kind: .improvement),
+                ChangelogEntry(id: "feedback-attachment", kind: .improvement),
                 ChangelogEntry(id: "freshwater-centered", kind: .fix),
             ]
         ),

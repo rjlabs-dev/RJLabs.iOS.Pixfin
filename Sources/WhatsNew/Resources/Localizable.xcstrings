@@ -1177,6 +1177,126 @@
         }
       }
     },
+    "Changelog.feedback-attachment.Description" : {
+      "comment" : "Changelog entry description: Send feedback's email now opens on the user's own words, with the app version and device details attached as a file rather than written into the message",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du Feedback sendest, beginnt die E-Mail jetzt mit deinen eigenen Worten. App-Version und Gerätedaten werden als Datei angehängt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you send feedback, the email now opens on your own words, with your app version and device details attached as a file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando envías comentarios, el correo ahora empieza con tus propias palabras, y la versión de la app y los datos del dispositivo van adjuntos en un archivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand vous envoyez un commentaire, l’e-mail commence désormais par vos propres mots, avec la version de l’app et les informations sur l’appareil jointes sous forme de fichier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando invii un feedback, l’email ora inizia con le tue parole, e la versione dell’app e i dati del dispositivo sono allegati in un file."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィードバックを送るとき、メールは本文から書き始められるようになりました。アプリのバージョンとデバイスの情報はファイルとして添付されます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando você envia comentários, o e-mail agora começa com suas próprias palavras, e a versão do app e os dados do aparelho vão anexados em um arquivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送反馈时，邮件正文现在直接从你要说的话开始，App 版本和设备信息改为以文件形式附上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送意見回饋時，郵件內文現在直接從你要說的話開始，App 版本和裝置資訊改為以檔案形式附上。"
+          }
+        }
+      }
+    },
+    "Changelog.feedback-attachment.Title" : {
+      "comment" : "Changelog entry title: the feedback email is tidier, since the diagnostics now ride as an attached file",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgeräumtere Feedback-Mails"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidier feedback emails"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correos de comentarios más limpios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des e-mails de commentaire plus clairs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email di feedback più ordinate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィードバックのメールがすっきり"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mails de comentários mais limpos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反馈邮件更清爽"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "意見回饋郵件更清爽"
+          }
+        }
+      }
+    },
     "Changelog.first-release.Description" : {
       "comment" : "Changelog entry description: the first App Store release",
       "extractionState" : "manual",
@@ -3363,6 +3483,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全新繪製"
+          }
+        }
+      }
+    },
+    "Changelog.regional-languages.Description" : {
+      "comment" : "Changelog entry description: the app now follows British, Canadian, Australian and New Zealand English and Canadian French, with each one's own spelling and usage, when the device is set to them",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin gibt es jetzt auch in britischem, kanadischem, australischem und neuseeländischem Englisch sowie in kanadischem Französisch, jeweils mit eigener Schreibweise und eigenem Wortgebrauch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin now speaks British, Canadian, Australian and New Zealand English, and Canadian French, each with its own spelling and usage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin ya habla inglés británico, canadiense, australiano y neozelandés, y francés de Canadá, cada uno con su propia ortografía y su propio vocabulario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin parle désormais l’anglais britannique, canadien, australien et néo-zélandais, ainsi que le français canadien, chacun avec son orthographe et ses usages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin ora parla anche l’inglese britannico, canadese, australiano e neozelandese e il francese canadese, ognuno con la sua ortografia e il suo lessico."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イギリス、カナダ、オーストラリア、ニュージーランドの英語と、カナダのフランス語に対応しました。それぞれのつづりや言い回しで表示します。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin agora fala inglês britânico, canadense, australiano e neozelandês, e francês canadense, cada um com sua própria ortografia e vocabulário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现已支持英式、加拿大、澳大利亚和新西兰英语，以及加拿大法语，各自采用当地的拼写和用词。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現已支援英式、加拿大、澳洲和紐西蘭英語，以及加拿大法語，各自採用當地的拼寫和用詞。"
+          }
+        }
+      }
+    },
+    "Changelog.regional-languages.Title" : {
+      "comment" : "Changelog entry title: Pixfin now has British, Canadian, Australian and New Zealand English and Canadian French, each with its own spelling",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Englisch und Französisch, wie du sie kennst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own English or French"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu inglés o tu francés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre anglais ou votre français"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo inglese o il tuo francese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地域ごとの英語とフランス語"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu inglês ou seu francês"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更贴近你的英语和法语"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更貼近你的英語和法語"
           }
         }
       }
