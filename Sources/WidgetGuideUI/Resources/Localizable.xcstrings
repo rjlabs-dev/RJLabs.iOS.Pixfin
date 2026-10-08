@@ -1499,6 +1499,12 @@
             "value": "Concentration"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode de concentration"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1557,6 +1563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touchez ou faites glisser pour ajouter un widget."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez ou faites glisser un widget pour l’ajouter."
           }
         },
         "it": {
@@ -2037,6 +2049,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cadrans"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galerie de cadrans"
           }
         },
         "it": {

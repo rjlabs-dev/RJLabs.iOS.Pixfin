@@ -88,7 +88,8 @@ languages([
   "en-CA",   # Canadian spelling over en: British -our/-re/-ll with American -ize
   "de-DE",   # also serves de-AT / de-CH
   "es-ES",   # also serves all of Latin America
-  "fr-FR",   # also serves fr-CA / fr-BE / fr-CH
+  "fr-FR",   # also serves fr-BE / fr-CH
+  "fr-CA",   # Quebec typography and iOS fr-CA system words over fr
   "it",      # also serves it-CH
   "pt-BR",   # the pt catalog is Brazilian by decision; pt-PT falls back to it
   "ja",

@@ -575,6 +575,12 @@
             "value" : "À quel point bougez-vous au quotidien ?"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À quel point bougez-vous au quotidien?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1607,6 +1613,12 @@
             "value" : "C’est parti !"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est parti!"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2027,6 +2039,12 @@
             "value" : "On part marcher avec %@ ?"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On part marcher avec %@?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2085,6 +2103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On commence à marcher ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On commence à marcher?"
           }
         },
         "it" : {
@@ -2385,6 +2409,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avec qui allez-vous marcher ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec qui allez-vous marcher?"
           }
         },
         "it" : {
@@ -4607,6 +4637,12 @@
             "value" : "Déjà un abonnement ? %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà un abonnement? %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6465,6 +6501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qu’attendez-vous de la marche ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’attendez-vous de la marche?"
           }
         },
         "it" : {
@@ -9227,6 +9269,12 @@
             "value" : "Quels sont vos freins à la marche ?"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quels sont vos freins à la marche?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9405,6 +9453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avez-vous déjà utilisé une app de marche ou d’habitudes ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avez-vous déjà utilisé une app de marche ou d’habitudes?"
           }
         },
         "it" : {
@@ -9767,6 +9821,12 @@
             "value" : "Pourquoi avez-vous arrêté ?"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi avez-vous arrêté?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10127,6 +10187,12 @@
             "value" : "Où va vivre %@ ?"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où va vivre %@?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10185,6 +10251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Où va vivre votre compagnon ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où va vivre votre compagnon?"
           }
         },
         "it" : {
@@ -12623,6 +12695,12 @@
             "value" : "Où avez-vous découvert Pixfin ?"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où avez-vous découvert Pixfin?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12801,6 +12879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pendant ma pause déjeuner"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant ma pause du dîner"
           }
         },
         "it" : {
@@ -13221,6 +13305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand pouvez-vous marcher, en général ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand pouvez-vous marcher, en général?"
           }
         },
         "it" : {

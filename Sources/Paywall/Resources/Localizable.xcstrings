@@ -29,6 +29,12 @@
             "value": "Vous avez un code ? Utilisez-le"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez un code? Utilisez-le"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2931,6 +2937,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avec qui allez-vous marcher ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec qui allez-vous marcher?"
           }
         },
         "it": {

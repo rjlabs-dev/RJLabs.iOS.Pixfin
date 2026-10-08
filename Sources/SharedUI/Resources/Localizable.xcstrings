@@ -3511,6 +3511,12 @@
             "value": "Accès aux données Santé"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès aux données médicales"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3751,6 +3757,12 @@
             "value": "Aucun"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3929,6 +3941,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nombre de pas"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas"
           }
         },
         "it": {
@@ -4409,6 +4427,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touchez **Nombre de pas**."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez **Pas**."
           }
         },
         "it": {
@@ -7339,6 +7363,12 @@
             "value": "Le black moor sort des lignées chinoises d’yeux de dragon, où les yeux saillants sont sélectionnés depuis le XVIIIe siècle au moins ; la couleur noire et le nom commercial occidental sont venus bien plus tard. En dessous, c’est un poisson rouge de fantaisie comme un autre - corps en œuf, queue double, nageur lent et posé.\n\nLe noir velouté est ce qu’il a de moins durable. Il repose sur des écailles métalliques, si bien que la couleur est profonde et réfléchissante plutôt que plate, mais la plupart des sujets virent au bronze ou à l’orange en vieillissant - beaucoup ne sont vraiment noirs que la première année - et une eau chaude et très éclairée accélère les choses. Les yeux télescopiques voient mal, si bien qu’il trouve sa nourriture à l’odeur et au toucher et supporte mal des compagnons rapides."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le black moor sort des lignées chinoises d’yeux de dragon, où les yeux saillants sont sélectionnés depuis le XVIIIe siècle au moins; la couleur noire et le nom commercial occidental sont venus bien plus tard. En dessous, c’est un poisson rouge de fantaisie comme un autre - corps en œuf, queue double, nageur lent et posé.\n\nLe noir velouté est ce qu’il a de moins durable. Il repose sur des écailles métalliques, si bien que la couleur est profonde et réfléchissante plutôt que plate, mais la plupart des sujets virent au bronze ou à l’orange en vieillissant - beaucoup ne sont vraiment noirs que la première année - et une eau chaude et très éclairée accélère les choses. Les yeux télescopiques voient mal, si bien qu’il trouve sa nourriture à l’odeur et au toucher et supporte mal des compagnons rapides."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7781,6 +7811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le bubble eye a été mis au point en Chine au début du XXe siècle à partir de la tête de crapaud, un poisson qui portait déjà des yeux relevés et de petites poches en forme de vessie - savoir si la lignée derrière remonte au télescope ou à l’œil céleste se discute encore. Les poches font toute son identité. Ce sont des replis de peau remplis de liquide et non des yeux ; ils apparaissent vers trois mois et continuent de grossir tout le reste de la vie du poisson.\n\nLes yeux eux-mêmes regardent vers le haut et non vers l’avant, si bien que le poisson se nourrit en fixant la surface plutôt que le fond. Il n’a pas de nageoire dorsale, nage lentement et un peu de travers, et une poche crevée ne repousse que rarement à sa taille d’origine. On lui donne un décor sans aspérités, un courant faible et des compagnons calmes ; c’est l’une des variétés de fantaisie les plus fragiles."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bubble eye a été mis au point en Chine au début du XXe siècle à partir de la tête de crapaud, un poisson qui portait déjà des yeux relevés et de petites poches en forme de vessie - savoir si la lignée derrière remonte au télescope ou à l’œil céleste se discute encore. Les poches font toute son identité. Ce sont des replis de peau remplis de liquide et non des yeux; ils apparaissent vers trois mois et continuent de grossir tout le reste de la vie du poisson.\n\nLes yeux eux-mêmes regardent vers le haut et non vers l’avant, si bien que le poisson se nourrit en fixant la surface plutôt que le fond. Il n’a pas de nageoire dorsale, nage lentement et un peu de travers, et une poche crevée ne repousse que rarement à sa taille d’origine. On lui donne un décor sans aspérités, un courant faible et des compagnons calmes; c’est l’une des variétés de fantaisie les plus fragiles."
           }
         },
         "it": {
@@ -8227,6 +8263,12 @@
             "value": "Un butterfly est d’une seule couleur sur le corps et à la base de chaque nageoire, puis porte une bande nette d’une seconde couleur - le plus souvent blanche - tout autour du bord extérieur. Il a été obtenu à partir de souches cambodian, qui avaient déjà séparé la couleur du corps de celle des nageoires, et il pousse cette séparation d’un cran en divisant la nageoire elle-même. C’est cette division que l’on juge : une ligne régulière, sans rupture sur tout le pourtour, tombant à peu près à mi-rayon.\n\nIl repose sur le gène de nageoire panachée, Vf, qui éteint les cellules pigmentaires à mi-rayon : la couleur s’arrête et le reste de la nageoire demeure clair. Les beaux sujets étaient rares avant que les éleveurs ne l’isolent ; ils comptent aujourd’hui parmi les combattants les plus vendus. C’est aussi la seule marque d’ici qui ne peut pas exister chez un jeune poisson : un combattant éclôt presque sans nageoires, la bande arrive donc avec elles."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un butterfly est d’une seule couleur sur le corps et à la base de chaque nageoire, puis porte une bande nette d’une seconde couleur - le plus souvent blanche - tout autour du bord extérieur. Il a été obtenu à partir de souches cambodian, qui avaient déjà séparé la couleur du corps de celle des nageoires, et il pousse cette séparation d’un cran en divisant la nageoire elle-même. C’est cette division que l’on juge : une ligne régulière, sans rupture sur tout le pourtour, tombant à peu près à mi-rayon.\n\nIl repose sur le gène de nageoire panachée, Vf, qui éteint les cellules pigmentaires à mi-rayon : la couleur s’arrête et le reste de la nageoire demeure clair. Les beaux sujets étaient rares avant que les éleveurs ne l’isolent; ils comptent aujourd’hui parmi les combattants les plus vendus. C’est aussi la seule marque d’ici qui ne peut pas exister chez un jeune poisson : un combattant éclôt presque sans nageoires, la bande arrive donc avec elles."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8345,6 +8387,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il repose sur le gène de nageoire panachée, Vf, qui éteint les cellules pigmentaires à mi-nageoire. Les beaux butterfly étaient rares avant que les éleveurs ne l’isolent ; on en voit partout aujourd’hui."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il repose sur le gène de nageoire panachée, Vf, qui éteint les cellules pigmentaires à mi-nageoire. Les beaux butterfly étaient rares avant que les éleveurs ne l’isolent; on en voit partout aujourd’hui."
           }
         },
         "it": {
@@ -10033,6 +10081,12 @@
             "value": "Un marble, ce sont des taches sombres irrégulières sur un corps clair, et deux poissons n’en portent jamais le même agencement. Orville Gulley l’a trouvé dans les années 1970, en élevant des combattants dans des pots de beurre de cacahuète rincés, au sein d’un programme de réinsertion d’une prison de l’Indiana. Il cherchait des butterfly noirs et a obtenu ceci ; il a envoyé des poissons à d’autres éleveurs, et une grande part de ce qui se vend aujourd’hui en descend - koi et nemo compris.\n\nCe qui fait un marble, c’est un transposon, un gène qui change de place dans le génome et allume ou éteint des cellules pigmentaires au passage. Le motif n’est jamais fini : il se redessine tant que le poisson vit, et l’animal que l’on a six mois plus tard est le même sous d’autres marques. C’est aussi pourquoi un marble ne s’élève pas sur image : les parents disent peu de chose des alevins."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un marble, ce sont des taches sombres irrégulières sur un corps clair, et deux poissons n’en portent jamais le même agencement. Orville Gulley l’a trouvé dans les années 1970, en élevant des combattants dans des pots de beurre de cacahuète rincés, au sein d’un programme de réinsertion d’une prison de l’Indiana. Il cherchait des butterfly noirs et a obtenu ceci; il a envoyé des poissons à d’autres éleveurs, et une grande part de ce qui se vend aujourd’hui en descend - koi et nemo compris.\n\nCe qui fait un marble, c’est un transposon, un gène qui change de place dans le génome et allume ou éteint des cellules pigmentaires au passage. Le motif n’est jamais fini : il se redessine tant que le poisson vit, et l’animal que l’on a six mois plus tard est le même sous d’autres marques. C’est aussi pourquoi un marble ne s’élève pas sur image : les parents disent peu de chose des alevins."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10601,6 +10655,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tout se joue au bord de la nageoire. Un vrai porte un fin liseré foncé ; du jaune net jusqu’à l’extrémité, c’est un bicolore ordinaire sous un nom d’emprunt."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout se joue au bord de la nageoire. Un vrai porte un fin liseré foncé; du jaune net jusqu’à l’extrémité, c’est un bicolore ordinaire sous un nom d’emprunt."
           }
         },
         "it": {
@@ -11359,6 +11419,12 @@
             "value": "Un guppy koi, c’est du rouge sur du blanc : une calotte d’un rouge saturé qui part du museau et court sur la tête et les épaules, puis un corps laissé d’un platine net, avec le même rouge de nouveau sur la caudale et la dorsale. Le motif vient du nishikigoi kohaku, et le nom avec lui - ce qu’il vaut mieux savoir, car ce catalogue élève aussi un vrai koï, et les deux poissons n’ont en commun qu’un goût pour les marques.\n\nC’est de loin ce qu’il y a de plus récent sur cette page. Un club aquariophile de Leipzig a rédigé vers 1920 le premier barème de jugement du guppy et tenu en novembre 1922 la première exposition connue ; les lignées koi ont un siècle de moins."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un guppy koi, c’est du rouge sur du blanc : une calotte d’un rouge saturé qui part du museau et court sur la tête et les épaules, puis un corps laissé d’un platine net, avec le même rouge de nouveau sur la caudale et la dorsale. Le motif vient du nishikigoi kohaku, et le nom avec lui - ce qu’il vaut mieux savoir, car ce catalogue élève aussi un vrai koï, et les deux poissons n’ont en commun qu’un goût pour les marques.\n\nC’est de loin ce qu’il y a de plus récent sur cette page. Un club aquariophile de Leipzig a rédigé vers 1920 le premier barème de jugement du guppy et tenu en novembre 1922 la première exposition connue; les lignées koi ont un siècle de moins."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11789,6 +11855,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sarasa désigne un motif et non une race. Le mot est japonais et nomme l’indienne imprimée ; on l’emploie pour tout poisson rouge et blanc, chez le poisson rouge comme chez la carpe koï, où la même marque s’appelle kohaku. Un comète sarasa est la forme de bassin la plus répandue, du rouge posé sur du blanc en larges plages nettes.\n\nCe qui fait un beau sujet, c’est l’arête où le rouge rencontre le blanc : plus cette limite est nette et décidée, meilleur est le poisson. Les éleveurs de koï ont un mot pour cela, kiwa, et jugent leurs kohaku exactement sur le même critère. Rien de tout cela ne se voit tôt, cependant. Les poissons rouges éclosent bronze et virent au cours de leur première année, si bien qu’un jeune sarasa ne laisse presque rien deviner du motif sur lequel il finira par se fixer."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa désigne un motif et non une race. Le mot est japonais et nomme l’indienne imprimée; on l’emploie pour tout poisson rouge et blanc, chez le poisson rouge comme chez la carpe koï, où la même marque s’appelle kohaku. Un comète sarasa est la forme de bassin la plus répandue, du rouge posé sur du blanc en larges plages nettes.\n\nCe qui fait un beau sujet, c’est l’arête où le rouge rencontre le blanc : plus cette limite est nette et décidée, meilleur est le poisson. Les éleveurs de koï ont un mot pour cela, kiwa, et jugent leurs kohaku exactement sur le même critère. Rien de tout cela ne se voit tôt, cependant. Les poissons rouges éclosent bronze et virent au cours de leur première année, si bien qu’un jeune sarasa ne laisse presque rien deviner du motif sur lequel il finira par se fixer."
           }
         },
         "it": {
@@ -18876,6 +18948,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pourquoi %@ pas par jour ? Une analyse de 15 études portant sur 47 471 adultes, parue en 2022 dans The Lancet Public Health, a montré que plus on fait de pas par jour, plus le risque de mourir prématurément baisse, jusqu’à se stabiliser vers 6 000 à 8 000 pas à partir de 60 ans, et 8 000 à 10 000 chez les adultes plus jeunes."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pourquoi %@ pas par jour? Une analyse de 15 études portant sur 47 471 adultes, parue en 2022 dans The Lancet Public Health, a montré que plus on fait de pas par jour, plus le risque de mourir prématurément baisse, jusqu’à se stabiliser vers 6 000 à 8 000 pas à partir de 60 ans, et 8 000 à 10 000 chez les adultes plus jeunes."
           }
         },
         "it": {

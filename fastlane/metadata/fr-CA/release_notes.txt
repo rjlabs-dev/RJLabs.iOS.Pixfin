@@ -1,0 +1,5 @@
+Avec Pixfin 2.3, vous pouvez utiliser un code sans quitter l’app.
+
+Si vous avez un code pour Pixfin et que vous n’avez pas encore Premium, touchez « Vous avez un code? Utilisez-le » sur l’écran Premium, ou « Utiliser un code » dans les Réglages. La fenêtre d’Apple pour saisir le code s’ouvre directement dans Pixfin et, dès que votre code débloque Premium, vous revenez aussitôt là où vous étiez.
+
+Cette mise à jour rend aussi plus fluide le moment où un aquarium est terminé. Votre créature glisse désormais jusqu’au centre du halo de la célébration, au lieu de rester un instant au-dessus puis de descendre d’un coup à sa place.

@@ -820,6 +820,12 @@
             "value": "Le saviez-vous ?"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le saviez-vous?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2349,6 +2355,12 @@
             "value": "Omnivore chasseur à l’affût ; consomme insectes, larves, petits poissons et crustacés."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omnivore chasseur à l’affût; consomme insectes, larves, petits poissons et crustacés."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2952,6 +2964,12 @@
             "value": "Les baudroies abyssales forment un groupe de plus de deux cents espèces, presque toutes définies par le leurre de la femelle - un rayon de nageoire modifié terminé par un bulbe lumineux, suspendu devant une gueule caverneuse hérissée de dents. La silhouette familière, globuleuse et sombre, du « monstre » est celle de la femelle ; elle peut être bien des fois plus grande que le mâle.\n\nLa nourriture est rare dans les profondeurs obscures, aussi la baudroie est-elle faite pour attendre plutôt que pour poursuivre. La femelle reste quasiment immobile, économisant son énergie, et son estomac extensible et ses mâchoires articulées lui permettent d’avaler une proie presque aussi grosse qu’elle lors des rares occasions où l’une d’elles passe à sa portée."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les baudroies abyssales forment un groupe de plus de deux cents espèces, presque toutes définies par le leurre de la femelle - un rayon de nageoire modifié terminé par un bulbe lumineux, suspendu devant une gueule caverneuse hérissée de dents. La silhouette familière, globuleuse et sombre, du « monstre » est celle de la femelle; elle peut être bien des fois plus grande que le mâle.\n\nLa nourriture est rare dans les profondeurs obscures, aussi la baudroie est-elle faite pour attendre plutôt que pour poursuivre. La femelle reste quasiment immobile, économisant son énergie, et son estomac extensible et ses mâchoires articulées lui permettent d’avaler une proie presque aussi grosse qu’elle lors des rares occasions où l’une d’elles passe à sa portée."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3009,6 +3027,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carnivore à l’affût ; avale poissons et crustacés presque aussi gros qu’elle."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carnivore à l’affût; avale poissons et crustacés presque aussi gros qu’elle."
           }
         },
         "it": {
@@ -3615,6 +3639,12 @@
             "value": "L’arapaïma est l’un des plus grands poissons d’eau douce vivants, et il respire de l’air. Sa vessie natatoire est tapissée d’un tissu proche du poumon, ce qui lui permet de vivre dans des eaux chaudes et pauvres en oxygène où d’autres poissons étoufferaient, au prix de devoir remonter. Ses écailles sont faites de couches superposées, assez dures pour résister aux piranhas ; des chercheurs en matériaux les ont étudiées comme modèle de blindage.\n\nLe plus étrange reste les soins parentaux. Les jeunes se tiennent en nuage serré juste au-dessus de la tête du père et se nourrissent d’une sécrétion blanche émise par des glandes de son crâne. Elle les nourrit et maintient le banc groupé. L’arapaïma est très pêché ; dans une bonne partie du Brésil, ce sont aujourd’hui les quotas fixés par les communautés riveraines qui le maintiennent."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’arapaïma est l’un des plus grands poissons d’eau douce vivants, et il respire de l’air. Sa vessie natatoire est tapissée d’un tissu proche du poumon, ce qui lui permet de vivre dans des eaux chaudes et pauvres en oxygène où d’autres poissons étoufferaient, au prix de devoir remonter. Ses écailles sont faites de couches superposées, assez dures pour résister aux piranhas; des chercheurs en matériaux les ont étudiées comme modèle de blindage.\n\nLe plus étrange reste les soins parentaux. Les jeunes se tiennent en nuage serré juste au-dessus de la tête du père et se nourrissent d’une sécrétion blanche émise par des glandes de son crâne. Elle les nourrit et maintient le banc groupé. L’arapaïma est très pêché; dans une bonne partie du Brésil, ce sont aujourd’hui les quotas fixés par les communautés riveraines qui le maintiennent."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3927,6 +3957,12 @@
             "value": "Lacs de plaine inondable et eaux lentes pauvres en oxygène ; remonte respirer toutes les 10 à 20 minutes."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lacs de plaine inondable et eaux lentes pauvres en oxygène; remonte respirer toutes les 10 à 20 minutes."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4226,6 +4262,12 @@
             "value": "Solitaire et territorial ; les mâles défendent leur coin et déploient leurs opercules face au moindre rival."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solitaire et territorial; les mâles défendent leur coin et déploient leurs opercules face au moindre rival."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4355,6 +4397,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carnivore ; se nourrit d’insectes, de larves et de petits invertébrés à la surface."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carnivore; se nourrit d’insectes, de larves et de petits invertébrés à la surface."
           }
         },
         "it": {
@@ -4532,6 +4580,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les bettas sauvages sont vulnérables à cause de la perte de leur habitat ; les variétés colorées vendues en animalerie en sont les descendants sélectionnés."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les bettas sauvages sont vulnérables à cause de la perte de leur habitat; les variétés colorées vendues en animalerie en sont les descendants sélectionnés."
           }
         },
         "it": {
@@ -6369,6 +6423,12 @@
             "value": "Surtout herbivore, il broute les algues du récif ; consomme aussi le plancton à la dérive."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surtout herbivore, il broute les algues du récif; consomme aussi le plancton à la dérive."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7043,6 +7103,12 @@
             "value": "Omnivore ; broute algues, plancton et petits crustacés à proximité de son anémone."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omnivore; broute algues, plancton et petits crustacés à proximité de son anémone."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7159,6 +7225,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tous les poissons-clowns naissent mâles ; le poisson dominant d’un groupe peut changer de sexe et devenir femelle au besoin."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les poissons-clowns naissent mâles; le poisson dominant d’un groupe peut changer de sexe et devenir femelle au besoin."
           }
         },
         "it": {
@@ -7575,6 +7647,12 @@
             "value": "Presque aveugle à l’âge adulte ; elle s’oriente et chasse en lisant son propre champ électrique de faible tension."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presque aveugle à l’âge adulte; elle s’oriente et chasse en lisant son propre champ électrique de faible tension."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7633,6 +7711,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "L’anguille électrique n’est pas une anguille. C’est un poisson-couteau, plus proche des poissons-chats et des carpes que des vraies anguilles auxquelles elle ressemble. Presque tout son corps est occupé par trois organes électriques ; les organes vitaux sont tassés dans le cinquième avant.\n\nDeux tensions, deux usages. Un champ faible et continu lui sert à se repérer dans une eau où l’on ne voit rien. La décharge forte est l’arme : en 2019, le genre a été scindé en trois espèces, et Electrophorus voltai a été mesuré à 860 volts, la plus forte décharge bioélectrique jamais enregistrée chez un animal."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’anguille électrique n’est pas une anguille. C’est un poisson-couteau, plus proche des poissons-chats et des carpes que des vraies anguilles auxquelles elle ressemble. Presque tout son corps est occupé par trois organes électriques; les organes vitaux sont tassés dans le cinquième avant.\n\nDeux tensions, deux usages. Un champ faible et continu lui sert à se repérer dans une eau où l’on ne voit rien. La décharge forte est l’arme : en 2019, le genre a été scindé en trois espèces, et Electrophorus voltai a été mesuré à 860 volts, la plus forte décharge bioélectrique jamais enregistrée chez un animal."
           }
         },
         "it": {
@@ -7875,6 +7959,12 @@
             "value": "Elle doit respirer de l’air. La muqueuse de sa bouche, très vascularisée, fait office de poumon ; empêchée de remonter, elle se noie."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle doit respirer de l’air. La muqueuse de sa bouche, très vascularisée, fait office de poumon; empêchée de remonter, elle se noie."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7933,6 +8023,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eaux lentes, troubles et pauvres en oxygène, et marécages ; remonte avaler de l’air toutes les quelques minutes."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eaux lentes, troubles et pauvres en oxygène, et marécages; remonte avaler de l’air toutes les quelques minutes."
           }
         },
         "it": {
@@ -8235,6 +8331,12 @@
             "value": "Nocturne et discret ; s’abrite sous les pierres le jour et fouille le lit du ruisseau la nuit."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nocturne et discret; s’abrite sous les pierres le jour et fouille le lit du ruisseau la nuit."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8473,6 +8575,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La mère porte ses petits sous son abdomen pendant des semaines après l’éclosion ; ils ne partent que lorsqu’ils peuvent se débrouiller."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mère porte ses petits sous son abdomen pendant des semaines après l’éclosion; ils ne partent que lorsqu’ils peuvent se débrouiller."
           }
         },
         "it": {
@@ -8967,6 +9075,12 @@
             "value": "La luciole la plus célèbre du Japon, et l’une des très rares au monde dont les larves vivent sous l’eau. Ce que tout le monde photographie, c’est l’adulte - un coléoptère, pas une mouche - qui dérive en vert pâle au-dessus d’un ruisseau par une nuit tiède de juin ; mais il vit environ deux semaines, ne se nourrit jamais et ne prend que de la rosée.\n\nLes onze autres mois se passent hors de vue. Les larves éclosent sur la roche moussue au-dessus de l’eau, s’y laissent tomber et passent près de neuf mois sur le fond à chasser des escargots de rivière ; puis, par une nuit de pluie, elles gagnent la berge, creusent une loge dans la boue et se nymphosent. L’espèce a donc besoin d’une eau courante propre *et* d’une berge non bétonnée à portée de reptation : c’est pourquoi un ruisseau à lucioles signale de façon fiable une campagne encore entretenue, et pas seulement bâtie."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La luciole la plus célèbre du Japon, et l’une des très rares au monde dont les larves vivent sous l’eau. Ce que tout le monde photographie, c’est l’adulte - un coléoptère, pas une mouche - qui dérive en vert pâle au-dessus d’un ruisseau par une nuit tiède de juin; mais il vit environ deux semaines, ne se nourrit jamais et ne prend que de la rosée.\n\nLes onze autres mois se passent hors de vue. Les larves éclosent sur la roche moussue au-dessus de l’eau, s’y laissent tomber et passent près de neuf mois sur le fond à chasser des escargots de rivière; puis, par une nuit de pluie, elles gagnent la berge, creusent une loge dans la boue et se nymphosent. L’espèce a donc besoin d’une eau courante propre *et* d’une berge non bétonnée à portée de reptation : c’est pourquoi un ruisseau à lucioles signale de façon fiable une campagne encore entretenue, et pas seulement bâtie."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9025,6 +9139,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les larves mangent des escargots d’eau douce ; les adultes ne se nourrissent pas et ne prennent que de la rosée."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les larves mangent des escargots d’eau douce; les adultes ne se nourrissent pas et ne prennent que de la rosée."
           }
         },
         "it": {
@@ -9565,6 +9685,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nocturne et presque entièrement aquatique ; un mâle « maître du terrier » garde les œufs jusqu’à l’éclosion."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nocturne et presque entièrement aquatique; un mâle « maître du terrier » garde les œufs jusqu’à l’éclosion."
           }
         },
         "it": {
@@ -10906,6 +11032,12 @@
             "value": "Paisible et sociable ; fouille le fond et se porte mieux en groupe."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paisible et sociable; fouille le fond et se porte mieux en groupe."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11035,6 +11167,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brouteur omnivore ; mange plantes, algues, insectes, petits crustacés et détritus."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brouteur omnivore; mange plantes, algues, insectes, petits crustacés et détritus."
           }
         },
         "it": {
@@ -12224,6 +12362,12 @@
             "value": "Poisson grégaire, actif et sociable ; les mâles déploient sans cesse leurs nageoires devant les femelles."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poisson grégaire, actif et sociable; les mâles déploient sans cesse leurs nageoires devant les femelles."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12353,6 +12497,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Omnivore ; mange algues, minuscules invertébrés et larves de moustiques."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omnivore; mange algues, minuscules invertébrés et larves de moustiques."
           }
         },
         "it": {
@@ -12899,6 +13049,12 @@
             "value": "Se chauffe le jour sur les pierres et les berges ; hiberne enfouie dans la vase l’hiver venu."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se chauffe le jour sur les pierres et les berges; hiberne enfouie dans la vase l’hiver venu."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12957,6 +13113,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La seule tortue d’eau douce endémique du Japon : à l’état naturel, elle ne vit nulle part ailleurs. Les nouveau-nés portent une carapace brun-roux à carène centrale vive et à bord arrière denté ; les adultes la lissent presque entièrement en un ambre ou un olive uni, si bien que jeunes et vieux se ressemblent à peine.\n\nC’est un animal de la lisière du satoyama : rivières lentes, mares d’irrigation et bordures de rizières, avec des fonds meubles où s’enfouir et des berges où sortir se chauffer. Elle recule aujourd’hui sur deux fronts à la fois : les canaux et les mares où elle se reproduit sont bétonnés ou drainés, et les tortues de Floride introduites la supplantent dans ce qu’il reste. L’UICN la classe quasi menacée."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La seule tortue d’eau douce endémique du Japon : à l’état naturel, elle ne vit nulle part ailleurs. Les nouveau-nés portent une carapace brun-roux à carène centrale vive et à bord arrière denté; les adultes la lissent presque entièrement en un ambre ou un olive uni, si bien que jeunes et vieux se ressemblent à peine.\n\nC’est un animal de la lisière du satoyama : rivières lentes, mares d’irrigation et bordures de rizières, avec des fonds meubles où s’enfouir et des berges où sortir se chauffer. Elle recule aujourd’hui sur deux fronts à la fois : les canaux et les mares où elle se reproduit sont bétonnés ou drainés, et les tortues de Floride introduites la supplantent dans ce qu’il reste. L’UICN la classe quasi menacée."
           }
         },
         "it": {
@@ -13618,6 +13780,12 @@
             "value": "La méduse lune (genre Aurelia) est cette méduse pâle en forme de soucoupe que tout le monde a en tête - presque transparente, avec quatre anneaux rosés en fer à cheval visibles au travers de son ombrelle. Ces anneaux sont ses organes reproducteurs, faciles à voir à travers des tissus qui ne sont guère plus que de l’eau vivante.\n\nElle se nourrit en piégeant plancton et petits animaux dans un film de mucus collant tendu sur son ombrelle, puis en amenant sa prise vers sa bouche ; sa piqûre est trop faible pour faire plus que légèrement picoter la peau humaine. Les méduses lunes passent par un stade polype fixé avant de devenir des adultes nageurs et, dans de bonnes conditions, elles se rassemblent en « blooms » qui peuvent compter des millions d’individus."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La méduse lune (genre Aurelia) est cette méduse pâle en forme de soucoupe que tout le monde a en tête - presque transparente, avec quatre anneaux rosés en fer à cheval visibles au travers de son ombrelle. Ces anneaux sont ses organes reproducteurs, faciles à voir à travers des tissus qui ne sont guère plus que de l’eau vivante.\n\nElle se nourrit en piégeant plancton et petits animaux dans un film de mucus collant tendu sur son ombrelle, puis en amenant sa prise vers sa bouche; sa piqûre est trop faible pour faire plus que légèrement picoter la peau humaine. Les méduses lunes passent par un stade polype fixé avant de devenir des adultes nageurs et, dans de bonnes conditions, elles se rassemblent en « blooms » qui peuvent compter des millions d’individus."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13675,6 +13843,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filtreuse ; capture plancton, œufs de poisson et minuscules invertébrés dans son mucus."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtreuse; capture plancton, œufs de poisson et minuscules invertébrés dans son mucus."
           }
         },
         "it": {
@@ -14221,6 +14395,12 @@
             "value": "Sociable et lent ; apprend les habitudes de nourrissage et mange dans la main."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sociable et lent; apprend les habitudes de nourrissage et mange dans la main."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14617,6 +14797,12 @@
             "value": "Mares et eaux lentes ; la forme domestique vit dans les bassins de jardin du monde entier."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mares et eaux lentes; la forme domestique vit dans les bassins de jardin du monde entier."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14795,6 +14981,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Domestiqué dans le monde entier ; la carpe de l’Amour sauvage est est-asiatique"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domestiqué dans le monde entier; la carpe de l’Amour sauvage est est-asiatique"
           }
         },
         "it": {
@@ -15619,6 +15811,12 @@
             "value": "Vit en bancs lâches près de la surface ; les femelles portent les œufs fécondés sous le ventre pendant des heures avant de les fixer aux plantes."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vit en bancs lâches près de la surface; les femelles portent les œufs fécondés sous le ventre pendant des heures avant de les fixer aux plantes."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16284,6 +16482,12 @@
             "value": "Solitaire, curieux et nocturne ; compte sur son camouflage et son abri pour rester en sécurité."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solitaire, curieux et nocturne; compte sur son camouflage et son abri pour rester en sécurité."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16602,6 +16806,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deux de leurs trois cœurs envoient le sang vers les branchies ; le troisième cesse de battre quand ils nagent."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux de leurs trois cœurs envoient le sang vers les branchies; le troisième cesse de battre quand ils nagent."
           }
         },
         "it": {
@@ -17101,6 +17311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Poissons, insectes, crustacés, graines et fruits ; une bonne partie de l’année, il se nourrit de charognes."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poissons, insectes, crustacés, graines et fruits; une bonne partie de l’année, il se nourrit de charognes."
           }
         },
         "it": {
@@ -17643,6 +17859,12 @@
             "value": "Monogame, ce que presque aucun amphibien n’est ; le couple élève ses têtards un par un dans des flaques de broméliacées séparées."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monogame, ce que presque aucun amphibien n’est; le couple élève ses têtards un par un dans des flaques de broméliacées séparées."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -18015,6 +18237,12 @@
             "value": "Sous-bois de forêt tropicale humide ; elle se reproduit dans l’eau retenue par les broméliacées."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous-bois de forêt tropicale humide; elle se reproduit dans l’eau retenue par les broméliacées."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -18313,6 +18541,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le plus souvent seul ou par deux ; lent, curieux des bateaux, et écholocalisant sans cesse dans une eau où l’on ne voit rien."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plus souvent seul ou par deux; lent, curieux des bateaux, et écholocalisant sans cesse dans une eau où l’on ne voit rien."
           }
         },
         "it": {
@@ -18687,6 +18921,12 @@
             "value": "Chenaux principaux et affluents ; aux hautes eaux, il entre dans la forêt inondée."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chenaux principaux et affluents; aux hautes eaux, il entre dans la forêt inondée."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -18985,6 +19225,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Passe la journée à demi enfouie et chasse au toucher ; l’aiguillon caudal est purement défensif."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passe la journée à demi enfouie et chasse au toucher; l’aiguillon caudal est purement défensif."
           }
         },
         "it": {
@@ -19311,6 +19557,12 @@
             "value": "L’aiguillon ne sert qu’à la défense. Une raie surprise s’enfuit ; les piqûres arrivent quand on marche sans le voir sur un animal enfoui dans le sable."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’aiguillon ne sert qu’à la défense. Une raie surprise s’enfuit; les piqûres arrivent quand on marche sans le voir sur un animal enfoui dans le sable."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -19369,6 +19621,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hauts-fonds sableux et berges ; il s’enfouit en ne laissant dépasser que les yeux."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauts-fonds sableux et berges; il s’enfouit en ne laissant dépasser que les yeux."
           }
         },
         "it": {
@@ -19681,6 +19939,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les mâles se colorent et gardent une moule pendant la fraie de printemps ; le reste du temps, l’espèce vit en bancs lâches."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mâles se colorent et gardent une moule pendant la fraie de printemps; le reste du temps, l’espèce vit en bancs lâches."
           }
         },
         "it": {
@@ -20235,6 +20499,12 @@
             "value": "Asie de l’Est ; les populations japonaises indigènes sont très localisées"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asie de l’Est; les populations japonaises indigènes sont très localisées"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -20425,6 +20695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un cochon de mer est un concombre de mer qui s’est mis à marcher. La plupart de ses parents se traînent sur le fond au moyen de rangées de minuscules podia ; Scotoplanes en a agrandi six paires jusqu’à en faire des pattes et a soulevé son corps hors de la vase. Il traverse ainsi la plaine abyssale sur des échasses, à des kilomètres de profondeur, dans une eau à quelques degrés au-dessus de zéro.\n\nIl n’a presque pas de muscle. Le corps est un sac translucide que seul le liquide maintient en forme, et chez un animal bien nourri on voit le contenu de l’intestin à travers la peau. Ce sont les tentacules plus courts entourant la bouche qui travaillent : ils trient le sédiment pour en tirer la matière la plus fraîche tombée d’en haut et laissent le reste. Ils se rassemblent en troupeaux de plusieurs centaines, et le troupeau regarde en général dans la même direction."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cochon de mer est un concombre de mer qui s’est mis à marcher. La plupart de ses parents se traînent sur le fond au moyen de rangées de minuscules podia; Scotoplanes en a agrandi six paires jusqu’à en faire des pattes et a soulevé son corps hors de la vase. Il traverse ainsi la plaine abyssale sur des échasses, à des kilomètres de profondeur, dans une eau à quelques degrés au-dessus de zéro.\n\nIl n’a presque pas de muscle. Le corps est un sac translucide que seul le liquide maintient en forme, et chez un animal bien nourri on voit le contenu de l’intestin à travers la peau. Ce sont les tentacules plus courts entourant la bouche qui travaillent : ils trient le sédiment pour en tirer la matière la plus fraîche tombée d’en haut et laissent le reste. Ils se rassemblent en troupeaux de plusieurs centaines, et le troupeau regarde en général dans la même direction."
           }
         },
         "it": {
@@ -21026,6 +21302,12 @@
             "value": "Dériveur lent et solitaire ; de nombreuses espèces forment des couples monogames durables."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dériveur lent et solitaire; de nombreuses espèces forment des couples monogames durables."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -21143,6 +21425,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carnivore ; aspire minuscules crevettes et plancton par son museau tubulaire."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carnivore; aspire minuscules crevettes et plancton par son museau tubulaire."
           }
         },
         "it": {
@@ -22358,6 +22646,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Discrète et surtout nocturne ; étonnamment docile pour une murène."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discrète et surtout nocturne; étonnamment docile pour une murène."
           }
         },
         "it": {

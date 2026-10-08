@@ -549,6 +549,9 @@ public enum VideoLocale: String, CaseIterable, Sendable {
     case german = "de"
     case spanish = "es"
     case french = "fr"
+    /// Canadian French: `fr` with the fr-CA overrides on top (no space before
+    /// ? ! ;, iOS's own fr-CA system words), and Canada's region.
+    case canadianFrench = "fr-CA"
     case italian = "it"
     case portuguese = "pt"
     case japanese = "ja"
@@ -574,6 +577,7 @@ public enum VideoLocale: String, CaseIterable, Sendable {
         case .german:             return "de_DE"
         case .spanish:            return "es_ES"
         case .french:             return "fr_FR"
+        case .canadianFrench:     return "fr_CA"
         case .italian:            return "it_IT"
         case .portuguese:         return "pt_BR"
         case .japanese:           return "ja_JP"

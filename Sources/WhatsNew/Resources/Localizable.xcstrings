@@ -3017,6 +3017,12 @@
             "value" : "Vous avez un code ? Utilisez-le sur l’écran Premium, sans quitter l’app."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez un code? Utilisez-le sur l’écran Premium, sans quitter l’app."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4479,6 +4485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les rappels vous invitent désormais à marcher avec votre créature et indiquent votre objectif de pas du jour ; aucun n’arrive un jour où vous l’avez déjà atteint. Les heures que vous aviez réglées sont conservées."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rappels vous invitent désormais à marcher avec votre créature et indiquent votre objectif de pas du jour; aucun n’arrive un jour où vous l’avez déjà atteint. Les heures que vous aviez réglées sont conservées."
           }
         },
         "it" : {

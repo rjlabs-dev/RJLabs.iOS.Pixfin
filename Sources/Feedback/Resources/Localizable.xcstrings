@@ -336,6 +336,12 @@
             "value" : "Un bug ou une idée ? Nous lisons chaque message."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bug ou une idée? Nous lisons chaque message."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

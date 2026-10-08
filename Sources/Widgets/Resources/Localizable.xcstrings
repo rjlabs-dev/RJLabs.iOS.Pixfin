@@ -28,6 +28,12 @@
             "value" : "Aquarium terminé !"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquarium terminé!"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
