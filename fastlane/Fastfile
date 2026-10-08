@@ -232,6 +232,18 @@ STUDIO_DIR = File.join("marketing", "studio").freeze
 # beside the locales.
 STORE_SCREENSHOTS_DIR = File.join("marketing", "screenshots").freeze
 STORE_PREVIEWS_DIR = File.join("marketing", "previews").freeze
+# The regional listings that can show another locale's assets, and whose. A regional language
+# differs from its parent in spelling or typography, and on the screens the decks and the preview
+# show that difference is a word or two at most, so where its store copy says the same thing its
+# parent's says, it shows the parent's screenshots or preview rather than capturing its own
+# (borrowed_asset_locale). Each half is decided alone: fr-CA's headlines put no space before ?,
+# so it captures its own screenshots, while its captions match and it shows fr-FR's preview.
+REGIONAL_ASSET_PARENTS = {
+  "en-GB" => "en-US",
+  "en-AU" => "en-US",
+  "en-CA" => "en-US",
+  "fr-CA" => "fr-FR",
+}.freeze
 # The Debug app for the simulators, which the take recorder installs and films: built with
 # derived data of its own, where the recorder looks for it by default too.
 TAKE_APP_DERIVED_DATA = File.join("build", "takes").freeze
@@ -336,6 +348,7 @@ platform :ios do
     #   fastlane screenshots take:bubbles-day3 lang:en-US       # one take recorded again, and the previews rendered
     #   fastlane screenshots skip_preview:true                  # the screenshots alone: no takes, no previews
     #   fastlane screenshots skip_capture:true lang:en-US       # render from what is on disk
+    #   fastlane screenshots borrow:false                       # every locale makes its own, regional ones included
     #
     # **Two halves, each narrowed by its own selector.** `test:` names frames, the stills; `take:`
     # names takes. Naming one half's slice runs that half alone, so `test:02` re-captures and
@@ -378,6 +391,29 @@ platform :ios do
     devices = resolve_screenshot_devices(options[:device])
     languages = resolve_screenshot_languages(options[:lang])
     frames = (selection || screenshot_test_index).map { |entry| entry[:frame] }
+
+    # A regional locale whose copy matches its parent's shows the parent's screenshots or preview
+    # (REGIONAL_ASSET_PARENTS), so it is left out of the half it borrows: nothing captured,
+    # recorded or rendered for it there. `metadata` stages the parent's in its place.
+    # `borrow:false` turns this off, so every locale captures, records and renders its own.
+    borrow = options[:borrow].to_s != "false"
+    borrowed = { "screenshots" => {}, "preview" => {} }
+    (borrow ? languages : []).each do |language|
+      borrowed.each_key do |section|
+        parent = borrowed_asset_locale(root, language, section)
+        borrowed[section][language] = parent if parent
+      end
+    end
+    still_languages = languages - borrowed["screenshots"].keys
+    take_languages = languages - borrowed["preview"].keys
+    { "screenshots" => "screenshots", "preview" => "preview" }.each do |section, noun|
+      borrowed[section].each do |language, parent|
+        UI.message("#{language} shows #{parent}'s #{noun}: its #{section == 'preview' ? 'captions' : 'headlines'} match. " \
+                   "Run lang:#{parent} to refresh them.")
+      end
+    end
+    stills &&= still_languages.any?
+    takes &&= take_languages.any?
     # The decks a run touches: each device's, and the watch's with the iPad, which its frames are
     # cropped from. Takes and previews are only the devices' own.
     device_decks = devices.map { |device| SCREENSHOT_DEVICES[device][:folder] }
@@ -385,11 +421,15 @@ platform :ios do
 
     plan = []
     unless skip_capture
-      plan << "capture #{frames.length} frame(s) - #{frames.join(', ')} - in #{devices.length * languages.length} xcodebuild pass(es)" if stills
+      plan << "capture #{frames.length} frame(s) - #{frames.join(', ')} - in #{devices.length * still_languages.length} xcodebuild pass(es)" if stills
       plan << "record #{take_names ? take_names.join(', ') : 'every take'} on #{device_decks.join(' and ')}" if takes
     end
-    plan << "render #{stills ? 'the screenshots' : ''}#{stills && takes ? ' and ' : ''}#{takes ? 'the previews' : ''} through the studio"
-    UI.message("For #{languages.join(', ')} on #{devices.join(' and ')}: #{plan.join(', then ')}.")
+    plan << "render #{stills ? 'the screenshots' : ''}#{stills && takes ? ' and ' : ''}#{takes ? 'the previews' : ''} through the studio" if stills || takes
+    if plan.empty?
+      UI.success("Nothing to make: #{languages.join(', ')} show#{languages.length == 1 ? 's' : ''} another locale's assets.")
+      next
+    end
+    UI.message("For #{(still_languages | take_languages).join(', ')} on #{devices.join(' and ')}: #{plan.join(', then ')}.")
 
     begin
       unless skip_capture
@@ -444,7 +484,7 @@ platform :ios do
           # Snapfile's own lists, so nothing changes, and one code path keeps the count in the message
           # above honest. `only_testing` is omitted entirely on a full run so the Snapfile's
           # suite-wide value stands.
-          capture_arguments = { devices: devices, languages: languages }
+          capture_arguments = { devices: devices, languages: still_languages }
           if selection
             capture_arguments[:only_testing] = selection.map { |entry| "#{SCREENSHOT_TEST_SUITE}/#{entry[:method]}" }
           end
@@ -483,7 +523,7 @@ platform :ios do
           # Screen Apps, the status bar dated as the captures' is), installs the app, and records each
           # take in slow motion, recording again a take that stalls, shows no clap, or whose marks
           # land off its picture. It reads where the day line is from the captures' regions.
-          record_arguments = ["record", "--lang", languages.join(","), "--device", device_decks.join(","), "--app", app]
+          record_arguments = ["record", "--lang", take_languages.join(","), "--device", device_decks.join(","), "--app", app]
           record_arguments += ["--take", take_names.join(",")] if take_names
           studio!(root, *record_arguments)
         end
@@ -491,25 +531,33 @@ platform :ios do
 
       # The render's own selection: the frames the stills half names - each watch frame under its
       # name in the watch deck - and the preview when the takes half is in. Everything when neither
-      # is narrowed.
-      render_arguments = ["render", "--lang", languages.join(","), "--device", decks.join(","),
-                          "--out", File.join(root, STORE_SCREENSHOTS_DIR), "--previews-out", File.join(root, STORE_PREVIEWS_DIR)]
-      if selection
-        queries = selection.map { |entry| WATCH_FRAMES[entry[:frame]] || entry[:frame] }
-        queries << "preview" if takes
-        render_arguments += ["--frame", queries.join(",")]
-      elsif !stills
-        render_arguments += ["--frame", "preview"]
-      elsif !takes
-        render_arguments << "--skip-preview"
+      # is narrowed. A locale that borrows one half renders the other alone, so the languages are
+      # rendered in groups by which halves they make: one studio run each, usually just the one.
+      groups = (still_languages | take_languages).group_by do |language|
+        [stills && still_languages.include?(language), takes && take_languages.include?(language)]
       end
-      studio!(root, *render_arguments)
+      groups.each do |(group_stills, group_takes), group_languages|
+        next unless group_stills || group_takes
+
+        render_arguments = ["render", "--lang", group_languages.join(","), "--device", decks.join(","),
+                            "--out", File.join(root, STORE_SCREENSHOTS_DIR), "--previews-out", File.join(root, STORE_PREVIEWS_DIR)]
+        if selection && group_stills
+          queries = selection.map { |entry| WATCH_FRAMES[entry[:frame]] || entry[:frame] }
+          queries << "preview" if group_takes
+          render_arguments += ["--frame", queries.join(",")]
+        elsif !group_stills
+          render_arguments += ["--frame", "preview"]
+        elsif !group_takes
+          render_arguments << "--skip-preview"
+        end
+        studio!(root, *render_arguments)
+      end
     ensure
       # snapshot leaves its last pass's simulator booted, and the recorder the ones it found booted.
       shut_down_screenshot_simulators! unless skip_capture
     end
 
-    UI.success("🖼  The App Store assets for #{languages.join(', ')} are in #{STORE_SCREENSHOTS_DIR}/" +
+    UI.success("🖼  The App Store assets for #{(still_languages | take_languages).join(', ')} are in #{STORE_SCREENSHOTS_DIR}/" +
                (takes ? " and #{STORE_PREVIEWS_DIR}/" : ""))
   end
 
@@ -658,6 +706,7 @@ platform :ios do
     #   fastlane metadata fields:release_notes,description skip_screenshots:true
     #   fastlane metadata force:false              # confirm deliver's HTML preview first
     #   fastlane metadata sync:false               # deliver's delete-then-upload path
+    #   fastlane metadata borrow:false             # every locale uploads its own assets, regional ones included
     #
     # Re-runnable and self-healing: every run clears the version's existing screenshots
     # and App Previews for the locales it targets and re-uploads the local decks and
@@ -701,7 +750,8 @@ platform :ios do
     media = skip_screenshots ? "" : ", the screenshots and the App Previews"
     UI.message("#{stage_only ? 'Staging' : 'Uploading'} App Store metadata (#{scope})#{media} for #{version} - #{languages.join(', ')}")
 
-    staged = stage_app_store_upload!(root, languages, screenshots: !skip_screenshots, fields: fields)
+    borrow = options[:borrow].to_s != "false"
+    staged = stage_app_store_upload!(root, languages, screenshots: !skip_screenshots, fields: fields, borrow: borrow)
 
     # What deliver is handed. The previews ride with the screenshots: `skip_screenshots`
     # leaves them out too, since deliver uploads whatever `app_previews_path` names
@@ -903,10 +953,18 @@ platform :ios do
     # `push:` is forwarded only to web_screenshots, which is the only step it means
     # anything to, and stays false unless asked for: see that lane on why refreshing
     # screenshots must not silently redeploy rjlabs.app.
+    #
+    # `borrow:false` goes to both `screenshots` and `metadata`: every locale, the regional ones
+    # included, makes and uploads its own assets rather than showing its parent's
+    # (REGIONAL_ASSET_PARENTS). The two have to agree, or the upload would look for assets the
+    # capture never made, or skip ones it did.
+    #
+    #   fastlane listing borrow:false     # every locale makes its own, end to end
     forwarded = options[:lang] ? { lang: options[:lang] } : {}
+    own = options[:borrow].nil? ? {} : { borrow: options[:borrow] }
 
     UI.message("[1/3] Capturing, recording and rendering the App Store assets")
-    screenshots(forwarded)
+    screenshots(forwarded.merge(own))
 
     # skip_missing: this chain's job is the App Store listing, and it should not fail
     # on a machine that has no web checkout. Run the lane on its own to make an absent
@@ -917,7 +975,7 @@ platform :ios do
     web_screenshots(web)
 
     UI.message("[3/3] Uploading the metadata, the screenshots and the previews")
-    upload = forwarded.dup
+    upload = forwarded.merge(own)
     %i[force sync].each { |key| upload[key] = options[key] unless options[key].nil? }
     metadata(upload)
 
@@ -1590,6 +1648,46 @@ def studio_decks
   decks
 end
 
+# The locale whose screenshots (`section` "screenshots") or preview ("preview") `locale` shows:
+# its parent in REGIONAL_ASSET_PARENTS when the two say the same thing in that half of the store
+# copy (marketing/studio/copy/<locale>.json), and nil when it makes its own. A caption quoting the
+# app is compared as the app's own words in each locale, resolved the way the studio resolves them
+# (cli/copy.ts appString), so a regional catalog that words the quote differently makes the
+# locale record its own preview. Anything that can't be read counts as different: making a
+# locale's own assets is never wrong, only slower.
+def borrowed_asset_locale(root, locale, section)
+  parent = REGIONAL_ASSET_PARENTS[locale]
+  return nil if parent.nil?
+
+  own = resolved_store_copy(root, locale, section)
+  return nil if own.nil?
+
+  own == resolved_store_copy(root, parent, section) ? parent : nil
+end
+
+def resolved_store_copy(root, locale, section)
+  path = File.join(root, STUDIO_DIR, "copy", "#{locale}.json")
+  return nil unless File.exist?(path)
+
+  copy = JSON.parse(File.read(path, encoding: "UTF-8"))[section]
+  return nil unless copy.is_a?(Hash)
+
+  copy.transform_values do |value|
+    next value unless value.is_a?(Hash)
+
+    catalog = File.join(root, "Sources", value["app"].to_s, "Resources", "Localizable.xcstrings")
+    return nil unless File.exist?(catalog)
+
+    entry = JSON.parse(File.read(catalog, encoding: "UTF-8")).dig("strings", value["key"].to_s)
+    candidates = locale.start_with?("zh") ? [locale] : [locale, locale.split("-").first]
+    found = candidates.map { |code| entry&.dig("localizations", code) }.compact.first
+    words = found&.dig("stringUnit", "value")
+    return nil if words.nil?
+
+    { "app" => words }
+  end
+end
+
 # The size the watch frame is cut to: the watch deck's store size.
 def watch_output_px
   size = studio_decks.dig("watch", "screenshot")
@@ -1646,7 +1744,7 @@ end
 #
 # Screenshots and previews are symlinked rather than copied: they run to hundreds of MB
 # and deliver only ever reads them.
-def stage_app_store_upload!(root, languages, screenshots: true, fields: nil)
+def stage_app_store_upload!(root, languages, screenshots: true, fields: nil, borrow: true)
   metadata_root = File.join(root, "fastlane", "metadata")
   decks_root = File.join(root, STORE_SCREENSHOTS_DIR)
   previews_root = File.join(root, STORE_PREVIEWS_DIR)
@@ -1697,14 +1795,23 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil)
       destination = File.join(staged, "screenshots", language)
       FileUtils.mkdir_p(destination)
 
+      # A regional locale whose copy matches its parent's uploads the parent's decks and preview
+      # (REGIONAL_ASSET_PARENTS), each half decided alone, so its own name stays on what the
+      # upload holds and the parent's on where it is read from and what to re-run.
+      # `borrow: false` stages every locale from its own folders.
+      deck_locale = (borrow && borrowed_asset_locale(root, language, "screenshots")) || language
+      preview_locale = (borrow && borrowed_asset_locale(root, language, "preview")) || language
+      UI.message("#{language} uploads #{deck_locale}'s screenshots") unless deck_locale == language
+      UI.message("#{language} uploads #{preview_locale}'s preview") unless preview_locale == language
+
       decks.each_key do |deck|
-        deck_dir = File.join(decks_root, language, deck)
+        deck_dir = File.join(decks_root, deck_locale, deck)
         unless File.directory?(deck_dir)
-          UI.user_error!("No #{deck} deck for #{language} - expected #{deck_dir}. Run `fastlane screenshots` first.")
+          UI.user_error!("No #{deck} deck for #{deck_locale} - expected #{deck_dir}. Run `fastlane screenshots lang:#{deck_locale}` first.")
         end
 
         frames = Dir[File.join(deck_dir, "*.png")].sort
-        UI.user_error!("The #{language} #{deck} deck is empty (#{deck_dir}).") if frames.empty?
+        UI.user_error!("The #{deck_locale} #{deck} deck is empty (#{deck_dir}).") if frames.empty?
 
         # Every PNG in a deck folder is uploaded, so the deck has to be exactly the suite's
         # frames. An extra one is a stale screenshot on the listing - the retired 04_DeepSea
@@ -1719,8 +1826,8 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil)
           problems << "holds #{retired.join(', ')}, which no screenshot test captures any more" unless retired.empty?
           problems << "is missing #{missing.join(', ')}" unless missing.empty?
           UI.user_error!(
-            "The #{language} #{deck} deck #{problems.join(' and ')} (#{deck_dir}). Re-run " \
-            "`fastlane screenshots lang:#{language}`, whose render removes retired frames. A missing frame " \
+            "The #{deck_locale} #{deck} deck #{problems.join(' and ')} (#{deck_dir}). Re-run " \
+            "`fastlane screenshots lang:#{deck_locale}`, whose render removes retired frames. A missing frame " \
             "needs capturing if it was never captured, or a design and copy in marketing/studio if the render skipped it."
           )
         end
@@ -1728,7 +1835,7 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil)
         frames.each do |path|
           size = png_pixel_size(path)
           unless size == sizes.fetch(deck)
-            UI.user_error!("#{language}/#{deck}/#{File.basename(path)} is #{size.join('x')}px, where App Store " \
+            UI.user_error!("#{deck_locale}/#{deck}/#{File.basename(path)} is #{size.join('x')}px, where App Store " \
                            "Connect takes #{sizes.fetch(deck).join('x')} for that device. Re-run `fastlane screenshots`.")
           end
           FileUtils.ln_s(File.expand_path(path), File.join(destination, "#{deck}-#{File.basename(path)}"))
@@ -1738,7 +1845,7 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil)
 
       # The previews: exactly one per deck with a preview, in the set the studio's device table
       # names for it, and nothing else.
-      source = File.join(previews_root, language)
+      source = File.join(previews_root, preview_locale)
       destination = File.join(staged, "previews", language)
       FileUtils.mkdir_p(destination)
       found = (File.directory?(source) ? Dir[File.join(source, "*.{mp4,mov,m4v}")].sort : [])
@@ -1753,14 +1860,14 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil)
         set = meta.dig("preview", "set")
         paths = by_set.fetch(set, [])
         if paths.length != 1
-          UI.user_error!("#{paths.empty? ? 'No' : paths.length} #{set} preview#{paths.length > 1 ? 's' : ''} for #{language}'s " \
-                         "#{deck} in #{source}, where it takes one. Run `fastlane screenshots lang:#{language}`.")
+          UI.user_error!("#{paths.empty? ? 'No' : paths.length} #{set} preview#{paths.length > 1 ? 's' : ''} for #{preview_locale}'s " \
+                         "#{deck} in #{source}, where it takes one. Run `fastlane screenshots lang:#{preview_locale}`.")
         end
         path = paths.first
         problems = preview_problems(path, set, meta.dig("preview", "size"))
         unless problems.empty?
-          UI.user_error!("#{language}/#{File.basename(path)}: #{problems.join('; ')}, which App Store Connect won't take. " \
-                         "Run `fastlane screenshots lang:#{language}`.")
+          UI.user_error!("#{preview_locale}/#{File.basename(path)}: #{problems.join('; ')}, which App Store Connect won't take. " \
+                         "Run `fastlane screenshots lang:#{preview_locale}`.")
         end
         FileUtils.ln_s(File.expand_path(path), File.join(destination, File.basename(path)))
         videos += 1
