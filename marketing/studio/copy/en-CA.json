@@ -1,0 +1,20 @@
+{
+  "_comment": "Store copy for en-CA, Canadian spelling: the en-US copy has no American spelling in it, so this matches it word for word. `screenshots` holds each screenshot's headline, keyed by frame name: at most two lines (\\n breaks them, the browser never does), with exactly one phrase highlighted between **. `preview` holds the App Preview's captions, keyed by the timeline's caption ids: the same shape with at most one highlight, or a quote of the app's own string as { \"app\": \"<target>\", \"key\": \"<catalog key>\" }, so a caption that repeats the app stays word for word what the app says. Every locale carries every key; nothing falls back to English. Spaced hyphens, never em dashes. This copy is the store's: it never goes into the app's String Catalogs.",
+  "screenshots": {
+    "01_Walk": "Every walk\n**grows your fish**",
+    "02_Plan": "Walk a little more\n**every week**",
+    "03_Collect": "Raise and collect\n**32 real creatures**",
+    "04_GrowUp": "From hatchling\n**to fully grown**",
+    "05_NoStreaks": "Miss a day?\n**Lose nothing.**",
+    "06_Glance": "Your fish,\n**always with you**",
+    "07_Facts": "Real animals,\n**real facts**"
+  },
+  "preview": {
+    "walked": "You walked.",
+    "grewUp": "It **grew up.**",
+    "newStage": "A new stage\n**every few days**",
+    "goalMet": "Hit today’s goal.\n**It celebrates.**",
+    "creatures": "**32 creatures**\nto raise",
+    "companion": { "app": "Onboarding", "key": "Onboarding.Concept.Tank.Headline" }
+  }
+}

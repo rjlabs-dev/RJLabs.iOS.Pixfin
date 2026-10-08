@@ -3,8 +3,10 @@ import Testing
 
 @testable import SharedUI
 
-/// The `en` catalog is American English and `en-GB` overrides only the
-/// strings whose spelling differs, falling back to `en` for everything else.
+/// The `en` catalog is American English, and `en-GB` and `en-CA` override
+/// only the strings whose spelling differs, falling back to `en` for
+/// everything else. Canadian takes the British -our, -re and -ll but keeps
+/// the American -ize and "program".
 ///
 /// The colour-morph copy was first written with British spellings straight
 /// into `en` (colour, grey, bicolour, programme), so a US reader saw both
@@ -56,6 +58,34 @@ struct EnglishSpellingTests {
             let override = try #require(british[key], "\(key) has no en-GB override")
             let found = Self.words(in: override).intersection(Self.american)
             #expect(found.isEmpty, "\(key) keeps American spelling in en-GB: \(found.sorted())")
+        }
+    }
+
+    /// British -ise forms that Canadian spelling writes with -ize.
+    private static let britishIse = [
+        "customise", "recognise", "recognising", "recognisable", "specialise",
+        "fertilised", "localised", "polarised", "polarisation", "popularised",
+        "hybridisation", "recolonise", "synchronising",
+    ]
+
+    @Test("en-CA overrides every en string with an American -our/-re/-ll spelling")
+    func canadianCatalogOverridesAmericanSpelling() throws {
+        let canadian = try Self.strings("en-CA")
+        let americanOnly = Set(Self.american).subtracting(["program"])
+        for (key, value) in try Self.strings("en")
+        where !Self.words(in: value).isDisjoint(with: americanOnly) {
+            let override = try #require(canadian[key], "\(key) has no en-CA override")
+            let found = Self.words(in: override).intersection(americanOnly)
+            #expect(found.isEmpty, "\(key) keeps American spelling in en-CA: \(found.sorted())")
+        }
+    }
+
+    @Test("en-CA keeps -ize and program")
+    func canadianCatalogHasNoBritishIse() throws {
+        let forbidden = Set(Self.britishIse + ["programme"])
+        for (key, value) in try Self.strings("en-CA") {
+            let found = Self.words(in: value).intersection(forbidden)
+            #expect(found.isEmpty, "\(key) uses British -ise in en-CA: \(found.sorted())")
         }
     }
 }

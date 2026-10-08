@@ -437,6 +437,12 @@
             "value": "Color morph"
           }
         },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colour morph"
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",

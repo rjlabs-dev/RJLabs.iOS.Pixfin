@@ -1,0 +1,5 @@
+Pixfin 2.3 lets you redeem a code without leaving the app.
+
+If you have a code for Pixfin and don't have Premium yet, tap "Have a code? Redeem it" on the Premium screen, or "Redeem a code" in Settings. Apple's own window for entering the code opens right inside Pixfin, and once your code unlocks Premium, you're taken straight back to where you were.
+
+This update also smooths out the moment a tank is complete. Your creature now glides into the middle of its celebration glow, instead of hovering above it for a moment and then dropping into place.

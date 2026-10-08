@@ -137,6 +137,12 @@
             "value": "Purchase canceled."
           }
         },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase cancelled."
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
