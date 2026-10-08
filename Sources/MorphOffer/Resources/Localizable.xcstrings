@@ -17,6 +17,30 @@
             "value": "Raise this one"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raise this one"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raise this one"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raise this one"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raise this one"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -72,6 +96,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the standard look"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the standard look"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the standard look"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the standard look"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Keep the standard look"
@@ -136,6 +184,30 @@
             "value": "Not now"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -191,6 +263,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this look"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this look"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this look"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this look"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Use this look"

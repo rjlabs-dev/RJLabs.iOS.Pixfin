@@ -35,6 +35,12 @@
             "value" : "Je suis souvent debout"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je suis souvent debout"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -90,6 +96,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courses, enfants, un travail debout"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Courses, enfants, un travail debout"
@@ -155,6 +167,12 @@
             "value" : "Je bouge peu"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bouge peu"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -210,6 +228,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bureau, voiture, canapé"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bureau, voiture, canapé"
@@ -275,6 +299,12 @@
             "value" : "Je marche un peu"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je marche un peu"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -330,6 +360,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelques petites balades par jour"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelques petites balades par jour"
@@ -395,6 +431,12 @@
             "value" : "Je bouge beaucoup"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bouge beaucoup"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +497,12 @@
             "value" : "Longues balades, course à pied, sport"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longues balades, course à pied, sport"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -510,6 +558,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour que votre plan démarre au bon niveau."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour que votre plan démarre au bon niveau."
@@ -641,6 +695,12 @@
             "value" : "%@…"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -696,6 +756,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan est prêt"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre plan est prêt"
@@ -761,6 +827,12 @@
             "value" : "Terminé"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -816,6 +888,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définition de votre objectif de pas du jour"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Définition de votre objectif de pas du jour"
@@ -929,6 +1007,24 @@
             }
           }
         },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lecture de %lld jour dans Apple Santé"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lecture de vos %lld derniers jours dans Apple Santé"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -1013,6 +1109,12 @@
             "value" : "En cours"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1068,6 +1170,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcul de votre rythme habituel"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calcul de votre rythme habituel"
@@ -1133,6 +1241,12 @@
             "value" : "Programmation de votre rappel de %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmation de votre rappel de %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1188,6 +1302,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmation de votre rappel de %@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Programmation de votre rappel de %@"
@@ -1253,6 +1373,12 @@
             "value" : "Préparation de l’aquarium pour %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation de l’aquarium pour %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1308,6 +1434,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation de votre aquarium"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préparation de votre aquarium"
@@ -1373,6 +1505,12 @@
             "value" : "Création du plan pour %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Création du plan pour %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1428,6 +1566,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Création de votre plan"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Création de votre plan"
@@ -1493,6 +1637,12 @@
             "value" : "Votre première marche avec %@ commence aujourd’hui."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre première marche avec %@ commence aujourd’hui."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1548,6 +1698,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre première marche commence aujourd’hui."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre première marche commence aujourd’hui."
@@ -1679,6 +1835,12 @@
             "value" : "Remplit l’aquarium."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplit l’aquarium."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1734,6 +1896,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplir l’aquarium pour %@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remplir l’aquarium pour %@"
@@ -1799,6 +1967,12 @@
             "value" : "Remplir votre premier aquarium"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplir votre premier aquarium"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1854,6 +2028,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est parti"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "C’est parti"
@@ -1919,6 +2099,12 @@
             "value" : "Maintenez appuyé et l’aquarium pour %@ se remplit."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez appuyé et l’aquarium pour %@ se remplit."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1974,6 +2160,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez appuyé et votre premier aquarium se remplit."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maintenez appuyé et votre premier aquarium se remplit."
@@ -2171,6 +2363,12 @@
             "value" : "Continuer"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2226,6 +2424,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas maintenant"
@@ -2291,6 +2495,12 @@
             "value" : "Plusieurs réponses possibles."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs réponses possibles."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2346,6 +2556,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez-en un pour l’adopter."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touchez-en un pour l’adopter."
@@ -2477,6 +2693,12 @@
             "value" : "Élevez chaque\ncréature."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élevez chaque\ncréature."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2532,6 +2754,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collectionnez-les toutes"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Collectionnez-les toutes"
@@ -2597,6 +2825,12 @@
             "value" : "Commencer"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2652,6 +2886,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre compagnon"
@@ -2717,6 +2957,12 @@
             "value" : "%1$@ · %2$@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2772,6 +3018,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
@@ -2837,6 +3089,12 @@
             "value" : "Demain"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demain"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2892,6 +3150,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’ici %@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "D’ici %@"
@@ -2957,6 +3221,12 @@
             "value" : "Jour %1$lld · %2$@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %1$lld · %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3012,6 +3282,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créatures élevées"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créatures élevées"
@@ -3077,6 +3353,12 @@
             "value" : "Jours actifs"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours actifs"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3132,6 +3414,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitats complets"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habitats complets"
@@ -3197,6 +3485,12 @@
             "value" : "Espèces collectées"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espèces collectées"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3252,6 +3546,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque jour où vous suivez votre plan compte, et aucun n’est jamais perdu."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque jour où vous suivez votre plan compte, et aucun n’est jamais perdu."
@@ -3317,6 +3617,12 @@
             "value" : "Progression du plan"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progression du plan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3372,6 +3678,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ du chemin"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ du chemin"
@@ -3437,6 +3749,12 @@
             "value" : "Amazonie"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazonie"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3492,6 +3810,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abysses"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abysses"
@@ -3557,6 +3881,12 @@
             "value" : "Eau douce"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau douce"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3612,6 +3942,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Satoyama 里山"
@@ -3677,6 +4013,12 @@
             "value" : "Récif tropical"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récif tropical"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3732,6 +4074,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galerie"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Galerie"
@@ -3797,6 +4145,12 @@
             "value" : "Progrès"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progrès"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3852,6 +4206,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réglages"
@@ -3917,6 +4277,12 @@
             "value" : "Aquarium"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquarium"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3972,6 +4338,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuez ainsi et %1$@ aura fini de grandir %2$@."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuez ainsi et %1$@ aura fini de grandir %2$@."
@@ -4037,6 +4409,12 @@
             "value" : "Continuez ainsi et %1$@ atteindra le stade suivant %2$@."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuez ainsi et %1$@ atteindra le stade suivant %2$@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4092,6 +4470,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aujourd’hui"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "aujourd’hui"
@@ -4157,6 +4541,12 @@
             "value" : "demain"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "demain"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4212,6 +4602,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d’ici %@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "d’ici %@"
@@ -4277,6 +4673,12 @@
             "value" : "Votre plan"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4332,6 +4734,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos pas"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos pas"
@@ -4397,6 +4805,12 @@
             "value" : "%@ pas par jour en moyenne"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pas par jour en moyenne"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4452,6 +4866,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette semaine"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette semaine"
@@ -4517,6 +4937,12 @@
             "value" : "Un peu plus\nchaque semaine."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu plus\nchaque semaine."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4572,6 +4998,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan fait pour vous"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un plan fait pour vous"
@@ -4703,6 +5135,12 @@
             "value" : "Restaurer"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4758,6 +5196,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun achat actif à restaurer."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun achat actif à restaurer."
@@ -4823,6 +5267,12 @@
             "value" : "Impossible de restaurer les achats. Veuillez réessayer."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de restaurer les achats. Veuillez réessayer."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4878,6 +5328,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bon retour parmi nous. %@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bon retour parmi nous. %@"
@@ -4943,6 +5399,12 @@
             "value" : "Passer"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4998,6 +5460,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marchez plus.\nÉlevez un animal."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marchez plus.\nÉlevez un animal."
@@ -5063,6 +5531,12 @@
             "value" : "Bienvenue dans Pixfin"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue dans Pixfin"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5118,6 +5592,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le même écran tous les jours"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le même écran tous les jours"
@@ -5183,6 +5663,12 @@
             "value" : "Tous les deux ou trois jours, un nouveau stade et un nouvel endroit où nager."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les deux ou trois jours, un nouveau stade et un nouvel endroit où nager."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5238,6 +5724,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore une chose à saisir"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encore une chose à saisir"
@@ -5303,6 +5795,12 @@
             "value" : "Rien à saisir : vos pas arrivent tout seuls depuis Apple Santé."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à saisir : vos pas arrivent tout seuls depuis Apple Santé."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5358,6 +5856,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facile à oublier"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Facile à oublier"
@@ -5423,6 +5927,12 @@
             "value" : "Un rappel à l’heure de votre choix, et %@ sur votre écran d’accueil."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rappel à l’heure de votre choix, et %@ sur votre écran d’accueil."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5478,6 +5988,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rappel à l’heure de votre choix, et votre compagnon sur votre écran d’accueil."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un rappel à l’heure de votre choix, et votre compagnon sur votre écran d’accueil."
@@ -5543,6 +6059,12 @@
             "value" : "Un chiffre qui ne veut pas dire grand-chose"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un chiffre qui ne veut pas dire grand-chose"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5598,6 +6120,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pas fait grandir %@, et le chiffre prend tout son sens."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque pas fait grandir %@, et le chiffre prend tout son sens."
@@ -5663,6 +6191,12 @@
             "value" : "Chaque pas fait grandir votre compagnon, et le chiffre prend tout son sens."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pas fait grandir votre compagnon, et le chiffre prend tout son sens."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5718,6 +6252,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plupart des podomètres"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La plupart des podomètres"
@@ -5783,6 +6323,12 @@
             "value" : "Une série qui se brise et emporte vos progrès"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une série qui se brise et emporte vos progrès"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5838,6 +6384,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune série. Si vous sautez un jour, vous ne perdez rien."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune série. Si vous sautez un jour, vous ne perdez rien."
@@ -5903,6 +6455,12 @@
             "value" : "Pixfin fonctionne autrement"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin fonctionne autrement"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5958,6 +6516,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de se connecter à Apple Santé. Vous pourrez autoriser l’accès plus tard dans l’app Santé."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de se connecter à Apple Santé. Vous pourrez autoriser l’accès plus tard dans l’app Santé."
@@ -6023,6 +6587,12 @@
             "value" : "OK"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6078,6 +6648,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une erreur est survenue"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une erreur est survenue"
@@ -6143,6 +6719,12 @@
             "value" : "Plus d’énergie"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus d’énergie"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6198,6 +6780,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Être plus en forme"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Être plus en forme"
@@ -6263,6 +6851,12 @@
             "value" : "Une habitude saine au quotidien"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une habitude saine au quotidien"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6318,6 +6912,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une meilleure humeur"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une meilleure humeur"
@@ -6383,6 +6983,12 @@
             "value" : "Plus de temps dehors"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de temps dehors"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6438,6 +7044,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perdre du poids"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perdre du poids"
@@ -6569,6 +7181,12 @@
             "value" : "Apple Santé est déjà connecté"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Santé est déjà connecté"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6624,6 +7242,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès à Apple Santé est désactivé. Touchez « Ouvrir Santé » pour voir comment activer les pas pour Pixfin."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’accès à Apple Santé est désactivé. Touchez « Ouvrir Santé » pour voir comment activer les pas pour Pixfin."
@@ -6689,6 +7313,12 @@
             "value" : "Ouvrir Santé"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Santé"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6744,6 +7374,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’iPad ne peut pas compter vos pas lui-même. Il vous faut un iPhone ou une Apple Watch qui compte vos pas, connecté au même compte Apple : l’app Santé les synchronise avec cet iPad."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’iPad ne peut pas compter vos pas lui-même. Il vous faut un iPhone ou une Apple Watch qui compte vos pas, connecté au même compte Apple : l’app Santé les synchronise avec cet iPad."
@@ -6809,6 +7445,12 @@
             "value" : "Nous lirons vos pas dans Apple Santé pour établir votre plan de pas et faire grandir %@. Ces données ne sont jamais partagées."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous lirons vos pas dans Apple Santé pour établir votre plan de pas et faire grandir %@. Ces données ne sont jamais partagées."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6864,6 +7506,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous lirons vos pas dans Apple Santé pour établir votre plan de pas et faire grandir votre créature. Ces données ne sont jamais partagées."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nous lirons vos pas dans Apple Santé pour établir votre plan de pas et faire grandir votre créature. Ces données ne sont jamais partagées."
@@ -6929,6 +7577,12 @@
             "value" : "Laissez %@ voir vos pas"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez %@ voir vos pas"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6984,6 +7638,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter Apple Santé"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecter Apple Santé"
@@ -7049,6 +7709,12 @@
             "value" : "Du nouveau tous les deux ou trois jours"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du nouveau tous les deux ou trois jours"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7104,6 +7770,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passe à un nouveau stade et nage vers de nouveaux horizons à mesure que vous marchez."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ passe à un nouveau stade et nage vers de nouveaux horizons à mesure que vous marchez."
@@ -7169,6 +7841,12 @@
             "value" : "Votre compagnon passe à un nouveau stade et nage vers de nouveaux horizons à mesure que vous marchez."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon passe à un nouveau stade et nage vers de nouveaux horizons à mesure que vous marchez."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7224,6 +7902,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelques minutes par jour"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelques minutes par jour"
@@ -7289,6 +7973,12 @@
             "value" : "Votre plan vous demande environ cinq minutes de marche de plus que ce que vous faites déjà."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan vous demande environ cinq minutes de marche de plus que ce que vous faites déjà."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7344,6 +8034,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit rappel à votre heure"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un petit rappel à votre heure"
@@ -7409,6 +8105,12 @@
             "value" : "%@ vous rappelle de marcher à l’heure de votre choix et vous attend sur l’écran d’accueil et l’Apple Watch."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vous rappelle de marcher à l’heure de votre choix et vous attend sur l’écran d’accueil et l’Apple Watch."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7464,6 +8166,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon vous rappelle de marcher à l’heure de votre choix et vous attend sur l’écran d’accueil et l’Apple Watch."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre compagnon vous rappelle de marcher à l’heure de votre choix et vous attend sur l’écran d’accueil et l’Apple Watch."
@@ -7529,6 +8237,12 @@
             "value" : "Aucune série à perdre"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune série à perdre"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7584,6 +8298,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous sautez un jour, %@ vous attend, tout simplement. Rien n’est perdu."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si vous sautez un jour, %@ vous attend, tout simplement. Rien n’est perdu."
@@ -7649,6 +8369,12 @@
             "value" : "Si vous sautez un jour, votre compagnon vous attend, tout simplement. Rien n’est perdu."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous sautez un jour, votre compagnon vous attend, tout simplement. Rien n’est perdu."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7704,6 +8430,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan qui part de là où vous en êtes"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un plan qui part de là où vous en êtes"
@@ -7769,6 +8501,12 @@
             "value" : "Votre plan part de votre marche actuelle et grandit avec vous."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan part de votre marche actuelle et grandit avec vous."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7824,6 +8562,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici comment %@ vous aide"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voici comment %@ vous aide"
@@ -7889,6 +8633,12 @@
             "value" : "Voici comment Pixfin vous aide"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici comment Pixfin vous aide"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7944,6 +8694,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pas compte, même à l’intérieur"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque pas compte, même à l’intérieur"
@@ -8009,6 +8765,12 @@
             "value" : "Les pas faits chez vous ou au bureau font grandir %@ tout autant."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pas faits chez vous ou au bureau font grandir %@ tout autant."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8064,6 +8826,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pas faits chez vous ou au bureau font grandir votre compagnon tout autant."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les pas faits chez vous ou au bureau font grandir votre compagnon tout autant."
@@ -8129,6 +8897,12 @@
             "value" : "Faites glisser pour voir %@ grandir"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites glisser pour voir %@ grandir"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8184,6 +8958,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites glisser pour voir votre compagnon grandir"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Faites glisser pour voir votre compagnon grandir"
@@ -8249,6 +9029,12 @@
             "value" : "%@ grandit"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ grandit"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8304,6 +9090,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon grandit"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre compagnon grandit"
@@ -8369,6 +9161,12 @@
             "value" : "%1$@, %2$@ pas sur %3$@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ pas sur %3$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8424,6 +9222,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est parti"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "C’est parti"
@@ -8489,6 +9293,12 @@
             "value" : "%@ n’en est qu’au tout début et grandit à chacun de vos pas. Quelques questions rapides, et nous planifierons vos marches ensemble."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’en est qu’au tout début et grandit à chacun de vos pas. Quelques questions rapides, et nous planifierons vos marches ensemble."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8544,6 +9354,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon n’en est qu’au tout début et grandit à chacun de vos pas. Quelques questions rapides, et nous planifierons vos marches ensemble."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre compagnon n’en est qu’au tout début et grandit à chacun de vos pas. Quelques questions rapides, et nous planifierons vos marches ensemble."
@@ -8609,6 +9425,12 @@
             "value" : "Dites bonjour à %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites bonjour à %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8664,6 +9486,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites bonjour à votre compagnon"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dites bonjour à votre compagnon"
@@ -8729,6 +9557,12 @@
             "value" : "Nom de votre compagnon"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de votre compagnon"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8784,6 +9618,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez le renommer à tout moment, jusqu’à ce qu’il devienne adulte."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous pourrez le renommer à tout moment, jusqu’à ce qu’il devienne adulte."
@@ -8849,6 +9689,12 @@
             "value" : "Donnez un nom à votre compagnon"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donnez un nom à votre compagnon"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8904,6 +9750,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça devient ennuyeux"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ça devient ennuyeux"
@@ -8969,6 +9821,12 @@
             "value" : "Je manque de temps"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je manque de temps"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9024,6 +9882,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’oublie"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "J’oublie"
@@ -9089,6 +9953,12 @@
             "value" : "Je perds ma motivation"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je perds ma motivation"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9149,6 +10019,12 @@
             "value" : "Je ne sais pas par où commencer"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je ne sais pas par où commencer"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9204,6 +10080,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La météo"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La météo"
@@ -9335,6 +10217,12 @@
             "value" : "Non, Pixfin est ma première"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non, Pixfin est ma première"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9390,6 +10278,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oui"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oui"
@@ -9521,6 +10415,12 @@
             "value" : "C’est devenu ennuyeux"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est devenu ennuyeux"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9576,6 +10476,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça demandait trop d’efforts"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ça demandait trop d’efforts"
@@ -9641,6 +10547,12 @@
             "value" : "J’oubliais de l’ouvrir"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’oubliais de l’ouvrir"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9701,6 +10613,12 @@
             "value" : "Les chiffres ne me disaient plus rien"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les chiffres ne me disaient plus rien"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9756,6 +10674,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai perdu ma série et j’ai abandonné"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "J’ai perdu ma série et j’ai abandonné"
@@ -9887,6 +10811,12 @@
             "value" : "Seulement dans l’app"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement dans l’app"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9942,6 +10872,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur mon écran d’accueil"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur mon écran d’accueil"
@@ -10007,6 +10943,12 @@
             "value" : "Sur mon écran verrouillé"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur mon écran verrouillé"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10067,6 +11009,12 @@
             "value" : "Sur mon Apple Watch"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur mon Apple Watch"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10122,6 +11070,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs choix possibles. On vous guide."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plusieurs choix possibles. On vous guide."
@@ -10319,6 +11273,12 @@
             "value" : "Vos réponses"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos réponses"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10379,6 +11339,12 @@
             "value" : "D’après ce que vous nous avez dit"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après ce que vous nous avez dit"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10434,6 +11400,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après une journée type"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "D’après une journée type"
@@ -10547,6 +11519,24 @@
             }
           }
         },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "D’après %lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "D’après vos %lld derniers jours"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -10626,6 +11616,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ devient adulte %2$@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ devient adulte %2$@"
@@ -10739,6 +11735,24 @@
             }
           }
         },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "en %lld jour environ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "en %lld jours environ"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -10823,6 +11837,12 @@
             "value" : "Chaque marche compte : plus vous marchez, plus vite %@ devient adulte."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque marche compte : plus vous marchez, plus vite %@ devient adulte."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10883,6 +11903,12 @@
             "value" : "Chaque marche compte : plus vous marchez, plus vite votre compagnon devient adulte."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque marche compte : plus vous marchez, plus vite votre compagnon devient adulte."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10938,6 +11964,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon devient adulte %@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre compagnon devient adulte %@"
@@ -11051,6 +12083,24 @@
             }
           }
         },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vos trois premières créatures en %lld semaine environ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vos trois premières créatures en %lld semaines environ"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -11135,6 +12185,12 @@
             "value" : "Votre compagnon ne grandit que lorsque vous marchez, et l’iPad n’a pas de compteur de pas. Vos pas proviennent d’un iPhone ou d’une Apple Watch, synchronisés via l’app Santé."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon ne grandit que lorsque vous marchez, et l’iPad n’a pas de compteur de pas. Vos pas proviennent d’un iPhone ou d’une Apple Watch, synchronisés via l’app Santé."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11190,6 +12246,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon ne grandit que lorsque vous marchez. Activez les pas pour Pixfin, et nous vous montrerons à quelle vitesse il grandirait à votre rythme."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre compagnon ne grandit que lorsque vous marchez. Activez les pas pour Pixfin, et nous vous montrerons à quelle vitesse il grandirait à votre rythme."
@@ -11255,6 +12317,12 @@
             "value" : "Pixfin ne voit pas encore vos pas"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin ne voit pas encore vos pas"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11310,6 +12378,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit rappel à %@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un petit rappel à %@"
@@ -11375,6 +12449,12 @@
             "value" : "Un petit rappel à %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit rappel à %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11430,6 +12510,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un point de départ. Dès qu’Apple Santé aura une semaine de vos pas, votre plan évoluera avec vous."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un point de départ. Dès qu’Apple Santé aura une semaine de vos pas, votre plan évoluera avec vous."
@@ -11495,6 +12581,12 @@
             "value" : "Votre plan : %@ pas par jour"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan : %@ pas par jour"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11550,6 +12642,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juste quelques minutes de marche de plus que vos %@ pas habituels."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Juste quelques minutes de marche de plus que vos %@ pas habituels."
@@ -11615,6 +12713,12 @@
             "value" : "Cible déjà atteinte"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cible déjà atteinte"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11670,6 +12774,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cible déjà dépassée"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cible déjà dépassée"
@@ -11735,6 +12845,12 @@
             "value" : "Où il vous mène"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où il vous mène"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11790,6 +12906,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est l’œuvre d’une seule personne, et c’est grâce aux notes que d’autres découvrent l’app."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "C’est l’œuvre d’une seule personne, et c’est grâce aux notes que d’autres découvrent l’app."
@@ -11855,6 +12977,12 @@
             "value" : "Pixfin, fait pour vous qui marchez"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin, fait pour vous qui marchez"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11910,6 +13038,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications sont désactivées. Activez-les dans les Réglages pour recevoir vos rappels."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les notifications sont désactivées. Activez-les dans les Réglages pour recevoir vos rappels."
@@ -11975,6 +13109,12 @@
             "value" : "Ouvrir Réglages"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12030,6 +13170,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit rappel quotidien, avec votre objectif de pas du jour. Vous pouvez le modifier ou le désactiver à tout moment."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un petit rappel quotidien, avec votre objectif de pas du jour. Vous pouvez le modifier ou le désactiver à tout moment."
@@ -12095,6 +13241,12 @@
             "value" : "%1$@ vous fera signe à %2$@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vous fera signe à %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12150,6 +13302,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous vous ferons signe à %@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nous vous ferons signe à %@"
@@ -12215,6 +13373,12 @@
             "value" : "Nous vous ferons signe à %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous vous ferons signe à %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12270,6 +13434,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vous fera signe à %2$@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ vous fera signe à %2$@"
@@ -12335,6 +13505,12 @@
             "value" : "Retour"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12390,6 +13566,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape %1$lld sur %2$lld"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étape %1$lld sur %2$lld"
@@ -12455,6 +13637,12 @@
             "value" : "En cherchant dans l’App Store"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cherchant dans l’App Store"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12510,6 +13698,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ami ou un proche"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un ami ou un proche"
@@ -12575,6 +13769,12 @@
             "value" : "Ailleurs"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ailleurs"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12630,6 +13830,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça aide un petit studio à voir ce qui marche."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ça aide un petit studio à voir ce qui marche."
@@ -12761,6 +13967,12 @@
             "value" : "Après le travail"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après le travail"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12816,6 +14028,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le soir"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le soir"
@@ -12947,6 +14165,12 @@
             "value" : "Le matin"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le matin"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13002,6 +14226,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça change d’un jour à l’autre"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ça change d’un jour à l’autre"
@@ -13067,6 +14297,12 @@
             "value" : "Pas de rappel"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de rappel"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13122,6 +14358,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure du rappel"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heure du rappel"
@@ -13187,6 +14429,12 @@
             "value" : "%@ vous fera signe à ce moment-là."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vous fera signe à ce moment-là."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13242,6 +14490,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous vous ferons signe à ce moment-là."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nous vous ferons signe à ce moment-là."

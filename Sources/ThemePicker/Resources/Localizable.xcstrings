@@ -17,6 +17,30 @@
             "value": "Continue"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -72,6 +96,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the scene your creature will swim through."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the scene your creature will swim through."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the scene your creature will swim through."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the scene your creature will swim through."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Pick the scene your creature will swim through."
@@ -137,6 +185,30 @@
             "value": "Pick a scene"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a scene"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a scene"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a scene"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a scene"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -192,6 +264,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a scene to continue."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a scene to continue."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a scene to continue."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a scene to continue."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Pick a scene to continue."
@@ -257,6 +353,30 @@
             "value": "Start tank"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start tank"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start tank"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start tank"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start tank"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -317,6 +437,30 @@
             "value": "Continue"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -372,6 +516,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Continue"
@@ -545,6 +713,78 @@
             }
           }
         },
+        "en-AU": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld to choose from"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld to choose from"
+                }
+              }
+            }
+          }
+        },
+        "en-CA": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld to choose from"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld to choose from"
+                }
+              }
+            }
+          }
+        },
+        "en-GB": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld to choose from"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld to choose from"
+                }
+              }
+            }
+          }
+        },
+        "en-NZ": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld to choose from"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld to choose from"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "variations": {
             "plural": {
@@ -671,6 +911,30 @@
             "value": "Name your creature"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -726,6 +990,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give your new companion a name. You can rename them any time before the tank completes."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give your new companion a name. You can rename them any time before the tank completes."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give your new companion a name. You can rename them any time before the tank completes."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give your new companion a name. You can rename them any time before the tank completes."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Give your new companion a name. You can rename them any time before the tank completes."
@@ -791,6 +1079,30 @@
             "value": "Name your creature"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -846,6 +1158,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature to start the tank."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature to start the tank."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature to start the tank."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature to start the tank."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Name your creature to start the tank."
@@ -911,6 +1247,30 @@
             "value": "Pick the creature that will star in your tank."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the creature that will star in your tank."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the creature that will star in your tank."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the creature that will star in your tank."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the creature that will star in your tank."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -971,6 +1331,30 @@
             "value": "Pick a creature"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a creature"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a creature"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a creature"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a creature"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1026,6 +1410,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a creature to continue."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a creature to continue."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a creature to continue."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a creature to continue."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Pick a creature to continue."
@@ -1097,6 +1505,78 @@
           }
         },
         "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld theme for now. Change it whenever you start a new one."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pick one of %lld themes for your next tank. Change it whenever you start a new one."
+                }
+              }
+            }
+          }
+        },
+        "en-AU": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld theme for now. Change it whenever you start a new one."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pick one of %lld themes for your next tank. Change it whenever you start a new one."
+                }
+              }
+            }
+          }
+        },
+        "en-CA": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld theme for now. Change it whenever you start a new one."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pick one of %lld themes for your next tank. Change it whenever you start a new one."
+                }
+              }
+            }
+          }
+        },
+        "en-GB": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld theme for now. Change it whenever you start a new one."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pick one of %lld themes for your next tank. Change it whenever you start a new one."
+                }
+              }
+            }
+          }
+        },
+        "en-NZ": {
           "variations": {
             "plural": {
               "one": {
@@ -1222,6 +1702,30 @@
             "value": "Amazon River"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon River"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon River"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon River"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon River"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1277,6 +1781,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flooded forest and blackwater - piranha, river dolphin, arapaima and more"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flooded forest and blackwater - piranha, river dolphin, arapaima and more"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flooded forest and blackwater - piranha, river dolphin, arapaima and more"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flooded forest and blackwater - piranha, river dolphin, arapaima and more"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Flooded forest and blackwater - piranha, river dolphin, arapaima and more"
@@ -1342,6 +1870,30 @@
             "value": "Deep Sea"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Sea"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Sea"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Sea"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Sea"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1397,6 +1949,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bioluminescent oddities - anglerfish, jellyfish, giant squid and more"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bioluminescent oddities - anglerfish, jellyfish, giant squid and more"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bioluminescent oddities - anglerfish, jellyfish, giant squid and more"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bioluminescent oddities - anglerfish, jellyfish, giant squid and more"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Bioluminescent oddities - anglerfish, jellyfish, giant squid and more"
@@ -1462,6 +2038,30 @@
             "value": "Freshwater"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freshwater"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freshwater"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freshwater"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freshwater"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1517,6 +2117,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm river fish - goldfish, betta, guppy"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm river fish - goldfish, betta, guppy"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm river fish - goldfish, betta, guppy"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm river fish - goldfish, betta, guppy"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Calm river fish - goldfish, betta, guppy"
@@ -1582,6 +2206,30 @@
             "value": "Satoyama 里山"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1637,6 +2285,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japanese countryside waters - koi, firefly, giant salamander and more"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japanese countryside waters - koi, firefly, giant salamander and more"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japanese countryside waters - koi, firefly, giant salamander and more"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japanese countryside waters - koi, firefly, giant salamander and more"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Japanese countryside waters - koi, firefly, giant salamander and more"
@@ -1702,6 +2374,30 @@
             "value": "Tropical Reef"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tropical Reef"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tropical Reef"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tropical Reef"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tropical Reef"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1757,6 +2453,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivid reef life - clownfish, octopus, seahorse and more"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivid reef life - clownfish, octopus, seahorse and more"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivid reef life - clownfish, octopus, seahorse and more"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivid reef life - clownfish, octopus, seahorse and more"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Vivid reef life - clownfish, octopus, seahorse and more"
@@ -1822,6 +2542,30 @@
             "value": "Choose a theme"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a theme"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a theme"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a theme"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a theme"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1877,6 +2621,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a theme to continue."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a theme to continue."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a theme to continue."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a theme to continue."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Pick a theme to continue."

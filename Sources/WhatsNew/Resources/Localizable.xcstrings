@@ -17,6 +17,30 @@
             "value" : "A tank you had walked past its budget used to read 48,000 of 40,000. The bar now stops at the number you were aiming for."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tank you had walked past its budget used to read 48,000 of 40,000. The bar now stops at the number you were aiming for."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tank you had walked past its budget used to read 48,000 of 40,000. The bar now stops at the number you were aiming for."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tank you had walked past its budget used to read 48,000 of 40,000. The bar now stops at the number you were aiming for."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tank you had walked past its budget used to read 48,000 of 40,000. The bar now stops at the number you were aiming for."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24,6 +48,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aquarium que vous aviez dépassé en marchant affichait 48 000 sur 40 000. La barre s’arrête désormais au chiffre visé."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un aquarium que vous aviez dépassé en marchant affichait 48 000 sur 40 000. La barre s’arrête désormais au chiffre visé."
@@ -77,6 +107,30 @@
             "value" : "The bar stops at its target"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar stops at its target"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar stops at its target"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar stops at its target"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar stops at its target"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +138,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barre s’arrête à son objectif"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La barre s’arrête à son objectif"
@@ -137,6 +197,30 @@
             "value" : "The goldfish, betta and guppy each come in five real bred varieties, free with Pixfin Premium. Pick one when you start a tank, or change it any time before that tank finishes."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goldfish, betta and guppy each come in five real bred varieties, free with Pixfin Premium. Pick one when you start a tank, or change it any time before that tank finishes."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goldfish, betta and guppy each come in five real bred varieties, free with Pixfin Premium. Pick one when you start a tank, or change it any time before that tank finishes."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goldfish, betta and guppy each come in five real bred varieties, free with Pixfin Premium. Pick one when you start a tank, or change it any time before that tank finishes."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goldfish, betta and guppy each come in five real bred varieties, free with Pixfin Premium. Pick one when you start a tank, or change it any time before that tank finishes."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +228,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le poisson rouge, le betta et le guppy existent désormais en cinq variétés réelles chacun, offertes avec Pixfin Premium. Choisissez-en une au lancement d’un aquarium, ou changez-en à tout moment avant qu’il ne se termine."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le poisson rouge, le betta et le guppy existent désormais en cinq variétés réelles chacun, offertes avec Pixfin Premium. Choisissez-en une au lancement d’un aquarium, ou changez-en à tout moment avant qu’il ne se termine."
@@ -233,6 +323,12 @@
             "value" : "Choisissez les couleurs de votre créature"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les couleurs de votre créature"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281,6 +377,30 @@
             "value" : "Completing a tank no longer leaves the previous scene's ambient track playing under the celebration."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completing a tank no longer leaves the previous scene's ambient track playing under the celebration."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completing a tank no longer leaves the previous scene's ambient track playing under the celebration."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completing a tank no longer leaves the previous scene's ambient track playing under the celebration."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completing a tank no longer leaves the previous scene's ambient track playing under the celebration."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -288,6 +408,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsqu’un aquarium est terminé, l’ambiance de la scène précédente ne continue plus de jouer pendant la célébration."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lorsqu’un aquarium est terminé, l’ambiance de la scène précédente ne continue plus de jouer pendant la célébration."
@@ -341,6 +467,30 @@
             "value" : "The right sound at the finish"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The right sound at the finish"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The right sound at the finish"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The right sound at the finish"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The right sound at the finish"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -348,6 +498,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bon son à l’arrivée"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le bon son à l’arrivée"
@@ -437,6 +593,12 @@
             "value" : "Lorsqu’un aquarium est terminé, votre créature glisse désormais jusqu’au centre du halo de la célébration, au lieu de rester un instant au-dessus puis de descendre d’un coup à sa place."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsqu’un aquarium est terminé, votre créature glisse désormais jusqu’au centre du halo de la célébration, au lieu de rester un instant au-dessus puis de descendre d’un coup à sa place."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -516,6 +678,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au centre de la célébration"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Au centre de la célébration"
@@ -605,6 +773,12 @@
             "value" : "La créature se tenait un peu trop bas dans l’aquarium. Elle est maintenant centrée dans l’eau."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La créature se tenait un peu trop bas dans l’aquarium. Elle est maintenant centrée dans l’eau."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +827,30 @@
             "value" : "Your creature sits where it should"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature sits where it should"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature sits where it should"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature sits where it should"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature sits where it should"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -660,6 +858,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre créature est à sa place"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre créature est à sa place"
@@ -713,6 +917,30 @@
             "value" : "Your creature's name now sits above the tank. Tap it to rename it or read about its species."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature's name now sits above the tank. Tap it to rename it or read about its species."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature's name now sits above the tank. Tap it to rename it or read about its species."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature's name now sits above the tank. Tap it to rename it or read about its species."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature's name now sits above the tank. Tap it to rename it or read about its species."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -720,6 +948,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom de votre créature apparaît désormais au-dessus de l’aquarium. Touchez-le pour le modifier ou en savoir plus sur son espèce."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le nom de votre créature apparaît désormais au-dessus de l’aquarium. Touchez-le pour le modifier ou en savoir plus sur son espèce."
@@ -773,6 +1007,30 @@
             "value" : "Tap your creature's name"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap your creature's name"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap your creature's name"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap your creature's name"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap your creature's name"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -780,6 +1038,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez le nom de votre créature"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touchez le nom de votre créature"
@@ -833,6 +1097,30 @@
             "value" : "On the widget, the Lock Screen and your Apple Watch, the ring now shows today's walk and closes when you meet the day's goal. It used to follow the whole tank, which took days."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the widget, the Lock Screen and your Apple Watch, the ring now shows today's walk and closes when you meet the day's goal. It used to follow the whole tank, which took days."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the widget, the Lock Screen and your Apple Watch, the ring now shows today's walk and closes when you meet the day's goal. It used to follow the whole tank, which took days."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the widget, the Lock Screen and your Apple Watch, the ring now shows today's walk and closes when you meet the day's goal. It used to follow the whole tank, which took days."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the widget, the Lock Screen and your Apple Watch, the ring now shows today's walk and closes when you meet the day's goal. It used to follow the whole tank, which took days."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -840,6 +1128,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le widget, l’écran verrouillé et votre Apple Watch, l’anneau montre désormais votre marche du jour et se boucle quand vous atteignez votre objectif de la journée. Avant, il suivait tout l’aquarium, ce qui prenait des jours."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur le widget, l’écran verrouillé et votre Apple Watch, l’anneau montre désormais votre marche du jour et se boucle quand vous atteignez votre objectif de la journée. Avant, il suivait tout l’aquarium, ce qui prenait des jours."
@@ -893,6 +1187,30 @@
             "value" : "A ring you can close today"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ring you can close today"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ring you can close today"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ring you can close today"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ring you can close today"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -900,6 +1218,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un anneau à boucler aujourd’hui"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un anneau à boucler aujourd’hui"
@@ -953,6 +1277,30 @@
             "value" : "Under the steps bar, Pixfin now sets you a step goal from your own week, with the minutes of walking left today and the day your creature reaches its next stage if you keep it up."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under the steps bar, Pixfin now sets you a step goal from your own week, with the minutes of walking left today and the day your creature reaches its next stage if you keep it up."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under the steps bar, Pixfin now sets you a step goal from your own week, with the minutes of walking left today and the day your creature reaches its next stage if you keep it up."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under the steps bar, Pixfin now sets you a step goal from your own week, with the minutes of walking left today and the day your creature reaches its next stage if you keep it up."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under the steps bar, Pixfin now sets you a step goal from your own week, with the minutes of walking left today and the day your creature reaches its next stage if you keep it up."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -960,6 +1308,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous la barre de pas, Pixfin vous fixe désormais un objectif tiré de votre propre semaine, avec les minutes de marche qu’il vous reste aujourd’hui et le jour où votre créature atteindra le stade suivant si vous continuez ainsi."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sous la barre de pas, Pixfin vous fixe désormais un objectif tiré de votre propre semaine, avec les minutes de marche qu’il vous reste aujourd’hui et le jour où votre créature atteindra le stade suivant si vous continuez ainsi."
@@ -1013,6 +1367,30 @@
             "value" : "A goal for today"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A goal for today"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A goal for today"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A goal for today"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A goal for today"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1020,6 +1398,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objectif pour aujourd’hui"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un objectif pour aujourd’hui"
@@ -1073,6 +1457,30 @@
             "value" : "Every creature is now drawn by hand at every growth stage, joined by the peacock mantis shrimp, the blacktip reef shark, the sea pig and the blobfish."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every creature is now drawn by hand at every growth stage, joined by the peacock mantis shrimp, the blacktip reef shark, the sea pig and the blobfish."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every creature is now drawn by hand at every growth stage, joined by the peacock mantis shrimp, the blacktip reef shark, the sea pig and the blobfish."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every creature is now drawn by hand at every growth stage, joined by the peacock mantis shrimp, the blacktip reef shark, the sea pig and the blobfish."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every creature is now drawn by hand at every growth stage, joined by the peacock mantis shrimp, the blacktip reef shark, the sea pig and the blobfish."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1080,6 +1488,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque créature est désormais dessinée à la main à chaque stade de croissance, rejointe par la crevette-mante paon, le requin à pointes noires, le cochon de mer et le poisson-goutte."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque créature est désormais dessinée à la main à chaque stade de croissance, rejointe par la crevette-mante paon, le requin à pointes noires, le cochon de mer et le poisson-goutte."
@@ -1133,6 +1547,30 @@
             "value" : "Thirty-two species, all illustrated"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thirty-two species, all illustrated"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thirty-two species, all illustrated"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thirty-two species, all illustrated"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thirty-two species, all illustrated"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1140,6 +1578,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trente-deux espèces, toutes illustrées"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trente-deux espèces, toutes illustrées"
@@ -1193,6 +1637,30 @@
             "value" : "When you send feedback, the email now opens on your own words, with your app version and device details attached as a file."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you send feedback, the email now opens on your own words, with your app version and device details attached as a file."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you send feedback, the email now opens on your own words, with your app version and device details attached as a file."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you send feedback, the email now opens on your own words, with your app version and device details attached as a file."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you send feedback, the email now opens on your own words, with your app version and device details attached as a file."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1200,6 +1668,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand vous envoyez un commentaire, l’e-mail commence désormais par vos propres mots, avec la version de l’app et les informations sur l’appareil jointes sous forme de fichier."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand vous envoyez un commentaire, l’e-mail commence désormais par vos propres mots, avec la version de l’app et les informations sur l’appareil jointes sous forme de fichier."
@@ -1253,6 +1727,30 @@
             "value" : "Tidier feedback emails"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidier feedback emails"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidier feedback emails"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidier feedback emails"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidier feedback emails"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1260,6 +1758,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des e-mails de commentaire plus clairs"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Des e-mails de commentaire plus clairs"
@@ -1313,6 +1817,30 @@
             "value" : "The first release. Walk, and watch a creature grow up in an aquarium of your own."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first release. Walk, and watch a creature grow up in an aquarium of your own."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first release. Walk, and watch a creature grow up in an aquarium of your own."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first release. Walk, and watch a creature grow up in an aquarium of your own."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first release. Walk, and watch a creature grow up in an aquarium of your own."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1320,6 +1848,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La première version. Marchez et regardez une créature grandir dans votre propre aquarium."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La première version. Marchez et regardez une créature grandir dans votre propre aquarium."
@@ -1373,6 +1907,30 @@
             "value" : "Hello, Pixfin"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello, Pixfin"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello, Pixfin"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello, Pixfin"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello, Pixfin"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1380,6 +1938,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonjour, Pixfin"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bonjour, Pixfin"
@@ -1433,6 +1997,30 @@
             "value" : "Goldfish, bettas and guppies used to rest higher in the tank than the other creatures. They sit in the middle of the water now."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfish, bettas and guppies used to rest higher in the tank than the other creatures. They sit in the middle of the water now."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfish, bettas and guppies used to rest higher in the tank than the other creatures. They sit in the middle of the water now."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfish, bettas and guppies used to rest higher in the tank than the other creatures. They sit in the middle of the water now."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfish, bettas and guppies used to rest higher in the tank than the other creatures. They sit in the middle of the water now."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1440,6 +2028,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le poisson rouge, le betta et le guppy se tenaient plus haut dans l’aquarium que les autres créatures. Ils sont maintenant centrés dans l’eau."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le poisson rouge, le betta et le guppy se tenaient plus haut dans l’aquarium que les autres créatures. Ils sont maintenant centrés dans l’eau."
@@ -1529,6 +2123,12 @@
             "value" : "Toutes les créatures au centre"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les créatures au centre"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1613,6 +2213,12 @@
             "value" : "La galerie s’organise autour du catalogue complet : chaque espèce a sa place dès le premier jour et vous voyez ce qu’il vous reste à découvrir."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La galerie s’organise autour du catalogue complet : chaque espèce a sa place dès le premier jour et vous voyez ce qu’il vous reste à découvrir."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1661,6 +2267,30 @@
             "value" : "A gallery worth filling"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gallery worth filling"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gallery worth filling"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gallery worth filling"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gallery worth filling"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1668,6 +2298,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une galerie à remplir"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une galerie à remplir"
@@ -1721,6 +2357,30 @@
             "value" : "Tapping any species you have raised opens its list of creatures, so it always tells you how many times you have raised it."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping any species you have raised opens its list of creatures, so it always tells you how many times you have raised it."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping any species you have raised opens its list of creatures, so it always tells you how many times you have raised it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping any species you have raised opens its list of creatures, so it always tells you how many times you have raised it."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping any species you have raised opens its list of creatures, so it always tells you how many times you have raised it."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1728,6 +2388,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toucher une espèce que vous avez élevée ouvre sa liste de créatures : vous voyez donc toujours combien de fois vous l’avez élevée."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toucher une espèce que vous avez élevée ouvre sa liste de créatures : vous voyez donc toujours combien de fois vous l’avez élevée."
@@ -1781,6 +2447,30 @@
             "value" : "Every species opens the same way"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every species opens the same way"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every species opens the same way"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every species opens the same way"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every species opens the same way"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1788,6 +2478,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque espèce s’ouvre de la même façon"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque espèce s’ouvre de la même façon"
@@ -1877,6 +2573,12 @@
             "value" : "Le widget de l’écran d’accueil et Pixfin sur votre Apple Watch affichent désormais l’eau de votre propre aquarium, avec ses couleurs, sa lumière et ses particules en suspension, au lieu d’un aplat de couleur ou d’un simple fond noir."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le widget de l’écran d’accueil et Pixfin sur votre Apple Watch affichent désormais l’eau de votre propre aquarium, avec ses couleurs, sa lumière et ses particules en suspension, au lieu d’un aplat de couleur ou d’un simple fond noir."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1925,6 +2627,30 @@
             "value" : "Your tank's water, at a glance"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tank's water, at a glance"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tank's water, at a glance"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tank's water, at a glance"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tank's water, at a glance"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1932,6 +2658,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’eau de votre aquarium en un coup d’œil"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’eau de votre aquarium en un coup d’œil"
@@ -1985,6 +2717,30 @@
             "value" : "A growth stage now lands with a tap, a finished tank heavier still, and your Apple Watch feels them too."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A growth stage now lands with a tap, a finished tank heavier still, and your Apple Watch feels them too."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A growth stage now lands with a tap, a finished tank heavier still, and your Apple Watch feels them too."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A growth stage now lands with a tap, a finished tank heavier still, and your Apple Watch feels them too."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A growth stage now lands with a tap, a finished tank heavier still, and your Apple Watch feels them too."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1992,6 +2748,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nouveau stade de croissance répond désormais par une vibration, un aquarium terminé plus fort encore, et votre Apple Watch les ressent aussi."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un nouveau stade de croissance répond désormais par une vibration, un aquarium terminé plus fort encore, et votre Apple Watch les ressent aussi."
@@ -2045,6 +2807,30 @@
             "value" : "Every milestone you can feel"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every milestone you can feel"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every milestone you can feel"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every milestone you can feel"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every milestone you can feel"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2052,6 +2838,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque étape se fait sentir"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque étape se fait sentir"
@@ -2105,6 +2897,30 @@
             "value" : "If Pixfin cannot read your steps, a guide now shows you, screen by screen, where to turn them on in iOS Settings."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Pixfin cannot read your steps, a guide now shows you, screen by screen, where to turn them on in iOS Settings."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Pixfin cannot read your steps, a guide now shows you, screen by screen, where to turn them on in iOS Settings."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Pixfin cannot read your steps, a guide now shows you, screen by screen, where to turn them on in iOS Settings."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Pixfin cannot read your steps, a guide now shows you, screen by screen, where to turn them on in iOS Settings."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2112,6 +2928,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si Pixfin ne peut pas lire vos pas, un guide vous montre désormais, écran par écran, où les activer dans les Réglages d’iOS."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si Pixfin ne peut pas lire vos pas, un guide vous montre désormais, écran par écran, où les activer dans les Réglages d’iOS."
@@ -2165,6 +2987,30 @@
             "value" : "Help turning on Steps"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help turning on Steps"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help turning on Steps"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help turning on Steps"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help turning on Steps"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2172,6 +3018,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De l’aide pour activer les pas"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "De l’aide pour activer les pas"
@@ -2225,6 +3077,30 @@
             "value" : "Turn Steps on in the Health app and come straight back, and Pixfin notices right away instead of waiting for the next launch."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Steps on in the Health app and come straight back, and Pixfin notices right away instead of waiting for the next launch."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Steps on in the Health app and come straight back, and Pixfin notices right away instead of waiting for the next launch."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Steps on in the Health app and come straight back, and Pixfin notices right away instead of waiting for the next launch."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Steps on in the Health app and come straight back, and Pixfin notices right away instead of waiting for the next launch."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2232,6 +3108,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez « Pas » dans l’app Santé puis revenez : Pixfin le détecte immédiatement, sans attendre le prochain lancement."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activez « Pas » dans l’app Santé puis revenez : Pixfin le détecte immédiatement, sans attendre le prochain lancement."
@@ -2285,6 +3167,30 @@
             "value" : "Health access picked up sooner"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health access picked up sooner"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health access picked up sooner"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health access picked up sooner"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health access picked up sooner"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2292,6 +3198,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès à Santé détecté plus vite"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accès à Santé détecté plus vite"
@@ -2345,6 +3257,30 @@
             "value" : "All seventeen underwater journeys have their own quiet soundscape, off by default and yours to switch on."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All seventeen underwater journeys have their own quiet soundscape, off by default and yours to switch on."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All seventeen underwater journeys have their own quiet soundscape, off by default and yours to switch on."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All seventeen underwater journeys have their own quiet soundscape, off by default and yours to switch on."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All seventeen underwater journeys have their own quiet soundscape, off by default and yours to switch on."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2352,6 +3288,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dix-sept scènes sous-marines ont chacune leur ambiance sonore, désactivée par défaut et à activer quand vous le souhaitez."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les dix-sept scènes sous-marines ont chacune leur ambiance sonore, désactivée par défaut et à activer quand vous le souhaitez."
@@ -2405,6 +3347,30 @@
             "value" : "Sound for every scene"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound for every scene"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound for every scene"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound for every scene"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound for every scene"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2412,6 +3378,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un son pour chaque scène"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un son pour chaque scène"
@@ -2501,6 +3473,12 @@
             "value" : "Chaque variété a désormais sa propre fiche dans l’Encyclopédie : où elle a été sélectionnée, et comment sa coloration fonctionne."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque variété a désormais sa propre fiche dans l’Encyclopédie : où elle a été sélectionnée, et comment sa coloration fonctionne."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2549,6 +3527,30 @@
             "value" : "Every variety, explained"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every variety, explained"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every variety, explained"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every variety, explained"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every variety, explained"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2556,6 +3558,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque variété, expliquée"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque variété, expliquée"
@@ -2645,6 +3653,12 @@
             "value" : "Le choix d’un thème ou d’une scène montre désormais l’eau que chacun donne, chaque créature a sa propre couleur, et « Continuer » n’est plus hors de l’écran."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le choix d’un thème ou d’une scène montre désormais l’eau que chacun donne, chaque créature a sa propre couleur, et « Continuer » n’est plus hors de l’écran."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2693,6 +3707,30 @@
             "value" : "See the water before you pick"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the water before you pick"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the water before you pick"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the water before you pick"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the water before you pick"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2700,6 +3738,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voyez l’eau avant de choisir"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voyez l’eau avant de choisir"
@@ -2753,6 +3797,30 @@
             "value" : "German, Spanish, French, Italian, Portuguese, Japanese and both Chinese scripts join English."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German, Spanish, French, Italian, Portuguese, Japanese and both Chinese scripts join English."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German, Spanish, French, Italian, Portuguese, Japanese and both Chinese scripts join English."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German, Spanish, French, Italian, Portuguese, Japanese and both Chinese scripts join English."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German, Spanish, French, Italian, Portuguese, Japanese and both Chinese scripts join English."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2760,6 +3828,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’allemand, l’espagnol, le français, l’italien, le portugais, le japonais et les deux écritures chinoises rejoignent l’anglais."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’allemand, l’espagnol, le français, l’italien, le portugais, le japonais et les deux écritures chinoises rejoignent l’anglais."
@@ -2813,6 +3887,30 @@
             "value" : "Now in nine languages"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now in nine languages"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now in nine languages"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now in nine languages"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now in nine languages"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2820,6 +3918,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désormais en neuf langues"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désormais en neuf langues"
@@ -2873,6 +3977,30 @@
             "value" : "Setup could stall on the Apple Health step if the permission window failed to open. It now says so and carries on."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup could stall on the Apple Health step if the permission window failed to open. It now says so and carries on."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup could stall on the Apple Health step if the permission window failed to open. It now says so and carries on."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup could stall on the Apple Health step if the permission window failed to open. It now says so and carries on."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup could stall on the Apple Health step if the permission window failed to open. It now says so and carries on."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2880,6 +4008,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuration pouvait se bloquer à l’étape Santé si la fenêtre d’autorisation ne s’ouvrait pas. Elle vous le signale désormais et continue."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La configuration pouvait se bloquer à l’étape Santé si la fenêtre d’autorisation ne s’ouvrait pas. Elle vous le signale désormais et continue."
@@ -2933,6 +4067,30 @@
             "value" : "Setup never gets stuck"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup never gets stuck"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup never gets stuck"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup never gets stuck"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup never gets stuck"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2940,6 +4098,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuration ne bloque plus"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La configuration ne bloque plus"
@@ -2993,6 +4157,30 @@
             "value" : "Tapping a card while starting a new tank could throw the list back to the top. It stays put now."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping a card while starting a new tank could throw the list back to the top. It stays put now."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping a card while starting a new tank could throw the list back to the top. It stays put now."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping a card while starting a new tank could throw the list back to the top. It stays put now."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping a card while starting a new tank could throw the list back to the top. It stays put now."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3000,6 +4188,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au moment de créer un nouvel aquarium, toucher une carte pouvait renvoyer la liste tout en haut. Elle reste en place désormais."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Au moment de créer un nouvel aquarium, toucher une carte pouvait renvoyer la liste tout en haut. Elle reste en place désormais."
@@ -3053,6 +4247,30 @@
             "value" : "The picker stays where you left it"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The picker stays where you left it"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The picker stays where you left it"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The picker stays where you left it"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The picker stays where you left it"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3060,6 +4278,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste reste là où vous l’avez laissée"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La liste reste là où vous l’avez laissée"
@@ -3113,6 +4337,30 @@
             "value" : "The new Progress tab follows your walking plan: goals met, how your steps are changing, and your creature at every stage it has reached. It takes over from the Stats screen."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new Progress tab follows your walking plan: goals met, how your steps are changing, and your creature at every stage it has reached. It takes over from the Stats screen."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new Progress tab follows your walking plan: goals met, how your steps are changing, and your creature at every stage it has reached. It takes over from the Stats screen."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new Progress tab follows your walking plan: goals met, how your steps are changing, and your creature at every stage it has reached. It takes over from the Stats screen."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new Progress tab follows your walking plan: goals met, how your steps are changing, and your creature at every stage it has reached. It takes over from the Stats screen."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3120,6 +4368,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nouvel onglet Progrès suit votre plan : les objectifs atteints, l’évolution de vos pas et votre créature à chaque stade déjà franchi. Il remplace l’écran Statistiques."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le nouvel onglet Progrès suit votre plan : les objectifs atteints, l’évolution de vos pas et votre créature à chaque stade déjà franchi. Il remplace l’écran Statistiques."
@@ -3173,6 +4427,30 @@
             "value" : "A tab for your progress"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tab for your progress"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tab for your progress"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tab for your progress"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tab for your progress"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3180,6 +4458,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un onglet pour vos progrès"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un onglet pour vos progrès"
@@ -3228,6 +4512,30 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a code? Redeem it on the Premium screen, without leaving the app."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a code? Redeem it on the Premium screen, without leaving the app."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a code? Redeem it on the Premium screen, without leaving the app."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a code? Redeem it on the Premium screen, without leaving the app."
+          }
+        },
+        "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Have a code? Redeem it on the Premium screen, without leaving the app."
@@ -3299,6 +4607,30 @@
             "value" : "Redeem a code in the app"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redeem a code in the app"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redeem a code in the app"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redeem a code in the app"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redeem a code in the app"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3306,6 +4638,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez un code dans l’app"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilisez un code dans l’app"
@@ -3395,6 +4733,12 @@
             "value" : "Le poisson rouge, le betta et le guppy sont redessinés à chaque stade et dans chaque couleur, et bien d’autres créatures ont aussi de nouveaux dessins."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le poisson rouge, le betta et le guppy sont redessinés à chaque stade et dans chaque couleur, et bien d’autres créatures ont aussi de nouveaux dessins."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3443,6 +4787,30 @@
             "value" : "Freshly drawn"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshly drawn"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshly drawn"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshly drawn"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshly drawn"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3450,6 +4818,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De nouveaux dessins"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "De nouveaux dessins"
@@ -3503,6 +4877,30 @@
             "value" : "Pixfin now speaks British, Canadian, Australian and New Zealand English, and Canadian French, each with its own spelling and usage."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin now speaks British, Canadian, Australian and New Zealand English, and Canadian French, each with its own spelling and usage."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin now speaks British, Canadian, Australian and New Zealand English, and Canadian French, each with its own spelling and usage."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin now speaks British, Canadian, Australian and New Zealand English, and Canadian French, each with its own spelling and usage."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin now speaks British, Canadian, Australian and New Zealand English, and Canadian French, each with its own spelling and usage."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3510,6 +4908,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin parle désormais l’anglais britannique, canadien, australien et néo-zélandais, ainsi que le français canadien, chacun avec son orthographe et ses usages."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin parle désormais l’anglais britannique, canadien, australien et néo-zélandais, ainsi que le français canadien, chacun avec son orthographe et ses usages."
@@ -3563,6 +4967,30 @@
             "value" : "Your own English or French"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own English or French"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own English or French"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own English or French"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own English or French"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3570,6 +4998,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre anglais ou votre français"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre anglais ou votre français"
@@ -3623,6 +5057,30 @@
             "value" : "A bell above the tank opens your reminder times, so you no longer have to go looking for them."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bell above the tank opens your reminder times, so you no longer have to go looking for them."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bell above the tank opens your reminder times, so you no longer have to go looking for them."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bell above the tank opens your reminder times, so you no longer have to go looking for them."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bell above the tank opens your reminder times, so you no longer have to go looking for them."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3630,6 +5088,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une cloche au-dessus de l’aquarium ouvre vos horaires de rappel : plus besoin d’aller les chercher."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une cloche au-dessus de l’aquarium ouvre vos horaires de rappel : plus besoin d’aller les chercher."
@@ -3683,6 +5147,30 @@
             "value" : "Reminders, one tap away"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders, one tap away"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders, one tap away"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders, one tap away"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders, one tap away"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3690,6 +5178,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels en un geste"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappels en un geste"
@@ -3743,6 +5237,30 @@
             "value" : "Closing the App Store sign-in sheet no longer reports a problem that never happened."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closing the App Store sign-in sheet no longer reports a problem that never happened."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closing the App Store sign-in sheet no longer reports a problem that never happened."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closing the App Store sign-in sheet no longer reports a problem that never happened."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closing the App Store sign-in sheet no longer reports a problem that never happened."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3750,6 +5268,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer la fenêtre de connexion à l’App Store ne signale plus un problème qui n’a jamais eu lieu."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer la fenêtre de connexion à l’App Store ne signale plus un problème qui n’a jamais eu lieu."
@@ -3839,6 +5363,12 @@
             "value" : "Annuler une restauration n’est pas une erreur"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler une restauration n’est pas une erreur"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3887,6 +5417,30 @@
             "value" : "The Amazon's river storm now slants its rain on the wind, breaks the surface where the drops land, and lights the water from above. With sound on, thunder follows each flash."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Amazon's river storm now slants its rain on the wind, breaks the surface where the drops land, and lights the water from above. With sound on, thunder follows each flash."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Amazon's river storm now slants its rain on the wind, breaks the surface where the drops land, and lights the water from above. With sound on, thunder follows each flash."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Amazon's river storm now slants its rain on the wind, breaks the surface where the drops land, and lights the water from above. With sound on, thunder follows each flash."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Amazon's river storm now slants its rain on the wind, breaks the surface where the drops land, and lights the water from above. With sound on, thunder follows each flash."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3894,6 +5448,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’Orage sur le fleuve, en Amazonie, incline désormais sa pluie sous le vent, brise la surface là où les gouttes tombent et éclaire l’eau par le dessus. Avec le son activé, le tonnerre suit chaque éclair."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’Orage sur le fleuve, en Amazonie, incline désormais sa pluie sous le vent, brise la surface là où les gouttes tombent et éclaire l’eau par le dessus. Avec le son activé, le tonnerre suit chaque éclair."
@@ -3947,6 +5507,30 @@
             "value" : "Storms you can feel"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storms you can feel"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storms you can feel"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storms you can feel"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storms you can feel"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3954,6 +5538,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des orages qui se font sentir"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Des orages qui se font sentir"
@@ -4007,6 +5597,30 @@
             "value" : "Satoyama walks a year through Japan's countryside ponds, and the Amazon River runs from flooded forest to blackwater night."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama walks a year through Japan's countryside ponds, and the Amazon River runs from flooded forest to blackwater night."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama walks a year through Japan's countryside ponds, and the Amazon River runs from flooded forest to blackwater night."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama walks a year through Japan's countryside ponds, and the Amazon River runs from flooded forest to blackwater night."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama walks a year through Japan's countryside ponds, and the Amazon River runs from flooded forest to blackwater night."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4014,6 +5628,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama traverse une année dans les étangs des campagnes japonaises, et l’Amazonie va de la Forêt inondée à la Nuit d’eaux noires."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Satoyama traverse une année dans les étangs des campagnes japonaises, et l’Amazonie va de la Forêt inondée à la Nuit d’eaux noires."
@@ -4067,6 +5687,30 @@
             "value" : "Two new worlds"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two new worlds"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two new worlds"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two new worlds"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two new worlds"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4074,6 +5718,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux nouveaux mondes"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deux nouveaux mondes"
@@ -4127,6 +5777,30 @@
             "value" : "Settings now has a Website row, and it opens the page in your own language without leaving the app."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now has a Website row, and it opens the page in your own language without leaving the app."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now has a Website row, and it opens the page in your own language without leaving the app."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now has a Website row, and it opens the page in your own language without leaving the app."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now has a Website row, and it opens the page in your own language without leaving the app."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4134,6 +5808,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les Réglages proposent désormais une option « Site web », qui ouvre la page dans votre langue sans quitter l’app."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les Réglages proposent désormais une option « Site web », qui ouvre la page dans votre langue sans quitter l’app."
@@ -4187,6 +5867,30 @@
             "value" : "Pixfin on the web"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin on the web"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin on the web"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin on the web"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin on the web"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4194,6 +5898,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin sur le web"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin sur le web"
@@ -4247,6 +5957,30 @@
             "value" : "Settings now opens on your own tank as the widget shows it, live. Tap it to see, in pictures, how to add it to your Home Screen or Lock Screen."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now opens on your own tank as the widget shows it, live. Tap it to see, in pictures, how to add it to your Home Screen or Lock Screen."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now opens on your own tank as the widget shows it, live. Tap it to see, in pictures, how to add it to your Home Screen or Lock Screen."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now opens on your own tank as the widget shows it, live. Tap it to see, in pictures, how to add it to your Home Screen or Lock Screen."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now opens on your own tank as the widget shows it, live. Tap it to see, in pictures, how to add it to your Home Screen or Lock Screen."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4254,6 +5988,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En haut des Réglages apparaît désormais votre propre aquarium, tel que le widget l’affiche, en direct. Touchez-le pour voir en images comment l’ajouter à l’écran d’accueil ou à l’écran verrouillé."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "En haut des Réglages apparaît désormais votre propre aquarium, tel que le widget l’affiche, en direct. Touchez-le pour voir en images comment l’ajouter à l’écran d’accueil ou à l’écran verrouillé."
@@ -4307,6 +6047,30 @@
             "value" : "Your widget, in Settings"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your widget, in Settings"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your widget, in Settings"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your widget, in Settings"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your widget, in Settings"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4314,6 +6078,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre widget dans les Réglages"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre widget dans les Réglages"
@@ -4367,6 +6137,30 @@
             "value" : "Share cards now draw the tank your creature actually grew up in, and a new card shows your whole roster at once."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share cards now draw the tank your creature actually grew up in, and a new card shows your whole roster at once."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share cards now draw the tank your creature actually grew up in, and a new card shows your whole roster at once."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share cards now draw the tank your creature actually grew up in, and a new card shows your whole roster at once."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share cards now draw the tank your creature actually grew up in, and a new card shows your whole roster at once."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4374,6 +6168,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cartes à partager représentent désormais l’aquarium où votre créature a réellement grandi, et une nouvelle carte montre toute votre collection d’un coup."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les cartes à partager représentent désormais l’aquarium où votre créature a réellement grandi, et une nouvelle carte montre toute votre collection d’un coup."
@@ -4427,6 +6227,30 @@
             "value" : "Share your tank's water"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share your tank's water"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share your tank's water"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share your tank's water"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share your tank's water"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4434,6 +6258,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagez l’eau de votre aquarium"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partagez l’eau de votre aquarium"
@@ -4487,6 +6317,30 @@
             "value" : "If Pixfin cannot read your steps, a note under the steps bar now says why the bar is sitting at zero."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Pixfin cannot read your steps, a note under the steps bar now says why the bar is sitting at zero."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Pixfin cannot read your steps, a note under the steps bar now says why the bar is sitting at zero."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Pixfin cannot read your steps, a note under the steps bar now says why the bar is sitting at zero."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Pixfin cannot read your steps, a note under the steps bar now says why the bar is sitting at zero."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4494,6 +6348,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si Pixfin ne peut pas lire vos pas, une note sous la barre de pas explique désormais pourquoi elle reste à zéro."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si Pixfin ne peut pas lire vos pas, une note sous la barre de pas explique désormais pourquoi elle reste à zéro."
@@ -4547,6 +6407,30 @@
             "value" : "The tank explains your steps"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tank explains your steps"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tank explains your steps"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tank explains your steps"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tank explains your steps"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4554,6 +6438,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aquarium explique vos pas"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’aquarium explique vos pas"
@@ -4607,6 +6497,30 @@
             "value" : "Come back to the app after a walk and it reads your steps straight away, then fills in the steps bar, stopping at each new stage while your creature grows."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come back to the app after a walk and it reads your steps straight away, then fills in the steps bar, stopping at each new stage while your creature grows."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come back to the app after a walk and it reads your steps straight away, then fills in the steps bar, stopping at each new stage while your creature grows."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come back to the app after a walk and it reads your steps straight away, then fills in the steps bar, stopping at each new stage while your creature grows."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come back to the app after a walk and it reads your steps straight away, then fills in the steps bar, stopping at each new stage while your creature grows."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4614,6 +6528,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenez dans l’app après une marche : elle lit vos pas aussitôt, puis remplit la barre de pas en s’arrêtant à chaque nouveau stade, le temps que votre créature grandisse."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revenez dans l’app après une marche : elle lit vos pas aussitôt, puis remplit la barre de pas en s’arrêtant à chaque nouveau stade, le temps que votre créature grandisse."
@@ -4667,6 +6587,30 @@
             "value" : "Watch your walk arrive"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch your walk arrive"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch your walk arrive"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch your walk arrive"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch your walk arrive"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4674,6 +6618,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regardez vos pas arriver"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regardez vos pas arriver"
@@ -4727,6 +6677,30 @@
             "value" : "Water logging is gone: your creature now grows from your steps alone, which Pixfin reads from Apple Health, so there is nothing to log by hand."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water logging is gone: your creature now grows from your steps alone, which Pixfin reads from Apple Health, so there is nothing to log by hand."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water logging is gone: your creature now grows from your steps alone, which Pixfin reads from Apple Health, so there is nothing to log by hand."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water logging is gone: your creature now grows from your steps alone, which Pixfin reads from Apple Health, so there is nothing to log by hand."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water logging is gone: your creature now grows from your steps alone, which Pixfin reads from Apple Health, so there is nothing to log by hand."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4734,6 +6708,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fini les verres d’eau à enregistrer : votre créature grandit désormais avec vos seuls pas, que Pixfin lit dans Apple Santé. Il n’y a plus rien à saisir à la main."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fini les verres d’eau à enregistrer : votre créature grandit désormais avec vos seuls pas, que Pixfin lit dans Apple Santé. Il n’y a plus rien à saisir à la main."
@@ -4787,6 +6767,30 @@
             "value" : "Steps are all it takes"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps are all it takes"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps are all it takes"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps are all it takes"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps are all it takes"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4794,6 +6798,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos pas suffisent"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos pas suffisent"
@@ -4842,6 +6852,30 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders now ask for a walk with your creature and say today's step goal, and none comes on a day you have already met it. Reminder times you had set carry over."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders now ask for a walk with your creature and say today's step goal, and none comes on a day you have already met it. Reminder times you had set carry over."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders now ask for a walk with your creature and say today's step goal, and none comes on a day you have already met it. Reminder times you had set carry over."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders now ask for a walk with your creature and say today's step goal, and none comes on a day you have already met it. Reminder times you had set carry over."
+          }
+        },
+        "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders now ask for a walk with your creature and say today's step goal, and none comes on a day you have already met it. Reminder times you had set carry over."
@@ -4913,6 +6947,30 @@
             "value" : "Walk reminders"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk reminders"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk reminders"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk reminders"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk reminders"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4920,6 +6978,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels de marche"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappels de marche"
@@ -4973,6 +7037,30 @@
             "value" : "Settings now keeps a record of everything Pixfin has added and fixed."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now keeps a record of everything Pixfin has added and fixed."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now keeps a record of everything Pixfin has added and fixed."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now keeps a record of everything Pixfin has added and fixed."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now keeps a record of everything Pixfin has added and fixed."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4980,6 +7068,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les Réglages conservent désormais la trace de tout ce que Pixfin a ajouté et corrigé."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les Réglages conservent désormais la trace de tout ce que Pixfin a ajouté et corrigé."
@@ -5033,6 +7127,30 @@
             "value" : "Update history"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update history"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update history"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update history"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update history"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5040,6 +7158,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historique des mises à jour"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Historique des mises à jour"
@@ -5093,6 +7217,30 @@
             "value" : "New"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5100,6 +7248,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau"
@@ -5153,6 +7307,30 @@
             "value" : "%1$@. %2$@. %3$@"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5160,6 +7338,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@. %2$@. %3$@"
@@ -5213,6 +7397,30 @@
             "value" : "Everything Pixfin has added and fixed, newest first."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything Pixfin has added and fixed, newest first."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything Pixfin has added and fixed, newest first."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything Pixfin has added and fixed, newest first."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything Pixfin has added and fixed, newest first."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5220,6 +7428,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que Pixfin a ajouté et corrigé, du plus récent au plus ancien."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout ce que Pixfin a ajouté et corrigé, du plus récent au plus ancien."
@@ -5273,6 +7487,30 @@
             "value" : "New"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5280,6 +7518,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveauté"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveauté"
@@ -5333,6 +7577,30 @@
             "value" : "Fixed"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5340,6 +7608,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Correction"
@@ -5393,6 +7667,30 @@
             "value" : "Improved"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improved"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improved"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improved"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improved"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5400,6 +7698,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amélioration"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amélioration"
@@ -5453,6 +7757,30 @@
             "value" : "What's New"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's New"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's New"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's New"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's New"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5460,6 +7788,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveautés"

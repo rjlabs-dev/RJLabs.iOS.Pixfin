@@ -93,6 +93,12 @@
             "value" : "Jour %lld"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +153,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %1$lld · %2$@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jour %1$lld · %2$@"
@@ -211,6 +223,12 @@
             "value" : "Votre aquarium et vos progrès du jour en un coup d’œil."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre aquarium et vos progrès du jour en un coup d’œil."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -270,6 +288,12 @@
             "value" : "Aquarium Pixfin"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquarium Pixfin"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -324,6 +348,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer un aquarium"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créer un aquarium"

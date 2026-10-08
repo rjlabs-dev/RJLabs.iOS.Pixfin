@@ -17,6 +17,30 @@
             "value": "Have a code? Redeem it"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Have a code? Redeem it"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Have a code? Redeem it"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Have a code? Redeem it"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Have a code? Redeem it"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -83,6 +107,30 @@
             "value": "Tap one to make it yours"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap one to make it yours"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap one to make it yours"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap one to make it yours"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap one to make it yours"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -90,6 +138,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez-en un pour l’adopter"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez-en un pour l’adopter"
@@ -179,6 +233,12 @@
             "value": "Achat annulé."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achat annulé."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -227,6 +287,30 @@
             "value": "Purchase couldn't be completed. Please try again."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase couldn't be completed. Please try again."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase couldn't be completed. Please try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase couldn't be completed. Please try again."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase couldn't be completed. Please try again."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -234,6 +318,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’achat n’a pas pu être finalisé. Veuillez réessayer."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "L’achat n’a pas pu être finalisé. Veuillez réessayer."
@@ -287,6 +377,30 @@
             "value": "Couldn't restore purchases. Please try again."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't restore purchases. Please try again."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't restore purchases. Please try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't restore purchases. Please try again."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't restore purchases. Please try again."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -294,6 +408,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de restaurer les achats. Veuillez réessayer."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Impossible de restaurer les achats. Veuillez réessayer."
@@ -347,6 +467,30 @@
             "value": "Privacy"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -354,6 +498,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Confidentialité"
@@ -407,6 +557,30 @@
             "value": "Redeem a code"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem a code"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem a code"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem a code"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem a code"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -414,6 +588,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser un code"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Utiliser un code"
@@ -467,6 +647,30 @@
             "value": "·"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -474,6 +678,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "·"
@@ -527,6 +737,30 @@
             "value": "Terms"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -534,6 +768,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Conditions"
@@ -587,6 +827,30 @@
             "value": "Back"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -594,6 +858,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Retour"
@@ -647,6 +917,30 @@
             "value": "Continue"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -654,6 +948,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Continuer"
@@ -707,6 +1007,30 @@
             "value": "Monthly Plan"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly Plan"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly Plan"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly Plan"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly Plan"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -714,6 +1038,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offre mensuelle"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Offre mensuelle"
@@ -767,6 +1097,30 @@
             "value": "%@/month"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/month"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/month"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/month"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/month"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -774,6 +1128,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mois"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "%@/mois"
@@ -827,6 +1187,30 @@
             "value": "%@ per month"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per month"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per month"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per month"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per month"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -834,6 +1218,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par mois"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ par mois"
@@ -887,6 +1277,30 @@
             "value": "%@/year"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/year"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/year"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/year"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/year"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -894,6 +1308,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/an"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "%@/an"
@@ -947,6 +1367,30 @@
             "value": "%@ per year"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per year"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per year"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per year"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per year"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -954,6 +1398,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par an"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ par an"
@@ -1007,6 +1457,30 @@
             "value": "12mo • %@"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12mo • %@"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12mo • %@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12mo • %@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12mo • %@"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1014,6 +1488,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 mois • %@"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "12 mois • %@"
@@ -1067,6 +1547,30 @@
             "value": "%@, billed every 12 months"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, billed every 12 months"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, billed every 12 months"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, billed every 12 months"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, billed every 12 months"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1074,6 +1578,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, facturé tous les 12 mois"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "%@, facturé tous les 12 mois"
@@ -1127,6 +1637,30 @@
             "value": "Most popular"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most popular"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most popular"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most popular"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most popular"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1134,6 +1668,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La plus populaire"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "La plus populaire"
@@ -1187,6 +1727,30 @@
             "value": "Yearly Plan"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly Plan"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly Plan"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly Plan"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly Plan"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1194,6 +1758,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offre annuelle"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Offre annuelle"
@@ -1253,6 +1823,12 @@
             "value": "Cancel any time"
           }
         },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel anytime"
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
@@ -1272,6 +1848,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résiliable à tout moment"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Résiliable à tout moment"
@@ -1325,6 +1907,30 @@
             "value": "Choose your\n%@"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your\n%@"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your\n%@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your\n%@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your\n%@"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1332,6 +1938,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez votre\n%@"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez votre\n%@"
@@ -1385,6 +1997,30 @@
             "value": "Pixfin Plan"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Plan"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Plan"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Plan"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Plan"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1392,6 +2028,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "offre Pixfin"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "offre Pixfin"
@@ -1445,6 +2087,30 @@
             "value": "Restore"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1452,6 +2118,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Restaurer"
@@ -1511,6 +2183,12 @@
             "value": "Any time"
           }
         },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anytime"
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
@@ -1530,6 +2208,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À tout moment"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "À tout moment"
@@ -1583,6 +2267,30 @@
             "value": "Billing starts"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billing starts"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billing starts"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billing starts"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billing starts"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1590,6 +2298,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Début de la facturation"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Début de la facturation"
@@ -1643,6 +2357,30 @@
             "value": "Cancel free until then"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel free until then"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel free until then"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel free until then"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel free until then"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1650,6 +2388,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résiliation gratuite jusque-là"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Résiliation gratuite jusque-là"
@@ -1703,6 +2447,30 @@
             "value": "Cancel in Settings"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel in Settings"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel in Settings"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel in Settings"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel in Settings"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1710,6 +2478,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résiliez dans Réglages"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Résiliez dans Réglages"
@@ -1763,6 +2537,30 @@
             "value": "In 6 days"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 6 days"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 6 days"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 6 days"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 6 days"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1770,6 +2568,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans 6 jours"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Dans 6 jours"
@@ -1823,6 +2627,30 @@
             "value": "In 7 days"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 7 days"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 7 days"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 7 days"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 7 days"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1830,6 +2658,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans 7 jours"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Dans 7 jours"
@@ -1883,6 +2717,30 @@
             "value": "Every month"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every month"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every month"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every month"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every month"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1890,6 +2748,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque mois"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Chaque mois"
@@ -1943,6 +2807,30 @@
             "value": "Every year"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every year"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every year"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every year"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every year"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1950,6 +2838,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque année"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Chaque année"
@@ -2003,6 +2897,30 @@
             "value": "Full access"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full access"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full access"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full access"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full access"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2010,6 +2928,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès complet"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Accès complet"
@@ -2063,6 +2987,30 @@
             "value": "In 5 days"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 5 days"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 5 days"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 5 days"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 5 days"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2070,6 +3018,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans 5 jours"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Dans 5 jours"
@@ -2123,6 +3077,30 @@
             "value": "We remind you"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We remind you"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We remind you"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We remind you"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We remind you"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2130,6 +3108,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On vous prévient"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "On vous prévient"
@@ -2183,6 +3167,30 @@
             "value": "Auto-renews"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-renews"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-renews"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-renews"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-renews"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2190,6 +3198,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renouvellement automatique"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Renouvellement automatique"
@@ -2243,6 +3257,30 @@
             "value": "Today"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2250,6 +3288,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Aujourd’hui"
@@ -2303,6 +3347,30 @@
             "value": "Couldn't load prices. Tap to retry"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load prices. Tap to retry"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load prices. Tap to retry"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load prices. Tap to retry"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load prices. Tap to retry"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2310,6 +3378,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les tarifs. Touchez pour réessayer"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Impossible de charger les tarifs. Touchez pour réessayer"
@@ -2363,6 +3437,30 @@
             "value": "Loading price"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading price"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading price"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading price"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading price"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2370,6 +3468,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement du tarif"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Chargement du tarif"
@@ -2423,6 +3527,30 @@
             "value": "No active purchases to restore."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active purchases to restore."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active purchases to restore."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active purchases to restore."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active purchases to restore."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2430,6 +3558,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun achat actif à restaurer."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Aucun achat actif à restaurer."
@@ -2483,6 +3617,30 @@
             "value": "Claim my offer"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claim my offer"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claim my offer"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claim my offer"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claim my offer"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2490,6 +3648,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profiter de l’offre"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Profiter de l’offre"
@@ -2543,6 +3707,30 @@
             "value": "%@ off"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ off"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ off"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ off"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ off"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2550,6 +3738,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "-%@"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "-%@"
@@ -2603,6 +3797,30 @@
             "value": "Special offer"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Special offer"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Special offer"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Special offer"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Special offer"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2610,6 +3828,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offre spéciale"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Offre spéciale"
@@ -2663,6 +3887,30 @@
             "value": "Forever"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forever"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forever"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forever"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forever"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2670,6 +3918,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À vie"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "À vie"
@@ -2723,6 +3977,30 @@
             "value": "Lowest price ever"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lowest price ever"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lowest price ever"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lowest price ever"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lowest price ever"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2730,6 +4008,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notre prix le plus bas"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Notre prix le plus bas"
@@ -2783,6 +4067,30 @@
             "value": "%1$@ a month instead of %2$@"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a month instead of %2$@"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a month instead of %2$@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a month instead of %2$@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a month instead of %2$@"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2790,6 +4098,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ par mois au lieu de %2$@"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ par mois au lieu de %2$@"
@@ -2843,6 +4157,30 @@
             "value": "%@ a year, renews automatically"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year, renews automatically"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year, renews automatically"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year, renews automatically"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year, renews automatically"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2850,6 +4188,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par an, renouvellement automatique"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ par an, renouvellement automatique"
@@ -2903,6 +4247,30 @@
             "value": "3 days free, then %@ a year"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 days free, then %@ a year"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 days free, then %@ a year"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 days free, then %@ a year"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 days free, then %@ a year"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2910,6 +4278,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 jours gratuits, puis %@ par an"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "3 jours gratuits, puis %@ par an"
@@ -2958,6 +4332,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who will you walk with?"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who will you walk with?"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who will you walk with?"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who will you walk with?"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Who will you walk with?"
@@ -3029,6 +4427,30 @@
             "value": "Keep walking with %1$@, or cancel in Settings before %2$@. Nothing is charged until then."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking with %1$@, or cancel in Settings before %2$@. Nothing is charged until then."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking with %1$@, or cancel in Settings before %2$@. Nothing is charged until then."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking with %1$@, or cancel in Settings before %2$@. Nothing is charged until then."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking with %1$@, or cancel in Settings before %2$@. Nothing is charged until then."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3036,6 +4458,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuez à marcher avec %1$@, ou résiliez dans Réglages avant %2$@. Rien n’est débité d’ici là."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Continuez à marcher avec %1$@, ou résiliez dans Réglages avant %2$@. Rien n’est débité d’ici là."
@@ -3089,6 +4517,30 @@
             "value": "Keep walking with your companion, or cancel in Settings before %@. Nothing is charged until then."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking with your companion, or cancel in Settings before %@. Nothing is charged until then."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking with your companion, or cancel in Settings before %@. Nothing is charged until then."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking with your companion, or cancel in Settings before %@. Nothing is charged until then."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking with your companion, or cancel in Settings before %@. Nothing is charged until then."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3096,6 +4548,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuez à marcher avec votre compagnon, ou résiliez dans Réglages avant %@. Rien n’est débité d’ici là."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Continuez à marcher avec votre compagnon, ou résiliez dans Réglages avant %@. Rien n’est débité d’ici là."
@@ -3149,6 +4607,30 @@
             "value": "Your free week ends in 2 days"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free week ends in 2 days"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free week ends in 2 days"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free week ends in 2 days"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free week ends in 2 days"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3156,6 +4638,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre semaine gratuite se termine dans 2 jours"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre semaine gratuite se termine dans 2 jours"
@@ -3209,6 +4697,30 @@
             "value": "Your free trial ends in 2 days"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free trial ends in 2 days"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free trial ends in 2 days"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free trial ends in 2 days"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free trial ends in 2 days"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3216,6 +4728,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre essai gratuit se termine dans 2 jours"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre essai gratuit se termine dans 2 jours"
@@ -3269,6 +4787,30 @@
             "value": "Every creature you raise stays in your Gallery. %lld species to collect."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every creature you raise stays in your Gallery. %lld species to collect."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every creature you raise stays in your Gallery. %lld species to collect."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every creature you raise stays in your Gallery. %lld species to collect."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every creature you raise stays in your Gallery. %lld species to collect."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3276,6 +4818,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque créature que vous élevez reste dans votre Galerie. %lld espèces à collectionner."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Chaque créature que vous élevez reste dans votre Galerie. %lld espèces à collectionner."
@@ -3329,6 +4877,30 @@
             "value": "A collection to keep"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A collection to keep"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A collection to keep"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A collection to keep"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A collection to keep"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3336,6 +4908,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une collection à garder"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Une collection à garder"
@@ -3389,6 +4967,30 @@
             "value": "See %@ and today’s walk on your Home Screen and Apple Watch."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See %@ and today’s walk on your Home Screen and Apple Watch."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See %@ and today’s walk on your Home Screen and Apple Watch."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See %@ and today’s walk on your Home Screen and Apple Watch."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See %@ and today’s walk on your Home Screen and Apple Watch."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3396,6 +4998,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrouvez %@ et votre marche du jour sur votre écran d’accueil et votre Apple Watch."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Retrouvez %@ et votre marche du jour sur votre écran d’accueil et votre Apple Watch."
@@ -3449,6 +5057,30 @@
             "value": "See your companion and today’s walk on your Home Screen and Apple Watch."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See your companion and today’s walk on your Home Screen and Apple Watch."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See your companion and today’s walk on your Home Screen and Apple Watch."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See your companion and today’s walk on your Home Screen and Apple Watch."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See your companion and today’s walk on your Home Screen and Apple Watch."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3456,6 +5088,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrouvez votre compagnon et votre marche du jour sur votre écran d’accueil et votre Apple Watch."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Retrouvez votre compagnon et votre marche du jour sur votre écran d’accueil et votre Apple Watch."
@@ -3509,6 +5147,30 @@
             "value": "Always in sight"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always in sight"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always in sight"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always in sight"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always in sight"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3516,6 +5178,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours sous les yeux"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Toujours sous les yeux"
@@ -3569,6 +5237,30 @@
             "value": "At your pace, it grows up %@."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At your pace, it grows up %@."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At your pace, it grows up %@."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At your pace, it grows up %@."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At your pace, it grows up %@."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3576,6 +5268,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À votre rythme, votre compagnon devient adulte %@."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "À votre rythme, votre compagnon devient adulte %@."
@@ -3629,6 +5327,30 @@
             "value": "It grows up a stage at a time, as you walk."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It grows up a stage at a time, as you walk."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It grows up a stage at a time, as you walk."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It grows up a stage at a time, as you walk."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It grows up a stage at a time, as you walk."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3636,6 +5358,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compagnon grandit étape par étape, au fil de vos pas."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre compagnon grandit étape par étape, au fil de vos pas."
@@ -3713,6 +5441,78 @@
             }
           }
         },
+        "en-AU": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld days"
+                }
+              }
+            }
+          }
+        },
+        "en-CA": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld days"
+                }
+              }
+            }
+          }
+        },
+        "en-GB": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld days"
+                }
+              }
+            }
+          }
+        },
+        "en-NZ": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld days"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "variations": {
             "plural": {
@@ -3732,6 +5532,24 @@
           }
         },
         "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld jour environ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld jours environ"
+                }
+              }
+            }
+          }
+        },
+        "fr-CA": {
           "variations": {
             "plural": {
               "one": {
@@ -3821,6 +5639,30 @@
             "value": "Every step grows %@"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step grows %@"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step grows %@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step grows %@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step grows %@"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3828,6 +5670,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque pas fait grandir %@"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Chaque pas fait grandir %@"
@@ -3881,6 +5729,30 @@
             "value": "Every step grows your companion"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step grows your companion"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step grows your companion"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step grows your companion"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step grows your companion"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3888,6 +5760,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque pas fait grandir votre compagnon"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Chaque pas fait grandir votre compagnon"
@@ -3941,6 +5819,30 @@
             "value": "Walk with %1$@ and reach %2$@"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk with %1$@ and reach %2$@"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk with %1$@ and reach %2$@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk with %1$@ and reach %2$@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk with %1$@ and reach %2$@"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3948,6 +5850,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marchez avec %1$@ et atteignez %2$@"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Marchez avec %1$@ et atteignez %2$@"
@@ -4001,6 +5909,30 @@
             "value": "Walk your way to %@"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk your way to %@"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk your way to %@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk your way to %@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk your way to %@"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4008,6 +5940,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marchez jusqu’à %@"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Marchez jusqu’à %@"
@@ -4061,6 +5999,30 @@
             "value": "Walk with %1$@ and stay above %2$@"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk with %1$@ and stay above %2$@"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk with %1$@ and stay above %2$@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk with %1$@ and stay above %2$@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk with %1$@ and stay above %2$@"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4068,6 +6030,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marchez avec %1$@ et restez au-dessus de %2$@"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Marchez avec %1$@ et restez au-dessus de %2$@"
@@ -4121,6 +6089,30 @@
             "value": "Stay above %@"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay above %@"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay above %@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay above %@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay above %@"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4128,6 +6120,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restez au-dessus de %@"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Restez au-dessus de %@"
@@ -4181,6 +6179,30 @@
             "value": "Every day"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every day"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every day"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every day"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every day"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4188,6 +6210,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque jour"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Chaque jour"
@@ -4241,6 +6269,30 @@
             "value": "Your plan"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4248,6 +6300,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre plan"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre plan"
@@ -4325,6 +6383,78 @@
             }
           }
         },
+        "en-AU": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In about %lld week"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In about %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "en-CA": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In about %lld week"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In about %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "en-GB": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In about %lld week"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In about %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "en-NZ": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In about %lld week"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In about %lld weeks"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "variations": {
             "plural": {
@@ -4344,6 +6474,24 @@
           }
         },
         "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dans %lld semaine environ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dans %lld semaines environ"
+                }
+              }
+            }
+          }
+        },
+        "fr-CA": {
           "variations": {
             "plural": {
               "one": {
@@ -4451,6 +6599,30 @@
             "value": "15 studies of 47,471 adults · The Lancet Public Health, 2022"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 studies of 47,471 adults · The Lancet Public Health, 2022"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 studies of 47,471 adults · The Lancet Public Health, 2022"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 studies of 47,471 adults · The Lancet Public Health, 2022"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 studies of 47,471 adults · The Lancet Public Health, 2022"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4458,6 +6630,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 études portant sur 47 471 adultes · The Lancet Public Health, 2022"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "15 études portant sur 47 471 adultes · The Lancet Public Health, 2022"
@@ -4511,6 +6689,30 @@
             "value": "A target backed by research"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A target backed by research"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A target backed by research"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A target backed by research"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A target backed by research"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4518,6 +6720,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un objectif fondé sur la recherche"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Un objectif fondé sur la recherche"
@@ -4571,6 +6779,30 @@
             "value": "Day one"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day one"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day one"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day one"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day one"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4578,6 +6810,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premier jour"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Premier jour"
@@ -4631,6 +6869,30 @@
             "value": "Your start"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your start"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your start"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your start"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your start"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4638,6 +6900,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point de départ"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Point de départ"
@@ -4691,6 +6959,30 @@
             "value": "steps a day"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "steps a day"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "steps a day"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "steps a day"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "steps a day"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4698,6 +6990,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pas par jour"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "pas par jour"
@@ -4751,6 +7049,30 @@
             "value": "Last %lld days"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last %lld days"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last %lld days"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last %lld days"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last %lld days"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4758,6 +7080,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld derniers jours"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld derniers jours"
@@ -4811,6 +7139,30 @@
             "value": "Your week"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4818,6 +7170,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre semaine"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre semaine"

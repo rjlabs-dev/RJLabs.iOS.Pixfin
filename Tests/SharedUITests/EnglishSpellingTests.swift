@@ -4,8 +4,9 @@ import Testing
 @testable import SharedUI
 
 /// The `en` catalog is American English, and `en-GB`, `en-NZ`, `en-AU` and
-/// `en-CA` override only the strings whose spelling differs, falling back to
-/// `en` for everything else. New Zealand is the British spelling outright;
+/// `en-CA` are complete copies of it with the strings whose spelling differs
+/// changed (`RegionalCatalogFallbackTests` has why they cannot be partial).
+/// New Zealand is the British spelling outright;
 /// Australian is the British spelling but "program";
 /// Canadian takes the British -our, -re and -ll but keeps the American -ize
 /// and "program".

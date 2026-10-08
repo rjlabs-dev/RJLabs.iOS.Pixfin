@@ -17,6 +17,30 @@
             "value": "Touch and hold an empty area on your Home Screen until the apps start to jiggle."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold an empty area on your Home Screen until the apps start to jiggle."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold an empty area on your Home Screen until the apps start to jiggle."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold an empty area on your Home Screen until the apps start to jiggle."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold an empty area on your Home Screen until the apps start to jiggle."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -24,6 +48,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez une zone vide de votre écran d’accueil et maintenez le doigt jusqu’à ce que les apps se mettent à bouger."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez une zone vide de votre écran d’accueil et maintenez le doigt jusqu’à ce que les apps se mettent à bouger."
@@ -77,6 +107,30 @@
             "value": "Tap the paintbrush in the top-left corner, then choose Add Widget."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the paintbrush in the top-left corner, then choose Add Widget."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the paintbrush in the top-left corner, then choose Add Widget."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the paintbrush in the top-left corner, then choose Add Widget."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the paintbrush in the top-left corner, then choose Add Widget."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -84,6 +138,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez le pinceau dans le coin supérieur gauche, puis choisissez « Ajouter un widget »."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez le pinceau dans le coin supérieur gauche, puis choisissez « Ajouter un widget »."
@@ -137,6 +197,30 @@
             "value": "Search for Pixfin, then tap it in the results."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for Pixfin, then tap it in the results."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for Pixfin, then tap it in the results."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for Pixfin, then tap it in the results."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for Pixfin, then tap it in the results."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -144,6 +228,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherchez Pixfin, puis touchez le résultat."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Recherchez Pixfin, puis touchez le résultat."
@@ -197,6 +287,30 @@
             "value": "Tap Pixfin in the list on the left."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Pixfin in the list on the left."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Pixfin in the list on the left."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Pixfin in the list on the left."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Pixfin in the list on the left."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -204,6 +318,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez Pixfin dans la liste à gauche."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez Pixfin dans la liste à gauche."
@@ -257,6 +377,30 @@
             "value": "Swipe to pick a widget size, then tap Add Widget."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe to pick a widget size, then tap Add Widget."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe to pick a widget size, then tap Add Widget."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe to pick a widget size, then tap Add Widget."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe to pick a widget size, then tap Add Widget."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -264,6 +408,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balayez pour choisir une taille de widget, puis touchez « Ajouter un widget »."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Balayez pour choisir une taille de widget, puis touchez « Ajouter un widget »."
@@ -323,6 +473,12 @@
             "value": "Tap the tick in the top-right corner to finish."
           }
         },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the checkmark in the top-right corner to finish."
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
@@ -342,6 +498,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez la coche dans le coin supérieur droit pour terminer."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez la coche dans le coin supérieur droit pour terminer."
@@ -401,6 +563,12 @@
             "value": "Touch and hold an empty area on your Lock Screen until Customise appears."
           }
         },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold an empty area on your Lock Screen until Customize appears."
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
@@ -420,6 +588,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez une zone vide de votre écran verrouillé et maintenez le doigt jusqu’à ce que « Personnaliser » apparaisse."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez une zone vide de votre écran verrouillé et maintenez le doigt jusqu’à ce que « Personnaliser » apparaisse."
@@ -479,6 +653,12 @@
             "value": "Tap Customise at the bottom of the screen."
           }
         },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Customize at the bottom of the screen."
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
@@ -498,6 +678,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez « Personnaliser » en bas de l’écran."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez « Personnaliser » en bas de l’écran."
@@ -551,6 +737,30 @@
             "value": "Tap Add Widgets under the time."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Add Widgets under the time."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Add Widgets under the time."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Add Widgets under the time."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Add Widgets under the time."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -558,6 +768,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez « Ajouter des widgets » sous l’heure."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez « Ajouter des widgets » sous l’heure."
@@ -611,6 +827,30 @@
             "value": "Tap Add Widgets near the bottom of the screen."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Add Widgets near the bottom of the screen."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Add Widgets near the bottom of the screen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Add Widgets near the bottom of the screen."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Add Widgets near the bottom of the screen."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -618,6 +858,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez « Ajouter des widgets » en bas de l’écran."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez « Ajouter des widgets » en bas de l’écran."
@@ -671,6 +917,30 @@
             "value": "Scroll down to Pixfin and tap it."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down to Pixfin and tap it."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down to Pixfin and tap it."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down to Pixfin and tap it."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down to Pixfin and tap it."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -678,6 +948,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites défiler vers le bas jusqu’à Pixfin, puis touchez-le."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Faites défiler vers le bas jusqu’à Pixfin, puis touchez-le."
@@ -731,6 +1007,30 @@
             "value": "Tap Pixfin in the list on the left."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Pixfin in the list on the left."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Pixfin in the list on the left."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Pixfin in the list on the left."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Pixfin in the list on the left."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -738,6 +1038,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez Pixfin dans la liste à gauche."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez Pixfin dans la liste à gauche."
@@ -791,6 +1097,30 @@
             "value": "Tap one of Pixfin's widgets to add it."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap one of Pixfin's widgets to add it."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap one of Pixfin's widgets to add it."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap one of Pixfin's widgets to add it."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap one of Pixfin's widgets to add it."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -798,6 +1128,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez l’un des widgets de Pixfin pour l’ajouter."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Touchez l’un des widgets de Pixfin pour l’ajouter."
@@ -851,6 +1187,30 @@
             "value": "Close the widget lists, then tap Done in the top-right corner."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget lists, then tap Done in the top-right corner."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget lists, then tap Done in the top-right corner."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget lists, then tap Done in the top-right corner."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget lists, then tap Done in the top-right corner."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -858,6 +1218,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermez les listes de widgets, puis touchez « OK » dans le coin supérieur droit."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Fermez les listes de widgets, puis touchez « OK » dans le coin supérieur droit."
@@ -911,6 +1277,30 @@
             "value": "Close the widget list, then tap Done in the top-right corner."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget list, then tap Done in the top-right corner."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget list, then tap Done in the top-right corner."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget list, then tap Done in the top-right corner."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget list, then tap Done in the top-right corner."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -918,6 +1308,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermez la liste de widgets, puis touchez « OK » dans le coin supérieur droit."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Fermez la liste de widgets, puis touchez « OK » dans le coin supérieur droit."
@@ -971,6 +1367,30 @@
             "value": "Add Widget"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Widget"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Widget"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Widget"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Widget"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -978,6 +1398,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un widget"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter un widget"
@@ -1037,6 +1463,12 @@
             "value": "Customise"
           }
         },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customize"
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
@@ -1056,6 +1488,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnaliser"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Personnaliser"
@@ -1109,6 +1547,30 @@
             "value": "Edit Pages"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Pages"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Pages"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Pages"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Pages"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1116,6 +1578,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier les pages"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Modifier les pages"
@@ -1169,6 +1637,30 @@
             "value": "Edit Wallpaper"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Wallpaper"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Wallpaper"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Wallpaper"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Wallpaper"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1176,6 +1668,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le fond d’écran"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Modifier le fond d’écran"
@@ -1217,16 +1715,40 @@
       "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Add Widgets, the words in the empty box under the clock that opens the list of apps with Lock Screen widgets, beside a + in a circle, and the one the step taps. The picture shows them in capitals. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets hinzufügen"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Add Widgets"
           }
         },
-        "de": {
+        "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "Widgets hinzufügen"
+            "value": "Add Widgets"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Widgets"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Widgets"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Widgets"
           }
         },
         "es": {
@@ -1241,22 +1763,28 @@
             "value": "Ajouter des widgets"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter des widgets"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Aggiungi widget"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicionar Widgets"
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "ウィジェットを追加"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar Widgets"
           }
         },
         "zh-Hans": {
@@ -1277,16 +1805,40 @@
       "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Cancel, the small button at the top left that leaves the editor without saving. It is narrow, which is why iOS abbreviates it in some languages. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbr."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cancel"
           }
         },
-        "de": {
+        "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abbr."
+            "value": "Cancel"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
           }
         },
         "es": {
@@ -1301,22 +1853,28 @@
             "value": "Annuler"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Annulla"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar"
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "キャンセル"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
           }
         },
         "zh-Hans": {
@@ -1349,6 +1907,30 @@
             "value": "Collections"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collections"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collections"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collections"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collections"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1356,6 +1938,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collections"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Collections"
@@ -1415,6 +2003,12 @@
             "value": "Customise"
           }
         },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customize"
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
@@ -1434,6 +2028,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnaliser"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Personnaliser"
@@ -1475,16 +2075,40 @@
       "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of the Lock Screen's editor, which Customize opens: Done, the small button at the top right that saves the Lock Screen and leaves the editor. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Done"
           }
         },
-        "de": {
+        "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fertig"
+            "value": "Done"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
           }
         },
         "es": {
@@ -1499,22 +2123,28 @@
             "value": "OK"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Fine"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "完了"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         },
         "zh-Hans": {
@@ -1542,6 +2172,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Focus"
@@ -1601,16 +2255,40 @@
       "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. Its picture of Pixfin's own sheet in the Lock Screen's widget gallery, which tapping Pixfin in the list of apps opens: the line under the widgets that says how to add one. Exactly as iOS shows it in your language, so use the system's own wording rather than a translation of the English.",
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe oder ziehe, um ein Widget hinzuzufügen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Tap or drag to add widget."
           }
         },
-        "de": {
+        "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe oder ziehe, um ein Widget hinzuzufügen."
+            "value": "Tap or drag to add widget."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap or drag to add widget."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap or drag to add widget."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap or drag to add widget."
           }
         },
         "es": {
@@ -1637,16 +2315,16 @@
             "value": "Tocca o trascina per aggiungere un widget."
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toque ou arraste para adicionar um widget."
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "ウィジェットを追加するには、タップまたはドラッグします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque ou arraste para adicionar um widget."
           }
         },
         "zh-Hans": {
@@ -1679,6 +2357,30 @@
             "value": "Other"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1686,6 +2388,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Autre"
@@ -1739,6 +2447,30 @@
             "value": "Search Widgets"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Widgets"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Widgets"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Widgets"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Widgets"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1746,6 +2478,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher des widgets"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher des widgets"
@@ -1799,6 +2537,30 @@
             "value": "Suggestions"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1806,6 +2568,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Suggestions"
@@ -1859,6 +2627,30 @@
             "value": "Watch"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1866,6 +2658,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Watch"
@@ -1919,6 +2717,30 @@
             "value": "Apps"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1926,6 +2748,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Apps"
@@ -1979,6 +2807,30 @@
             "value": "Available Apps"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available Apps"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available Apps"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available Apps"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available Apps"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1986,6 +2838,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps disponibles"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Apps disponibles"
@@ -2039,6 +2897,30 @@
             "value": "Discover"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2046,6 +2928,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Découvrir"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Découvrir"
@@ -2094,6 +2982,30 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face Gallery"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face Gallery"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face Gallery"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face Gallery"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Face Gallery"
@@ -2165,6 +3077,30 @@
             "value": "INSTALL"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALL"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALL"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALL"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALL"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2172,6 +3108,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSTALLER"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "INSTALLER"
@@ -2225,6 +3167,30 @@
             "value": "My Watch"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Watch"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Watch"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Watch"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Watch"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2232,6 +3198,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma montre"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Ma montre"
@@ -2285,6 +3257,30 @@
             "value": "Home Screen"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Screen"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Screen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Screen"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Screen"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2292,6 +3288,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran d’accueil"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Écran d’accueil"
@@ -2345,6 +3347,30 @@
             "value": "Lock Screen"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock Screen"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock Screen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock Screen"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock Screen"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2352,6 +3378,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran verrouillé"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Écran verrouillé"
@@ -2405,6 +3437,30 @@
             "value": "Apple Watch"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2412,6 +3468,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Apple Watch"
@@ -2465,6 +3527,30 @@
             "value": "Add a Pixfin widget"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a Pixfin widget"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a Pixfin widget"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a Pixfin widget"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a Pixfin widget"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2472,6 +3558,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un widget Pixfin"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter un widget Pixfin"
@@ -2525,6 +3617,30 @@
             "value": "Take Pixfin with you"
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take Pixfin with you"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take Pixfin with you"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take Pixfin with you"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take Pixfin with you"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2532,6 +3648,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emportez Pixfin avec vous"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Emportez Pixfin avec vous"
@@ -2585,6 +3707,30 @@
             "value": "If Pixfin isn't on your Apple Watch yet, open the Watch app on your iPhone."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If Pixfin isn't on your Apple Watch yet, open the Watch app on your iPhone."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If Pixfin isn't on your Apple Watch yet, open the Watch app on your iPhone."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If Pixfin isn't on your Apple Watch yet, open the Watch app on your iPhone."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If Pixfin isn't on your Apple Watch yet, open the Watch app on your iPhone."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2592,6 +3738,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si Pixfin n’est pas encore sur votre Apple Watch, ouvrez l’app Watch sur votre iPhone."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Si Pixfin n’est pas encore sur votre Apple Watch, ouvrez l’app Watch sur votre iPhone."
@@ -2645,6 +3797,30 @@
             "value": "In My Watch, scroll to the bottom and tap Apps."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In My Watch, scroll to the bottom and tap Apps."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In My Watch, scroll to the bottom and tap Apps."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In My Watch, scroll to the bottom and tap Apps."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In My Watch, scroll to the bottom and tap Apps."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2652,6 +3828,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans « Ma montre », faites défiler jusqu’en bas, puis touchez « Apps »."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Dans « Ma montre », faites défiler jusqu’en bas, puis touchez « Apps »."
@@ -2705,6 +3887,30 @@
             "value": "Scroll down to Available Apps and tap Install next to Pixfin."
           }
         },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down to Available Apps and tap Install next to Pixfin."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down to Available Apps and tap Install next to Pixfin."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down to Available Apps and tap Install next to Pixfin."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down to Available Apps and tap Install next to Pixfin."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2712,6 +3918,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites défiler jusqu’à « Apps disponibles », puis touchez « Installer » à côté de Pixfin."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Faites défiler jusqu’à « Apps disponibles », puis touchez « Installer » à côté de Pixfin."
