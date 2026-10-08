@@ -551,6 +551,7 @@
 				"en-AU",
 				"en-CA",
 				"en-GB",
+				"en-NZ",
 				Base,
 				de,
 				es,

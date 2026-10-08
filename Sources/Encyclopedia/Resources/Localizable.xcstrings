@@ -454,6 +454,12 @@
             "value": "Behaviour"
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behaviour"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1553,6 +1559,12 @@
             "value": "A variety differs only in colour and pattern. Size, habitat and behaviour are the species'."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A variety differs only in colour and pattern. Size, habitat and behaviour are the species'."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1686,6 +1698,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're raising a different species right now. Colours are changed on the tank you have."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "You're raising a different species right now. Colours are changed on the tank you have."
@@ -2308,6 +2326,12 @@
             "value": "The freshwater angelfish belongs to the genus Pterophyllum and, despite the name, is a true cichlid rather than a relative of the saltwater angelfishes. Its tall, disc-shaped body and trailing dorsal and anal fins give it the elegant, kite-like silhouette that has made it an aquarium favourite for over a century.\n\nDecades of breeding have produced many domestic strains - silver, marble, koi, and long-finned \"veil\" forms among them. Angelfish are intelligent and become tame enough to recognise feeding time, but they are also semi-aggressive cichlids that guard territory and will eat tankmates small enough to fit in their mouths."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The freshwater angelfish belongs to the genus Pterophyllum and, despite the name, is a true cichlid rather than a relative of the saltwater angelfishes. Its tall, disc-shaped body and trailing dorsal and anal fins give it the elegant, kite-like silhouette that has made it an aquarium favourite for over a century.\n\nDecades of breeding have produced many domestic strains - silver, marble, koi, and long-finned \"veil\" forms among them. Angelfish are intelligent and become tame enough to recognise feeding time, but they are also semi-aggressive cichlids that guard territory and will eat tankmates small enough to fit in their mouths."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -2504,6 +2528,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The dark vertical bars are not fixed. An angelfish can fade them almost away or deepen them within seconds, signalling stress, dominance, or readiness to spawn."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "The dark vertical bars are not fixed. An angelfish can fade them almost away or deepen them within seconds, signalling stress, dominance, or readiness to spawn."
@@ -3663,6 +3693,12 @@
             "value": "The arapaima is one of the largest freshwater fish alive, and it breathes air. Its swim bladder is lined with lung-like tissue, which lets it live in warm, oxygen-poor water that would suffocate other fish - at the cost of having to surface. Its scales are built in layers and are tough enough that piranhas struggle with them; materials researchers have studied them as a model for body armour.\n\nThe parental care is the strangest thing about it. The young stay in a dense cloud directly above the father's head, feeding on a white secretion released from glands in his skull. It nourishes them and holds the shoal together at the same time. Arapaima are heavily fished; in much of Brazil what keeps them going now is catch quotas set by the river communities themselves."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The arapaima is one of the largest freshwater fish alive, and it breathes air. Its swim bladder is lined with lung-like tissue, which lets it live in warm, oxygen-poor water that would suffocate other fish - at the cost of having to surface. Its scales are built in layers and are tough enough that piranhas struggle with them; materials researchers have studied them as a model for body armour.\n\nThe parental care is the strangest thing about it. The young stay in a dense cloud directly above the father's head, feeding on a white secretion released from glands in his skull. It nourishes them and holds the shoal together at the same time. Arapaima are heavily fished; in much of Brazil what keeps them going now is catch quotas set by the river communities themselves."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -3862,6 +3898,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its layered scales resist piranha bites, and materials researchers have studied them as a model for body armour."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Its layered scales resist piranha bites, and materials researchers have studied them as a model for body armour."
@@ -4371,6 +4413,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Known scientifically as Betta splendens, the Siamese fighting fish is prized for the male's billowing fins and saturated colours, which range across red, blue, turquoise, and metallic copper. Males are intensely territorial - two will flare their gills and spar on sight - which is how the fish earned both its common name and a long history in Southeast Asian fish-fighting traditions.\n\nGenerations of selective breeding have produced an array of tail types, from the broad halfmoon to the spiky crowntail and the trailing veiltail. Colour and pattern were bred just as hard and carry names of their own: a betta may be anything from cream to near-black, and plain, banded or patched. Males build floating \"bubble nests\" of saliva-coated air pockets to hold their eggs, and most kept bettas live two to four years."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Known scientifically as Betta splendens, the Siamese fighting fish is prized for the male's billowing fins and saturated colours, which range across red, blue, turquoise, and metallic copper. Males are intensely territorial - two will flare their gills and spar on sight - which is how the fish earned both its common name and a long history in Southeast Asian fish-fighting traditions.\n\nGenerations of selective breeding have produced an array of tail types, from the broad halfmoon to the spiky crowntail and the trailing veiltail. Colour and pattern were bred just as hard and carry names of their own: a betta may be anything from cream to near-black, and plain, banded or patched. Males build floating \"bubble nests\" of saliva-coated air pockets to hold their eggs, and most kept bettas live two to four years."
@@ -5057,6 +5105,12 @@
             "value": "The black-tipped fins are the whole field mark: a dark blot on the end of each one, sharpest on the first dorsal, with a pale band beneath it that makes the tip look painted on. This is Carcharhinus melanopterus, the blacktip reef shark, which is not the blacktip shark of the open Atlantic even though the two names have nearly converged.\n\nIt is a homebody. Tagged blacktips stay on a few square kilometres of reef for years at a time, which for a shark is unusual enough that it took a while to believe. A few have gone much further: the species crossed into the Mediterranean under its own power, up through the Suez Canal from the Red Sea."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The black-tipped fins are the whole field mark: a dark blot on the end of each one, sharpest on the first dorsal, with a pale band beneath it that makes the tip look painted on. This is Carcharhinus melanopterus, the blacktip reef shark, which is not the blacktip shark of the open Atlantic even though the two names have nearly converged.\n\nIt is a homebody. Tagged blacktips stay on a few square kilometres of reef for years at a time, which for a shark is unusual enough that it took a while to believe. A few have gone much further: the species crossed into the Mediterranean under its own power, up through the Suez Canal from the Red Sea."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -5190,6 +5244,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most sharks range widely. This one keeps a home patch of a couple of square kilometres and stays on it for years, so the shark over a given reef flat is very often the same individual."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Most sharks range widely. This one keeps a home patch of a couple of square kilometres and stays on it for years, so the shark over a given reef flat is very often the same individual."
@@ -5993,6 +6053,12 @@
             "value": "Psychrolutids nest on rocky outcrops on the seafloor, in clutches that can run to a hundred thousand pale pink eggs. In the best-studied relative it is the male who stays, fanning the pile with his fins to keep it oxygenated and driving off whatever comes near. The nests sit in loose colonies, several within a few metres of each other."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Psychrolutids nest on rocky outcrops on the seafloor, in clutches that can run to a hundred thousand pale pink eggs. In the best-studied relative it is the male who stays, fanning the pile with his fins to keep it oxygenated and driving off whatever comes near. The nests sit in loose colonies, several within a few metres of each other."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -6424,6 +6490,12 @@
             "value": "Paracanthurus hepatus - variously called the regal, palette, or hippo tang - is instantly recognisable for its deep royal-blue body, bold black \"palette\" marking, and bright yellow tail. Its fame grew enormously after the character Dory brought the species to a wide audience.\n\nAs a reef herbivore it plays an important ecological role, keeping fast-growing algae in check so the reef is not overgrown. The blue tang is notoriously hard to breed in captivity, so most aquarium fish are still collected from the wild - a pressure that has pushed hobbyists and scientists to develop the first captive-bred stock."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paracanthurus hepatus - variously called the regal, palette, or hippo tang - is instantly recognisable for its deep royal-blue body, bold black \"palette\" marking, and bright yellow tail. Its fame grew enormously after the character Dory brought the species to a wide audience.\n\nAs a reef herbivore it plays an important ecological role, keeping fast-growing algae in check so the reef is not overgrown. The blue tang is notoriously hard to breed in captivity, so most aquarium fish are still collected from the wild - a pressure that has pushed hobbyists and scientists to develop the first captive-bred stock."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -6561,6 +6633,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A retractable spine near the tail can flick out like a switchblade for defence."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "A retractable spine near the tail can flick out like a switchblade for defence."
@@ -7111,6 +7189,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clownfish - also called anemonefish - are a group of around thirty small, boldly marked reef fish, the best known being the orange-and-white ocellaris popularised by film. Hardy and slow to roam, they are one of the most recognisable and beginner-friendly saltwater aquarium fish.\n\nTheir famous partnership with anemones is a true mutualism: the anemone's stinging tentacles shelter the clownfish from predators, while the clownfish drives off anemone-eating fish, cleans away parasites, and drops scraps of food its host can absorb. A clownfish rarely strays more than a metre from the anemone it calls home."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Clownfish - also called anemonefish - are a group of around thirty small, boldly marked reef fish, the best known being the orange-and-white ocellaris popularised by film. Hardy and slow to roam, they are one of the most recognisable and beginner-friendly saltwater aquarium fish.\n\nTheir famous partnership with anemones is a true mutualism: the anemone's stinging tentacles shelter the clownfish from predators, while the clownfish drives off anemone-eating fish, cleans away parasites, and drops scraps of food its host can absorb. A clownfish rarely strays more than a metre from the anemone it calls home."
@@ -8727,6 +8811,12 @@
             "value": "Because it cannot recolonise from the ocean, a stream that loses its crabs does not get them back on its own."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Because it cannot recolonise from the ocean, a stream that loses its crabs does not get them back on its own."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -9094,6 +9184,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adults fly and flash for about two weeks in early summer, often synchronising along a stream."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Adults fly and flash for about two weeks in early summer, often synchronising along a stream."
@@ -9855,6 +9951,12 @@
             "value": "One of the largest amphibians on earth, reaching a metre and a half and living for decades in cold, fast Japanese rivers. It breathes almost entirely through its skin - the loose wrinkled folds along its flanks exist to increase surface area - which is why it needs water that is cold, clean and well oxygenated, and why it is among the first things a dammed river loses.\n\nIt hunts by sitting still. Nearly blind, it reads pressure changes through sensory nodes across its head and body and takes fish, crustaceans and insects with a sideways snap of the jaws. In late summer a large male occupies a burrow in the bank, admits females to lay, and then guards the eggs - fanning them, driving off intruders - until they hatch. Japan has protected the species as a Special Natural Monument since 1952."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of the largest amphibians on earth, reaching a metre and a half and living for decades in cold, fast Japanese rivers. It breathes almost entirely through its skin - the loose wrinkled folds along its flanks exist to increase surface area - which is why it needs water that is cold, clean and well oxygenated, and why it is among the first things a dammed river loses.\n\nIt hunts by sitting still. Nearly blind, it reads pressure changes through sensory nodes across its head and body and takes fish, crustaceans and insects with a sideways snap of the jaws. In late summer a large male occupies a burrow in the bank, admits females to lay, and then guards the eggs - fanning them, driving off intruders - until they hatch. Japan has protected the species as a Special Natural Monument since 1952."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -10102,6 +10204,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japan has protected it as a Special Natural Monument since 1952, but hybridisation with introduced Chinese giant salamanders now threatens the native population."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Japan has protected it as a Special Natural Monument since 1952, but hybridisation with introduced Chinese giant salamanders now threatens the native population."
@@ -10539,6 +10647,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Architeuthis dux, the giant squid, is one of the largest invertebrates ever known, with reported total lengths of up to twelve or thirteen metres - though much of that is its two long feeding tentacles. Beyond those it has eight shorter arms, all lined with suckers ringed in sharp, tooth-like rims.\n\nFor centuries it was known only from carcasses washed ashore or pulled up in nets, which fed the old kraken legends. A living giant squid was not photographed in its natural depths until 2004, and not filmed there until years later - a measure of how little of the deep ocean people have actually seen."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Architeuthis dux, the giant squid, is one of the largest invertebrates ever known, with reported total lengths of up to twelve or thirteen metres - though much of that is its two long feeding tentacles. Beyond those it has eight shorter arms, all lined with suckers ringed in sharp, tooth-like rims.\n\nFor centuries it was known only from carcasses washed ashore or pulled up in nets, which fed the old kraken legends. A living giant squid was not photographed in its natural depths until 2004, and not filmed there until years later - a measure of how little of the deep ocean people have actually seen."
@@ -11218,6 +11332,12 @@
             "value": "The goldfish is one of the oldest domesticated fish, selectively bred in China for well over a thousand years from a dull-coloured wild carp. Centuries of breeding have produced dozens of ornamental forms - from the streamlined common and comet goldfish to fancy varieties like the fantail, oranda, and bubble-eye, each with its own exaggerated fins, body shape, and colouring. Whatever the variety, they all still hatch the same dull bronze and only turn during their first year.\n\nThey are remarkably hardy and long-lived: a well-kept goldfish can reach 10 to 15 years, and pond fish sometimes live for decades and grow past 30 centimetres. Despite their reputation as \"bowl\" fish, they are active, social animals that thrive in spacious, well-filtered water and produce a surprising amount of waste for their size."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The goldfish is one of the oldest domesticated fish, selectively bred in China for well over a thousand years from a dull-coloured wild carp. Centuries of breeding have produced dozens of ornamental forms - from the streamlined common and comet goldfish to fancy varieties like the fantail, oranda, and bubble-eye, each with its own exaggerated fins, body shape, and colouring. Whatever the variety, they all still hatch the same dull bronze and only turn during their first year.\n\nThey are remarkably hardy and long-lived: a well-kept goldfish can reach 10 to 15 years, and pond fish sometimes live for decades and grow past 30 centimetres. Despite their reputation as \"bowl\" fish, they are active, social animals that thrive in spacious, well-filtered water and produce a surprising amount of waste for their size."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -11349,6 +11469,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goldfish recognise their owners by sight and can be trained to swim through hoops."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Goldfish recognise their owners by sight and can be trained to swim through hoops."
@@ -12560,6 +12686,12 @@
             "value": "The guppy (Poecilia reticulata) is among the most popular and widely kept aquarium fish in the world, valued for being small, peaceful, and endlessly varied. Males are the showpieces - barely a few centimetres long but splashed with iridescent spots and trailing, patterned tails - while females are larger and far plainer.\n\nGuppies breed so readily that they have earned the nickname \"millionfish,\" and their hardiness lets them tolerate a wide range of temperatures and water conditions. That same toughness has made them a staple of biology classrooms and a tool in mosquito control, where they are introduced to eat larvae."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The guppy (Poecilia reticulata) is among the most popular and widely kept aquarium fish in the world, valued for being small, peaceful, and endlessly varied. Males are the showpieces - barely a few centimetres long but splashed with iridescent spots and trailing, patterned tails - while females are larger and far plainer.\n\nGuppies breed so readily that they have earned the nickname \"millionfish,\" and their hardiness lets them tolerate a wide range of temperatures and water conditions. That same toughness has made them a staple of biology classrooms and a tool in mosquito control, where they are introduced to eat larvae."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -12815,6 +12947,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Different populations evolve different colours based on local predators - bolder colour where predators are fewer."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Different populations evolve different colours based on local predators - bolder colour where predators are fewer."
@@ -14231,6 +14369,12 @@
             "value": "Calm coastal waters, bays, and harbours, drifting near the surface."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm coastal waters, bays, and harbours, drifting near the surface."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -14611,6 +14755,12 @@
             "value": "Nishikigoi - literally \"brocaded carp\" - are a domesticated colour form of the Amur carp, not a species of their own and not the European common carp they are so often filed under. They began as an accident noticed by rice farmers in the Niigata mountains in the early nineteenth century, who kept carp in their paddies as a winter food supply and started breeding the oddly coloured ones for pleasure.\n\nTwo centuries of selection produced dozens of named varieties, judged on the placement and the edge of the pattern rather than on size alone. A koi's markings keep shifting as it grows and are only considered settled around its third year, which is why the hobby counts age in classes - tosai, nisai, sansai - instead of centimetres. Kept well, a koi can outlive the person who bought it."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nishikigoi - literally \"brocaded carp\" - are a domesticated colour form of the Amur carp, not a species of their own and not the European common carp they are so often filed under. They began as an accident noticed by rice farmers in the Niigata mountains in the early nineteenth century, who kept carp in their paddies as a winter food supply and started breeding the oddly coloured ones for pleasure.\n\nTwo centuries of selection produced dozens of named varieties, judged on the placement and the edge of the pattern rather than on size alone. A koi's markings keep shifting as it grows and are only considered settled around its third year, which is why the hobby counts age in classes - tosai, nisai, sansai - instead of centimetres. Kept well, a koi can outlive the person who bought it."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -14749,6 +14899,12 @@
             "value": "Koi began in the Niigata mountains, where rice farmers kept carp in their paddies for winter food and started breeding the accidentally colourful ones."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koi began in the Niigata mountains, where rice farmers kept carp in their paddies for winter food and started breeding the accidentally colourful ones."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -14822,6 +14978,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The hobby counts a koi's age in classes rather than centimetres - tosai in its first year, then nisai and sansai - because the pattern, not the size, is what is judged."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "The hobby counts a koi's age in classes rather than centimetres - tosai in its first year, then nisai and sansai - because the pattern, not the size, is what is judged."
@@ -15337,6 +15499,12 @@
             "value": "A peacock mantis shrimp is built around one pair of appendages. The second pair of legs folds away like a praying mantis's, and on this species it ends in a club instead of a spear. The club is swung rather than stabbed, hard enough to break a snail open in a couple of blows. Its chitin is laid down in a twisted helical stack that stops cracks running through it, which is how it survives thousands of strikes. Materials laboratories have copied the structure into body armour.\n\nThen there are the eyes, mounted on stalks and swivelling independently. They carry twelve to sixteen classes of colour receptor where a human eye has three, and they read polarised light, including the circular polarisation nothing else in the animal kingdom is known to see. What all of that is for turned out to be stranger than it looked, and took biologists years to work out."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A peacock mantis shrimp is built around one pair of appendages. The second pair of legs folds away like a praying mantis's, and on this species it ends in a club instead of a spear. The club is swung rather than stabbed, hard enough to break a snail open in a couple of blows. Its chitin is laid down in a twisted helical stack that stops cracks running through it, which is how it survives thousands of strikes. Materials laboratories have copied the structure into body armour.\n\nThen there are the eyes, mounted on stalks and swivelling independently. They carry twelve to sixteen classes of colour receptor where a human eye has three, and they read polarised light, including the circular polarisation nothing else in the animal kingdom is known to see. What all of that is for turned out to be stranger than it looked, and took biologists years to work out."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -15475,6 +15643,12 @@
             "value": "The club accelerates at over ten thousand times gravity and arrives at about 23 metres per second. It moves so fast that the water behind it boils into a vapour bubble, and the bubble collapsing lands a second blow on its own."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The club accelerates at over ten thousand times gravity and arrives at about 23 metres per second. It moves so fast that the water behind it boils into a vapour bubble, and the bubble collapsing lands a second blow on its own."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -15608,6 +15782,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More receptors does not mean better colour vision. Tested side by side, mantis shrimp tell similar colours apart worse than people do. The extra channels look less like a way of comparing two colours and more like a way of recognising one at a glance."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "More receptors does not mean better colour vision. Tested side by side, mantis shrimp tell similar colours apart worse than people do. The extra channels look less like a way of comparing two colours and more like a way of recognising one at a glance."
@@ -15985,6 +16165,12 @@
             "value": "Lives in loose surface shoals; females carry the fertilised eggs on the belly for hours before attaching them to plants."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lives in loose surface shoals; females carry the fertilised eggs on the belly for hours before attaching them to plants."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -16238,6 +16424,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A female carries her fertilised eggs in a cluster attached to her belly for several hours before brushing them onto water plants."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "A female carries her fertilised eggs in a cluster attached to her belly for several hours before brushing them onto water plants."
@@ -16746,6 +16938,12 @@
             "value": "With around three hundred species, octopuses are the most celebrated of the cephalopods. Having no internal skeleton, an octopus can pour its entire soft body through any gap large enough for its parrot-like beak, the only hard part it owns.\n\nThey are also unrivalled quick-change artists: pigment-filled cells called chromatophores, layered over light-reflecting cells, let an octopus shift colour and even skin texture in a fraction of a second to vanish against rock, sand, or reef. Most of an octopus's neurons sit in its arms rather than its brain, so each arm can taste, touch, and react with a degree of independence.\n\nMost species are short-lived, surviving only a year or two and dying soon after they reproduce."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With around three hundred species, octopuses are the most celebrated of the cephalopods. Having no internal skeleton, an octopus can pour its entire soft body through any gap large enough for its parrot-like beak, the only hard part it owns.\n\nThey are also unrivalled quick-change artists: pigment-filled cells called chromatophores, layered over light-reflecting cells, let an octopus shift colour and even skin texture in a fraction of a second to vanish against rock, sand, or reef. Most of an octopus's neurons sit in its arms rather than its brain, so each arm can taste, touch, and react with a degree of independence.\n\nMost species are short-lived, surviving only a year or two and dying soon after they reproduce."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -16936,6 +17134,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An octopus is colour-blind - it carries a single visual pigment - and still matches the colour of whatever it settles on. Its skin has light-sensing proteins of its own."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "An octopus is colour-blind - it carries a single visual pigment - and still matches the colour of whatever it settles on. Its skin has light-sensing proteins of its own."
@@ -17379,6 +17583,12 @@
             "value": "Shoals for safety rather than for hunting: the shoal is a defence against caimans, river dolphins and larger fish."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoals for safety rather than for hunting: the shoal is a defence against caimans, river dolphins and larger fish."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -17452,6 +17662,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Few fish have a worse reputation or deserve it less. The red-bellied piranha does have triangular razor teeth and a powerful bite, but it is mostly a scavenger and an opportunist. Through much of the year it eats insects, seeds and fruit that fall into the water, along with fish that are already dead or injured.\n\nThe shoaling is misread too. A group of piranhas is not a hunting pack but a defence: in the Amazon, caimans, river dolphins and larger fish eat piranhas, and standing in a crowd lowers any one animal's odds of being the one taken."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Few fish have a worse reputation or deserve it less. The red-bellied piranha does have triangular razor teeth and a powerful bite, but it is mostly a scavenger and an opportunist. Through much of the year it eats insects, seeds and fruit that fall into the water, along with fish that are already dead or injured.\n\nThe shoaling is misread too. A group of piranhas is not a hunting pack but a defence: in the Amazon, caimans, river dolphins and larger fish eat piranhas, and standing in a crowd lowers any one animal's odds of being the one taken."
@@ -18147,6 +18363,12 @@
             "value": "Ranitomeya imitator is the textbook case of Müllerian mimicry in a vertebrate. In different valleys of northern Peru it wears different colour patterns, and each one matches the toxic species that lives alongside it there. Both species gain: a predator that learns the lesson once avoids them both afterwards.\n\nIts monogamy comes down to the size of the nursery. A bromeliad pool holds almost nothing to eat, so the female drops unfertilized eggs into it to feed each tadpole - and the male has to keep calling her back to do it. Two parents are needed, so pairs stay together. The toxins, incidentally, come from the diet: captive-bred frogs that never eat forest ants are entirely harmless."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranitomeya imitator is the textbook case of Müllerian mimicry in a vertebrate. In different valleys of northern Peru it wears different colour patterns, and each one matches the toxic species that lives alongside it there. Both species gain: a predator that learns the lesson once avoids them both afterwards.\n\nIts monogamy comes down to the size of the nursery. A bromeliad pool holds almost nothing to eat, so the female drops unfertilized eggs into it to feed each tadpole - and the male has to keep calling her back to do it. Two parents are needed, so pairs stay together. The toxins, incidentally, come from the diet: captive-bred frogs that never eat forest ants are entirely harmless."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -18832,6 +19054,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The boto is built for a life among trees. Its neck vertebrae are unfused, where a marine dolphin's are welded together, so it can turn its head and work its way between drowned trunks. It has barely any dorsal fin, broad pectorals for manoeuvring, and a long bristled snout for feeling through bottom mud.\n\nCalves are born grey and pinken with age. Much of that colour is scar tissue: the pinkest animals are usually the males that have fought the most. Along the Amazon it is said that a boto can step ashore at night as a man in a white hat - the encantado. The species is endangered."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "The boto is built for a life among trees. Its neck vertebrae are unfused, where a marine dolphin's are welded together, so it can turn its head and work its way between drowned trunks. It has barely any dorsal fin, broad pectorals for manoeuvring, and a long bristled snout for feeling through bottom mud.\n\nCalves are born grey and pinken with age. Much of that colour is scar tissue: the pinkest animals are usually the males that have fought the most. Along the Amazon it is said that a boto can step ashore at night as a man in a white hat - the encantado. The species is endangered."
@@ -19527,6 +19755,12 @@
             "value": "Stingrays of the genus Potamotrygon moved into fresh water for good, and in doing so lost something nearly every other ray kept: the ability to hold urea in the blood and balance the salt of the sea. They cannot go back to it. Their ancestors most likely arrived millions of years ago, when the rising Andes trapped an inland sea that slowly turned fresh.\n\nThe ocellate river stingray wears orange-ringed eyespots on a sand-coloured disc, a pattern that vanishes against dappled river bottom. It bears live young that arrive as complete miniatures of their parents: no egg, no larva, no stage in between."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stingrays of the genus Potamotrygon moved into fresh water for good, and in doing so lost something nearly every other ray kept: the ability to hold urea in the blood and balance the salt of the sea. They cannot go back to it. Their ancestors most likely arrived millions of years ago, when the rising Andes trapped an inland sea that slowly turned fresh.\n\nThe ocellate river stingray wears orange-ringed eyespots on a sand-coloured disc, a pattern that vanishes against dappled river bottom. It bears live young that arrive as complete miniatures of their parents: no egg, no larva, no stage in between."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -19780,6 +20014,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sting is defence only. A startled ray flees; people are hurt when they step on one buried in the sand without seeing it."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "The sting is defence only. A startled ray flees; people are hurt when they step on one buried in the sand without seeing it."
@@ -20175,6 +20415,12 @@
             "value": "Males colour up and hold a mussel through the spring spawning season; otherwise lives in loose shoals."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Males colour up and hold a mussel through the spring spawning season; otherwise lives in loose shoals."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -20493,6 +20739,12 @@
             "value": "The native Japanese subspecies is critically endangered, squeezed between the loss of its host mussels and hybridisation with introduced mainland bitterlings."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The native Japanese subspecies is critically endangered, squeezed between the loss of its host mussels and hybridisation with introduced mainland bitterlings."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -20745,6 +20997,12 @@
             "value": "East Asia; native Japanese populations are localised"
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "East Asia; native Japanese populations are localised"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -20944,6 +21202,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sea pig is a sea cucumber that took up walking. Most of its relatives drag themselves over the seafloor on rows of tiny tube feet; Scotoplanes enlarged six pairs of them into legs and lifted its body clear of the mud. It crosses the abyssal plain on stilts, kilometres down, in water a couple of degrees above freezing.\n\nThere is almost no muscle in it. The body is a translucent bag held in shape by fluid, so a well-fed animal shows its own gut contents through its skin. The work is done by the shorter tentacles ringing the mouth, which sort the sediment for the freshest material that has fallen from above and leave the rest. They gather in herds of hundreds, and the herd usually faces the same way."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "A sea pig is a sea cucumber that took up walking. Most of its relatives drag themselves over the seafloor on rows of tiny tube feet; Scotoplanes enlarged six pairs of them into legs and lifted its body clear of the mud. It crosses the abyssal plain on stilts, kilometres down, in water a couple of degrees above freezing.\n\nThere is almost no muscle in it. The body is a translucent bag held in shape by fluid, so a well-fed animal shows its own gut contents through its skin. The work is done by the shorter tentacles ringing the mouth, which sort the sediment for the freshest material that has fallen from above and leave the rest. They gather in herds of hundreds, and the herd usually faces the same way."
@@ -21756,6 +22020,12 @@
             "value": "Seahorses are among the very few animals in which the male gets pregnant - the female passes her eggs into his brood pouch, where they are fertilised and develop until he releases the fully formed young."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seahorses are among the very few animals in which the male gets pregnant - the female passes her eggs into his brood pouch, where they are fertilised and develop until he releases the fully formed young."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -21887,6 +22157,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They have no scales - instead, bony plates ringed under their skin armour them against predators."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "They have no scales - instead, bony plates ringed under their skin armour them against predators."
@@ -22314,6 +22590,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arowanas are bony-tongued fish, a very old family, and they are built to hunt at the surface. The back is straight, the mouth opens upward like a trapdoor, and two barbels on the lower lip feel for whatever is drifting on top. Along the Amazon the fish is also called the water monkey, for the jumping.\n\nThe male takes the fertilised eggs into his mouth and keeps them there for around two months, barely feeding. What finally swims out is not an ordinary fry: the young still carry a yolk sac larger than their own heads, and go about with that luggage for weeks until it is used up."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Arowanas are bony-tongued fish, a very old family, and they are built to hunt at the surface. The back is straight, the mouth opens upward like a trapdoor, and two barbels on the lower lip feel for whatever is drifting on top. Along the Amazon the fish is also called the water monkey, for the jumping.\n\nThe male takes the fertilised eggs into his mouth and keeps them there for around two months, barely feeding. What finally swims out is not an ordinary fry: the young still carry a yolk sac larger than their own heads, and go about with that luggage for weeks until it is used up."
@@ -23002,6 +23284,12 @@
             "value": "The snowflake moray (Echidna nebulosa) is a small, comparatively peaceful eel patterned in cream and black, which has made it one of the few morays commonly kept in home aquariums. It usually stays well under a metre and spends the day tucked into reef crevices, emerging mostly at night.\n\nWith poor eyesight, it hunts largely by smell, threading its head through the reef in search of food. The open-mouthed \"gape\" that makes morays look menacing is mostly just breathing - the eel pumps water over its gills by repeatedly opening and closing its jaws, rather than threatening anything nearby."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The snowflake moray (Echidna nebulosa) is a small, comparatively peaceful eel patterned in cream and black, which has made it one of the few morays commonly kept in home aquariums. It usually stays well under a metre and spends the day tucked into reef crevices, emerging mostly at night.\n\nWith poor eyesight, it hunts largely by smell, threading its head through the reef in search of food. The open-mouthed \"gape\" that makes morays look menacing is mostly just breathing - the eel pumps water over its gills by repeatedly opening and closing its jaws, rather than threatening anything nearby."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -23186,6 +23474,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlike many morays, snowflakes specialise in crushing shells - their blunt teeth let them hunt crabs, shrimp, and small mollusks."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Unlike many morays, snowflakes specialise in crushing shells - their blunt teeth let them hunt crabs, shrimp, and small mollusks."
@@ -23622,6 +23916,12 @@
             "value": "A solitary ambush predator that migrates up and down hundreds of metres daily."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A solitary ambush predator that migrates up and down hundreds of metres daily."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -23695,6 +23995,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despite a face built for nightmares, the viperfish (genus Chauliodus) is a slender animal only about thirty centimetres long. Around nine species patrol the deep ocean, instantly known by their oversized fangs and the long, trailing first ray of the dorsal fin.\n\nLike many deep-sea hunters it is a daily commuter, rising towards the richer, food-filled surface waters under cover of night and sinking back into the dark by day. The vertebra just behind its head is modified into a built-in shock absorber, cushioning the impact when the fish lunges and impales fast-moving prey on its fangs."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Despite a face built for nightmares, the viperfish (genus Chauliodus) is a slender animal only about thirty centimetres long. Around nine species patrol the deep ocean, instantly known by their oversized fangs and the long, trailing first ray of the dorsal fin.\n\nLike many deep-sea hunters it is a daily commuter, rising towards the richer, food-filled surface waters under cover of night and sinking back into the dark by day. The vertebra just behind its head is modified into a built-in shock absorber, cushioning the impact when the fish lunges and impales fast-moving prey on its fangs."
@@ -24008,6 +24314,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep open ocean by day, rising towards the surface to feed at night."
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Deep open ocean by day, rising towards the surface to feed at night."

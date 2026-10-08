@@ -215,6 +215,12 @@
             "value" : "Choose your creature's colours"
           }
         },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your creature's colours"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -413,6 +419,12 @@
             "value" : "When a tank is complete, your creature now glides to the centre of its celebration glow, instead of hovering above it for a moment and then dropping into place."
           }
         },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a tank is complete, your creature now glides to the centre of its celebration glow, instead of hovering above it for a moment and then dropping into place."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +503,12 @@
             "value" : "Centred for the celebration"
           }
         },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centred for the celebration"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -564,6 +582,12 @@
           }
         },
         "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The creature was resting slightly low in the tank. It is centred in the water now."
+          }
+        },
+        "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The creature was resting slightly low in the tank. It is centred in the water now."
@@ -1367,6 +1391,12 @@
             "value" : "Every creature, centred"
           }
         },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every creature, centred"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1440,6 +1470,12 @@
           }
         },
         "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Gallery is built around the whole catalogue, so every species has a slot from day one and you can see what is still out there."
+          }
+        },
+        "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Gallery is built around the whole catalogue, so every species has a slot from day one and you can see what is still out there."
@@ -1698,6 +1734,12 @@
           }
         },
         "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Home Screen widget and Pixfin on your Apple Watch now show your tank's own water, with its colours, light and drifting particles, instead of a flat colour or plain black."
+          }
+        },
+        "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Home Screen widget and Pixfin on your Apple Watch now show your tank's own water, with its colours, light and drifting particles, instead of a flat colour or plain black."
@@ -2321,6 +2363,12 @@
             "value" : "Every variety has an entry of its own in the Encyclopedia: where it was bred, and what makes its colouring work."
           }
         },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every variety has an entry of its own in the Encyclopedia: where it was bred, and what makes its colouring work."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2454,6 +2502,12 @@
           }
         },
         "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choosing a theme or a scene now shows the water each one produces, every creature has a colour of its own, and Continue no longer sits below the fold."
+          }
+        },
+        "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choosing a theme or a scene now shows the water each one produces, every creature has a colour of its own, and Continue no longer sits below the fold."
@@ -3203,6 +3257,12 @@
             "value" : "The goldfish, betta and guppy are redrawn at every stage and in every colour, and many more creatures have new drawings too."
           }
         },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goldfish, betta and guppy are redrawn at every stage and in every colour, and many more creatures have new drawings too."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3516,6 +3576,12 @@
           }
         },
         "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelling a restore is not an error"
+          }
+        },
+        "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelling a restore is not an error"

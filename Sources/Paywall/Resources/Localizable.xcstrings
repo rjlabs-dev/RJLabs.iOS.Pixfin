@@ -161,6 +161,12 @@
             "value": "Purchase cancelled."
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase cancelled."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1253,6 +1259,12 @@
             "value": "Cancel any time"
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel any time"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1500,6 +1512,12 @@
           }
         },
         "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any time"
+          }
+        },
+        "en-NZ": {
           "stringUnit": {
             "state": "translated",
             "value": "Any time"

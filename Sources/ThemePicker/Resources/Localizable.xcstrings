@@ -455,6 +455,12 @@
             "value": "Colour morph"
           }
         },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colour morph"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",

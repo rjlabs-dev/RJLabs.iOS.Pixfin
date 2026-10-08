@@ -90,6 +90,12 @@
             "value" : "We couldn't open Mail on this device. You can reach us any time at support@rjlabs.app."
           }
         },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't open Mail on this device. You can reach us any time at support@rjlabs.app."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",

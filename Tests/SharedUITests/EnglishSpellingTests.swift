@@ -3,9 +3,10 @@ import Testing
 
 @testable import SharedUI
 
-/// The `en` catalog is American English, and `en-GB`, `en-AU` and `en-CA`
-/// override only the strings whose spelling differs, falling back to `en`
-/// for everything else. Australian is the British spelling but "program";
+/// The `en` catalog is American English, and `en-GB`, `en-NZ`, `en-AU` and
+/// `en-CA` override only the strings whose spelling differs, falling back to
+/// `en` for everything else. New Zealand is the British spelling outright;
+/// Australian is the British spelling but "program";
 /// Canadian takes the British -our, -re and -ll but keeps the American -ize
 /// and "program".
 ///
@@ -107,6 +108,17 @@ struct EnglishSpellingTests {
         for (key, value) in try Self.strings("en-AU") {
             let found = Self.words(in: value).intersection(["programme", "programmes"])
             #expect(found.isEmpty, "\(key) uses programme in en-AU: \(found.sorted())")
+        }
+    }
+
+    @Test("en-NZ overrides every en string with an American spelling")
+    func newZealandCatalogOverridesAmericanSpelling() throws {
+        let newZealand = try Self.strings("en-NZ")
+        for (key, value) in try Self.strings("en")
+        where !Self.words(in: value).isDisjoint(with: Self.american) {
+            let override = try #require(newZealand[key], "\(key) has no en-NZ override")
+            let found = Self.words(in: override).intersection(Self.american)
+            #expect(found.isEmpty, "\(key) keeps American spelling in en-NZ: \(found.sorted())")
         }
     }
 }
