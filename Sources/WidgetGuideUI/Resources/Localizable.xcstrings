@@ -317,6 +317,12 @@
             "value": "Tap the checkmark in the top-right corner to finish."
           }
         },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the tick in the top-right corner to finish."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -377,6 +383,12 @@
             "value": "Touch and hold an empty area on your Lock Screen until Customize appears."
           }
         },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold an empty area on your Lock Screen until Customise appears."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -435,6 +447,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap Customize at the bottom of the screen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Customise at the bottom of the screen."
           }
         },
         "es": {
@@ -977,6 +995,12 @@
             "value": "Customize"
           }
         },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customise"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -1335,6 +1359,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Customize"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customise"
           }
         },
         "es": {

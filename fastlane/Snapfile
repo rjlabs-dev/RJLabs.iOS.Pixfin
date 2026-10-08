@@ -84,6 +84,7 @@ devices([
 # being an ASC code - trading a deliver-ready deck for a formatting nuance no frame shows.
 languages([
   "en-US",   # development region
+  "en-GB",   # British spelling over en; the region gives day-month dates
   "de-DE",   # also serves de-AT / de-CH
   "es-ES",   # also serves all of Latin America
   "fr-FR",   # also serves fr-CA / fr-BE / fr-CH

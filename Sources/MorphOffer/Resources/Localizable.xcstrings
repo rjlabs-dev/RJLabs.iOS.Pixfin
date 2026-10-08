@@ -253,6 +253,12 @@
         "en": {
           "stringUnit": {
             "state": "translated",
+            "value": "The species' own coloring, with no color morph applied."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
             "value": "The species' own colouring, with no colour morph applied."
           }
         },
@@ -311,6 +317,12 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is lost. You can put a color morph back on whenever you like."
+          }
+        },
+        "en-GB": {
           "stringUnit": {
             "state": "translated",
             "value": "Nothing is lost. You can put a colour morph back on whenever you like."
@@ -373,6 +385,12 @@
         "en": {
           "stringUnit": {
             "state": "translated",
+            "value": "This is how the species looks in the wild. Every color morph is a variety bred by keepers."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
             "value": "This is how the species looks in the wild. Every colour morph is a variety bred by keepers."
           }
         },
@@ -431,6 +449,12 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can change your creature's colors right up until the tank completes. After that it is archived exactly as it looks."
+          }
+        },
+        "en-GB": {
           "stringUnit": {
             "state": "translated",
             "value": "You can change your creature's colours right up until the tank completes. After that it is archived exactly as it looks."
