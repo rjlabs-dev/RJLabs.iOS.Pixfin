@@ -1958,22 +1958,26 @@ def report_staged_upload!(staged, deliver_paths, screenshots:)
 end
 
 # The App Preview's poster frame as the time code deliver sets on each preview it uploads:
-# the studio's PREVIEW_POSTER_SECONDS (marketing/studio/src/timeline.ts), read rather than
-# restated, as hours:minutes:seconds:hundredths - "00:00:02:40" for 2.4 s.
+# the studio's PREVIEW_POSTER_SECONDS at its PREVIEW_FPS (marketing/studio/src/timeline.ts),
+# read rather than restated, as hours:minutes:seconds:frames - "00:00:02:12" for 2.4 s at 30 fps.
 #
-# **Hundredths, not frames.** App Store Connect's API types `previewFrameTimeCode` as a bare
-# string and documents no format (its reference and its OpenAPI specification, read in October
-# 2026), and deliver passes ours through untouched, so deliver's own word is all there is: its
-# `preview_frame_time_code` reads "hour:minute:second:centisecond", and its older iTunes Connect
-# upload wrote the code from the same seconds-and-hundredths it grabbed the poster image at with
-# ffmpeg. Read as SMPTE frames instead, "02:40" would be no frame of a 30 fps video at all.
+# **Frames, not hundredths.** deliver's own option says "hour:minute:second:centisecond", and
+# App Store Connect refuses that reading: on 2026-10-09 it answered "00:00:02:40" with "Invalid
+# format!" on every preview, after the videos had uploaded, and took "00:00:02:12" on the same
+# preview. Its own default for a fresh preview reads "00:00:05:01". deliver's default
+# "00:00:05:00" is valid either way, which is why the wrong reading goes unnoticed.
 def preview_poster_time_code(root)
   path = File.join(root, STUDIO_DIR, "src", "timeline.ts")
-  seconds = File.read(path, encoding: "UTF-8")[/^export const PREVIEW_POSTER_SECONDS\s*=\s*([0-9.]+)\s*;/, 1]
+  source = File.read(path, encoding: "UTF-8")
+  seconds = source[/^export const PREVIEW_POSTER_SECONDS\s*=\s*([0-9.]+)\s*;/, 1]
+  fps = source[/^export const PREVIEW_FPS\s*=\s*([0-9]+)\s*;/, 1]
   UI.user_error!("Couldn't read PREVIEW_POSTER_SECONDS from #{path}") if seconds.nil?
-  hundredths = (seconds.to_f * 100).round
-  UI.user_error!("The poster frame, #{seconds} s, is past an hour") if hundredths >= 360_000
-  format("%02d:%02d:%02d:%02d", hundredths / 360_000, (hundredths / 6000) % 60, (hundredths / 100) % 60, hundredths % 100)
+  UI.user_error!("Couldn't read PREVIEW_FPS from #{path}") if fps.nil?
+  fps = fps.to_i
+  frames = (seconds.to_f * fps).round
+  UI.user_error!("The poster frame, #{seconds} s, is past an hour") if frames >= 3600 * fps
+  whole = frames / fps
+  format("%02d:%02d:%02d:%02d", whole / 3600, (whole / 60) % 60, whole % 60, frames % fps)
 end
 
 # Runs the studio's command line (marketing/studio/cli/main.ts) with `arguments`, in the studio's
