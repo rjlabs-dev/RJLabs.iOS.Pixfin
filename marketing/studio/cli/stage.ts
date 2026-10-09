@@ -15,11 +15,13 @@
 // Studio and renders stage into separate folders, so a render never rewrites what a
 // running Studio is showing.
 
-import { copyFileSync, existsSync, linkSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type FrameLayout, layoutFor, type ScreenshotDesign, SCREENSHOT_DESIGNS } from "../src/designs.ts";
+import { HEADER_ASSET, HEADER_CREATURE, HEADER_HEADLINE_FRAME, HEADER_SIZE, HEADER_WATER } from "../src/header.ts";
 import { SEARCH_ASSET, SEARCH_FPS, SEARCH_SECONDS, SEARCH_SIZE } from "../src/search.ts";
 import type {
+  HeaderStill,
   PixelSize,
   PreviewVideo,
   ScreenshotProps,
@@ -31,7 +33,7 @@ import type {
   WebShotStill,
 } from "../src/types.ts";
 import { webCanvas } from "../src/web.ts";
-import { appImage, creatureSprite } from "./art.ts";
+import { appImage, creatureSprite, type Sprite } from "./art.ts";
 import { decodeTrack, deliveredTrack, STAGED_SEARCH_TRACK, STAGED_TRACK, type TrackFacts, trackProblems } from "./audio.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
 import { cutClip, cutWater, grabFrame } from "./footage.ts";
@@ -91,6 +93,13 @@ export type StagedSearch = {
   readonly moments: readonly SearchMoment[];
 };
 
+/** One locale's App Store product page header (src/header.ts). */
+export type StagedHeader = {
+  readonly still: HeaderStill;
+  readonly locale: string;
+  readonly files: readonly StagedFile[];
+};
+
 /** A landing-page screenshot: a frame's iPhone capture in the phone alone (src/web.ts). */
 export type StagedWebShot = {
   readonly still: WebShotStill;
@@ -109,6 +118,8 @@ export type Stage = {
   readonly search: readonly StagedSearch[];
   /** The delivered track the search asset carries, or null when it carries no sound. */
   readonly searchTrack: TrackFacts | null;
+  /** The product page header, one a locale. */
+  readonly header: readonly StagedHeader[];
   readonly passthrough: readonly Passthrough[];
   readonly owned: readonly OwnedDeck[];
   /** The landing pages' screenshots, when the stage asked for them. */
@@ -128,6 +139,7 @@ export function stage(options: StageOptions): Stage {
   const screenshots: StagedScreenshot[] = [];
   const previews: StagedPreview[] = [];
   const search: StagedSearch[] = [];
+  const header: StagedHeader[] = [];
   const passthrough: Passthrough[] = [];
   const owned: OwnedDeck[] = [];
   // Tallies, reported once at the end rather than once per locale and deck.
@@ -140,7 +152,7 @@ export function stage(options: StageOptions): Stage {
 
   // Every frame a query could name, so a typo fails rather than quietly rendering nothing. The
   // preview is named like a frame (`--frame preview`), and a frame query names no preview.
-  const nameable = new Set<string>([...designedFrames, PREVIEW_ASSET, SEARCH_ASSET]);
+  const nameable = new Set<string>([...designedFrames, PREVIEW_ASSET, SEARCH_ASSET, HEADER_ASSET]);
   for (const locale of options.locales) {
     for (const deck of decks) {
       if (deck.frame === null) for (const frame of framesIn(path.join(captures, locale, deck.name))) nameable.add(frame);
@@ -156,7 +168,10 @@ export function stage(options: StageOptions): Stage {
   // The search asset is cut from takes as the preview is, so --skip-preview leaves it out too.
   const wantsPreview = namesPreview && options.skipPreview !== true;
   const wantsSearch = namesSearch && options.skipPreview !== true;
-  const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !isVideo(query));
+  // The header is a still, drawn from the water 01_Walk's test writes: --skip-preview keeps it.
+  const isHeader = (query: string) => frameMatches(query, HEADER_ASSET);
+  const wantsHeader = frameQueries === null || frameQueries.some(isHeader);
+  const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !isVideo(query) && !isHeader(query));
 
   // The timeline's own mistakes stop every preview, in every locale: report them once.
   const timeline = wantsPreview ? timelineProblems() : [];
@@ -203,6 +218,17 @@ export function stage(options: StageOptions): Stage {
       if (!(error instanceof StudioError)) throw error;
       (mode === "render" ? problems : notes).push(`the search asset's sound: ${error.message}`);
       searchTrack = null;
+    }
+  }
+
+  // The header's water and creature, once for every locale: the same render serves them all.
+  let headerArt: { water: string; sprite: Sprite } | null = null;
+  if (wantsHeader) {
+    try {
+      headerArt = { water: headerWater(captures), sprite: headerSprite() };
+    } catch (error) {
+      if (!(error instanceof StudioError)) throw error;
+      (mode === "render" ? problems : notes).push(`the header: ${error.message}`);
     }
   }
 
@@ -271,6 +297,27 @@ export function stage(options: StageOptions): Stage {
           if (mode === "render") problems.push(`${label}: ${error.message}`);
           else notes.push(`${label}: skipped - ${error.message}`);
         }
+      }
+    }
+
+    if (headerArt !== null) {
+      const lines = copyOnce()?.headlines.get(HEADER_HEADLINE_FRAME);
+      if (lines !== undefined) {
+        const water = `water/${HEADER_WATER}.png`;
+        const sprite = `art/${path.basename(headerArt.sprite.file)}`;
+        header.push({
+          locale,
+          files: [
+            { public: water, source: headerArt.water },
+            { public: sprite, source: headerArt.sprite.file },
+          ],
+          still: {
+            id: compositionId(locale, HEADER_ASSET),
+            width: HEADER_SIZE[0],
+            height: HEADER_SIZE[1],
+            props: { locale, water, sprite, spriteSize: headerArt.sprite.size, headline: lines },
+          },
+        });
       }
     }
 
@@ -346,7 +393,7 @@ export function stage(options: StageOptions): Stage {
     notes.push(...staged.notes);
   }
 
-  write(dir, screenshots, previews, web, search);
+  write(dir, screenshots, previews, web, search, header);
   // Linked into the stage, so the decoded tracks live on there alone.
   rmSync(decoded, { force: true });
   rmSync(searchDecoded, { force: true });
@@ -356,6 +403,7 @@ export function stage(options: StageOptions): Stage {
     previews,
     search,
     searchTrack: search.length > 0 ? searchTrack : null,
+    header,
     passthrough,
     owned,
     web,
@@ -429,7 +477,7 @@ export type WebStage = { readonly dir: string; readonly web: readonly StagedWebS
 export function stageWeb(options: WebShotsInput & { readonly dir: string }): WebStage {
   checkFrameQueries(options.frameQueries ? [...options.frameQueries] : null, SCREENSHOT_DESIGNS.map((design) => design.frame));
   const { shots, notes } = webShots(options);
-  write(options.dir, [], [], shots, []);
+  write(options.dir, [], [], shots, [], []);
   return { dir: options.dir, web: shots, notes };
 }
 
@@ -627,6 +675,45 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
   };
 }
 
+/**
+ * The header's water: fastlane/water/<deck>/header.png, the newest of the decks' copies, since
+ * 01_Walk's test renders the same picture on each device it runs on. Exactly the header's size.
+ */
+function headerWater(captures: string): string {
+  const root = waterRoot(captures);
+  const copies = (existsSync(root) ? readdirSync(root) : [])
+    .map((deck) => path.join(root, deck, `${HEADER_WATER}.png`))
+    .filter((file) => existsSync(file))
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+  const file = copies[0];
+  if (file === undefined) {
+    throw new StudioError(
+      `no water at ${path.join(root, "<deck>", `${HEADER_WATER}.png`)} - 01_Walk's test renders it (\`fastlane screenshots test:01\`)`,
+    );
+  }
+  const [width, height] = pngSize(file);
+  if (width !== HEADER_SIZE[0] || height !== HEADER_SIZE[1]) {
+    throw new StudioError(`the water at ${file} is ${width}x${height}, not the header's ${HEADER_SIZE[0]}x${HEADER_SIZE[1]}`);
+  }
+  return file;
+}
+
+/** Grown Bubbles, the app's own sprite. */
+function headerSprite(): Sprite {
+  return creatureSprite(HEADER_CREATURE.species, HEADER_CREATURE.stage);
+}
+
+/** What the header asks of the repo that no capture can make right. `npm run check` reports these. */
+export function headerProblems(): string[] {
+  try {
+    headerSprite();
+    return [];
+  } catch (error) {
+    if (!(error instanceof StudioError)) throw error;
+    return [error.message];
+  }
+}
+
 /** A Remotion composition id: letters, digits and hyphens only. */
 export const compositionId = (...parts: string[]) => parts.join("-").replace(/[^A-Za-z0-9-]/g, "-");
 
@@ -636,11 +723,12 @@ function write(
   previews: readonly StagedPreview[],
   web: readonly StagedWebShot[],
   search: readonly StagedSearch[],
+  header: readonly StagedHeader[],
 ) {
   rmSync(dir, { recursive: true, force: true });
   const publicDir = path.join(dir, "public");
   mkdirSync(publicDir, { recursive: true });
-  for (const { files } of [...screenshots, ...previews, ...web, ...search]) {
+  for (const { files } of [...screenshots, ...previews, ...web, ...search, ...header]) {
     for (const file of files) {
       const target = path.join(publicDir, file.public);
       if (existsSync(target)) continue;
@@ -671,6 +759,7 @@ function write(
     previews: previews.map(({ video }) => video),
     web: web.map(({ still }) => still),
     search: search.map(({ video }) => video),
+    header: header.map(({ still }) => still),
   };
   writeFileSync(path.join(dir, "stage.json"), `${JSON.stringify(data, null, 2)}\n`);
 }

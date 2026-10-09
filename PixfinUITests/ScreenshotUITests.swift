@@ -25,6 +25,9 @@ import XCTest
 /// - **The water behind it** (`captureWater`): the frame's background, the app's own water
 ///   drawn alone, filed as `fastlane/water/<deck>/<frame>.png`. Once per device in a run, not
 ///   once per language: water has no words.
+/// - **The header's water** (`captureHeaderWater`, 01_Walk's test): the App Store product page
+///   header's background, which the app renders offscreen at the header's own pixel size rather
+///   than drawing on screen, filed as `fastlane/water/<deck>/header.png`.
 ///
 /// snapshot collects only its own PNGs, and empties its cache folder after every pass, so
 /// these go to `pixfin/` beside that folder in the same cache, reached the way SnapshotHelper
@@ -106,6 +109,7 @@ final class ScreenshotUITests: PixfinUITestCase {
             "dailyWalk": AccessibilityID.Tank.dailyWalk,
         ])
         captureWater(.walk)
+        captureHeaderWater()
     }
 
     /// 02_Plan - a little more every week: the Progress tab over the plan six weeks old the seed
@@ -520,6 +524,28 @@ final class ScreenshotUITests: PixfinUITestCase {
         recordRegions(of: "\(frame)+\(part)", elements)
     }
 
+    /// Has the app render the App Store header's water (`HeaderWaterExport`) and write it where
+    /// the lane files the water from, unless an earlier pass of this run already did on this
+    /// device. No screenshot: the header is 3840 x 1646, which no simulator screen is, so the app
+    /// renders it offscreen and writes the file itself, to the path on the Mac this passes it.
+    ///
+    /// Relaunches the app, so it comes last in 01_Walk's test.
+    private func captureHeaderWater(file: StaticString = #filePath, line: UInt = #line) {
+        let target = MainActor.assumeIsolated { CaptureExtras.waterFile(named: "header") }
+        guard let target, !FileManager.default.fileExists(atPath: target.path) else { return }
+        app.launchArguments += UITestLaunchValue.headerWater.launchArguments(target.path)
+        app.launch()
+        let root = element(AccessibilityID.HeaderWater.root)
+        XCTAssertTrue(root.waitForExistence(timeout: 15), "the header's water never appeared", file: file, line: line)
+        let written = NSPredicate(format: "label != %@", "rendering")
+        let done = expectation(for: written, evaluatedWith: root)
+        wait(for: [done], timeout: 30)
+        XCTAssertEqual(root.label, AccessibilityID.HeaderWater.written,
+                       "the header's water wasn't written", file: file, line: line)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: target.path),
+                      "no header water at \(target.path)", file: file, line: line)
+    }
+
     /// Captures `water`, the background behind its frame, drawn alone by the app
     /// (`WaterShowcaseView`) - unless an earlier pass of this run already captured it on this
     /// device. Water has no words, so one capture per device serves every language; the lane
@@ -589,6 +615,7 @@ private struct CaptureRegions: Encodable {
 ///     pixfin/<language>/<device>-04_GrowUp+card.png      a second screen of a frame
 ///     pixfin/<language>/<device>-04_GrowUp+card.json     its regions
 ///     pixfin/water/<device>-01_Walk.png                  the water behind a frame
+///     pixfin/water/<device>-header.png                   the App Store header's water
 ///
 /// Keep the layout in step with `file_capture_extras!` in the Fastfile, which parses it.
 @MainActor
@@ -629,9 +656,14 @@ private enum CaptureExtras {
 
     /// `water`'s capture on this device.
     static func waterFile(_ water: ScreenshotWater) -> URL? {
+        waterFile(named: water.rawValue)
+    }
+
+    /// A water file of this device's, by name: a frame's, or the header's.
+    static func waterFile(named name: String) -> URL? {
         guard let root, let device else { return nil }
         return root.appendingPathComponent("water", isDirectory: true)
-            .appendingPathComponent("\(device)-\(water.rawValue).png")
+            .appendingPathComponent("\(device)-\(name).png")
     }
 
     static func write(_ data: Data, to url: URL?) {

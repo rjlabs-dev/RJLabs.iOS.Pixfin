@@ -1,15 +1,16 @@
 import type React from "react";
 import { Composition, Folder, Still } from "remotion";
+import { Header } from "./header/Header";
 import { Preview } from "./preview/Preview";
 import { Screenshot } from "./screenshot/Screenshot";
 import { SearchResults } from "./search/SearchResults";
 import { stageData } from "./stage";
-import type { PreviewVideo, ScreenshotStill, SearchVideo, WebShotStill } from "./types";
+import type { HeaderStill, PreviewVideo, ScreenshotStill, SearchVideo, WebShotStill } from "./types";
 import { WebShot } from "./web/WebShot";
 
 // Every asset the staged captures and takes can draw, one composition each, filed the way the
 // decks are: Screenshots / <locale> / <deck> / <frame>, Previews / <locale> / <deck>, the search
-// asset's Search / <locale>, and the landing pages' Web / <locale> / <frame>. The command line renders them by id.
+// asset's Search / <locale>, the header's Header / <locale>-Header, and the landing pages' Web / <locale> / <frame>. The command line renders them by id.
 export const Root: React.FC = () => (
   <>
     <Folder name="Screenshots">
@@ -61,6 +62,18 @@ export const Root: React.FC = () => (
           fps={video.fps}
           durationInFrames={video.durationInFrames}
           defaultProps={video.props}
+        />
+      ))}
+    </Folder>
+    <Folder name="Header">
+      {(stageData.header ?? []).map((still) => (
+        <Still
+          key={still.id}
+          id={still.id}
+          component={Header}
+          width={still.width}
+          height={still.height}
+          defaultProps={still.props}
         />
       ))}
     </Folder>

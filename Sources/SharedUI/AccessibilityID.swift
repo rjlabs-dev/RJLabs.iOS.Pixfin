@@ -840,4 +840,13 @@ public enum AccessibilityID {
     public enum WaterShowcase {
         public static let root = "water-showcase"
     }
+
+    /// `HeaderWaterExport` - the DEBUG-only screen that renders the App Store header's water
+    /// offscreen and writes it to the path the screenshot suite names. One element, whose label
+    /// says how the write went: `HeaderWater.written`, or the error.
+    public enum HeaderWater {
+        public static let root = "header-water"
+        /// The root's label once the file is written.
+        public static let written = "written"
+    }
 }

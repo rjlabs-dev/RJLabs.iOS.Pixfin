@@ -261,9 +261,29 @@ export type SearchVideo = {
   readonly props: SearchProps;
 };
 
+/** The App Store product page header (src/header.ts): Bubbles and screenshot 1's line over the water. */
+export type HeaderProps = {
+  readonly locale: string;
+  /** The app's own water at the header's size, as a path in the staged public folder. */
+  readonly water: string;
+  /** Grown Bubbles, the app's own sprite, as a path in the staged public folder. */
+  readonly sprite: string;
+  readonly spriteSize: PixelSize;
+  readonly headline: readonly TextLine[];
+};
+
+export type HeaderStill = {
+  /** The Remotion composition id, which the command line renders by. */
+  readonly id: string;
+  readonly width: number;
+  readonly height: number;
+  readonly props: HeaderProps;
+};
+
 export type StageData = {
   readonly screenshots: readonly ScreenshotStill[];
   readonly previews: readonly PreviewVideo[];
   readonly web: readonly WebShotStill[];
   readonly search: readonly SearchVideo[];
+  readonly header: readonly HeaderStill[];
 };

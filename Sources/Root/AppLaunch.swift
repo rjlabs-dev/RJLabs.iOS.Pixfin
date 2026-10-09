@@ -576,6 +576,16 @@ public enum AppLaunch {
         return (scene: scene, theme: journey.theme)
     }
 
+    /// The App Store header's water (`UITestLaunchValue.headerWater`): Bubbles' Freshwater journey,
+    /// the water of the first tank 01_Walk and the preview show, at its first keyframe. No light
+    /// rays are added, unlike 01_Walk's: the header is open water around one creature.
+    static func headerWater() -> (scene: JourneyScene, theme: SpeciesTheme) {
+        let scene = BundledJourneyRepository().scene(
+            journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift, theme: .freshwater, progress: 0
+        )
+        return (scene: scene, theme: .freshwater)
+    }
+
     /// What each App Store screenshot's background draws: the water of the screen in that
     /// frame's phone, decided here beside the seed the frame launches with.
     static func screenshotWater(_ water: ScreenshotWater) -> WaterShowcaseView.Water {

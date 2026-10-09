@@ -79,6 +79,7 @@ SNAPSHOT_CACHE_FILES = %w[language.txt locale.txt snapshot-launch_arguments.txt]
 #   <language>/<device>-04_GrowUp+card.png   -> fastlane/screenshots/<language>/<deck>/04_GrowUp/card.png
 #   <language>/<device>-04_GrowUp+card.json  -> fastlane/screenshots/<language>/<deck>/04_GrowUp/card.json
 #   water/<device>-01_Walk.png               -> fastlane/water/<deck>/01_Walk.png
+#   water/<device>-header.png                -> fastlane/water/<deck>/header.png  (the header's)
 #
 # The layout is the suite's (`CaptureExtras` in ScreenshotUITests.swift); keep the two in step.
 CAPTURE_EXTRAS_DIR = File.join(SNAPSHOT_CACHE_DIR, "pixfin").freeze
@@ -232,9 +233,10 @@ STUDIO_DIR = File.join("marketing", "studio").freeze
 # beside the locales.
 STORE_SCREENSHOTS_DIR = File.join("marketing", "screenshots").freeze
 STORE_PREVIEWS_DIR = File.join("marketing", "previews").freeze
-# Where it renders the App Store search asset, the creative asset App Store search shows in place
-# of the screenshots: <locale>/search-results.mp4, with a contact sheet beside it and the cue sheet
-# its sound is made to beside the locales. The creative upload reads it from here.
+# Where it renders the App Store creative assets: the search asset App Store search shows in place
+# of the screenshots, <locale>/search-results.mp4, with a contact sheet beside it and the cue sheet
+# its sound is made to beside the locales; and the product page header, <locale>/header.png, a
+# still over the water 01_Walk's test renders. The creative upload reads them from here.
 STORE_CREATIVE_DIR = File.join("marketing", "creative").freeze
 # The regional listings that can show another locale's assets, and whose. A regional language
 # differs from its parent in spelling or typography, and on the screens the decks and the preview
@@ -344,7 +346,9 @@ platform :ios do
     #      marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png and the previews into
     #      marketing/previews/<locale>/<set>-01_Preview.mp4, with the cue sheet their sound is made to
     #      at marketing/previews/cue-sheet.txt, over the track delivered into marketing/studio/audio/
-    #      or a silent one. That is the set `fastlane metadata` uploads.
+    #      or a silent one. That is the set `fastlane metadata` uploads. With the takes, the search
+    #      asset, and with 01_Walk, the product page header (a still over the water its test
+    #      renders), into marketing/creative/<locale>/.
     #
     #   fastlane screenshots                                    # everything: every frame and take, both devices, nine languages
     #   fastlane screenshots lang:en-US                         # one language, end to end
@@ -401,8 +405,9 @@ platform :ios do
     # recorded or rendered for it there. `metadata` stages the parent's in its place.
     # `borrow:false` turns this off, so every locale captures, records and renders its own.
     borrow = options[:borrow].to_s != "false"
-    # The search asset quotes one of the preview's captions, so it borrows on that caption alone.
-    borrowed = { "screenshots" => {}, "preview" => {}, "search" => {} }
+    # The search asset quotes one of the preview's captions, so it borrows on that caption alone,
+    # and the header on screenshot 1's headline alone.
+    borrowed = { "screenshots" => {}, "preview" => {}, "search" => {}, "header" => {} }
     (borrow ? languages : []).each do |language|
       borrowed.each_key do |section|
         parent = borrowed_asset_locale(root, language, section)
@@ -412,13 +417,16 @@ platform :ios do
     still_languages = languages - borrowed["screenshots"].keys
     take_languages = languages - borrowed["preview"].keys
     search_languages = take_languages - borrowed["search"].keys
-    { "screenshots" => "screenshots", "preview" => "preview", "search" => "search asset" }.each do |section, noun|
+    header_languages = still_languages - borrowed["header"].keys
+    single = %w[search header]
+    { "screenshots" => "screenshots", "preview" => "preview", "search" => "search asset", "header" => "header" }.each do |section, noun|
       borrowed[section].each do |language, parent|
         next if section == "search" && borrowed["preview"].key?(language)
+        next if section == "header" && borrowed["screenshots"].key?(language)
 
-        what = { "screenshots" => "headlines", "preview" => "captions", "search" => "caption" }[section]
-        UI.message("#{language} shows #{parent}'s #{noun}: its #{what} match#{section == 'search' ? 'es' : ''}. " \
-                   "Run lang:#{parent} to refresh #{section == 'search' ? 'it' : 'them'}.")
+        what = { "screenshots" => "headlines", "preview" => "captions", "search" => "caption", "header" => "headline" }[section]
+        UI.message("#{language} shows #{parent}'s #{noun}: its #{what} match#{single.include?(section) ? 'es' : ''}. " \
+                   "Run lang:#{parent} to refresh #{single.include?(section) ? 'it' : 'them'}.")
       end
     end
     stills &&= still_languages.any?
@@ -543,28 +551,32 @@ platform :ios do
       # is narrowed. A locale that borrows one half renders the other alone, so the languages are
       # rendered in groups by which halves they make: one studio run each, usually just the one.
       # The search asset rides with the previews, from the same takes, unless the locale borrows it.
+      # The header rides with the stills, from 01_Walk's headline and the water its test renders,
+      # whenever 01_Walk is in the run, unless the locale borrows it.
+      header_frame = frames.include?("01_Walk")
       groups = (still_languages | take_languages).group_by do |language|
         [stills && still_languages.include?(language), takes && take_languages.include?(language),
-         takes && search_languages.include?(language)]
+         takes && search_languages.include?(language), stills && header_frame && header_languages.include?(language)]
       end
-      groups.each do |(group_stills, group_takes, group_search), group_languages|
+      groups.each do |(group_stills, group_takes, group_search, group_header), group_languages|
         next unless group_stills || group_takes
 
         render_arguments = ["render", "--lang", group_languages.join(","), "--device", decks.join(","),
                             "--out", File.join(root, STORE_SCREENSHOTS_DIR), "--previews-out", File.join(root, STORE_PREVIEWS_DIR),
                             "--creative-out", File.join(root, STORE_CREATIVE_DIR)]
-        videos = []
-        videos << "preview" if group_takes
-        videos << "search" if group_search
-        if selection && group_stills
-          queries = selection.map { |entry| WATCH_FRAMES[entry[:frame]] || entry[:frame] }
-          render_arguments += ["--frame", (queries + videos).join(",")]
-        elsif !group_stills
-          render_arguments += ["--frame", videos.join(",")]
-        elsif !group_takes
+        # Everything when nothing is narrowed or borrowed; --skip-preview when only the videos are
+        # out; otherwise the list, by name.
+        if selection.nil? && group_stills && group_takes && group_search && group_header
+          # no --frame
+        elsif selection.nil? && group_stills && group_header && !group_takes
           render_arguments << "--skip-preview"
-        elsif !group_search
-          render_arguments += ["--frame", (frames.map { |frame| WATCH_FRAMES[frame] || frame } + ["preview"]).join(",")]
+        else
+          queries = []
+          queries += frames.map { |frame| WATCH_FRAMES[frame] || frame } if group_stills
+          queries << "header" if group_header
+          queries << "preview" if group_takes
+          queries << "search" if group_search
+          render_arguments += ["--frame", queries.join(",")]
         end
         studio!(root, *render_arguments)
       end
@@ -1729,7 +1741,9 @@ def studio_decks
   decks
 end
 
-# The locale whose screenshots (`section` "screenshots") or preview ("preview") `locale` shows:
+# The locale whose screenshots (`section` "screenshots"), preview ("preview"), search asset
+# ("search", on the preview's `companion` caption) or header ("header", on screenshot 1's
+# headline) `locale` shows:
 # its parent in REGIONAL_ASSET_PARENTS when the two say the same thing in that half of the store
 # copy (marketing/studio/copy/<locale>.json), and nil when it makes its own. A caption quoting the
 # app is compared as the app's own words in each locale, resolved the way the studio resolves them
@@ -1751,8 +1765,13 @@ def resolved_store_copy(root, locale, section)
   return nil unless File.exist?(path)
 
   parsed = JSON.parse(File.read(path, encoding: "UTF-8"))
-  # The search asset's one caption is the preview's `companion`.
-  copy = section == "search" ? parsed["preview"]&.slice("companion") : parsed[section]
+  # The search asset's one caption is the preview's `companion`, and the header's one line is
+  # screenshot 1's headline.
+  copy = case section
+         when "search" then parsed["preview"]&.slice("companion")
+         when "header" then parsed["screenshots"]&.slice("01_Walk")
+         else parsed[section]
+         end
   return nil unless copy.is_a?(Hash) && !copy.empty?
 
   copy.transform_values do |value|

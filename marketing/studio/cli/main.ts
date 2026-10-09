@@ -15,6 +15,9 @@
 //                                      contact sheet beside it and the cue sheet its sound is made
 //                                      to at marketing/creative/cue-sheet.txt, over the track
 //                                      delivered into audio/search/ (no sound until there is one).
+//                                      And the App Store product page header, a still, into
+//                                      marketing/creative/<locale>/header.png: Bubbles and screenshot
+//                                      1's headline over the water 01_Walk's test renders.
 //   npm run record -- [selectors]      Record the preview's and the search asset's takes into
 //                                      fastlane/takes/<locale>/<deck>/.
 //   npm run web -- [selectors]         Render the landing pages' screenshots, the phone alone, into
@@ -27,10 +30,10 @@
 //   --lang en-US,ja       a locale by its App Store Connect code or its language half
 //   --device iPhone       a deck from devices.json
 //   --frame 01,Walk       a frame by its number, its label or its name, `preview` for the preview,
-//                         or `search` for the search asset
+//                         `search` for the search asset, or `header` for the header
 //   --take bubbles-complete  a take by its name (record)
 // and for render: --skip-preview (everything but the videos, the previews and the search asset), --creative-out DIR
-// (the search asset, default marketing/creative), --jobs N (stills, or a preview's
+// (the search asset and the header, default marketing/creative), --jobs N (stills, or a preview's
 // frames, at a time, default 4), --src DIR (the captures, default fastlane/screenshots, with the
 // water beside it in fastlane/water), --takes DIR (the takes, default fastlane/takes), --out DIR
 // (the screenshots, default marketing/screenshots), --previews-out DIR (the previews, default
@@ -58,7 +61,7 @@ import { SEARCH_FPS, SEARCH_SECONDS } from "../src/search.ts";
 import { render } from "./render.ts";
 import { loadDecks, localesIn, snapfileLocales, StudioError } from "./repo.ts";
 import { selectDecks, selectLocales, splitList } from "./select.ts";
-import { designProblems, stage } from "./stage.ts";
+import { designProblems, headerProblems, stage } from "./stage.ts";
 import { renderWeb } from "./web.ts";
 
 type Flags = Map<string, string | true>;
@@ -150,8 +153,8 @@ async function main() {
         );
       }
       console.log(
-        staged.screenshots.length + staged.previews.length > 0
-          ? `Staged ${staged.screenshots.length} screenshot(s), ${staged.previews.length} preview(s) and ${staged.web.length} landing-page screenshot(s) for Remotion Studio.`
+        staged.screenshots.length + staged.previews.length + staged.header.length > 0
+          ? `Staged ${staged.screenshots.length} screenshot(s), ${staged.previews.length} preview(s), ${staged.header.length} header(s) and ${staged.web.length} landing-page screenshot(s) for Remotion Studio.`
           : `Nothing to show: no capture under ${path.relative(REPO, captures)} has a design and copy, and no takes under ${path.relative(REPO, takes)} make a preview. Run \`fastlane screenshots\` and \`npm run record\`.`,
       );
       const studio = spawn(path.join(STUDIO, "node_modules", ".bin", "remotion"), ["studio", ...rest], {
@@ -201,6 +204,8 @@ async function main() {
       // The search asset's design, against the takes and the marks. Its moments are resolved
       // against each recorded take as it is staged.
       problems.push(...searchTimelineProblems().map((problem) => `the search asset: ${problem}`));
+      // The header's creature. Its water is checked as it's staged, like the screenshots'.
+      problems.push(...headerProblems().map((problem) => `the header: ${problem}`));
       // The delivered track, if there is one yet: decoded as a render decodes it, and checked.
       let sound = `no track delivered in ${path.relative(REPO, AUDIO)}/ yet, so the previews carry a silent one`;
       try {
@@ -246,7 +251,7 @@ async function main() {
         throw new StudioError([`${problems.length} problem(s):`, ...problems.map((problem) => `  x ${problem}`)].join("\n"));
       }
       console.log(
-        `OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s), ${TAKES.length} take(s), the preview's timeline, the search asset and their sound.`,
+        `OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s), ${TAKES.length} take(s), the preview's timeline, the search asset, the header and their sound.`,
       );
       return;
     }

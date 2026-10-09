@@ -5,7 +5,7 @@
 // write the cue sheet the previews' sound is made to beside them.
 
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, readSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import {
@@ -20,6 +20,7 @@ import {
 import { FIT_ARTIFACT, type FitReport } from "../src/fit.ts";
 import { decibels, describeTrack } from "./audio.ts";
 import { writeCueSheet } from "./cues.ts";
+import { HEADER_FILE, HEADER_SIZE } from "../src/header.ts";
 import { SEARCH_FILE, SEARCH_FPS, SEARCH_SECONDS } from "../src/search.ts";
 import { PREVIEW_TEMPO } from "../src/timeline.ts";
 import { AUDIO, ENTRY, REPO, SEARCH_AUDIO, STAGE } from "./paths.ts";
@@ -41,7 +42,7 @@ export type RenderOptions = {
   readonly out: string;
   /** The previews' root: <locale>/<set>-01_Preview.mp4. */
   readonly previewsOut: string;
-  /** The search asset's root: <locale>/search-results.mp4. */
+  /** The creative assets' root: <locale>/search-results.mp4 and <locale>/header.png. */
   readonly creativeOut: string;
   readonly jobs: number;
 };
@@ -52,7 +53,13 @@ export async function render(options: RenderOptions) {
   const staged = stage({ ...options, mode: "render", dir: path.join(STAGE, "render") });
   for (const note of staged.notes) console.log(`  ! ${note}`);
   requireNoProblems(staged);
-  if (staged.screenshots.length === 0 && staged.previews.length === 0 && staged.search.length === 0 && staged.passthrough.length === 0) {
+  if (
+    staged.screenshots.length === 0 &&
+    staged.previews.length === 0 &&
+    staged.search.length === 0 &&
+    staged.header.length === 0 &&
+    staged.passthrough.length === 0
+  ) {
     throw new StudioError("Nothing to render for that selection.");
   }
 
@@ -82,7 +89,7 @@ export async function render(options: RenderOptions) {
   /** How far each asset's type had to shrink, as the bundle reports it. */
   const fits: Fit[] = [];
 
-  if (staged.screenshots.length > 0 || staged.previews.length > 0 || staged.search.length > 0) {
+  if (staged.screenshots.length > 0 || staged.previews.length > 0 || staged.search.length > 0 || staged.header.length > 0) {
     console.log(`Bundling the studio...`);
     const started = Date.now();
     const serveUrl = await bundle({
@@ -135,6 +142,40 @@ export async function render(options: RenderOptions) {
       if (queue.length > 0) {
         console.log(`Rendering ${queue.length} screenshot(s), ${Math.min(jobs, queue.length)} at a time`);
         await Promise.all(Array.from({ length: Math.max(1, Math.min(jobs, queue.length)) }, worker));
+      }
+
+      // The product page header, one a locale: a still, flattened to opaque RGB and checked
+      // against what App Store Connect takes for it.
+      for (const { still, locale } of staged.header) {
+        const label = `${locale}/${HEADER_FILE}`;
+        const output = path.join(creativeOut, locale, HEADER_FILE);
+        const pending = path.join(creativeOut, locale, `.rendered-${HEADER_FILE}`);
+        try {
+          const composition = compositions.find((candidate) => candidate.id === still.id);
+          if (!composition) throw new StudioError(`the bundle has no composition "${still.id}"`);
+          mkdirSync(path.dirname(output), { recursive: true });
+          await renderStill({
+            composition,
+            serveUrl,
+            output: pending,
+            puppeteerInstance: browser,
+            imageFormat: "png",
+            overwrite: true,
+            logLevel: "warn",
+            onArtifact: (artifact) => {
+              const report = fitReport(artifact);
+              if (report) fits.push({ locale, deck: "creative", asset: "header", report });
+            },
+          });
+          flattenHeader(pending, output);
+          written.push(output);
+          console.log(`  ${label}`);
+        } catch (error) {
+          rmSync(output, { force: true });
+          failures.push(`${label}: ${(error as Error).message.split("\n")[0]}`);
+        } finally {
+          rmSync(pending, { force: true });
+        }
       }
 
       // The previews one after another, each rendered `jobs` frames at a time.
@@ -288,12 +329,14 @@ export async function render(options: RenderOptions) {
   const copied = staged.passthrough.length;
   const previews = staged.previews.length;
   const search = staged.search.length;
+  const header = staged.header.length;
   console.log(
-    `\nOK - ${written.length - copied - previews - search} rendered + ${copied} copied through -> ${shown(out)}/` +
+    `\nOK - ${written.length - copied - previews - search - header} rendered + ${copied} copied through -> ${shown(out)}/` +
       (previews > 0 ? `, ${previews} preview(s) -> ${shown(previewsOut)}/` : "") +
       (cues === undefined ? "" : `, their cue sheet -> ${shown(cues)}`) +
       (search > 0 ? `, ${search} search asset(s) -> ${shown(creativeOut)}/` : "") +
-      (searchCues === undefined ? "" : `, its cue sheet -> ${shown(searchCues)}`),
+      (searchCues === undefined ? "" : `, its cue sheet -> ${shown(searchCues)}`) +
+      (header > 0 ? `, ${header} header(s) -> ${shown(creativeOut)}/` : ""),
   );
 }
 
@@ -470,7 +513,7 @@ function fitTable(fits: readonly Fit[]): string {
     const share = `${Math.round(report.scale * 100)}%`;
     return report.kind === "captions" ? `${Math.round(report.fontSize)} px, ${share}` : share;
   };
-  const header = ["", "", ...frames.map((frame) => frame.slice(0, 2)), "captions"];
+  const header = ["", "", ...frames.map((frame) => (/^\d/.test(frame) ? frame.slice(0, 2) : frame)), "captions"];
   const body = rows.map((row) => {
     const [locale, deck] = row.split("/") as [string, string];
     return [locale, deck, ...frames.map((frame) => cell(locale, deck, frame)), cell(locale, deck, "preview")];
@@ -479,10 +522,38 @@ function fitTable(fits: readonly Fit[]): string {
   const format = (line: readonly string[]) =>
     `  ${line.map((value, column) => (column < 2 ? value.padEnd(widths[column] ?? 0) : value.padStart(widths[column] ?? 0))).join("  ")}`.trimEnd();
   return [
-    "Fit: each headline's size as a share of its full size, and the size the preview's captions share:",
+    "Fit: each headline's size as a share of its full size (the header's too), and the size the preview's captions share:",
     format(header),
     ...body.map(format),
   ].join("\n");
+}
+
+/**
+ * The header as App Store Connect takes it: the render flattened to opaque 8-bit RGB (a header may
+ * carry no alpha channel), then checked: exactly the header's size, and RGB with no alpha.
+ */
+function flattenHeader(rendered: string, output: string) {
+  execFileSync("ffmpeg", ["-y", "-v", "error", "-i", rendered, "-pix_fmt", "rgb24", "-frames:v", "1", output], {
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  const [width, height] = pngSize(output);
+  if (width !== HEADER_SIZE[0] || height !== HEADER_SIZE[1]) {
+    throw new StudioError(`${width}x${height}, but the header is ${HEADER_SIZE[0]}x${HEADER_SIZE[1]}`);
+  }
+  const colorType = pngColorType(output);
+  if (colorType !== 2) throw new StudioError(`PNG colour type ${colorType}, but the header takes RGB with no alpha (2)`);
+}
+
+/** A PNG's colour type, from its IHDR: 2 is RGB, 6 RGBA, 3 a palette (which may carry alpha). */
+function pngColorType(file: string): number {
+  const header = Buffer.alloc(26);
+  const handle = openSync(file, "r");
+  try {
+    readSync(handle, header, 0, 26, 0);
+  } finally {
+    closeSync(handle);
+  }
+  return header.readUInt8(25);
 }
 
 /** Every output must be exactly the size App Store Connect takes for its deck. */
