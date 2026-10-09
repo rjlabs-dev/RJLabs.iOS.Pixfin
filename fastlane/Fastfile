@@ -703,6 +703,7 @@ platform :ios do
     #   fastlane metadata lang:en-US               # one locale (do this first)
     #   fastlane metadata stage_only:true          # stage it all, say what deliver would upload, and stop
     #   fastlane metadata skip_screenshots:true    # copy only, the fast path: no screenshots, no previews
+    #   fastlane metadata previews_only:true       # the App Previews alone: no copy, no screenshots
     #   fastlane metadata fields:release_notes,description skip_screenshots:true
     #   fastlane metadata force:false              # confirm deliver's HTML preview first
     #   fastlane metadata sync:false               # deliver's delete-then-upload path
@@ -719,10 +720,20 @@ platform :ios do
     # deliver would on upload - says what it found and the options deliver would run with,
     # and leaves the tree where it says, for a look before the real thing. Delete it when
     # done.
+    #
+    # `previews_only:true` replaces the App Previews and nothing else: it empties only the
+    # preview sets of the locales it targets and hands the staged previews straight to
+    # deliver's own preview upload (Deliver::SyncAppPreviews, what upload_to_app_store runs
+    # for them), with the poster's time code. upload_to_app_store itself is never called, so
+    # the copy and the screenshots can't be touched - not even by the sync path's diff.
     root = project_root(BUILD_NUMBER_XCCONFIG)
     version = marketing_version!(File.join(root, BUILD_NUMBER_XCCONFIG))
     skip_screenshots = options[:skip_screenshots].to_s == "true"
     stage_only = options[:stage_only].to_s == "true"
+    previews_only = options[:previews_only].to_s == "true"
+    if previews_only && (skip_screenshots || options[:fields] || options[:sync] || options[:force])
+      UI.user_error!("previews_only:true uploads the App Previews alone, so skip_screenshots, fields, sync and force have nothing to act on.")
+    end
     # `sync` is forced off when screenshots are skipped, and that is a guard rather than a
     # preference: the two together DELETE THE ENTIRE REMOTE SET. `skip_screenshots` makes
     # deliver's collect_screenshots return [], but its runner picks the sync path on
@@ -745,6 +756,51 @@ platform :ios do
     # deliver gates its sync path behind this, and silently ignores `sync_screenshots`
     # without it, so set it here rather than relying on the shell environment.
     ENV["FASTLANE_ENABLE_BETA_DELIVER_SYNC_SCREENSHOTS"] = "true" if sync
+
+    if previews_only
+      borrow = options[:borrow].to_s != "false"
+      UI.message("#{stage_only ? 'Staging' : 'Uploading'} the App Previews alone for #{version} - #{languages.join(', ')}")
+      staged = stage_app_store_upload!(root, languages, screenshots: false, previews: true, borrow: borrow)
+      deliver_paths = {
+        app_previews_path: File.join(staged, "previews"),
+        preview_frame_time_code: preview_poster_time_code(root),
+      }
+
+      if stage_only
+        begin
+          report_staged_upload!(staged, deliver_paths, screenshots: false, previews: true)
+        rescue StandardError
+          UI.important("The staged tree is left in #{staged} for a look. Delete it when you're done.")
+          raise
+        end
+        UI.success("📦 Staged in #{staged}, and nothing sent to App Store Connect. Delete it when you're done.")
+        next
+      end
+
+      begin
+        # After staging, for the reason the full upload purges after it, and the preview sets
+        # only. The purge signs in, so the app is found on the same session.
+        purge_remote_media!(languages, screenshots: false)
+        require "deliver"
+        identifier = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+        begin
+          Deliver::SyncAppPreviews.new(
+            app: Spaceship::ConnectAPI::App.find(identifier),
+            platform: "IOS",
+            **deliver_paths
+          ).sync_from_path
+        rescue FastlaneCore::Interface::FastlaneError => error
+          raise unless preview_upload_error?(error)
+          UI.important("deliver reported #{error.message.lines.first.strip} Checking the previews and setting the poster frame where it missed.")
+        end
+        settle_preview_poster_frames!(languages, deliver_paths[:preview_frame_time_code])
+      ensure
+        FileUtils.remove_entry(staged)
+      end
+
+      UI.success("🎬 #{version} App Previews uploaded for #{languages.length} locale(s)")
+      next
+    end
 
     scope = fields ? fields.join(", ") : "all fields"
     media = skip_screenshots ? "" : ", the screenshots and the App Previews"
@@ -837,9 +893,15 @@ platform :ios do
         run_precheck_before_submit: false,
         precheck_include_in_app_purchases: false
       )
+    rescue FastlaneCore::Interface::FastlaneError => error
+      # The copy and the screenshots went up before the previews, so a preview error is
+      # the last thing the upload did, and the settle below decides whether it matters.
+      raise if skip_screenshots || !preview_upload_error?(error)
+      UI.important("deliver reported #{error.message.lines.first.strip} Checking the previews and setting the poster frame where it missed.")
     ensure
       FileUtils.remove_entry(staged)
     end
+    settle_preview_poster_frames!(languages, deliver_paths[:preview_frame_time_code]) unless skip_screenshots
 
     UI.success("📝 #{version} metadata uploaded for #{languages.length} locale(s)")
 
@@ -1576,8 +1638,9 @@ end
 # preview whose checksum is already up and otherwise adds it to its set, so a re-rendered
 # preview would land beside the one it replaces, in a set that holds three at most. Its
 # `overwrite_preview_videos` deletes a set's previews first, but only for a locale it found videos
-# for; the purge clears every locale the upload targets, and checks it took.
-def purge_remote_media!(languages)
+# for; the purge clears every locale the upload targets, and checks it took. `screenshots: false`
+# clears the preview sets alone, for `metadata previews_only:true`.
+def purge_remote_media!(languages, screenshots: true)
   require "spaceship"
 
   Spaceship::ConnectAPI.auth(
@@ -1598,14 +1661,14 @@ def purge_remote_media!(languages)
 
   targeted = -> { version.get_app_store_version_localizations.select { |localization| languages.include?(localization.locale) } }
   held = lambda do |localizations|
-    screenshots = localizations.sum { |l| l.get_app_screenshot_sets.sum { |set| (set.app_screenshots || []).count } }
-    previews = localizations.sum { |l| l.get_app_preview_sets.sum { |set| (set.app_previews || []).count } }
-    [screenshots, previews]
+    shots = screenshots ? localizations.sum { |l| l.get_app_screenshot_sets.sum { |set| (set.app_screenshots || []).count } } : 0
+    videos = localizations.sum { |l| l.get_app_preview_sets.sum { |set| (set.app_previews || []).count } }
+    [shots, videos]
   end
 
   removed = [0, 0]
   targeted.call.each do |localization|
-    localization.get_app_screenshot_sets.each do |set|
+    (screenshots ? localization.get_app_screenshot_sets : []).each do |set|
       removed[0] += (set.app_screenshots || []).count
       set.delete!
     end
@@ -1743,18 +1806,21 @@ end
 # uploads the rest.
 #
 # Screenshots and previews are symlinked rather than copied: they run to hundreds of MB
-# and deliver only ever reads them.
-def stage_app_store_upload!(root, languages, screenshots: true, fields: nil, borrow: true)
+# and deliver only ever reads them. `previews` defaults to `screenshots`, since the two
+# normally ride together; `screenshots: false, previews: true` stages the previews alone.
+def stage_app_store_upload!(root, languages, screenshots: true, previews: screenshots, fields: nil, borrow: true)
   metadata_root = File.join(root, "fastlane", "metadata")
   decks_root = File.join(root, STORE_SCREENSHOTS_DIR)
   previews_root = File.join(root, STORE_PREVIEWS_DIR)
 
-  if screenshots
+  if screenshots || previews
     require "deliver"
     decks = studio_decks
+    previewed = decks.select { |_, deck| deck["preview"] }
+  end
+  if screenshots
     sizes = store_screenshot_sizes
     expected = expected_deck_frames
-    previewed = decks.select { |_, deck| deck["preview"] }
   end
 
   staged = Dir.mktmpdir("pixfin-appstore-")
@@ -1790,10 +1856,7 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil, bor
         texts += 1
       end
 
-      next unless screenshots
-
-      destination = File.join(staged, "screenshots", language)
-      FileUtils.mkdir_p(destination)
+      next unless screenshots || previews
 
       # A regional locale whose copy matches its parent's uploads the parent's decks and preview
       # (REGIONAL_ASSET_PARENTS), each half decided alone, so its own name stays on what the
@@ -1801,10 +1864,13 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil, bor
       # `borrow: false` stages every locale from its own folders.
       deck_locale = (borrow && borrowed_asset_locale(root, language, "screenshots")) || language
       preview_locale = (borrow && borrowed_asset_locale(root, language, "preview")) || language
-      UI.message("#{language} uploads #{deck_locale}'s screenshots") unless deck_locale == language
-      UI.message("#{language} uploads #{preview_locale}'s preview") unless preview_locale == language
+      UI.message("#{language} uploads #{deck_locale}'s screenshots") if screenshots && deck_locale != language
+      UI.message("#{language} uploads #{preview_locale}'s preview") if previews && preview_locale != language
 
-      decks.each_key do |deck|
+      destination = File.join(staged, "screenshots", language)
+      FileUtils.mkdir_p(destination)
+
+      (screenshots ? decks.keys : []).each do |deck|
         deck_dir = File.join(decks_root, deck_locale, deck)
         unless File.directory?(deck_dir)
           UI.user_error!("No #{deck} deck for #{deck_locale} - expected #{deck_dir}. Run `fastlane screenshots lang:#{deck_locale}` first.")
@@ -1843,6 +1909,8 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil, bor
         end
       end
 
+      next unless previews
+
       # The previews: exactly one per deck with a preview, in the set the studio's device table
       # names for it, and nothing else.
       source = File.join(previews_root, preview_locale)
@@ -1879,7 +1947,8 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil, bor
   end
 
   summary = "Staged #{texts} metadata file(s)"
-  summary += ", #{images} screenshot(s) and #{videos} preview(s)" if screenshots
+  summary += ", #{images} screenshot(s)" if screenshots
+  summary += ", #{videos} preview(s)" if previews
   UI.message("#{summary} across #{languages.length} locale(s)")
   staged
 end
@@ -1913,33 +1982,35 @@ end
 # (Deliver::Loader), and its previews by the set deliver gives their name, with their size and
 # length (Deliver::SyncAppPreviews' own discovery), then the paths and the poster's time code
 # deliver would be handed. Fails if deliver would read something other than what was staged.
-def report_staged_upload!(staged, deliver_paths, screenshots:)
+def report_staged_upload!(staged, deliver_paths, screenshots:, previews: screenshots)
   require "deliver"
   locales = Dir.children(File.join(staged, "metadata")).sort
   lines = []
   shots = screenshots ? Deliver::Loader.load_app_screenshots(deliver_paths[:screenshots_path], false) : []
-  previews = {}
-  if screenshots
+  found_previews = {}
+  if previews
     discovery = Deliver::SyncAppPreviews.new(app: nil, platform: nil, app_previews_path: deliver_paths[:app_previews_path])
-    previews = discovery.send(:discover_videos, deliver_paths[:app_previews_path])
+    found_previews = discovery.send(:discover_videos, deliver_paths[:app_previews_path])
   end
 
   locales.each do |locale|
     texts = Dir.children(File.join(staged, "metadata", locale)).sort
     lines << "#{locale}:"
-    lines << "  metadata: #{texts.join(', ')}"
-    next unless screenshots
+    lines << "  metadata: #{texts.join(', ')}" if deliver_paths[:metadata_path]
+    if screenshots
+      mine = shots.select { |shot| shot.language == locale }
+      staged_count = Dir.children(File.join(staged, "screenshots", locale)).length
+      if mine.length != staged_count
+        UI.user_error!("deliver reads #{mine.length} of the #{staged_count} screenshot(s) staged for #{locale}")
+      end
+      mine.group_by(&:display_type).each do |type, group|
+        names = group.map { |shot| File.basename(shot.path) }.sort
+        lines << "  #{type} (#{group.first.formatted_name}): #{names.length} - #{names.join(', ')}"
+      end
+    end
+    next unless previews
 
-    mine = shots.select { |shot| shot.language == locale }
-    staged_count = Dir.children(File.join(staged, "screenshots", locale)).length
-    if mine.length != staged_count
-      UI.user_error!("deliver reads #{mine.length} of the #{staged_count} screenshot(s) staged for #{locale}")
-    end
-    mine.group_by(&:display_type).each do |type, group|
-      names = group.map { |shot| File.basename(shot.path) }.sort
-      lines << "  #{type} (#{group.first.formatted_name}): #{names.length} - #{names.join(', ')}"
-    end
-    videos = previews.fetch(locale, [])
+    videos = found_previews.fetch(locale, [])
     staged_videos = Dir.children(File.join(staged, "previews", locale)).length
     if videos.length != staged_videos
       UI.user_error!("deliver reads #{videos.length} of the #{staged_videos} preview(s) staged for #{locale}")
@@ -1978,6 +2049,79 @@ def preview_poster_time_code(root)
   UI.user_error!("The poster frame, #{seconds} s, is past an hour") if frames >= 3600 * fps
   whole = frames / fps
   format("%02d:%02d:%02d:%02d", whole / 3600, (whole / 60) % 60, whole % 60, frames % fps)
+end
+
+# Whether deliver's error is its preview upload's summary ("N App Preview upload error(s)
+# occurred"), which it raises after every upload job has run, rather than anything earlier.
+def preview_upload_error?(error)
+  error.message.include?("App Preview upload error")
+end
+
+# Makes sure every targeted locale's preview sets hold the one preview each the studio's device
+# table names, processed, with the poster frame on `time_code`, setting it where it is not.
+#
+# **deliver races App Store Connect here.** It sets the time code as soon as a preview's video
+# URL appears, and App Store Connect sometimes refuses that with "Asset Not in Complete state!
+# can't update Image!" while it is still making the preview's image: on 2026-10-09 it refused 7
+# of 26, which kept App Store Connect's own 00:00:05:01 and failed the lane, with every video
+# uploaded. So this waits for a preview to be COMPLETE and tries again, every 15 s for up to
+# ten minutes, and fails only on a preview missing, failed, or still refusing at the end.
+def settle_preview_poster_frames!(languages, time_code)
+  require "spaceship"
+  sets = studio_decks.values.filter_map { |deck| deck.dig("preview", "set") }
+  identifier = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+  deadline = Time.now + 600
+  problems = []
+  loop do
+    version = Spaceship::ConnectAPI::App.find(identifier).get_edit_app_store_version(platform: "IOS")
+    problems = []
+    pending = 0
+    version.get_app_store_version_localizations.select { |l| languages.include?(l.locale) }.each do |localization|
+      by_type = localization.get_app_preview_sets(includes: "appPreviews").group_by(&:preview_type)
+      sets.each do |set|
+        previews = by_type.fetch(set, []).flat_map { |preview_set| preview_set.app_previews || [] }
+        if previews.length != 1
+          problems << "#{localization.locale} #{set} holds #{previews.length} previews, where it takes one"
+          next
+        end
+        preview = previews.first
+        state = preview.asset_delivery_state&.dig("state")
+        if state == "FAILED"
+          problems << "#{localization.locale} #{set}: App Store Connect failed to process the video"
+          next
+        end
+        next if preview.preview_frame_time_code == time_code
+        if state != "COMPLETE"
+          pending += 1
+          next
+        end
+        begin
+          preview.update(attributes: { previewFrameTimeCode: time_code })
+          UI.message("#{localization.locale} #{set}: poster frame set to #{time_code}")
+        rescue Spaceship::UnexpectedResponse => error
+          raise unless error.message.include?("Complete state")
+          pending += 1
+        end
+      end
+    end
+    break if pending.zero? || Time.now > deadline
+    UI.message("#{pending} preview(s) still being processed by App Store Connect, trying again in 15 s")
+    sleep(15)
+  end
+  if problems.empty?
+    # A last read, so a preview that never let its time code be set is reported, not passed.
+    version = Spaceship::ConnectAPI::App.find(identifier).get_edit_app_store_version(platform: "IOS")
+    version.get_app_store_version_localizations.select { |l| languages.include?(l.locale) }.each do |localization|
+      localization.get_app_preview_sets(includes: "appPreviews").each do |preview_set|
+        (preview_set.app_previews || []).each do |preview|
+          next if preview.preview_frame_time_code == time_code
+          problems << "#{localization.locale} #{preview_set.preview_type}: poster frame is #{preview.preview_frame_time_code.inspect}, not #{time_code}"
+        end
+      end
+    end
+  end
+  UI.user_error!("The App Previews aren't as they should be:\n  #{problems.join("\n  ")}") unless problems.empty?
+  UI.message("Every preview is up, processed, with its poster frame at #{time_code}")
 end
 
 # Runs the studio's command line (marketing/studio/cli/main.ts) with `arguments`, in the studio's
