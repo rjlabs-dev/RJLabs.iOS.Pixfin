@@ -744,8 +744,7 @@ platform :ios do
     #   fastlane metadata borrow:false             # every locale uploads its own assets, regional ones included
     #   fastlane metadata creative_only:true       # the creative assets alone: no version, no copy, no screenshots, no previews
     #   fastlane metadata creative:false           # everything but the creative assets
-    #   fastlane metadata creative_only:true submit:true   # ...and submit them for review
-    #   fastlane metadata creative_only:true place:true    # ...and place the approved ones in their slots
+    #   fastlane metadata creative_only:true place:false submit:true   # ...left off the versions, submitted on their own
     #
     # **The creative assets** (the search asset and the product page header) are uploaded by
     # default, after deliver has finished: checked against Apple's specifications before deliver
@@ -753,8 +752,11 @@ platform :ios do
     # there reported beside deliver's success rather than in place of it. They belong to no app
     # version, so `creative_only:true` reads no MARKETING_VERSION and needs no editable version.
     # `kind:search` or `kind:header` narrows to one; a file not on disk is skipped with a note.
-    # Upload is all a default run does: `submit:true` submits the uploaded assets for review, and
-    # `place:true` places approved ones into their slot in each localization. skip_screenshots and
+    # A default run uploads them and places them into their slot in each localization of the
+    # editable version, whatever their review state: they are reviewed with that version, as the
+    # version page's own Header and Search Results slots are. The live version takes only approved
+    # ones. `place:false` leaves them off the versions; `submit:true` (with place:false, since an
+    # asset on a version can't be submitted on its own) submits them for review by themselves. skip_screenshots and
     # previews_only leave the creative assets alone. The helpers are under "Creative assets" below.
     #
     # Re-runnable and self-healing: every run clears the version's existing screenshots
@@ -782,7 +784,10 @@ platform :ios do
     creative = options[:creative].to_s != "false"
     kinds = resolve_creative_kinds(options[:kind])
     submit = options[:submit].to_s == "true"
-    place = options[:place].to_s == "true"
+    place = options[:place].to_s != "false"
+    if submit && place
+      UI.user_error!("submit:true reviews the creative assets on their own, which App Store Connect refuses for an asset placed on a version: pass place:false with it.")
+    end
     if creative_only
       UI.user_error!("creative_only:true uploads the creative assets, which creative:false leaves out.") unless creative
       if skip_screenshots || previews_only || options[:fields] || options[:sync] || options[:force]
@@ -799,7 +804,7 @@ platform :ios do
     # The creative assets ride with the full upload, after deliver: never with skip_screenshots
     # or previews_only, which keep meaning what they meant before there were any.
     uploads_creative = creative && !skip_screenshots && !previews_only
-    if (submit || place || options[:kind]) && !uploads_creative
+    if (submit || !options[:place].nil? || options[:kind]) && !uploads_creative
       UI.user_error!("submit:, place: and kind: act on the creative assets, which creative:false, skip_screenshots:true and previews_only:true leave out.")
     end
     if previews_only && (skip_screenshots || options[:fields] || options[:sync] || options[:force])
@@ -2575,7 +2580,7 @@ def stage_creative_upload!(root, languages, kinds:, borrow:)
 end
 
 # Uploads the staged creative assets to the Asset Library, submits them for review when `submit`,
-# places approved ones into their slot in each localization when `place`, and reports every
+# places them into their slot in each localization when `place` (creative_placeable?), and reports every
 # asset's state. `stage_only` reads App Store Connect (the reference data, the library, the
 # versions) and changes nothing on it: it validates every file and says what would be uploaded,
 # submitted and placed. Fails by name before uploading anything when a file doesn't meet Apple's
@@ -2977,13 +2982,16 @@ def creative_submit!(session, assets)
   UI.success("Submitted #{ready.map { |asset| asset[:label] }.join(', ')} for review")
 end
 
-# The App Store versions creative assets are placed on: the live one, which is what the product
-# page shows now, and the editable one where there is one, so the next release carries them.
+# The App Store versions creative assets are placed on: the editable one where there is one, which
+# takes any asset and has it reviewed with the version, and the live one, which is what the
+# product page shows now and takes only approved assets.
 def creative_placement_versions(session)
   app = session[:app]
   live = creative_api("reading the live App Store version") { app.get_live_app_store_version(platform: "IOS") }
   edit = creative_api("reading the editable App Store version") { app.get_edit_app_store_version(platform: "IOS") }
-  versions = [live, edit].compact.uniq(&:id).map { |version| { id: version.id, name: "#{version.version_string} (#{version.app_store_state})" } }
+  versions = [edit, live].compact.uniq(&:id).map do |version|
+    { id: version.id, name: "#{version.version_string} (#{version.app_store_state})", editable: edit&.id == version.id }
+  end
   UI.user_error!("No App Store version to place the creative assets on") if versions.empty?
   versions
 end
@@ -2999,7 +3007,15 @@ def creative_localization_placements(session, localization_id, type)
     end
 end
 
-# Places each approved asset into its slot in each targeted localization of each version: one
+# Whether `version` takes an asset in `state`: the editable version any processed one, reviewed
+# with the version; the live one an approved one only.
+def creative_placeable?(version, state)
+  return state == "APPROVED" unless version[:editable]
+
+  (CREATIVE_UNREVIEWED_STATES + CREATIVE_REVIEW_STATES + ["APPROVED"]).include?(state)
+end
+
+# Places each asset into its slot in each targeted localization of each version that takes it: one
 # placement per placement group its spec fits, replacing the slot's old asset where the group is
 # full. An asset already in its slot is left alone. Every failure is collected and reported
 # together, naming the locale, the asset and the version.
@@ -3009,11 +3025,11 @@ def creative_place!(session, entries, assets, specs, versions, localizations)
     asset = assets[[entry[:kind], entry[:md5]]]
     meta = CREATIVE_KINDS.fetch(entry[:kind])
     label = "#{entry[:locale]} #{meta[:noun]}"
-    unless asset[:attributes]["state"] == "APPROVED"
-      UI.message("#{label}: #{asset[:attributes]['state']}, placed once approved")
-      next
-    end
     versions.each do |version|
+      unless creative_placeable?(version, asset[:attributes]["state"])
+        UI.message("#{label}: #{asset[:attributes]['state']}, placed on #{version[:name]} once approved")
+        next
+      end
       localization = Array(localizations[version[:id]]).find { |candidate| candidate.dig("attributes", "locale") == entry[:locale] }
       if localization.nil?
         failures << "#{label}: #{version[:name]} has no #{entry[:locale]} localization"
@@ -3097,13 +3113,15 @@ def report_creative_stage!(entries, specs, library, versions, localizations, sub
     end
     next unless place
 
-    if state == "APPROVED"
-      versions.each do |version|
+    # A file uploaded now lands in PREPARE_FOR_SUBMISSION once processed.
+    landing = existing.nil? || CREATIVE_RESTART_STATES.include?(state) || CREATIVE_PROCESSING_STATES.include?(state) ? "PREPARE_FOR_SUBMISSION" : state
+    versions.each do |version|
+      if creative_placeable?(version, landing)
         found = group.map { |entry| entry[:locale] }.select { |locale| Array(localizations[version[:id]]).any? { |l| l.dig("attributes", "locale") == locale } }
         lines << "  would place it on #{version[:name]} for #{found.join(', ')}"
+      else
+        lines << "  would not place it on #{version[:name]}: #{landing}; the live version takes approved assets only"
       end
-    else
-      lines << "  would not place it: #{state || 'not uploaded yet'}; placing waits for APPROVED"
     end
   end
   UI.message("What the creative upload would do, nothing sent to App Store Connect:\n#{lines.join("\n")}")
