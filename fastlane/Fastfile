@@ -822,6 +822,7 @@ platform :ios do
           UI.important("deliver reported #{error.message.lines.first.strip} Checking the previews and setting the poster frame where it missed.")
         end
         settle_preview_poster_frames!(languages, deliver_paths[:preview_frame_time_code])
+        prune_unplaced_library_previews!
       ensure
         FileUtils.remove_entry(staged)
       end
@@ -929,7 +930,10 @@ platform :ios do
     ensure
       FileUtils.remove_entry(staged)
     end
-    settle_preview_poster_frames!(languages, deliver_paths[:preview_frame_time_code]) unless skip_screenshots
+    unless skip_screenshots
+      settle_preview_poster_frames!(languages, deliver_paths[:preview_frame_time_code])
+      prune_unplaced_library_previews!
+    end
 
     UI.success("📝 #{version} metadata uploaded for #{languages.length} locale(s)")
 
@@ -2161,6 +2165,47 @@ def settle_preview_poster_frames!(languages, time_code)
   end
   UI.user_error!("The App Previews aren't as they should be:\n  #{problems.join("\n  ")}") unless problems.empty?
   UI.message("Every preview is up, processed, with its poster frame at #{time_code}")
+end
+
+# Deletes the App Previews the version no longer uses from the app's Asset Library.
+#
+# **Taking a preview off a version does not delete it.** Since the Asset Library (2026-10-05)
+# every uploaded preview is a library video, and removing it from a preview set - which the
+# purge does before every upload - only removes its placement. So every re-upload left the
+# previous videos behind: 54 of the library's 80 on 2026-10-09, after three uploads in a day.
+#
+# Deleted here only when all three hold, so nothing anybody placed or uploaded by other means
+# goes: it has no placement anywhere (the API refuses one that has, STATE_ERROR.ASSET_HAS_PLACEMENTS),
+# it is in PREPARE_FOR_SUBMISSION (the one state Apple lets an asset be deleted in; an approved
+# one is history), and its file name is one this lane uploads, "<set>-01_Preview.mp4" for a set
+# the studio's device table names. Runs after the settle, so the version's own previews are
+# placed by then. Spaceship has no model for the library yet, so this goes through its raw client.
+def prune_unplaced_library_previews!
+  require "spaceship"
+  names = studio_decks.values.filter_map { |deck| deck.dig("preview", "set") }.map { |set| "#{set}-01_Preview.mp4" }
+  identifier = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+  app = Spaceship::ConnectAPI::App.find(identifier)
+  client = Spaceship::ConnectAPI.client.tunes_request_client
+  library = client.get("v1/apps/#{app.id}/assetLibrary").body.dig("data", "id")
+  videos = []
+  path = "v1/appAssetLibraries/#{library}/videos"
+  params = { limit: 200 }
+  while path
+    body = client.get(path, params).body
+    videos += body["data"] || []
+    path = body.dig("links", "next")
+    params = {}
+  end
+  removed = 0
+  videos.each do |video|
+    attributes = video["attributes"] || {}
+    next unless names.include?(attributes["fileName"]) && attributes["state"] == "PREPARE_FOR_SUBMISSION"
+    next if client.get("v1/appAssetLibraryVideos/#{video['id']}/relationships/placements").body["data"]&.any?
+
+    client.delete("v1/appAssetLibraryVideos/#{video['id']}")
+    removed += 1
+  end
+  UI.message(removed.zero? ? "No unused previews in the Asset Library" : "Deleted #{removed} unused preview(s) from the Asset Library")
 end
 
 # Runs the studio's command line (marketing/studio/cli/main.ts) with `arguments`, in the studio's
