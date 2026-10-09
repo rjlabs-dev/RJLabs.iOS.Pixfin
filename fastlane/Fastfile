@@ -755,7 +755,9 @@ platform :ios do
     # A default run uploads them and places them into their slot in each localization of the
     # editable version, whatever their review state: they are reviewed with that version, as the
     # version page's own Header and Search Results slots are. The live version takes only approved
-    # ones. `place:false` leaves them off the versions; `submit:true` (with place:false, since an
+    # ones. Once placed, the lane's older assets of the same kind that are left placed nowhere and
+    # unreviewed are deleted from the library (creative_prune_unplaced!). `place:false` leaves them
+    # off the versions, and deletes nothing; `submit:true` (with place:false, since an
     # asset on a version can't be submitted on its own) submits them for review by themselves. skip_screenshots and
     # previews_only leave the creative assets alone. The helpers are under "Creative assets" below.
     #
@@ -2630,7 +2632,7 @@ def perform_creative_upload!(prepared, stage_only:, submit:, place:)
   session, entries, unique, specs, library, versions, localizations =
     prepared.values_at(:session, :entries, :unique, :specs, :library, :versions, :localizations)
   if stage_only
-    report_creative_stage!(entries, specs, library, versions, localizations, submit: submit, place: place)
+    report_creative_stage!(session, entries, specs, library, versions, localizations, submit: submit, place: place)
     return
   end
 
@@ -2643,6 +2645,7 @@ def perform_creative_upload!(prepared, stage_only:, submit:, place:)
 
   creative_submit!(session, assets.values) if submit
   creative_place!(session, entries, assets, specs, versions, localizations) if place
+  creative_prune_unplaced!(session, library, entries.map { |entry| entry[:kind] }.uniq, assets.values.map { |asset| asset[:id] }) if place
   report_creative_states!(session, entries, assets)
 end
 
@@ -3069,6 +3072,45 @@ def creative_place!(session, entries, assets, specs, versions, localizations)
   UI.user_error!("Placing the creative assets failed:\n  #{failures.join("\n  ")}") unless failures.empty?
 end
 
+# Deletes the creative assets of `kinds` this lane uploaded that nothing uses any more.
+#
+# **Taking an asset out of its slot does not delete it**, as with the App Previews
+# (prune_unplaced_library_previews!): placing a new search asset or header removes the old one's
+# placement and leaves it in the library. Deleted here only when all four hold, so nothing anybody
+# placed, reviewed or uploaded by other means goes: its reference name is one this lane gives
+# ("Pixfin search results <md5>" / "Pixfin header <md5>"), for a kind this run uploaded; it is not
+# an asset this run uploaded or found (`keep_ids`); it is in PREPARE_FOR_SUBMISSION (the one state
+# Apple lets an asset be deleted in; an approved or reviewed one is history); and it has no
+# placement anywhere, on either version. Runs only after placing, since with place:false this
+# run's own assets are placed nowhere either. `library` is the listing read before the upload,
+# which holds every older asset; this run's are excluded by id.
+def creative_prune_unplaced!(session, library, kinds, keep_ids)
+  candidates = creative_prune_candidates(session, library, kinds, keep_ids)
+  candidates.each do |candidate|
+    creative_api("deleting the unused #{candidate[:noun]} #{candidate[:name]}") { session[:client].delete("v1/#{candidate[:resource]}/#{candidate[:id]}") }
+  end
+  UI.message(candidates.empty? ? "No unused creative assets in the Asset Library" :
+             "Deleted #{candidates.length} unused creative asset(s) from the Asset Library: #{candidates.map { |candidate| candidate[:name] }.join(', ')}")
+end
+
+# The library's assets creative_prune_unplaced! would delete now, read without changing anything.
+def creative_prune_candidates(session, library, kinds, keep_ids)
+  prefixes = kinds.to_h { |kind| ["Pixfin #{CREATIVE_KINDS.fetch(kind)[:reference]} ", kind] }
+  library.flat_map do |name, assets|
+    prefix, kind = prefixes.find { |candidate, _| name.start_with?(candidate) && name.delete_prefix(candidate).match?(/\A\h{16}\z/) }
+    next [] if prefix.nil?
+
+    assets.filter_map do |asset|
+      next if keep_ids.include?(asset[:id]) || !CREATIVE_UNREVIEWED_STATES.include?(asset[:attributes]["state"])
+
+      resource = asset[:media] == :image ? "appAssetLibraryImages" : "appAssetLibraryVideos"
+      next if creative_get_all(session, "v1/#{resource}/#{asset[:id]}/placements", { limit: 200 }).any?
+
+      { id: asset[:id], resource: resource, name: name, noun: CREATIVE_KINDS.fetch(kind)[:noun] }
+    end
+  end
+end
+
 # Each locale's creative assets: the asset, its state, and the slots it is placed in.
 def report_creative_states!(session, entries, assets)
   lines = entries.map do |entry|
@@ -3088,7 +3130,7 @@ def report_creative_states!(session, entries, assets)
 end
 
 # stage_only: what the upload would do, read from App Store Connect and changing nothing on it.
-def report_creative_stage!(entries, specs, library, versions, localizations, submit:, place:)
+def report_creative_stage!(session, entries, specs, library, versions, localizations, submit:, place:)
   lines = []
   entries.group_by { |entry| [entry[:kind], entry[:md5]] }.each do |(kind, md5), group|
     spec = specs[[kind, md5]]
@@ -3123,6 +3165,14 @@ def report_creative_stage!(entries, specs, library, versions, localizations, sub
         lines << "  would not place it on #{version[:name]}: #{landing}; the live version takes approved assets only"
       end
     end
+  end
+  if place
+    kinds = entries.map { |entry| entry[:kind] }.uniq
+    keep = entries.filter_map { |entry| creative_existing_asset(library, entry[:kind], entry[:md5])&.dig(:id) }
+    unused = creative_prune_candidates(session, library, kinds, keep)
+    lines << "After placing, would delete this lane's #{kinds.map { |kind| CREATIVE_KINDS[kind][:noun] }.join(' and ')}s left placed nowhere " \
+             "and in Prepare for Submission: #{unused.empty? ? 'none placed nowhere now' : unused.map { |candidate| candidate[:name] }.join(', ')}, " \
+             "plus any this run takes out of a slot"
   end
   UI.message("What the creative upload would do, nothing sent to App Store Connect:\n#{lines.join("\n")}")
 end
