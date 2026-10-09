@@ -4,7 +4,8 @@
 // the frames no capture produces any more, copy the decks without a frame through untouched, and
 // write the cue sheet the previews' sound is made to beside them.
 
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import {
@@ -19,10 +20,13 @@ import {
 import { FIT_ARTIFACT, type FitReport } from "../src/fit.ts";
 import { decibels, describeTrack } from "./audio.ts";
 import { writeCueSheet } from "./cues.ts";
-import { AUDIO, ENTRY, REPO, STAGE } from "./paths.ts";
+import { SEARCH_FILE, SEARCH_FPS, SEARCH_SECONDS } from "../src/search.ts";
+import { PREVIEW_TEMPO } from "../src/timeline.ts";
+import { AUDIO, ENTRY, REPO, SEARCH_AUDIO, STAGE } from "./paths.ts";
 import { previewFileName, previewProblems } from "./preview.ts";
+import { SEARCH_FRAMES, searchProblems } from "./search.ts";
 import { FRAME_FILE, pngSize, StudioError, type Deck } from "./repo.ts";
-import { requireNoProblems, stage, type OwnedDeck } from "./stage.ts";
+import { requireNoProblems, stage, type OwnedDeck, type Stage } from "./stage.ts";
 import { stageAlias } from "./webpack.ts";
 
 export type RenderOptions = {
@@ -37,16 +41,18 @@ export type RenderOptions = {
   readonly out: string;
   /** The previews' root: <locale>/<set>-01_Preview.mp4. */
   readonly previewsOut: string;
+  /** The search asset's root: <locale>/search-results.mp4. */
+  readonly creativeOut: string;
   readonly jobs: number;
 };
 
 export async function render(options: RenderOptions) {
-  const { out, previewsOut, jobs } = options;
+  const { out, previewsOut, creativeOut, jobs } = options;
   const shown = (file: string) => path.relative(REPO, file);
   const staged = stage({ ...options, mode: "render", dir: path.join(STAGE, "render") });
   for (const note of staged.notes) console.log(`  ! ${note}`);
   requireNoProblems(staged);
-  if (staged.screenshots.length === 0 && staged.previews.length === 0 && staged.passthrough.length === 0) {
+  if (staged.screenshots.length === 0 && staged.previews.length === 0 && staged.search.length === 0 && staged.passthrough.length === 0) {
     throw new StudioError("Nothing to render for that selection.");
   }
 
@@ -55,6 +61,14 @@ export async function render(options: RenderOptions) {
       staged.track === null
         ? `Sound: nothing delivered in ${shown(AUDIO)}/ yet, so the previews carry a silent track`
         : `Sound: the delivered track, ${describeTrack(staged.track)}`,
+    );
+  }
+
+  if (staged.search.length > 0) {
+    console.log(
+      staged.searchTrack === null
+        ? `Search asset's sound: nothing delivered in ${shown(SEARCH_AUDIO)}/, so it carries none`
+        : `Search asset's sound: the delivered track, ${describeTrack(staged.searchTrack)}`,
     );
   }
 
@@ -68,7 +82,7 @@ export async function render(options: RenderOptions) {
   /** How far each asset's type had to shrink, as the bundle reports it. */
   const fits: Fit[] = [];
 
-  if (staged.screenshots.length > 0 || staged.previews.length > 0) {
+  if (staged.screenshots.length > 0 || staged.previews.length > 0 || staged.search.length > 0) {
     console.log(`Bundling the studio...`);
     const started = Date.now();
     const serveUrl = await bundle({
@@ -173,8 +187,72 @@ export async function render(options: RenderOptions) {
           failures.push(`${label}: ${(error as Error).message.split("\n")[0]}`);
         }
       }
+
+      // The search asset, one a locale, each rendered `jobs` frames at a time.
+      if (staged.search.length > 0) console.log(`Rendering ${staged.search.length} search asset(s), ${jobs} frames at a time`);
+      for (const { video, locale } of staged.search) {
+        const label = `${locale}/${SEARCH_FILE}`;
+        const output = path.join(creativeOut, locale, SEARCH_FILE);
+        const pending = path.join(creativeOut, locale, `.${SEARCH_FILE}`);
+        const started = Date.now();
+        try {
+          const composition = compositions.find((candidate) => candidate.id === video.id);
+          if (!composition) throw new StudioError(`the bundle has no composition "${video.id}"`);
+          mkdirSync(path.dirname(output), { recursive: true });
+          let reported = -1;
+          await renderMedia({
+            composition,
+            serveUrl,
+            outputLocation: pending,
+            puppeteerInstance: browser,
+            concurrency: jobs,
+            overwrite: true,
+            logLevel: "warn",
+            ...SEARCH_ENCODE,
+            // No sound at all until a track is delivered: search plays muted, and App Store
+            // Connect asks the asset for none.
+            muted: video.props.audio === null,
+            enforceAudioTrack: false,
+            onArtifact: (artifact) => {
+              const report = fitReport(artifact);
+              if (report) fits.push({ locale, deck: "search", asset: "search", report });
+            },
+            onProgress: ({ progress }) => {
+              const tenth = Math.floor(progress * 10);
+              if (tenth > reported) {
+                reported = tenth;
+                process.stdout.write(tenth === 0 ? `  ${label}: ` : tenth < 10 ? `${tenth * 10}% ` : "100%\n");
+              }
+            },
+          });
+          const { problems, facts } = searchProblems(pending, staged.searchTrack);
+          if (problems.length > 0) throw new StudioError(problems.join("; "));
+          renameSync(pending, output);
+          written.push(output);
+          const sheet = contactSheet(output);
+          const sound = staged.searchTrack === null ? "no sound" : `the delivered track, peaking at ${decibels(facts.audioPeak)} dBFS`;
+          console.log(
+            `    ${facts.seconds.toFixed(2)} s, ${facts.videoMbps.toFixed(1)} Mbps, ${sound}, ${facts.megabytes.toFixed(1)} MB, ` +
+              `in ${Math.round((Date.now() - started) / 1000)} s; contact sheet ${shown(sheet)}`,
+          );
+        } catch (error) {
+          rmSync(pending, { force: true });
+          rmSync(output, { force: true });
+          failures.push(`${label}: ${(error as Error).message.split("\n")[0]}`);
+        }
+      }
     } finally {
       await browser.close({ silent: false });
+    }
+  }
+
+  // The search asset's cue sheet, from the locales it rendered: one track loops under them all.
+  let searchCues: string | undefined;
+  if (staged.search.length > 0) {
+    try {
+      searchCues = writeSearchCueSheet(staged.search, creativeOut);
+    } catch (error) {
+      failures.push(`the search asset's cue sheet: ${(error as Error).message.split("\n")[0]}`);
     }
   }
 
@@ -209,10 +287,13 @@ export async function render(options: RenderOptions) {
   }
   const copied = staged.passthrough.length;
   const previews = staged.previews.length;
+  const search = staged.search.length;
   console.log(
-    `\nOK - ${written.length - copied - previews} rendered + ${copied} copied through -> ${shown(out)}/` +
+    `\nOK - ${written.length - copied - previews - search} rendered + ${copied} copied through -> ${shown(out)}/` +
       (previews > 0 ? `, ${previews} preview(s) -> ${shown(previewsOut)}/` : "") +
-      (cues === undefined ? "" : `, their cue sheet -> ${shown(cues)}`),
+      (cues === undefined ? "" : `, their cue sheet -> ${shown(cues)}`) +
+      (search > 0 ? `, ${search} search asset(s) -> ${shown(creativeOut)}/` : "") +
+      (searchCues === undefined ? "" : `, its cue sheet -> ${shown(searchCues)}`),
   );
 }
 
@@ -281,6 +362,90 @@ const PREVIEW_ENCODE = {
   enforceAudioTrack: true,
   ffmpegOverride: appStoreEncode,
 } as const;
+
+/**
+ * The search asset's encode: H.264 High in 4:2:0 at a constant 30 fps, tagged in the takes' sRGB
+ * as the previews are (`appStoreEncode` has why). App Store Connect names no bit rate or level for
+ * it, so its quality is set by a constant rate factor rather than a target, and its level is
+ * x264's own: 1920 x 1280 is past what level 4.0 holds.
+ */
+const searchEncode: FfmpegOverrideFn = (input) => {
+  const args = appStoreEncode(input);
+  const level = args.indexOf("-level:v");
+  if (level >= 0) args.splice(level, 2);
+  const params = args.indexOf("-x264-params");
+  if (params >= 0 && typeof args[params + 1] === "string") {
+    const rest = (args[params + 1] as string).split(":").filter((param) => param !== "nal-hrd=cbr");
+    if (rest.length > 0) args[params + 1] = rest.join(":");
+    else args.splice(params, 2);
+  }
+  return args;
+};
+
+const SEARCH_ENCODE = {
+  codec: "h264",
+  imageFormat: "png",
+  pixelFormat: "yuv420p",
+  colorSpace: "bt709",
+  x264Preset: "slow",
+  crf: 16,
+  audioCodec: "aac",
+  audioBitrate: "256k",
+  ffmpegOverride: searchEncode,
+} as const;
+
+/** A contact sheet of a rendered search asset beside it: a frame a second, six across. */
+function contactSheet(video: string): string {
+  const sheet = video.replace(/\.mp4$/, "-contact-sheet.jpg");
+  const tiles = Math.ceil(SEARCH_SECONDS);
+  execFileSync(
+    "ffmpeg",
+    ["-y", "-v", "error", "-i", video, "-vf", `fps=1,scale=480:-1,tile=6x${Math.ceil(tiles / 6)}:padding=6:color=black`, "-frames:v", "1", "-q:v", "3", sheet],
+    { stdio: ["ignore", "ignore", "pipe"] },
+  );
+  return sheet;
+}
+
+/**
+ * The search asset's cue sheet, beside the locales' assets as cue-sheet.txt: its length, which a
+ * track must loop at seamlessly, and every moment, with the app's own sound where it has one. The
+ * moments come from each rendered locale's own takes, and a moment's time is the latest any locale
+ * puts it at, which is a frame or two at most.
+ */
+function writeSearchCueSheet(search: Stage["search"], out: string): string {
+  const rows = new Map<string, { frames: number[]; sound?: string }>();
+  for (const { moments } of search) {
+    for (const moment of moments) {
+      const row = rows.get(moment.what) ?? { frames: [], ...(moment.sound ? { sound: moment.sound } : {}) };
+      row.frames.push(moment.frame);
+      rows.set(moment.what, row);
+    }
+  }
+  const beat = 60 / PREVIEW_TEMPO;
+  const sorted = [...rows].map(([what, row]) => ({ what, frame: Math.max(...row.frames), spread: Math.max(...row.frames) - Math.min(...row.frames), sound: row.sound })).sort((a, b) => a.frame - b.frame);
+  const lines = [
+    "Pixfin - the App Store search asset's cue sheet",
+    "",
+    `Locales: ${search.map((entry) => entry.locale).join(", ")}`,
+    `Length: ${SEARCH_SECONDS.toFixed(3)} s, ${SEARCH_FRAMES} frames at ${SEARCH_FPS} fps (${(SEARCH_SECONDS / beat).toFixed(2)} beats at ${PREVIEW_TEMPO} BPM).`,
+    "The asset LOOPS: the track must loop seamlessly at exactly that length, its last sample running into its first.",
+    "Search plays it muted today, so nothing may depend on the sound.",
+    `Deliver a stereo WAV at 48 kHz, ${SEARCH_SECONDS.toFixed(3)} s (${Math.round(SEARCH_SECONDS * 48000)} samples), about -16 LUFS integrated, true peak at or under -1 dBTP, alone in marketing/studio/audio/search/.`,
+    "",
+    `${"time s".padStart(8)}  ${"frame".padStart(5)}  ${"bar.beat".padStart(8)}  moment`,
+  ];
+  for (const row of sorted) {
+    const seconds = row.frame / SEARCH_FPS;
+    const beats = seconds / beat;
+    const barBeat = `${Math.floor(beats / 4) + 1}.${((beats % 4) + 1).toFixed(2)}`;
+    const extra = [row.sound ? `the app's ${row.sound}.m4a` : "", row.spread > 0 ? `spread ${row.spread} frame(s) across locales` : ""].filter(Boolean).join("; ");
+    lines.push(`${seconds.toFixed(3).padStart(8)}  ${String(row.frame).padStart(5)}  ${barBeat.padStart(8)}  ${row.what}${extra ? ` (${extra})` : ""}`);
+  }
+  mkdirSync(out, { recursive: true });
+  const file = path.join(out, "cue-sheet.txt");
+  writeFileSync(file, `${lines.join("\n")}\n`);
+  return file;
+}
 
 type Fit = { readonly locale: string; readonly deck: string; readonly asset: string; readonly report: FitReport };
 

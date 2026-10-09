@@ -107,10 +107,12 @@ marketing/screenshots/
 # browser Remotion keeps beside them) and its staging folders are regenerable. It renders the
 # screenshots into marketing/screenshots/ (ignored above) and the App Previews, with the cue sheet
 # their sound is made to, into marketing/previews/: the set `fastlane metadata` uploads, regenerable
-# by `fastlane screenshots`.
+# by `fastlane screenshots`. The App Store search asset goes into marketing/creative/, the same
+# way, and its own sound slot (marketing/studio/audio/search/) is tracked with the previews'.
 marketing/studio/node_modules/
 marketing/studio/.stage/
 marketing/previews/
+marketing/creative/
 
 # Journey ambient-audio working files (masters, auditions, bake scratch).
 # The shipped asset is the baked .m4a under Sources/AudioServices/Resources/Audio/.

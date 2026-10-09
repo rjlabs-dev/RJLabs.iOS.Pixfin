@@ -134,7 +134,11 @@ type Recorded = {
 export type PreviewFile = {
   readonly public: string;
   readonly source: string;
-  readonly cut?: { readonly from: number; readonly frames: number };
+  /**
+   * `water` turns a water take back to landscape and fits it to the search asset (`cutWater`);
+   * `frame` grabs one frame as a PNG (`grabFrame`).
+   */
+  readonly cut?: { readonly from: number; readonly frames: number; readonly kind?: "clip" | "water" | "frame" };
 };
 
 export type ResolvedPreview = {

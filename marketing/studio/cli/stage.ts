@@ -18,10 +18,12 @@
 import { copyFileSync, existsSync, linkSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type FrameLayout, layoutFor, type ScreenshotDesign, SCREENSHOT_DESIGNS } from "../src/designs.ts";
+import { SEARCH_ASSET, SEARCH_FPS, SEARCH_SECONDS, SEARCH_SIZE } from "../src/search.ts";
 import type {
   PixelSize,
   PreviewVideo,
   ScreenshotProps,
+  SearchVideo,
   ScreenshotStill,
   StageData,
   StagedCreature,
@@ -30,13 +32,14 @@ import type {
 } from "../src/types.ts";
 import { webCanvas } from "../src/web.ts";
 import { appImage, creatureSprite } from "./art.ts";
-import { decodeTrack, deliveredTrack, STAGED_TRACK, type TrackFacts, trackProblems } from "./audio.ts";
+import { decodeTrack, deliveredTrack, STAGED_SEARCH_TRACK, STAGED_TRACK, type TrackFacts, trackProblems } from "./audio.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
-import { cutClip } from "./footage.ts";
-import { IPHONE_BEZEL, REPO, waterRoot } from "./paths.ts";
+import { cutClip, cutWater, grabFrame } from "./footage.ts";
+import { IPHONE_BEZEL, REPO, SEARCH_AUDIO, waterRoot } from "./paths.ts";
 import { PREVIEW_ASSET, type PreviewFile, resolvePreview, timelineProblems } from "./preview.ts";
 import { exactPixelRect, pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
+import { resolveSearch, type SearchMoment, searchTimelineProblems } from "./search.ts";
 import { checkFrameQueries, frameMatches } from "./select.ts";
 
 export type StageMode = "studio" | "render";
@@ -80,6 +83,14 @@ export type StagedPreview = {
   readonly files: readonly StagedFile[];
 };
 
+/** One locale's search asset (src/search.ts), with the moments its cue sheet lists. */
+export type StagedSearch = {
+  readonly video: SearchVideo;
+  readonly locale: string;
+  readonly files: readonly StagedFile[];
+  readonly moments: readonly SearchMoment[];
+};
+
 /** A landing-page screenshot: a frame's iPhone capture in the phone alone (src/web.ts). */
 export type StagedWebShot = {
   readonly still: WebShotStill;
@@ -94,6 +105,10 @@ export type Stage = {
   readonly dir: string;
   readonly screenshots: readonly StagedScreenshot[];
   readonly previews: readonly StagedPreview[];
+  /** The search asset, one a locale. */
+  readonly search: readonly StagedSearch[];
+  /** The delivered track the search asset carries, or null when it carries no sound. */
+  readonly searchTrack: TrackFacts | null;
   readonly passthrough: readonly Passthrough[];
   readonly owned: readonly OwnedDeck[];
   /** The landing pages' screenshots, when the stage asked for them. */
@@ -112,6 +127,7 @@ export function stage(options: StageOptions): Stage {
   const notes: string[] = [];
   const screenshots: StagedScreenshot[] = [];
   const previews: StagedPreview[] = [];
+  const search: StagedSearch[] = [];
   const passthrough: Passthrough[] = [];
   const owned: OwnedDeck[] = [];
   // Tallies, reported once at the end rather than once per locale and deck.
@@ -124,19 +140,23 @@ export function stage(options: StageOptions): Stage {
 
   // Every frame a query could name, so a typo fails rather than quietly rendering nothing. The
   // preview is named like a frame (`--frame preview`), and a frame query names no preview.
-  const nameable = new Set<string>([...designedFrames, PREVIEW_ASSET]);
+  const nameable = new Set<string>([...designedFrames, PREVIEW_ASSET, SEARCH_ASSET]);
   for (const locale of options.locales) {
     for (const deck of decks) {
       if (deck.frame === null) for (const frame of framesIn(path.join(captures, locale, deck.name))) nameable.add(frame);
     }
   }
   checkFrameQueries(frameQueries ? [...frameQueries] : null, nameable);
+  const isVideo = (query: string) => frameMatches(query, PREVIEW_ASSET) || frameMatches(query, SEARCH_ASSET);
   const namesPreview = frameQueries === null || frameQueries.some((query) => frameMatches(query, PREVIEW_ASSET));
-  if (options.skipPreview && frameQueries !== null && frameQueries.every((query) => frameMatches(query, PREVIEW_ASSET))) {
-    throw new StudioError("--frame names only the preview, which --skip-preview leaves out.");
+  const namesSearch = frameQueries === null || frameQueries.some((query) => frameMatches(query, SEARCH_ASSET));
+  if (options.skipPreview && frameQueries !== null && frameQueries.every(isVideo)) {
+    throw new StudioError("--frame names only the videos, the preview and the search asset, which --skip-preview leaves out.");
   }
+  // The search asset is cut from takes as the preview is, so --skip-preview leaves it out too.
   const wantsPreview = namesPreview && options.skipPreview !== true;
-  const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !frameMatches(query, PREVIEW_ASSET));
+  const wantsSearch = namesSearch && options.skipPreview !== true;
+  const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !isVideo(query));
 
   // The timeline's own mistakes stop every preview, in every locale: report them once.
   const timeline = wantsPreview ? timelineProblems() : [];
@@ -160,6 +180,29 @@ export function stage(options: StageOptions): Stage {
       if (!(error instanceof StudioError)) throw error;
       (mode === "render" ? problems : notes).push(`the previews' sound: ${error.message}`);
       track = null;
+    }
+  }
+
+  // The search asset's design, and its delivered track, as the preview's: once for every locale.
+  const searchDesign = wantsSearch ? searchTimelineProblems() : [];
+  (mode === "render" ? problems : notes).push(...searchDesign.map((problem) => `the search asset: ${problem}`));
+  let searchTrack: TrackFacts | null = null;
+  const searchDecoded = path.join(path.dirname(dir), `.${path.basename(dir)}-search-track.wav`);
+  rmSync(searchDecoded, { force: true });
+  if (wantsSearch && searchDesign.length === 0) {
+    try {
+      const source = deliveredTrack(SEARCH_AUDIO);
+      if (source !== null) {
+        searchTrack = decodeTrack(source, searchDecoded);
+        const found = trackProblems(searchTrack, { seconds: SEARCH_SECONDS, fps: SEARCH_FPS, what: "the search asset" }).map(
+          (problem) => `the search asset's delivered track, ${path.relative(REPO, source)}: ${problem}`,
+        );
+        (mode === "render" ? problems : notes).push(...found);
+      }
+    } catch (error) {
+      if (!(error instanceof StudioError)) throw error;
+      (mode === "render" ? problems : notes).push(`the search asset's sound: ${error.message}`);
+      searchTrack = null;
     }
   }
 
@@ -203,6 +246,28 @@ export function stage(options: StageOptions): Stage {
         } catch (error) {
           if (!(error instanceof StudioError)) throw error;
           const label = `${locale}/${deck.name}/${PREVIEW_ASSET}`;
+          if (mode === "render") problems.push(`${label}: ${error.message}`);
+          else notes.push(`${label}: skipped - ${error.message}`);
+        }
+      }
+    }
+
+    if (wantsSearch && searchDesign.length === 0) {
+      const localeCopy = copyOnce();
+      if (localeCopy) {
+        try {
+          const resolved = resolveSearch({
+            locale,
+            takes: options.takes,
+            captures,
+            copy: localeCopy,
+            audio: searchTrack === null ? null : STAGED_SEARCH_TRACK,
+          });
+          const files = searchTrack === null ? resolved.files : [...resolved.files, { public: STAGED_SEARCH_TRACK, source: searchDecoded }];
+          search.push({ video: resolved.video, locale, files, moments: resolved.moments });
+        } catch (error) {
+          if (!(error instanceof StudioError)) throw error;
+          const label = `${locale}/${SEARCH_ASSET}`;
           if (mode === "render") problems.push(`${label}: ${error.message}`);
           else notes.push(`${label}: skipped - ${error.message}`);
         }
@@ -281,10 +346,23 @@ export function stage(options: StageOptions): Stage {
     notes.push(...staged.notes);
   }
 
-  write(dir, screenshots, previews, web);
-  // Linked into the stage, so the decoded track lives on there alone.
+  write(dir, screenshots, previews, web, search);
+  // Linked into the stage, so the decoded tracks live on there alone.
   rmSync(decoded, { force: true });
-  return { dir, screenshots, previews, passthrough, owned, web, track: previews.length > 0 ? track : null, problems, notes };
+  rmSync(searchDecoded, { force: true });
+  return {
+    dir,
+    screenshots,
+    previews,
+    search,
+    searchTrack: search.length > 0 ? searchTrack : null,
+    passthrough,
+    owned,
+    web,
+    track: previews.length > 0 ? track : null,
+    problems,
+    notes,
+  };
 }
 
 /** A tally as a note's list: `name (2x), other (1x)`. */
@@ -351,7 +429,7 @@ export type WebStage = { readonly dir: string; readonly web: readonly StagedWebS
 export function stageWeb(options: WebShotsInput & { readonly dir: string }): WebStage {
   checkFrameQueries(options.frameQueries ? [...options.frameQueries] : null, SCREENSHOT_DESIGNS.map((design) => design.frame));
   const { shots, notes } = webShots(options);
-  write(options.dir, [], [], shots);
+  write(options.dir, [], [], shots, []);
   return { dir: options.dir, web: shots, notes };
 }
 
@@ -557,17 +635,26 @@ function write(
   screenshots: readonly StagedScreenshot[],
   previews: readonly StagedPreview[],
   web: readonly StagedWebShot[],
+  search: readonly StagedSearch[],
 ) {
   rmSync(dir, { recursive: true, force: true });
   const publicDir = path.join(dir, "public");
   mkdirSync(publicDir, { recursive: true });
-  for (const { files } of [...screenshots, ...previews, ...web]) {
+  for (const { files } of [...screenshots, ...previews, ...web, ...search]) {
     for (const file of files) {
       const target = path.join(publicDir, file.public);
       if (existsSync(target)) continue;
       mkdirSync(path.dirname(target), { recursive: true });
+      if (file.cut?.kind === "water") {
+        cutWater({ take: file.source, out: target, from: file.cut.from, frames: file.cut.frames, size: SEARCH_SIZE });
+        continue;
+      }
+      if (file.cut?.kind === "frame") {
+        grabFrame({ take: file.source, out: target, frame: file.cut.from });
+        continue;
+      }
       if (file.cut) {
-        cutClip({ take: file.source, out: target, ...file.cut });
+        cutClip({ take: file.source, out: target, from: file.cut.from, frames: file.cut.frames });
         continue;
       }
       // Remotion's file server refuses symlinks, so each file is hard-linked: a real file
@@ -583,6 +670,7 @@ function write(
     screenshots: screenshots.map(({ still }) => still),
     previews: previews.map(({ video }) => video),
     web: web.map(({ still }) => still),
+    search: search.map(({ video }) => video),
   };
   writeFileSync(path.join(dir, "stage.json"), `${JSON.stringify(data, null, 2)}\n`);
 }

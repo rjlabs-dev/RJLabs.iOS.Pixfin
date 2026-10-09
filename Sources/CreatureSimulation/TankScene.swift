@@ -186,6 +186,11 @@ final class TankScene: SKScene {
     /// and the accessibility tree cannot see into a SpriteKit scene. Written only while
     /// posed. The view owns it; weak so the scene does not.
     weak var posedCreatureFrame: PosedCreatureFrame?
+
+    /// A take for the App Store search asset hides the creature for a span, so the studio's own
+    /// copy of its sprite can swim in or out of the phone in its place (`TakeHiding`). Nil on
+    /// every launch that isn't such a take. Read once in `didMove`.
+    private var takeHiding: TakeHiding?
     #endif
 
     // MARK: - Lifecycle
@@ -220,6 +225,7 @@ final class TankScene: SKScene {
         // a reaction, a burst's lifetime - runs as much slower as the reducer timers that wait
         // them out. The motion `update(_:)` drives and the emitters slow on their own.
         speed = CGFloat(1 / TimeScale.factor)
+        takeHiding = TakeHiding.launched()
         #endif
 
         // All three creature gestures are UIKit recognizers on the SKView
@@ -412,7 +418,13 @@ final class TankScene: SKScene {
             reactionPlaying: state.activeReaction != nil,
             stageTransitionPlaying: state.activeStageTransition != nil
         )
-        swimClock = Self.advanced(swimClock, by: delta, frozen: !owner.swimClockRuns)
+        var swimHeld = !owner.swimClockRuns
+        #if DEBUG
+        // Held while the creature waits, hidden, for the studio's copy to land on it: the pose it
+        // is shown in is the pose that copy landed on.
+        if takeHiding?.isWaitingToArrive == true { swimHeld = true }
+        #endif
+        swimClock = Self.advanced(swimClock, by: delta, frozen: swimHeld)
 
         applyFarPlane(
             stepsFraction: state.stepsFraction,
@@ -422,6 +434,7 @@ final class TankScene: SKScene {
         applyCreature(state, owner: owner, delta: delta)
         #if DEBUG
         reportPosedCreatureFrame()
+        applyTakeHiding()
         #endif
         // After `applyCreature`, so the glow ring and the bubble burst frame this
         // frame's creature rather than last frame's.
@@ -707,6 +720,65 @@ final class TankScene: SKScene {
                 || abs($0.width - onScreen.width) > 0.5 || abs($0.height - onScreen.height) > 0.5
         } ?? true
         if moved { probe.frame = onScreen }
+    }
+    #endif
+
+    #if DEBUG
+    /// Hides the creature for the spans a search-asset take asks for, and shows it again once its
+    /// arrival is due, writing where it is. Runs after `applyCreature`, which shows it every frame.
+    private func applyTakeHiding() {
+        guard var hiding = takeHiding else { return }
+        if hiding.isWaitingToArrive, let launched = TakeMarks.launchedAt,
+           CACurrentMediaTime() - launched >= hiding.arrivesAfter * TimeScale.factor {
+            hiding.isWaitingToArrive = false
+            takeHiding = hiding
+            creatureNode.isHidden = false
+            TakeMarks.record(.creatureShown, detail: takeCreatureDetail())
+            return
+        }
+        if hiding.isWaitingToArrive || hiding.hasLeft {
+            creatureNode.isHidden = true
+        }
+    }
+
+    /// Where the creature is drawn this frame, in the window's points, as a take mark's detail.
+    private func takeCreatureDetail() -> String? {
+        guard let view, let window = view.window else { return nil }
+        let center = view.convert(convertPoint(toView: creatureNode.position), to: nil)
+        let size = CGSize(
+            width: creatureNode.size.width * abs(creatureNode.xScale),
+            height: creatureNode.size.height * abs(creatureNode.yScale)
+        )
+        // SpriteKit turns counterclockwise with y up; on screen, with y down, that is clockwise
+        // the other way.
+        return TakeCreatureFrame.detail(
+            center: center,
+            size: size,
+            clockwiseRotation: -creatureNode.zRotation,
+            screen: window.bounds.size
+        )
+    }
+
+    /// The spans a search-asset take hides the creature for: from the launch until it arrives, and
+    /// from a stage-up's swap on.
+    struct TakeHiding {
+        /// Seconds of the take, from the clap coming down, the creature is hidden for.
+        var arrivesAfter: Double
+        var isWaitingToArrive: Bool
+        let leavesAtStageUp: Bool
+        var hasLeft = false
+
+        static func launched() -> TakeHiding? {
+            guard TakeMarks.isRecording else { return nil }
+            let arrives = UITestLaunchValue.videoCreatureArrives.stringValue.flatMap(Double.init)
+            let leaves = UITestLaunchArgument.videoCreatureLeaves.isEnabled
+            guard arrives != nil || leaves else { return nil }
+            return TakeHiding(
+                arrivesAfter: max(0, arrives ?? 0),
+                isWaitingToArrive: arrives != nil,
+                leavesAtStageUp: leaves
+            )
+        }
     }
     #endif
 
@@ -1259,6 +1331,15 @@ final class TankScene: SKScene {
             self.creatureNode.texture = texture
             self.creatureIntrinsicSize = baseSize
             self.applyCreatureDisplaySize()
+            #if DEBUG
+            // The search asset's creature leaves here, at the trough of the fade: the old stage is
+            // all but gone, and the studio's copy of the new one takes over from this spot.
+            if self.takeHiding?.leavesAtStageUp == true, self.takeHiding?.hasLeft == false {
+                self.takeHiding?.hasLeft = true
+                self.creatureNode.isHidden = true
+                TakeMarks.record(.creatureHidden, detail: self.takeCreatureDetail())
+            }
+            #endif
         }
         let flourish = CreatureStageTransitionAnimation.play(
             on: creatureNode,

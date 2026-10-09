@@ -25,6 +25,12 @@ export type Take = {
   readonly until: { readonly mark: string; readonly after: number };
   /** The longest the take may run, in seconds, waiting for its `until` mark. 60 when absent. */
   readonly limit?: number;
+  /**
+   * The decks it is recorded on, by deck folder: every deck with a preview when absent. The
+   * search asset's tanks play in its phone, the iPhone's, and its open water is filmed on the
+   * iPad, the widest screen there is.
+   */
+  readonly decks?: readonly string[];
 };
 
 /**
@@ -53,6 +59,12 @@ const PAST_THE_TOUR = { "uitest-complete-onboarding": "YES" } as const;
  * the take, so two seconds is a beat of the tank at rest before the action.
  */
 const WALK_AT_ONCE = { "uitest-video-hold": "2", "uitest-video-climb": "0" } as const;
+
+/**
+ * What a search-asset tank launches with on top: its creature leaves the app at the stage-up's
+ * swap (`uitest-video-creature-leaves`). Each take adds when its creature arrives.
+ */
+const SEARCH_HIDING = { "uitest-video-creature-leaves": "YES" } as const;
 
 export const TAKES: readonly Take[] = [
   {
@@ -120,7 +132,78 @@ export const TAKES: readonly Take[] = [
     launch: { "uitest-video-shot": "plan", "uitest-onboarding-page": "plan" },
     until: { mark: "planLine", after: 4 },
   },
+  // The App Store search asset's takes (src/search.ts): three tanks whose creature is hidden for
+  // the spans the studio's own copy of its sprite swims in and out of the phone, and the open
+  // water around the phone. The tanks are the preview's, with the hiding on top, so they are takes
+  // of their own: the preview plays the creature in the app.
+  {
+    // bubbles-complete, its creature hidden until 1.7 s - a second before the stage-up - and
+    // hidden again at the stage-up's swap, when grown Bubbles swims out of the phone.
+    name: "search-bubbles",
+    launch: {
+      ...PAST_THE_TOUR,
+      "uitest-video-shot": "steps-completion",
+      "uitest-video-species": "betta",
+      ...WALK_AT_ONCE,
+      ...SEARCH_HIDING,
+      "uitest-video-creature-arrives": "1.7",
+    },
+    until: { mark: "complete", after: 6 },
+    decks: ["iPhone"],
+  },
+  {
+    // The moon jellyfish over bioluminescent drift, a sub-adult medusa a half segment short of
+    // its last line: it grows into a medusa and its tank completes.
+    name: "search-jellyfish",
+    launch: {
+      ...PAST_THE_TOUR,
+      "uitest-video-shot": "steps-completion",
+      "uitest-video-species": "jellyfish",
+      "uitest-video-journey": "bioluminescent-drift",
+      ...WALK_AT_ONCE,
+      ...SEARCH_HIDING,
+      "uitest-video-creature-arrives": "1.7",
+    },
+    until: { mark: "complete", after: 2 },
+    decks: ["iPhone"],
+  },
+  {
+    // stage-up-poison-frog: the four-limb tadpole arrives a second before it grows into a
+    // froglet, which leaps out of the phone.
+    name: "search-poison-frog",
+    launch: {
+      ...PAST_THE_TOUR,
+      "uitest-video-shot": "steps-morph",
+      "uitest-video-species": "poison-frog",
+      ...WALK_AT_ONCE,
+      ...SEARCH_HIDING,
+      "uitest-video-creature-arrives": "1.3",
+    },
+    until: { mark: "stageUp", after: 4 },
+    decks: ["iPhone"],
+  },
+  // The open water beside the phone, one take for each water the asset shows: the journey of the
+  // tank in the phone, without its light rays, live, laid out landscape on the iPad's screen.
+  // Freshwater twice: at its first keyframe, the teal the loop opens on, and at its last, the
+  // violet of the finished tank, which the opening fades to across the climb.
+  waterTake("water-freshwater-teal", "freshwater-drift", 0),
+  waterTake("water-freshwater-violet", "freshwater-drift", 1),
+  waterTake("water-bioluminescent-drift", "bioluminescent-drift", 1),
+  waterTake("water-flooded-forest", "flooded-forest", 0.85),
 ];
+
+/** A water take: `journey`'s water at `progress`, for twelve seconds of the take. */
+function waterTake(name: string, journey: string, progress: number): Take {
+  return {
+    name,
+    launch: { "uitest-video-water": journey, "uitest-video-water-progress": String(progress) },
+    until: { mark: "water", after: 12 },
+    decks: ["iPad"],
+  };
+}
+
+/** Whether `take` is recorded on the deck `deck`. */
+export const takeIsFor = (take: Take, deck: string) => take.decks === undefined || take.decks.includes(deck);
 
 /** A take's longest wait for its `until` mark, in seconds of the take. */
 export const takeLimit = (take: Take) => take.limit ?? 60;

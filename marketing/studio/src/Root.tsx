@@ -2,13 +2,14 @@ import type React from "react";
 import { Composition, Folder, Still } from "remotion";
 import { Preview } from "./preview/Preview";
 import { Screenshot } from "./screenshot/Screenshot";
+import { SearchResults } from "./search/SearchResults";
 import { stageData } from "./stage";
-import type { PreviewVideo, ScreenshotStill, WebShotStill } from "./types";
+import type { PreviewVideo, ScreenshotStill, SearchVideo, WebShotStill } from "./types";
 import { WebShot } from "./web/WebShot";
 
 // Every asset the staged captures and takes can draw, one composition each, filed the way the
-// decks are: Screenshots / <locale> / <deck> / <frame>, Previews / <locale> / <deck>, and the
-// landing pages' Web / <locale> / <frame>. The command line renders them by id.
+// decks are: Screenshots / <locale> / <deck> / <frame>, Previews / <locale> / <deck>, the search
+// asset's Search / <locale>, and the landing pages' Web / <locale> / <frame>. The command line renders them by id.
 export const Root: React.FC = () => (
   <>
     <Folder name="Screenshots">
@@ -49,6 +50,20 @@ export const Root: React.FC = () => (
         </Folder>
       ))}
     </Folder>
+    <Folder name="Search">
+      {(stageData.search ?? []).map((video) => (
+        <Composition
+          key={video.id}
+          id={video.id}
+          component={SearchResults}
+          width={video.width}
+          height={video.height}
+          fps={video.fps}
+          durationInFrames={video.durationInFrames}
+          defaultProps={video.props}
+        />
+      ))}
+    </Folder>
     <Folder name="Web">
       {groupBy(stageData.web, (still) => still.props.locale).map(([locale, stills]) => (
         <Folder key={locale} name={locale}>
@@ -69,7 +84,7 @@ export const Root: React.FC = () => (
 );
 
 /** Groups in first-seen order, which is the order the command line staged them in. */
-function groupBy<Item extends ScreenshotStill | PreviewVideo | WebShotStill>(
+function groupBy<Item extends ScreenshotStill | PreviewVideo | WebShotStill | SearchVideo>(
   items: readonly Item[],
   key: (item: Item) => string,
 ) {

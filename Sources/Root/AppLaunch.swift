@@ -563,6 +563,19 @@ public enum AppLaunch {
         return walks
     }
 
+    /// The journey water a search-asset water take draws (`UITestLaunchValue.videoWater`), at the
+    /// progress it asks for, or nil when the launch names none, or names no journey the catalog has.
+    static func waterTake() -> (scene: JourneyScene, theme: SpeciesTheme)? {
+        guard UITestLaunchArgument.uiTestRun.isEnabled,
+              let id = UITestLaunchValue.videoWater.stringValue,
+              let journey = BundledJourneyRepository().journey(id: id) else { return nil }
+        let progress = UITestLaunchValue.videoWaterProgress.stringValue.flatMap(Double.init) ?? 0
+        let scene = BundledJourneyRepository().scene(
+            journeyID: journey.id, theme: journey.theme, progress: min(1, max(0, progress))
+        )
+        return (scene: scene, theme: journey.theme)
+    }
+
     /// What each App Store screenshot's background draws: the water of the screen in that
     /// frame's phone, decided here beside the seed the frame launches with.
     static func screenshotWater(_ water: ScreenshotWater) -> WaterShowcaseView.Water {

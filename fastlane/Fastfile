@@ -232,6 +232,10 @@ STUDIO_DIR = File.join("marketing", "studio").freeze
 # beside the locales.
 STORE_SCREENSHOTS_DIR = File.join("marketing", "screenshots").freeze
 STORE_PREVIEWS_DIR = File.join("marketing", "previews").freeze
+# Where it renders the App Store search asset, the creative asset App Store search shows in place
+# of the screenshots: <locale>/search-results.mp4, with a contact sheet beside it and the cue sheet
+# its sound is made to beside the locales. The creative upload reads it from here.
+STORE_CREATIVE_DIR = File.join("marketing", "creative").freeze
 # The regional listings that can show another locale's assets, and whose. A regional language
 # differs from its parent in spelling or typography, and on the screens the decks and the preview
 # show that difference is a word or two at most, so where its store copy says the same thing its
@@ -397,7 +401,8 @@ platform :ios do
     # recorded or rendered for it there. `metadata` stages the parent's in its place.
     # `borrow:false` turns this off, so every locale captures, records and renders its own.
     borrow = options[:borrow].to_s != "false"
-    borrowed = { "screenshots" => {}, "preview" => {} }
+    # The search asset quotes one of the preview's captions, so it borrows on that caption alone.
+    borrowed = { "screenshots" => {}, "preview" => {}, "search" => {} }
     (borrow ? languages : []).each do |language|
       borrowed.each_key do |section|
         parent = borrowed_asset_locale(root, language, section)
@@ -406,10 +411,14 @@ platform :ios do
     end
     still_languages = languages - borrowed["screenshots"].keys
     take_languages = languages - borrowed["preview"].keys
-    { "screenshots" => "screenshots", "preview" => "preview" }.each do |section, noun|
+    search_languages = take_languages - borrowed["search"].keys
+    { "screenshots" => "screenshots", "preview" => "preview", "search" => "search asset" }.each do |section, noun|
       borrowed[section].each do |language, parent|
-        UI.message("#{language} shows #{parent}'s #{noun}: its #{section == 'preview' ? 'captions' : 'headlines'} match. " \
-                   "Run lang:#{parent} to refresh them.")
+        next if section == "search" && borrowed["preview"].key?(language)
+
+        what = { "screenshots" => "headlines", "preview" => "captions", "search" => "caption" }[section]
+        UI.message("#{language} shows #{parent}'s #{noun}: its #{what} match#{section == 'search' ? 'es' : ''}. " \
+                   "Run lang:#{parent} to refresh #{section == 'search' ? 'it' : 'them'}.")
       end
     end
     stills &&= still_languages.any?
@@ -424,7 +433,7 @@ platform :ios do
       plan << "capture #{frames.length} frame(s) - #{frames.join(', ')} - in #{devices.length * still_languages.length} xcodebuild pass(es)" if stills
       plan << "record #{take_names ? take_names.join(', ') : 'every take'} on #{device_decks.join(' and ')}" if takes
     end
-    plan << "render #{stills ? 'the screenshots' : ''}#{stills && takes ? ' and ' : ''}#{takes ? 'the previews' : ''} through the studio" if stills || takes
+    plan << "render #{stills ? 'the screenshots' : ''}#{stills && takes ? ' and ' : ''}#{takes ? 'the previews and the search asset' : ''} through the studio" if stills || takes
     if plan.empty?
       UI.success("Nothing to make: #{languages.join(', ')} show#{languages.length == 1 ? 's' : ''} another locale's assets.")
       next
@@ -533,22 +542,29 @@ platform :ios do
       # name in the watch deck - and the preview when the takes half is in. Everything when neither
       # is narrowed. A locale that borrows one half renders the other alone, so the languages are
       # rendered in groups by which halves they make: one studio run each, usually just the one.
+      # The search asset rides with the previews, from the same takes, unless the locale borrows it.
       groups = (still_languages | take_languages).group_by do |language|
-        [stills && still_languages.include?(language), takes && take_languages.include?(language)]
+        [stills && still_languages.include?(language), takes && take_languages.include?(language),
+         takes && search_languages.include?(language)]
       end
-      groups.each do |(group_stills, group_takes), group_languages|
+      groups.each do |(group_stills, group_takes, group_search), group_languages|
         next unless group_stills || group_takes
 
         render_arguments = ["render", "--lang", group_languages.join(","), "--device", decks.join(","),
-                            "--out", File.join(root, STORE_SCREENSHOTS_DIR), "--previews-out", File.join(root, STORE_PREVIEWS_DIR)]
+                            "--out", File.join(root, STORE_SCREENSHOTS_DIR), "--previews-out", File.join(root, STORE_PREVIEWS_DIR),
+                            "--creative-out", File.join(root, STORE_CREATIVE_DIR)]
+        videos = []
+        videos << "preview" if group_takes
+        videos << "search" if group_search
         if selection && group_stills
           queries = selection.map { |entry| WATCH_FRAMES[entry[:frame]] || entry[:frame] }
-          queries << "preview" if group_takes
-          render_arguments += ["--frame", queries.join(",")]
+          render_arguments += ["--frame", (queries + videos).join(",")]
         elsif !group_stills
-          render_arguments += ["--frame", "preview"]
+          render_arguments += ["--frame", videos.join(",")]
         elsif !group_takes
           render_arguments << "--skip-preview"
+        elsif !group_search
+          render_arguments += ["--frame", (frames.map { |frame| WATCH_FRAMES[frame] || frame } + ["preview"]).join(",")]
         end
         studio!(root, *render_arguments)
       end
@@ -558,7 +574,7 @@ platform :ios do
     end
 
     UI.success("🖼  The App Store assets for #{(still_languages | take_languages).join(', ')} are in #{STORE_SCREENSHOTS_DIR}/" +
-               (takes ? " and #{STORE_PREVIEWS_DIR}/" : ""))
+               (takes ? ", #{STORE_PREVIEWS_DIR}/ and #{STORE_CREATIVE_DIR}/" : ""))
   end
 
   desc "Render the landing pages' screenshots into the rjlabs.app repo through the studio, and commit them (push:true to publish)"
@@ -1136,7 +1152,9 @@ def resolve_take_names(selector, root)
   return nil if selector.nil?
 
   path = File.join(root, STUDIO_DIR, "src", "takes.ts")
-  names = File.read(path, encoding: "UTF-8").scan(/^\s*name:\s*"([^"]+)",\s*$/).flatten
+  source = File.read(path, encoding: "UTF-8")
+  # A take is named in its entry, or by the helper that makes a water take: waterTake("<name>", ...).
+  names = source.scan(/^\s*name:\s*"([^"]+)",\s*$/).flatten + source.scan(/^\s*waterTake\("([^"]+)"/).flatten
   UI.user_error!("Couldn't read the takes' names from #{path}") if names.empty?
   split_selector(selector).map do |query|
     match = names.find { |name| normalize_selector(name) == normalize_selector(query) }
@@ -1732,8 +1750,10 @@ def resolved_store_copy(root, locale, section)
   path = File.join(root, STUDIO_DIR, "copy", "#{locale}.json")
   return nil unless File.exist?(path)
 
-  copy = JSON.parse(File.read(path, encoding: "UTF-8"))[section]
-  return nil unless copy.is_a?(Hash)
+  parsed = JSON.parse(File.read(path, encoding: "UTF-8"))
+  # The search asset's one caption is the preview's `companion`.
+  copy = section == "search" ? parsed["preview"]&.slice("companion") : parsed[section]
+  return nil unless copy.is_a?(Hash) && !copy.empty?
 
   copy.transform_values do |value|
     next value unless value.is_a?(Hash)

@@ -195,7 +195,8 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// launch gate.
     ///
     /// The regions on the finished tank are its title, the creature and the button under it,
-    /// which the studio places the card by; on the second screen, the card.
+    /// which the studio places the card by; its subtitle and stats, which the search asset's
+    /// payoff card is cut by; on the second screen, the card.
     func testScreenshot04GrowUp() {
         launchScreenshot(.screenshotGrowUp, .premiumEntitlement, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 15),
@@ -207,6 +208,9 @@ final class ScreenshotUITests: PixfinUITestCase {
             "title": AccessibilityID.Tank.completedRoot,
             "creature": AccessibilityID.Tank.creature,
             "startNewTank": AccessibilityID.Tank.startNewTank,
+            // The header and the stats, for the App Store search asset's payoff card.
+            "subtitle": AccessibilityID.Tank.completedSubtitle,
+            "stats": AccessibilityID.Tank.completedStats,
         ])
 
         // By position on the phone, as 03_Collect opens the Gallery: the position is the same in

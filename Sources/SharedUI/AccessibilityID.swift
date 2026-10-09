@@ -471,6 +471,11 @@ public enum AccessibilityID {
         /// the tank archives.
         public static let completedRoot = "tank.completed"
         public static let startNewTank = "tank.start-new-tank"
+        /// The finished tank's subtitle ("Your betta has fully matured.") and its stats (days to
+        /// complete, total steps): with `completedRoot`, the header and the stats the App Store
+        /// search asset's payoff card is cut from, by the regions the screenshot suite records.
+        public static let completedSubtitle = "tank.completed-subtitle"
+        public static let completedStats = "tank.completed-stats"
         public static let shareCompletion = "tank.share-completion"
         /// Share pill on the ACTIVE tank screen — shares the day-N progress
         /// card. Distinct from `shareCompletion` so a UI test can target the

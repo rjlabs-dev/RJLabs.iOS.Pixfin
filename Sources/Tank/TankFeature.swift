@@ -4459,6 +4459,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 .sceneOverlayForegroundStyle(secondary: true)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(AccessibilityID.Tank.completedSubtitle)
         }
         // Spring entrance on appearance. `scaleEffect`/`offset`/`opacity`
         // are render transforms — the header keeps its layout slot, so the
@@ -4503,6 +4504,9 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 labelKey: "Tank.Completion.Stat.Steps"
             )
         }
+        // A container of its own, so its id names the grid and leaks onto neither cell.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(AccessibilityID.Tank.completedStats)
     }
 
     // Only the primary "Start a new tank" CTA lives here now — Share moved up

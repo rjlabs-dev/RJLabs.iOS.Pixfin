@@ -7,7 +7,7 @@
 - **[Part I: Features](#part-i-features)** — the product: core mechanic, screens, monetization, roadmap.
 - **[Part II: Stack](#part-ii-stack)** — architecture (TCA), modules, persistence, widget/watch, observability, release tooling.
 - **[Part III: Conventions](#part-iii-conventions)** — how every feature is built: TCA patterns, navigation, dependencies, testing, localization.
-- **[Part IV: Marketing pipelines](#part-iv-marketing-pipelines)** — the App Store screenshots and previews made by the studio, the landing pages' screenshots, and the social video take. Go-to-market itself lives in the separate `RJLabs.Marketing.Pixfin` repo.
+- **[Part IV: Marketing pipelines](#part-iv-marketing-pipelines)** — the App Store screenshots, previews and search asset made by the studio, the landing pages' screenshots, and the social video take. Go-to-market itself lives in the separate `RJLabs.Marketing.Pixfin` repo.
 
 Cross-references name the part (Features / Stack / Conventions) plus a section number scoped to that part — e.g. "Stack §3.4" is §3.4 within Part II. Section numbering restarts in each part. A reference reading **Marketing repo §N** points into the separate `RJLabs.Marketing.Pixfin` README.
 
@@ -5871,3 +5871,33 @@ for p in sorted(glob.glob('fastlane/metadata/*/*.txt')):
 print(f'{bad} field(s) over limit')
 "
 ```
+
+---
+
+## 4. Creative assets: the search asset
+
+App Store Connect's **creative assets** (iOS and iPadOS 27 and later, added 2026-10-05) are optional and sit beside the screenshots and previews. Pixfin makes one, the **Search results** asset: a looping, muted video App Store search shows in place of the screenshots. Apple's spec (App Store Connect Help, *Creative assets specifications*): 3:2, 1920 x 1280 to 3840 x 2560, 30 or 60 fps, 5 to 30 s, .mov/.m4v/.mp4, muted in search with no way to unmute, looping. No bit rate, level or audio track is asked for. The review rules ban prices and offers (free trials included), links, (c), unverifiable claims, Apple badges, other stores and anything above 4+. The Header asset is not made.
+
+**The design.** 1920 x 1280, the low end, so pieces of a take drawn outside the phone stay at or under their own pixels. The gold iPhone stands on the left playing real takes; the right two-thirds is open water, the tank's own journey water, live. Three creatures in a chain: each grows up in the phone, swims out of it large and off the right edge, and the next enters from the left edge into the phone. 17.3 s a loop (519 frames):
+
+| Time      | Phone                                                         | Outside                                                                                 |
+| --------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 0-1.4     | Bubbles, Day 5 sub-adult, the steps climbing to 40,000         | Freshwater's teal fading to the finished tank's violet; the caption                     |
+| 1.4-2.5   | The stage-up's glow; Bubbles hidden from its swap              | Grown Bubbles swims out of the phone to large                                           |
+| 2.2-6.0   | "Tank complete!"                                               | The payoff card rises out of the phone in the caption's place; Bubbles swims below it   |
+| 6.0-7.0   | The finished tank                                              | The card fades, the caption returns, Bubbles swims off the right edge                   |
+| 7.0-11.5  | Dissolve to the jellyfish; it grows into a medusa and completes | Water dissolves to bioluminescent drift; the sub-adult medusa drifts in, the medusa out  |
+| 11.5-16.0 | Dissolve to the frog; four-limb tadpole to froglet             | Water dissolves to flooded forest; the tadpole swims in, the froglet leaps out          |
+| 16.0-17.3 | Dissolve back to Bubbles' take                                 | Water dissolves to teal; sub-adult Bubbles swims in and lands where the loop opens      |
+
+Rules: cuts and dissolves happen only while no creature is outside the phone, and the loop closes where Bubbles lands, so frame 518 runs into frame 0 with nothing jumping (the phone's take and the teal water both play on across the wrap). Outside the phone there is only the app's water, the bezel, the app's own sprites (a gentle bob, tilt and a jellyfish's pulse, no studio glow), the caption and the lifted card. The caption is the app's own *"Walk more. / Grow a companion."* (`Onboarding.Concept.Tank.Headline`, the preview's closing `companion` caption) with its last line gold, fixed for every creature. Nothing depends on sound. Everything important stays inside the right two-thirds' outer 8%.
+
+**The hand-offs are on the take's own pixels.** Under `-uitest-record-take` (DEBUG), `-uitest-video-creature-arrives <s>` hides the tank's creature for that many seconds of the take, its swim held at the pose it will be shown in, and `-uitest-video-creature-leaves` hides it at the next stage-up's swap, the trough of the flourish where the old stage is at 15% (Apple's glow peak is 0.2 s earlier, with the creature still at about 60%, so the swap is the cleaner place). The glow ring and the bubbles still play. Each moment writes a mark, `creatureShown` and `creatureHidden`, carrying where the sprite is drawn (`TakeCreatureFrame`: centre, size, rotation, screen, in points), and the studio lands its sprite on, or launches it from, exactly that. A creature leaving fades up from 15% with the app's own pop, so the flourish carries on outside.
+
+**The takes** (`src/takes.ts`, each with `decks`): `search-bubbles`, `search-jellyfish` (bioluminescent drift, a completion) and `search-poison-frog`, the preview's tanks with the hiding on top, on the iPhone (they are takes of their own, since the preview shows the creature in the app); and four water takes on the iPad, `water-freshwater-teal`, `-violet`, `water-bioluminescent-drift` and `water-flooded-forest`. A water take is `-uitest-video-water <journey> -uitest-video-water-progress <0-1>`, which swaps the app for `WaterTakeView`: the journey's live gradient and particles with no light rays and no chrome, laid out landscape and turned a quarter clockwise on the portrait screen. The studio turns it back, cuts 3:2 about its middle and scales it to 1920 x 1280. It writes `water` once the clap is down, which the take runs until. Same time scale, conform, sRGB tags and mark checks as every take.
+
+**The card** is cut from a settled frame of `search-bubbles` (4 s after it completes) by the regions 04_GrowUp records: `title` and `subtitle` for the header, `stats` for the two cells (`tank.completed-subtitle`, `tank.completed-stats`).
+
+**The studio.** `src/search.ts` is the design as data, `cli/search.ts` resolves it against each locale's takes into a pose for every frame, and `src/search/SearchResults.tsx` draws it. `npm run render -- --lang en-US --frame search` renders `marketing/creative/<locale>/search-results.mp4` (what the creative upload reads), with `search-results-contact-sheet.jpg` beside it; `fastlane screenshots` renders it with the previews and `--skip-preview` leaves it out. The encode is H.264 High, 4:2:0, a constant 30 fps, CRF 16, tagged sRGB as the previews are, x264 choosing the level (1920 x 1280 is past 4.0). Every render is checked for 3:2, its size, 30 fps, 519 frames, 5 to 30 s, .mp4, the colour tags and its sound, and fails on a miss. A regional locale whose `companion` caption matches its parent's shows the parent's asset, as the previews borrow.
+
+**Sound: none yet.** The asset carries no audio track until one is delivered into `marketing/studio/audio/search/` (tracked, empty but for `.gitkeep`): one stereo file, 17.300 s to within a frame, checked as the previews' is, and laid under the asset from its first frame. Two files there are an error. Every render writes `marketing/creative/cue-sheet.txt`: the loop length the track must loop at seamlessly, and every cut, dissolve, stage-up, breakout, landing, card rise and fade, caption change, creature exit and the loop point, with the app's own sound for stage-ups and completions.

@@ -22,7 +22,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { type RecordedTake, type Take, TAKE_LAUNCH, takeLimit, TAKES, type TakeMoment } from "../src/takes.ts";
+import { type RecordedTake, type Take, TAKE_LAUNCH, takeIsFor, takeLimit, TAKES, type TakeMoment } from "../src/takes.ts";
 import type { PixelSize } from "../src/types.ts";
 import { type LaunchVocabulary, launchVocabulary, takeMarks, takeMarksFile, type VideoLocale, videoLocaleFor } from "./app.ts";
 import {
@@ -39,7 +39,7 @@ import {
 } from "./footage.ts";
 import { REPO } from "./paths.ts";
 import { pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
-import { type Deck, localesIn, StudioError } from "./repo.ts";
+import { type Deck, loadDecks, localesIn, StudioError } from "./repo.ts";
 import {
   container,
   isRunning,
@@ -114,6 +114,7 @@ export function selectTakes(queries: readonly string[] | null): Take[] {
 export function takeProblems(vocabulary: LaunchVocabulary = launchVocabulary(), marks = takeMarks()): string[] {
   const problems: string[] = [];
   const names = new Set<string>();
+  const filmed = loadDecks().filter((deck) => deck.preview !== undefined).map((deck) => deck.name);
   for (const take of TAKES) {
     const where = `take ${take.name}`;
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(take.name)) problems.push(`${where}: a name is lowercase words joined by hyphens`);
@@ -135,6 +136,10 @@ export function takeProblems(vocabulary: LaunchVocabulary = launchVocabulary(), 
     }
     if (!(take.until.after >= 0)) problems.push(`${where}: until.after is seconds of the take, from 0`);
     if (!(takeLimit(take) > 0)) problems.push(`${where}: limit is seconds of the take, more than 0`);
+    for (const deck of take.decks ?? []) {
+      if (!filmed.includes(deck)) problems.push(`${where}: "${deck}" is no deck with a preview (${filmed.join(", ")})`);
+    }
+    if (take.decks !== undefined && take.decks.length === 0) problems.push(`${where}: decks names no deck`);
   }
   return problems;
 }
@@ -192,6 +197,11 @@ export async function record(options: RecordOptions) {
   const written: string[] = [];
 
   for (const deck of decks) {
+    // Not every take is filmed on every device (`Take.decks`): a device none of them is for isn't booted.
+    if (!takes.some((take) => takeIsFor(take, deck.name))) {
+      console.log(`\n${deck.name}: none of these takes is for it`);
+      continue;
+    }
     const simulator = simulatorFor(deck);
     const readying = Date.now();
     console.log(`\n${deck.name}: ${simulator.name}, ${deck.preview?.timeScale}x slower`);
@@ -207,6 +217,7 @@ export async function record(options: RecordOptions) {
           );
         }
         for (const take of takes) {
+          if (!takeIsFor(take, deck.name)) continue;
           written.push(
             await recordTake({
               simulator,

@@ -43,6 +43,17 @@ export const COPY = path.join(STUDIO, "copy");
  * preview carries. Tracked, since it is made by hand and nothing regenerates it.
  */
 export const AUDIO = path.join(STUDIO, "audio");
+/**
+ * The search asset's sound, as the previews' is theirs: the one stereo track delivered for it,
+ * alone in this folder, made to loop at the asset's length. Empty until one is delivered, when the
+ * asset carries no sound at all. A folder inside the previews' slot, which counts only files.
+ */
+export const SEARCH_AUDIO = path.join(AUDIO, "search");
+/**
+ * Where the search asset lands, <locale>/search-results.mp4, with its contact sheet beside it and
+ * the cue sheet its sound is made to beside the locales. Regenerable and ignored.
+ */
+export const CREATIVE_OUT = path.join(REPO, "marketing", "creative");
 /** The bundle's entry point. */
 export const ENTRY = path.join(STUDIO, "src", "index.ts");
 /** Staging folders: one for Remotion Studio, one per render. Regenerable and ignored. */

@@ -10,7 +10,13 @@
 //                                      one), with the cue sheet it is made to beside them,
 //                                      marketing/previews/cue-sheet.txt: the set `fastlane metadata`
 //                                      uploads.
-//   npm run record -- [selectors]      Record the preview's takes into fastlane/takes/<locale>/<deck>/.
+//                                      And the App Store search asset into
+//                                      marketing/creative/<locale>/search-results.mp4, with a
+//                                      contact sheet beside it and the cue sheet its sound is made
+//                                      to at marketing/creative/cue-sheet.txt, over the track
+//                                      delivered into audio/search/ (no sound until there is one).
+//   npm run record -- [selectors]      Record the preview's and the search asset's takes into
+//                                      fastlane/takes/<locale>/<deck>/.
 //   npm run web -- [selectors]         Render the landing pages' screenshots, the phone alone, into
 //                                      the site's repo: <site>/public/apps/pixfin/img/<page>/nn_name.webp,
 //                                      the set `fastlane web_screenshots` commits.
@@ -20,9 +26,11 @@
 // Selectors, as the fastlane lanes take them, each a comma-separated list:
 //   --lang en-US,ja       a locale by its App Store Connect code or its language half
 //   --device iPhone       a deck from devices.json
-//   --frame 01,Walk       a frame by its number, its label or its name, or `preview` for the preview
+//   --frame 01,Walk       a frame by its number, its label or its name, `preview` for the preview,
+//                         or `search` for the search asset
 //   --take bubbles-complete  a take by its name (record)
-// and for render: --skip-preview (everything but the previews), --jobs N (stills, or a preview's
+// and for render: --skip-preview (everything but the videos, the previews and the search asset), --creative-out DIR
+// (the search asset, default marketing/creative), --jobs N (stills, or a preview's
 // frames, at a time, default 4), --src DIR (the captures, default fastlane/screenshots, with the
 // water beside it in fastlane/water), --takes DIR (the takes, default fastlane/takes), --out DIR
 // (the screenshots, default marketing/screenshots), --previews-out DIR (the previews, default
@@ -42,9 +50,11 @@ import { SCREENSHOT_DESIGNS } from "../src/designs.ts";
 import { TAKES } from "../src/takes.ts";
 import { decodeTrack, deliveredTrack, describeTrack, trackProblems } from "./audio.ts";
 import { loadCopy } from "./copy.ts";
-import { AUDIO, CAPTURES, DEFAULT_SITE, OUT, PREVIEWS_OUT, REPO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
+import { AUDIO, CAPTURES, CREATIVE_OUT, DEFAULT_SITE, OUT, PREVIEWS_OUT, REPO, SEARCH_AUDIO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
 import { timelineProblems } from "./preview.ts";
 import { DEFAULT_APP, DEFAULT_ATTEMPTS, record, takeProblems } from "./record.ts";
+import { searchTimelineProblems } from "./search.ts";
+import { SEARCH_FPS, SEARCH_SECONDS } from "../src/search.ts";
 import { render } from "./render.ts";
 import { loadDecks, localesIn, snapfileLocales, StudioError } from "./repo.ts";
 import { selectDecks, selectLocales, splitList } from "./select.ts";
@@ -57,7 +67,7 @@ function parse(argv: string[]): { command: string | undefined; flags: Flags; res
   const [command, ...args] = argv;
   const flags: Flags = new Map();
   const rest: string[] = [];
-  const known = new Set(["lang", "device", "frame", "take", "jobs", "src", "takes", "out", "previews-out", "app", "attempts", "site"]);
+  const known = new Set(["lang", "device", "frame", "take", "jobs", "src", "takes", "out", "previews-out", "creative-out", "app", "attempts", "site"]);
   // Flags that take no value.
   const switches = new Set(["skip-preview"]);
   for (let index = 0; index < args.length; index++) {
@@ -112,6 +122,7 @@ async function main() {
         takes,
         out: path.resolve(text(flags, "out") ?? OUT),
         previewsOut: path.resolve(text(flags, "previews-out") ?? PREVIEWS_OUT),
+        creativeOut: path.resolve(text(flags, "creative-out") ?? CREATIVE_OUT),
         jobs,
       });
       return;
@@ -157,7 +168,7 @@ async function main() {
     case "web": {
       if (rest.length > 0) throw new StudioError(`Unknown option(s) for web: ${rest.join(" ")}`);
       if (text(flags, "device") !== undefined) throw new StudioError("web renders the iPhone captures alone, so it takes no --device.");
-      for (const flag of ["take", "takes", "out", "previews-out", "app", "attempts"]) {
+      for (const flag of ["take", "takes", "out", "previews-out", "creative-out", "app", "attempts"]) {
         if (flags.has(flag)) throw new StudioError(`web takes no --${flag}.`);
       }
       const jobs = Number.parseInt(text(flags, "jobs") ?? "4", 10);
@@ -187,6 +198,9 @@ async function main() {
       // The preview's timeline, against the takes and the marks. Its moments are resolved against
       // each recorded take as a preview is staged.
       problems.push(...timelineProblems().map((problem) => `the preview's timeline: ${problem}`));
+      // The search asset's design, against the takes and the marks. Its moments are resolved
+      // against each recorded take as it is staged.
+      problems.push(...searchTimelineProblems().map((problem) => `the search asset: ${problem}`));
       // The delivered track, if there is one yet: decoded as a render decodes it, and checked.
       let sound = `no track delivered in ${path.relative(REPO, AUDIO)}/ yet, so the previews carry a silent one`;
       try {
@@ -207,11 +221,32 @@ async function main() {
         sound = "no track read, for the reason below";
       }
       console.log(`Sound: ${sound}`);
+      // The search asset's own slot, the same way.
+      let searchSound = `no track delivered in ${path.relative(REPO, SEARCH_AUDIO)}/ yet, so the search asset carries none`;
+      try {
+        const source = deliveredTrack(SEARCH_AUDIO);
+        if (source !== null) {
+          const decoded = path.join(STAGE, ".check-search-track.wav");
+          try {
+            const track = decodeTrack(source, decoded);
+            const length = { seconds: SEARCH_SECONDS, fps: SEARCH_FPS, what: "the search asset" };
+            problems.push(...trackProblems(track, length).map((problem) => `the search asset's track, ${path.relative(REPO, source)}: ${problem}`));
+            searchSound = `the delivered track, ${describeTrack(track)}`;
+          } finally {
+            rmSync(decoded, { force: true });
+          }
+        }
+      } catch (error) {
+        if (!(error instanceof StudioError)) throw error;
+        problems.push(`the search asset's sound: ${error.message}`);
+        searchSound = "no track read, for the reason below";
+      }
+      console.log(`Search asset's sound: ${searchSound}`);
       if (problems.length > 0) {
         throw new StudioError([`${problems.length} problem(s):`, ...problems.map((problem) => `  x ${problem}`)].join("\n"));
       }
       console.log(
-        `OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s), ${TAKES.length} take(s), the preview's timeline and its sound.`,
+        `OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s), ${TAKES.length} take(s), the preview's timeline, the search asset and their sound.`,
       );
       return;
     }

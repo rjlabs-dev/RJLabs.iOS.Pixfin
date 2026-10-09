@@ -19,8 +19,9 @@ import { ffprobe } from "./footage.ts";
 import { AUDIO, REPO } from "./paths.ts";
 import { StudioError } from "./repo.ts";
 
-/** Where the decoded track sits in a stage's public folder. */
+/** Where the decoded track sits in a stage's public folder, and the search asset's beside it. */
 export const STAGED_TRACK = "audio/track.wav";
+export const STAGED_SEARCH_TRACK = "audio/search.wav";
 
 /** The lowest sample rate a delivered track may have: below it, the top of its sound is gone. */
 const LOWEST_SAMPLE_RATE = 44_100;
@@ -103,15 +104,22 @@ export function decodeTrack(source: string, wav: string): TrackFacts {
  * preview, give or take a frame. The cue sheet times every moment from its first sample, so a
  * track made to another cut, or to none, comes out the wrong length.
  */
-export function trackProblems(facts: TrackFacts): string[] {
+export function trackProblems(
+  facts: TrackFacts,
+  length: { readonly seconds: number; readonly fps: number; readonly what: string } = {
+    seconds: PREVIEW_SECONDS,
+    fps: PREVIEW_FPS,
+    what: "the preview",
+  },
+): string[] {
   const problems: string[] = [];
   if (facts.channels !== 2) problems.push(`it has ${facts.channels} channel(s); the previews carry one stereo track`);
   if (facts.sampleRate < LOWEST_SAMPLE_RATE) {
     problems.push(`it runs at ${facts.sampleRate} Hz; deliver it at 44.1 or 48 kHz`);
   }
-  if (Math.abs(facts.seconds - PREVIEW_SECONDS) > 1 / PREVIEW_FPS) {
+  if (Math.abs(facts.seconds - length.seconds) > 1 / length.fps) {
     problems.push(
-      `it runs ${facts.seconds.toFixed(3)} s; the preview runs ${PREVIEW_SECONDS.toFixed(3)} s, and its track is made to it, to within a frame`,
+      `it runs ${facts.seconds.toFixed(3)} s; ${length.what} runs ${length.seconds.toFixed(3)} s, and its track is made to it, to within a frame`,
     );
   }
   return problems;

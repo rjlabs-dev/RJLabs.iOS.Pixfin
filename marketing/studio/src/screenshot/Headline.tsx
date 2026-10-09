@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Artifact, useDelayRender } from "remotion";
+import { Artifact, useCurrentFrame, useDelayRender } from "remotion";
 import { FIT_ARTIFACT, type FitReport } from "../fit";
 import type { TextLine } from "../types";
 import { displayLine, Runs } from "../typography";
@@ -53,7 +53,9 @@ export const Headline: React.FC<{ lines: readonly TextLine[]; style: HeadlineSty
     continueRender(handle);
   }, [scale, continueRender, handle]);
 
-  const report: FitReport | null = scale === null ? null : { kind: "headline", scale };
+  // Once per render: in a video (the search asset) an artifact's name may be emitted on one frame only.
+  const frame = useCurrentFrame();
+  const report: FitReport | null = scale === null || frame !== 0 ? null : { kind: "headline", scale };
 
   return (
     <>
