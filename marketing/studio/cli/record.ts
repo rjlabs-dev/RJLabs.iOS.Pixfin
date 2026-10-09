@@ -1,6 +1,7 @@
 // Recording the takes: each take launched on each preview device's simulator in each locale,
 // filmed while the app runs in slow motion, checked for stalls, and sped back up into
-// fastlane/takes/<locale>/<deck>/<take>.mp4, with the moments it is cut on in <take>.json.
+// fastlane/takes/<locale>/<deck>/<take>.mp4, with the moments it is cut on in <take>.json. A take
+// the same in every locale (`Take.shared`) is recorded once a run, into fastlane/takes/shared/<deck>/.
 //
 // Nothing gets tapped: a take is a state the app seeds and plays out by itself, so the app is
 // launched straight through simctl, with no UI test and none of the accessibility loading that
@@ -37,7 +38,7 @@ import {
   TAKE_FPS,
   videoInfo,
 } from "./footage.ts";
-import { REPO } from "./paths.ts";
+import { REPO, SHARED_TAKES, takeFolder } from "./paths.ts";
 import { pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, loadDecks, localesIn, StudioError } from "./repo.ts";
 import {
@@ -207,6 +208,8 @@ export async function record(options: RecordOptions) {
     console.log(`\n${deck.name}: ${simulator.name}, ${deck.preview?.timeScale}x slower`);
     const { bootedHere } = await prepare(simulator, app, bundleID, (line) => console.log(`  ${line}`));
     console.log(`  ready in ${seconds(readying)} s`);
+    // A take the same in every locale is recorded once a run, in the first locale that reaches it.
+    const sharedDone = new Set<string>();
     try {
       for (const locale of locales) {
         const dayLine = dayLineRegions(captures, locale, deck);
@@ -218,6 +221,10 @@ export async function record(options: RecordOptions) {
         }
         for (const take of takes) {
           if (!takeIsFor(take, deck.name)) continue;
+          if (take.shared) {
+            if (sharedDone.has(take.name)) continue;
+            sharedDone.add(take.name);
+          }
           written.push(
             await recordTake({
               simulator,
@@ -312,8 +319,8 @@ export function markOffset(take: string, marks: readonly TakeMoment[], band: Ban
 async function recordTake(job: TakeJob): Promise<string> {
   const { simulator, bundleID, deck, locale, videoLocale, take, out, dayLine, attempts } = job;
   const factor = deck.preview?.timeScale as number;
-  const label = `${locale}/${deck.name}/${take.name}`;
-  const folder = path.join(out, locale, deck.name);
+  const label = `${take.shared ? SHARED_TAKES : locale}/${deck.name}/${take.name}`;
+  const folder = takeFolder(out, locale, deck.name, take);
   const rawFolder = path.join(out, ".raw");
   mkdirSync(folder, { recursive: true });
   mkdirSync(rawFolder, { recursive: true });

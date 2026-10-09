@@ -34,7 +34,7 @@ import { creatureSprite } from "./art.ts";
 import { decibels, levels, type TrackFacts } from "./audio.ts";
 import type { LocaleCopy } from "./copy.ts";
 import { ffprobe } from "./footage.ts";
-import { APP_AUDIO } from "./paths.ts";
+import { APP_AUDIO, takeFolder } from "./paths.ts";
 import type { PreviewFile } from "./preview.ts";
 import { pixelRect, readRegions } from "./regions.ts";
 import { StudioError } from "./repo.ts";
@@ -102,8 +102,10 @@ export function searchTimelineProblems(marks: ReadonlySet<string> = takeMarks())
 type Recorded = { readonly take: RecordedTake; readonly file: string; readonly frames: number };
 
 function readTake(takes: string, locale: string, deck: string, name: string): Recorded {
-  const file = path.join(takes, locale, deck, `${name}.mp4`);
-  const marksFile = path.join(takes, locale, deck, `${name}.json`);
+  // A take the same in every locale (`Take.shared`) is read from the one recording every locale shares.
+  const folder = takeFolder(takes, locale, deck, TAKES.find((take) => take.name === name) ?? {});
+  const file = path.join(folder, `${name}.mp4`);
+  const marksFile = path.join(folder, `${name}.json`);
   if (!existsSync(file) || !existsSync(marksFile)) {
     throw new StudioError(`no ${name} take at ${file} - \`npm run record -- --lang ${locale} --take ${name}\` records it`);
   }

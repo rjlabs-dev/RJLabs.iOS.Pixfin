@@ -31,6 +31,11 @@ export type Take = {
    * iPad, the widest screen there is.
    */
   readonly decks?: readonly string[];
+  /**
+   * The same in every locale - no words, no numbers - so recorded once, in whichever locale a run
+   * reaches first, and filed as <takes>/shared/<deck>/<take>.mp4 for every locale to read.
+   */
+  readonly shared?: boolean;
 };
 
 /**
@@ -198,13 +203,17 @@ export const TAKES: readonly Take[] = [
   waterTake("water-flooded-forest", "flooded-forest", 0.85),
 ];
 
-/** A water take: `journey`'s water at `progress`, for twelve seconds of the take. */
+/**
+ * A water take: `journey`'s water at `progress`, for twelve seconds of the take. Water has no words
+ * in it, so one recording serves every locale.
+ */
 function waterTake(name: string, journey: string, progress: number): Take {
   return {
     name,
     launch: { "uitest-video-water": journey, "uitest-video-water-progress": String(progress) },
     until: { mark: "water", after: 12 },
     decks: ["iPad"],
+    shared: true,
   };
 }
 

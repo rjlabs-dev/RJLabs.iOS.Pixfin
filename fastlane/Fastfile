@@ -367,7 +367,8 @@ platform :ios do
     # `kind:search` or `kind:header` narrows them to one. `creative_only:true` makes them alone:
     # on the iPhone, the header's water from a test of its own and 04_GrowUp, whose regions cut the
     # search asset's payoff card; the search asset's takes (search-* on the iPhone, water-* on the
-    # iPad); then the two rendered. It honours lang:, device: (the takes), take: (a creative take),
+    # iPad, recorded once a run into fastlane/takes/shared/, since water has no words); then the
+    # two rendered. It honours lang:, device: (the takes), take: (a creative take),
     # kind:, skip_capture:true and borrow:.
     #
     # **Two halves, each narrowed by its own selector.** `test:` names frames, the stills; `take:`

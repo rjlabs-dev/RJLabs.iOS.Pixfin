@@ -20,6 +20,11 @@ export const SNAPFILE = path.join(REPO, "fastlane", "Snapfile");
  * is cut on beside each, <take>.json. Regenerable and ignored.
  */
 export const TAKES_ROOT = path.join(REPO, "fastlane", "takes");
+/** Where the takes the same in every locale are filed instead (`Take.shared`): shared/<deck>/<take>.mp4. */
+export const SHARED_TAKES = "shared";
+/** The folder `take` is filed in for `locale` on `deck`, under the takes root `root`. */
+export const takeFolder = (root: string, locale: string, deck: string, take: { readonly shared?: boolean }) =>
+  path.join(root, take.shared ? SHARED_TAKES : locale, deck);
 /** The app's launch vocabulary: every launch key, the video shots and each language's arguments. */
 export const LAUNCH_VOCABULARY = path.join(REPO, "Sources", "SharedUI", "UITestLaunchArgument.swift");
 /** The marks the app writes while a take is recorded, and where it writes them. */
