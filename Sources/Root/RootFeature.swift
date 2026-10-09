@@ -180,7 +180,7 @@ public struct RootView: View {
             if let path = UITestLaunchValue.headerWater.stringValue, UITestLaunchArgument.uiTestRun.isEnabled {
                 // The App Store header's water, rendered offscreen and written to the path named.
                 let water = AppLaunch.headerWater()
-                HeaderWaterExport(scene: water.scene, theme: water.theme, path: path)
+                HeaderWaterExport(scene: water.scene, theme: water.theme, ambient: water.ambient, path: path)
             } else if let water = AppLaunch.waterTake() {
                 // A journey's live water alone, for the App Store search asset's open water.
                 WaterTakeView(scene: water.scene, theme: water.theme)

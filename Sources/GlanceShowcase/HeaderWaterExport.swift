@@ -36,13 +36,17 @@ public struct HeaderWaterExport: View {
 
     private let scene: JourneyScene
     private let theme: SpeciesTheme
+    private let ambient: AmbientScene?
     private let path: String
 
     @State private var status = "rendering"
 
-    public init(scene: JourneyScene, theme: SpeciesTheme, path: String) {
+    /// `ambient`, when given, is drawn in place of the journey: its gradient, with no hue shift,
+    /// and its own particles.
+    public init(scene: JourneyScene, theme: SpeciesTheme, ambient: AmbientScene? = nil, path: String) {
         self.scene = scene
         self.theme = theme
+        self.ambient = ambient
         self.path = path
     }
 
@@ -61,7 +65,7 @@ public struct HeaderWaterExport: View {
     private func write() -> String {
         let points = CGSize(width: Self.pixelSize.width / Self.scale, height: Self.pixelSize.height / Self.scale)
         let renderer = ImageRenderer(
-            content: HeaderWater(scene: scene, theme: theme)
+            content: HeaderWater(scene: scene, theme: theme, ambient: ambient)
                 .frame(width: points.width, height: points.height)
                 .environment(\.colorScheme, .dark)
         )
@@ -102,24 +106,44 @@ private struct HeaderWater: View {
 
     let scene: JourneyScene
     let theme: SpeciesTheme
+    let ambient: AmbientScene?
 
     var body: some View {
         ZStack {
-            TankWaterGradient(palette: palette, hueShiftDegrees: scene.keyframe.hueShiftDegrees)
-            if let depth = SurfaceShimmerView.depthFraction(for: scene.keyframe.particleConfig) {
+            TankWaterGradient(palette: palette, hueShiftDegrees: ambient == nil ? scene.keyframe.hueShiftDegrees : 0)
+            if ambient == nil, let depth = SurfaceShimmerView.depthFraction(for: scene.keyframe.particleConfig) {
                 SurfaceShimmerView(depthFraction: depth)
             }
-            if let particle = scene.keyframe.particleConfig {
+            if let particle = ambient?.particle ?? scene.keyframe.particleConfig {
                 StaticParticleField(
                     config: particle,
-                    seed: StaticParticleField.seed(for: scene.journeyID),
-                    densityScale: StaticParticleMetrics.stillFrameDensityScale
+                    seed: StaticParticleField.seed(for: ambient?.rawValue ?? scene.journeyID),
+                    densityScale: StaticParticleMetrics.stillFrameDensityScale,
+                    spawnRegions: Self.openWater
                 )
             }
         }
     }
 
+    /// Where the particles are born: everywhere but the box the studio draws Bubbles and the line
+    /// in (`HEADER_SAFE_AREA` in marketing/studio/src/header.ts, 2000 x 760 at (920, 443) on the
+    /// 3840 x 1646 canvas), grown by 60 px so a particle born at its edge doesn't reach in. In unit
+    /// space. Scattered over the whole canvas, a silhouette landed against the German line.
+    static let openWater: [CGRect] = {
+        let canvas = HeaderWaterExport.pixelSize
+        let box = CGRect(x: 920, y: 443, width: 2000, height: 760).insetBy(dx: -60, dy: -60)
+        let left = box.minX / canvas.width, right = box.maxX / canvas.width
+        let top = box.minY / canvas.height, bottom = box.maxY / canvas.height
+        return [
+            CGRect(x: 0, y: 0, width: 1, height: top),
+            CGRect(x: 0, y: bottom, width: 1, height: 1 - bottom),
+            CGRect(x: 0, y: top, width: left, height: bottom - top),
+            CGRect(x: right, y: top, width: 1 - right, height: bottom - top),
+        ]
+    }()
+
     private var palette: [Color] {
+        if let ambient { return ambient.palette }
         let ids = scene.keyframe.gradientColorIDs
         return ids.isEmpty ? theme.galleryGradientColors : ids.map { Color($0, bundle: .sharedUI) }
     }

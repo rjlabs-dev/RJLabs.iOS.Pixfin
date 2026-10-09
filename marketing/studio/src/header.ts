@@ -1,6 +1,6 @@
 // The App Store product page header, as data: a still at the top of the product page on iOS and
 // iPadOS 27 and later (App Store Connect's "Product page header" creative asset). Grown Bubbles
-// alone in Bubbles' own water, beside screenshot 1's headline. A still because the App Preview
+// alone in Still Water's teal, beside screenshot 1's headline. A still because the App Preview
 // autoplays just below the header and the search asset is the video: a calm still leaves the
 // motion to them, and can be drawn at full resolution.
 //
@@ -29,22 +29,28 @@ export const HEADER_HEADLINE_FRAME = "01_Walk";
 export const HEADER_CREATURE = { species: "betta", stage: "mature" } as const;
 
 /**
- * Apple's "Art Safe Area", read from its product page header template
- * (creative_assets-product_page_header_template-static.psd, the Photoshop "Header" template
- * App Store asset best practices links): the part every device and orientation shows. Everything
- * that matters stays inside it; the water runs to the edges.
+ * Where everything that matters sits, centred on the canvas. Measured off App Store Connect's
+ * previews (2026-10-10): an iPhone shows the full height but only the middle ~2500 px across,
+ * with its back and share buttons over the top corners down to y 684 (out to x 1076 and in from
+ * x 2764); a landscape iPad shows the full width but only y 159-1309, with its tab bar and
+ * buttons down to y ~380. Centred, at most 760 tall and 2000 across, the art clears both:
+ * Bubbles' tail passes just under the iPhone's back button, and the line stays clear of the
+ * iPad's tab bar.
+ * Apple's own "Art Safe Area" (1646 x 661 at (1097, 493), from its Photoshop header template)
+ * is nearly the same box; the extra width is what lets the line be read on an iPhone.
+ *
+ * Mirrored in `HeaderWaterExport.openWater`, which keeps the water's particles out of it: change
+ * both together.
  */
-export const HEADER_SAFE_AREA = { x: 1097, y: 493, width: 1646, height: 661 } as const;
+export const HEADER_SAFE_AREA = { x: 920, y: 443, width: 2000, height: 760 } as const;
 
 /**
- * Where Bubbles and the line sit inside the safe area, as shares of it. Bubbles on the left,
- * facing right into the line, its height a share of the safe area's and centred down it; the line
- * in the rest, centred in its column. `inset` keeps both clear of the safe area's edges.
+ * How Bubbles and the line sit in it: side by side, Bubbles facing right into the line, the pair
+ * centred across and down. Bubbles' height is a share of the area's; the line's type size too.
  */
 export const HEADER_LAYOUT = {
-  inset: 0.02,
-  creatureHeight: 0.84,
-  gap: 0.035,
-  /** The line's type size before fitting, as a share of the safe area's height. */
-  fontSize: 0.165,
+  creatureHeight: 0.78,
+  gap: 0.04,
+  /** The line's type size before fitting, as a share of the area's height. */
+  fontSize: 0.2,
 } as const;
