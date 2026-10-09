@@ -270,11 +270,10 @@ export async function render(options: RenderOptions) {
           if (problems.length > 0) throw new StudioError(problems.join("; "));
           renameSync(pending, output);
           written.push(output);
-          const sheet = contactSheet(output);
           const sound = staged.searchTrack === null ? "no sound" : `the delivered track, peaking at ${decibels(facts.audioPeak)} dBFS`;
           console.log(
             `    ${facts.seconds.toFixed(2)} s, ${facts.videoMbps.toFixed(1)} Mbps, ${sound}, ${facts.megabytes.toFixed(1)} MB, ` +
-              `in ${Math.round((Date.now() - started) / 1000)} s; contact sheet ${shown(sheet)}`,
+              `in ${Math.round((Date.now() - started) / 1000)} s`,
           );
         } catch (error) {
           rmSync(pending, { force: true });
@@ -436,18 +435,6 @@ const SEARCH_ENCODE = {
   audioBitrate: "256k",
   ffmpegOverride: searchEncode,
 } as const;
-
-/** A contact sheet of a rendered search asset beside it: a frame a second, six across. */
-function contactSheet(video: string): string {
-  const sheet = video.replace(/\.mp4$/, "-contact-sheet.jpg");
-  const tiles = Math.ceil(SEARCH_SECONDS);
-  execFileSync(
-    "ffmpeg",
-    ["-y", "-v", "error", "-i", video, "-vf", `fps=1,scale=480:-1,tile=6x${Math.ceil(tiles / 6)}:padding=6:color=black`, "-frames:v", "1", "-q:v", "3", sheet],
-    { stdio: ["ignore", "ignore", "pipe"] },
-  );
-  return sheet;
-}
 
 /**
  * The search asset's cue sheet, beside the locales' assets as cue-sheet.txt: its length, which a

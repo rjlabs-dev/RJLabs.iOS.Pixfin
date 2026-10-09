@@ -6,8 +6,10 @@
 // it, live. The command line resolves every moment against the takes' marks (cli/search.ts), as
 // it does the preview's.
 //
-// The only cuts happen while no creature is outside the phone, and the loop closes where Bubbles,
-// who opens it, lands in the phone: the last frame runs into the first with nothing jumping.
+// The chain: Bubbles the moon jellyfish, under the payoff card, then Ember the betta, then Mango
+// the poison frog. The only cuts happen while no creature is outside the phone, and the loop
+// closes where Bubbles, who opens it, lands in the phone: the last frame runs into the first with
+// nothing jumping.
 //
 // Read by the command line and bundled by webpack, so this file imports nothing at runtime.
 
@@ -30,9 +32,9 @@ export const SEARCH_SIZE = [1920, 1280] as const;
 
 /**
  * Its length in seconds, inside App Store Connect's 5 to 30: one lap of the chain, from Bubbles
- * landing in the phone to Bubbles landing in it again. A whole frame (519).
+ * landing in the phone to Bubbles landing in it again, seven seconds a creature. A whole frame (669).
  */
-export const SEARCH_SECONDS = 17.3;
+export const SEARCH_SECONDS = 22.3;
 
 /**
  * Where the phone and the open water's parts sit, as shares of the canvas. The phone stands on the
@@ -73,14 +75,15 @@ export type SearchShot = {
 
 /**
  * The phone's shots. Each tank starts 1.3 s before its creature arrives: half a second of
- * dissolve, then the 0.8 s its creature takes to swim in from the left edge. Bubbles opens the
- * asset already arrived, and his last shot runs to the end, where the loop lands him again.
+ * dissolve, then the 0.8 s its creature takes to swim in from the left edge. Bubbles the jellyfish
+ * opens the asset already arrived, and her last shot runs to the end, where the loop lands her
+ * again. Seven seconds a creature.
  */
 export const SEARCH_SHOTS: readonly SearchShot[] = [
-  { name: "betta", take: "search-bubbles", at: 0, from: { mark: "creatureShown" }, dissolve: 0 },
-  { name: "jellyfish", take: "search-jellyfish", at: 7, from: { mark: "creatureShown", offset: -1.3 }, dissolve: 0.5 },
-  { name: "frog", take: "search-poison-frog", at: 11.5, from: { mark: "creatureShown", offset: -1.3 }, dissolve: 0.5 },
-  { name: "bettaAgain", take: "search-bubbles", at: 16, from: { mark: "creatureShown", offset: -1.3 }, dissolve: 0.5 },
+  { name: "jellyfish", take: "search-jellyfish", at: 0, from: { mark: "creatureShown" }, dissolve: 0 },
+  { name: "betta", take: "search-betta", at: 7, from: { mark: "creatureShown", offset: -1.3 }, dissolve: 0.5 },
+  { name: "frog", take: "search-poison-frog", at: 14, from: { mark: "creatureShown", offset: -1.3 }, dissolve: 0.5 },
+  { name: "jellyfishAgain", take: "search-jellyfish", at: 21, from: { mark: "creatureShown", offset: -1.3 }, dissolve: 0.5 },
 ];
 
 /** A stretch of open water: a water take from `at` to `to`, fading in over `fade` seconds. */
@@ -98,16 +101,17 @@ export type SearchWater = {
 };
 
 /**
- * The open water, layered in this order. Freshwater's teal ends the loop and opens it, one
- * continuous run across the wrap (`continues`); the finished tank's violet fades in over the
- * opening climb; each dissolve happens while no creature is outside the phone.
+ * The open water, layered in this order. Bioluminescent drift ends the loop and opens it, one
+ * continuous run across the wrap (`continues`); Ember's tank dissolves in on Freshwater's teal and
+ * fades to the finished tank's violet over his climb; each dissolve happens while no creature is
+ * outside the phone.
  */
 export const SEARCH_WATER: readonly SearchWater[] = [
-  { name: "tealEnd", take: "water-freshwater-teal", at: 16, to: SEARCH_SECONDS, fade: 0.5 },
-  { name: "tealStart", take: "water-freshwater-teal", at: 0, to: 1, fade: 0, continues: "tealEnd" },
-  { name: "violet", take: "water-freshwater-violet", at: 0, to: 7.5, fade: 1 },
-  { name: "deepSea", take: "water-bioluminescent-drift", at: 7, to: 12, fade: 0.5 },
-  { name: "floodedForest", take: "water-flooded-forest", at: 11.5, to: 16.5, fade: 0.5 },
+  { name: "deepSeaStart", take: "water-bioluminescent-drift", at: 0, to: 7.5, fade: 0, continues: "deepSeaEnd" },
+  { name: "teal", take: "water-freshwater-teal", at: 7, to: 9.5, fade: 0.5 },
+  { name: "violet", take: "water-freshwater-violet", at: 8.5, to: 14.5, fade: 1 },
+  { name: "floodedForest", take: "water-flooded-forest", at: 14, to: 21.5, fade: 0.5 },
+  { name: "deepSeaEnd", take: "water-bioluminescent-drift", at: 21, to: SEARCH_SECONDS, fade: 0.5 },
 ];
 
 /** A point of the open water, as shares of the canvas, with the sprite's width there as a share of its width. */
@@ -153,41 +157,47 @@ export type SearchExit = {
 };
 
 export const SEARCH_ENTRIES: readonly SearchEntry[] = [
-  { shot: "jellyfish", species: "jellyfish", stage: "sub-adult-medusa", seconds: 0.8, from: { x: -0.12, y: 0.42, width: 0.2 } },
+  { shot: "betta", species: "betta", stage: "sub-adult", seconds: 0.8, from: { x: -0.12, y: 0.5, width: 0.24 } },
   { shot: "frog", species: "poison-frog", stage: "four-limb-tadpole", seconds: 0.8, from: { x: -0.12, y: 0.58, width: 0.22 } },
-  { shot: "bettaAgain", species: "betta", stage: "sub-adult", seconds: 0.8, from: { x: -0.12, y: 0.5, width: 0.24 } },
+  { shot: "jellyfishAgain", species: "jellyfish", stage: "sub-adult-medusa", seconds: 0.8, from: { x: -0.12, y: 0.42, width: 0.2 } },
 ];
 
 export const SEARCH_EXITS: readonly SearchExit[] = [
   {
-    // Out to below the payoff card, where he swims calmly while it holds, then off.
-    shot: "betta",
-    species: "betta",
-    stage: "mature",
-    grow: 1.1,
-    large: { x: 0.665, y: 0.71, width: 0.36 },
-    holdUntil: 6,
-    leave: 1,
-    offTo: { x: 1.25, y: 0.64, width: 0.36 },
-    sway: { bob: 0.012, tilt: 0.05, pulse: 0, period: 2.4 },
-  },
-  {
+    // Out to below the payoff card, where she holds while it does and her finished tank plays on
+    // in the phone, then off as the card fades, before the cut to Ember at 7 s.
     shot: "jellyfish",
     species: "jellyfish",
     stage: "medusa",
-    grow: 0.9,
-    large: { x: 0.68, y: 0.6, width: 0.3 },
+    grow: 1.1,
+    large: { x: 0.665, y: 0.72, width: 0.24 },
+    holdUntil: 5.9,
     leave: 0.9,
     offTo: { x: 1.22, y: 0.42, width: 0.3 },
     sway: { bob: 0.015, tilt: 0.03, pulse: 0.04, period: 1.6 },
   },
   {
+    // Out under the caption, where he swims calmly while his finished tank plays on in the phone,
+    // then off before the cut to the frog at 14 s.
+    shot: "betta",
+    species: "betta",
+    stage: "mature",
+    grow: 1.1,
+    large: { x: 0.665, y: 0.64, width: 0.36 },
+    holdUntil: 13,
+    leave: 1,
+    offTo: { x: 1.25, y: 0.64, width: 0.36 },
+    sway: { bob: 0.012, tilt: 0.05, pulse: 0, period: 2.4 },
+  },
+  {
     shot: "frog",
     species: "poison-frog",
     stage: "froglet",
-    grow: 0.7,
+    grow: 1,
     large: { x: 0.62, y: 0.72, width: 0.28 },
-    leave: 0.8,
+    // Held as the jellyfish is, then off before Bubbles comes back at 21 s.
+    holdUntil: 19.9,
+    leave: 0.9,
     offTo: { x: 1.22, y: 0.7, width: 0.28 },
     // Kept under the caption, which ends at 0.38 of the height.
     hop: 0.12,
@@ -196,25 +206,32 @@ export const SEARCH_EXITS: readonly SearchExit[] = [
 ];
 
 /**
- * The payoff card: the finished tank's header ("Tank complete!", the name, "Your betta has fully
- * matured.") over its stats, cut from a frame of `take` after it completed, by the regions the
+ * The payoff card: the finished tank's header ("Tank complete!", Bubbles, "Your jellyfish has
+ * fully matured.") over its stats, cut from a frame of `take` after it completed, by the regions the
  * screenshot suite records on 04_GrowUp's finished tank. It rises out of the phone from where it
  * sits there and takes the caption's place for a stretch.
  */
 export const SEARCH_CARD = {
-  shot: "betta",
-  take: "search-bubbles",
+  shot: "jellyfish",
+  take: "search-jellyfish",
   /** The frame it is cut from: settled, the glow gone. */
   from: { mark: "complete", offset: 4 } as MarkTime,
   regions: "04_GrowUp",
   header: ["title", "subtitle"],
   stats: ["stats"],
-  /** Points the header is grown by, across and down, so its words keep their room. */
-  headerGrow: [16, 10] as const,
+  /**
+   * Points the header is grown by, across and down, so its words keep their room. The regions
+   * are 04_GrowUp's betta, so it is grown by more across: "Your jellyfish has fully matured." is
+   * longer than the betta's line.
+   */
+  headerGrow: [30, 10] as const,
   statsGrow: [2, 2] as const,
-  /** When it rises, holds and fades, in seconds of the asset: it rises while the caption fades. */
+  /**
+   * When it rises, holds and fades, in seconds of the asset: it rises while the caption fades,
+   * about 0.8 s after Bubbles breaks out of the phone, and fades as she sets off.
+   */
   rise: [2.2, 2.7] as const,
-  fade: [6, 6.35] as const,
+  fade: [5.9, 6.25] as const,
 } as const;
 
 /**
@@ -225,7 +242,7 @@ export const SEARCH_CARD = {
 export const SEARCH_CAPTION = {
   caption: "companion",
   out: [2.2, 2.45] as const,
-  back: [6.1, 6.5] as const,
+  back: [6, 6.4] as const,
 } as const;
 
 /**

@@ -391,6 +391,17 @@ final class ScreenshotUITests: PixfinUITestCase {
         static let glance = "glance"
     }
 
+    // MARK: - Creative assets
+
+    /// The App Store header's water alone, with no screenshot: what `fastlane screenshots
+    /// creative_only:true` runs, so the header can be made without capturing a deck. Not a frame
+    /// (the lane reads frames from the `testScreenshot` methods only), and on a full run it finds
+    /// the water already written, by this or by 01_Walk's test, and does nothing.
+    func testHeaderWater() {
+        app.launchArguments += UITestLaunchArgument.uiTestRun.launchArguments
+        captureHeaderWater()
+    }
+
     // MARK: - Launch
 
     /// Launches with the always-on `uiTestRun` clean-slate reset + `completeOnboarding` (land on

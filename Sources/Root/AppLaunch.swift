@@ -860,8 +860,11 @@ public enum AppLaunch {
             // line "Your clownfish has fully matured." Anything else takes the name its species
             // suggests (`defaultCompanionName`, the name a tank nobody named starts under), which
             // is a pet name too, and localized, so a non-English recording stays correct where an
-            // id-capitalizing fallback would render "Snowflake Moray" inside Japanese chrome.
-            companionName: VideoShot.creatureName(for: species.id) ?? species.defaultCompanionName
+            // id-capitalizing fallback would render "Snowflake Moray" inside Japanese chrome. A
+            // take that names its creature itself (`videoName`) overrides both.
+            companionName: UITestLaunchValue.videoName.stringValue
+                ?? VideoShot.creatureName(for: species.id)
+                ?? species.defaultCompanionName
         )
         Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
 

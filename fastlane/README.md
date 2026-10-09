@@ -45,7 +45,7 @@ Render the landing pages' screenshots into the rjlabs.app repo through the studi
 [bundle exec] fastlane ios metadata
 ```
 
-Upload App Store metadata, screenshots and App Previews for the MARKETING_VERSION in Shared.xcconfig (stage_only:true stages them and stops)
+Upload App Store metadata, screenshots and App Previews for the MARKETING_VERSION in Shared.xcconfig, then the creative assets (stage_only:true stages them and stops)
 
 ### ios web_store_links
 
@@ -61,7 +61,7 @@ Refresh the App Store links the landing pages use, from what the store serves no
 [bundle exec] fastlane ios listing
 ```
 
-Make every App Store asset and upload it: the screenshots and previews (screenshots), the landing pages' screenshots (web_screenshots), then the copy with them (metadata)
+Make every App Store asset and upload it: the screenshots, previews and creative assets (screenshots), the landing pages' screenshots (web_screenshots), then the copy with them (metadata)
 
 ----
 

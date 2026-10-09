@@ -355,6 +355,11 @@ public enum UITestLaunchValue: String {
     /// Defaults to `goldfish` app-side when absent.
     case videoSpecies = "uitest-video-species"
 
+    /// The name the shot's creature carries, in place of `VideoShot.creatureName(for:)` and its
+    /// species' suggested name: the App Store search asset names its three creatures itself, so
+    /// its betta is not the screenshots' Bubbles. Unlocalized, as those names are.
+    case videoName = "uitest-video-name"
+
     /// Which `VideoShot` to set up. Its presence is what arms the video seeding at all — there
     /// is no separate Bool flag.
     case videoShot = "uitest-video-shot"

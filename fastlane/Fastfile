@@ -234,7 +234,7 @@ STUDIO_DIR = File.join("marketing", "studio").freeze
 STORE_SCREENSHOTS_DIR = File.join("marketing", "screenshots").freeze
 STORE_PREVIEWS_DIR = File.join("marketing", "previews").freeze
 # Where it renders the App Store creative assets: the search asset App Store search shows in place
-# of the screenshots, <locale>/search-results.mp4, with a contact sheet beside it and the cue sheet
+# of the screenshots, <locale>/search-results.mp4, with the cue sheet
 # its sound is made to beside the locales; and the product page header, <locale>/header.png, a
 # still over the water 01_Walk's test renders. The creative upload reads them from here.
 STORE_CREATIVE_DIR = File.join("marketing", "creative").freeze
@@ -357,6 +357,18 @@ platform :ios do
     #   fastlane screenshots skip_preview:true                  # the screenshots alone: no takes, no previews
     #   fastlane screenshots skip_capture:true lang:en-US       # render from what is on disk
     #   fastlane screenshots borrow:false                       # every locale makes its own, regional ones included
+    #   fastlane screenshots creative_only:true lang:en-US      # the creative assets alone: header water, search takes, both rendered
+    #   fastlane screenshots creative:false                     # everything but the creative assets
+    #
+    # **The creative assets** (the search asset and the product page header, README Part IV §4)
+    # ride with the rest by default: the header with 01_Walk, whose test renders its water, and the
+    # search asset with the takes. `creative:false` leaves them out: no search take recorded and
+    # neither rendered (01_Walk's test still writes the header's water, which costs seconds).
+    # `kind:search` or `kind:header` narrows them to one. `creative_only:true` makes them alone:
+    # on the iPhone, the header's water from a test of its own and 04_GrowUp, whose regions cut the
+    # search asset's payoff card; the search asset's takes (search-* on the iPhone, water-* on the
+    # iPad); then the two rendered. It honours lang:, device: (the takes), take: (a creative take),
+    # kind:, skip_capture:true and borrow:.
     #
     # **Two halves, each narrowed by its own selector.** `test:` names frames, the stills; `take:`
     # names takes. Naming one half's slice runs that half alone, so `test:02` re-captures and
@@ -387,14 +399,45 @@ platform :ios do
     skip_capture = options[:skip_capture].to_s == "true"
     skip_preview = options[:skip_preview].to_s == "true"
 
+    creative = options[:creative].to_s != "false"
+    creative_only = options[:creative_only].to_s == "true"
+    kinds = resolve_creative_kinds(options[:kind])
+    UI.user_error!("kind: narrows the creative assets, which creative:false leaves out.") if options[:kind] && !creative
+    if creative_only
+      UI.user_error!("creative_only:true makes the creative assets, which creative:false leaves out.") unless creative
+      if options[:test] || skip_preview
+        UI.user_error!("creative_only:true makes no screenshots or previews, so test: and skip_preview:true have nothing to act on.")
+      end
+      make_creative_assets!(
+        root,
+        languages: resolve_screenshot_languages(options[:lang]),
+        devices: resolve_screenshot_devices(options[:device]),
+        take_names: resolve_take_names(options[:take], root),
+        kinds: kinds,
+        skip_capture: skip_capture,
+        borrow: options[:borrow].to_s != "false"
+      )
+      next
+    end
+
     selection = resolve_screenshot_selection(options[:test])
     take_names = resolve_take_names(options[:take], root)
     UI.user_error!("take: names no take.") if take_names&.empty?
     if take_names && skip_preview
       UI.user_error!("take: names takes for the previews, which skip_preview:true leaves out.")
     end
+    # The search asset's takes are recorded only when the search asset is made.
+    creative_takes = search_take_names(root)
+    makes_search = creative && kinds.include?("search")
+    makes_header = creative && kinds.include?("header")
+    if take_names && !makes_search && (take_names & creative_takes).any?
+      UI.user_error!("take: names #{(take_names & creative_takes).join(', ')}, the search asset's, which creative:false or kind:header leaves out.")
+    end
     stills = !selection.nil? || take_names.nil?
     takes = !skip_preview && (!take_names.nil? || selection.nil?)
+    # What the recorder is asked for: the takes named, or every take but the search asset's when
+    # it isn't being made. nil records them all.
+    record_takes = take_names || (makes_search ? nil : resolve_take_names(nil, root, all: true) - creative_takes)
 
     devices = resolve_screenshot_devices(options[:device])
     languages = resolve_screenshot_languages(options[:lang])
@@ -439,9 +482,14 @@ platform :ios do
     plan = []
     unless skip_capture
       plan << "capture #{frames.length} frame(s) - #{frames.join(', ')} - in #{devices.length * still_languages.length} xcodebuild pass(es)" if stills
-      plan << "record #{take_names ? take_names.join(', ') : 'every take'} on #{device_decks.join(' and ')}" if takes
+      plan << "record #{record_takes ? record_takes.join(', ') : 'every take'} on #{device_decks.join(' and ')}" if takes
     end
-    plan << "render #{stills ? 'the screenshots' : ''}#{stills && takes ? ' and ' : ''}#{takes ? 'the previews and the search asset' : ''} through the studio" if stills || takes
+    rendered = []
+    rendered << "the screenshots" if stills
+    rendered << "the header" if stills && makes_header && frames.include?("01_Walk")
+    rendered << "the previews" if takes
+    rendered << "the search asset" if takes && makes_search
+    plan << "render #{rendered.join(', ')} through the studio" if stills || takes
     if plan.empty?
       UI.success("Nothing to make: #{languages.join(', ')} show#{languages.length == 1 ? 's' : ''} another locale's assets.")
       next
@@ -459,37 +507,6 @@ platform :ios do
           # failure ends the lane - though every frame collected before it is already on disk, so a
           # late failure costs the remaining locales rather than the run.
           #
-          # snapshot's prepare_simulators_for_launch kills the Simulator app and shuts the simulators
-          # down at the start of EVERY pass, then erases its own (the Snapfile's `erase_simulator`)
-          # and boots it once: the first boot after an erase is the one an iOS 27 simulator loads
-          # XCUITest's accessibility on, which every later boot times out on ("Timed out waiting for
-          # AX loaded notification"). Only the Snapfile's simulators are shut down: OwnSimulatorsShutDown
-          # narrows snapshot's shutdown of every booted simulator to them.
-          #
-          # **Xcode 27 ships no Simulator app** - Device Hub took its place - so `open -a Simulator`
-          # finds nothing there and used to end the lane before it captured anything. The GUI is
-          # opened when the active Xcode has it, and the run carries on headless when it doesn't, and
-          # snapshot's own open of the missing app (`headless(false)` in the Snapfile) only prints
-          # its error.
-          simulator_app = File.join(`xcode-select -p`.strip, "Applications", "Simulator.app")
-          if File.directory?(simulator_app)
-            UI.message("Launching the Simulator GUI…")
-            sh("open", "-a", simulator_app)  # pre-warm the GUI (headless(false) reopens the right one)
-          else
-            UI.message("This Xcode has no Simulator app (#{simulator_app}) - the simulators run headless.")
-          end
-
-          # The date beside an iPad's time: snapshot's own status bar override, then the time again,
-          # dated (DatedStatusBar). An iPad in Full Screen Apps, written as snapshot erases it
-          # (FullScreenAppsOnErase). And only the Snapfile's simulators shut down before a pass
-          # (OwnSimulatorsShutDown). `require` loads snapshot, which the capture action would anyway.
-          require "snapshot"
-          [DatedStatusBar, FullScreenAppsOnErase].each do |hook|
-            Snapshot::SimulatorLauncherBase.prepend(hook) unless Snapshot::SimulatorLauncherBase.ancestors.include?(hook)
-          end
-          helper = FastlaneCore::Helper.singleton_class
-          helper.prepend(OwnSimulatorsShutDown) unless helper.ancestors.include?(OwnSimulatorsShutDown)
-
           # Reads fastlane/Snapfile - builds the Pixfin scheme, runs only PixfinUITests/ScreenshotUITests
           # on each simulator for each language, and collects the PNGs into
           # fastlane/screenshots/<language>/ (per-device filenames). Each test seeds its own state via a
@@ -505,20 +522,7 @@ platform :ios do
           if selection
             capture_arguments[:only_testing] = selection.map { |entry| "#{SCREENSHOT_TEST_SUITE}/#{entry[:method]}" }
           end
-
-          # Whatever a run that died before organize_screenshots! left in the cache would otherwise be
-          # filed by this one, and its water would stop this run capturing its own: a frame's test
-          # skips the water once the cache holds it.
-          FileUtils.rm_rf(CAPTURE_EXTRAS_DIR)
-
-          begin
-            capture_screenshots(capture_arguments)
-          ensure
-            # Always, including on the fail-fast path - number_of_retries(0) means the first
-            # failure ends the lane, and a run that dies mid-sweep is exactly the one that
-            # leaves a non-English language on disk.
-            clear_snapshot_language_cache!
-          end
+          capture_with_snapshot!(capture_arguments)
 
           # snapshot leaves everything flat and device-prefixed
           # (`en-US/iPhone 18 Pro Max-01_Walk.png`). File it into per-device decks, cut the
@@ -541,7 +545,7 @@ platform :ios do
           # take in slow motion, recording again a take that stalls, shows no clap, or whose marks
           # land off its picture. It reads where the day line is from the captures' regions.
           record_arguments = ["record", "--lang", take_languages.join(","), "--device", device_decks.join(","), "--app", app]
-          record_arguments += ["--take", take_names.join(",")] if take_names
+          record_arguments += ["--take", record_takes.join(",")] if record_takes
           studio!(root, *record_arguments)
         end
       end
@@ -556,7 +560,8 @@ platform :ios do
       header_frame = frames.include?("01_Walk")
       groups = (still_languages | take_languages).group_by do |language|
         [stills && still_languages.include?(language), takes && take_languages.include?(language),
-         takes && search_languages.include?(language), stills && header_frame && header_languages.include?(language)]
+         makes_search && takes && search_languages.include?(language),
+         makes_header && stills && header_frame && header_languages.include?(language)]
       end
       groups.each do |(group_stills, group_takes, group_search, group_header), group_languages|
         next unless group_stills || group_takes
@@ -586,7 +591,7 @@ platform :ios do
     end
 
     UI.success("🖼  The App Store assets for #{(still_languages | take_languages).join(', ')} are in #{STORE_SCREENSHOTS_DIR}/" +
-               (takes ? ", #{STORE_PREVIEWS_DIR}/ and #{STORE_CREATIVE_DIR}/" : ""))
+               (takes ? ", #{STORE_PREVIEWS_DIR}/" : "") + (creative ? " and #{STORE_CREATIVE_DIR}/" : ""))
   end
 
   desc "Render the landing pages' screenshots into the rjlabs.app repo through the studio, and commit them (push:true to publish)"
@@ -720,7 +725,7 @@ platform :ios do
     end
   end
 
-  desc "Upload App Store metadata, screenshots and App Previews for the MARKETING_VERSION in Shared.xcconfig (stage_only:true stages them and stops)"
+  desc "Upload App Store metadata, screenshots and App Previews for the MARKETING_VERSION in Shared.xcconfig, then the creative assets (stage_only:true stages them and stops)"
   lane :metadata do |options|
     # The version to edit is read from the same xcconfig every target builds
     # against, so this lane can never target a version the binary isn't. `beta`
@@ -736,6 +741,20 @@ platform :ios do
     #   fastlane metadata force:false              # confirm deliver's HTML preview first
     #   fastlane metadata sync:false               # deliver's delete-then-upload path
     #   fastlane metadata borrow:false             # every locale uploads its own assets, regional ones included
+    #   fastlane metadata creative_only:true       # the creative assets alone: no version, no copy, no screenshots, no previews
+    #   fastlane metadata creative:false           # everything but the creative assets
+    #   fastlane metadata creative_only:true submit:true   # ...and submit them for review
+    #   fastlane metadata creative_only:true place:true    # ...and place the approved ones in their slots
+    #
+    # **The creative assets** (the search asset and the product page header) are uploaded by
+    # default, after deliver has finished: checked against Apple's specifications before deliver
+    # touches anything, uploaded to the app's Asset Library once deliver is done, and a failure
+    # there reported beside deliver's success rather than in place of it. They belong to no app
+    # version, so `creative_only:true` reads no MARKETING_VERSION and needs no editable version.
+    # `kind:search` or `kind:header` narrows to one; a file not on disk is skipped with a note.
+    # Upload is all a default run does: `submit:true` submits the uploaded assets for review, and
+    # `place:true` places approved ones into their slot in each localization. skip_screenshots and
+    # previews_only leave the creative assets alone. The helpers are under "Creative assets" below.
     #
     # Re-runnable and self-healing: every run clears the version's existing screenshots
     # and App Previews for the locales it targets and re-uploads the local decks and
@@ -755,13 +774,37 @@ platform :ios do
     # for them), with the poster's time code. upload_to_app_store itself is never called, so
     # the copy and the screenshots can't be touched - not even by the sync path's diff.
     root = project_root(BUILD_NUMBER_XCCONFIG)
-    version = marketing_version!(File.join(root, BUILD_NUMBER_XCCONFIG))
     skip_screenshots = options[:skip_screenshots].to_s == "true"
     stage_only = options[:stage_only].to_s == "true"
     previews_only = options[:previews_only].to_s == "true"
+    creative_only = options[:creative_only].to_s == "true"
+    creative = options[:creative].to_s != "false"
+    kinds = resolve_creative_kinds(options[:kind])
+    submit = options[:submit].to_s == "true"
+    place = options[:place].to_s == "true"
+    if creative_only
+      UI.user_error!("creative_only:true uploads the creative assets, which creative:false leaves out.") unless creative
+      if skip_screenshots || previews_only || options[:fields] || options[:sync] || options[:force]
+        UI.user_error!("creative_only:true uploads the creative assets alone, so skip_screenshots, previews_only, fields, sync and force have nothing to act on.")
+      end
+      # No version is read or needed: creative assets live in the app's Asset Library, not in a version.
+      languages = resolve_screenshot_languages(options[:lang])
+      UI.message("#{stage_only ? 'Staging' : 'Uploading'} the creative assets alone (#{kinds.join(', ')}) - #{languages.join(', ')}")
+      entries, notes = stage_creative_upload!(root, languages, kinds: kinds, borrow: options[:borrow].to_s != "false")
+      upload_creative_assets!(entries, notes, stage_only: stage_only, submit: submit, place: place)
+      UI.success(stage_only ? "📦 Nothing sent to App Store Connect." : "🎨 Creative assets done for #{languages.length} locale(s)")
+      next
+    end
+    # The creative assets ride with the full upload, after deliver: never with skip_screenshots
+    # or previews_only, which keep meaning what they meant before there were any.
+    uploads_creative = creative && !skip_screenshots && !previews_only
+    if (submit || place || options[:kind]) && !uploads_creative
+      UI.user_error!("submit:, place: and kind: act on the creative assets, which creative:false, skip_screenshots:true and previews_only:true leave out.")
+    end
     if previews_only && (skip_screenshots || options[:fields] || options[:sync] || options[:force])
       UI.user_error!("previews_only:true uploads the App Previews alone, so skip_screenshots, fields, sync and force have nothing to act on.")
     end
+    version = marketing_version!(File.join(root, BUILD_NUMBER_XCCONFIG))
     # `sync` is forced off when screenshots are skipped, and that is a guard rather than a
     # preference: the two together DELETE THE ENTIRE REMOTE SET. `skip_screenshots` makes
     # deliver's collect_screenshots return [], but its runner picks the sync path on
@@ -852,9 +895,23 @@ platform :ios do
       deliver_paths[:preview_frame_time_code] = preview_poster_time_code(root)
     end
 
+    # The creative assets, staged and checked against Apple's specifications here, before deliver
+    # changes anything, so a file App Store Connect won't take stops the run while nothing is sent.
+    creative_prepared = nil
+    if uploads_creative
+      begin
+        entries, notes = stage_creative_upload!(root, languages, kinds: kinds, borrow: borrow)
+        creative_prepared = prepare_creative_upload!(entries, notes, place: place)
+      rescue StandardError
+        FileUtils.remove_entry(staged) unless stage_only
+        raise
+      end
+    end
+
     if stage_only
       begin
         report_staged_upload!(staged, deliver_paths, screenshots: !skip_screenshots)
+        perform_creative_upload!(creative_prepared, stage_only: true, submit: submit, place: place) if uploads_creative
       rescue StandardError
         UI.important("The staged tree is left in #{staged} for a look. Delete it when you're done.")
         raise
@@ -937,11 +994,27 @@ platform :ios do
 
     UI.success("📝 #{version} metadata uploaded for #{languages.length} locale(s)")
 
+    # The creative assets last, once deliver is done. A failure here undoes nothing deliver
+    # uploaded: it is reported after the store links below, beside deliver's success.
+    creative_error = nil
+    if uploads_creative
+      begin
+        perform_creative_upload!(creative_prepared, stage_only: false, submit: submit, place: place)
+      rescue StandardError => error
+        creative_error = error
+      end
+    end
+
     # The localized app names just uploaded are what Apple builds each storefront's
     # canonical URL slug from, and the landing pages link those URLs. Refresh them
     # here so the two cannot drift apart unnoticed. See the lane for why this may
     # need a second run after the version is actually released.
     web_store_links(skip_missing: true, web: options[:web], push: options[:push])
+
+    if creative_error
+      UI.user_error!("The copy, the screenshots and the App Previews for #{version} are uploaded, but the creative assets failed: " \
+                     "#{creative_error.message}\nRe-run `fastlane metadata creative_only:true` to finish them.")
+    end
   end
 
   desc "Refresh the App Store links the landing pages use, from what the store serves now"
@@ -1024,7 +1097,7 @@ platform :ios do
     end
   end
 
-  desc "Make every App Store asset and upload it: the screenshots and previews (screenshots), the landing pages' screenshots (web_screenshots), then the copy with them (metadata)"
+  desc "Make every App Store asset and upload it: the screenshots, previews and creative assets (screenshots), the landing pages' screenshots (web_screenshots), then the copy with them (metadata)"
   lane :listing do |options|
     # The three lanes this chains are each the slow part of a different loop and are
     # each useful alone. This exists for the one case where you want all of it: a
@@ -1054,11 +1127,45 @@ platform :ios do
     # capture never made, or skip ones it did.
     #
     #   fastlane listing borrow:false     # every locale makes its own, end to end
+    #
+    # **The creative assets** ride along: `screenshots` renders them and `metadata` uploads them.
+    # `creative:false` leaves them out of both. `creative_only:true` makes and uploads them alone
+    # (screenshots creative_only:true, then metadata creative_only:true, with no landing pages).
+    # `kind:` narrows them, and `submit:` and `place:` go to the upload.
+    #
+    # `stage_only:true` makes nothing and uploads nothing: it skips the capture, the takes, the
+    # render and the landing pages (whose lane commits), and runs only `metadata stage_only:true`,
+    # which says what would be uploaded from what is already on disk.
+    #
+    #   fastlane listing creative_only:true lang:en-US             # the creative assets alone, made and uploaded
+    #   fastlane listing lang:en-US stage_only:true                # what the upload would send, from disk
     forwarded = options[:lang] ? { lang: options[:lang] } : {}
     own = options[:borrow].nil? ? {} : { borrow: options[:borrow] }
+    creative_only = options[:creative_only].to_s == "true"
+    stage_only = options[:stage_only].to_s == "true"
+    creative = {}
+    %i[creative kind].each { |key| creative[key] = options[key] unless options[key].nil? }
+    creative[:creative_only] = true if creative_only
+    upload_only = {}
+    %i[submit place].each { |key| upload_only[key] = options[key] unless options[key].nil? }
+
+    if stage_only
+      UI.message("stage_only:true: nothing is made; staging the upload from what is on disk")
+      metadata(forwarded.merge(own).merge(creative).merge(upload_only).merge(stage_only: true))
+      next
+    end
+
+    if creative_only
+      UI.message("[1/2] Capturing, recording and rendering the creative assets")
+      screenshots(forwarded.merge(own).merge(creative))
+      UI.message("[2/2] Uploading the creative assets")
+      metadata(forwarded.merge(own).merge(creative).merge(upload_only))
+      UI.success("🎨 Creative assets made and uploaded end to end")
+      next
+    end
 
     UI.message("[1/3] Capturing, recording and rendering the App Store assets")
-    screenshots(forwarded.merge(own))
+    screenshots(forwarded.merge(own).merge(creative))
 
     # skip_missing: this chain's job is the App Store listing, and it should not fail
     # on a machine that has no web checkout. Run the lane on its own to make an absent
@@ -1068,8 +1175,8 @@ platform :ios do
     %i[push web].each { |key| web[key] = options[key] unless options[key].nil? }
     web_screenshots(web)
 
-    UI.message("[3/3] Uploading the metadata, the screenshots and the previews")
-    upload = forwarded.merge(own)
+    UI.message("[3/3] Uploading the metadata, the screenshots, the previews and the creative assets")
+    upload = forwarded.merge(own).merge(creative).merge(upload_only)
     %i[force sync].each { |key| upload[key] = options[key] unless options[key].nil? }
     metadata(upload)
 
@@ -1164,14 +1271,16 @@ end
 # recorder matches them. nil when `take:` isn't given. Checked here so a take the studio doesn't
 # know stops the lane before it builds or captures anything, rather than when the recorder
 # reaches it twenty minutes in - or, under skip_capture:true, where nothing records, not at all.
-def resolve_take_names(selector, root)
-  return nil if selector.nil?
+def resolve_take_names(selector, root, all: false)
+  return nil if selector.nil? && !all
 
   path = File.join(root, STUDIO_DIR, "src", "takes.ts")
   source = File.read(path, encoding: "UTF-8")
   # A take is named in its entry, or by the helper that makes a water take: waterTake("<name>", ...).
   names = source.scan(/^\s*name:\s*"([^"]+)",\s*$/).flatten + source.scan(/^\s*waterTake\("([^"]+)"/).flatten
   UI.user_error!("Couldn't read the takes' names from #{path}") if names.empty?
+  return names.uniq if selector.nil?
+
   split_selector(selector).map do |query|
     match = names.find { |name| normalize_selector(name) == normalize_selector(query) }
     UI.user_error!("Unknown take '#{query}'. Available: #{names.join(', ')}") unless match
@@ -2167,6 +2276,57 @@ def settle_preview_poster_frames!(languages, time_code)
   UI.message("Every preview is up, processed, with its poster frame at #{time_code}")
 end
 
+# Runs snapshot (capture_screenshots, reading fastlane/Snapfile) with `capture_arguments`, readied
+# the way every capture needs: the Simulator GUI opened where this Xcode has one, the status-bar
+# and Full Screen Apps hooks in place, only the Snapfile's simulators shut down, the capture cache
+# emptied first and snapshot's language cache cleared after, whatever happens.
+def capture_with_snapshot!(capture_arguments)
+  # snapshot's prepare_simulators_for_launch kills the Simulator app and shuts the simulators
+  # down at the start of EVERY pass, then erases its own (the Snapfile's `erase_simulator`)
+  # and boots it once: the first boot after an erase is the one an iOS 27 simulator loads
+  # XCUITest's accessibility on, which every later boot times out on ("Timed out waiting for
+  # AX loaded notification"). Only the Snapfile's simulators are shut down: OwnSimulatorsShutDown
+  # narrows snapshot's shutdown of every booted simulator to them.
+  #
+  # **Xcode 27 ships no Simulator app** - Device Hub took its place - so `open -a Simulator`
+  # finds nothing there and used to end the lane before it captured anything. The GUI is
+  # opened when the active Xcode has it, and the run carries on headless when it doesn't, and
+  # snapshot's own open of the missing app (`headless(false)` in the Snapfile) only prints
+  # its error.
+  simulator_app = File.join(`xcode-select -p`.strip, "Applications", "Simulator.app")
+  if File.directory?(simulator_app)
+    UI.message("Launching the Simulator GUI…")
+    sh("open", "-a", simulator_app)  # pre-warm the GUI (headless(false) reopens the right one)
+  else
+    UI.message("This Xcode has no Simulator app (#{simulator_app}) - the simulators run headless.")
+  end
+
+  # The date beside an iPad's time: snapshot's own status bar override, then the time again,
+  # dated (DatedStatusBar). An iPad in Full Screen Apps, written as snapshot erases it
+  # (FullScreenAppsOnErase). And only the Snapfile's simulators shut down before a pass
+  # (OwnSimulatorsShutDown). `require` loads snapshot, which the capture action would anyway.
+  require "snapshot"
+  [DatedStatusBar, FullScreenAppsOnErase].each do |hook|
+    Snapshot::SimulatorLauncherBase.prepend(hook) unless Snapshot::SimulatorLauncherBase.ancestors.include?(hook)
+  end
+  helper = FastlaneCore::Helper.singleton_class
+  helper.prepend(OwnSimulatorsShutDown) unless helper.ancestors.include?(OwnSimulatorsShutDown)
+
+  # Whatever a run that died before organize_screenshots! left in the cache would otherwise be
+  # filed by this one, and its water would stop this run capturing its own: a frame's test
+  # skips the water once the cache holds it.
+  FileUtils.rm_rf(CAPTURE_EXTRAS_DIR)
+
+  begin
+    capture_screenshots(capture_arguments)
+  ensure
+    # Always, including on the fail-fast path - number_of_retries(0) means the first
+    # failure ends the lane, and a run that dies mid-sweep is exactly the one that
+    # leaves a non-English language on disk.
+    clear_snapshot_language_cache!
+  end
+end
+
 # Deletes the App Previews the version no longer uses from the app's Asset Library.
 #
 # **Taking a preview off a version does not delete it.** Since the Asset Library (2026-10-05)
@@ -2248,4 +2408,702 @@ def shut_down_screenshot_simulators!
   end
 rescue JSON::ParserError => error
   UI.important("Couldn't list the simulators to shut them down: #{error.message}")
+end
+
+# --- Creative assets ----------------------------------------------------------
+#
+# The App Store creative assets (README Part IV §4): the search asset App Store search shows in
+# place of the screenshots, and the product page header. They are not part of an app version:
+# they live in the app's Asset Library, are reviewed on their own, and are placed into a slot per
+# localization once approved. fastlane has no support for them, so these helpers talk to the App
+# Store Connect API directly (the Asset Library resources) through Spaceship's ConnectAPI client,
+# on the API key the other lanes use, and are kept apart from the deliver path.
+#
+#   marketing/creative/<locale>/search-results.mp4   -> an Asset Library video, APP_STORE_SEARCH_RESULTS_ASSET
+#   marketing/creative/<locale>/header.png           -> an Asset Library image, PRODUCT_PAGE_HEADER_ASSET
+#
+# **A file is uploaded once, whatever locales show it.** Each asset's reference name carries a
+# checksum of its bytes (`Pixfin header 3f2a…`), which is how a re-run finds it already in the
+# library and skips it: the API takes no checksum of its own. A regional locale that borrows its
+# parent's asset, and any two locales whose renders came out identical, share one asset, placed
+# once per localization.
+CREATIVE_KINDS = {
+  "search" => { studio_source: "search.ts", file_constant: "SEARCH_FILE", placement_type: "APP_STORE_SEARCH_RESULTS_ASSET",
+                media: :video, noun: "search asset", reference: "search results" },
+  "header" => { studio_source: "header.ts", file_constant: "HEADER_FILE", placement_type: "PRODUCT_PAGE_HEADER_ASSET",
+                media: :image, noun: "header", reference: "header" },
+}.freeze
+# The Asset Library category creative placement types take, and the feature whose placement
+# policy (per-group limits) governs the product page.
+CREATIVE_CATEGORY = "CREATIVE_ASSETS".freeze
+CREATIVE_FEATURE = "APP_STORE_VERSIONS".freeze
+# Asset states, as the Asset Library reports them. A reservation never committed, or a file whose
+# processing failed, is started over; a file still processing is waited on.
+CREATIVE_RESTART_STATES = %w[AWAITING_UPLOAD FAILED].freeze
+CREATIVE_PROCESSING_STATES = %w[UPLOAD_COMPLETE COMPLETE].freeze
+CREATIVE_UNREVIEWED_STATES = %w[PREPARE_FOR_SUBMISSION].freeze
+CREATIVE_REVIEW_STATES = %w[READY_FOR_REVIEW WAITING_FOR_REVIEW IN_REVIEW ACCEPTED].freeze
+
+# The kinds a `kind:` names, matched loosely: `search` (or `search_results`) and `header` (or
+# `product_page_header`). Both when it isn't given.
+def resolve_creative_kinds(selector)
+  return CREATIVE_KINDS.keys if selector.nil?
+
+  aliases = { "search" => %w[search searchresults searchresultsasset], "header" => %w[header productpageheader productpageheaderasset] }
+  split_selector(selector).map do |query|
+    key = normalize_selector(query)
+    match = aliases.find { |_, names| names.include?(key) }&.first
+    UI.user_error!("Unknown kind '#{query}'. Available: #{CREATIVE_KINDS.keys.join(', ')}") unless match
+    match
+  end.uniq
+end
+
+# The takes the search asset is cut from, read out of its design (marketing/studio/src/search.ts)
+# rather than restated: its shots' and its open water's `take:`s.
+def search_take_names(root)
+  path = File.join(root, STUDIO_DIR, "src", "search.ts")
+  names = File.read(path, encoding: "UTF-8").scan(/\btake:\s*"([^"]+)"/).flatten.uniq
+  UI.user_error!("Couldn't read the search asset's takes from #{path}") if names.empty?
+  names
+end
+
+# A creative asset's file name in each locale's folder, read from the studio, which writes it.
+def creative_file_name(root, kind)
+  meta = CREATIVE_KINDS.fetch(kind)
+  path = File.join(root, STUDIO_DIR, "src", meta[:studio_source])
+  name = File.read(path, encoding: "UTF-8")[/^export const #{meta[:file_constant]}\s*=\s*"([^"]+)"/, 1]
+  UI.user_error!("Couldn't read #{meta[:file_constant]} from #{path}") if name.nil?
+  name
+end
+
+# `fastlane screenshots creative_only:true`: the creative assets alone. On the iPhone, the
+# header's water from its own test (testHeaderWater), the same picture on every device and in
+# every language, and 04_GrowUp, whose regions cut the search asset's payoff card; the search
+# asset's takes on the devices named; then both rendered. A regional locale whose line matches its parent's makes nothing of its own.
+def make_creative_assets!(root, languages:, devices:, take_names:, kinds:, skip_capture:, borrow:)
+  creative_takes = search_take_names(root)
+  if take_names
+    others = take_names - creative_takes
+    UI.user_error!("take: names #{others.join(', ')}, which no creative asset is cut from. Its takes: #{creative_takes.join(', ')}") unless others.empty?
+    UI.user_error!("take: names the search asset's takes, which kind:header leaves out.") unless kinds.include?("search")
+  end
+
+  own = kinds.to_h do |kind|
+    made = languages.reject do |language|
+      parent = borrow && borrowed_asset_locale(root, language, kind)
+      UI.message("#{language} shows #{parent}'s #{CREATIVE_KINDS[kind][:noun]}. Run lang:#{parent} to refresh it.") if parent
+      parent
+    end
+    [kind, made]
+  end
+  search_languages = own.fetch("search", [])
+  header_languages = own.fetch("header", [])
+  if search_languages.empty? && header_languages.empty?
+    UI.success("Nothing to make: #{languages.join(', ')} show#{languages.length == 1 ? 's' : ''} another locale's creative assets.")
+    return
+  end
+
+  device_decks = devices.map { |device| SCREENSHOT_DEVICES[device][:folder] }
+  recorded = take_names || creative_takes
+  # The tests the creative assets need, on the iPhone whatever device: names: the search asset's
+  # payoff card is cut by the regions 04_GrowUp's test records on the iPhone (its words, so in
+  # each search locale), and the header's water is one picture for every device and language.
+  phone = SCREENSHOT_DEVICES.keys.find { |device| SCREENSHOT_DEVICES[device][:folder] == "iPhone" }
+  card_test = screenshot_test_index.find { |entry| entry[:frame] == "04_GrowUp" }
+  UI.user_error!("No 04_GrowUp test in #{SCREENSHOT_TEST_SOURCE}, whose regions cut the search asset's card") if card_test.nil?
+  tests = []
+  tests << "#{SCREENSHOT_TEST_SUITE}/testHeaderWater" if header_languages.any?
+  tests << "#{SCREENSHOT_TEST_SUITE}/#{card_test[:method]}" if search_languages.any?
+  capture_languages = search_languages.any? ? search_languages : [header_languages.first]
+  plan = []
+  unless skip_capture
+    plan << "capture #{tests.map { |test| test.split('/').last }.join(' and ')} on #{phone} in #{capture_languages.join(', ')}"
+    plan << "record #{recorded.join(', ')} on #{device_decks.join(' and ')}" if search_languages.any?
+  end
+  plan << "render #{[('the search asset' if search_languages.any?), ('the header' if header_languages.any?)].compact.join(' and ')}"
+  UI.message("Creative assets for #{(search_languages | header_languages).join(', ')}: #{plan.join(', then ')}.")
+  started = Time.now
+
+  begin
+    unless skip_capture
+      capture_with_snapshot!(devices: [phone], languages: capture_languages, only_testing: tests)
+      organize_screenshots!(File.join(root, "fastlane", "screenshots"), water_dir: File.join(root, "fastlane", "water"), expect_watch: false)
+      if header_languages.any? && Dir[File.join(root, "fastlane", "water", "*", "header.png")].none? { |file| File.mtime(file) > started }
+        UI.user_error!("testHeaderWater wrote no water - is SIMULATOR_HOST_HOME reaching the test?")
+      end
+      if search_languages.any?
+        app = build_take_app!(root)
+        studio!(root, "record", "--lang", search_languages.join(","), "--device", device_decks.join(","), "--app", app,
+                "--take", recorded.join(","))
+      end
+    end
+
+    (search_languages | header_languages).group_by { |language| [search_languages.include?(language), header_languages.include?(language)] }
+                                         .each do |(search, header), group|
+      frames = [("search" if search), ("header" if header)].compact
+      studio!(root, "render", "--lang", group.join(","), "--frame", frames.join(","),
+              "--creative-out", File.join(root, STORE_CREATIVE_DIR))
+    end
+  ensure
+    shut_down_screenshot_simulators! unless skip_capture
+  end
+  UI.success("🎨 The creative assets for #{(search_languages | header_languages).join(', ')} are in #{STORE_CREATIVE_DIR}/")
+end
+
+# What the creative upload would send, read from disk: one entry per locale and kind whose file
+# exists, with where it is read from (a borrowing locale reads its parent's) and its checksum. A
+# missing file is a note rather than an error, so the upload works before an asset is made.
+def stage_creative_upload!(root, languages, kinds:, borrow:)
+  entries = []
+  notes = []
+  languages.each do |language|
+    kinds.each do |kind|
+      source = (borrow && borrowed_asset_locale(root, language, kind)) || language
+      path = File.join(root, STORE_CREATIVE_DIR, source, creative_file_name(root, kind))
+      unless File.file?(path)
+        notes << "#{language}: no #{CREATIVE_KINDS[kind][:noun]} at #{path.delete_prefix("#{root}/")}, so none is uploaded. " \
+                 "`fastlane screenshots creative_only:true lang:#{source}` makes it."
+        next
+      end
+      require "digest"
+      entries << { locale: language, kind: kind, source: source, path: path, size: File.size(path),
+                   md5: Digest::MD5.file(path).hexdigest }
+    end
+  end
+  [entries, notes]
+end
+
+# Uploads the staged creative assets to the Asset Library, submits them for review when `submit`,
+# places approved ones into their slot in each localization when `place`, and reports every
+# asset's state. `stage_only` reads App Store Connect (the reference data, the library, the
+# versions) and changes nothing on it: it validates every file and says what would be uploaded,
+# submitted and placed. Fails by name before uploading anything when a file doesn't meet Apple's
+# current specification.
+def upload_creative_assets!(entries, notes, stage_only:, submit:, place:)
+  prepared = prepare_creative_upload!(entries, notes, place: place)
+  perform_creative_upload!(prepared, stage_only: stage_only, submit: submit, place: place)
+end
+
+# The read-only half of the creative upload: signs in, reads Apple's specifications, checks every
+# file against them (failing by name, before anything is sent), and reads the library and, for
+# `place`, the versions and their localizations. nil when there is nothing on disk to upload.
+def prepare_creative_upload!(entries, notes, place:)
+  notes.each { |note| UI.important(note) }
+  if entries.empty?
+    UI.important("No creative assets on disk to upload.")
+    return nil
+  end
+
+  session = creative_session!
+  refdata = creative_refdata(session)
+
+  # Every file checked against Apple's specification before anything is sent.
+  unique = entries.group_by { |entry| [entry[:kind], entry[:md5]] }
+  specs = {}
+  problems = []
+  unique.each do |(kind, md5), group|
+    spec = creative_spec(refdata, kind, group.first[:path])
+    if spec[:problems].any?
+      problems << "#{group.map { |entry| entry[:locale] }.join(', ')} #{CREATIVE_KINDS[kind][:noun]} " \
+                  "(#{group.first[:path]}): #{spec[:problems].join('; ')}"
+    end
+    specs[[kind, md5]] = spec
+  end
+  UI.user_error!("App Store Connect won't take these creative assets:\n  #{problems.join("\n  ")}") unless problems.empty?
+
+  library = creative_library_assets(session)
+  versions = place ? creative_placement_versions(session) : []
+  localizations = versions.to_h { |version| [version[:id], creative_get_all(session, "v1/appStoreVersions/#{version[:id]}/appStoreVersionLocalizations")] }
+  { session: session, entries: entries, unique: unique, specs: specs, library: library, versions: versions, localizations: localizations }
+end
+
+# The half that changes App Store Connect, or for `stage_only` says what it would change.
+def perform_creative_upload!(prepared, stage_only:, submit:, place:)
+  return if prepared.nil?
+
+  session, entries, unique, specs, library, versions, localizations =
+    prepared.values_at(:session, :entries, :unique, :specs, :library, :versions, :localizations)
+  if stage_only
+    report_creative_stage!(entries, specs, library, versions, localizations, submit: submit, place: place)
+    return
+  end
+
+  # Upload what the library doesn't hold yet, once per distinct file.
+  assets = {}
+  unique.each do |(kind, md5), group|
+    label = "#{group.map { |entry| entry[:locale] }.join(', ')} #{CREATIVE_KINDS[kind][:noun]}"
+    assets[[kind, md5]] = creative_ensure_asset!(session, library, kind, md5, group.first[:path], specs[[kind, md5]], label)
+  end
+
+  creative_submit!(session, assets.values) if submit
+  creative_place!(session, entries, assets, specs, versions, localizations) if place
+  report_creative_states!(session, entries, assets)
+end
+
+# Signs in with the API key, and finds the app and its Asset Library.
+def creative_session!
+  require "spaceship"
+  Spaceship::ConnectAPI.auth(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    filepath: File.expand_path(ENV.fetch("ASC_KEY_FILEPATH"))
+  )
+  identifier = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+  app = Spaceship::ConnectAPI::App.find(identifier)
+  UI.user_error!("No App Store Connect app found for #{identifier}") if app.nil?
+  client = Spaceship::ConnectAPI.client.tunes_request_client
+  library = creative_api("reading the app's Asset Library") { client.get("v1/apps/#{app.id}/assetLibrary").body }
+  library_id = library.dig("data", "id")
+  UI.user_error!("App Store Connect returned no Asset Library for #{identifier}") if library_id.nil?
+  { client: client, app: app, library_id: library_id }
+end
+
+# Runs an App Store Connect call, naming `what` when it fails.
+def creative_api(what)
+  yield
+rescue FastlaneCore::Interface::FastlaneError
+  raise
+rescue StandardError => error
+  UI.user_error!("App Store Connect refused #{what}: #{error.message.to_s.strip}")
+end
+
+# Every page of a list endpoint's `data`, with the `included` resources of every page.
+def creative_get_all(session, path, params = nil, included: nil)
+  data = []
+  body = creative_api("listing #{path}") { session[:client].get(path, params).body }
+  loop do
+    data.concat(Array(body["data"]))
+    included&.concat(Array(body["included"]))
+    following = body.dig("links", "next")
+    break if following.nil?
+
+    body = creative_api("listing #{path}") { session[:client].get(following).body }
+  end
+  data
+end
+
+# Apple's current specifications for the Asset Library (AppAssetLibraryRefData), read every run
+# rather than kept: Apple adds specifications and placement groups without an API change.
+def creative_refdata(session)
+  body = creative_api("reading the Asset Library's reference data") { session[:client].get("v1/appAssetLibraryRefData").body }
+  attributes = Array(body["data"]).first&.dig("attributes")
+  UI.user_error!("App Store Connect returned no Asset Library reference data") if attributes.nil?
+  attributes
+end
+
+# The specification `path` meets for `kind`, by the reference data: the placement type's spec
+# mappings name the specs and the placement groups that take each; a spec matches when the file
+# meets every one of its constraints. Returns the spec, the groups it can be placed in on iOS,
+# their limit, and every reason no spec matched (empty when one did).
+def creative_spec(refdata, kind, path)
+  meta = CREATIVE_KINDS.fetch(kind)
+  type = Array(refdata["placementTypes"]).find { |entry| entry["placementTypeId"] == meta[:placement_type] }
+  return { problems: ["App Store Connect offers no #{meta[:placement_type]} placement"] } if type.nil?
+  unless Array(type["acceptsAssetCategories"]).include?(CREATIVE_CATEGORY)
+    return { problems: ["#{meta[:placement_type]} takes #{Array(type['acceptsAssetCategories']).join(', ')}, not #{CREATIVE_CATEGORY}"] }
+  end
+
+  mappings = Array(type["specMappings"])
+  catalog = Array(refdata[meta[:media] == :image ? "imageSpecs" : "videoSpecs"])
+  candidates = catalog.select { |spec| mappings.any? { |mapping| Array(mapping["specs"]).include?(spec["specId"]) } }
+  return { problems: ["the reference data maps no specification to #{meta[:placement_type]}"] } if candidates.empty?
+
+  facts = meta[:media] == :image ? creative_image_facts(path) : creative_video_facts(path)
+  checked = candidates.map { |spec| [spec, creative_spec_problems(spec, facts, path, meta[:media])] }
+  match = checked.find { |_, problems| problems.empty? }&.first
+  if match.nil?
+    return { facts: facts, problems: checked.map { |spec, problems| "#{spec['shortName'] || spec['specId']} (#{spec['aspectRatio']}): #{problems.join(', ')}" } }
+  end
+
+  # The groups the matched spec can be placed in, on iOS where the reference data says which
+  # platform a group is for.
+  profiles = Array(refdata["placementProfileGroups"]).to_h { |group| [group["placementProfileGroupId"], group["platform"]] }
+  groups = mappings.select { |mapping| Array(mapping["specs"]).include?(match["specId"]) }.map { |mapping| mapping["placementGroupId"] }.uniq
+  ios = groups.select { |group| profiles[group].nil? || profiles[group] == "IOS" }
+  groups = ios unless ios.empty?
+  policy = Array(refdata["features"]).find { |feature| feature["featureId"] == CREATIVE_FEATURE }
+  limits = Array(policy&.dig("placementPolicies")).select { |entry| entry["placementType"] == meta[:placement_type] }
+                                                   .flat_map { |entry| Array(entry["groupLimits"]) }
+  limit = ->(group) { limits.find { |entry| Array(entry["groupIds"]).include?(group) }&.dig("maxCount") }
+  { spec: match, facts: facts, groups: groups.to_h { |group| [group, limit.call(group)] }, problems: [] }
+end
+
+# Why a file doesn't meet `spec`: its size, its pixel size, its format, its alpha, and for a video
+# its length, its frame rate and its audio.
+def creative_spec_problems(spec, facts, path, media)
+  problems = []
+  extension = File.extname(path).downcase
+  extensions = Array(spec["fileExtensions"]).map(&:downcase)
+  problems << "a #{extension} where it takes #{extensions.join(', ')}" unless extensions.empty? || extensions.include?(extension)
+  max = spec["maxFileSize"]
+  problems << "#{File.size(path)} bytes, over #{max}" if max && File.size(path) > max
+  dims = spec["dimensions"] || {}
+  width, height = facts[:size]
+  if width.nil?
+    problems << "its pixel size can't be read"
+  elsif (dims["minWidth"] && width < dims["minWidth"]) || (dims["maxWidth"] && width > dims["maxWidth"]) ||
+        (dims["minHeight"] && height < dims["minHeight"]) || (dims["maxHeight"] && height > dims["maxHeight"])
+    problems << "#{width}x#{height}, outside #{dims['minWidth']}-#{dims['maxWidth']} x #{dims['minHeight']}-#{dims['maxHeight']}"
+  end
+  if media == :image
+    problems << "it carries alpha, which the spec doesn't allow" if facts[:alpha] && spec["alphaAllowed"] == false
+    return problems
+  end
+
+  duration = spec["duration"] || {}
+  low = creative_iso_seconds(duration["min"])
+  high = creative_iso_seconds(duration["max"])
+  if facts[:seconds].nil?
+    problems << "its length can't be read"
+  elsif (low && facts[:seconds] < low) || (high && facts[:seconds] > high)
+    problems << "#{format('%.2f', facts[:seconds])} s, outside #{duration['min']} to #{duration['max']}"
+  end
+  rates = Array(spec["frameRates"])
+  if facts[:fps].nil?
+    problems << "its frame rate can't be read"
+  elsif rates.any? && rates.none? { |rate| facts[:fps] >= rate["minFps"].to_f - 0.01 && facts[:fps] <= rate["maxFps"].to_f + 0.01 }
+    problems << "#{facts[:fps].round(2)} fps, outside #{rates.map { |rate| "#{rate['minFps']}-#{rate['maxFps']}" }.join(' or ')}"
+  end
+  problems << "no audio track, which the spec requires" if spec["audioRequired"] && !facts[:audio]
+  problems
+end
+
+# An ISO 8601 duration ("PT15S", "PT1M30S") in seconds, or nil.
+def creative_iso_seconds(value)
+  match = /\AP(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?\z/.match(value.to_s)
+  return nil if match.nil? || value.to_s == "P"
+
+  match[1].to_f * 3600 + match[2].to_f * 60 + match[3].to_f
+end
+
+# A PNG's or JPEG's pixel size, and whether it carries alpha (a PNG's colour type, or a palette's
+# transparency chunk).
+def creative_image_facts(path)
+  if File.extname(path).downcase == ".png"
+    bytes = File.binread(path, 64 * 1024)
+    size = png_pixel_size(path)
+    color_type = bytes.getbyte(25)
+    alpha = [4, 6].include?(color_type) || (color_type == 3 && bytes.include?("tRNS"))
+    return { size: size, alpha: alpha }
+  end
+  out = `sips -g pixelWidth -g pixelHeight -g hasAlpha #{Shellwords.escape(path)} 2>/dev/null`
+  { size: [out[/pixelWidth: (\d+)/, 1], out[/pixelHeight: (\d+)/, 1]].map(&:to_i), alpha: out.include?("hasAlpha: yes") }
+end
+
+# A video's pixel size, length, frame rate and whether it has an audio track, by ffprobe.
+def creative_video_facts(path)
+  out = `ffprobe -v error -print_format json -show_streams -show_format #{Shellwords.escape(path)} 2>/dev/null`
+  parsed = JSON.parse(out) rescue {}
+  video = Array(parsed["streams"]).find { |stream| stream["codec_type"] == "video" }
+  return { size: [nil, nil] } if video.nil?
+
+  numerator, denominator = video["avg_frame_rate"].to_s.split("/").map(&:to_f)
+  fps = denominator.to_f.positive? ? numerator / denominator : nil
+  { size: [video["width"], video["height"]], seconds: parsed.dig("format", "duration")&.to_f, fps: fps,
+    audio: Array(parsed["streams"]).any? { |stream| stream["codec_type"] == "audio" } }
+end
+
+# The reference name an asset is filed under: its kind and a checksum of its bytes, which is how
+# a re-run recognises a file the library already holds.
+def creative_reference_name(kind, md5)
+  "Pixfin #{CREATIVE_KINDS.fetch(kind)[:reference]} #{md5[0, 16]}"
+end
+
+# The library's creative images and videos, each { kind:, id:, attributes: }, keyed by reference name.
+def creative_library_assets(session)
+  assets = {}
+  { image: "images", video: "videos" }.each do |media, path|
+    creative_get_all(session, "v1/appAssetLibraries/#{session[:library_id]}/#{path}", { "filter[category]" => CREATIVE_CATEGORY, limit: 200 })
+      .each do |resource|
+        name = resource.dig("attributes", "referenceName")
+        next if name.nil?
+
+        (assets[name] ||= []) << { media: media, id: resource["id"], attributes: resource["attributes"] }
+      end
+  end
+  assets
+end
+
+# The library's live asset for this file, if it holds one: the newest under its reference name
+# that isn't archived.
+def creative_existing_asset(library, kind, md5)
+  Array(library[creative_reference_name(kind, md5)]).reject { |asset| asset[:attributes]["state"] == "ARCHIVED" }
+                                                  .max_by { |asset| asset[:attributes]["createdDate"].to_s }
+end
+
+# The asset for this file in the library: the one there, waited on while it processes, or a new
+# one reserved, uploaded, committed and waited on. A reservation never committed, or a file whose
+# processing failed, is deleted and started over (it can have no placements).
+def creative_ensure_asset!(session, library, kind, md5, path, spec, label)
+  meta = CREATIVE_KINDS.fetch(kind)
+  resource = meta[:media] == :image ? "appAssetLibraryImages" : "appAssetLibraryVideos"
+  existing = creative_existing_asset(library, kind, md5)
+  if existing && CREATIVE_RESTART_STATES.include?(existing[:attributes]["state"])
+    UI.important("#{label}: the library's copy is #{existing[:attributes]['state']}, so it is deleted and uploaded again")
+    creative_api("deleting the #{label}'s stale asset") { session[:client].delete("v1/#{resource}/#{existing[:id]}") }
+    existing = nil
+  end
+  if existing
+    UI.message("#{label}: already in the library (#{existing[:attributes]['state']}), not uploaded again")
+    return creative_wait_for_processing!(session, resource, existing[:id], spec, label)
+  end
+
+  UI.message("#{label}: uploading #{File.basename(path)} (#{(File.size(path) / 1024.0 / 1024.0).round(1)} MB)")
+  body = {
+    data: {
+      type: resource,
+      attributes: { fileName: File.basename(path), fileSize: File.size(path), category: CREATIVE_CATEGORY,
+                    referenceName: creative_reference_name(kind, md5) },
+      relationships: { assetLibrary: { data: { type: "appAssetLibraries", id: session[:library_id] } } },
+    },
+  }
+  created = creative_api("reserving the #{label}") { session[:client].post("v1/#{resource}", body).body }
+  id = created.dig("data", "id")
+  operations = Array(created.dig("data", "attributes", "uploadOperations"))
+  UI.user_error!("App Store Connect gave the #{label} no upload operations") if id.nil? || operations.empty?
+
+  creative_upload_parts!(path, operations, label)
+  commit = { data: { type: resource, id: id, attributes: { uploaded: true } } }
+  creative_api("committing the #{label}'s upload") { session[:client].patch("v1/#{resource}/#{id}", commit) }
+  creative_wait_for_processing!(session, resource, id, spec, label)
+end
+
+# Sends the file's bytes to the upload operations' unauthenticated, time-limited URLs, part by part.
+def creative_upload_parts!(path, operations, label)
+  require "net/http"
+  File.open(path, "rb") do |file|
+    operations.each_with_index do |operation, index|
+      file.seek(operation["offset"].to_i)
+      bytes = file.read(operation["length"].to_i)
+      uri = URI(operation["url"])
+      request = Net::HTTPGenericRequest.new(operation["method"].to_s.upcase, true, true, uri.request_uri)
+      Array(operation["requestHeaders"]).each { |header| request[header["name"]] = header["value"] }
+      request.body = bytes
+      attempts = 0
+      begin
+        attempts += 1
+        response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", read_timeout: 600) { |http| http.request(request) }
+        raise "HTTP #{response.code} #{response.body.to_s[0, 200]}" unless response.is_a?(Net::HTTPSuccess)
+      rescue StandardError => error
+        retry if attempts < 3
+        UI.user_error!("Uploading part #{index + 1} of #{operations.length} of the #{label} failed: #{error.message}")
+      end
+    end
+  end
+end
+
+# Waits for an asset to finish processing, up to fifteen minutes, and returns it: fails on FAILED
+# with App Store Connect's reasons, and on a file matched to a different specification than the
+# one checked.
+def creative_wait_for_processing!(session, resource, id, spec, label)
+  deadline = Time.now + 900
+  loop do
+    data = creative_api("reading the #{label}") { session[:client].get("v1/#{resource}/#{id}").body["data"] }
+    attributes = data["attributes"]
+    state = attributes["state"]
+    if state == "FAILED"
+      reasons = Array(attributes["stateDetails"]).map { |detail| [detail["code"], detail["description"]].compact.join(": ") }
+      UI.user_error!("App Store Connect failed to process the #{label}#{reasons.empty? ? '' : ": #{reasons.join('; ')}"}")
+    end
+    unless CREATIVE_RESTART_STATES.include?(state) || CREATIVE_PROCESSING_STATES.include?(state)
+      matched = attributes["specId"]
+      if matched && spec[:spec] && matched != spec[:spec]["specId"]
+        UI.user_error!("App Store Connect matched the #{label} to spec #{matched}, not #{spec[:spec]['shortName']} (#{spec[:spec]['specId']}), " \
+                       "so it may not fit the slot it was made for")
+      end
+      return { id: id, resource: resource, media: resource == "appAssetLibraryImages" ? :image : :video, attributes: attributes, label: label }
+    end
+    UI.user_error!("The #{label} is still #{state} after fifteen minutes; re-run to pick it up") if Time.now > deadline
+
+    UI.message("#{label}: #{state}, checking again in 15 s")
+    sleep(15)
+  end
+end
+
+# Submits the assets not yet reviewed for review on their own: into the app's open review
+# submission when it holds nothing but creative assets, or a new one. Refuses to submit an open
+# submission that holds anything else (an app version, an in-app purchase), which would send
+# that for review too.
+def creative_submit!(session, assets)
+  ready = assets.select { |asset| CREATIVE_UNREVIEWED_STATES.include?(asset[:attributes]["state"]) }.uniq { |asset| asset[:id] }
+  assets.reject { |asset| ready.include?(asset) }.uniq { |asset| asset[:id] }.each do |asset|
+    UI.message("#{asset[:label]}: #{asset[:attributes]['state']}, nothing to submit")
+  end
+  return if ready.empty?
+
+  client = session[:client]
+  open = creative_get_all(session, "v1/apps/#{session[:app].id}/reviewSubmissions", { "filter[state]" => "READY_FOR_REVIEW" })
+  submission = nil
+  open.each do |candidate|
+    items = creative_get_all(session, "v1/reviewSubmissions/#{candidate['id']}/items",
+                             { include: "appAssetLibraryImage,appAssetLibraryVideo,appStoreVersion,appEvent,appCustomProductPageVersion" })
+    others = items.reject do |item|
+      related = item["relationships"] || {}
+      %w[appAssetLibraryImage appAssetLibraryVideo].any? { |key| related.dig(key, "data") }
+    end
+    unless others.empty?
+      UI.user_error!("App Store Connect has an unsubmitted review submission (#{candidate['id']}) holding #{others.length} item(s) " \
+                     "that aren't creative assets. Submitting the creative assets would send those too: submit or clear it in App Store Connect first.")
+    end
+    submission = candidate
+  end
+  if submission.nil?
+    body = { data: { type: "reviewSubmissions", relationships: { app: { data: { type: "apps", id: session[:app].id } } } } }
+    submission = creative_api("opening a review submission") { client.post("v1/reviewSubmissions", body).body["data"] }
+  end
+
+  ready.each do |asset|
+    key = asset[:media] == :image ? "appAssetLibraryImage" : "appAssetLibraryVideo"
+    body = {
+      data: {
+        type: "reviewSubmissionItems",
+        relationships: {
+          reviewSubmission: { data: { type: "reviewSubmissions", id: submission["id"] } },
+          key => { data: { type: asset[:resource], id: asset[:id] } },
+        },
+      },
+    }
+    begin
+      creative_api("adding the #{asset[:label]} to the review submission") { client.post("v1/reviewSubmissionItems", body) }
+    rescue FastlaneCore::Interface::FastlaneError => error
+      # A re-run finds it already in the submission it opened last time.
+      raise unless error.message.include?("already")
+    end
+  end
+  patch = { data: { type: "reviewSubmissions", id: submission["id"], attributes: { submitted: true } } }
+  creative_api("submitting the review submission #{submission['id']}") { client.patch("v1/reviewSubmissions/#{submission['id']}", patch) }
+  ready.each { |asset| asset[:attributes]["state"] = "WAITING_FOR_REVIEW" }
+  UI.success("Submitted #{ready.map { |asset| asset[:label] }.join(', ')} for review")
+end
+
+# The App Store versions creative assets are placed on: the live one, which is what the product
+# page shows now, and the editable one where there is one, so the next release carries them.
+def creative_placement_versions(session)
+  app = session[:app]
+  live = creative_api("reading the live App Store version") { app.get_live_app_store_version(platform: "IOS") }
+  edit = creative_api("reading the editable App Store version") { app.get_edit_app_store_version(platform: "IOS") }
+  versions = [live, edit].compact.uniq(&:id).map { |version| { id: version.id, name: "#{version.version_string} (#{version.app_store_state})" } }
+  UI.user_error!("No App Store version to place the creative assets on") if versions.empty?
+  versions
+end
+
+# The placements of `type` on a localization, with the asset each shows.
+def creative_localization_placements(session, localization_id, type)
+  creative_get_all(session, "v1/appStoreVersionLocalizations/#{localization_id}/placements",
+                   { "filter[placementType]" => type, include: "image,video", limit: 200 })
+    .map do |placement|
+      related = placement["relationships"] || {}
+      asset = related.dig("image", "data", "id") || related.dig("video", "data", "id")
+      { id: placement["id"], group: placement.dig("attributes", "placementGroup"), state: placement.dig("attributes", "state"), asset: asset }
+    end
+end
+
+# Places each approved asset into its slot in each targeted localization of each version: one
+# placement per placement group its spec fits, replacing the slot's old asset where the group is
+# full. An asset already in its slot is left alone. Every failure is collected and reported
+# together, naming the locale, the asset and the version.
+def creative_place!(session, entries, assets, specs, versions, localizations)
+  failures = []
+  entries.each do |entry|
+    asset = assets[[entry[:kind], entry[:md5]]]
+    meta = CREATIVE_KINDS.fetch(entry[:kind])
+    label = "#{entry[:locale]} #{meta[:noun]}"
+    unless asset[:attributes]["state"] == "APPROVED"
+      UI.message("#{label}: #{asset[:attributes]['state']}, placed once approved")
+      next
+    end
+    versions.each do |version|
+      localization = Array(localizations[version[:id]]).find { |candidate| candidate.dig("attributes", "locale") == entry[:locale] }
+      if localization.nil?
+        failures << "#{label}: #{version[:name]} has no #{entry[:locale]} localization"
+        next
+      end
+      existing = creative_localization_placements(session, localization["id"], meta[:placement_type])
+      specs[[entry[:kind], entry[:md5]]][:groups].each do |group, max|
+        in_group = existing.select { |placement| placement[:group] == group }
+        if in_group.any? { |placement| placement[:asset] == asset[:id] }
+          UI.message("#{label}: already in #{group} on #{version[:name]}")
+          next
+        end
+        begin
+          room = max ? in_group.length - max + 1 : 0
+          in_group.first([room, 0].max).each do |old|
+            creative_api("removing the old #{meta[:noun]} from #{group}") { session[:client].delete("v1/appAssetLibraryPlacements/#{old[:id]}") }
+          end
+          key = asset[:media] == :image ? :image : :video
+          body = {
+            data: {
+              type: "appAssetLibraryPlacements",
+              attributes: { placementType: meta[:placement_type], placementGroup: group },
+              relationships: {
+                key => { data: { type: asset[:resource], id: asset[:id] } },
+                appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: localization["id"] } },
+              },
+            },
+          }
+          creative_api("placing the #{label} in #{group} on #{version[:name]}") { session[:client].post("v1/appAssetLibraryPlacements", body) }
+          UI.message("#{label}: placed in #{group} on #{version[:name]}")
+        rescue FastlaneCore::Interface::FastlaneError => error
+          failures << error.message
+        end
+      end
+    end
+  end
+  UI.user_error!("Placing the creative assets failed:\n  #{failures.join("\n  ")}") unless failures.empty?
+end
+
+# Each locale's creative assets: the asset, its state, and the slots it is placed in.
+def report_creative_states!(session, entries, assets)
+  lines = entries.map do |entry|
+    asset = assets[[entry[:kind], entry[:md5]]]
+    data = creative_api("reading the #{asset[:label]}") { session[:client].get("v1/#{asset[:resource]}/#{asset[:id]}").body["data"] }
+    included = []
+    placements = creative_get_all(session, "v1/#{asset[:resource]}/#{asset[:id]}/placements",
+                                  { include: "appStoreVersionLocalization", "fields[appStoreVersionLocalizations]" => "locale", limit: 200 },
+                                  included: included)
+    locales = included.to_h { |resource| [resource["id"], resource.dig("attributes", "locale")] }
+    slots = placements.select { |placement| locales[placement.dig("relationships", "appStoreVersionLocalization", "data", "id")] == entry[:locale] }
+                      .map { |placement| "#{placement.dig('attributes', 'placementGroup')} #{placement.dig('attributes', 'state')}" }
+    "  #{entry[:locale].ljust(8)} #{CREATIVE_KINDS[entry[:kind]][:noun].ljust(14)} #{data.dig('attributes', 'state').to_s.ljust(22)} " \
+      "#{slots.empty? ? 'not placed' : "placed: #{slots.join(', ')}"}#{entry[:source] == entry[:locale] ? '' : " (#{entry[:source]}'s file)"}"
+  end
+  UI.message("The creative assets in App Store Connect:\n#{lines.join("\n")}")
+end
+
+# stage_only: what the upload would do, read from App Store Connect and changing nothing on it.
+def report_creative_stage!(entries, specs, library, versions, localizations, submit:, place:)
+  lines = []
+  entries.group_by { |entry| [entry[:kind], entry[:md5]] }.each do |(kind, md5), group|
+    spec = specs[[kind, md5]]
+    first = group.first
+    facts = spec[:facts]
+    shape = facts[:seconds] ? "#{facts[:size].join('x')}, #{format('%.2f', facts[:seconds])} s, #{facts[:fps]&.round(2)} fps" : facts[:size].join("x")
+    existing = creative_existing_asset(library, kind, md5)
+    state = existing&.dig(:attributes, "state")
+    action = if existing.nil? then "would upload"
+             elsif CREATIVE_RESTART_STATES.include?(state) then "would delete its #{state} copy and upload again"
+             else "in the library already (#{state}), not uploaded again"
+             end
+    lines << "#{CREATIVE_KINDS[kind][:noun]} #{creative_reference_name(kind, md5)}:"
+    lines << "  file: #{first[:path]} (#{first[:size]} bytes; #{shape})"
+    lines << "  meets: #{spec[:spec]['shortName'] || spec[:spec]['specId']} (#{spec[:spec]['aspectRatio']}); " \
+             "groups: #{spec[:groups].map { |name, max| "#{name}#{max ? " (max #{max})" : ''}" }.join(', ')}"
+    lines << "  for: #{group.map { |entry| entry[:source] == entry[:locale] ? entry[:locale] : "#{entry[:locale]} (#{entry[:source]}'s)" }.join(', ')}"
+    lines << "  #{action}"
+    if submit
+      lines << (existing.nil? || CREATIVE_RESTART_STATES.include?(state) || CREATIVE_PROCESSING_STATES.include?(state) || CREATIVE_UNREVIEWED_STATES.include?(state) ?
+                "  would submit it for review once processed" : "  would not submit it: #{state}")
+    end
+    next unless place
+
+    if state == "APPROVED"
+      versions.each do |version|
+        found = group.map { |entry| entry[:locale] }.select { |locale| Array(localizations[version[:id]]).any? { |l| l.dig("attributes", "locale") == locale } }
+        lines << "  would place it on #{version[:name]} for #{found.join(', ')}"
+      end
+    else
+      lines << "  would not place it: #{state || 'not uploaded yet'}; placing waits for APPROVED"
+    end
+  end
+  UI.message("What the creative upload would do, nothing sent to App Store Connect:\n#{lines.join("\n")}")
 end

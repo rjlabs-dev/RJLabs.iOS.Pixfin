@@ -11,9 +11,8 @@
 //                                      marketing/previews/cue-sheet.txt: the set `fastlane metadata`
 //                                      uploads.
 //                                      And the App Store search asset into
-//                                      marketing/creative/<locale>/search-results.mp4, with a
-//                                      contact sheet beside it and the cue sheet its sound is made
-//                                      to at marketing/creative/cue-sheet.txt, over the track
+//                                      marketing/creative/<locale>/search-results.mp4, with the
+//                                      cue sheet its sound is made to at marketing/creative/cue-sheet.txt, over the track
 //                                      delivered into audio/search/ (no sound until there is one).
 //                                      And the App Store product page header, a still, into
 //                                      marketing/creative/<locale>/header.png: Bubbles and screenshot

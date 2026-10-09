@@ -137,13 +137,34 @@ export const TAKES: readonly Take[] = [
   // water around the phone. The tanks are the preview's, with the hiding on top, so they are takes
   // of their own: the preview plays the creature in the app.
   {
-    // bubbles-complete, its creature hidden until 1.7 s - a second before the stage-up - and
-    // hidden again at the stage-up's swap, when grown Bubbles swims out of the phone.
-    name: "search-bubbles",
+    // The moon jellyfish Bubbles over bioluminescent drift, a sub-adult medusa a half segment
+    // short of its last line: it grows into a medusa and its tank completes, which plays on in
+    // the phone while the medusa holds outside it. It opens the asset already arrived, so it runs
+    // on long enough for seven seconds from its arrival.
+    name: "search-jellyfish",
+    launch: {
+      ...PAST_THE_TOUR,
+      "uitest-video-shot": "steps-completion",
+      "uitest-video-species": "jellyfish",
+      "uitest-video-journey": "bioluminescent-drift",
+      "uitest-video-name": "Bubbles",
+      ...WALK_AT_ONCE,
+      ...SEARCH_HIDING,
+      "uitest-video-creature-arrives": "1.7",
+    },
+    until: { mark: "complete", after: 7 },
+    decks: ["iPhone"],
+  },
+  {
+    // bubbles-complete's tank, its betta named Ember rather than the screenshots' Bubbles: hidden
+    // until 1.7 s - a second before the stage-up - and hidden again at the stage-up's swap, when
+    // grown Ember swims out of the phone under the payoff card cut from this take.
+    name: "search-betta",
     launch: {
       ...PAST_THE_TOUR,
       "uitest-video-shot": "steps-completion",
       "uitest-video-species": "betta",
+      "uitest-video-name": "Ember",
       ...WALK_AT_ONCE,
       ...SEARCH_HIDING,
       "uitest-video-creature-arrives": "1.7",
@@ -152,34 +173,19 @@ export const TAKES: readonly Take[] = [
     decks: ["iPhone"],
   },
   {
-    // The moon jellyfish over bioluminescent drift, a sub-adult medusa a half segment short of
-    // its last line: it grows into a medusa and its tank completes.
-    name: "search-jellyfish",
-    launch: {
-      ...PAST_THE_TOUR,
-      "uitest-video-shot": "steps-completion",
-      "uitest-video-species": "jellyfish",
-      "uitest-video-journey": "bioluminescent-drift",
-      ...WALK_AT_ONCE,
-      ...SEARCH_HIDING,
-      "uitest-video-creature-arrives": "1.7",
-    },
-    until: { mark: "complete", after: 2 },
-    decks: ["iPhone"],
-  },
-  {
-    // stage-up-poison-frog: the four-limb tadpole arrives a second before it grows into a
-    // froglet, which leaps out of the phone.
+    // stage-up-poison-frog, named Mango: the four-limb tadpole arrives a second before it grows
+    // into a froglet, which leaps out of the phone and holds outside it while the tank plays on.
     name: "search-poison-frog",
     launch: {
       ...PAST_THE_TOUR,
       "uitest-video-shot": "steps-morph",
       "uitest-video-species": "poison-frog",
+      "uitest-video-name": "Mango",
       ...WALK_AT_ONCE,
       ...SEARCH_HIDING,
       "uitest-video-creature-arrives": "1.3",
     },
-    until: { mark: "stageUp", after: 4 },
+    until: { mark: "stageUp", after: 7 },
     decks: ["iPhone"],
   },
   // The open water beside the phone, one take for each water the asset shows: the journey of the

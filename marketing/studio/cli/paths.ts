@@ -50,7 +50,7 @@ export const AUDIO = path.join(STUDIO, "audio");
  */
 export const SEARCH_AUDIO = path.join(AUDIO, "search");
 /**
- * Where the creative assets land: the search asset, <locale>/search-results.mp4, with its contact sheet beside it and
+ * Where the creative assets land: the search asset, <locale>/search-results.mp4, with
  * the cue sheet its sound is made to beside the locales, and the header, <locale>/header.png. Regenerable and ignored.
  */
 export const CREATIVE_OUT = path.join(REPO, "marketing", "creative");
