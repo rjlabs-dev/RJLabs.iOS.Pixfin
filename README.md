@@ -5578,7 +5578,7 @@ This guide is the source of truth for TCA conventions in Pixfin. Update it whene
 >
 > **What lives in the separate `RJLabs.Marketing.Pixfin` repo:** the live links and social accounts (`@pixfin.app` on both TikTok and Instagram), and the creator-outreach method - the sourcing filter, the pitch template and its style rules. That is all of it; references read **Marketing repo §N**.
 >
-> **English only, so far.** On 2026-10-07 the user asked to see the English end product before the other eight locales, whose assets will likely need adjusting: every lane, the studio and the copy work for all nine, and en-US alone is captured, recorded, rendered and on the site. en-GB (British spelling), en-CA (Canadian spelling) and fr-CA (Canadian French), all added 2026-10-08, and en-AU (Australian spelling, added the same day), are in the Snapfile, the studio and the metadata. en-GB, en-AU and en-CA show en-US's screenshots and preview, and fr-CA fr-FR's preview, so none of them needs a capture of its own (§3); fr-CA's screenshots are not captured yet. §1's *Before the other eight locales ship* has what they need.
+> **Every locale is made.** All nine localizations, plus fr-CA's screenshots, were captured, recorded and rendered on 2026-10-09: screenshot decks and both previews for each. en-GB (British spelling), en-CA (Canadian spelling), en-AU (Australian spelling) and fr-CA (Canadian French), added 2026-10-08, are in the Snapfile, the studio and the metadata; en-GB, en-AU and en-CA show en-US's screenshots and preview, and fr-CA fr-FR's preview, so none of them needs a capture of its own there (§3). The landing pages show each locale's own screenshots too (§1, *The landing pages*).
 
 ---
 
@@ -5675,13 +5675,9 @@ out  marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png  the screens
 - **No break inside a word:** display lines are `white-space: nowrap` with `word-break: keep-all`, so the copy places every break. **A full-width mark ending a line** (the tour's quoted line ends in 。 or ，in ja and zh) leaves its em box blank after its ink, which pulls a centred line left; `MARK_TRIM` in `cli/copy.ts` pulls the mark's end in by that blank (0.5 em in ja, 0.55 in zh-Hans, 0.33 in zh-Hant). The copy itself keeps such marks off its own line ends.
 - **A piece that grows up as its words wrap** stays under the words above it (`Cutout.under`), drawn smaller where it must: frame 5's streak line wraps in every language but English.
 
-### Before the other eight locales ship
+### Checking a locale after a re-render
 
-Their copy is written and reviewed, and every headline was fit-checked against their captures; their captures (2026-10-03) and part of their takes are on disk, unrendered. When the user asks for them:
-
-- **Capture and record them again:** `fastlane screenshots lang:<locale>`. Their iPad captures and takes predate Full Screen Apps and the dated status bar; de-DE's, es-ES' and pt-BR's 06_Glance predate the widget's one-line count; de-DE's 03_Collect has a bubble over the dolphin card's name; eleven of their iPhone tank takes came out late (the recorder now records such a take again itself), and it's iPad has two takes of six, pt-BR's, ja's, zh-Hans' and zh-Hant's none.
-- **Look at every frame in each, the long languages above all:** the iPad's frame 2 cards are fitted to the en-US grid's headers and captions, frame 7's card is 1.25 times its fact's line (a fact over about 556 pt draws it wider than the photograph), and frame 4's card needs the title and the header row where en-US has them.
-- **The landing pages:** run `fastlane web_screenshots lang:<locale>`, then drop that locale's `screenshotsFrom` (below) and rebuild and commit its pages.
+The cards are fitted to en-US, so look at every frame in each language, the long ones above all: the iPad's frame 2 cards are fitted to the en-US grid's headers and captions, frame 7's card is 1.25 times its fact's line (a fact over about 556 pt draws it wider than the photograph), and frame 4's card needs the title and the header row where en-US has them.
 
 ### The landing pages
 
@@ -5694,7 +5690,7 @@ out  <web repo>/public/apps/pixfin/img/<page>/nn_name.webp
 
 - **The phone alone, on transparency:** the same capture in the same gold bezel as the store deck, with no headline (the page writes its own heading beside it, in real, translatable text), no water and no zoom-out, its shadow baked in (a CSS shadow would trace the image's rectangle), as 848 x 1595 WebP (`src/web.ts`; cwebp, its alpha lossless). The studio reads which pages there are and the locale each shows from the site's own `tools/pixfin/storefronts.mjs` (`LOCALE_MAP`), and refuses to render at a size other than the one the pages declare (`SHOT_W` / `SHOT_H` in `tools/pixfin/build-pages.mjs`).
 - **The pages name their screenshots in the site's `tools/pixfin/content.json`** (each tour card's `id`, `img`, title and body; a card's title is its frame's store headline on one line), and the hero's two phones by frame in `build-pages.mjs` (`01_Walk` in front, `03_Collect` behind). A renamed frame therefore needs the pages rebuilt (`node tools/pixfin/build-pages.mjs`) **and committed before the lane runs**: the lane commits only images, and its render deletes every retired frame from every page's folder, so it stops without committing while a committed page names a missing image. Checking the working tree instead would let a push deploy the deletion under the old pages.
-- **A page whose own screenshots aren't made yet shows another locale's:** its `screenshotsFrom` in `content.json`, which the page builder follows. Until the user asks for the other eight, all eight show en's, under their own localized cards: the alternative was their 2.2.0 screenshots, Light and showing the water bar 3.0.0 removed, on pages that describe 3.0.0. The lane's check holds either way, since a page names whichever folder it shows, and the lane notes a folder rendered but not yet shown.
+- **A page can show another locale's screenshots:** its `screenshotsFrom` in `content.json`, which the page builder follows. No page uses it now: all nine show their own (since 2026-10-10). The lane never edits `content.json`, so a page given `screenshotsFrom` keeps showing the other locale's images until the key is dropped and the pages rebuilt and committed, however many times its own are rendered; that is how all eight non-English pages showed English for three days after theirs were made. The lane's check holds either way, since a page names whichever folder it shows, and the lane notes a folder rendered but not yet shown.
 
 ---
 
