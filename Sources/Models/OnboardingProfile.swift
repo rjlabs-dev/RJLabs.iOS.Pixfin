@@ -182,7 +182,7 @@ extension OnboardingProfile {
     public enum Source: String, Codable, CaseIterable, Hashable, Sendable {
         case tiktok
         case instagram
-        case youtube
+        case x
         case appStore = "app_store"
         case friend
         case other

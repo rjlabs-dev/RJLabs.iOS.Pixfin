@@ -17,7 +17,7 @@ import SwiftUI
 /// carries none of them.
 ///
 /// **The three platforms are named verbatim**, the different page's rule for Pixfin's own name:
-/// TikTok, Instagram and YouTube are the same words in every language the app speaks, so there
+/// TikTok, Instagram and X are the same words in every language the app speaks, so there
 /// is nothing for a translator to do with them. The other three rows are catalog strings.
 extension OnboardingProfile.Source: OnboardingQuestion {
 
@@ -29,7 +29,7 @@ extension OnboardingProfile.Source: OnboardingQuestion {
         switch self {
         case .tiktok:    "music.note"
         case .instagram: "camera.fill"
-        case .youtube:   "play.rectangle.fill"
+        case .x:         "at"
         case .appStore:  "magnifyingglass"
         case .friend:    "person.2.fill"
         case .other:     "ellipsis.circle.fill"
@@ -40,7 +40,7 @@ extension OnboardingProfile.Source: OnboardingQuestion {
         switch self {
         case .tiktok:    Text(verbatim: "TikTok")
         case .instagram: Text(verbatim: "Instagram")
-        case .youtube:   Text(verbatim: "YouTube")
+        case .x:         Text(verbatim: "X")
         case .appStore:  Text("Onboarding.Source.Option.AppStore", bundle: .module)
         case .friend:    Text("Onboarding.Source.Option.Friend", bundle: .module)
         case .other:     Text("Onboarding.Source.Option.Other", bundle: .module)

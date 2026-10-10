@@ -1061,7 +1061,7 @@ public enum AnalyticsParameterId: String, Sendable {
     /// so one breakdown never mixes the two.
     case chosenSpeciesId       = "chosen_species_id"
     /// Where the reader told the onboarding tour they heard about Pixfin, by the source
-    /// page's option id (`tiktok`, `instagram`, `youtube`, `app_store`, `friend`,
+    /// page's option id (`tiktok`, `instagram`, `x`, `app_store`, `friend`,
     /// `other`). On `onboarding_completed` and on every `paywall_*` event, the dismissal
     /// included, whichever gate opened the sheet; absent rather than blank when the tour
     /// never asked, since an empty source would read as a channel of its own.

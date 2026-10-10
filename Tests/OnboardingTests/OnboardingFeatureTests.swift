@@ -5289,12 +5289,12 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         #expect(store.state.source.chosenOption == .friend)
-        await store.send(.sourceTapped(.youtube)) {
-            $0.source = OnboardingSelection([.youtube])
+        await store.send(.sourceTapped(.x)) {
+            $0.source = OnboardingSelection([.x])
             $0.companionNudge = 1
         }
         await store.send(.continueTapped) {
-            $0.$profile.withLock { $0.source = .youtube }
+            $0.$profile.withLock { $0.source = .x }
             $0.step = .placement
             $0.moveDirection = .forward
         }
@@ -5313,7 +5313,7 @@ struct OnboardingFeatureTests {
                 .question: .string("source"), .answer: .string("friend"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("source"), .answer: .string("youtube"), .isReplay: .bool(false),
+                .question: .string("source"), .answer: .string("x"), .isReplay: .bool(false),
             ])),
         ])
     }
@@ -5401,7 +5401,7 @@ struct OnboardingFeatureTests {
         // Value-backed, so the answers written here reach no other test. A new reader's tour
         // ends on the commit page, its tank filled, the Settings replay's on the plan page.
         var answered = OnboardingFeature.State(startingOn: .commit)
-        answered.$profile = Shared(value: OnboardingProfile(source: .youtube))
+        answered.$profile = Shared(value: OnboardingProfile(source: .x))
         answered.commitHold.isFull = true
         let newReader = TestStore(initialState: answered) {
             OnboardingFeature()
@@ -5441,7 +5441,7 @@ struct OnboardingFeatureTests {
 
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingCompleted, properties: [
-                .healthKitGranted: .bool(false), .acquisitionSource: .string("youtube"), .isReplay: .bool(false),
+                .healthKitGranted: .bool(false), .acquisitionSource: .string("x"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(false), .acquisitionSource: .string("friend"), .isReplay: .bool(true),

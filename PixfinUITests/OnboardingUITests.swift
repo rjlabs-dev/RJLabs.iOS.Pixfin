@@ -550,9 +550,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilSelected(tiktok, timeout: 5), "A tapped source should read as chosen")
         XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A source chosen should enable Continue")
 
-        let youtube = sourceRow(.youtube)
-        youtube.tap()
-        XCTAssertTrue(waitUntilSelected(youtube, timeout: 5), "Another source tapped should be chosen")
+        let xRow = sourceRow(.x)
+        xRow.tap()
+        XCTAssertTrue(waitUntilSelected(xRow, timeout: 5), "Another source tapped should be chosen")
         XCTAssertTrue(waitUntilSelected(tiktok, false, timeout: 5), "It should replace the source before it")
         continueButton.tap()
 
@@ -561,7 +561,7 @@ final class OnboardingUITests: PixfinUITestCase {
 
         backArrow.tap()
         XCTAssertTrue(sourcePage.waitForExistence(timeout: 5), "The back arrow should return to the source page")
-        XCTAssertTrue(waitUntilSelected(youtube, timeout: 5), "The source chosen should still be chosen")
+        XCTAssertTrue(waitUntilSelected(xRow, timeout: 5), "The source chosen should still be chosen")
         XCTAssertFalse(tiktok.isSelected, "Only the source kept should be chosen")
         XCTAssertTrue(placementPage.waitForNonExistence(timeout: 5), "The placement page did not leave")
 
