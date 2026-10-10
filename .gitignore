@@ -113,6 +113,10 @@ marketing/studio/node_modules/
 marketing/studio/.stage/
 marketing/previews/
 marketing/creative/
+# The plan reel (`npm run reel`, README Part IV §5) renders into marketing/social/reels/, the same
+# way: regenerable from its takes, so local. Its copy and the App Store badge slot
+# (marketing/studio/badges/) are tracked.
+marketing/social/
 
 # Journey ambient-audio working files (masters, auditions, bake scratch).
 # The shipped asset is the baked .m4a under Sources/AudioServices/Resources/Audio/.

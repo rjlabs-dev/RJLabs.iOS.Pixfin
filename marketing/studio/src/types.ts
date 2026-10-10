@@ -280,10 +280,79 @@ export type HeaderStill = {
   readonly props: HeaderProps;
 };
 
+/** A caption or headline of the plan reel, resolved: its lines and the frames it shows. */
+export type ReelText = {
+  readonly id: string;
+  readonly lines: readonly TextLine[];
+  readonly from: number;
+  readonly to: number;
+};
+
+/** The plan reel (src/reel.ts), every number and moment resolved by the command line. */
+export type ReelProps = {
+  readonly locale: string;
+  /** Every word, formatted for the locale, numbers included. */
+  readonly words: {
+    readonly hook: readonly TextLine[];
+    readonly answer: readonly TextLine[];
+    readonly stepsADay: string;
+    readonly example: string;
+    readonly now: string;
+    readonly inWeeks: string;
+    readonly goal: string;
+    readonly axis: readonly string[];
+    readonly endHeadline: readonly TextLine[];
+    readonly endLine: string;
+    readonly tagline: string;
+    readonly pill: string;
+  };
+  /** The example walker's steps a day, formatted, and the same with every digit a "?". */
+  readonly start: string;
+  readonly unknown: string;
+  /** The plan's goal for each week, from week 1, and its target. */
+  readonly weeks: readonly number[];
+  readonly target: number;
+  readonly targetText: string;
+  /** The chart's captions and the phone's headlines. */
+  readonly captions: readonly ReelText[];
+  readonly headlines: readonly ReelText[];
+  /** Every beat (`REEL_BEATS`) as a frame of the reel. */
+  readonly beats: Readonly<Record<string, number>>;
+  /** The water: its run, and its last second's crossfade into the second before its first frame. */
+  readonly water: { readonly main: StagedClip; readonly tail: StagedClip };
+  /** The phone, in canvas pixels, and its shot. */
+  readonly phone: { readonly left: number; readonly top: number; readonly width: number };
+  readonly shot: StagedClip;
+  /** The close-up: the panel, in the take's pixels, and where it is drawn, in canvas pixels. */
+  readonly panel: {
+    readonly crop: PixelRect;
+    readonly cornerRadius: number;
+    readonly left: number;
+    readonly top: number;
+    readonly scale: number;
+  };
+  /** The end card's creature: the app's own sprite at the stage the take grew it into. */
+  readonly creature: { readonly sprite: string; readonly spriteSize: PixelSize };
+  /** Apple's badge, as a path in the staged public folder, or null for the labelled placeholder. */
+  readonly badge: string | null;
+};
+
+export type ReelVideo = {
+  /** The Remotion composition id, which the command line renders by. */
+  readonly id: string;
+  readonly width: number;
+  readonly height: number;
+  readonly fps: number;
+  readonly durationInFrames: number;
+  readonly props: ReelProps;
+};
+
 export type StageData = {
   readonly screenshots: readonly ScreenshotStill[];
   readonly previews: readonly PreviewVideo[];
   readonly web: readonly WebShotStill[];
   readonly search: readonly SearchVideo[];
   readonly header: readonly HeaderStill[];
+  /** Staged only by `npm run reel`; absent from every other stage. */
+  readonly reels?: readonly ReelVideo[];
 };

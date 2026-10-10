@@ -4216,7 +4216,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 // lands, rather than yesterday's numbers as today's.
                 DailyWalkView(
                     walk: walk,
-                    projection: store.dailyWalkProjection,
+                    projection: dailyWalkProjection,
                     creatureName: tank.companionName,
                     now: now,
                     backdropIsBright: backdropIsBright
@@ -4231,6 +4231,19 @@ struct ActiveTankScreenContent<Scene: View>: View {
         // `.contentShape`; falls back to an opaque fill under Reduce
         // Transparency / in snapshots via the SharedUI helper.
         .glassSurface(in: RoundedRectangle(cornerRadius: 20, style: .continuous), clear: true)
+        #if DEBUG
+        // Where the social reel cuts its close-up of this panel from.
+        .takeFrameMark(.stepsPanel)
+        #endif
+    }
+
+    /// The line under today's walk, which a take whose goal it would date with a weekday leaves
+    /// out (`UITestLaunchValue.videoNoProjection`, DEBUG).
+    private var dailyWalkProjection: DailyWalkProjection? {
+        #if DEBUG
+        if UITestLaunchValue.videoNoProjection.isOn, UITestLaunchArgument.uiTestRun.isEnabled { return nil }
+        #endif
+        return store.dailyWalkProjection
     }
 
 }

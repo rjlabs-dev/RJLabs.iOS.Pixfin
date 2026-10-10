@@ -565,7 +565,7 @@ public enum AppLaunch {
 
     /// The journey water a search-asset water take draws (`UITestLaunchValue.videoWater`), at the
     /// progress it asks for, or nil when the launch names none, or names no journey the catalog has.
-    static func waterTake() -> (scene: JourneyScene, theme: SpeciesTheme)? {
+    static func waterTake() -> (scene: JourneyScene, theme: SpeciesTheme, portrait: Bool)? {
         guard UITestLaunchArgument.uiTestRun.isEnabled,
               let id = UITestLaunchValue.videoWater.stringValue,
               let journey = BundledJourneyRepository().journey(id: id) else { return nil }
@@ -573,7 +573,7 @@ public enum AppLaunch {
         let scene = BundledJourneyRepository().scene(
             journeyID: journey.id, theme: journey.theme, progress: min(1, max(0, progress))
         )
-        return (scene: scene, theme: journey.theme)
+        return (scene: scene, theme: journey.theme, portrait: UITestLaunchValue.videoWaterPortrait.isOn)
     }
 
     /// The App Store header's water (`UITestLaunchValue.headerWater`): Still Water, the app's
@@ -829,7 +829,12 @@ public enum AppLaunch {
         case .stepsGoal:
             // Placed by the walk itself (`GoalWalk`): `videoSteps` would move the line's crossing
             // off its moment of the climb, so it is not read here.
-            let walk = GoalWalk(budget: stepsBudget, segments: segments)
+            let walk = GoalWalk(
+                budget: stepsBudget,
+                segments: segments,
+                weekAverage: UITestLaunchValue.videoWeekAverage.stringValue.flatMap(Int.init),
+                todaySteps: UITestLaunchValue.videoTodaySteps.stringValue.flatMap(Int.init)
+            )
             seededSteps = walk.tankBefore
             climbTarget = walk.tankAfter
             goalWalk = walk
@@ -927,6 +932,13 @@ public enum AppLaunch {
     /// the same at every count: a segment, plus the climb before the line, less the climb before
     /// the goal. A goal of at least that has the next stage "tomorrow" from the line on, where
     /// one short of it names a weekday, which would date the take.
+    ///
+    /// **A launch can name the week instead** (`videoWeekAverage`, with `videoTodaySteps`): the
+    /// social reel's walker averages 4,000 a day, so the app sets them its goal of 4,500. The
+    /// walk is then sized to the goal, from where today stands to the goal at five sixths of the
+    /// climb, still crossing the same line at three tenths. That goal is short of the least above,
+    /// so the line under the bar would name a weekday: such a take leaves it out
+    /// (`videoNoProjection`).
     private struct GoalWalk {
 
         /// The walk itself: three tenths of a growth segment, half an hour of walking on a
@@ -940,11 +952,29 @@ public enum AppLaunch {
         /// The day's goal, which the week before today sets (`DailyWalkGoal`).
         let goal: Int
 
-        init(budget: Int, segments: Int) {
+        /// The week before today's average, when the launch names one (`videoWeekAverage`).
+        let weekAverage: Int?
+
+        init(budget: Int, segments: Int, weekAverage: Int? = nil, todaySteps: Int? = nil) {
             func line(_ k: Int) -> Int { (k * budget + segments - 1) / segments }
             // The second growth line, or the first on a ladder with no second short of the
             // terminal one, which would complete the tank.
             let crossing = min(2, max(1, segments - 1))
+            let atLine = MockHealthKitService.climbProgress(atTimeFraction: 0.3)
+            let atGoal = MockHealthKitService.climbProgress(atTimeFraction: 5.0 / 6.0)
+            if let weekAverage {
+                // The goal the app sets from that week, and a walk sized to meet it at five
+                // sixths of the climb from where today stands.
+                let goal = DailyWalkGoal.steps(forAverage: weekAverage)
+                let todayBefore = min(max(todaySteps ?? goal / 6, 0), goal - 1)
+                let climb = Int((Double(goal - todayBefore) / atGoal).rounded(.up))
+                self.climb = climb
+                self.tankBefore = line(crossing) - Int((atLine * Double(climb)).rounded())
+                self.goal = goal
+                self.todayBefore = todayBefore
+                self.weekAverage = weekAverage
+                return
+            }
             let climb = budget / segments * 3 / 10
             func walked(atTimeFraction fraction: Double) -> Int {
                 Int((MockHealthKitService.climbProgress(atTimeFraction: fraction) * Double(climb)).rounded())
@@ -958,6 +988,7 @@ public enum AppLaunch {
             self.tankBefore = line(crossing) - beforeLine
             self.goal = goal
             self.todayBefore = goal - beforeGoal
+            self.weekAverage = nil
         }
 
         /// The walking before the climb, dated: the five days before the tank, its two days -
@@ -972,7 +1003,7 @@ public enum AppLaunch {
             }
             let tankDays = tankBefore - todayBefore
             let firstDay = tankDays * 43 / 100
-            let earlier = 7 * (goal - DailyWalkGoal.stretchSteps) - tankDays
+            let earlier = 7 * (weekAverage ?? (goal - DailyWalkGoal.stretchSteps)) - tankDays
             // Around their average, as a real week is: the shape sums to nothing, and the last day
             // takes the remainder.
             let shape = [350, -470, 200, 610, -690]

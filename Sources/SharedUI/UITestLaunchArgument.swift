@@ -413,11 +413,35 @@ public enum UITestLaunchValue: String {
     /// beside draws. 0 when absent.
     case videoWaterProgress = "uitest-video-water-progress"
 
+    /// `videoWater`'s water laid out upright, filling the portrait screen as it is, for the
+    /// studio's 9:16 social reel, where the search asset's is laid out landscape and turned.
+    /// Any value but `NO` turns it on.
+    case videoWaterPortrait = "uitest-video-water-portrait"
+
+    /// `steps-goal`'s week before today, as the steps it averages a day, in place of the week the
+    /// shot works out for itself: the plan reel's walker, whose 4,000 a day the app turns into its
+    /// own goal of 4,500 (`DailyWalkGoal`). With it the shot sizes its walk to that goal rather
+    /// than the goal to the walk, which leaves the line under the bar free to name a weekday, so
+    /// a take setting it leaves the line out (`videoNoProjection`).
+    case videoWeekAverage = "uitest-video-week-average"
+
+    /// `steps-goal`'s steps walked today before the walk, with `videoWeekAverage`: where today's
+    /// ring stands when the take opens. A sixth of the goal when absent.
+    case videoTodaySteps = "uitest-video-today-steps"
+
+    /// The tank's daily-walk line under the bar left out (`DailyWalkView`'s projection nil, the
+    /// app's own state for a stage more than six days out), for a take whose goal it would date
+    /// with a weekday. Any value but `NO` turns it on.
+    case videoNoProjection = "uitest-video-no-projection"
+
     /// The `-<key> <value>` pair to append to `XCUIApplication.launchArguments` (test side).
     public func launchArguments(_ value: String) -> [String] { ["-\(rawValue)", value] }
 
     /// The value set for the current process, or `nil` (app side, DEBUG).
     public var stringValue: String? { UserDefaults.standard.string(forKey: rawValue) }
+
+    /// Whether a value that switches something on is set to anything but `NO` (app side, DEBUG).
+    public var isOn: Bool { stringValue.map { $0.uppercased() != "NO" } ?? false }
 }
 
 /// The water behind each App Store screenshot: the vocabulary of

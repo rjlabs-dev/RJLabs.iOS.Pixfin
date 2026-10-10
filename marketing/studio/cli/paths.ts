@@ -59,6 +59,18 @@ export const SEARCH_AUDIO = path.join(AUDIO, "search");
  * the cue sheet its sound is made to beside the locales, and the header, <locale>/header.png. Regenerable and ignored.
  */
 export const CREATIVE_OUT = path.join(REPO, "marketing", "creative");
+/**
+ * Where the plan reel lands, <locale>/<creature>-<bezel>-on-<background>.mp4. Regenerable and
+ * ignored, like the previews.
+ */
+export const REELS_OUT = path.join(REPO, "marketing", "social", "reels");
+/** The plan reel's copy: <locale>.json, one per locale, apart from the store copy. */
+export const REEL_COPY = path.join(COPY, "reels", "plan");
+/**
+ * Apple's official "Download on the App Store" badge, <locale>.svg, exactly as Apple supplies it
+ * for that language. Tracked, since nothing regenerates it.
+ */
+export const BADGES = path.join(STUDIO, "badges");
 /** The bundle's entry point. */
 export const ENTRY = path.join(STUDIO, "src", "index.ts");
 /** Staging folders: one for Remotion Studio, one per render. Regenerable and ignored. */

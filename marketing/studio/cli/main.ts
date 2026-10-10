@@ -22,8 +22,20 @@
 //   npm run web -- [selectors]         Render the landing pages' screenshots, the phone alone, into
 //                                      the site's repo: <site>/public/apps/pixfin/img/<page>/nn_name.webp,
 //                                      the set `fastlane web_screenshots` commits.
+//   npm run reel -- [options]          Render the plan reel, a 12 s 9:16 Instagram Reel, into
+//                                      marketing/social/reels/<locale>/<creature>-<bezel>-on-<background>.mp4,
+//                                      recording its two takes first wherever they're missing:
+//                                      --creature ID (jellyfish), --name NAME (Bubbles), --bezel JOURNEY
+//                                      (the tank in the phone, one of the creature's own biome's;
+//                                      bioluminescent-drift for the jellyfish, else the biome's
+//                                      default), --background JOURNEY (the water behind it all,
+//                                      freshwater-drift), --lang (en-US), --rerecord (record its takes
+//                                      again), --badge-placeholder (a labelled stand-in where Apple's
+//                                      badge isn't in badges/ yet), --studio (stage it for Remotion
+//                                      Studio instead, recording nothing), and --app, --attempts,
+//                                      --src, --takes, --out and --jobs as for record and render.
 //   npm run check                      Check every locale's copy, what every design asks for, the
-//                                      takes, the preview's timeline and the delivered track.
+//                                      takes, the preview's timeline, the reel's copy and the delivered track.
 //
 // Selectors, as the fastlane lanes take them, each a comma-separated list:
 //   --lang en-US,ja       a locale by its App Store Connect code or its language half
@@ -62,6 +74,8 @@ import { loadDecks, localesIn, snapfileLocales, StudioError } from "./repo.ts";
 import { selectDecks, selectLocales, splitList } from "./select.ts";
 import { designProblems, headerProblems, stage } from "./stage.ts";
 import { renderWeb } from "./web.ts";
+import { reel, reelCheckProblems } from "./reel.ts";
+import { REELS_OUT } from "./paths.ts";
 
 type Flags = Map<string, string | true>;
 
@@ -69,9 +83,12 @@ function parse(argv: string[]): { command: string | undefined; flags: Flags; res
   const [command, ...args] = argv;
   const flags: Flags = new Map();
   const rest: string[] = [];
-  const known = new Set(["lang", "device", "frame", "take", "jobs", "src", "takes", "out", "previews-out", "creative-out", "app", "attempts", "site"]);
+  const known = new Set([
+    "lang", "device", "frame", "take", "jobs", "src", "takes", "out", "previews-out", "creative-out", "app", "attempts", "site",
+    "creature", "name", "background", "bezel",
+  ]);
   // Flags that take no value.
-  const switches = new Set(["skip-preview"]);
+  const switches = new Set(["skip-preview", "studio", "rerecord", "badge-placeholder"]);
   for (let index = 0; index < args.length; index++) {
     const arg = args[index] as string;
     const match = /^--([a-z-]+)(?:=(.*))?$/.exec(arg);
@@ -102,7 +119,11 @@ async function main() {
   const { command, flags, rest } = parse(process.argv.slice(2));
   const captures = path.resolve(text(flags, "src") ?? CAPTURES);
   const takes = path.resolve(text(flags, "takes") ?? TAKES_ROOT);
-  const locales = selectLocales(splitList(text(flags, "lang")), snapfileLocales());
+  const locales =
+    command === "reel" && text(flags, "lang") === undefined ? ["en-US"] : selectLocales(splitList(text(flags, "lang")), snapfileLocales());
+  for (const flag of ["creature", "name", "background", "bezel", "studio", "rerecord", "badge-placeholder"]) {
+    if (flags.has(flag) && command !== "reel") throw new StudioError(`--${flag} is for reel, not ${command ?? "nothing"}.`);
+  }
   const decks = selectDecks(splitList(text(flags, "device")), loadDecks());
   const frameQueries = splitList(text(flags, "frame"));
   const skipPreview = flags.get("skip-preview") === true;
@@ -186,6 +207,35 @@ async function main() {
       return;
     }
 
+    case "reel": {
+      for (const flag of ["device", "frame", "take", "previews-out", "creative-out", "site"]) {
+        if (flags.has(flag)) throw new StudioError(`reel takes no --${flag}.`);
+      }
+      const studio = flags.get("studio") === true;
+      if (rest.length > 0 && !studio) throw new StudioError(`Unknown option(s) for reel: ${rest.join(" ")}`);
+      const jobs = Number.parseInt(text(flags, "jobs") ?? "4", 10);
+      if (!Number.isInteger(jobs) || jobs < 1) throw new StudioError("--jobs takes a whole number from 1.");
+      const attempts = Number.parseInt(text(flags, "attempts") ?? String(DEFAULT_ATTEMPTS), 10);
+      if (!Number.isInteger(attempts) || attempts < 1) throw new StudioError("--attempts takes a whole number from 1.");
+      await reel({
+        locales,
+        flags: {
+          creature: text(flags, "creature"),
+          name: text(flags, "name"),
+          background: text(flags, "background"),
+          bezel: text(flags, "bezel"),
+        },
+        takes,
+        record: { captures, app: text(flags, "app") ?? DEFAULT_APP, attempts, rerecord: flags.get("rerecord") === true },
+        out: path.resolve(text(flags, "out") ?? REELS_OUT),
+        badgePlaceholder: flags.get("badge-placeholder") === true,
+        jobs,
+        studio,
+        studioArgs: rest,
+      });
+      return;
+    }
+
     case "check": {
       const problems: string[] = [];
       const frames = SCREENSHOT_DESIGNS.map((design) => design.frame);
@@ -205,6 +255,8 @@ async function main() {
       problems.push(...searchTimelineProblems().map((problem) => `the search asset: ${problem}`));
       // The header's creature. Its water is checked as it's staged, like the screenshots'.
       problems.push(...headerProblems().map((problem) => `the header: ${problem}`));
+      // The plan reel's copy, its takes against the app, and the plan arithmetic it reads.
+      problems.push(...reelCheckProblems());
       // The delivered track, if there is one yet: decoded as a render decodes it, and checked.
       let sound = `no track delivered in ${path.relative(REPO, AUDIO)}/ yet, so the previews carry a silent one`;
       try {
@@ -278,7 +330,7 @@ async function main() {
     }
 
     default:
-      throw new StudioError("Usage: node cli/main.ts studio|render|record|web|check [--lang ...] [--device ...] [--frame ...] [--take ...]");
+      throw new StudioError("Usage: node cli/main.ts studio|render|record|web|reel|check [--lang ...] [--device ...] [--frame ...] [--take ...]");
   }
 }
 

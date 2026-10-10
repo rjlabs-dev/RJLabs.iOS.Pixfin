@@ -411,7 +411,7 @@ const PREVIEW_ENCODE = {
  * it, so its quality is set by a constant rate factor rather than a target, and its level is
  * x264's own: 1920 x 1280 is past what level 4.0 holds.
  */
-const searchEncode: FfmpegOverrideFn = (input) => {
+export const searchEncode: FfmpegOverrideFn = (input) => {
   const args = appStoreEncode(input);
   const level = args.indexOf("-level:v");
   if (level >= 0) args.splice(level, 2);

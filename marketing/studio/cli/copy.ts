@@ -144,7 +144,7 @@ const MARK_TRIM: Readonly<Record<string, number>> = { ja: 0.5, "zh-Hans": 0.55, 
 const FULL_WIDTH_MARKS = "。，、．！？：；";
 
 /** The lines with a line-final full-width mark split into a run of its own, pulled in (`MARK_TRIM`). */
-function withHangingMarks(lines: TextLine[], locale: string): TextLine[] {
+export function withHangingMarks(lines: TextLine[], locale: string): TextLine[] {
   const trim = MARK_TRIM[locale];
   if (trim === undefined) return lines;
   return lines.map((line) => {
@@ -158,7 +158,7 @@ function withHangingMarks(lines: TextLine[], locale: string): TextLine[] {
 }
 
 /** Parse display copy into lines of runs, checking the shape every locale shares. */
-function displayText(
+export function displayText(
   value: string,
   where: string,
   locale: string,

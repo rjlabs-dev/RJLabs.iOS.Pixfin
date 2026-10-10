@@ -88,6 +88,11 @@ export type RecordOptions = {
   readonly captures: string;
   /** How many times a take is recorded before a stall in it, or its marks landing off, fails the run. */
   readonly attempts: number;
+  /**
+   * The takes themselves, in place of `takeQueries` against `TAKES`: the plan reel's, which are
+   * made from its flags rather than listed.
+   */
+  readonly takeList?: readonly Take[];
 };
 
 /** What the app writes into its marks file (`TakeMarks`): wall-clock times, and what it ran with. */
@@ -112,11 +117,15 @@ export function selectTakes(queries: readonly string[] | null): Take[] {
 }
 
 /** What's wrong with the take table, read against what the app understands and writes. */
-export function takeProblems(vocabulary: LaunchVocabulary = launchVocabulary(), marks = takeMarks()): string[] {
+export function takeProblems(
+  vocabulary: LaunchVocabulary = launchVocabulary(),
+  marks = takeMarks(),
+  takes: readonly Take[] = TAKES,
+): string[] {
   const problems: string[] = [];
   const names = new Set<string>();
   const filmed = loadDecks().filter((deck) => deck.preview !== undefined).map((deck) => deck.name);
-  for (const take of TAKES) {
+  for (const take of takes) {
     const where = `take ${take.name}`;
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(take.name)) problems.push(`${where}: a name is lowercase words joined by hyphens`);
     if (names.has(take.name)) problems.push(`${where}: two takes share the name`);
@@ -182,10 +191,11 @@ export async function record(options: RecordOptions) {
   if (problem) throw new StudioError(problem);
   const vocabulary = launchVocabulary();
   const problems = takeProblems(vocabulary);
+  if (options.takeList !== undefined) problems.push(...takeProblems(vocabulary, takeMarks(), options.takeList));
   if (problems.length > 0) {
     throw new StudioError([`${problems.length} problem(s) with the takes:`, ...problems.map((line) => `  x ${line}`)].join("\n"));
   }
-  const takes = selectTakes(options.takeQueries);
+  const takes = options.takeList !== undefined ? [...options.takeList] : selectTakes(options.takeQueries);
   const decks = options.decks.filter((deck) => deck.preview !== undefined);
   if (decks.length === 0) throw new StudioError("None of those decks has a preview, so none has takes.");
   // Fail on a locale with no launch arguments before booting anything.

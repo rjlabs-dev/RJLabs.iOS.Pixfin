@@ -20,6 +20,9 @@ import TankBackground
 /// particle field is priced and paced on the landscape scene it is drawn in, so it lands as dense
 /// as it would on a landscape screen.
 ///
+/// **Or upright** (`portrait`, `UITestLaunchValue.videoWaterPortrait`), for the studio's 9:16
+/// social reel: drawn as the screen is, so the recording needs no turning back.
+///
 /// Marketing-only: `RootView` swaps the whole app for this when `UITestLaunchValue.videoWater`
 /// names a journey. It writes `TakeMark.water` once the clap is down, which is what its take runs
 /// until.
@@ -27,25 +30,32 @@ public struct WaterTakeView: View {
 
     private let scene: JourneyScene
     private let theme: SpeciesTheme
+    private let portrait: Bool
 
-    public init(scene: JourneyScene, theme: SpeciesTheme) {
+    public init(scene: JourneyScene, theme: SpeciesTheme, portrait: Bool = false) {
         self.scene = scene
         self.theme = theme
+        self.portrait = portrait
     }
 
     public var body: some View {
         GeometryReader { proxy in
-            let portrait = proxy.size
-            TankBackgroundView(
+            let screen = proxy.size
+            let water = TankBackgroundView(
                 palette: palette,
                 hueShiftDegrees: scene.keyframe.hueShiftDegrees,
                 particle: scene.keyframe.particleConfig,
                 lightRays: nil,
                 progress: scene.progress
             )
-            .frame(width: portrait.height, height: portrait.width)
-            .rotationEffect(.degrees(90))
-            .position(x: portrait.width / 2, y: portrait.height / 2)
+            if portrait {
+                water.frame(width: screen.width, height: screen.height)
+            } else {
+                water
+                    .frame(width: screen.height, height: screen.width)
+                    .rotationEffect(.degrees(90))
+                    .position(x: screen.width / 2, y: screen.height / 2)
+            }
         }
         .ignoresSafeArea()
         .statusBarHidden(true)

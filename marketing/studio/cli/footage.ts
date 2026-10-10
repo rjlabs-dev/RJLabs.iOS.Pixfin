@@ -351,6 +351,52 @@ export function cutWater(options: {
   if (cut !== frames) throw new StudioError(`cutting ${frames} frames of ${take} from ${from} gave ${cut}`);
 }
 
+/**
+ * Cuts `frames` frames of an upright water take, from frame `from`, into a clip the plan reel
+ * plays full frame: cut to `size`'s aspect about the middle of the screen, which on the iPhone
+ * leaves the Dynamic Island the recording always shows well above it, and scaled to `size` -
+ * down, never up: a take too small for it is an error - in 4:4:4, as `cutClip` cuts a shot.
+ */
+export function cutPortraitWater(options: {
+  readonly take: string;
+  readonly out: string;
+  readonly from: number;
+  readonly frames: number;
+  readonly size: readonly [number, number];
+}) {
+  const { take, out, from, frames, size } = options;
+  const [width, height] = size;
+  const info = videoInfo(take);
+  const cropWidth = Math.min(info.width, Math.floor((info.height * width) / height));
+  const cropHeight = Math.min(info.height, Math.floor((info.width * height) / width));
+  if (cropWidth < width || cropHeight < height) {
+    throw new StudioError(`${take} is ${info.width} x ${info.height}: too small to cut ${width} x ${height} from without scaling it up`);
+  }
+  const filters = [
+    `trim=start_frame=${from}:end_frame=${from + frames}`,
+    "setpts=PTS-STARTPTS",
+    `crop=${cropWidth}:${cropHeight}`,
+    `scale=${width}:${height}:flags=accurate_rnd+full_chroma_int+lanczos`,
+    "format=yuv444p",
+  ].join(",");
+  try {
+    execFileSync(
+      "ffmpeg",
+      [
+        "-y", "-v", "error", "-i", take, "-an", "-vf", filters,
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "4",
+        "-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709", "-color_range", "tv",
+        out,
+      ],
+      { stdio: ["ignore", "ignore", "pipe"] },
+    );
+  } catch (error) {
+    throw new StudioError(`ffmpeg couldn't cut ${take}: ${String((error as { stderr?: unknown }).stderr ?? error).trim()}`);
+  }
+  const cut = frameCount(out);
+  if (cut !== frames) throw new StudioError(`cutting ${frames} frames of ${take} from ${from} gave ${cut}`);
+}
+
 /** Frame `frame` of a take as a PNG, decoded exactly (`cutClip` has why), at the take's own size. */
 export function grabFrame(options: { readonly take: string; readonly out: string; readonly frame: number }) {
   const { take, out, frame } = options;

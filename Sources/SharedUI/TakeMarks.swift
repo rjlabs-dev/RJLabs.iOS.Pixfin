@@ -51,6 +51,23 @@ public enum TakeMark: String, Sendable {
     /// A water take's water on screen (`UITestLaunchValue.videoWater`), written once the clap has
     /// come down: what such a take runs until, since nothing happens in it.
     case water
+
+    /// The tank's steps panel - the bar and today's walk, in their glass - on screen, and again
+    /// each time it moves or changes size: the social reel lifts it out of the phone as a close-up
+    /// laid over it, so the studio cuts it from where the app says it is rather than from a
+    /// capture whose words, and so whose height, can differ. Carries where (`TakeViewFrame`).
+    case stepsPanel
+}
+
+/// Where a view is drawn, as a mark's detail: `x,y,w,h,screenW,screenH`, its frame and the
+/// window's size in the window's points, so the studio can find it in the take whatever its scale.
+public enum TakeViewFrame {
+
+    public static func detail(frame: CGRect, screen: CGSize) -> String {
+        [frame.minX, frame.minY, frame.width, frame.height, screen.width, screen.height]
+            .map { String(format: "%.3f", Double($0)) }
+            .joined(separator: ",")
+    }
 }
 
 /// Where a take's creature is drawn, as a mark's detail: `cx,cy,w,h,rotation,screenW,screenH`,
@@ -187,6 +204,54 @@ extension View {
     /// It goes on the window's root, above everything the app draws.
     public func takeClap() -> some View {
         modifier(TakeClap())
+    }
+
+    /// Writes `mark` with where this view is drawn (`TakeViewFrame`) once the clap is down, and
+    /// again whenever its frame changes. No modifier at all unless this launch is a take.
+    public func takeFrameMark(_ mark: TakeMark) -> some View {
+        modifier(TakeFrameMark(mark: mark))
+    }
+}
+
+/// `View.takeFrameMark(_:)`.
+private struct TakeFrameMark: ViewModifier {
+
+    let mark: TakeMark
+    @State private var frame: CGRect = .zero
+    @State private var recorded: CGRect?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if TakeMarks.isRecording {
+            content
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { newFrame in
+                    frame = newFrame
+                    recordIfMoved()
+                }
+                .task {
+                    while TakeMarks.launchedAt == nil {
+                        try? await Task.sleep(for: .milliseconds(16))
+                    }
+                    recordIfMoved()
+                }
+        } else {
+            content
+        }
+    }
+
+    /// Records the frame once the clap is down, unless it is within half a point of the last.
+    private func recordIfMoved() {
+        guard TakeMarks.launchedAt != nil, frame.width > 0 else { return }
+        if let recorded,
+           abs(recorded.minX - frame.minX) < 0.5, abs(recorded.minY - frame.minY) < 0.5,
+           abs(recorded.width - frame.width) < 0.5, abs(recorded.height - frame.height) < 0.5 {
+            return
+        }
+        recorded = frame
+        let screen = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.windows.first?.bounds.size }
+            .first ?? .zero
+        TakeMarks.record(mark, detail: TakeViewFrame.detail(frame: frame, screen: screen))
     }
 }
 

@@ -11,6 +11,7 @@
     "render": "node cli/main.ts render",
     "record": "node cli/main.ts record",
     "web": "node cli/main.ts web",
+    "reel": "node cli/main.ts reel",
     "check": "node cli/main.ts check",
     "typecheck": "tsc --noEmit"
   },
