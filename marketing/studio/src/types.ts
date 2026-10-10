@@ -297,10 +297,6 @@ export type ReelProps = {
     readonly answer: readonly TextLine[];
     readonly stepsADay: string;
     readonly example: string;
-    readonly now: string;
-    readonly inWeeks: string;
-    readonly goal: string;
-    readonly axis: readonly string[];
     readonly endHeadline: readonly TextLine[];
     readonly endLine: string;
     readonly tagline: string;
@@ -309,11 +305,15 @@ export type ReelProps = {
   /** The example walker's steps a day, formatted, and the same with every digit a "?". */
   readonly start: string;
   readonly unknown: string;
+  /**
+   * The plan's steps, from the example to the target: the frame each comes in on, the number as
+   * the locale writes it, the plan's week it is (0 for the example), and the label under it.
+   */
+  readonly planSteps: readonly { readonly frame: number; readonly week: number; readonly text: string; readonly label: string }[];
   /** The plan's goal for each week, from week 1, and its target. */
   readonly weeks: readonly number[];
   readonly target: number;
-  readonly targetText: string;
-  /** The chart's captions and the phone's headlines. */
+  /** The plan's headline and the phone's headlines. */
   readonly captions: readonly ReelText[];
   readonly headlines: readonly ReelText[];
   /** Every beat (`REEL_BEATS`) as a frame of the reel. */
@@ -330,6 +330,9 @@ export type ReelProps = {
     readonly left: number;
     readonly top: number;
     readonly scale: number;
+    /** Where the panel's centre is inside the close-up, which it grows out of the phone from. */
+    readonly originX: number;
+    readonly originY: number;
   };
   /** The end card's creature: the app's own sprite at the stage the take grew it into. */
   readonly creature: { readonly sprite: string; readonly spriteSize: PixelSize };

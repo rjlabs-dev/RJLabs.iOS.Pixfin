@@ -12,11 +12,12 @@ import { copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSyn
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { ensureBrowser, getCompositions, openBrowser, renderMedia } from "@remotion/renderer";
-import { capturePlacement, frameHeight } from "../src/devices/geometry.ts";
+import { capturePlacement } from "../src/devices/geometry.ts";
 import {
   REEL_ASSET,
   REEL_BEATS,
-  REEL_CHART_CAPTIONS,
+  REEL_PLAN_CAPTIONS,
+  REEL_PLAN_STEPS,
   REEL_COPY_KEYS,
   REEL_DEFAULTS,
   REEL_FPS,
@@ -73,8 +74,10 @@ export function resolveCombination(flags: ReelFlags, catalog: Catalog = readCata
     throw new StudioError(`--creature: the app has no species "${creature}". It has ${[...catalog.species.keys()].join(", ")}.`);
   }
   const background = flags.background ?? REEL_DEFAULTS.background;
-  if (!catalog.journeys.has(background)) {
-    throw new StudioError(`--background: the app has no journey "${background}". It has ${[...catalog.journeys.keys()].join(", ")}.`);
+  if (!catalog.journeys.has(background) && !catalog.ambient.has(background)) {
+    throw new StudioError(
+      `--background: the app has no journey or scene "${background}". It has ${[...catalog.ambient, ...catalog.journeys.keys()].join(", ")}.`,
+    );
   }
   const own = [...catalog.journeys.values()].filter((journey) => journey.theme === species.theme).map((journey) => journey.id);
   const bezel =
@@ -142,7 +145,7 @@ export function reelCheckProblems(): string[] {
     const combination = resolveCombination({}, catalog);
     planFor(REEL_WALKER.weekAverage);
     problems.push(...takeProblems(launchVocabulary(), takeMarks(), [reelTankTake(combination), reelWaterTake(combination.background)]));
-    for (const caption of [...REEL_CHART_CAPTIONS, ...REEL_TANK_HEADLINES]) {
+    for (const caption of [...REEL_PLAN_CAPTIONS, ...REEL_TANK_HEADLINES]) {
       if (typeof caption.at !== "number" && !takeMarks().has(caption.at.mark)) problems.push(`the reel: the app writes no "${caption.at.mark}" mark`);
     }
     if (!takeMarks().has("stepsPanel")) problems.push(`the reel: the app writes no "stepsPanel" mark`);
@@ -201,7 +204,13 @@ async function takesFor(locale: string, combination: ReelCombination, takesRoot:
   const tank = reelTankTake(combination);
   const water = reelWaterTake(combination.background);
   const again = (take: Take) => settings?.rerecord === true && !(take.shared === true && rerecordedShared.has(take.name));
-  const missing = [tank, water].filter((take) => again(take) || readTake(takesRoot, locale, take) === null);
+  // A take on disk too short for what the reel now asks of it (the water, when the reel grows) is
+  // as good as missing.
+  const usable = (take: Take) => {
+    const recording = readTake(takesRoot, locale, take);
+    return recording !== null && recording.take.duration + 0.05 >= take.until.after;
+  };
+  const missing = [tank, water].filter((take) => again(take) || !usable(take));
   if (missing.length > 0) {
     if (settings === null) {
       throw new StudioError(
@@ -293,10 +302,15 @@ export async function resolveReel(options: {
   if (loaded.copy === null) throw new StudioError(loaded.problems.join("\n"));
   const copy = loaded.copy;
   const plan = planFor(REEL_WALKER.weekAverage);
-  const weekBeats = Object.keys(REEL_BEATS).filter((beat) => /^week\d+$/.test(beat)).length;
-  if (plan.goals.length !== weekBeats) {
-    throw new StudioError(`the plan runs ${plan.goals.length} weeks to its target, and the reel has a beat for ${weekBeats}: give REEL_BEATS one per week`);
+  const lastStep = REEL_PLAN_STEPS[REEL_PLAN_STEPS.length - 1];
+  if (lastStep?.week !== plan.goals.length) {
+    throw new StudioError(`the plan reaches its target in week ${plan.goals.length}; REEL_PLAN_STEPS has to end on that week`);
   }
+  REEL_PLAN_STEPS.forEach((step, index) => {
+    if (step.week < 1 || (index > 0 && step.week <= (REEL_PLAN_STEPS[index - 1] as typeof step).week)) {
+      throw new StudioError("REEL_PLAN_STEPS names weeks of the plan, rising");
+    }
+  });
 
   // Numbers as the language writes them.
   let format: Intl.NumberFormat;
@@ -330,10 +344,6 @@ export async function resolveReel(options: {
     answer: linesOf("answer", "at most one"),
     stepsADay: plain("stepsADay"),
     example: plain("example"),
-    now: plain("now"),
-    inWeeks: plain("inWeeks"),
-    goal: plain("goal"),
-    axis: plan.goals.map((_, index) => plain(index === 0 ? "axisFirst" : "axis", { week: number(index + 1) })),
     endHeadline: linesOf("endHeadline", "one"),
     endLine: plain("endLine"),
     tagline: plain("tagline"),
@@ -364,8 +374,9 @@ export async function resolveReel(options: {
   const shot: StagedClip = { name: "tank", video: shotClip, videoSize: takeSize, from: shotFrom, durationInFrames: shotFrames, trimBefore: 0, fadeInFrames: 0 };
 
   // The phone and the close-up. The close-up is the panel at `panelZoom` of the phone's own
-  // drawing of it, centred on it, its bottom edge where the layout puts it; the phone stands
-  // where that leaves the panel under it.
+  // drawing of it, its bottom edge where the layout puts it, centred across on the panel. It has
+  // to cover the panel, not be centred on it: the phone stands as high as its headlines leave
+  // room for, as long as its panel stays inside the close-up.
   const phoneWidth = REEL_LAYOUT.phoneWidth;
   const placement = capturePlacement("iphone", phoneWidth, takeSize);
   const { rect: crop, pointScale } = panelRect(tank);
@@ -374,18 +385,25 @@ export async function resolveReel(options: {
   const closeBottom = HEIGHT - REEL_LAYOUT.panelBottomOverWidth * WIDTH;
   const closeHeight = crop.height * zoomScale;
   const closeWidth = crop.width * zoomScale;
-  const panelCenterY = closeBottom - closeHeight / 2;
+  const closeTop = closeBottom - closeHeight;
+  const panelHeight = crop.height * placement.scale;
   const phoneLeft = (WIDTH - phoneWidth) / 2;
-  const phoneTop = panelCenterY - placement.top - (crop.y + crop.height / 2) * placement.scale;
-  const panelCenterX = phoneLeft + placement.left + (crop.x + crop.width / 2) * placement.scale;
+  // The phone's top that puts its panel at a given top on the canvas.
+  const phoneTopFor = (panelTop: number) => panelTop - placement.top - crop.y * placement.scale;
+  const highest = phoneTopFor(closeTop);
+  const lowest = phoneTopFor(closeBottom - panelHeight);
+  const phoneTop = Math.min(lowest, Math.max(highest, REEL_LAYOUT.tankHeadlineBottom + REEL_LAYOUT.phoneGap));
   if (phoneTop < REEL_LAYOUT.tankHeadlineBottom) {
     throw new StudioError(`the phone would stand at ${Math.round(phoneTop)} px, over the headline's band, which ends at ${REEL_LAYOUT.tankHeadlineBottom}`);
   }
+  const panelCenterX = phoneLeft + placement.left + (crop.x + crop.width / 2) * placement.scale;
+  const panelCenterY = phoneTop + placement.top + (crop.y + crop.height / 2) * placement.scale;
+  const closeLeft = panelCenterX - closeWidth / 2;
   if (closeWidth <= phoneWidth) notes.push(`the close-up is ${Math.round(closeWidth)} px wide, no wider than the ${phoneWidth} px phone`);
-  if (closeWidth > WIDTH) throw new StudioError(`the close-up is ${Math.round(closeWidth)} px wide, wider than the frame`);
-  if (phoneTop + frameHeight("iphone", phoneWidth) < closeBottom) throw new StudioError("the phone ends above the close-up");
+  if (closeLeft < 0 || closeLeft + closeWidth > WIDTH) throw new StudioError(`the close-up is ${Math.round(closeWidth)} px wide, wider than the frame allows`);
+  if (closeBottom > REEL_LAYOUT.bottomZoneTop) notes.push(`the close-up's bottom, ${Math.round(closeBottom)} px, dips into Instagram's caption zone`);
 
-  // The captions: the chart's at their beats, the phone's headlines at the take's marks. Each
+  // The captions: the plan's at its beat, the phone's headlines at the take's marks. Each
   // shows until the next in its group, the last until its group's beat ends.
   const resolveGroup = (group: readonly ReelCaption[], end: number, highlights: "one" | "at most one"): ReelText[] => {
     const starts = group.map((caption) => (typeof caption.at === "number" ? frameOf(caption.at) : reelFrameOf(momentOf(tank, caption.at.mark, caption.copy).time + (caption.at.offset ?? 0))));
@@ -396,14 +414,14 @@ export async function resolveReel(options: {
       return { id: caption.copy, lines: linesOf(caption.copy, highlights), from, to };
     });
   };
-  const captions = resolveGroup(REEL_CHART_CAPTIONS, frameOf(REEL_BEATS.tankIn), "at most one");
+  const captions = resolveGroup(REEL_PLAN_CAPTIONS, frameOf(REEL_BEATS.tankIn), "at most one");
   const headlines = resolveGroup(REEL_TANK_HEADLINES, frameOf(REEL_BEATS.endIn), "at most one");
   if ((headlines[1]?.from ?? 0) < (headlines[0]?.from ?? 0) + frameOf(0.5)) {
     throw new StudioError("the phone's second headline comes in under half a second after its first: the stage-up lands too early in the take");
   }
   if (problems.length > 0) throw new StudioError(problems.join("\n"));
 
-  // The water: twelve seconds from its start, and its last second crossfaded into the second
+  // The water: the reel's length of it from its start, and its last second crossfaded into the second
   // before its first frame, so the last frame runs into the first.
   const waterStart = frameOf(momentOf(water, "water", "the water").time + REEL_WATER.startAfterMark);
   const fade = frameOf(REEL_WATER.loopFade);
@@ -455,10 +473,18 @@ export async function resolveReel(options: {
       locale,
       words,
       start: values.start,
+      planSteps: [
+        { frame: frameOf(REEL_BEATS.planIn), week: 0, text: values.start, label: "" },
+        ...REEL_PLAN_STEPS.map((step) => ({
+          frame: frameOf(REEL_BEATS[step.beat]),
+          week: step.week,
+          text: number(plan.goals[step.week - 1] as number),
+          label: plain(step === lastStep ? "goalLabel" : "weekLabel", { week: number(step.week) }),
+        })),
+      ],
       unknown: values.start.replace(/\p{Nd}/gu, "?"),
       weeks: plan.goals,
       target: plan.target,
-      targetText: values.target,
       captions,
       headlines,
       beats,
@@ -468,9 +494,11 @@ export async function resolveReel(options: {
       panel: {
         crop,
         cornerRadius: 20 * pointScale,
-        left: panelCenterX - closeWidth / 2,
-        top: closeBottom - closeHeight,
+        left: closeLeft,
+        top: closeTop,
         scale: zoomScale,
+        originX: panelCenterX - closeLeft,
+        originY: panelCenterY - closeTop,
       },
       creature: { sprite: spriteImage, spriteSize: sprite.size },
       badge,
@@ -647,7 +675,7 @@ const REEL_ENCODE = {
 
 /**
  * Everything about a rendered reel that isn't what it has to be: 1080 x 1920, H.264 High in
- * 4:2:0, tagged in the takes' sRGB, a constant 30 fps, exactly 360 frames and 12 seconds, and no
+ * 4:2:0, tagged in the takes' sRGB, a constant 30 fps, exactly `REEL_FRAMES` frames and `REEL_SECONDS` seconds, and no
  * sound until a track is delivered.
  */
 export function reelProblems(file: string): { problems: string[]; facts: { seconds: number; megabytes: number; videoMbps: number } } {

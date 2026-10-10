@@ -408,6 +408,7 @@ public enum UITestLaunchValue: String {
     /// with no light rays and no chrome, laid out landscape on a portrait screen for the studio to
     /// turn back. A `Journey.ID`. Like `screenshotWater` it seeds nothing and navigates nowhere.
     case videoWater = "uitest-video-water"
+    // (Or an `AmbientScene` by its raw value - `still-water` - for a scene that belongs to no journey.)
 
     /// How far along its journey `videoWater`'s water is, 0 to 1: the keyframe the tank it stands
     /// beside draws. 0 when absent.

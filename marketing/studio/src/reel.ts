@@ -1,4 +1,4 @@
-// The plan reel, as data: a 12-second 9:16 Instagram Reel selling the walking plan, readable with
+// The plan reel, as data: a 15-second 9:16 Instagram Reel selling the walking plan, readable with
 // the sound off, whose last frame loops back into its first. A hook asks how many steps the viewer
 // walks; the number lands on an example walker's 4,000; the plan builds week by week from it to
 // 8,000; the gold iPhone plays a real take of the companion growing as today's walk closes; an end
@@ -23,8 +23,11 @@ export const REEL_FPS = 30;
 /** 1080 x 1920, Instagram's Reel. */
 export const REEL_SIZE = [1080, 1920] as const;
 
-/** Exactly twelve seconds. */
-export const REEL_SECONDS = 12;
+/**
+ * Exactly fifteen seconds: the hook takes five of them, since nothing after it means
+ * anything to a viewer who hasn't read the question and its answer.
+ */
+export const REEL_SECONDS = 15;
 export const REEL_FRAMES = REEL_SECONDS * REEL_FPS;
 
 /** What a combination is when the command line names none of it. */
@@ -32,7 +35,8 @@ export const REEL_DEFAULTS = {
   creature: "jellyfish",
   /** The search asset's name for its jellyfish. */
   name: "Bubbles",
-  background: "freshwater-drift",
+  /** Still Water: the app's own teal, the water of every screen where nothing is chosen yet. */
+  background: "still-water",
   /** The jellyfish's tank journey; any other creature defaults to its theme's own. */
   jellyfishBezel: "bioluminescent-drift",
 } as const;
@@ -47,8 +51,7 @@ export const REEL_WALKER = { weekAverage: 4_000, todaySteps: 1_100 } as const;
 
 /**
  * Where everything sits, in canvas pixels. Instagram draws its own UI over the bottom fifth and
- * over the right 15% from 40% of the height down, so nothing that has to be read goes there -
- * but for the close-up of the steps panel, which dips a little into the bottom fifth on purpose.
+ * over the right 15% from 40% of the height down, so nothing that has to be read goes there.
  */
 export const REEL_LAYOUT = {
   /** The left edge every left-aligned caption starts at, and the widest centred text may run. */
@@ -63,26 +66,29 @@ export const REEL_LAYOUT = {
   hookNumberY: 900,
   hookQuestionSize: 84,
   hookNumberSize: 290,
-  /** The plan: the two cards, the chart, and the caption under it. */
-  cardsTop: 230,
-  cardsHeight: 300,
-  cardGap: 32,
-  chartLeft: 76,
+  /**
+   * The plan: its headline where the question was, and a row of bars under the counting number
+   * and its week, kept left of Instagram's buttons and clear of its caption zone.
+   */
+  planHeadlineSize: 76,
+  chartLeft: 170,
   chartRight: 880,
-  chartTop: 660,
-  chartBottom: 1180,
-  axisTop: 1200,
-  captionTop: 1300,
-  captionSize: 62,
+  chartTop: 1250,
+  chartBottom: 1480,
   /** The phone's shot: its headline's band, the phone's width, and the close-up. */
   tankHeadlineTop: 110,
   tankHeadlineBottom: 290,
   tankHeadlineSize: 78,
   phoneWidth: 670,
   /** The close-up's size over the phone's own drawing of the panel. */
-  panelZoom: 1.4,
-  /** The close-up's bottom edge, as a share of the frame's WIDTH, above the frame's bottom. */
-  panelBottomOverWidth: 0.26,
+  panelZoom: 1.85,
+  /**
+   * The close-up's bottom edge, as a share of the frame's WIDTH, above the frame's bottom: just
+   * clear of Instagram's caption zone.
+   */
+  panelBottomOverWidth: 0.36,
+  /** The least gap between the phone's headlines and the phone. */
+  phoneGap: 20,
   /** The end card: the creature's centre and width, the headline, the line under it. */
   endCreatureY: 520,
   endCreatureWidth: 520,
@@ -113,33 +119,41 @@ export const REEL_COLORS = {
 
 /**
  * The beats, in seconds of the reel, by name: what a cue sheet is made to once a track is
- * delivered. The week rises come one a beat, the first slower than the rest.
+ * delivered. The hook holds its question alone for 1.5 s and its answer for 2 s, since a viewer
+ * has to read it before the answer means anything; the weeks then rise one a beat, quicker as
+ * they go, to fit the plan in before the phone's shot.
  */
 export const REEL_BEATS = {
+  // The question on its own for a second and a half, over a still "?,???"; it stays up while
+  // the digits spin, and they land left to right on the example by 3 s.
   hook: 0,
-  spinStart: 0.2,
-  landStart: 0.6,
-  landed: 1.0,
-  answer: 1.0,
-  planIn: 2.0,
-  week1: 2.3,
-  week2: 3.0,
-  week3: 3.5,
-  week4: 4.0,
-  week5: 4.25,
-  week6: 4.5,
-  week7: 4.75,
-  week8: 5.1,
-  tankIn: 6.0,
-  endIn: 10.0,
-  outro: 11.0,
-  loopBack: 11.45,
+  spinStart: 1.5,
+  landStart: 2.5,
+  landed: 3.0,
+  // The answer holds for two seconds.
+  answer: 3.0,
+  // The plan, four seconds: its headline comes in over the example, then the number steps
+  // calmly to the plan's middle and to its target, which holds.
+  planIn: 5.0,
+  planMid: 6.0,
+  planGoal: 7.3,
+  tankIn: 9.0,
+  endIn: 13.0,
+  outro: 13.9,
+  loopBack: 14.45,
 } as const;
 
 export type ReelBeat = keyof typeof REEL_BEATS;
 
-/** The seconds each week's bar takes to rise. */
-export const REEL_RISE = 0.3;
+/**
+ * The plan's steps after the example, each at a beat and a week of the plan: the number shows
+ * that week's goal. A few calm steps rather than a count, which reads as noise. The last is the
+ * plan's last week, its target.
+ */
+export const REEL_PLAN_STEPS: readonly { readonly beat: ReelBeat; readonly week: number }[] = [
+  { beat: "planMid", week: 4 },
+  { beat: "planGoal", week: 8 },
+];
 
 /**
  * The phone's shot: its take played from a moment of it, so the cheer lands at a fixed second of
@@ -152,7 +166,7 @@ export const REEL_SHOT: { readonly from: MarkTime } = { from: { mark: "cheer", o
  * beat of the young creature and before today's ring has to close. A take whose own pace puts it
  * elsewhere fails the reel rather than being cut around.
  */
-export const REEL_STAGE_UP_WINDOW = [6.6, 8.6] as const;
+export const REEL_STAGE_UP_WINDOW = [9.6, 11.6] as const;
 
 /** A caption in the reel: an id in the copy, and when it comes in. Each shows until the next. */
 export type ReelCaption = {
@@ -160,12 +174,11 @@ export type ReelCaption = {
   readonly at: number | MarkTime;
 };
 
-/** The chart's captions, under it, and the phone's headlines, above it. */
-export const REEL_CHART_CAPTIONS: readonly ReelCaption[] = [
-  { copy: "planCaption", at: REEL_BEATS.planIn },
-  { copy: "riseCaption", at: REEL_BEATS.week2 },
-  { copy: "goalCaption", at: REEL_BEATS.week8 },
-];
+/**
+ * The plan's one headline, for all of it, and the phone's headlines. The plan says one thing at a
+ * time: the headline, and the hook's own number counting up with its week under it.
+ */
+export const REEL_PLAN_CAPTIONS: readonly ReelCaption[] = [{ copy: "planHeadline", at: REEL_BEATS.planIn }];
 export const REEL_TANK_HEADLINES: readonly ReelCaption[] = [
   { copy: "meet", at: REEL_BEATS.tankIn },
   { copy: "grows", at: { mark: "stageUp", offset: -0.7 } },
@@ -178,14 +191,9 @@ export const REEL_COPY_KEYS = {
   answer: [],
   stepsADay: [],
   example: [],
-  now: [],
-  inWeeks: ["weeks"],
-  goal: ["target"],
-  axisFirst: ["week"],
-  axis: ["week"],
-  planCaption: [],
-  riseCaption: ["rise"],
-  goalCaption: ["week", "target"],
+  planHeadline: ["rise"],
+  weekLabel: ["week"],
+  goalLabel: ["week"],
   meet: [],
   grows: ["name"],
   celebrates: [],
@@ -246,16 +254,17 @@ export function reelTankTake(combination: ReelCombination): Take {
 }
 
 /**
- * The water behind everything: `journey` at its first keyframe, live with its own particles, laid
- * out upright on the iPhone's screen. Fourteen seconds of it, from a second after it came up: the
- * reel plays twelve, and crossfades its last second into the second before its first. No words,
+ * The water behind everything: `journey` at its first keyframe - or a scene that belongs to no
+ * journey, Still Water by default - live with its own particles, laid out upright on the iPhone's
+ * screen, from a second after it came up: the reel plays its whole length of it, and crossfades
+ * its last second into the second before its first. No words,
  * so one recording serves every locale.
  */
 export function reelWaterTake(journey: string): Take {
   return {
     name: `water-portrait-${journey}`,
     launch: { "uitest-video-water": journey, "uitest-video-water-progress": "0", "uitest-video-water-portrait": "YES" },
-    until: { mark: "water", after: 15 },
+    until: { mark: "water", after: REEL_WATER.startAfterMark + REEL_SECONDS + 1 },
     decks: ["iPhone"],
     shared: true,
   };

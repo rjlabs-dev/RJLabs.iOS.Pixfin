@@ -183,7 +183,7 @@ public struct RootView: View {
                 HeaderWaterExport(scene: water.scene, theme: water.theme, ambient: water.ambient, path: path)
             } else if let water = AppLaunch.waterTake() {
                 // A journey's live water alone, for the App Store search asset's open water.
-                WaterTakeView(scene: water.scene, theme: water.theme, portrait: water.portrait)
+                WaterTakeView(water: water.water, portrait: water.portrait)
             } else if let water = screenshotWater {
                 // The water behind one App Store screenshot, alone, for the
                 // studio to draw that screenshot over.

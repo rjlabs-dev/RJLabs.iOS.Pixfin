@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useDelayRender } from "remotion";
 import { capturePlacement, frameHeight, IPHONE, IPHONE_SCREEN } from "../devices/geometry";
 import bezel from "../devices/iphone-bezel.png";
-import { REEL_COLORS, REEL_FPS, REEL_FRAMES, REEL_LAYOUT, REEL_RISE, REEL_SCRIM, REEL_SIZE } from "../reel";
+import { REEL_COLORS, REEL_FPS, REEL_FRAMES, REEL_LAYOUT, REEL_SCRIM, REEL_SIZE } from "../reel";
 import type { ReelProps, ReelText, StagedClip, TextLine } from "../types";
 import { displayLine, FONT_STACK, Runs } from "../typography";
 
@@ -21,6 +21,9 @@ const percent = (part: number, whole: number) => `${(part / whole) * 100}%`;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const out = Easing.out(Easing.cubic);
 const inOut = Easing.inOut(Easing.cubic);
+/** A plan step's crossfade, and a bar's rise: slow enough to read as calm, half a second or so. */
+const STEP_FRAMES = 20;
+const BAR_FRAMES = 18;
 
 /** 0 to 1 over `[from, from + frames]`, eased. */
 const ramp = (frame: number, from: number, frames: number, easing = out) => interpolate(frame, [from, from + frames], [0, 1], { ...clamp, easing });
@@ -149,7 +152,7 @@ function spinning(start: string, unknown: string, frame: number, beats: ReelProp
 }
 
 export const PlanReel: React.FC<ReelProps> = (props) => {
-  const { locale, words, start, unknown, weeks, target, targetText, captions, headlines, beats, water, phone, shot, panel, creature, badge } = props;
+  const { locale, words, start, unknown, weeks, target, planSteps, captions, headlines, beats, water, phone, shot, panel, creature, badge } = props;
   const frame = useCurrentFrame();
   const b = (name: string) => beats[name] as number;
   const planIn = b("planIn");
@@ -166,33 +169,53 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
         ? interpolate(frame, [tankIn - 6, tankIn + 4], [REEL_SCRIM.text, REEL_SCRIM.phone], clamp)
         : interpolate(frame, [endIn, endIn + 8], [REEL_SCRIM.phone, REEL_SCRIM.text], clamp);
 
-  // The hook: the question and the number, until the plan takes the number into its card.
-  const hookOut = 1 - ramp(frame, planIn, 8);
+  // The hook: the question, then the number landing on the example, which then becomes the plan.
+  // The answer clears just before the plan's headline comes in where it was, so the two never overlap.
+  const hookOut = 1 - ramp(frame, planIn - 8, 8);
   const loopIn = ramp(frame, loopBack + 6, REEL_FRAMES - 1 - (loopBack + 6), inOut);
   const landed = frame >= b("landed");
   const landPop = landed && frame < loopBack ? 1 + 0.06 * (1 - ramp(frame, b("landed"), 8)) : 1;
-  const numberText = spinning(start, unknown, frame, beats);
   const answerIn = ramp(frame, b("answer"), 8);
   // The question gives way to the answer; it comes back as the loop does.
   const hookOpacity = frame < loopBack ? 1 - answerIn : loopIn;
 
-  // The number's flight into the Now card.
-  const cardWidth = (WIDTH - 2 * L.margin - L.cardGap) / 2;
-  // From the loop's way back, the number is the hook's again.
-  const flight = frame >= loopBack ? 0 : ramp(frame, planIn, 12, inOut);
-  const cardNumberSize = 104;
-  const cardNumberY = L.cardsTop + L.cardsHeight * 0.5;
-  const flightX = interpolate(flight, [0, 1], [WIDTH / 2, L.margin + 40]);
-  const flightY = interpolate(flight, [0, 1], [L.hookNumberY, cardNumberY]);
-  const flightSize = interpolate(flight, [0, 1], [L.hookNumberSize, cardNumberSize]);
-
-  // The plan: on from planIn until the phone's shot.
+  // The plan: one headline, and the hook's own number taking a few calm steps to the target -
+  // never counting, which reads as noise - with its week under it and the bars beneath rising in
+  // the same steps. Each step fades the number before it up and out while the next rises in.
+  const lastWeek = weeks.length;
+  const current = planSteps.reduce((found, step, index) => (frame >= step.frame ? index : found), -1);
+  const step = planSteps[current];
+  const previous = planSteps[current - 1];
+  const change = step === undefined ? 1 : ramp(frame, step.frame, STEP_FRAMES, inOut);
+  const goalStep = planSteps[planSteps.length - 1] as ReelProps["planSteps"][number];
+  // Green once 8,000 has risen in, not while the number before it is still leaving.
+  const atGoal = frame >= goalStep.frame + STEP_FRAMES / 2 && frame < loopBack;
   const planOpacity = ramp(frame, planIn, 8) * (1 - ramp(frame, tankIn - 6, 6));
-  const greenIn = ramp(frame, planIn + 5, 12);
+  const chartWidth = L.chartRight - L.chartLeft;
   const chartHeight = L.chartBottom - L.chartTop;
-  const barGap = 16;
-  const barWidth = (L.chartRight - L.chartLeft - barGap * (weeks.length - 1)) / weeks.length;
-  const flash = frame >= b(`week${weeks.length}`) ? 1 - ramp(frame, b(`week${weeks.length}`) + 4, 14) : 0;
+  const barGap = 14;
+  const barWidth = (chartWidth - barGap * (lastWeek - 1)) / lastWeek;
+  const flash = frame >= goalStep.frame + STEP_FRAMES ? 1 - ramp(frame, goalStep.frame + STEP_FRAMES, 16) : 0;
+  /** The frame a week's bar starts to rise: with the first step that reaches its week, a little after the bar before it. */
+  const barStart = (index: number) => {
+    const reaches = planSteps.findIndex((candidate) => candidate.week >= index + 1);
+    const at = planSteps[reaches] as ReelProps["planSteps"][number];
+    const first = (planSteps[reaches - 1]?.week ?? 0) + 1;
+    return at.frame + (index + 1 - first) * 3;
+  };
+  const numberStyle = (color: string): React.CSSProperties => ({
+    position: "absolute",
+    left: WIDTH / 2,
+    top: L.hookNumberY,
+    fontSize: L.hookNumberSize,
+    fontWeight: 900,
+    letterSpacing: "-0.04em",
+    lineHeight: 1,
+    fontVariantNumeric: "tabular-nums",
+    whiteSpace: "nowrap",
+    color,
+    textShadow: SHADOW,
+  });
 
   // The phone's shot.
   const tankOpacity = ramp(frame, tankIn, 6) * (1 - ramp(frame, endIn - 4, 4));
@@ -205,13 +228,15 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
   // The end card and the outro.
   const endOpacity = ramp(frame, endIn, 6);
   const swim = ramp(frame, endIn, 18);
-  const toOutro = ramp(frame, outro, 10, inOut);
+  // The end card's words clear before the outro comes in, so the two never overlap.
+  const wordsOut = ramp(frame, outro, 5);
+  const toOutro = ramp(frame, outro + 5, 10, inOut);
   const leaving = ramp(frame, loopBack, 8);
   const creatureWidth = interpolate(toOutro, [0, 1], [L.endCreatureWidth, 360]);
   const creatureHeight = (creatureWidth * creature.spriteSize[1]) / creature.spriteSize[0];
   const creatureY = interpolate(toOutro, [0, 1], [L.endCreatureY, 560]) + 12 * Math.sin((2 * Math.PI * frame) / (1.6 * REEL_FPS));
   const creatureX = interpolate(swim, [0, 1], [-L.endCreatureWidth, WIDTH / 2]);
-  const endWordsOpacity = endOpacity * (1 - toOutro);
+  const endWordsOpacity = endOpacity * (1 - wordsOut);
   const outroOpacity = toOutro * (1 - leaving);
   // The pill grows back toward the hook's number as the loop comes round.
   const back = ramp(frame, loopBack, REEL_FRAMES - loopBack, inOut);
@@ -241,68 +266,36 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
           <FitLines lines={words.answer} fontSize={58} maxWidth={L.centredWidth} highlight={C.green} />
         </div>
       </div>
-      {/* The number, the hook's and then the Now card's on its way there. */}
-      <div
-        style={{
-          position: "absolute",
-          left: flightX,
-          top: flightY,
-          transform: `translate(${-50 * (1 - flight)}%, -50%) scale(${landPop})`,
-          transformOrigin: "left center",
-          fontSize: flightSize,
-          fontWeight: 900,
-          letterSpacing: "-0.04em",
-          lineHeight: 1,
-          fontVariantNumeric: "tabular-nums",
-          whiteSpace: "nowrap",
-          color: landed || frame >= loopBack ? (frame >= loopBack ? C.soft : C.white) : C.soft,
-          textShadow: SHADOW,
-          opacity: frame < loopBack ? (frame < tankIn - 6 ? 1 : 1 - ramp(frame, tankIn - 6, 6)) : loopIn,
-        }}
-      >
-        {frame >= loopBack ? unknown : numberText}
-      </div>
-      <div style={{ position: "absolute", left: 0, width: WIDTH, top: L.hookNumberY + 170, textAlign: "center", opacity: answerIn * hookOut * (frame < loopBack ? 1 : 0) }}>
-        <div style={{ fontSize: 56, fontWeight: 800 }}>{words.stepsADay}</div>
-        <div style={{ fontSize: 34, fontWeight: 600, color: C.soft, marginTop: 14 }}>{words.example}</div>
+      <div style={{ position: "absolute", left: 0, width: WIDTH, top: L.hookNumberY + 170, textAlign: "center", opacity: answerIn * (frame < tankIn - 6 ? 1 : 1 - ramp(frame, tankIn - 6, 6)) * (frame < loopBack ? 1 : 0) }}>
+        <div style={{ fontSize: 56, fontWeight: 800, color: atGoal ? C.green : C.white }}>{words.stepsADay}</div>
+        <div style={{ position: "relative", fontSize: 40, fontWeight: 700, marginTop: 14, height: 48 }}>
+          {frame < planIn ? (
+            <span style={{ color: C.soft, opacity: hookOut }}>{words.example}</span>
+          ) : (
+            <>
+              {previous && previous.label !== "" ? (
+                <div style={{ position: "absolute", inset: 0, color: C.soft, opacity: Math.max(0, 1 - 2 * change) }}>{previous.label}</div>
+              ) : null}
+              {/* The old label leaves in the first half of the step, the new one comes in in the second. */}
+              {step ? (
+                <div style={{ position: "absolute", inset: 0, color: step === goalStep ? C.green : C.soft, opacity: previous && previous.label !== "" ? Math.max(0, 2 * change - 1) : change }}>
+                  {step.label}
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
       </div>
 
-      {/* The plan: the two cards, the goal line and the weekly bars, and their captions. */}
+      {/* The plan: its headline where the question was, and the bars under the number. */}
       <div style={{ position: "absolute", inset: 0, opacity: planOpacity }}>
-        <div style={{ position: "absolute", left: L.margin, top: L.cardsTop, width: cardWidth, height: L.cardsHeight, borderRadius: 40, background: C.card, padding: 40, boxSizing: "border-box" }}>
-          <div style={{ fontSize: 38, fontWeight: 700, color: C.soft }}>{words.now}</div>
-          <div style={{ position: "absolute", left: 40, bottom: 40, fontSize: 32, fontWeight: 700 }}>{words.stepsADay}</div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: L.margin + cardWidth + L.cardGap,
-            top: L.cardsTop,
-            width: cardWidth,
-            height: L.cardsHeight,
-            borderRadius: 40,
-            background: C.cardGreen,
-            color: C.green,
-            padding: 40,
-            boxSizing: "border-box",
-            opacity: greenIn,
-            transform: `translateX(${(1 - greenIn) * 80}px)`,
-          }}
-        >
-          <div style={{ fontSize: 38, fontWeight: 700, whiteSpace: "nowrap" }}>{words.inWeeks}</div>
-          <div style={{ position: "absolute", left: 40, top: L.cardsHeight * 0.5, transform: "translateY(-50%)", fontSize: cardNumberSize, fontWeight: 900, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>
-            {targetText}
-          </div>
-          <div style={{ position: "absolute", left: 40, bottom: 40, fontSize: 32, fontWeight: 700 }}>{words.stepsADay}</div>
-        </div>
-        {/* The goal line, with its flash as the last week touches it. */}
-        <div style={{ position: "absolute", left: L.chartLeft, width: L.chartRight - L.chartLeft, top: L.chartTop, borderTop: `6px dashed ${C.gold}` }} />
-        <div style={{ position: "absolute", right: WIDTH - L.chartRight, top: L.chartTop - 56, fontSize: 36, fontWeight: 800, color: C.gold }}>{words.goal}</div>
+        <Captions texts={captions} frame={frame} top={L.hookTop - 40} height={240} fontSize={L.planHeadlineSize} maxWidth={L.centredWidth} align="center" left={(WIDTH - L.centredWidth) / 2} />
+        <div style={{ position: "absolute", left: L.chartLeft, width: chartWidth, top: L.chartTop, borderTop: `6px dashed ${C.gold}` }} />
         <div
           style={{
             position: "absolute",
             left: L.chartLeft,
-            width: L.chartRight - L.chartLeft,
+            width: chartWidth,
             top: L.chartTop - 9,
             height: 12,
             borderRadius: 12,
@@ -312,45 +305,49 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
           }}
         />
         {weeks.map((goal, index) => {
-          const rise = ramp(frame, b(`week${index + 1}`), Math.round(REEL_RISE * REEL_FPS));
+          const rise = ramp(frame, barStart(index), BAR_FRAMES, inOut);
           const height = (goal / target) * chartHeight;
-          const last = index === weeks.length - 1;
-          const left = L.chartLeft + index * (barWidth + barGap);
           return (
-            <div key={index}>
-              <div
-                style={{
-                  position: "absolute",
-                  left,
-                  width: barWidth,
-                  top: L.chartBottom - height,
-                  height,
-                  borderRadius: "14px 14px 0 0",
-                  border: "4px dashed rgba(255, 255, 255, 0.16)",
-                  boxSizing: "border-box",
-                  opacity: 1 - rise,
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  left,
-                  width: barWidth,
-                  top: L.chartBottom - height * rise,
-                  height: height * rise,
-                  borderRadius: "14px 14px 0 0",
-                  background: last ? C.green : C.bar,
-                }}
-              />
-              <div style={{ position: "absolute", left: left - 20, width: barWidth + 40, top: L.axisTop, textAlign: "center", fontSize: 30, fontWeight: 600, color: C.soft, whiteSpace: "nowrap" }}>
-                {words.axis[index]}
-              </div>
-            </div>
+            <div
+              key={index}
+              style={{
+                position: "absolute",
+                left: L.chartLeft + index * (barWidth + barGap),
+                width: barWidth,
+                top: L.chartBottom - height * rise,
+                height: height * rise,
+                borderRadius: "12px 12px 0 0",
+                background: index === lastWeek - 1 ? C.green : C.bar,
+              }}
+            />
           );
         })}
-        <Captions texts={captions} frame={frame} top={L.captionTop} height={200} fontSize={L.captionSize} maxWidth={L.chartRight - L.margin} align="left" left={L.margin} />
       </div>
 
+      {/* The number: the hook's, landing on the example, then stepping calmly up the plan. */}
+      <div style={{ position: "absolute", inset: 0, opacity: frame < loopBack ? (frame < tankIn - 6 ? 1 : 1 - ramp(frame, tankIn - 6, 6)) : loopIn }}>
+        {frame >= loopBack || frame < planIn || step === undefined ? (
+          <div style={{ ...numberStyle(frame >= loopBack || !landed ? C.soft : C.white), transform: `translate(-50%, -50%) scale(${landPop})` }}>
+            {frame >= loopBack ? unknown : spinning(start, unknown, frame, beats)}
+          </div>
+        ) : (
+          <>
+            {/* One after the other, never both: the number before leaves in the first half of the step, the next rises in the second. */}
+            {previous && change < 0.5 ? (
+              <div style={{ ...numberStyle(C.white), opacity: 1 - 2 * change, transform: `translate(-50%, calc(-50% - ${60 * change}px))` }}>{previous.text}</div>
+            ) : null}
+            <div
+              style={{
+                ...numberStyle(step === goalStep ? C.green : C.white),
+                opacity: previous ? Math.max(0, 2 * change - 1) : 1,
+                transform: `translate(-50%, calc(-50% + ${previous ? 30 * (1 - Math.max(0, 2 * change - 1)) : 0}px))`,
+              }}
+            >
+              {step.text}
+            </div>
+          </>
+        )}
+      </div>
       {/* The phone's shot: its headlines, the phone playing the take, and the panel lifted out of it. */}
       <div style={{ position: "absolute", inset: 0, opacity: tankOpacity }}>
         <Captions
@@ -401,6 +398,7 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
             overflow: "hidden",
             borderRadius: panel.cornerRadius * panel.scale,
             transform: `scale(${closeScale})`,
+            transformOrigin: `${panel.originX}px ${panel.originY}px`,
             boxShadow: `0 ${30 * lift}px ${60 * lift}px rgba(0, 0, 0, ${0.55 * lift})`,
           }}
         >

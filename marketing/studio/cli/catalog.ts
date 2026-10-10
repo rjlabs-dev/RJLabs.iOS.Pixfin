@@ -12,6 +12,7 @@ const SPECIES = path.join(REPO, "Sources", "AppDependencies", "SpeciesRepository
 const JOURNEYS = path.join(REPO, "Sources", "AppDependencies", "JourneyRepository.swift");
 const DAILY_WALK = path.join(REPO, "Sources", "Progression", "DailyWalk.swift");
 const PLAN = path.join(REPO, "Sources", "Progression", "WalkPlanProjection.swift");
+const AMBIENT = path.join(REPO, "Sources", "SharedUI", "AmbientScene.swift");
 
 export type CatalogSpecies = { readonly id: string; readonly theme: string; readonly stages: readonly string[] };
 export type CatalogJourney = { readonly id: string; readonly theme: string };
@@ -21,6 +22,8 @@ export type Catalog = {
   readonly journeys: ReadonlyMap<string, CatalogJourney>;
   /** Each theme's default journey, by its id. */
   readonly defaults: ReadonlyMap<string, string>;
+  /** The scenes that belong to no journey (`AmbientScene`): Still Water, the app's teal, and the rest. */
+  readonly ambient: ReadonlySet<string>;
 };
 
 const shown = (file: string) => path.relative(REPO, file);
@@ -68,7 +71,10 @@ export function readCatalog(): Catalog {
   for (const [theme, journey] of defaults) {
     if (journeys.get(journey)?.theme !== theme) throw new StudioError(`${shown(JOURNEYS)}: ${theme}'s default, ${journey}, isn't one of its journeys.`);
   }
-  return { species, journeys, defaults };
+  const ambientSource = readFileSync(AMBIENT, "utf8");
+  const ambient = new Set([...ambientSource.matchAll(/^\s*case \w+ = "([^"]+)"\s*$/gm)].map((match) => match[1] as string));
+  if (!ambient.has("still-water")) throw new StudioError(`Couldn't read AmbientScene's cases out of ${shown(AMBIENT)}.`);
+  return { species, journeys, defaults, ambient };
 }
 
 /** The walking plan's arithmetic, as the app does it (`DailyWalkGoal`, `WalkPlanProjection`). */

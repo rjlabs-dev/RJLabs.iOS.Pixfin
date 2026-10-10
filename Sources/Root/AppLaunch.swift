@@ -565,15 +565,20 @@ public enum AppLaunch {
 
     /// The journey water a search-asset water take draws (`UITestLaunchValue.videoWater`), at the
     /// progress it asks for, or nil when the launch names none, or names no journey the catalog has.
-    static func waterTake() -> (scene: JourneyScene, theme: SpeciesTheme, portrait: Bool)? {
+    static func waterTake() -> (water: WaterTakeView.Water, portrait: Bool)? {
         guard UITestLaunchArgument.uiTestRun.isEnabled,
-              let id = UITestLaunchValue.videoWater.stringValue,
-              let journey = BundledJourneyRepository().journey(id: id) else { return nil }
+              let id = UITestLaunchValue.videoWater.stringValue else { return nil }
+        let portrait = UITestLaunchValue.videoWaterPortrait.isOn
+        // A scene that belongs to no journey, by its own name: Still Water, the app's teal.
+        if let ambient = AmbientScene(rawValue: id) {
+            return (water: .ambient(ambient), portrait: portrait)
+        }
+        guard let journey = BundledJourneyRepository().journey(id: id) else { return nil }
         let progress = UITestLaunchValue.videoWaterProgress.stringValue.flatMap(Double.init) ?? 0
         let scene = BundledJourneyRepository().scene(
             journeyID: journey.id, theme: journey.theme, progress: min(1, max(0, progress))
         )
-        return (scene: scene, theme: journey.theme, portrait: UITestLaunchValue.videoWaterPortrait.isOn)
+        return (water: .journey(scene, journey.theme), portrait: portrait)
     }
 
     /// The App Store header's water (`UITestLaunchValue.headerWater`): Still Water, the app's

@@ -28,30 +28,30 @@ import TankBackground
 /// until.
 public struct WaterTakeView: View {
 
-    private let scene: JourneyScene
-    private let theme: SpeciesTheme
+    /// The water a take films: a journey's, at a keyframe of it, or a scene that belongs to no
+    /// journey - Still Water, the app's teal for a screen where nothing is chosen yet, which the
+    /// social reel's background is by default.
+    public enum Water: Sendable {
+        case journey(JourneyScene, SpeciesTheme)
+        case ambient(AmbientScene)
+    }
+
+    private let water: Water
     private let portrait: Bool
 
-    public init(scene: JourneyScene, theme: SpeciesTheme, portrait: Bool = false) {
-        self.scene = scene
-        self.theme = theme
+    public init(water: Water, portrait: Bool = false) {
+        self.water = water
         self.portrait = portrait
     }
 
     public var body: some View {
         GeometryReader { proxy in
             let screen = proxy.size
-            let water = TankBackgroundView(
-                palette: palette,
-                hueShiftDegrees: scene.keyframe.hueShiftDegrees,
-                particle: scene.keyframe.particleConfig,
-                lightRays: nil,
-                progress: scene.progress
-            )
+            let background = self.background
             if portrait {
-                water.frame(width: screen.width, height: screen.height)
+                background.frame(width: screen.width, height: screen.height)
             } else {
-                water
+                background
                     .frame(width: screen.height, height: screen.width)
                     .rotationEffect(.degrees(90))
                     .position(x: screen.width / 2, y: screen.height / 2)
@@ -61,18 +61,38 @@ public struct WaterTakeView: View {
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: scene.journeyID))
+        .accessibilityLabel(Text(verbatim: name))
         .task {
             while TakeMarks.isRecording && TakeMarks.launchedAt == nil {
                 try? await Task.sleep(for: .milliseconds(16))
             }
-            TakeMarks.record(.water, detail: scene.journeyID)
+            TakeMarks.record(.water, detail: name)
         }
     }
 
-    private var palette: [Color] {
-        let ids = scene.keyframe.gradientColorIDs
-        return ids.isEmpty ? theme.galleryGradientColors : ids.map { Color($0, bundle: .sharedUI) }
+    /// The water, without its light rays, which belong to a tank seen through a phone rather than
+    /// to the open water around it.
+    private var background: TankBackgroundView {
+        switch water {
+        case let .journey(scene, theme):
+            let ids = scene.keyframe.gradientColorIDs
+            return TankBackgroundView(
+                palette: ids.isEmpty ? theme.galleryGradientColors : ids.map { Color($0, bundle: .sharedUI) },
+                hueShiftDegrees: scene.keyframe.hueShiftDegrees,
+                particle: scene.keyframe.particleConfig,
+                lightRays: nil,
+                progress: scene.progress
+            )
+        case let .ambient(scene):
+            return TankBackgroundView(palette: scene.palette, particle: scene.particle, lightRays: nil)
+        }
+    }
+
+    private var name: String {
+        switch water {
+        case let .journey(scene, _): scene.journeyID
+        case let .ambient(scene): scene.rawValue
+        }
     }
 }
 #endif
