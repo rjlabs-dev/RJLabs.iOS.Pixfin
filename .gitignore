@@ -134,3 +134,6 @@ marketing/creative/
 # So the first run after a clone rubber-stamps whatever it renders rather than
 # diffing it. Inspect a freshly recorded set before trusting it.
 Tests/**/__Snapshots__/
+
+# Paid-ad creatives, kept local
+marketing/ads/
