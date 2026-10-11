@@ -1,5 +1,5 @@
-// The plan reel: the live water behind it all under the static ad's navy, the hook's spinning
-// number, the plan's cards and weekly bars, the gold iPhone playing the take with its steps panel
+// The plan reel: the live water behind it all under the static ad's navy, the hook's
+// number stepping calmly up the plan over its bars, the gold iPhone playing the take with its steps panel
 // lifted out as a close-up, and the end card with Apple's badge. Every number and moment is
 // resolved by the command line (cli/reel.ts); this only draws them. Everything is mounted for the
 // whole reel and shown by opacity, so each fitted line measures itself once.
@@ -22,8 +22,10 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const out = Easing.out(Easing.cubic);
 const inOut = Easing.inOut(Easing.cubic);
 /** A plan step's crossfade, and a bar's rise: slow enough to read as calm, half a second or so. */
-const STEP_FRAMES = 20;
-const BAR_FRAMES = 18;
+const STEP_FRAMES = 24;
+const BAR_FRAMES = 20;
+/** Every other fade: about 0.4 s, slow enough never to read as a jolt. */
+const FADE = 12;
 
 /** 0 to 1 over `[from, from + frames]`, eased. */
 const ramp = (frame: number, from: number, frames: number, easing = out) => interpolate(frame, [from, from + frames], [0, 1], { ...clamp, easing });
@@ -128,29 +130,6 @@ const Captions: React.FC<{
   </>
 );
 
-/** The hook's number: every digit spinning, then landing left to right on the example. */
-function spinning(start: string, unknown: string, frame: number, beats: ReelProps["beats"]): string {
-  const spinStart = beats.spinStart as number;
-  const landStart = beats.landStart as number;
-  const landed = beats.landed as number;
-  if (frame < spinStart) return unknown;
-  if (frame >= landed) return start;
-  const digits = [...start].map((character, index) => ({ character, index })).filter(({ character }) => /\p{Nd}/u.test(character));
-  const chars = [...unknown];
-  digits.forEach(({ character, index }, order) => {
-    const lands = landStart + ((landed - landStart) * (order + 1)) / digits.length;
-    if (frame >= lands) {
-      chars[index] = character;
-      return;
-    }
-    // A digit that changes every other frame, the same on every render.
-    const tick = Math.floor(frame / 2);
-    const hash = Math.abs(Math.sin(tick * 12.9898 + order * 78.233) * 43758.5453);
-    chars[index] = String(Math.floor((hash - Math.floor(hash)) * 10));
-  });
-  return chars.join("");
-}
-
 export const PlanReel: React.FC<ReelProps> = (props) => {
   const { locale, words, start, unknown, weeks, target, planSteps, captions, headlines, beats, water, phone, shot, panel, creature, badge } = props;
   const frame = useCurrentFrame();
@@ -169,24 +148,30 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
         ? interpolate(frame, [tankIn - 6, tankIn + 4], [REEL_SCRIM.text, REEL_SCRIM.phone], clamp)
         : interpolate(frame, [endIn, endIn + 8], [REEL_SCRIM.phone, REEL_SCRIM.text], clamp);
 
-  // The hook: the question, then the number landing on the example, which then becomes the plan.
-  // The answer clears just before the plan's headline comes in where it was, so the two never overlap.
-  const hookOut = 1 - ramp(frame, planIn - 8, 8);
+  // The hook, calmly and one thing at a time: the question over "?,???", then the example rising
+  // in under it, then the question leaving before the answer comes in where it was.
+  const questionOut = b("questionOut");
+  const answer = b("answer");
+  const answerIn = ramp(frame, answer, FADE);
+  const answerOut = 1 - ramp(frame, planIn - FADE - 4, FADE);
   const loopIn = ramp(frame, loopBack + 6, REEL_FRAMES - 1 - (loopBack + 6), inOut);
-  const landed = frame >= b("landed");
-  const landPop = landed && frame < loopBack ? 1 + 0.06 * (1 - ramp(frame, b("landed"), 8)) : 1;
-  const answerIn = ramp(frame, b("answer"), 8);
-  // The question gives way to the answer; it comes back as the loop does.
-  const hookOpacity = frame < loopBack ? 1 - answerIn : loopIn;
+  // The question comes back as the loop does.
+  const hookOpacity = frame < loopBack ? 1 - ramp(frame, questionOut, FADE) : loopIn;
 
   // The plan: one headline, and the hook's own number taking a few calm steps to the target -
   // never counting, which reads as noise - with its week under it and the bars beneath rising in
   // the same steps. Each step fades the number before it up and out while the next rises in.
   const lastWeek = weeks.length;
-  const current = planSteps.reduce((found, step, index) => (frame >= step.frame ? index : found), -1);
-  const step = planSteps[current];
-  const previous = planSteps[current - 1];
-  const change = step === undefined ? 1 : ramp(frame, step.frame, STEP_FRAMES, inOut);
+  // The number's steps: "?,???", the example from the reveal, then the plan's own.
+  const numberSteps = [
+    { frame: 0, week: -1, text: unknown, label: "" },
+    { frame: b("reveal"), week: 0, text: start, label: "" },
+    ...planSteps.filter((candidate) => candidate.week > 0),
+  ];
+  const current = numberSteps.reduce((found, candidate, index) => (frame >= candidate.frame ? index : found), 0);
+  const step = numberSteps[current] as (typeof numberSteps)[number];
+  const previous = current > 0 ? numberSteps[current - 1] : undefined;
+  const change = ramp(frame, step.frame, STEP_FRAMES, inOut);
   const goalStep = planSteps[planSteps.length - 1] as ReelProps["planSteps"][number];
   // Green once 8,000 has risen in, not while the number before it is still leaving.
   const atGoal = frame >= goalStep.frame + STEP_FRAMES / 2 && frame < loopBack;
@@ -195,7 +180,8 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
   const chartHeight = L.chartBottom - L.chartTop;
   const barGap = 14;
   const barWidth = (chartWidth - barGap * (lastWeek - 1)) / lastWeek;
-  const flash = frame >= goalStep.frame + STEP_FRAMES ? 1 - ramp(frame, goalStep.frame + STEP_FRAMES, 16) : 0;
+  // A soft glow along the goal line as the target lands, rising and settling slowly.
+  const glow = frame >= goalStep.frame ? ramp(frame, goalStep.frame + STEP_FRAMES / 2, 18, inOut) * (1 - 0.6 * ramp(frame, goalStep.frame + STEP_FRAMES / 2 + 24, 30, inOut)) : 0;
   /** The frame a week's bar starts to rise: with the first step that reaches its week, a little after the bar before it. */
   const barStart = (index: number) => {
     const reaches = planSteps.findIndex((candidate) => candidate.week >= index + 1);
@@ -261,8 +247,8 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
           <FitLines lines={words.hook} fontSize={L.hookQuestionSize} maxWidth={L.centredWidth} highlight={C.gold} />
         </div>
       </div>
-      <div style={{ position: "absolute", left: 0, width: WIDTH, top: L.hookTop + 30, display: "flex", justifyContent: "center", opacity: answerIn * hookOut * (frame < loopBack ? 1 : 0) }}>
-        <div style={{ background: C.cardGreen, borderRadius: 999, padding: "22px 44px", transform: `scale(${0.9 + 0.1 * answerIn})` }}>
+      <div style={{ position: "absolute", left: 0, width: WIDTH, top: L.hookTop + 30, display: "flex", justifyContent: "center", opacity: answerIn * answerOut * (frame < loopBack ? 1 : 0) }}>
+        <div style={{ background: C.cardGreen, borderRadius: 999, padding: "22px 44px" }}>
           <FitLines lines={words.answer} fontSize={58} maxWidth={L.centredWidth} highlight={C.green} />
         </div>
       </div>
@@ -270,7 +256,7 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
         <div style={{ fontSize: 56, fontWeight: 800, color: atGoal ? C.green : C.white }}>{words.stepsADay}</div>
         <div style={{ position: "relative", fontSize: 40, fontWeight: 700, marginTop: 14, height: 48 }}>
           {frame < planIn ? (
-            <span style={{ color: C.soft, opacity: hookOut }}>{words.example}</span>
+            <span style={{ color: C.soft, opacity: answerOut }}>{words.example}</span>
           ) : (
             <>
               {previous && previous.label !== "" ? (
@@ -300,8 +286,8 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
             height: 12,
             borderRadius: 12,
             background: C.gold,
-            opacity: flash,
-            boxShadow: `0 0 ${40 * flash}px ${16 * flash}px rgba(255, 212, 94, 0.6)`,
+            opacity: 0.5 * glow,
+            boxShadow: `0 0 ${28 * glow}px ${6 * glow}px rgba(255, 212, 94, 0.35)`,
           }}
         />
         {weeks.map((goal, index) => {
@@ -326,21 +312,21 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
 
       {/* The number: the hook's, landing on the example, then stepping calmly up the plan. */}
       <div style={{ position: "absolute", inset: 0, opacity: frame < loopBack ? (frame < tankIn - 6 ? 1 : 1 - ramp(frame, tankIn - 6, 6)) : loopIn }}>
-        {frame >= loopBack || frame < planIn || step === undefined ? (
-          <div style={{ ...numberStyle(frame >= loopBack || !landed ? C.soft : C.white), transform: `translate(-50%, -50%) scale(${landPop})` }}>
-            {frame >= loopBack ? unknown : spinning(start, unknown, frame, beats)}
-          </div>
+        {frame >= loopBack ? (
+          <div style={{ ...numberStyle(C.soft), transform: "translate(-50%, -50%)" }}>{unknown}</div>
         ) : (
           <>
             {/* One after the other, never both: the number before leaves in the first half of the step, the next rises in the second. */}
             {previous && change < 0.5 ? (
-              <div style={{ ...numberStyle(C.white), opacity: 1 - 2 * change, transform: `translate(-50%, calc(-50% - ${60 * change}px))` }}>{previous.text}</div>
+              <div style={{ ...numberStyle(previous.week < 0 ? C.soft : C.white), opacity: 1 - 2 * change, transform: `translate(-50%, calc(-50% - ${50 * change}px))` }}>
+                {previous.text}
+              </div>
             ) : null}
             <div
               style={{
-                ...numberStyle(step === goalStep ? C.green : C.white),
+                ...numberStyle(step.week < 0 ? C.soft : step === goalStep ? C.green : C.white),
                 opacity: previous ? Math.max(0, 2 * change - 1) : 1,
-                transform: `translate(-50%, calc(-50% + ${previous ? 30 * (1 - Math.max(0, 2 * change - 1)) : 0}px))`,
+                transform: `translate(-50%, calc(-50% + ${previous ? 25 * (1 - Math.max(0, 2 * change - 1)) : 0}px))`,
               }}
             >
               {step.text}

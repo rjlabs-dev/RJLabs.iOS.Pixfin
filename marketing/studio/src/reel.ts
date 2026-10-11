@@ -1,4 +1,4 @@
-// The plan reel, as data: a 15-second 9:16 Instagram Reel selling the walking plan, readable with
+// The plan reel, as data: a 16.5-second 9:16 Instagram Reel selling the walking plan, readable with
 // the sound off, whose last frame loops back into its first. A hook asks how many steps the viewer
 // walks; the number lands on an example walker's 4,000; the plan builds week by week from it to
 // 8,000; the gold iPhone plays a real take of the companion growing as today's walk closes; an end
@@ -24,11 +24,12 @@ export const REEL_FPS = 30;
 export const REEL_SIZE = [1080, 1920] as const;
 
 /**
- * Exactly fifteen seconds: the hook takes five of them, since nothing after it means
- * anything to a viewer who hasn't read the question and its answer.
+ * Exactly sixteen and a half seconds: the hook and the plan take ten and a half of them, unhurried, since nothing after
+ * them means anything to a viewer who hasn't read the question, its answer and the plan, and a
+ * reel that rushes them reads as stress rather than calm.
  */
-export const REEL_SECONDS = 15;
-export const REEL_FRAMES = REEL_SECONDS * REEL_FPS;
+export const REEL_SECONDS = 16.5;
+export const REEL_FRAMES = Math.round(REEL_SECONDS * REEL_FPS);
 
 /** What a combination is when the command line names none of it. */
 export const REEL_DEFAULTS = {
@@ -119,28 +120,27 @@ export const REEL_COLORS = {
 
 /**
  * The beats, in seconds of the reel, by name: what a cue sheet is made to once a track is
- * delivered. The hook holds its question alone for 1.5 s and its answer for 2 s, since a viewer
- * has to read it before the answer means anything; the weeks then rise one a beat, quicker as
- * they go, to fit the plan in before the phone's shot.
+ * delivered. Every change waits for the one before it to finish, and nothing spins, pops or
+ * flashes: the reel sells a calm habit, and its first seconds have to feel like one.
  */
 export const REEL_BEATS = {
-  // The question on its own for a second and a half, over a still "?,???"; it stays up while
-  // the digits spin, and they land left to right on the example by 3 s.
+  // Calm, one thing at a time. The question over a still "?,???" for two seconds; the example
+  // rises in under it, no spinning; the two rest together; the question leaves before the
+  // answer comes in where it was, and the answer holds.
   hook: 0,
-  spinStart: 1.5,
-  landStart: 2.5,
-  landed: 3.0,
-  // The answer holds for two seconds.
-  answer: 3.0,
-  // The plan, four seconds: its headline comes in over the example, then the number steps
-  // calmly to the plan's middle and to its target, which holds.
-  planIn: 5.0,
-  planMid: 6.0,
-  planGoal: 7.3,
-  tankIn: 9.0,
-  endIn: 13.0,
-  outro: 13.9,
-  loopBack: 14.45,
+  reveal: 2.0,
+  questionOut: 3.5,
+  answer: 3.9,
+  // The plan: its headline comes in over the example, then the number steps calmly to the plan's
+  // middle and to its target, which holds.
+  planIn: 6.2,
+  planMid: 7.3,
+  planGoal: 8.6,
+  // The target is the payoff: it holds well over a second before the phone comes in.
+  tankIn: 10.5,
+  endIn: 14.5,
+  outro: 15.4,
+  loopBack: 15.95,
 } as const;
 
 export type ReelBeat = keyof typeof REEL_BEATS;
@@ -166,7 +166,7 @@ export const REEL_SHOT: { readonly from: MarkTime } = { from: { mark: "cheer", o
  * beat of the young creature and before today's ring has to close. A take whose own pace puts it
  * elsewhere fails the reel rather than being cut around.
  */
-export const REEL_STAGE_UP_WINDOW = [9.6, 11.6] as const;
+export const REEL_STAGE_UP_WINDOW = [11.1, 13.1] as const;
 
 /** A caption in the reel: an id in the copy, and when it comes in. Each shows until the next. */
 export type ReelCaption = {
