@@ -295,10 +295,7 @@ export type ReelProps = {
   readonly words: {
     readonly hook: readonly TextLine[];
     readonly answer: readonly TextLine[];
-    readonly stepsADay: string;
     readonly example: string;
-    readonly endHeadline: readonly TextLine[];
-    readonly endLine: string;
     readonly tagline: string;
     readonly pill: string;
   };
@@ -320,20 +317,20 @@ export type ReelProps = {
   readonly beats: Readonly<Record<string, number>>;
   /** The water: its run, and its last second's crossfade into the second before its first frame. */
   readonly water: { readonly main: StagedClip; readonly tail: StagedClip };
-  /** The phone, in canvas pixels, and its shot. */
-  readonly phone: { readonly left: number; readonly top: number; readonly width: number };
-  readonly shot: StagedClip;
-  /** The close-up: the panel, in the take's pixels, and where it is drawn, in canvas pixels. */
-  readonly panel: {
-    readonly crop: PixelRect;
-    readonly cornerRadius: number;
+  /** The phone, in canvas pixels, its push-in toward the creature, and its shot. */
+  readonly phone: {
     readonly left: number;
     readonly top: number;
-    readonly scale: number;
-    /** Where the panel's centre is inside the close-up, which it grows out of the phone from. */
-    readonly originX: number;
-    readonly originY: number;
+    readonly width: number;
+    readonly zoom: {
+      readonly scale: number;
+      /** Each push-in: the frame it starts, its frames in, and the frame it eases back out from (none: it holds). */
+      readonly pushes: readonly { readonly from: number; readonly inFrames: number; readonly outFrom: number | null; readonly outFrames: number }[];
+      readonly originX: number;
+      readonly originY: number;
+    };
   };
+  readonly shot: StagedClip;
   /** The end card's creature: the app's own sprite at the stage the take grew it into. */
   readonly creature: { readonly sprite: string; readonly spriteSize: PixelSize };
   /** Apple's badge, as a path in the staged public folder, or null for the labelled placeholder. */

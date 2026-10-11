@@ -36,6 +36,11 @@ export type Take = {
    * reaches first, and filed as <takes>/shared/<deck>/<take>.mp4 for every locale to read.
    */
   readonly shared?: boolean;
+  /**
+   * False for a take that draws no day line (the plan reel's, which leaves the tank's top row
+   * undrawn), whose stage-up mark can't be checked against the picture.
+   */
+  readonly checksDayLine?: boolean;
 };
 
 /**

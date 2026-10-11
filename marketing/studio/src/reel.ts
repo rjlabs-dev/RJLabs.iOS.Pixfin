@@ -1,7 +1,8 @@
-// The plan reel, as data: a 16.5-second 9:16 Instagram Reel selling the walking plan, readable with
+// The plan reel, as data: a 24-second 9:16 Instagram Reel selling the walking plan, readable with
 // the sound off, whose last frame loops back into its first. A hook asks how many steps the viewer
 // walks; the number lands on an example walker's 4,000; the plan builds week by week from it to
-// 8,000; the gold iPhone plays a real take of the companion growing as today's walk closes; an end
+// 8,000; the gold iPhone, pushed in and held there, plays a real take of the companion growing
+// through its last two stages; an end
 // card with the App Store badge grows its "4,000 -> 8,000" back toward the hook's number.
 //
 // One reel per combination of creature, the tank journey in the phone (`bezel`), the water behind
@@ -24,11 +25,12 @@ export const REEL_FPS = 30;
 export const REEL_SIZE = [1080, 1920] as const;
 
 /**
- * Exactly sixteen and a half seconds: the hook and the plan take ten and a half of them, unhurried, since nothing after
+ * Exactly twenty-four seconds: the hook and the plan take ten and a half of them, the phone ten
+ * and a half (two stage-ups and the payoff), the end card three, unhurried, since nothing after
  * them means anything to a viewer who hasn't read the question, its answer and the plan, and a
  * reel that rushes them reads as stress rather than calm.
  */
-export const REEL_SECONDS = 16.5;
+export const REEL_SECONDS = 24;
 export const REEL_FRAMES = Math.round(REEL_SECONDS * REEL_FPS);
 
 /** What a combination is when the command line names none of it. */
@@ -76,29 +78,31 @@ export const REEL_LAYOUT = {
   chartRight: 880,
   chartTop: 1250,
   chartBottom: 1480,
-  /** The phone's shot: its headline's band, the phone's width, and the close-up. */
-  tankHeadlineTop: 110,
-  tankHeadlineBottom: 290,
-  tankHeadlineSize: 78,
-  phoneWidth: 670,
-  /** The close-up's size over the phone's own drawing of the panel. */
-  panelZoom: 1.85,
   /**
-   * The close-up's bottom edge, as a share of the frame's WIDTH, above the frame's bottom: just
-   * clear of Instagram's caption zone.
+   * The phone's headlines sit on its screen, in the place of the app's top row - the name, the
+   * day line and the pills, which the take leaves undrawn - and above the creature: their band's
+   * top and height as shares of the screen's height, under the status bar.
    */
-  panelBottomOverWidth: 0.36,
-  /** The least gap between the phone's headlines and the phone. */
-  phoneGap: 20,
-  /** The end card: the creature's centre and width, the headline, the line under it. */
-  endCreatureY: 520,
-  endCreatureWidth: 520,
-  endHeadlineTop: 760,
-  endHeadlineSize: 80,
-  endLineSize: 40,
+  tankHeadlineTop: 0.07,
+  tankHeadlineHeight: 0.17,
+  tankHeadlineSize: 70,
+  /** The highest the phone's top may stand. */
+  phoneTopMin: 120,
+  phoneWidth: 670,
+  /** The end card: the creature's centre and width. */
+  endCreatureY: 560,
+  endCreatureWidth: 380,
+  /**
+   * Where the pushed-in phone draws the grown creature as its shot ends, measured off a render:
+   * the end card's creature starts there, over it, and glides up to its own place.
+   */
+  endCreatureFromY: 966,
+  endCreatureFromWidth: 710,
   /** The outro: the pill, the brand, the tagline and the badge, from this top down. */
   outroTop: 820,
   badgeHeight: 120,
+  /** The badge's top: low on the frame, its bottom just clear of Instagram's caption zone. */
+  badgeTop: 1390,
 } as const;
 
 /**
@@ -137,13 +141,24 @@ export const REEL_BEATS = {
   planMid: 7.3,
   planGoal: 8.6,
   // The target is the payoff: it holds well over a second before the phone comes in.
+  // The phone, ten and a half seconds: two and a half under its first headline at rest, five
+  // under the second for the walk and its two stage-ups, and three under the payoff, "Tank
+  // complete!", for its celebration to play out.
   tankIn: 10.5,
-  endIn: 14.5,
-  outro: 15.4,
-  loopBack: 15.95,
+  // The end card is the outro, three seconds: the creature, the pill, the name and the badge,
+  // its last half second growing the pill back toward the hook.
+  endIn: 21,
+  outro: 21,
+  loopBack: 23.5,
 } as const;
 
 export type ReelBeat = keyof typeof REEL_BEATS;
+
+/**
+ * The hand-off from the phone to the end card, from `REEL_BEATS.endIn`: the phone fades out as the
+ * end card's creature, drawn over the phone's own, glides up to its place. No cut.
+ */
+export const REEL_HANDOFF_SECONDS = 1;
 
 /**
  * The plan's steps after the example, each at a beat and a week of the plan: the number shows
@@ -156,49 +171,65 @@ export const REEL_PLAN_STEPS: readonly { readonly beat: ReelBeat; readonly week:
 ];
 
 /**
- * The phone's shot: its take played from a moment of it, so the cheer lands at a fixed second of
- * the reel, from `REEL_BEATS.tankIn` to `REEL_BEATS.endIn`.
+ * The phone's shot: its take played from a moment of it, from `REEL_BEATS.tankIn` to
+ * `REEL_BEATS.endIn`. From 7.5 s before the tank completes, so the creature rests under the first
+ * headline, the walk and its two stage-ups play under the second, and "Tank complete!" arrives
+ * with the third.
  */
-export const REEL_SHOT: { readonly from: MarkTime } = { from: { mark: "cheer", offset: -3.2 } };
+export const REEL_SHOT: { readonly from: MarkTime } = { from: { mark: "complete", offset: -7.5 } };
 
 /**
- * Where the take's stage-up may land in the reel, in seconds: inside the shot, after the opening
- * beat of the young creature and before today's ring has to close. A take whose own pace puts it
- * elsewhere fails the reel rather than being cut around.
+ * The phone's push-in, under its first headline and held to the end of the shot: until its screen
+ * IS the reel's frame - the screen's width the frame's, `overscan` pixels past each side so no
+ * hairline of bezel shows, and its top `screenTop` pixels above the frame's, which takes the status
+ * bar off the top and the tab bar off the bottom. How long it takes.
  */
-export const REEL_STAGE_UP_WINDOW = [11.1, 13.1] as const;
+export const REEL_PHONE_ZOOM = { inSeconds: 1.6, overscan: 4, screenTop: -207 } as const;
 
 /** A caption in the reel: an id in the copy, and when it comes in. Each shows until the next. */
 export type ReelCaption = {
   readonly copy: ReelCopyKey;
   readonly at: number | MarkTime;
+  /**
+   * The take's mark whose moments this caption announces, every one of which has to land while it
+   * shows - at least `announce` seconds after it comes in (`REEL_ANNOUNCE` by default), so the
+   * words are read first - or the reel fails rather than being cut around it.
+   */
+  readonly shows?: string;
+  readonly announce?: number;
 };
+
+/** How long a phone headline is up before the moment it announces. */
+export const REEL_ANNOUNCE = 0.4;
 
 /**
  * The plan's one headline, for all of it, and the phone's headlines. The plan says one thing at a
  * time: the headline, and the hook's own number counting up with its week under it.
  */
 export const REEL_PLAN_CAPTIONS: readonly ReelCaption[] = [{ copy: "planHeadline", at: REEL_BEATS.planIn }];
+/**
+ * The phone's three headlines, each fading out before the next comes in: the first two and a half
+ * seconds, the second over both stage-ups, and the last, the payoff, from the moment the tank
+ * completes until the phone's beat ends. It arrives with "Tank complete!", in the place of its own
+ * header, which the take leaves undrawn.
+ */
 export const REEL_TANK_HEADLINES: readonly ReelCaption[] = [
   { copy: "meet", at: REEL_BEATS.tankIn },
-  { copy: "grows", at: { mark: "stageUp", offset: -0.7 } },
-  { copy: "celebrates", at: { mark: "cheer", offset: -0.4 } },
+  { copy: "grows", at: REEL_BEATS.tankIn + 2.5, shows: "stageUp" },
+  { copy: "grownUp", at: { mark: "complete" } },
 ];
 
 /** The copy's keys, and the placeholders each must carry (and no others). */
 export const REEL_COPY_KEYS = {
   hook: [],
   answer: [],
-  stepsADay: [],
   example: [],
-  planHeadline: ["rise"],
+  planHeadline: [],
   weekLabel: ["week"],
   goalLabel: ["week"],
   meet: [],
   grows: ["name"],
-  celebrates: [],
-  endHeadline: [],
-  endLine: [],
+  grownUp: [],
   tagline: [],
   pill: ["start", "target"],
 } as const satisfies Record<string, readonly string[]>;
@@ -212,6 +243,9 @@ export type ReelCombination = {
   readonly background: string;
   readonly bezel: string;
 };
+
+/** How many stages the phone's take grows its creature, the last of them its last. */
+export const REEL_STAGE_UPS = 2;
 
 /** A name as a take's file name has it: lowercase letters and digits joined by hyphens. */
 export const slug = (value: string) =>
@@ -227,29 +261,39 @@ export const reelFileName = (combination: ReelCombination) =>
   `${combination.creature}-${combination.bezel}-on-${combination.background}.mp4`;
 
 /**
- * The phone's take: the creature in its tank journey under its name, on Day 3, one walk counting
- * up from today's 1,100 across a real growth line and today's 4,500 goal, then the cheer. The
- * shot (`steps-goal`) places the line at three tenths of the climb and the goal at five sixths;
- * the walker's week sets the goal; the line under the bar is left out, since a 4,500 goal would
- * have it name a weekday.
+ * The phone's take: the creature in its tank journey under its name, two stages short of grown
+ * (a jellyfish's young medusa), one walk counting up from today's 1,100 across its last two growth
+ * lines, the second of which grows it into its last stage and completes the tank. The shot
+ * (`steps-goal`) places the first line at three tenths of the climb and the last at its end; the
+ * walker's week sets today's 4,500 goal, and the tank runs back as many days as its 40,000 steps
+ * take at that pace. The line under the bar is left out, since a 4,500 goal would have it name a
+ * weekday, and so is the top row, where the reel's headlines go, and the completed screen's stats
+ * and "Start a new tank" button, since the reel ends on the grown creature alone.
  */
 export function reelTankTake(combination: ReelCombination): Take {
   return {
-    name: `reel-${combination.creature}-${combination.bezel}-${slug(combination.name)}`,
+    name: `reel-${combination.creature}-${combination.bezel}-${slug(combination.name)}-${REEL_STAGE_UPS}up`,
     launch: {
       "uitest-complete-onboarding": "YES",
       "uitest-video-shot": "steps-goal",
       "uitest-video-species": combination.creature,
       "uitest-video-journey": combination.bezel,
       "uitest-video-name": combination.name,
-      "uitest-video-hold": "2",
+      "uitest-video-crossing": "last",
+      "uitest-video-crossings": String(REEL_STAGE_UPS),
+      // Seconds at rest before the walk: the shot opens on that rest, under its first headline.
+      "uitest-video-hold": "3.4",
       "uitest-video-climb": "2.4",
       "uitest-video-week-average": String(REEL_WALKER.weekAverage),
       "uitest-video-today-steps": String(REEL_WALKER.todaySteps),
       "uitest-video-no-projection": "YES",
+      // The headlines go where the app's top row is, so the take leaves it undrawn.
+      "uitest-video-no-top-row": "YES",
+      "uitest-video-no-completion-footer": "YES",
     },
-    until: { mark: "cheer", after: 1.5 },
+    until: { mark: "complete", after: 4.5 },
     decks: ["iPhone"],
+    checksDayLine: false,
   };
 }
 

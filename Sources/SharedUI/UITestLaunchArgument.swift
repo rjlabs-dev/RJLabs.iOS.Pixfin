@@ -430,10 +430,30 @@ public enum UITestLaunchValue: String {
     /// ring stands when the take opens. A sixth of the goal when absent.
     case videoTodaySteps = "uitest-video-today-steps"
 
+    /// With `videoWeekAverage`, `last` has `steps-goal`'s walk cross the creature's terminal line:
+    /// it grows into its last stage and the tank completes, its history running back as many days
+    /// as a walk of that size takes at the week's average.
+    case videoCrossing = "uitest-video-crossing"
+
+    /// With `videoCrossing` `last`, how many growth lines the walk crosses, the terminal one last:
+    /// `2` has it grow the creature twice, from two stages short of its last. One when absent.
+    case videoCrossings = "uitest-video-crossings"
+
     /// The tank's daily-walk line under the bar left out (`DailyWalkView`'s projection nil, the
     /// app's own state for a stage more than six days out), for a take whose goal it would date
     /// with a weekday. Any value but `NO` turns it on.
     case videoNoProjection = "uitest-video-no-projection"
+
+    /// The tank's top row - the creature's name, the day line and the pills - left undrawn but
+    /// keeping its place, so the creature stays where it always is: the social reel lays its own
+    /// headline there. On a completed tank, its pills and "Tank complete!" header the same way.
+    /// Any value but `NO` turns it on.
+    case videoNoTopRow = "uitest-video-no-top-row"
+
+    /// A completed tank's stats and its "Start a new tank" button left undrawn but keeping their
+    /// place, for the social reel, which ends on the grown creature alone. Any value but `NO`
+    /// turns it on.
+    case videoNoCompletionFooter = "uitest-video-no-completion-footer"
 
     /// The `-<key> <value>` pair to append to `XCUIApplication.launchArguments` (test side).
     public func launchArguments(_ value: String) -> [String] { ["-\(rawValue)", value] }

@@ -12,21 +12,24 @@ import { copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSyn
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { ensureBrowser, getCompositions, openBrowser, renderMedia } from "@remotion/renderer";
-import { capturePlacement } from "../src/devices/geometry.ts";
+import { frameHeight, IPHONE, IPHONE_SCREEN } from "../src/devices/geometry.ts";
 import {
   REEL_ASSET,
   REEL_BEATS,
   REEL_PLAN_CAPTIONS,
+  REEL_PHONE_ZOOM,
   REEL_PLAN_STEPS,
   REEL_COPY_KEYS,
   REEL_DEFAULTS,
   REEL_FPS,
   REEL_FRAMES,
+  REEL_HANDOFF_SECONDS,
   REEL_LAYOUT,
   REEL_SECONDS,
   REEL_SHOT,
+  REEL_STAGE_UPS,
   REEL_SIZE,
-  REEL_STAGE_UP_WINDOW,
+  REEL_ANNOUNCE,
   REEL_TANK_HEADLINES,
   REEL_WALKER,
   REEL_WATER,
@@ -39,7 +42,7 @@ import {
   slug,
 } from "../src/reel.ts";
 import type { RecordedTake, Take } from "../src/takes.ts";
-import type { PixelRect, PixelSize, ReelProps, ReelText, ReelVideo, StageData, StagedClip, TextLine } from "../src/types.ts";
+import type { PixelSize, ReelProps, ReelText, ReelVideo, StageData, StagedClip, TextLine } from "../src/types.ts";
 import { launchVocabulary, takeMarks, videoLocaleFor } from "./app.ts";
 import { creatureSprite } from "./art.ts";
 import { type Catalog, planFor, readCatalog } from "./catalog.ts";
@@ -148,7 +151,6 @@ export function reelCheckProblems(): string[] {
     for (const caption of [...REEL_PLAN_CAPTIONS, ...REEL_TANK_HEADLINES]) {
       if (typeof caption.at !== "number" && !takeMarks().has(caption.at.mark)) problems.push(`the reel: the app writes no "${caption.at.mark}" mark`);
     }
-    if (!takeMarks().has("stepsPanel")) problems.push(`the reel: the app writes no "stepsPanel" mark`);
   } catch (error) {
     if (!(error instanceof StudioError)) throw error;
     problems.push(`the reel: ${error.message}`);
@@ -208,7 +210,9 @@ async function takesFor(locale: string, combination: ReelCombination, takesRoot:
   // as good as missing.
   const usable = (take: Take) => {
     const recording = readTake(takesRoot, locale, take);
-    return recording !== null && recording.take.duration + 0.05 >= take.until.after;
+    if (recording === null) return false;
+    const until = recording.take.marks.find((moment) => moment.mark === take.until.mark);
+    return until !== undefined && recording.take.duration + 0.05 >= until.time + take.until.after;
   };
   const missing = [tank, water].filter((take) => again(take) || !usable(take));
   if (missing.length > 0) {
@@ -254,38 +258,6 @@ export type ResolvedReel = {
   readonly files: readonly ReelFile[];
   readonly notes: readonly string[];
 };
-
-/** Where the take drew its steps panel, in its pixels: every frame it reported, together. */
-function panelRect(recording: Recorded): { rect: PixelRect; pointScale: number } {
-  const frames = recording.take.marks.filter((moment) => moment.mark === "stepsPanel");
-  if (frames.length === 0) {
-    throw new StudioError(`the ${recording.take.take} take carries no "stepsPanel" mark: record it again with a build that writes one (--rerecord)`);
-  }
-  let left = Number.POSITIVE_INFINITY;
-  let top = Number.POSITIVE_INFINITY;
-  let right = Number.NEGATIVE_INFINITY;
-  let bottom = Number.NEGATIVE_INFINITY;
-  let pointScale = 0;
-  for (const moment of frames) {
-    const numbers = (moment.detail ?? "").split(",").map(Number);
-    if (numbers.length !== 6 || numbers.some((value) => !Number.isFinite(value)) || (numbers[4] as number) <= 0) {
-      throw new StudioError(`the ${recording.take.take} take's "stepsPanel" mark carries no frame (${moment.detail ?? "none"})`);
-    }
-    const [x, y, width, height, screenWidth] = numbers as [number, number, number, number, number, number];
-    pointScale = recording.take.size[0] / screenWidth;
-    left = Math.min(left, x);
-    top = Math.min(top, y);
-    right = Math.max(right, x + width);
-    bottom = Math.max(bottom, y + height);
-  }
-  const rect = {
-    x: Math.floor(left * pointScale),
-    y: Math.floor(top * pointScale),
-    width: Math.ceil(right * pointScale) - Math.floor(left * pointScale),
-    height: Math.ceil(bottom * pointScale) - Math.floor(top * pointScale),
-  };
-  return { rect, pointScale };
-}
 
 export async function resolveReel(options: {
   readonly locale: string;
@@ -342,10 +314,7 @@ export async function resolveReel(options: {
   const words: ReelProps["words"] = {
     hook: linesOf("hook", "at most one"),
     answer: linesOf("answer", "at most one"),
-    stepsADay: plain("stepsADay"),
     example: plain("example"),
-    endHeadline: linesOf("endHeadline", "one"),
-    endLine: plain("endLine"),
     tagline: plain("tagline"),
     pill: plain("pill"),
   };
@@ -355,53 +324,32 @@ export async function resolveReel(options: {
   const files: ReelFile[] = [];
   const takeSize = tank.take.size as PixelSize;
   const shotFrom = frameOf(REEL_BEATS.tankIn);
-  const shotFrames = frameOf(REEL_BEATS.endIn) - shotFrom;
+  // On through the hand-off, which fades the phone out over the end card.
+  const shotFrames = frameOf(REEL_BEATS.endIn + REEL_HANDOFF_SECONDS) - shotFrom;
   const anchor = momentOf(tank, REEL_SHOT.from.mark, "the phone's shot");
   const trimBefore = frameOf(anchor.time + (REEL_SHOT.from.offset ?? 0));
   if (trimBefore < 0 || trimBefore + shotFrames > tank.frames) {
     throw new StudioError(`the phone's shot plays frames ${trimBefore} to ${trimBefore + shotFrames - 1} of the ${tank.take.take} take, which has ${tank.frames}`);
   }
   const reelFrameOf = (takeSeconds: number) => shotFrom + frameOf(takeSeconds) - trimBefore;
-  const stageUp = momentOf(tank, "stageUp", "the stage-up");
-  const stageUpAt = reelFrameOf(stageUp.time) / REEL_FPS;
-  if (stageUpAt < REEL_STAGE_UP_WINDOW[0] || stageUpAt > REEL_STAGE_UP_WINDOW[1]) {
-    throw new StudioError(
-      `the ${tank.take.take} take's stage-up lands at ${stageUpAt.toFixed(2)} s of the reel, outside ${REEL_STAGE_UP_WINDOW.join(" to ")} s`,
-    );
+  // The stage-ups, in order: the last is the stage the end card's creature is drawn at.
+  const stageUps = tank.take.marks.filter((moment) => moment.mark === "stageUp");
+  if (stageUps.length !== REEL_STAGE_UPS) {
+    throw new StudioError(`the ${tank.take.take} take has ${stageUps.length} "stageUp" marks, where the reel shows ${REEL_STAGE_UPS}`);
   }
+  const stageUp = stageUps[stageUps.length - 1] as (typeof stageUps)[number];
   const shotClip = `reel/${locale}/${tank.take.take}.mp4`;
   files.push({ public: shotClip, source: tank.file, cut: { from: trimBefore, frames: shotFrames, kind: "clip" } });
   const shot: StagedClip = { name: "tank", video: shotClip, videoSize: takeSize, from: shotFrom, durationInFrames: shotFrames, trimBefore: 0, fadeInFrames: 0 };
 
-  // The phone and the close-up. The close-up is the panel at `panelZoom` of the phone's own
-  // drawing of it, its bottom edge where the layout puts it, centred across on the panel. It has
-  // to cover the panel, not be centred on it: the phone stands as high as its headlines leave
-  // room for, as long as its panel stays inside the close-up.
+  // The phone, centred on the frame, never above the highest it may stand.
   const phoneWidth = REEL_LAYOUT.phoneWidth;
-  const placement = capturePlacement("iphone", phoneWidth, takeSize);
-  const { rect: crop, pointScale } = panelRect(tank);
-  const zoomScale = placement.scale * REEL_LAYOUT.panelZoom;
-  if (zoomScale > 1) throw new StudioError(`the close-up would draw the panel at ${zoomScale.toFixed(2)} of its own pixels; at most 1`);
-  const closeBottom = HEIGHT - REEL_LAYOUT.panelBottomOverWidth * WIDTH;
-  const closeHeight = crop.height * zoomScale;
-  const closeWidth = crop.width * zoomScale;
-  const closeTop = closeBottom - closeHeight;
-  const panelHeight = crop.height * placement.scale;
   const phoneLeft = (WIDTH - phoneWidth) / 2;
-  // The phone's top that puts its panel at a given top on the canvas.
-  const phoneTopFor = (panelTop: number) => panelTop - placement.top - crop.y * placement.scale;
-  const highest = phoneTopFor(closeTop);
-  const lowest = phoneTopFor(closeBottom - panelHeight);
-  const phoneTop = Math.min(lowest, Math.max(highest, REEL_LAYOUT.tankHeadlineBottom + REEL_LAYOUT.phoneGap));
-  if (phoneTop < REEL_LAYOUT.tankHeadlineBottom) {
-    throw new StudioError(`the phone would stand at ${Math.round(phoneTop)} px, over the headline's band, which ends at ${REEL_LAYOUT.tankHeadlineBottom}`);
-  }
-  const panelCenterX = phoneLeft + placement.left + (crop.x + crop.width / 2) * placement.scale;
-  const panelCenterY = phoneTop + placement.top + (crop.y + crop.height / 2) * placement.scale;
-  const closeLeft = panelCenterX - closeWidth / 2;
-  if (closeWidth <= phoneWidth) notes.push(`the close-up is ${Math.round(closeWidth)} px wide, no wider than the ${phoneWidth} px phone`);
-  if (closeLeft < 0 || closeLeft + closeWidth > WIDTH) throw new StudioError(`the close-up is ${Math.round(closeWidth)} px wide, wider than the frame allows`);
-  if (closeBottom > REEL_LAYOUT.bottomZoneTop) notes.push(`the close-up's bottom, ${Math.round(closeBottom)} px, dips into Instagram's caption zone`);
+  const phoneTop = Math.max(REEL_LAYOUT.phoneTopMin, (HEIGHT - frameHeight("iphone", phoneWidth)) / 2);
+  // The phone's screen on the canvas, and the scale that makes it the frame (`REEL_PHONE_ZOOM`).
+  const screenLeft = phoneLeft + (IPHONE_SCREEN.left / IPHONE.width) * phoneWidth;
+  const screenTop = phoneTop + (IPHONE_SCREEN.top / IPHONE.height) * frameHeight("iphone", phoneWidth);
+  const zoomScale = (WIDTH + 2 * REEL_PHONE_ZOOM.overscan) / ((IPHONE_SCREEN.width / IPHONE.width) * phoneWidth);
 
   // The captions: the plan's at its beat, the phone's headlines at the take's marks. Each
   // shows until the next in its group, the last until its group's beat ends.
@@ -415,10 +363,24 @@ export async function resolveReel(options: {
     });
   };
   const captions = resolveGroup(REEL_PLAN_CAPTIONS, frameOf(REEL_BEATS.tankIn), "at most one");
-  const headlines = resolveGroup(REEL_TANK_HEADLINES, frameOf(REEL_BEATS.endIn), "at most one");
-  if ((headlines[1]?.from ?? 0) < (headlines[0]?.from ?? 0) + frameOf(0.5)) {
-    throw new StudioError("the phone's second headline comes in under half a second after its first: the stage-up lands too early in the take");
-  }
+  const headlines = resolveGroup(REEL_TANK_HEADLINES, frameOf(REEL_BEATS.endIn + REEL_HANDOFF_SECONDS), "at most one");
+  // Each headline that announces moments has to be up a little before the first, and still up when the last lands.
+  REEL_TANK_HEADLINES.forEach((caption, index) => {
+    if (caption.shows === undefined) return;
+    const text = headlines[index] as ReelText;
+    const moments = tank.take.marks.filter((moment) => moment.mark === caption.shows);
+    if (moments.length === 0) throw new StudioError(`the ${tank.take.take} take has no "${caption.shows}" mark for "${caption.copy}"`);
+    const earliest = text.from + frameOf(caption.announce ?? REEL_ANNOUNCE);
+    for (const moment of moments) {
+      const at = reelFrameOf(moment.time);
+      if (at < earliest || at >= text.to) {
+        throw new StudioError(
+          `the ${tank.take.take} take's "${caption.shows}" lands at ${(at / REEL_FPS).toFixed(2)} s of the reel, outside its headline ` +
+            `"${caption.copy}" (${(earliest / REEL_FPS).toFixed(2)} to ${(text.to / REEL_FPS).toFixed(2)} s)`,
+        );
+      }
+    }
+  });
   if (problems.length > 0) throw new StudioError(problems.join("\n"));
 
   // The water: the reel's length of it from its start, and its last second crossfaded into the second
@@ -442,8 +404,9 @@ export async function resolveReel(options: {
   const sprite = creatureSprite(combination.creature, stageUp.detail);
   const spriteImage = `art/${path.basename(sprite.file)}`;
   files.push({ public: spriteImage, source: sprite.file });
-  if (REEL_LAYOUT.endCreatureWidth > sprite.size[0]) {
-    throw new StudioError(`the ${combination.creature}-${stageUp.detail} sprite is ${sprite.size[0]} px wide, drawn at ${REEL_LAYOUT.endCreatureWidth}: larger than its own pixels`);
+  const widest = Math.max(REEL_LAYOUT.endCreatureWidth, REEL_LAYOUT.endCreatureFromWidth);
+  if (widest > sprite.size[0]) {
+    throw new StudioError(`the ${combination.creature}-${stageUp.detail} sprite is ${sprite.size[0]} px wide, drawn at ${widest}: larger than its own pixels`);
   }
 
   // Apple's badge, unmodified, for the language.
@@ -489,17 +452,20 @@ export async function resolveReel(options: {
       headlines,
       beats,
       water: waterClips,
-      phone: { left: phoneLeft, top: phoneTop, width: phoneWidth },
-      shot,
-      panel: {
-        crop,
-        cornerRadius: 20 * pointScale,
-        left: closeLeft,
-        top: closeTop,
-        scale: zoomScale,
-        originX: panelCenterX - closeLeft,
-        originY: panelCenterY - closeTop,
+      phone: {
+        left: phoneLeft,
+        top: phoneTop,
+        width: phoneWidth,
+        // The push-in under the first headline, held to the end of the shot: the screen fills the frame.
+        zoom: {
+          scale: zoomScale,
+          pushes: [{ from: frameOf(REEL_BEATS.tankIn), inFrames: frameOf(REEL_PHONE_ZOOM.inSeconds), outFrom: null, outFrames: 0 }],
+          // The fixed point of a scale by `zoomScale` that carries the screen's top left to the frame's.
+          originX: (zoomScale * screenLeft - (0 - REEL_PHONE_ZOOM.overscan)) / (zoomScale - 1),
+          originY: (zoomScale * screenTop - REEL_PHONE_ZOOM.screenTop) / (zoomScale - 1),
+        },
       },
+      shot,
       creature: { sprite: spriteImage, spriteSize: sprite.size },
       badge,
     },

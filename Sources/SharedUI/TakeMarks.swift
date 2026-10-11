@@ -57,6 +57,10 @@ public enum TakeMark: String, Sendable {
     /// laid over it, so the studio cuts it from where the app says it is rather than from a
     /// capture whose words, and so whose height, can differ. Carries where (`TakeViewFrame`).
     case stepsPanel
+
+    /// The tank's steps bar alone - "Steps", the bar and its count - on screen, and again each time
+    /// it moves or changes size: the social reel's close-up of it. Carries where (`TakeViewFrame`).
+    case stepsBar
 }
 
 /// Where a view is drawn, as a mark's detail: `x,y,w,h,screenW,screenH`, its frame and the

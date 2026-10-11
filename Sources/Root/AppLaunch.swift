@@ -838,7 +838,9 @@ public enum AppLaunch {
                 budget: stepsBudget,
                 segments: segments,
                 weekAverage: UITestLaunchValue.videoWeekAverage.stringValue.flatMap(Int.init),
-                todaySteps: UITestLaunchValue.videoTodaySteps.stringValue.flatMap(Int.init)
+                todaySteps: UITestLaunchValue.videoTodaySteps.stringValue.flatMap(Int.init),
+                crossesLastLine: UITestLaunchValue.videoCrossing.stringValue == "last",
+                crossings: UITestLaunchValue.videoCrossings.stringValue.flatMap(Int.init) ?? 1
             )
             seededSteps = walk.tankBefore
             climbTarget = walk.tankAfter
@@ -854,10 +856,10 @@ public enum AppLaunch {
         //
         // `steps-goal` is Day 3, the day Bubbles' walk reaches 20,000 steps, from half past eight
         // two days ago, as the screenshots' tank started: its first day is a short one.
-        let startedAt = goalWalk == nil
-            ? cal.date(byAdding: .day, value: -4, to: now) ?? now
-            : cal.date(byAdding: .day, value: -2, to: now)
+        let startedAt = goalWalk.map { walk in
+            cal.date(byAdding: .day, value: -walk.daysBefore, to: now)
                 .flatMap { cal.date(bySettingHour: 8, minute: 30, second: 0, of: $0) } ?? now
+        } ?? cal.date(byAdding: .day, value: -4, to: now) ?? now
         let tank = Tank(
             startedAt: startedAt,
             tankStartStepsSnapshot: 0,
@@ -960,11 +962,25 @@ public enum AppLaunch {
         /// The week before today's average, when the launch names one (`videoWeekAverage`).
         let weekAverage: Int?
 
-        init(budget: Int, segments: Int, weekAverage: Int? = nil, todaySteps: Int? = nil) {
+        /// The whole days the tank ran before today, so its walk comes to `tankBefore` at about
+        /// the week's average a day: two for the shot's own walk, more for a tank at its end.
+        var daysBefore: Int {
+            guard let weekAverage, weekAverage > 0 else { return 2 }
+            let tankDays = tankBefore - todayBefore
+            let week = 7 * weekAverage
+            if tankDays >= week {
+                return 7 + Int((Double(tankDays - week) / Double(weekAverage)).rounded(.up))
+            }
+            return min(6, max(2, Int((Double(tankDays) / Double(weekAverage)).rounded(.up))))
+        }
+
+        init(budget: Int, segments: Int, weekAverage: Int? = nil, todaySteps: Int? = nil, crossesLastLine: Bool = false, crossings: Int = 1) {
             func line(_ k: Int) -> Int { (k * budget + segments - 1) / segments }
             // The second growth line, or the first on a ladder with no second short of the
-            // terminal one, which would complete the tank.
-            let crossing = min(2, max(1, segments - 1))
+            // terminal one, which would complete the tank. Or the terminal one itself, which grows
+            // the creature into its last stage and completes the tank (`videoCrossing`), for a
+            // walk sized to a named week only.
+            let crossing = crossesLastLine && weekAverage != nil ? segments : min(2, max(1, segments - 1))
             let atLine = MockHealthKitService.climbProgress(atTimeFraction: 0.3)
             let atGoal = MockHealthKitService.climbProgress(atTimeFraction: 5.0 / 6.0)
             if let weekAverage {
@@ -972,6 +988,19 @@ public enum AppLaunch {
                 // sixths of the climb from where today stands.
                 let goal = DailyWalkGoal.steps(forAverage: weekAverage)
                 let todayBefore = min(max(todaySteps ?? goal / 6, 0), goal - 1)
+                // Across several lines to the terminal one (`videoCrossings`): the first at three
+                // tenths of the climb and the terminal one at its end, so the walk is sized to the
+                // lines rather than to the goal, which it passes on the way.
+                let lines = crossesLastLine ? min(max(crossings, 1), segments) : 1
+                if lines > 1 {
+                    let climb = Int((Double(line(segments) - line(segments - lines + 1)) / (1 - atLine)).rounded(.up))
+                    self.climb = climb
+                    self.tankBefore = line(segments) - climb
+                    self.goal = goal
+                    self.todayBefore = todayBefore
+                    self.weekAverage = weekAverage
+                    return
+                }
                 let climb = Int((Double(goal - todayBefore) / atGoal).rounded(.up))
                 self.climb = climb
                 self.tankBefore = line(crossing) - Int((atLine * Double(climb)).rounded())
@@ -1007,14 +1036,44 @@ public enum AppLaunch {
                 return calendar.date(bySettingHour: 20, minute: 0, second: 0, of: day) ?? day
             }
             let tankDays = tankBefore - todayBefore
-            let firstDay = tankDays * 43 / 100
-            let earlier = 7 * (weekAverage ?? (goal - DailyWalkGoal.stretchSteps)) - tankDays
             // Around their average, as a real week is: the shape sums to nothing, and the last day
             // takes the remainder.
+            func spread(_ total: Int, over count: Int, shape: [Int]) -> [Int] {
+                guard count > 0 else { return [] }
+                var days = (0..<count).map { total / count + shape[$0 % shape.count] }
+                days[count - 1] += total - days.reduce(0, +)
+                return days
+            }
+            var walks: [(date: Date, count: Int)] = []
+            if let weekAverage {
+                // A tank as old as its walk at about the week's average: the seven days before today
+                // average exactly that, and any older tank days, or the days before the tank in
+                // the week, take the rest.
+                let days = daysBefore
+                let week = 7 * weekAverage
+                let shape = [350, -470, 200, 610, -690, 120, -120]
+                if days >= 7 {
+                    let older = spread(tankDays - week, over: days - 7, shape: [0])
+                    for (index, count) in older.enumerated() { walks.append((date: evening(daysAgo: days - index), count: count)) }
+                    for (index, count) in spread(week, over: 7, shape: shape).enumerated() {
+                        walks.append((date: evening(daysAgo: 7 - index), count: count))
+                    }
+                } else {
+                    let before = spread(week - tankDays, over: 7 - days, shape: [0])
+                    for (index, count) in before.enumerated() { walks.append((date: evening(daysAgo: 7 - index), count: count)) }
+                    for (index, count) in spread(tankDays, over: days, shape: shape).enumerated() {
+                        walks.append((date: evening(daysAgo: days - index), count: count))
+                    }
+                }
+                walks.append((date: now, count: todayBefore))
+                return walks
+            }
+            let firstDay = tankDays * 43 / 100
+            let earlier = 7 * (goal - DailyWalkGoal.stretchSteps) - tankDays
             let shape = [350, -470, 200, 610, -690]
             var earlierDays = shape.map { earlier / shape.count + $0 }
             earlierDays[earlierDays.count - 1] += earlier - earlierDays.reduce(0, +)
-            var walks = earlierDays.enumerated().map { index, steps in
+            walks = earlierDays.enumerated().map { index, steps in
                 (date: evening(daysAgo: 7 - index), count: steps)
             }
             walks.append((date: evening(daysAgo: 2), count: firstDay))

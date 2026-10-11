@@ -443,7 +443,7 @@ async function recordTake(job: TakeJob): Promise<string> {
     // The marks against the picture: a take whose clap came down late on screen has every mark
     // the same few frames after its moment, which no gap shows.
     let offset: number | string | null = null;
-    if (dayLine !== null) {
+    if (dayLine !== null && take.checksDayLine !== false) {
       offset = markOffset(pending, moments, dayLineBand(dayLine, [info.width, info.height]));
       if (offset !== null && (typeof offset === "string" || Math.abs(offset) > MARK_TOLERANCE)) {
         const what =

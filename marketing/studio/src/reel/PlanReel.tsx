@@ -1,6 +1,6 @@
 // The plan reel: the live water behind it all under the static ad's navy, the hook's
-// number stepping calmly up the plan over its bars, the gold iPhone playing the take with its steps panel
-// lifted out as a close-up, and the end card with Apple's badge. Every number and moment is
+// number stepping calmly up the plan over its bars, the gold iPhone pushed in and playing the take,
+// and the end card with Apple's badge. Every number and moment is
 // resolved by the command line (cli/reel.ts); this only draws them. Everything is mounted for the
 // whole reel and shown by opacity, so each fitted line measures itself once.
 
@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useDelayRender } from "remotion";
 import { capturePlacement, frameHeight, IPHONE, IPHONE_SCREEN } from "../devices/geometry";
 import bezel from "../devices/iphone-bezel.png";
-import { REEL_COLORS, REEL_FPS, REEL_FRAMES, REEL_LAYOUT, REEL_SCRIM, REEL_SIZE } from "../reel";
+import { REEL_COLORS, REEL_FPS, REEL_HANDOFF_SECONDS, REEL_FRAMES, REEL_LAYOUT, REEL_SCRIM, REEL_SIZE } from "../reel";
 import type { ReelProps, ReelText, StagedClip, TextLine } from "../types";
 import { displayLine, FONT_STACK, Runs } from "../typography";
 
@@ -26,6 +26,8 @@ const STEP_FRAMES = 24;
 const BAR_FRAMES = 20;
 /** Every other fade: about 0.4 s, slow enough never to read as a jolt. */
 const FADE = 12;
+/** The hand-off from the phone to the end card, in frames. */
+const HANDOFF = Math.round(REEL_HANDOFF_SECONDS * REEL_FPS);
 
 /** 0 to 1 over `[from, from + frames]`, eased. */
 const ramp = (frame: number, from: number, frames: number, easing = out) => interpolate(frame, [from, from + frames], [0, 1], { ...clamp, easing });
@@ -105,8 +107,9 @@ const Captions: React.FC<{
 }> = ({ texts, frame, top, height, fontSize, maxWidth, align, left }) => (
   <>
     {texts.map((text) => {
+      // In over its first FADE frames and out over its last, so one leaves before the next arrives.
+      const pop = ramp(frame, text.from, FADE) * (1 - ramp(frame, text.to - FADE, FADE));
       const shown = frame >= text.from && frame < text.to;
-      const pop = ramp(frame, text.from, 6);
       return (
         <div
           key={text.id}
@@ -120,7 +123,7 @@ const Captions: React.FC<{
             flexDirection: "column",
             justifyContent: align === "center" ? "center" : "flex-start",
             opacity: shown ? pop : 0,
-            transform: `translateY(${(1 - pop) * 18}px)`,
+            transform: `translateY(${frame < text.from + FADE ? (1 - pop) * 14 : 0}px)`,
           }}
         >
           <FitLines lines={text.lines} fontSize={fontSize} maxWidth={maxWidth} highlight={C.gold} align={align} />
@@ -131,7 +134,7 @@ const Captions: React.FC<{
 );
 
 export const PlanReel: React.FC<ReelProps> = (props) => {
-  const { locale, words, start, unknown, weeks, target, planSteps, captions, headlines, beats, water, phone, shot, panel, creature, badge } = props;
+  const { locale, words, start, unknown, weeks, target, planSteps, captions, headlines, beats, water, phone, shot, creature, badge } = props;
   const frame = useCurrentFrame();
   const b = (name: string) => beats[name] as number;
   const planIn = b("planIn");
@@ -146,7 +149,7 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
       ? REEL_SCRIM.text
       : frame < endIn
         ? interpolate(frame, [tankIn - 6, tankIn + 4], [REEL_SCRIM.text, REEL_SCRIM.phone], clamp)
-        : interpolate(frame, [endIn, endIn + 8], [REEL_SCRIM.phone, REEL_SCRIM.text], clamp);
+        : interpolate(frame, [endIn, endIn + HANDOFF], [REEL_SCRIM.phone, REEL_SCRIM.text], { ...clamp, easing: inOut });
 
   // The hook, calmly and one thing at a time: the question over "?,???", then the example rising
   // in under it, then the question leaving before the answer comes in where it was.
@@ -173,8 +176,6 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
   const previous = current > 0 ? numberSteps[current - 1] : undefined;
   const change = ramp(frame, step.frame, STEP_FRAMES, inOut);
   const goalStep = planSteps[planSteps.length - 1] as ReelProps["planSteps"][number];
-  // Green once 8,000 has risen in, not while the number before it is still leaving.
-  const atGoal = frame >= goalStep.frame + STEP_FRAMES / 2 && frame < loopBack;
   const planOpacity = ramp(frame, planIn, 8) * (1 - ramp(frame, tankIn - 6, 6));
   const chartWidth = L.chartRight - L.chartLeft;
   const chartHeight = L.chartBottom - L.chartTop;
@@ -204,26 +205,35 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
   });
 
   // The phone's shot.
-  const tankOpacity = ramp(frame, tankIn, 6) * (1 - ramp(frame, endIn - 4, 4));
+  // Out over the hand-off, under the end card's creature, which takes the tank's creature's place.
+  // Gone in the first half, while the end card's creature still covers the tank's own, so no ghost of it shows.
+  const tankOpacity = ramp(frame, tankIn, 6) * (1 - ramp(frame, endIn, HANDOFF / 2, inOut));
   const phoneHeight = frameHeight("iphone", phone.width);
   const placement = capturePlacement("iphone", phone.width, shot.videoSize);
   const screen = { left: (IPHONE_SCREEN.left / IPHONE.width) * phone.width, top: (IPHONE_SCREEN.top / IPHONE.height) * phoneHeight };
-  const lift = ramp(frame, tankIn + 6, 10, inOut);
-  const closeScale = interpolate(lift, [0, 1], [1 / REEL_LAYOUT.panelZoom, 1]);
+  // The phone pushes in toward the creature, and stays there.
+  const zoom = phone.zoom;
+  const pushedIn = Math.max(
+    0,
+    ...zoom.pushes.map((push) => ramp(frame, push.from, push.inFrames, inOut) * (push.outFrom === null ? 1 : 1 - ramp(frame, push.outFrom, push.outFrames, inOut))),
+  );
+  const phoneScale = 1 + (zoom.scale - 1) * pushedIn;
 
-  // The end card and the outro.
-  const endOpacity = ramp(frame, endIn, 6);
-  const swim = ramp(frame, endIn, 18);
-  // The end card's words clear before the outro comes in, so the two never overlap.
-  const wordsOut = ramp(frame, outro, 5);
-  const toOutro = ramp(frame, outro + 5, 10, inOut);
-  const leaving = ramp(frame, loopBack, 8);
-  const creatureWidth = interpolate(toOutro, [0, 1], [L.endCreatureWidth, 360]);
+  // The end card: the creature appears where the phone draws it and glides up to its place as the
+  // phone fades out under it, and the pill, the name and the badge come in under it.
+  const endOpacity = ramp(frame, endIn, 8);
+  const glide = ramp(frame, endIn, HANDOFF, inOut);
+  // The words once the phone has gone and the creature has nearly reached its place.
+  const toOutro = ramp(frame, outro + HANDOFF - 6, FADE * 1.5, inOut);
+  const leaving = ramp(frame, loopBack, FADE);
+  const creatureWidth = interpolate(glide, [0, 1], [L.endCreatureFromWidth, L.endCreatureWidth]);
   const creatureHeight = (creatureWidth * creature.spriteSize[1]) / creature.spriteSize[0];
-  const creatureY = interpolate(toOutro, [0, 1], [L.endCreatureY, 560]) + 12 * Math.sin((2 * Math.PI * frame) / (1.6 * REEL_FPS));
-  const creatureX = interpolate(swim, [0, 1], [-L.endCreatureWidth, WIDTH / 2]);
-  const endWordsOpacity = endOpacity * (1 - wordsOut);
+  const creatureY = interpolate(glide, [0, 1], [L.endCreatureFromY, L.endCreatureY]) + 12 * glide * Math.sin((2 * Math.PI * frame) / (1.6 * REEL_FPS));
+  const creatureX = WIDTH / 2;
   const outroOpacity = toOutro * (1 - leaving);
+  // The phone's screen, in canvas pixels, which its headlines are laid out on.
+  const screenWidth = (IPHONE_SCREEN.width / IPHONE.width) * phone.width;
+  const screenHeight = (IPHONE_SCREEN.height / IPHONE.height) * frameHeight("iphone", phone.width);
   // The pill grows back toward the hook's number as the loop comes round.
   const back = ramp(frame, loopBack, REEL_FRAMES - loopBack, inOut);
   const pillScale = interpolate(back, [0, 1], [1, 2.2]);
@@ -253,8 +263,7 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
         </div>
       </div>
       <div style={{ position: "absolute", left: 0, width: WIDTH, top: L.hookNumberY + 170, textAlign: "center", opacity: answerIn * (frame < tankIn - 6 ? 1 : 1 - ramp(frame, tankIn - 6, 6)) * (frame < loopBack ? 1 : 0) }}>
-        <div style={{ fontSize: 56, fontWeight: 800, color: atGoal ? C.green : C.white }}>{words.stepsADay}</div>
-        <div style={{ position: "relative", fontSize: 40, fontWeight: 700, marginTop: 14, height: 48 }}>
+        <div style={{ position: "relative", fontSize: 40, fontWeight: 700, height: 48 }}>
           {frame < planIn ? (
             <span style={{ color: C.soft, opacity: answerOut }}>{words.example}</span>
           ) : (
@@ -334,19 +343,20 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
           </>
         )}
       </div>
-      {/* The phone's shot: its headlines, the phone playing the take, and the panel lifted out of it. */}
+      {/* The phone's shot: the phone playing the take, its headlines on its screen. */}
       <div style={{ position: "absolute", inset: 0, opacity: tankOpacity }}>
-        <Captions
-          texts={headlines}
-          frame={frame}
-          top={L.tankHeadlineTop}
-          height={L.tankHeadlineBottom - L.tankHeadlineTop}
-          fontSize={L.tankHeadlineSize}
-          maxWidth={WIDTH - 2 * L.margin}
-          align="center"
-          left={L.margin}
-        />
-        <div style={{ position: "absolute", left: phone.left, top: phone.top, width: phone.width, height: phoneHeight, filter: "drop-shadow(0 30px 60px rgba(0, 0, 0, 0.35))" }}>
+        <div
+          style={{
+            position: "absolute",
+            left: phone.left,
+            top: phone.top,
+            width: phone.width,
+            height: phoneHeight,
+            filter: "drop-shadow(0 30px 60px rgba(0, 0, 0, 0.35))",
+            transform: `scale(${phoneScale})`,
+            transformOrigin: `${zoom.originX - phone.left}px ${zoom.originY - phone.top}px`,
+          }}
+        >
           <Img src={bezel} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
           <div
             style={{
@@ -372,39 +382,22 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
                 }}
               />
             </Sequence>
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: panel.left,
-            top: panel.top,
-            width: panel.crop.width * panel.scale,
-            height: panel.crop.height * panel.scale,
-            overflow: "hidden",
-            borderRadius: panel.cornerRadius * panel.scale,
-            transform: `scale(${closeScale})`,
-            transformOrigin: `${panel.originX}px ${panel.originY}px`,
-            boxShadow: `0 ${30 * lift}px ${60 * lift}px rgba(0, 0, 0, ${0.55 * lift})`,
-          }}
-        >
-          <Sequence from={shot.from} durationInFrames={shot.durationInFrames} name="close-up" layout="none">
-            <Clip
-              clip={shot}
-              style={{
-                position: "absolute",
-                left: -panel.crop.x * panel.scale,
-                top: -panel.crop.y * panel.scale,
-                width: shot.videoSize[0] * panel.scale,
-                height: shot.videoSize[1] * panel.scale,
-                maxWidth: "none",
-              }}
+            {/* The headlines, on the screen in the water above the creature, clear of the app's top row. */}
+            <Captions
+              texts={headlines}
+              frame={frame}
+              top={L.tankHeadlineTop * screenHeight}
+              height={L.tankHeadlineHeight * screenHeight}
+              fontSize={L.tankHeadlineSize}
+              maxWidth={screenWidth - 48}
+              align="center"
+              left={24}
             />
-          </Sequence>
+          </div>
         </div>
       </div>
 
-      {/* The end card: the creature swims in, the line, then the outro with the badge. */}
+      {/* The end card: the creature glides up from the phone's over the pill, the name and the badge. */}
       <div style={{ position: "absolute", inset: 0, opacity: endOpacity * (frame >= endIn ? 1 : 0) }}>
         <Img
           src={staticFile(creature.sprite)}
@@ -418,18 +411,14 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
             filter: "drop-shadow(0 20px 40px rgba(0, 0, 0, 0.35))",
           }}
         />
-        <div style={{ position: "absolute", left: (WIDTH - L.centredWidth) / 2, width: L.centredWidth, top: L.endHeadlineTop, opacity: endWordsOpacity }}>
-          <FitLines lines={words.endHeadline} fontSize={L.endHeadlineSize} maxWidth={L.centredWidth} highlight={C.gold} />
-          <div style={{ marginTop: 34 }}>
-            <FitLines lines={plainLine(words.endLine)} fontSize={L.endLineSize} maxWidth={L.centredWidth} highlight={C.gold} color={C.soft} />
-          </div>
-        </div>
         <div style={{ position: "absolute", left: (WIDTH - L.centredWidth) / 2, width: L.centredWidth, top: L.outroTop + 150, opacity: outroOpacity, textAlign: "center" }}>
           <div style={{ fontSize: 120, fontWeight: 900, letterSpacing: "-0.03em", lineHeight: 1, textShadow: SHADOW }}>Pixfin</div>
           <div style={{ marginTop: 24 }}>
-            <FitLines lines={plainLine(words.tagline)} fontSize={40} maxWidth={L.centredWidth} highlight={C.gold} color={C.soft} />
+            {/* In the reel's gold, as every highlight before it. */}
+            <FitLines lines={plainLine(words.tagline)} fontSize={40} maxWidth={L.centredWidth} highlight={C.gold} color={C.gold} />
           </div>
-          <div style={{ marginTop: 40, display: "flex", justifyContent: "center" }}>
+          {/* Low on the frame, just clear of Instagram's caption zone, apart from the words above it. */}
+          <div style={{ position: "absolute", left: 0, width: "100%", top: L.badgeTop - (L.outroTop + 150), display: "flex", justifyContent: "center" }}>
             {badge === null ? (
               <div
                 style={{

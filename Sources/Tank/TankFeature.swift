@@ -3959,7 +3959,19 @@ struct ActiveTankScreenContent<Scene: View>: View {
         // dark at the bottom on EVERY journey, so the bottom bars stay white
         // (their default) - a single scene-wide color can't serve both ends.
         .sceneOverlayBackdrop(journeyID: tank.journeyID)
+        #if DEBUG
+        // A take whose headline goes where this row is draws it nowhere, keeping its place so
+        // the creature stays where it always is (`UITestLaunchValue.videoNoTopRow`).
+        .opacity(Self.hidesTopRowForTake ? 0 : 1)
+        #endif
     }
+
+    #if DEBUG
+    /// Computed: the view is generic, which allows no static stored property.
+    private static var hidesTopRowForTake: Bool {
+        UITestLaunchValue.videoNoTopRow.isOn && UITestLaunchArgument.uiTestRun.isEnabled
+    }
+    #endif
 
     /// The resubscribe banner, while a subscription that will not renew is still running.
     @ViewBuilder
@@ -4201,6 +4213,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // Set here rather than inside the bar, which lives in SharedUI because
             // onboarding's meet page draws it too - that copy is not the tank's.
             .accessibilityIdentifier(AccessibilityID.Tank.stepsBar)
+            #if DEBUG
+            // Where the social reel cuts its close-up of the bar from.
+            .takeFrameMark(.stepsBar)
+            #endif
             // Directly under the bar it explains, inside the same glass panel -
             // the pinned `0 / N` is the thing that needs the sentence, so the
             // sentence belongs against it rather than somewhere else on screen.
@@ -4406,6 +4422,11 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 header
             }
             .sceneOverlayBackdrop(journeyID: tank.journeyID)
+            #if DEBUG
+            // A take whose headline goes where this chrome is draws it nowhere, keeping its place
+            // (`UITestLaunchValue.videoNoTopRow`), as the active screen does with its top row.
+            .opacity(UITestLaunchValue.videoNoTopRow.isOn && UITestLaunchArgument.uiTestRun.isEnabled ? 0 : 1)
+            #endif
             Spacer(minLength: 8)
             // Above the stats and the "Start a new tank" button, leaving the celebration's header
             // to itself: starting the next tank is what a subscription that runs out would stop.
@@ -4415,8 +4436,15 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 }
                 .onAppear { store.send(.resubscribeBannerAppeared) }
             }
-            statsGrid
-            actions
+            VStack(spacing: 16) {
+                statsGrid
+                actions
+            }
+            #if DEBUG
+            // A take that ends on the grown creature alone draws these nowhere, keeping their place
+            // (`UITestLaunchValue.videoNoCompletionFooter`).
+            .opacity(UITestLaunchValue.videoNoCompletionFooter.isOn && UITestLaunchArgument.uiTestRun.isEnabled ? 0 : 1)
+            #endif
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
