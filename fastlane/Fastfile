@@ -683,8 +683,9 @@ platform :ios do
         else
           "A frame was renamed or dropped, or a page shows a locale whose screenshots aren't made. Point " \
           "the pages at files that exist - a tour frame's `img` or a locale's `screenshotsFrom` in " \
-          "tools/pixfin/content.json, or the hero's pair in tools/pixfin/build-pages.mjs - rebuild them " \
-          "with `node tools/pixfin/build-pages.mjs`, commit that, and re-run this lane."
+          "tools/pixfin/content.json, or a guide figure's `img` in tools/pixfin/guides.json - rebuild them " \
+          "with `node tools/pixfin/build-pages.mjs`, commit that, and re-run this lane. (The social cards' " \
+          "pair is `heroShots` in tools/pixfin/content.mjs; re-run build-cards.mjs if a frame it names moved.)"
         end
       UI.user_error!(
         "The committed landing pages in #{web_repo} reference screenshots that no longer exist: " \
@@ -1412,9 +1413,12 @@ end
 # the working tree with `committed: false`.
 #
 # Read out of the generated pages rather than content.json, because the pages are what
-# ship - and they carry two the page builder names itself (the hero's 01_walk and
-# 02_collect) that content.json never lists, and a page showing another locale's
-# screenshots (its `screenshotsFrom`) names that locale's folder, which only the page says.
+# ship - and they carry ones content.json never lists (a guide's figure, from
+# tools/pixfin/guides.json), and a page showing another locale's screenshots (its
+# `screenshotsFrom`) names that locale's folder, which only the page says.
+#
+# Every page under public/apps/pixfin, at any depth: the nine landing pages sit at most
+# one folder down, but the guides sit at guides/<slug>/index.html and show screenshots too.
 #
 # Committed pages are what web_screenshots checks, because it commits only images. Its
 # commit deletes a retired WebP, so it is only safe to make once the pages that reference
@@ -1433,12 +1437,11 @@ def landing_page_screenshot_references(web_repo, committed: true)
       end
       git.call("ls-tree", "-r", "--name-only", "HEAD", "--", "public/apps/pixfin")
          .lines.map(&:strip)
-         .select { |path| path.match?(%r{\Apublic/apps/pixfin/(?:[^/]+/)?index\.html\z}) }
+         .select { |path| path.match?(%r{\Apublic/apps/pixfin/(?:[^/]+/)*index\.html\z}) }
          .map { |path| git.call("show", "HEAD:#{path}") }
     else
       pixfin = File.join(web_repo, "public", "apps", "pixfin")
-      [File.join(pixfin, "index.html"), *Dir[File.join(pixfin, "*", "index.html")]]
-        .select { |path| File.exist?(path) }
+      Dir[File.join(pixfin, "**", "index.html")]
         .map { |path| File.read(path, encoding: "UTF-8") }
     end
 
@@ -1746,7 +1749,7 @@ end
 # Increment CURRENT_PROJECT_VERSION in the xcconfig at `path` and return the new
 # value.
 def bump_build_number!(path)
-  contents = File.read(path)
+  contents = File.read(path, encoding: "UTF-8")
 
   match = contents.match(/^CURRENT_PROJECT_VERSION\s*=\s*(\d+)/)
   UI.user_error!("CURRENT_PROJECT_VERSION not found in #{path}") unless match
@@ -1929,7 +1932,7 @@ end
 # binary actually declares, with nothing to keep in sync by hand. `bump_build_number!`
 # writes CURRENT_PROJECT_VERSION in the same file; this only reads, so they never contend.
 def marketing_version!(path)
-  match = File.read(path).match(/^MARKETING_VERSION\s*=\s*([0-9][0-9.]*)/)
+  match = File.read(path, encoding: "UTF-8").match(/^MARKETING_VERSION\s*=\s*([0-9][0-9.]*)/)
   UI.user_error!("MARKETING_VERSION not found in #{path}") unless match
   match[1]
 end
