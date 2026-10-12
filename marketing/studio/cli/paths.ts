@@ -55,6 +55,11 @@ export const AUDIO = path.join(STUDIO, "audio");
  */
 export const SEARCH_AUDIO = path.join(AUDIO, "search");
 /**
+ * The plan reel's sound: the one stereo track delivered for it, alone in this folder, made to loop
+ * at the reel's length. Empty until one is delivered, when the reel carries no sound at all.
+ */
+export const REEL_AUDIO = path.join(AUDIO, "reel");
+/**
  * Where the creative assets land: the search asset, <locale>/search-results.mp4, with
  * the cue sheet its sound is made to beside the locales, and the header, <locale>/header.png. Regenerable and ignored.
  */

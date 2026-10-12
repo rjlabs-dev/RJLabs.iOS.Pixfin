@@ -45,10 +45,11 @@ import type { RecordedTake, Take } from "../src/takes.ts";
 import type { PixelSize, ReelProps, ReelText, ReelVideo, StageData, StagedClip, TextLine } from "../src/types.ts";
 import { launchVocabulary, takeMarks, videoLocaleFor } from "./app.ts";
 import { creatureSprite } from "./art.ts";
+import { decibels, decodeTrack, deliveredTrack, describeTrack, levels, type TrackFacts, trackProblems } from "./audio.ts";
 import { type Catalog, planFor, readCatalog } from "./catalog.ts";
 import { displayText, withHangingMarks } from "./copy.ts";
 import { cutClip, cutPortraitWater, ffprobe } from "./footage.ts";
-import { BADGES, ENTRY, REEL_COPY, REPO, STAGE, STUDIO, takeFolder } from "./paths.ts";
+import { BADGES, ENTRY, REEL_AUDIO, REEL_COPY, REPO, STAGE, STUDIO, takeFolder } from "./paths.ts";
 import { record, takeProblems } from "./record.ts";
 import { searchEncode } from "./render.ts";
 import { loadDecks, StudioError } from "./repo.ts";
@@ -267,8 +268,10 @@ export async function resolveReel(options: {
   readonly takes: string;
   /** Draw a labelled placeholder where Apple's badge goes, when there's none for the language. */
   readonly badgePlaceholder: boolean;
+  /** The delivered track, decoded into `wav`, or null while none is delivered. */
+  readonly track: { readonly facts: TrackFacts; readonly wav: string } | null;
 }): Promise<ResolvedReel> {
-  const { locale, combination, badgePlaceholder } = options;
+  const { locale, combination, badgePlaceholder, track } = options;
   const notes: string[] = [];
   const loaded = loadReelCopy(locale);
   if (loaded.copy === null) throw new StudioError(loaded.problems.join("\n"));
@@ -425,6 +428,9 @@ export async function resolveReel(options: {
     );
   }
 
+  // The delivered track, under the whole reel from its first frame.
+  if (track !== null) files.push({ public: STAGED_REEL_TRACK, source: track.wav });
+
   const beats = Object.fromEntries(Object.entries(REEL_BEATS).map(([name, seconds]) => [name, frameOf(seconds)]));
   const video: ReelVideo = {
     id: compositionId(locale, REEL_ASSET, combination.creature, combination.bezel, "on", combination.background, slug(combination.name)),
@@ -434,6 +440,7 @@ export async function resolveReel(options: {
     durationInFrames: REEL_FRAMES,
     props: {
       locale,
+      audio: track === null ? null : STAGED_REEL_TRACK,
       words,
       start: values.start,
       planSteps: [
@@ -535,6 +542,22 @@ export async function reel(options: ReelOptions) {
       `in ${options.locales.join(", ")}`,
   );
 
+  // The delivered track, once for every locale: decoded, and checked as the reel's sound.
+  const decoded = path.join(STAGE, ".reel-track.wav");
+  rmSync(decoded, { force: true });
+  const source = deliveredTrack(REEL_AUDIO);
+  let track: { facts: TrackFacts; wav: string } | null = null;
+  if (source === null) {
+    console.log(`  Sound: nothing delivered in ${shown(REEL_AUDIO)}/, so the reel carries none`);
+  } else {
+    const facts = decodeTrack(source, decoded);
+    const found = trackProblems(facts, { seconds: REEL_SECONDS, fps: REEL_FPS, what: "the reel" });
+    if (found.length > 0 && !options.studio) throw new StudioError(`the reel's delivered track, ${shown(source)}: ${found.join("; ")}`);
+    for (const problem of found) console.log(`  ! the reel's delivered track: ${problem}`);
+    track = { facts, wav: decoded };
+    console.log(`  Sound: ${describeTrack(facts)}`);
+  }
+
   const resolved: ResolvedReel[] = [];
   for (const locale of options.locales) {
     const reelFor = await resolveReel({
@@ -543,6 +566,7 @@ export async function reel(options: ReelOptions) {
       record: options.studio ? null : options.record,
       takes: options.takes,
       badgePlaceholder: options.badgePlaceholder || options.studio,
+      track,
     });
     for (const note of reelFor.notes) console.log(`  ! ${locale}: ${note}`);
     resolved.push(reelFor);
@@ -596,7 +620,7 @@ export async function reel(options: ReelOptions) {
           logLevel: "warn",
           ...REEL_ENCODE,
           // No sound until a track is delivered.
-          muted: true,
+          muted: track === null,
           enforceAudioTrack: false,
           onProgress: ({ progress }) => {
             const tenth = Math.floor(progress * 10);
@@ -606,11 +630,12 @@ export async function reel(options: ReelOptions) {
             }
           },
         });
-        const { problems, facts } = reelProblems(pending);
+        const { problems, facts } = reelProblems(pending, track?.facts ?? null);
         if (problems.length > 0) throw new StudioError(problems.join("; "));
         renameSync(pending, output);
         written.push(output);
-        console.log(`    ${facts.seconds.toFixed(3)} s, ${facts.videoMbps.toFixed(1)} Mbps, ${facts.megabytes.toFixed(1)} MB, in ${Math.round((Date.now() - started) / 1000)} s`);
+        const sound = track === null ? "no sound" : `the delivered track, peaking at ${decibels(facts.audioPeak)} dBFS`;
+        console.log(`    ${facts.seconds.toFixed(3)} s, ${facts.videoMbps.toFixed(1)} Mbps, ${sound}, ${facts.megabytes.toFixed(1)} MB, in ${Math.round((Date.now() - started) / 1000)} s`);
       } catch (error) {
         rmSync(pending, { force: true });
         rmSync(output, { force: true });
@@ -636,19 +661,28 @@ const REEL_ENCODE = {
   colorSpace: "bt709",
   x264Preset: "slow",
   crf: 16,
+  audioCodec: "aac",
+  audioBitrate: "256k",
   ffmpegOverride: searchEncode,
 } as const;
 
+/** Where the decoded track sits in the reel's public folder. */
+const STAGED_REEL_TRACK = "audio/reel.wav";
+
 /**
  * Everything about a rendered reel that isn't what it has to be: 1080 x 1920, H.264 High in
- * 4:2:0, tagged in the takes' sRGB, a constant 30 fps, exactly `REEL_FRAMES` frames and `REEL_SECONDS` seconds, and no
- * sound until a track is delivered.
+ * 4:2:0, tagged in the takes' sRGB, a constant 30 fps, exactly `REEL_FRAMES` frames and `REEL_SECONDS` seconds, and
+ * the delivered track as one stereo AAC track, or no sound at all while none is delivered.
  */
-export function reelProblems(file: string): { problems: string[]; facts: { seconds: number; megabytes: number; videoMbps: number } } {
+export function reelProblems(
+  file: string,
+  track: TrackFacts | null,
+): { problems: string[]; facts: { seconds: number; megabytes: number; videoMbps: number; audioPeak: number } } {
   const probed = JSON.parse(ffprobe(["-show_streams", "-show_format", "-count_frames", "-of", "json", file])) as {
     streams: {
       codec_type?: string;
       codec_name?: string;
+      channels?: number;
       profile?: string;
       pix_fmt?: string;
       width?: number;
@@ -669,7 +703,17 @@ export function reelProblems(file: string): { problems: string[]; facts: { secon
   const seconds = Number.parseFloat(probed.format.duration ?? "0");
   const [video] = videos;
   if (Math.abs(seconds - REEL_SECONDS) > 0.5 / REEL_FPS) problems.push(`it runs ${seconds.toFixed(3)} s, not ${REEL_SECONDS}`);
-  if (audios.length > 0) problems.push(`it has ${audios.length} audio track(s), where no sound is delivered and it should carry none`);
+  let audioPeak = Number.NEGATIVE_INFINITY;
+  if (track === null) {
+    if (audios.length > 0) problems.push(`it has ${audios.length} audio track(s), where no sound is delivered and it should carry none`);
+  } else if (audios.length !== 1 || audios[0]?.channels !== 2 || audios[0]?.codec_name !== "aac") {
+    problems.push("it doesn't carry the delivered track as one stereo AAC track");
+  } else {
+    audioPeak = levels(file).samplePeak;
+    if (Number.isFinite(track.samplePeak) && !(Math.abs(audioPeak - track.samplePeak) <= 3)) {
+      problems.push(`its audio peaks at ${decibels(audioPeak)} dBFS, and the delivered track at ${decibels(track.samplePeak)}`);
+    }
+  }
   if (videos.length !== 1 || !video) {
     problems.push(`it has ${videos.length} video tracks, not one`);
   } else {
@@ -686,6 +730,6 @@ export function reelProblems(file: string): { problems: string[]; facts: { secon
   }
   return {
     problems,
-    facts: { seconds, megabytes: statSync(file).size / 1e6, videoMbps: Number.parseInt(video?.bit_rate ?? "0", 10) / 1e6 },
+    facts: { seconds, megabytes: statSync(file).size / 1e6, videoMbps: Number.parseInt(video?.bit_rate ?? "0", 10) / 1e6, audioPeak },
   };
 }

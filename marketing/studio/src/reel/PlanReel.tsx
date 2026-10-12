@@ -6,7 +6,7 @@
 
 import type React from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useDelayRender } from "remotion";
+import { AbsoluteFill, Easing, Html5Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useDelayRender } from "remotion";
 import { capturePlacement, frameHeight, IPHONE, IPHONE_SCREEN } from "../devices/geometry";
 import bezel from "../devices/iphone-bezel.png";
 import { REEL_COLORS, REEL_FPS, REEL_HANDOFF_SECONDS, REEL_FRAMES, REEL_LAYOUT, REEL_SCRIM, REEL_SIZE } from "../reel";
@@ -134,7 +134,7 @@ const Captions: React.FC<{
 );
 
 export const PlanReel: React.FC<ReelProps> = (props) => {
-  const { locale, words, start, unknown, weeks, target, planSteps, captions, headlines, beats, water, phone, shot, creature, badge } = props;
+  const { locale, audio, words, start, unknown, weeks, target, planSteps, captions, headlines, beats, water, phone, shot, creature, badge } = props;
   const frame = useCurrentFrame();
   const b = (name: string) => beats[name] as number;
   const planIn = b("planIn");
@@ -242,6 +242,7 @@ export const PlanReel: React.FC<ReelProps> = (props) => {
 
   return (
     <AbsoluteFill lang={locale} style={{ fontFamily: FONT_STACK, background: REEL_SCRIM.navy, color: C.white }}>
+      {audio === null ? null : <Html5Audio src={staticFile(audio)} name="Sound" />}
       {/* The water, live, its last second crossfading into the second before its first. */}
       <Sequence from={water.main.from} durationInFrames={water.main.durationInFrames} name="water" layout="none">
         <Clip clip={water.main} style={{ position: "absolute", left: 0, top: 0, width: WIDTH, height: HEIGHT }} />

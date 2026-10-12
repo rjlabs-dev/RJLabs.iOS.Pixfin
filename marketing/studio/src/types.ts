@@ -291,6 +291,8 @@ export type ReelText = {
 /** The plan reel (src/reel.ts), every number and moment resolved by the command line. */
 export type ReelProps = {
   readonly locale: string;
+  /** The delivered track, staged as a public file, or null while none is delivered. */
+  readonly audio: string | null;
   /** Every word, formatted for the locale, numbers included. */
   readonly words: {
     readonly hook: readonly TextLine[];
