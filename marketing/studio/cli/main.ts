@@ -34,6 +34,11 @@
 //                                      badge isn't in badges/ yet), --studio (stage it for Remotion
 //                                      Studio instead, recording nothing), and --app, --attempts,
 //                                      --src, --takes, --out and --jobs as for record and render.
+//   npm run ads -- [--lang en|ja] [--out DIR]
+//                                      Render the X static ads, 1080 x 1080, into
+//                                      marketing/ads/x/<lang>/<today>/: a plan chart, "walk 5,000 steps a
+//                                      day and see what happens", and a day-by-day timeline, those
+//                                      the language has words for (ja: the second).
 //   npm run check                      Check every locale's copy, what every design asks for, the
 //                                      takes, the preview's timeline, the reel's copy and the delivered track.
 //
@@ -76,6 +81,8 @@ import { designProblems, headerProblems, stage } from "./stage.ts";
 import { renderWeb } from "./web.ts";
 import { reel, reelCheckProblems } from "./reel.ts";
 import { REELS_OUT } from "./paths.ts";
+import { ads, ADS_OUT } from "./ads.ts";
+import { AD_LANGUAGES, type AdLanguage } from "../src/ads.ts";
 
 type Flags = Map<string, string | true>;
 
@@ -120,7 +127,11 @@ async function main() {
   const captures = path.resolve(text(flags, "src") ?? CAPTURES);
   const takes = path.resolve(text(flags, "takes") ?? TAKES_ROOT);
   const locales =
-    command === "reel" && text(flags, "lang") === undefined ? ["en-US"] : selectLocales(splitList(text(flags, "lang")), snapfileLocales());
+    command === "ads"
+      ? []
+      : command === "reel" && text(flags, "lang") === undefined
+        ? ["en-US"]
+        : selectLocales(splitList(text(flags, "lang")), snapfileLocales());
   for (const flag of ["creature", "name", "background", "bezel", "studio", "rerecord", "badge-placeholder"]) {
     if (flags.has(flag) && command !== "reel") throw new StudioError(`--${flag} is for reel, not ${command ?? "nothing"}.`);
   }
@@ -233,6 +244,19 @@ async function main() {
         studio,
         studioArgs: rest,
       });
+      return;
+    }
+
+    case "ads": {
+      for (const flag of ["device", "frame", "take", "previews-out", "creative-out", "site", "jobs"]) {
+        if (flags.has(flag)) throw new StudioError(`ads takes no --${flag}.`);
+      }
+      if (rest.length > 0) throw new StudioError(`Unknown option(s) for ads: ${rest.join(" ")}`);
+      const lang = text(flags, "lang") ?? "en";
+      if (!(AD_LANGUAGES as readonly string[]).includes(lang)) {
+        throw new StudioError(`--lang: the ads are written in ${AD_LANGUAGES.join(" and ")}, not ${lang}.`);
+      }
+      await ads({ out: path.resolve(text(flags, "out") ?? ADS_OUT), lang: lang as AdLanguage });
       return;
     }
 

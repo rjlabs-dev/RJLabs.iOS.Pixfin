@@ -357,4 +357,34 @@ export type StageData = {
   readonly header: readonly HeaderStill[];
   /** Staged only by `npm run reel`; absent from every other stage. */
   readonly reels?: readonly ReelVideo[];
+  /** Staged only by `npm run ads`; absent from every other stage. */
+  readonly ads?: readonly AdStill[];
+};
+
+/** A sprite in the staged public folder, with its own pixel size. */
+export type StagedSprite = { readonly file: string; readonly size: PixelSize };
+
+/** One row of the X chart ad: a week's average and the plan's daily goal in each week from week 1. */
+export type AdChartRow = { readonly average: number; readonly goals: readonly number[] };
+
+export type AdProps = {
+  readonly kind: "chart" | "growth" | "timeline";
+  /** The language the ad is written in: a key of `AD_COPY`. */
+  readonly lang: "en" | "ja";
+  /** The app's own water, a screenshot's, as a path in the staged public folder. */
+  readonly water: string;
+  /** Bubbles at each stage of its ladder, by stage id. */
+  readonly sprites: Readonly<Record<string, StagedSprite>>;
+  /** The app icon's three layers, back to front. */
+  readonly icon: readonly string[];
+  /** The chart ad's rows, and the target they climb to; empty for the others. */
+  readonly chart: readonly AdChartRow[];
+  readonly target: number;
+};
+
+export type AdStill = {
+  readonly id: string;
+  readonly width: number;
+  readonly height: number;
+  readonly props: AdProps;
 };

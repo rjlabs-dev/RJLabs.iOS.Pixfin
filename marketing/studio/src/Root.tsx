@@ -1,4 +1,5 @@
 import type React from "react";
+import { XAd } from "./ads/XAd";
 import { Composition, Folder, Still } from "remotion";
 import { Header } from "./header/Header";
 import { Preview } from "./preview/Preview";
@@ -12,7 +13,7 @@ import { WebShot } from "./web/WebShot";
 // Every asset the staged captures and takes can draw, one composition each, filed the way the
 // decks are: Screenshots / <locale> / <deck> / <frame>, Previews / <locale> / <deck>, the search
 // asset's Search / <locale>, the header's Header / <locale>-Header, the landing pages' Web / <locale> / <frame>, and the plan
-// reels `npm run reel -- --studio` stages, Reels / <locale>. The command line renders them by id.
+// reels `npm run reel -- --studio` stages, Reels / <locale>, and the X ads `npm run ads` stages, Ads. The command line renders them by id.
 export const Root: React.FC = () => (
   <>
     <Folder name="Screenshots">
@@ -95,6 +96,18 @@ export const Root: React.FC = () => (
             />
           ))}
         </Folder>
+      ))}
+    </Folder>
+    <Folder name="Ads">
+      {(stageData.ads ?? []).map((still) => (
+        <Still
+          key={still.id}
+          id={still.id}
+          component={XAd}
+          width={still.width}
+          height={still.height}
+          defaultProps={still.props}
+        />
       ))}
     </Folder>
     <Folder name="Web">
