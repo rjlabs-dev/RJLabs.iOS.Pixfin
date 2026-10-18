@@ -1351,6 +1351,96 @@
         }
       }
     },
+    "WidgetGuide.LockScreen.Step6.Duo": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps on an iPhone Duo, in order, as on an iPhone. Step 6 on a Duo, the last: close the widget lists (the close button on Pixfin's, then the list of apps), then tap the checkmark in the top-right corner of the editor, which on a Duo stands under an X where an iPhone has Done (WidgetGuide.LockScreen.Step6). Word it as WidgetGuide.LockScreen.Step6 is worded, and name the checkmark as WidgetGuide.HomeScreen.Step5 does.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließe die Widget-Listen und tippe oben rechts auf das Häkchen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget lists, then tap the checkmark in the top-right corner."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget lists, then tap the tick in the top-right corner."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget lists, then tap the checkmark in the top-right corner."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget lists, then tap the tick in the top-right corner."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the widget lists, then tap the tick in the top-right corner."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierra las listas de widgets y toca la marca de verificación de la esquina superior derecha."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermez les listes de widgets, puis touchez la coche dans le coin supérieur droit."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermez les listes de widgets, puis touchez la coche dans le coin supérieur droit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi gli elenchi dei widget, poi tocca il segno di spunta nell’angolo in alto a destra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィジェットのリストを閉じて、右上のチェックマークをタップします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feche as listas de widgets e toque na marca de seleção no canto superior direito."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭小组件列表，然后轻点右上角的勾号。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉小工具列表，然後點一下右上角的勾號。"
+          }
+        }
+      }
+    },
     "WidgetGuide.LockScreen.Step6.Pad": {
       "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Lock Screen section's steps on an iPad, in order: touch and hold the Lock Screen until Customize appears, tap Customize, tap Add Widgets near the bottom of the screen, tap Pixfin in the list on the left, tap one of Pixfin's widgets, close the widget list and tap Done. Step 6 on an iPad, the last: close the widget gallery, which on an iPad is one sheet with one close button (so 'list' is singular, where the iPhone's WidgetGuide.LockScreen.Step6 closes two), then tap Done in the top-right corner of the editor. Word it as WidgetGuide.LockScreen.Step6 is worded, with the list singular.",
       "extractionState": "manual",

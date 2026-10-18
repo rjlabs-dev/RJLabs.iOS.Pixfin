@@ -18,6 +18,7 @@ public struct DuoStatusBarMockup: View {
 
     let posture: DuoPosture
     let ink: Color
+    let showsTime: Bool
 
     @Environment(\.locale) private var locale
 
@@ -25,20 +26,25 @@ public struct DuoStatusBarMockup: View {
     ///   - posture: Which screen it is drawn on.
     ///   - ink: What it is drawn in: `.primary` over a Pixfin screen, as iOS sets it dark over a
     ///     light ground in Light mode and white in Dark.
-    public init(posture: DuoPosture, ink: Color = .white) {
+    ///   - showsTime: Whether the time is drawn beside the ring. The Lock Screen leaves it out, since
+    ///     its own clock tells the time, and keeps the ring where it is.
+    public init(posture: DuoPosture, ink: Color = .white, showsTime: Bool = true) {
         self.posture = posture
         self.ink = ink
+        self.showsTime = showsTime
     }
 
     public var body: some View {
         let layout = Metrics.layout(posture)
         ZStack(alignment: .topLeading) {
-            Text(verbatim: PhoneMockupClock.time(in: locale))
-                .font(.system(size: Metrics.timeFontSize, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(ink)
-                .fixedSize()
-                .position(layout.timeCentre)
+            if showsTime {
+                Text(verbatim: PhoneMockupClock.time(in: locale))
+                    .font(.system(size: Metrics.timeFontSize, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(ink)
+                    .fixedSize()
+                    .position(layout.timeCentre)
+            }
 
             ring
                 .position(layout.ringCentre)

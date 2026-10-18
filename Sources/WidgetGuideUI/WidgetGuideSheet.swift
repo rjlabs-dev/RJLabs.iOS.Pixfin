@@ -59,8 +59,10 @@ import Widgets
 /// it** (`DuoHomeScreenMockup`), and they change as it is folded or opened: the hinge is read by the
 /// sheet itself (`onHingePostureChange`). Jiggle mode's buttons are stacked in the top-right corner
 /// there, the checkmark over the paintbrush, so step 2 says where the paintbrush is (its `.Duo`
-/// key); the other four say the iPhone's words. The Lock Screen's steps and the watch's stay an
-/// iPhone's on a Duo.
+/// key); the other four say the iPhone's words. So are the Lock Screen's (`DuoLockScreenMockup`),
+/// which follow the iPhone's six, but for the editor's Done, a checkmark stacked under an ✕ in the
+/// top-right corner there, so step 6 says to tap the checkmark (its `.Duo` key). The watch's steps
+/// stay an iPhone's on a Duo.
 ///
 /// **The pictures and the words are iOS 27's**, and only iOS 27's. On the Home Screen, jiggle
 /// mode's two buttons are a paintbrush and a checkmark. On the Lock Screen, Customize opens its
@@ -412,6 +414,8 @@ extension WidgetGuide.Place {
         case padLockScreenWidgetAdded
         /// An iPhone Duo's Home Screen, folded or open, at one of the iPhone's five moments.
         case duoHomeScreen(DuoPosture, DuoHomeScreenMockup.Moment)
+        /// An iPhone Duo's Lock Screen, folded or open, at one of the iPhone's six moments.
+        case duoLockScreen(DuoPosture, DuoLockScreenMockup.Moment)
 
         static let allCases: [Picture] = [
             .homeScreenHolding, .homeScreenEditMenu, .homeScreenWidgetSearch, .homeScreenWidgetSizes,
@@ -423,6 +427,7 @@ extension WidgetGuide.Place {
             .padLockScreenWidgetList, .padLockScreenWidgetSheet, .padLockScreenWidgetAdded,
         ] + DuoPosture.allCases.flatMap { posture in
             DuoHomeScreenMockup.Moment.allCases.map { Picture.duoHomeScreen(posture, $0) }
+                + DuoLockScreenMockup.Moment.allCases.map { Picture.duoLockScreen(posture, $0) }
         }
 
         /// The device the picture draws: an iPad for an iPad's screens, the Duo in its posture for
@@ -440,9 +445,9 @@ extension WidgetGuide.Place {
                  .padLockScreenGallery, .padLockScreenEditor, .padLockScreenWidgetList,
                  .padLockScreenWidgetSheet, .padLockScreenWidgetAdded:
                 .iPad
-            case .duoHomeScreen(.folded, _):
+            case .duoHomeScreen(.folded, _), .duoLockScreen(.folded, _):
                 .iPhoneDuoFolded
-            case .duoHomeScreen(.open, _):
+            case .duoHomeScreen(.open, _), .duoLockScreen(.open, _):
                 .iPhoneDuoOpen
             }
         }
@@ -485,7 +490,10 @@ extension WidgetGuide.Place {
         /// it adds sits near the foot, out of reach of any window that holds Done.
         ///
         /// **A Duo's keep 70% of it folded and 58% open** (`DuoHomeScreenMockup.Metrics`), the top
-        /// for every step but Pixfin's sheet, whose Add Widget is at the foot of the screen.
+        /// for every Home Screen step but Pixfin's sheet, whose Add Widget is at the foot of the
+        /// screen. Its Lock Screen's keep the same shares (`DuoLockScreenMockup.Metrics`), the
+        /// iPhone's tops and feet, but for the open list and Pixfin's sheet, which keep a window from
+        /// just above their sheet down to its widgets.
         var visibleRange: ClosedRange<CGFloat> {
             switch self {
             case .homeScreenHolding, .homeScreenEditMenu, .homeScreenWidgetSearch, .homeScreenWidgetAdded: 0...0.58
@@ -500,6 +508,7 @@ extension WidgetGuide.Place {
             case .padLockScreenGallery, .padLockScreenEditor, .padLockScreenWidgetList, .padLockScreenWidgetSheet: 0.3...1
             case .padLockScreenWidgetAdded: 0...0.7
             case .duoHomeScreen(let posture, let moment): DuoHomeScreenMockup.Metrics.visibleRange(moment, posture)
+            case .duoLockScreen(let posture, let moment): DuoLockScreenMockup.Metrics.visibleRange(moment, posture)
             }
         }
 
@@ -532,6 +541,7 @@ extension WidgetGuide.Place {
             case .padLockScreenWidgetSheet: PadLockScreenMockup.Moment.widgetSheet.touchPoint
             case .padLockScreenWidgetAdded: PadLockScreenMockup.Moment.widgetAdded.touchPoint
             case .duoHomeScreen(let posture, let moment): DuoHomeScreenMockup.Metrics.touchPoint(moment, posture)
+            case .duoLockScreen(let posture, let moment): DuoLockScreenMockup.Metrics.touchPoint(moment, posture)
             }
         }
 
@@ -592,6 +602,8 @@ extension WidgetGuide.Place {
                 PadLockScreenMockup(moment: .widgetAdded, widget: widgetEntry)
             case .duoHomeScreen(let posture, let moment):
                 DuoHomeScreenMockup(posture: posture, moment: moment, jiggles: moving, widget: widgetEntry)
+            case .duoLockScreen(let posture, let moment):
+                DuoLockScreenMockup(posture: posture, moment: moment, widget: widgetEntry)
             }
         }
     }
@@ -623,9 +635,10 @@ extension WidgetGuide.Place {
     /// screen (step 3) and whose one sheet has one close button (step 6). The watch's steps are
     /// the iPhone's on every device, since the Watch app is on the iPhone.
     ///
-    /// **A Duo's Home Screen steps draw the Duo in its posture**, and say the iPhone's words but in
-    /// step 2: the paintbrush is under the checkmark in the top-right corner there (`.Duo`). Its
-    /// Lock Screen steps are the iPhone's.
+    /// **A Duo's Home Screen and Lock Screen steps draw the Duo in its posture**, and say the
+    /// iPhone's words but in one step each: on the Home Screen the paintbrush is under the checkmark
+    /// in the top-right corner (step 2, `.Duo`), and on the Lock Screen the editor ends on a
+    /// checkmark there rather than Done (step 6, `.Duo`).
     ///
     /// The watch's install the watch app, which is all a watch needs before the tank reaches it,
     /// the way the recording of iOS 27 does: open the Watch app, tap Apps at the foot of My
@@ -652,7 +665,11 @@ extension WidgetGuide.Place {
                 Step(key: "WidgetGuide.HomeScreen.Step4", picture: .padHomeScreenWidgetSizes),
                 Step(key: "WidgetGuide.HomeScreen.Step5", picture: .padHomeScreenWidgetAdded),
             ]
-        case (.lockScreen, .iPhone), (.lockScreen, .iPhoneDuoFolded), (.lockScreen, .iPhoneDuoOpen):
+        case (.lockScreen, .iPhoneDuoFolded):
+            Self.duoLockScreenSteps(.folded)
+        case (.lockScreen, .iPhoneDuoOpen):
+            Self.duoLockScreenSteps(.open)
+        case (.lockScreen, .iPhone):
             [
                 Step(key: "WidgetGuide.LockScreen.Step1", picture: .lockScreenHolding),
                 Step(key: "WidgetGuide.LockScreen.Step2", picture: .lockScreenGallery),
@@ -688,6 +705,19 @@ extension WidgetGuide.Place {
             Step(key: "WidgetGuide.HomeScreen.Step3", picture: .duoHomeScreen(posture, .widgetSearch)),
             Step(key: "WidgetGuide.HomeScreen.Step4", picture: .duoHomeScreen(posture, .widgetSizes)),
             Step(key: "WidgetGuide.HomeScreen.Step5", picture: .duoHomeScreen(posture, .widgetAdded)),
+        ]
+    }
+
+    /// A Duo's Lock Screen steps in `posture`: the iPhone's words but the last, which taps the
+    /// checkmark rather than Done, over pictures of the Duo.
+    private static func duoLockScreenSteps(_ posture: DuoPosture) -> [Step] {
+        [
+            Step(key: "WidgetGuide.LockScreen.Step1", picture: .duoLockScreen(posture, .holding)),
+            Step(key: "WidgetGuide.LockScreen.Step2", picture: .duoLockScreen(posture, .gallery)),
+            Step(key: "WidgetGuide.LockScreen.Step3", picture: .duoLockScreen(posture, .editor)),
+            Step(key: "WidgetGuide.LockScreen.Step4", picture: .duoLockScreen(posture, .widgetList)),
+            Step(key: "WidgetGuide.LockScreen.Step5", picture: .duoLockScreen(posture, .widgetSheet)),
+            Step(key: "WidgetGuide.LockScreen.Step6.Duo", picture: .duoLockScreen(posture, .widgetAdded)),
         ]
     }
 }

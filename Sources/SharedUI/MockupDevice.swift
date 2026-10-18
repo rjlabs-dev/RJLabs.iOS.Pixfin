@@ -13,8 +13,8 @@ import UIKit
 ///
 /// **The Duo is two cases, one a posture**, since folding it changes the screen, the body and the
 /// layout the app takes, everything a case stands for. Onboarding's first page draws them, the
-/// Health access guide's pictures of Settings, and the widget how-to's pictures of the Home Screen;
-/// its Lock Screen and Watch app pictures stay a phone's on a Duo.
+/// Health access guide's pictures of Settings, and the widget how-to's pictures of the Home Screen
+/// and the Lock Screen; its Watch app pictures stay a phone's on a Duo.
 public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
     case iPhone
     case iPad

@@ -21,19 +21,14 @@ struct WidgetGuideStepsTests {
     // MARK: The device
 
     /// An iPad adds a widget its own way, so on an iPad the Home Screen's and the Lock Screen's
-    /// steps draw an iPad; on an iPhone, an iPhone. A Duo's Home Screen steps draw the Duo in its
-    /// posture, and its Lock Screen steps an iPhone.
-    @Test("each device's Home Screen and Lock Screen steps draw that device, a Duo's Lock Screen an iPhone")
+    /// steps draw an iPad; on an iPhone, an iPhone; on a Duo, the Duo in its posture.
+    @Test("each device's Home Screen and Lock Screen steps draw that device")
     func stepsDrawTheReadersDevice() {
         for device in MockupDevice.allCases {
             for place in [Place.homeScreen, .lockScreen] {
-                let expected: MockupDevice = switch (place, device) {
-                case (.lockScreen, .iPhoneDuoFolded), (.lockScreen, .iPhoneDuoOpen): .iPhone
-                default: device
-                }
                 let devices = place.steps(on: device).map(\.picture.device)
                 #expect(!devices.isEmpty, "\(place) on \(device)")
-                #expect(devices.allSatisfy { $0 == expected }, "\(place) on \(device)")
+                #expect(devices.allSatisfy { $0 == device }, "\(place) on \(device)")
             }
         }
     }
@@ -49,29 +44,31 @@ struct WidgetGuideStepsTests {
         #expect(onPad.allSatisfy { $0.picture.device == .iPhone })
     }
 
-    /// A Duo's Lock Screen and watch steps are an iPhone's, pictures and words, folded or open.
-    @Test("a Duo's Lock Screen and watch steps are an iPhone's")
-    func duoLockScreenAndWatchStepsAreAnIPhones() {
+    /// A Duo's watch steps are an iPhone's, pictures and words, folded or open.
+    @Test("a Duo's watch steps are an iPhone's")
+    func duoWatchStepsAreAnIPhones() {
         for duo in [MockupDevice.iPhoneDuoFolded, .iPhoneDuoOpen] {
-            for place in [Place.lockScreen, .watch] {
-                #expect(place.steps(on: duo).map(\.picture) == place.steps(on: .iPhone).map(\.picture), "\(place) on \(duo)")
-                #expect(place.steps(on: duo).map(\.key) == place.steps(on: .iPhone).map(\.key), "\(place) on \(duo)")
-            }
+            #expect(Place.watch.steps(on: duo).map(\.picture) == Place.watch.steps(on: .iPhone).map(\.picture), "\(duo)")
+            #expect(Place.watch.steps(on: duo).map(\.key) == Place.watch.steps(on: .iPhone).map(\.key), "\(duo)")
         }
     }
 
-    /// A Duo's Home Screen steps say the iPhone's words but in step 2, the iPhone's key with
-    /// `.Duo` on the end, since the paintbrush is under the checkmark in the top-right corner
-    /// there.
-    @Test("a Duo's Home Screen steps say the iPhone's words but where the paintbrush is")
-    func duoHomeScreenWordsDifferOnlyInStepTwo() {
-        let phone = Place.homeScreen.steps(on: .iPhone).map(\.key)
-        for duo in [MockupDevice.iPhoneDuoFolded, .iPhoneDuoOpen] {
-            let keys = Place.homeScreen.steps(on: duo).map(\.key)
-            #expect(keys.count == phone.count, "\(duo)")
-            for (index, (phoneKey, duoKey)) in zip(phone, keys).enumerated() {
-                let number = index + 1
-                #expect(duoKey == (number == 2 ? phoneKey + ".Duo" : phoneKey), "\(duo), step \(number)")
+    /// A Duo's steps say the iPhone's words but in one step each, the iPhone's key with `.Duo` on
+    /// the end: on the Home Screen step 2, since the paintbrush is under the checkmark in the
+    /// top-right corner there, and on the Lock Screen step 6, since the editor ends on a checkmark
+    /// there rather than Done.
+    @Test("a Duo's steps say the iPhone's words but where its buttons differ")
+    func duoWordsDifferOnlyWhereItsButtonsDo() {
+        let duoSteps: [Place: Int] = [.homeScreen: 2, .lockScreen: 6]
+        for (place, changed) in duoSteps {
+            let phone = place.steps(on: .iPhone).map(\.key)
+            for duo in [MockupDevice.iPhoneDuoFolded, .iPhoneDuoOpen] {
+                let keys = place.steps(on: duo).map(\.key)
+                #expect(keys.count == phone.count, "\(place) on \(duo)")
+                for (index, (phoneKey, duoKey)) in zip(phone, keys).enumerated() {
+                    let number = index + 1
+                    #expect(duoKey == (number == changed ? phoneKey + ".Duo" : phoneKey), "\(place) on \(duo), step \(number)")
+                }
             }
         }
     }
@@ -238,6 +235,44 @@ struct WidgetGuideStepsTests {
         #expect(screen.contains(layout.placedWidgetFrame))
         #expect(screen.contains(layout.addWidgetButton))
         #expect(layout.searchField.maxX < layout.searchCloseCentreX - layout.searchField.height / 2)
+    }
+
+    // MARK: The Duo's Lock Screen
+
+    /// The editor's boxes, the ✕ and the checkmark, the gallery's buttons and the sheets all stand
+    /// inside the screen, and the boxes clear of the buttons beside them.
+    @Test("a Duo's Lock Screen fits its screen", arguments: DuoPosture.allCases)
+    func duoLockScreenFitsTheScreen(posture: DuoPosture) {
+        let layout = DuoLockScreenMockup.Metrics.layout(posture)
+        let screen = CGRect(origin: .zero, size: layout.screen)
+        let radius = DuoLockScreenMockup.Metrics.editorButtonDiameter / 2
+        for frame in [layout.dateBox, layout.clockBox, layout.widgetBox, layout.listWidgetBox, layout.card,
+                      layout.customizeButton, layout.sheet] {
+            #expect(screen.contains(frame), "\(posture): \(frame)")
+        }
+        for centre in [layout.cancelCentre, layout.doneCentre] {
+            let button = CGRect(x: centre.x - radius, y: centre.y - radius, width: 2 * radius, height: 2 * radius)
+            #expect(screen.contains(button), "\(posture)")
+            for box in [layout.dateBox, layout.clockBox, layout.widgetBox] {
+                #expect(!box.intersects(button), "\(posture): a box runs under the editor's buttons")
+            }
+        }
+        #expect(layout.listWidgetBox.maxY < layout.sheet.minY, "\(posture): the list covers the widgets' box")
+    }
+
+    /// Pixfin's row ties the list's step to the sheet's: the finger taps it in one, and the sheet
+    /// opens from it in the next. So the whole row shows, clear of the fades, in the list's picture.
+    @Test("Pixfin's row in a Duo's list of apps shows clear of the fades", arguments: DuoPosture.allCases)
+    func duoPixfinRowIsInSight(posture: DuoPosture) {
+        let metrics = DuoLockScreenMockup.Metrics.self
+        let layout = metrics.layout(posture)
+        let picture = Picture.duoLockScreen(posture, .widgetList)
+        let index = CGFloat(metrics.listRows.firstIndex(where: \.isPixfin) ?? 0)
+        let centre = layout.firstRowCentreY + index * layout.rowPitch
+        let screenTop = picture.device.screenOrigin.y
+        let clear = Self.clearStretch(of: picture)
+        #expect(clear.contains(screenTop + centre - layout.rowPitch / 2))
+        #expect(clear.contains(screenTop + centre + layout.rowPitch / 2))
     }
 
     // MARK: The iPad's gallery
