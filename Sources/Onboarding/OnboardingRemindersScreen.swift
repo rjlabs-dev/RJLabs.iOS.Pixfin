@@ -31,6 +31,8 @@ struct OnboardingRemindersScreen: View {
     /// The time the walk-time page kept, which the reminder is set for.
     let hour: Int
     let minute: Int
+    /// The day the picture's "next stage by" counts from: today, or a fixed day in a snapshot.
+    let today: Date
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
 
     /// Not `private`: a private stored property would make the memberwise initializer private
@@ -56,7 +58,7 @@ struct OnboardingRemindersScreen: View {
             // Dropped at accessibility sizes, where the page needs every point for its copy -
             // the plan page drops its glyph and the pitch pages their pictures on the same rule.
             if !dynamicTypeSize.isAccessibilitySize {
-                OnboardingReminderPreview(companion: companion, todaySteps: todaySteps)
+                OnboardingReminderPreview(companion: companion, todaySteps: todaySteps, today: today)
                     .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
                     // A picture of what the title promises. The title and the line under it
                     // say it in words, so VoiceOver reads them rather than the picture.
@@ -137,6 +139,10 @@ struct OnboardingReminderPreview: View {
     let companion: WalkReminderCompanion?
     /// Today's steps from Health, or `nil` without access, where `placeholderSteps` stands in.
     let todaySteps: Int?
+    /// The day the next stage is counted from, so it names tomorrow's weekday. Passed in rather
+    /// than read from the clock so a snapshot draws the same weekday whatever day it is recorded.
+    /// "now" beside the title stays on the clock: it is a time relative to this moment.
+    let today: Date
 
     /// The number a reader without step access sees: the example the rest of the tour uses.
     static let placeholderSteps = 4_800
@@ -166,7 +172,7 @@ struct OnboardingReminderPreview: View {
 
                 WalkRemindersFeature.notificationBodyText(
                     steps: todaySteps ?? Self.placeholderSteps,
-                    nextStageBy: Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+                    nextStageBy: Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
                 )
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)

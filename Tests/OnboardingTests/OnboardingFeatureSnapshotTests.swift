@@ -58,7 +58,7 @@ struct OnboardingFeatureSnapshotTests {
                         store: store,
                         reduceMotion: true,
                         forcedDevice: device.mockupDevice,
-                        forcedToday: PlanVariant.today
+                        forcedToday: step == .reminders ? RemindersVariant.today : PlanVariant.today
                     )
                         .snapshotLanguage(language)
                         .environment(\.displayScale, device.displayScale)
@@ -869,7 +869,7 @@ struct OnboardingFeatureSnapshotTests {
                         Store(initialState: state, reducer: { OnboardingFeature() })
                     }
                     let host = UIHostingController(
-                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true, forcedToday: RemindersVariant.today)
                             .snapshotLanguage(language)
                             .preferredColorScheme(theme.colorScheme)
                             .snapshotGlassDisabled()
@@ -1998,6 +1998,12 @@ private enum WalkTimeVariant: CaseIterable, Sendable {
 }
 
 private enum RemindersVariant: CaseIterable, Sendable {
+
+    /// The day the reminder's picture counts its next stage from: Saturday, 26 September 2026, at
+    /// noon UTC, which is that day from UTC-11 to UTC+11, so the picture says "Next stage by
+    /// Sunday" whatever day a baseline is recorded on. The plan page's Thursday would draw Friday.
+    static let today = Date(timeIntervalSince1970: 1_790_424_000)
+
     /// As the page opens after a time kept, never asked: "Pip will remind you at 12:30 PM" over
     /// the reminder as it lands on the Lock Screen, and a Continue that asks for notifications,
     /// in the jellyfish Pip's water. Drawn by the step-by-step test rather than here.

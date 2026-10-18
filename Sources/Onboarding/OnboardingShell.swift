@@ -446,6 +446,7 @@ struct OnboardingScreenContent: View {
                 todaySteps: store.todaySteps,
                 hour: time.hour,
                 minute: time.minute,
+                today: forcedToday ?? Date(),
                 focusedStep: $focusedStep
             )
         case .building:
