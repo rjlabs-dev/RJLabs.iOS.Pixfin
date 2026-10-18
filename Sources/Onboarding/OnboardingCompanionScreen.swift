@@ -16,7 +16,8 @@ import SwiftUI
 /// **Laid out like a question page, with the row where the options go**: the title at the
 /// top leading edge and the line under it (`OnboardingPageHeader`), then the row centred in
 /// the room left. The row runs edge to edge rather than inside the page's margins, since a
-/// tank cut off at the screen's edge is what says there is more to scroll to. Its tanks
+/// tank cut off at the screen's edge is what says there is more to scroll to - the screen's
+/// edge, past the page's: under a folded Duo's side column too (`sideInsets`). Its tanks
 /// are a third of the whole screen's height, as on the paywall.
 ///
 /// **Its Continue is the shell's**, in the pinned bar, disabled until a tank is chosen and
@@ -45,6 +46,9 @@ struct OnboardingCompanionScreen: View {
     /// The height of the whole screen the tour fills, safe areas included, which the
     /// row's tanks are a third of.
     let screenHeight: CGFloat
+    /// The screen's side safe areas, the folded Duo's column down the right, which the row runs
+    /// on under while the words stay on the page.
+    let sideInsets: OnboardingConceptGround.Outsets
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
     let onChoose: @MainActor (Species) -> Void
 
@@ -60,6 +64,7 @@ struct OnboardingCompanionScreen: View {
         isActive: Bool,
         typesHeader: Bool,
         screenHeight: CGFloat,
+        sideInsets: OnboardingConceptGround.Outsets = .init(),
         focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding,
         onChoose: @escaping @MainActor (Species) -> Void
     ) {
@@ -68,6 +73,7 @@ struct OnboardingCompanionScreen: View {
         self.isActive = isActive
         self.typesHeader = typesHeader
         self.screenHeight = screenHeight
+        self.sideInsets = sideInsets
         self.focusedStep = focusedStep
         self.onChoose = onChoose
         self._wordsTyped = State(initialValue: !typesHeader)
@@ -104,6 +110,8 @@ struct OnboardingCompanionScreen: View {
                         accessibilityID: AccessibilityID.Onboarding.companionCarousel,
                         onChoose: onChoose
                     )
+                    .padding(.leading, -sideInsets.leading)
+                    .padding(.trailing, -sideInsets.trailing)
 
                     Spacer(minLength: OnboardingQuestionMetrics.bottomGap)
                 }
@@ -114,6 +122,10 @@ struct OnboardingCompanionScreen: View {
                 .frame(minHeight: viewport.size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // The scroll view's own clip would cut the row at the page's side; this one lets it
+            // run on into the side safe areas and still cuts it above and below the page.
+            .scrollClipDisabled()
+            .clipShape(OnboardingSideOutsetClip(outsets: sideInsets, reachesVertically: false))
         }
     }
 }

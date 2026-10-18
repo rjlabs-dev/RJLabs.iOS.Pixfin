@@ -83,7 +83,13 @@ struct OnboardingConceptScreen: View {
                     groundOutsets: groundOutsets
                 ) {
                     OnboardingConceptGround(outsets: groundOutsets)
-                    OnboardingConceptWheel(turns: turns, reduceMotion: reduceMotion, now: now, device: device)
+                    OnboardingConceptWheel(
+                        turns: turns,
+                        reduceMotion: reduceMotion,
+                        now: now,
+                        device: device,
+                        outsets: groundOutsets
+                    )
                     OnboardingConceptDots(turns: turns)
                     OnboardingConceptCopy(turns: turns, focusedStep: focusedStep, onStep: onStep)
                 }
@@ -355,9 +361,12 @@ struct OnboardingConceptCrest: Shape {
 /// **Each is `device` drawn round its screen** (`DeviceMockup`): an iPhone, or on an iPad an iPad,
 /// its screens laid out the way the app lays them out there (`MockupDevice.conceptChrome`).
 ///
-/// **Clipped to the page's width and nothing else**, so a device swinging down past the dots stays
-/// drawn, while the devices either side, off the page at rest, can never show over the page beside
-/// it as the pages slide.
+/// **Clipped to the page's width and the side safe areas beside it, and nothing else**, so a device
+/// swinging down past the dots stays drawn and one swinging out runs on under a folded Duo's side
+/// column, while the devices either side, off the screen at rest, can never show over the page
+/// beside it as the pages slide.
+/// The hub is set for the screen's width rather than the page's (`outsets`), so those neighbours
+/// clear the side column too.
 struct OnboardingConceptWheel: View {
 
     let turns: Int
@@ -365,6 +374,8 @@ struct OnboardingConceptWheel: View {
     /// The moment the devices' screens are dated from.
     let now: Date
     let device: MockupDevice
+    /// How far the screen runs past the page's sides (`OnboardingConceptScreen.groundOutsets`).
+    var outsets = OnboardingConceptGround.Outsets()
 
     var body: some View {
         GeometryReader { proxy in
@@ -377,14 +388,19 @@ struct OnboardingConceptWheel: View {
                     if reduceMotion {
                         stillDevice(sample: sample)
                     } else {
-                        turningDevices(size: size, pageWidth: proxy.size.width, sample: sample)
+                        turningDevices(
+                            size: size,
+                            // Symmetric about the device, so the wider side's reach on both.
+                            pageWidth: proxy.size.width + 2 * max(outsets.leading, outsets.trailing),
+                            sample: sample
+                        )
                     }
                 }
                 .frame(width: size.width, height: size.height)
                 .frame(width: proxy.size.width, height: proxy.size.height)
             }
         }
-        .clipShape(PageWideClip())
+        .clipShape(OnboardingSideOutsetClip(outsets: outsets))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -431,12 +447,23 @@ struct OnboardingConceptWheel: View {
     }
 }
 
-/// A clip as wide as the frame and as tall as anything the wheel draws: it cuts the devices off at
-/// the page's sides and nowhere else.
-private struct PageWideClip: Shape {
+/// A clip as wide as the frame and the side safe areas beside it (`outsets`): it cuts a page's
+/// content off at the screen's sides. As tall as anything drawn in it, or, for content that
+/// scrolls (`reachesVertically` off), the frame's own height, so nothing scrolls out over the
+/// tour's bars.
+struct OnboardingSideOutsetClip: Shape {
+
+    var outsets = OnboardingConceptGround.Outsets()
+    var reachesVertically = true
 
     func path(in rect: CGRect) -> Path {
-        Path(rect.insetBy(dx: 0, dy: -max(rect.height, 1) * 4))
+        let reach = reachesVertically ? max(rect.height, 1) * 4 : 0
+        return Path(CGRect(
+            x: rect.minX - outsets.leading,
+            y: rect.minY - reach,
+            width: rect.width + outsets.leading + outsets.trailing,
+            height: rect.height + 2 * reach
+        ))
     }
 }
 

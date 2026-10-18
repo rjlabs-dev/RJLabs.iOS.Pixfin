@@ -278,6 +278,7 @@ struct OnboardingScreenContent: View {
                     voiceOverEnabled: voiceOverEnabled
                 ),
                 screenHeight: fullScreenHeight,
+                sideInsets: sideInsets,
                 focusedStep: $focusedStep,
                 // Animated, so the water the tap brings in and the ink over it change together,
                 // the ink easing as the water cross-fades (`OnboardingBackdrop`).
