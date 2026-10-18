@@ -179,11 +179,16 @@ extension OnboardingProfile {
 
     /// Where the reader heard about Pixfin: the only per-reader channel data the app
     /// can have, with no attribution SDK and no person profiles.
+    ///
+    /// The cases are in the page's order. A stored value is what a saved answer and every
+    /// `acquisition_source` row hold, so a case may move but is never renamed.
     public enum Source: String, Codable, CaseIterable, Hashable, Sendable {
-        case tiktok
-        case instagram
-        case x
         case appStore = "app_store"
+        case x
+        case facebook
+        case instagram
+        case tiktok
+        case ai
         case friend
         case other
     }

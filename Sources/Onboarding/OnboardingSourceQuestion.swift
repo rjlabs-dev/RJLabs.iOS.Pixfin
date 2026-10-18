@@ -16,9 +16,10 @@ import SwiftUI
 /// **Neutral symbols, never the brands' logos.** The logos are trademarks, and SF Symbols
 /// carries none of them.
 ///
-/// **The three platforms are named verbatim**, the different page's rule for Pixfin's own name:
-/// TikTok, Instagram and X are the same words in every language the app speaks, so there
-/// is nothing for a translator to do with them. The other three rows are catalog strings.
+/// **The four platforms are named verbatim**, the different page's rule for Pixfin's own name:
+/// X, Facebook, Instagram and TikTok are the same words in every language the app speaks, so
+/// there is nothing for a translator to do with them. The other four rows are catalog strings,
+/// the AI row naming ChatGPT and Gemini as examples.
 extension OnboardingProfile.Source: OnboardingQuestion {
 
     static let questionID = "source"
@@ -27,10 +28,12 @@ extension OnboardingProfile.Source: OnboardingQuestion {
 
     var symbol: String {
         switch self {
-        case .tiktok:    "music.note"
-        case .instagram: "camera.fill"
-        case .x:         "at"
         case .appStore:  "magnifyingglass"
+        case .x:         "at"
+        case .facebook:  "person.3.fill"
+        case .instagram: "camera.fill"
+        case .tiktok:    "music.note"
+        case .ai:        "wand.and.sparkles"
         case .friend:    "person.2.fill"
         case .other:     "ellipsis.circle.fill"
         }
@@ -38,10 +41,12 @@ extension OnboardingProfile.Source: OnboardingQuestion {
 
     @MainActor var label: Text {
         switch self {
-        case .tiktok:    Text(verbatim: "TikTok")
-        case .instagram: Text(verbatim: "Instagram")
-        case .x:         Text(verbatim: "X")
         case .appStore:  Text("Onboarding.Source.Option.AppStore", bundle: .module)
+        case .x:         Text(verbatim: "X")
+        case .facebook:  Text(verbatim: "Facebook")
+        case .instagram: Text(verbatim: "Instagram")
+        case .tiktok:    Text(verbatim: "TikTok")
+        case .ai:        Text("Onboarding.Source.Option.AI", bundle: .module)
         case .friend:    Text("Onboarding.Source.Option.Friend", bundle: .module)
         case .other:     Text("Onboarding.Source.Option.Other", bundle: .module)
         }

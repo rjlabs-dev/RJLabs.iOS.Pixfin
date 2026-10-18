@@ -13609,8 +13609,74 @@
         }
       }
     },
+    "Onboarding.Source.Option.AI" : {
+      "comment" : "Onboarding, the source page - one of the eight answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone. It must not use an adjective or participle that agrees with the reader's gender. This one: an AI assistant recommended Pixfin to the reader. ChatGPT and Gemini are product names and are never translated; use your language's usual word or abbreviation for AI.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI wie ChatGPT oder Gemini"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI like ChatGPT or Gemini"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una IA como ChatGPT o Gemini"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une IA comme ChatGPT ou Gemini"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une IA comme ChatGPT ou Gemini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’IA come ChatGPT o Gemini"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT などの AI"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma IA como ChatGPT ou Gemini"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 等 AI"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 等 AI"
+          }
+        }
+      }
+    },
     "Onboarding.Source.Option.AppStore" : {
-      "comment" : "Onboarding, the source page - one of the six answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Three of the other rows are the platforms' own names - TikTok, Instagram and X (formerly Twitter) - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: the reader found Pixfin by searching the App Store. Use Apple's own name for the store, App Store, with the article and preposition your language uses with it, and keep a no-break space between App and Store, as the English does, so the name never splits across two lines.",
+      "comment" : "Onboarding, the source page - one of the eight answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: the reader found Pixfin by searching the App Store. Use Apple's own name for the store, App Store, with the article and preposition your language uses with it, and keep a no-break space between App and Store, as the English does, so the name never splits across two lines.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -13676,7 +13742,7 @@
       }
     },
     "Onboarding.Source.Option.Friend" : {
-      "comment" : "Onboarding, the source page - one of the six answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Three of the other rows are the platforms' own names - TikTok, Instagram and X (formerly Twitter) - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: a friend or somebody in the reader's family told them about Pixfin. Whoever it was, their gender is unknown: use your language's generic form, or a word that has none.",
+      "comment" : "Onboarding, the source page - one of the eight answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: a friend or somebody in the reader's family told them about Pixfin. Whoever it was, their gender is unknown: use your language's generic form, or a word that has none.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -13742,7 +13808,7 @@
       }
     },
     "Onboarding.Source.Option.Other" : {
-      "comment" : "Onboarding, the source page - one of the six answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Three of the other rows are the platforms' own names - TikTok, Instagram and X (formerly Twitter) - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: somewhere not on the list. Where your language answers a 'where' question with a word for elsewhere, use it; where a list like this usually ends on a word for 'other', that word.",
+      "comment" : "Onboarding, the source page - one of the eight answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: somewhere not on the list. Where your language answers a 'where' question with a word for elsewhere, use it; where a list like this usually ends on a word for 'other', that word.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -13808,7 +13874,7 @@
       }
     },
     "Onboarding.Source.Subtitle" : {
-      "comment" : "Onboarding, the source page - the line under 'Where did you hear about Pixfin?' (Onboarding.Source.Title), above six rows of which the reader picks one. It says why the app asks: Pixfin is made by a small independent studio, and knowing where its readers come from shows it which channels work. Warm and plain, never pleading, and never making the reader feel they owe an answer. One short sentence, one line on a small iPhone.",
+      "comment" : "Onboarding, the source page - the line under 'Where did you hear about Pixfin?' (Onboarding.Source.Title), above eight rows of which the reader picks one. It says why the app asks: Pixfin is made by a small independent studio, and knowing where its readers come from shows it which channels work. Warm and plain, never pleading, and never making the reader feel they owe an answer. One short sentence, one line on a small iPhone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

@@ -463,15 +463,18 @@ struct OnboardingQuestionTests {
         #expect(Source.mode == .single)
         #expect(Source.answersLeaveTheDevice)
         #expect(Source.allCases.map(\.accessibilityID) == [
-            "onboarding.source.option.tiktok",
-            "onboarding.source.option.instagram",
-            "onboarding.source.option.x",
             "onboarding.source.option.app-store",
+            "onboarding.source.option.x",
+            "onboarding.source.option.facebook",
+            "onboarding.source.option.instagram",
+            "onboarding.source.option.tiktok",
+            "onboarding.source.option.ai",
             "onboarding.source.option.friend",
             "onboarding.source.option.other",
         ])
         #expect(Source.allCases.map(\.symbol) == [
-            "music.note", "camera.fill", "at", "magnifyingglass", "person.2.fill", "ellipsis.circle.fill",
+            "magnifyingglass", "at", "person.3.fill", "camera.fill", "music.note", "wand.and.sparkles",
+            "person.2.fill", "ellipsis.circle.fill",
         ])
     }
 
