@@ -463,6 +463,7 @@ struct OnboardingConceptProgressScreen: View {
                     overWater: false,
                     margin: chrome.margin
                 )
+                .padding(.top, chrome.largeTitleTop)
                 VStack(alignment: .leading, spacing: Metrics.cardSpacing) {
                     goalsMetCard
                     planCard(plan)
@@ -1224,14 +1225,14 @@ struct OnboardingConceptGalleryScreen: View {
         /// The grid's columns on `chrome`'s screen: `GallerySectionView`'s adaptive columns, as
         /// many of at least `minimumCellWidth` as fit between the margins, `spacing` apart.
         static func columns(in chrome: OnboardingConceptChrome) -> Int {
-            let grid = chrome.screen.width - 2 * margin
+            let grid = chrome.contentWidth - 2 * margin
             return max(1, Int((grid + spacing) / (minimumCellWidth + spacing)))
         }
 
         /// A cell's width, and its tile's side: the grid's share of the screen between the margins.
         static func cellWidth(in chrome: OnboardingConceptChrome) -> CGFloat {
             let count = Self.columns(in: chrome)
-            let grid = chrome.screen.width - 2 * margin
+            let grid = chrome.contentWidth - 2 * margin
             return (grid - CGFloat(count - 1) * spacing) / CGFloat(count)
         }
 
@@ -1323,6 +1324,7 @@ struct OnboardingConceptGalleryScreen: View {
                     overWater: true,
                     margin: chrome.margin
                 )
+                .padding(.top, chrome.largeTitleTop)
                 VStack(spacing: Metrics.blockSpacing) {
                     OnboardingConceptGalleryHeader(gallery: gallery)
                         .padding(.horizontal, Metrics.margin)

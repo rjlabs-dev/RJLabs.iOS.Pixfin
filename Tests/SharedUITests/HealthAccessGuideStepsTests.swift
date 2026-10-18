@@ -23,17 +23,28 @@ struct HealthAccessGuideStepsTests {
     /// phone's a phone, six of each.
     @Test("each device's steps draw that device")
     func stepsDrawTheReadersDevice() {
-        for device in MockupDevice.allCases {
+        for device in MockupDevice.guideDevices {
             let steps = HealthAccessGuideSheet.steps(on: device)
             #expect(steps.count == 6, "\(device)")
             #expect(steps.allSatisfy { $0.picture.device == device }, "\(device)")
         }
     }
 
+    /// No guide draws a Duo: a Duo's reader gets a phone's steps, folded or open.
+    @Test("a Duo's steps are a phone's")
+    func duoStepsAreAPhones() {
+        let phone = HealthAccessGuideSheet.steps(on: .iPhone)
+        for duo in [MockupDevice.iPhoneDuoFolded, .iPhoneDuoOpen] {
+            let steps = HealthAccessGuideSheet.steps(on: duo)
+            #expect(steps.map(\.picture) == phone.map(\.picture), "\(duo)")
+            #expect(steps.map(\.key) == phone.map(\.key), "\(duo)")
+        }
+    }
+
     /// Every picture is some device's step, once, so none is kept that nothing draws.
     @Test("every picture is a step on some device, once")
     func everyPictureIsAStep() {
-        let drawn = MockupDevice.allCases.flatMap { HealthAccessGuideSheet.steps(on: $0).map(\.picture) }
+        let drawn = MockupDevice.guideDevices.flatMap { HealthAccessGuideSheet.steps(on: $0).map(\.picture) }
         #expect(drawn.count == Set(drawn).count)
         #expect(Set(drawn) == Set(Picture.allCases))
     }
@@ -79,7 +90,7 @@ struct HealthAccessGuideStepsTests {
     @Test("every one of the guide's words is in every language Pixfin ships")
     func everyWordIsTranslated() throws {
         let tableKeys = try Self.guideKeys()
-        let stepKeys = MockupDevice.allCases.flatMap { HealthAccessGuideSheet.steps(on: $0).map(\.key) }
+        let stepKeys = MockupDevice.guideDevices.flatMap { HealthAccessGuideSheet.steps(on: $0).map(\.key) }
         // The table has to have been read, and read whole, or the loop below checks nothing.
         #expect(Set(stepKeys).isSubset(of: Set(tableKeys)), "A step's words are not in the English table.")
 

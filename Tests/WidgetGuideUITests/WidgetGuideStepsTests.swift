@@ -24,7 +24,7 @@ struct WidgetGuideStepsTests {
     /// steps draw an iPad; on an iPhone, an iPhone.
     @Test("each device's Home Screen and Lock Screen steps draw that device")
     func stepsDrawTheReadersDevice() {
-        for device in MockupDevice.allCases {
+        for device in MockupDevice.guideDevices {
             for place in [Place.homeScreen, .lockScreen] {
                 let devices = place.steps(on: device).map(\.picture.device)
                 #expect(!devices.isEmpty, "\(place) on \(device)")
@@ -44,11 +44,23 @@ struct WidgetGuideStepsTests {
         #expect(onPad.allSatisfy { $0.picture.device == .iPhone })
     }
 
+    /// No guide draws a Duo: a Duo's reader gets an iPhone's steps, folded or open.
+    @Test("a Duo's steps are an iPhone's")
+    func duoStepsAreAnIPhones() {
+        for duo in [MockupDevice.iPhoneDuoFolded, .iPhoneDuoOpen] {
+            #expect(duo.guideDevice == .iPhone)
+            for place in Place.allCases {
+                #expect(place.steps(on: duo).map(\.picture) == place.steps(on: .iPhone).map(\.picture), "\(place) on \(duo)")
+                #expect(place.steps(on: duo).map(\.key) == place.steps(on: .iPhone).map(\.key), "\(place) on \(duo)")
+            }
+        }
+    }
+
     /// Every picture is some device's step, so none is kept that nothing draws.
     @Test("every picture is a step on some device")
     func everyPictureIsAStep() {
         let drawn = Set(Place.allCases.flatMap { place in
-            MockupDevice.allCases.flatMap { place.steps(on: $0).map(\.picture) }
+            MockupDevice.guideDevices.flatMap { place.steps(on: $0).map(\.picture) }
         })
         #expect(drawn == Set(Picture.allCases))
     }
@@ -83,7 +95,7 @@ struct WidgetGuideStepsTests {
     /// Every step's words, on every device.
     private static var stepKeys: [String] {
         let keys = Place.allCases.flatMap { place in
-            MockupDevice.allCases.flatMap { place.steps(on: $0).map(\.key) }
+            MockupDevice.guideDevices.flatMap { place.steps(on: $0).map(\.key) }
         }
         return Set(keys).sorted()
     }
@@ -176,7 +188,7 @@ struct WidgetGuideStepsTests {
     /// asks for a window the drawing keeps as asked.
     @Test("a device's pictures each keep the same share of it, so its cards are one height")
     func picturesAreOneHeight() throws {
-        for device in MockupDevice.allCases {
+        for device in MockupDevice.guideDevices {
             let pictures = Picture.allCases.filter { $0.device == device }
             #expect(pictures.allSatisfy { MockupWindowRange.clamped($0.visibleRange) == $0.visibleRange })
             let shares = pictures.map { $0.visibleRange.upperBound - $0.visibleRange.lowerBound }

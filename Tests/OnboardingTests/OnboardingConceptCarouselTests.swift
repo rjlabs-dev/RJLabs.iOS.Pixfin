@@ -614,8 +614,68 @@ struct OnboardingConceptCarouselTests {
         let pad = MockupDevice.iPad.conceptChrome
         #expect(pad.screen == MockupDevice.iPad.screen)
         #expect(pad.layout == .regular)
+        #expect(pad.tabBar == .top)
         #expect(pad.statusBar == .pad)
         #expect(pad.homeIndicator != nil)
+
+        let folded = MockupDevice.iPhoneDuoFolded.conceptChrome
+        #expect(folded.screen == MockupDevice.iPhoneDuoFolded.screen)
+        #expect(folded.layout == .regular)
+        #expect(folded.statusBar == .duo(.folded))
+        #expect(folded.homeIndicator == nil)
+
+        let open = MockupDevice.iPhoneDuoOpen.conceptChrome
+        #expect(open.screen == MockupDevice.iPhoneDuoOpen.screen)
+        #expect(open.layout == .regular)
+        #expect(open.statusBar == .duo(.open))
+        #expect(open.homeIndicator == nil)
+    }
+
+    /// The open Duo's tabs are laid out where screenshots of the app on the Simulator's iPhone Duo
+    /// put them: in the regular layout, but under a tab bar floating 401 pt wide over the foot of
+    /// the screen, 21 pt up, the tank's top row ending 156 pt down and its panel 30 pt over the
+    /// tab bar, and the tab's buttons centred 48 pt down with the last one's middle 501 pt in.
+    @Test("the tabs on page one's open Duo are laid out where the app lays them out")
+    func openDuoIsLaidOutAsTheAppsIs() {
+        let chrome = OnboardingConceptChrome.duoOpen
+        #expect(chrome.tabBar == .bottom(width: 401))
+        #expect(chrome.bottomTabBarCentre.y + OnboardingConceptChrome.BottomTabBar.height / 2 == 930)
+        let tank = OnboardingConceptTankScreen.TankChrome.self
+        #expect(tank.topRowBottom(in: chrome) == 156)
+        #expect(tank.panelTop(in: chrome) + tank.panelHeight == 838)
+        #expect(chrome.toolbar.centreY == 48)
+        #expect(chrome.toolbar.buttonDiameter == 48)
+        #expect(chrome.screen.width - chrome.toolbar.trailingInset == 525)
+    }
+
+    /// The folded Duo's tabs are laid out where screenshots of the app on the Simulator's iPhone Duo
+    /// put them: in the regular layout left of a column down the right side, the content ending
+    /// 383 pt in, the tank's name 26 pt down and its panel ending 610 pt down, the large titles'
+    /// band starting 30 pt down, the tab's buttons stacked from 197 pt centred 419 pt in, and the
+    /// tab bar upright at the column's foot, from 394 to 442 pt across and 439 to 650 pt down.
+    @Test("the tabs on page one's folded Duo are laid out where the app lays them out")
+    func foldedDuoIsLaidOutAsTheAppsIs() {
+        let chrome = OnboardingConceptChrome.duoFolded
+        #expect(chrome.contentWidth == 383)
+        let tank = OnboardingConceptTankScreen.TankChrome.self
+        #expect(tank.topRowBottom(in: chrome) == 74)
+        #expect(tank.panelTop(in: chrome) + tank.panelHeight == 610)
+        #expect(chrome.largeTitleTop == 30)
+        #expect(chrome.toolbar.axis == .vertical)
+        #expect(chrome.toolbar.centreY == 197)
+        #expect(chrome.screen.width - chrome.toolbar.trailingInset - chrome.toolbar.buttonDiameter / 2 == 419)
+        #expect(chrome.tabBar == .trailing(size: CGSize(width: 48, height: 211), trailingGap: 24, bottomGap: 28))
+        #expect(OnboardingConceptGalleryScreen.Metrics.columns(in: chrome) == 3)
+    }
+
+    /// The floating tab bar is a phone's 22 pt in from each side, and never wider than the open
+    /// Duo's, so a phone's stays as it was.
+    @Test("the floating tab bar keeps a phone's margins, and never grows past 401 pt")
+    func bottomTabBarWidth() {
+        typealias Bar = OnboardingConceptChrome.BottomTabBar
+        #expect(Bar.width(onScreenWidth: 430) == 386)
+        #expect(Bar.width(onScreenWidth: 669) == 401)
+        #expect(OnboardingConceptChrome.phone.bottomTabBarSize.width == 386)
     }
 
     /// The tank on an iPad is laid out where screenshots of the app on the Simulator's iPad Pro
@@ -701,8 +761,10 @@ struct OnboardingConceptCarouselTests {
     /// among them, or the iPads' either way up, their sheets' and their Split View's.
     private static func pageWidths(for device: MockupDevice) -> [CGFloat] {
         switch device {
-        case .iPhone: [375, 390, 402, 440]
-        case .iPad:   [540, 704, 744, 820, 834, 1024, 1032, 1133, 1180, 1210, 1366, 1376]
+        case .iPhone:          [375, 390, 402, 440]
+        case .iPad:            [540, 704, 744, 820, 834, 1024, 1032, 1133, 1180, 1210, 1366, 1376]
+        case .iPhoneDuoFolded: [466]
+        case .iPhoneDuoOpen:   [669, 951]
         }
     }
 

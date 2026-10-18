@@ -69,6 +69,10 @@ struct OnboardingScreenContent: View {
     /// arrives and takes it down the moment the page starts to leave (`focusNameField`).
     @FocusState private var isNameFieldFocused: Bool
 
+    /// The posture an iPhone Duo's hinge reports (`onHingePostureChange`), which page one's device
+    /// follows: folded or open, as the reader holds it now. `nil` on a device with no hinge.
+    @State private var duoPosture: DuoPosture?
+
     /// Under VoiceOver the naming page's field is not focused on arrival: the arrival
     /// moves VoiceOver to the page's title, and a field taking the keyboard would pull it
     /// away before the page had been read out. The field is the next thing to swipe to.
@@ -111,11 +115,11 @@ struct OnboardingScreenContent: View {
     }
 
     /// The device page one draws: the one a snapshot pins, or the reader's own. Asked of the view
-    /// on every render rather than kept, so a device whose kind can change under the tour - an iPhone
-    /// that unfolds - can be told apart here when one joins `MockupDevice`.
+    /// on every render rather than kept, since a Duo's kind changes under the tour: fold it on page
+    /// one and the device on the wheel folds with it.
     private var conceptDevice: MockupDevice {
         if let forcedDevice { return forcedDevice }
-        return .current
+        return .current(duoPosture: duoPosture)
     }
 
     /// The Health and plan pages' iPad wording, as `forcedDevice` pins it: an iPad has no step
@@ -123,8 +127,8 @@ struct OnboardingScreenContent: View {
     private var forcedIsPad: Bool? {
         forcedDevice.map { device in
             switch device {
-            case .iPhone: false
-            case .iPad:   true
+            case .iPhone, .iPhoneDuoFolded, .iPhoneDuoOpen: false
+            case .iPad:                                     true
             }
         }
     }
@@ -195,6 +199,7 @@ struct OnboardingScreenContent: View {
                 store.send(.healthAccessGuideGoToSettingsTapped)
             }
         }
+        .onHingePostureChange { duoPosture = $0 }
         .onLoad { store.send(.onLoad) }
     }
 

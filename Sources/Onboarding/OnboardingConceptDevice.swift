@@ -4,17 +4,25 @@ import SwiftUI
 // MARK: - The device
 
 /// How Pixfin lays out a tab on the screen of a device page one draws: which of the app's two
-/// layouts it takes, where a tab's content starts and ends, and whose status bar is drawn over it.
+/// layouts it takes, where its tab bar and its buttons are, where a tab's content starts and ends,
+/// and whose status bar is drawn over it.
 ///
 /// **The one place a device joins page one** (`MockupDevice.conceptChrome`). Every screen in the
 /// device reads its positions from here and switches on `layout`, never on the device, so a
 /// device added to `MockupDevice` needs only its measurements here and the layout the app gives
-/// it. The iPhone Duo is next: folded, it is a phone in the compact layout, and open, its screen
-/// is wider than it is tall, which the regular layout's capped Progress column and adaptive
-/// Gallery grid already size themselves to.
+/// it.
+///
+/// **The iPhone Duo is why the tab bar and the buttons are their own values.** Its tabs take the
+/// regular layout either way - each at its top under its large title - but where the bar and the
+/// buttons go is its own. Open, iOS floats the tab bar over the foot of the screen as a phone's,
+/// 401 pt wide, and puts the tab's buttons left of the status bar, a cluster in the top-right
+/// corner rather than a row. Folded, everything but the content is in a column down the right
+/// side: the status cluster under the front camera, the tab's buttons stacked under it, and the tab
+/// bar standing upright at its foot.
 ///
 /// **Measured off the app, not assumed**: the phone's off a recording of a 6.7-inch iPhone, the
-/// iPad's off screenshots of the Simulator's iPad Pro 13-inch (M5).
+/// iPad's off screenshots of the Simulator's iPad Pro 13-inch (M5), and the Duo's off screenshots
+/// of the Simulator's iPhone Duo (Xcode 27.1), open and folded.
 struct OnboardingConceptChrome: Equatable, Sendable {
 
     /// The app's two layouts, as iOS picks them by the width a tab has.
@@ -36,10 +44,37 @@ struct OnboardingConceptChrome: Equatable, Sendable {
         /// The time, the date and the app's name, and the Wi-Fi and the battery with its charge
         /// written in it (`PadStatusBarMockup`).
         case pad
+        /// The Duo's cluster in the top-right corner: the time and the ring round the Wi-Fi, side by
+        /// side open and stacked under the front camera folded (`DuoStatusBarMockup`).
+        case duo(DuoPosture)
+    }
+
+    /// Where the tab bar floats.
+    enum TabBar: Equatable, Sendable {
+        /// Over the foot of the screen, its tabs as icons over their names, this wide.
+        case bottom(width: CGFloat)
+        /// A capsule of the tabs' names across the top, as an iPad's is.
+        case top
+        /// Standing upright at the foot of the right side, its tabs as icons alone, as the folded
+        /// Duo's is: this big, its right edge and foot these far in from the screen's.
+        case trailing(size: CGSize, trailingGap: CGFloat, bottomGap: CGFloat)
+    }
+
+    /// Where the regular layout puts the tab's buttons: in a row ending `trailingInset` in from the
+    /// screen's right edge, centred `centreY` down it, or in a column `trailingInset` in, its first
+    /// button centred `centreY` down; each `buttonDiameter` across. The compact layout draws them
+    /// in the tab's own navigation bar instead (`OnboardingConceptNavigationBar`).
+    struct Toolbar: Equatable, Sendable {
+        let axis: Axis
+        let centreY: CGFloat
+        let trailingInset: CGFloat
+        var buttonDiameter: CGFloat = OnboardingConceptToolbarButtons.defaultDiameter
     }
 
     let screen: CGSize
     let layout: Layout
+    let tabBar: TabBar
+    let toolbar: Toolbar
     let statusBar: StatusBar
     /// How far down a tab's content starts: under the status bar, and on an iPad under the tab
     /// bar's row as well.
@@ -48,6 +83,13 @@ struct OnboardingConceptChrome: Equatable, Sendable {
     let safeAreaBottom: CGFloat
     /// The margin every screen's content keeps from the screen's sides, the tank's included.
     let margin: CGFloat
+    /// The column down the right side of the screen that the content keeps out of, past its
+    /// margin: the folded Duo's, which holds its status bar, its buttons and its tab bar.
+    var trailingColumn: CGFloat = 0
+    /// How far under the top of a tab's content the regular layout's large title band starts: on
+    /// the folded Duo the tank's top row starts at the top of the screen and the titles 30 pt
+    /// lower.
+    var largeTitleTop: CGFloat = 0
     /// The home indicator along the foot of the screen, where the drawing shows one: an iPad's,
     /// under a tab that runs down to it. `nil` for the phone, whose drawing has always left it out.
     let homeIndicator: CGSize?
@@ -56,6 +98,8 @@ struct OnboardingConceptChrome: Equatable, Sendable {
     static let phone = OnboardingConceptChrome(
         screen: PhoneMockupGeometry.screen,
         layout: .compact,
+        tabBar: .bottom(width: BottomTabBar.width(onScreenWidth: PhoneMockupGeometry.screen.width)),
+        toolbar: Toolbar(axis: .horizontal, centreY: TopRow.centreY, trailingInset: TopRow.buttonInset),
         statusBar: .phone,
         safeAreaTop: 62,
         safeAreaBottom: BottomTabBar.height + BottomTabBar.bottomGap,
@@ -69,6 +113,8 @@ struct OnboardingConceptChrome: Equatable, Sendable {
     static let pad = OnboardingConceptChrome(
         screen: PadMockupGeometry.screen,
         layout: .regular,
+        tabBar: .top,
+        toolbar: Toolbar(axis: .horizontal, centreY: TopRow.centreY, trailingInset: TopRow.buttonInset),
         statusBar: .pad,
         safeAreaTop: 86,
         safeAreaBottom: 20,
@@ -76,19 +122,77 @@ struct OnboardingConceptChrome: Equatable, Sendable {
         homeIndicator: CGSize(width: 322, height: 5)
     )
 
+    /// An iPhone Duo opened out, 669 x 951 pt: its tabs in the regular layout, under the status
+    /// cluster in the top-right corner, and the tab bar floating 401 pt wide over the foot of the
+    /// screen as a phone's does, 21 pt up from it. Read off screenshots of the app on the
+    /// Simulator: a tab's content starts 82 pt down, which puts the large title's line 118 pt down
+    /// and the tank's name 109; the tank's panel ends 30 pt over the tab bar, as a phone's does;
+    /// and the tab's buttons, 48 pt across, are centred 48 pt down, the last one's right edge
+    /// 144 pt in, 24 pt left of the time. A tab that scrolls runs on under the tab bar.
+    static let duoOpen = OnboardingConceptChrome(
+        screen: DuoMockupGeometry.screen(.open),
+        layout: .regular,
+        tabBar: .bottom(width: BottomTabBar.width(onScreenWidth: DuoMockupGeometry.screen(.open).width)),
+        toolbar: Toolbar(axis: .horizontal, centreY: 48, trailingInset: 144, buttonDiameter: 48),
+        statusBar: .duo(.open),
+        safeAreaTop: 82,
+        safeAreaBottom: BottomTabBar.height + BottomTabBar.bottomGap,
+        margin: 20,
+        homeIndicator: nil
+    )
+
+    /// An iPhone Duo folded, 466 x 678 pt: its tabs in the regular layout, left of a column down
+    /// the right side. Read off screenshots of the app on the Simulator: the window has no top
+    /// inset, so the tank's name is 26 pt down, and the large titles' band starts 30 pt lower; the
+    /// content keeps 83 pt off the right edge, ending 383 pt in; the tank's panel ends 30 pt over a
+    /// 38 pt inset at the foot; the tab's buttons, 48 pt across, are stacked down the column from
+    /// 197 pt, centred 419 pt in under the status cluster; and the tab bar stands upright at the
+    /// column's foot, 48 x 211 pt, 24 pt in from the right edge and 28 pt up from the foot.
+    static let duoFolded = OnboardingConceptChrome(
+        screen: DuoMockupGeometry.screen(.folded),
+        layout: .regular,
+        tabBar: .trailing(size: CGSize(width: 48, height: 211), trailingGap: 24, bottomGap: 28),
+        toolbar: Toolbar(axis: .vertical, centreY: 197, trailingInset: 23, buttonDiameter: 48),
+        statusBar: .duo(.folded),
+        safeAreaTop: 0,
+        safeAreaBottom: 38,
+        margin: 20,
+        trailingColumn: 83,
+        largeTitleTop: 30,
+        homeIndicator: nil
+    )
+
     // MARK: The compact layout
 
     /// The tab bar as iOS 26 floats it over a phone's screen: 62 pt tall, 22 pt in from the
-    /// screen's sides and 21 pt up from its foot.
+    /// screen's sides and 21 pt up from its foot, and never wider than 401 pt, which is how wide
+    /// it is across the open Duo's 669 pt screen.
     enum BottomTabBar {
         static let margin: CGFloat = 22
+        static let maxWidth: CGFloat = 401
         static let height: CGFloat = 62
         static let bottomGap: CGFloat = 21
+
+        /// How wide it floats over a screen this wide.
+        static func width(onScreenWidth screenWidth: CGFloat) -> CGFloat {
+            min(screenWidth - 2 * margin, maxWidth)
+        }
     }
 
-    /// The floating tab bar's size on this screen.
+    /// The floating tab bar's size on this screen. A screen whose tab bar is elsewhere has none,
+    /// and gets the width it would have at the foot.
     var bottomTabBarSize: CGSize {
-        CGSize(width: screen.width - 2 * BottomTabBar.margin, height: BottomTabBar.height)
+        switch tabBar {
+        case .bottom(let width):
+            CGSize(width: width, height: BottomTabBar.height)
+        case .top, .trailing:
+            CGSize(width: BottomTabBar.width(onScreenWidth: screen.width), height: BottomTabBar.height)
+        }
+    }
+
+    /// How wide a tab's content is between the screen's left edge and the right-hand column.
+    var contentWidth: CGFloat {
+        screen.width - trailingColumn
     }
 
     /// Where the floating tab bar's middle is on this screen.
@@ -124,8 +228,10 @@ extension MockupDevice {
     /// How Pixfin lays out a tab on this device's screen, for page one's pictures of it.
     var conceptChrome: OnboardingConceptChrome {
         switch self {
-        case .iPhone: .phone
-        case .iPad:   .pad
+        case .iPhone:          .phone
+        case .iPad:            .pad
+        case .iPhoneDuoFolded: .duoFolded
+        case .iPhoneDuoOpen:   .duoOpen
         }
     }
 }
@@ -246,6 +352,7 @@ struct OnboardingConceptScreenFrame<Background: View, Content: View>: View {
                 .frame(width: screen.width, height: screen.height)
             content
                 .padding(.horizontal, margin)
+                .padding(.trailing, chrome.trailingColumn)
                 .padding(.top, chrome.safeAreaTop)
                 .padding(.bottom, chrome.safeAreaBottom)
                 .frame(width: screen.width, height: screen.height, alignment: .top)
@@ -253,30 +360,49 @@ struct OnboardingConceptScreenFrame<Background: View, Content: View>: View {
         .frame(width: screen.width, height: screen.height)
     }
 
-    /// The tab bar where the layout puts it, and in the regular layout the tab's buttons at the
-    /// right end of its row.
+    /// The tab bar where the device floats it, and in the regular layout the tab's buttons where
+    /// it puts them (`OnboardingConceptChrome.toolbar`).
     @ViewBuilder
     private var tabBar: some View {
-        switch chrome.layout {
-        case .compact:
+        switch chrome.tabBar {
+        case .bottom:
             OnboardingConceptTabBar(selected: tab)
                 .frame(width: chrome.bottomTabBarSize.width, height: chrome.bottomTabBarSize.height)
                 .position(chrome.bottomTabBarCentre)
-        case .regular:
+        case .top:
             OnboardingConceptTopTabBar(selected: tab)
                 .position(x: chrome.screen.width / 2, y: OnboardingConceptChrome.TopRow.centreY)
-            if !toolbarSymbols.isEmpty {
-                OnboardingConceptToolbarButtons(symbols: toolbarSymbols)
-                    .position(x: toolbarCentreX, y: OnboardingConceptChrome.TopRow.centreY)
-            }
+        case let .trailing(size, trailingGap, bottomGap):
+            OnboardingConceptSideTabBar(selected: tab)
+                .frame(width: size.width, height: size.height)
+                .position(
+                    x: chrome.screen.width - trailingGap - size.width / 2,
+                    y: chrome.screen.height - bottomGap - size.height / 2
+                )
+        }
+        if chrome.layout == .regular && !toolbarSymbols.isEmpty {
+            let toolbar = chrome.toolbar
+            let length = OnboardingConceptToolbarButtons.width(count: toolbarSymbols.count, diameter: toolbar.buttonDiameter)
+            OnboardingConceptToolbarButtons(symbols: toolbarSymbols, axis: toolbar.axis, diameter: toolbar.buttonDiameter)
+                .position(toolbarCentre(length: length))
         }
     }
 
-    /// Where the middle of the tab's buttons is: the row of them ending `TopRow.buttonInset` in from
-    /// the screen's right edge.
-    private var toolbarCentreX: CGFloat {
-        let width = OnboardingConceptToolbarButtons.width(count: toolbarSymbols.count)
-        return chrome.screen.width - OnboardingConceptChrome.TopRow.buttonInset - width / 2
+    /// Where the middle of the tab's buttons is, `length` long: a row ending `trailingInset` in
+    /// from the screen's right edge, or a column `trailingInset` in from it that starts with its
+    /// first button centred `centreY` down.
+    private func toolbarCentre(length: CGFloat) -> CGPoint {
+        let toolbar = chrome.toolbar
+        let radius = toolbar.buttonDiameter / 2
+        switch toolbar.axis {
+        case .horizontal:
+            return CGPoint(x: chrome.screen.width - toolbar.trailingInset - length / 2, y: toolbar.centreY)
+        case .vertical:
+            return CGPoint(
+                x: chrome.screen.width - toolbar.trailingInset - radius,
+                y: toolbar.centreY - radius + length / 2
+            )
+        }
     }
 
     /// The status bar, in the colour the system gives it over an app: black in Light mode, white
@@ -290,6 +416,8 @@ struct OnboardingConceptScreenFrame<Background: View, Content: View>: View {
             // The app's name as the iPad's status bar writes it, which is the brand's in every
             // language.
             PadStatusBarMockup(date: now, appName: Text(verbatim: "Pixfin"), ink: .primary)
+        case .duo(let posture):
+            DuoStatusBarMockup(posture: posture, ink: .primary)
         }
     }
 }
@@ -439,6 +567,45 @@ struct OnboardingConceptTopTabBar: View {
     }
 }
 
+/// The app's tab bar as iOS stands it at the foot of the folded Duo's right-hand column: a glass
+/// capsule of the four tabs' icons one under another, the tab on screen in the accent colour on a
+/// pill of its own, the others in the label colour, in the app's order. Measured off screenshots of
+/// the app on the Simulator's iPhone Duo: no names, and the pill 4 pt in from the capsule's sides.
+struct OnboardingConceptSideTabBar: View {
+
+    let selected: OnboardingConceptTabBar.Tab
+
+    private enum Metrics {
+        static let inset: CGFloat = 4
+        static let iconSize: CGFloat = 22
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(OnboardingConceptTabBar.Tab.allCases, id: \.self) { tab in
+                Image(systemName: tab.symbol)
+                    .symbolVariant(.fill)
+                    .font(.system(size: Metrics.iconSize, weight: .medium))
+                    .foregroundStyle(
+                        tab == selected
+                            ? AnyShapeStyle(Color.accentColor)
+                            : AnyShapeStyle(HierarchicalShapeStyle.primary)
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background {
+                        if tab == selected {
+                            Capsule()
+                                .fill(Color.accentColor.opacity(0.14))
+                                .overlay { Capsule().fill(Color.primary.opacity(0.06)) }
+                        }
+                    }
+            }
+        }
+        .padding(Metrics.inset)
+        .onboardingConceptGlass(in: Capsule(), .regular)
+    }
+}
+
 // MARK: - Navigation bars
 
 /// The navigation bar of a tab whose content has scrolled under it, in the compact layout: the
@@ -501,27 +668,37 @@ struct OnboardingConceptNavigationBar: View {
 struct OnboardingConceptToolbarButtons: View {
 
     let symbols: [String]
+    /// A row, as bars draw them, or a column, as the folded Duo's right-hand side does.
+    var axis: Axis = .horizontal
+    /// 44 pt, or the Duo's 48.
+    var diameter: CGFloat = Self.defaultDiameter
 
     private enum Metrics {
-        static let diameter: CGFloat = 44
         static let spacing: CGFloat = 12
         static let glyphSize: CGFloat = 19
     }
 
-    /// How wide `count` buttons are, side by side. `nonisolated` because a view's statics are on
-    /// the main actor and the navigation bar's title clearance, which reads this one, is not.
-    nonisolated static func width(count: Int) -> CGFloat {
+    /// A bar button's size on a phone and an iPad. `nonisolated` for the reason `width` is.
+    nonisolated static let defaultDiameter: CGFloat = 44
+
+    /// How long `count` buttons are, side by side or one under another. `nonisolated` because a
+    /// view's statics are on the main actor and the navigation bar's title clearance, which reads
+    /// this one, is not.
+    nonisolated static func width(count: Int, diameter: CGFloat = defaultDiameter) -> CGFloat {
         let count = CGFloat(count)
-        return count * Metrics.diameter + max(0, count - 1) * Metrics.spacing
+        return count * diameter + max(0, count - 1) * Metrics.spacing
     }
 
     var body: some View {
-        HStack(spacing: Metrics.spacing) {
+        let layout = axis == .horizontal
+            ? AnyLayout(HStackLayout(spacing: Metrics.spacing))
+            : AnyLayout(VStackLayout(spacing: Metrics.spacing))
+        layout {
             ForEach(symbols, id: \.self) { symbol in
                 Image(systemName: symbol)
                     .font(.system(size: Metrics.glyphSize, weight: .medium))
                     .foregroundStyle(.primary)
-                    .frame(width: Metrics.diameter, height: Metrics.diameter)
+                    .frame(width: diameter, height: diameter)
                     .onboardingConceptGlass(in: Circle(), .regular)
             }
         }

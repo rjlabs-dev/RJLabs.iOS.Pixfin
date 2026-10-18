@@ -28,10 +28,11 @@ struct MockupWindowTests {
         #expect(abs(window.upperBound - kept.upperBound) < 1e-9)
     }
 
-    /// Both drawings centre the screen in the body and the buttons' depth round it, so a point on
+    /// Every drawing centres the screen in the body and the buttons' depth round it, so a point on
     /// the screen is that far into the drawing: 18.5 by 16 pt on the phone, whose buttons stand
-    /// out of its sides only, and 48 pt each way on the iPad, 44 pt of bezel and band and 4 pt of
-    /// buttons.
+    /// out of its sides only, 48 pt each way on the iPad, 44 pt of bezel and band and 4 pt of
+    /// buttons, 24 pt each way on the open Duo, 20.5 pt of body and 3.5 pt of buttons, and on the
+    /// folded Duo 27 by 18.5 pt, its 15 pt of body and the spine's 12 pt kept on both sides.
     @Test("each device's screen sits in the middle of its drawing")
     func screenSitsInTheMiddle() {
         for device in MockupDevice.allCases {
@@ -41,6 +42,15 @@ struct MockupWindowTests {
         }
         #expect(MockupDevice.iPhone.screenOrigin == CGPoint(x: 18.5, y: 16))
         #expect(MockupDevice.iPad.screenOrigin == CGPoint(x: 48, y: 48))
+        #expect(MockupDevice.iPhoneDuoOpen.screenOrigin == CGPoint(x: 24, y: 24))
+        #expect(MockupDevice.iPhoneDuoFolded.screenOrigin == CGPoint(x: 27, y: 18.5))
+    }
+
+    /// The Duo's screens are the Simulator's: 1398 x 2034 px folded and 2007 x 2853 px open, at 3x.
+    @Test("the Duo's screens are the Simulator's")
+    func duoScreens() {
+        #expect(MockupDevice.iPhoneDuoFolded.screen == CGSize(width: 466, height: 678))
+        #expect(MockupDevice.iPhoneDuoOpen.screen == CGSize(width: 669, height: 951))
     }
 
     /// The iPad's pictures fade where they are cut as the phone's do, so the two read as one set

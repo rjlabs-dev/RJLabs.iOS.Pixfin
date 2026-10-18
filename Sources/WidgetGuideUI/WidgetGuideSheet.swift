@@ -574,14 +574,15 @@ extension WidgetGuide.Place {
     /// gallery's sidebar rather than searched for on the Home Screen (`.Pad` on step 3) and found
     /// in the same sidebar on the Lock Screen (step 4), whose Add Widgets is near the foot of the
     /// screen (step 3) and whose one sheet has one close button (step 6). The watch's steps are
-    /// the iPhone's on either device, since the Watch app is on the iPhone.
+    /// the iPhone's on either device, since the Watch app is on the iPhone. A Duo gets the
+    /// iPhone's steps (`MockupDevice.guideDevice`).
     ///
     /// The watch's install the watch app, which is all a watch needs before the tank reaches it,
     /// the way the recording of iOS 27 does: open the Watch app, tap Apps at the foot of My
     /// Watch, then Install beside Pixfin at the foot of that list.
     func steps(on device: MockupDevice) -> [Step] {
         switch (self, device) {
-        case (.homeScreen, .iPhone):
+        case (.homeScreen, .iPhone), (.homeScreen, .iPhoneDuoFolded), (.homeScreen, .iPhoneDuoOpen):
             [
                 Step(key: "WidgetGuide.HomeScreen.Step1", picture: .homeScreenHolding),
                 Step(key: "WidgetGuide.HomeScreen.Step2", picture: .homeScreenEditMenu),
@@ -597,7 +598,7 @@ extension WidgetGuide.Place {
                 Step(key: "WidgetGuide.HomeScreen.Step4", picture: .padHomeScreenWidgetSizes),
                 Step(key: "WidgetGuide.HomeScreen.Step5", picture: .padHomeScreenWidgetAdded),
             ]
-        case (.lockScreen, .iPhone):
+        case (.lockScreen, .iPhone), (.lockScreen, .iPhoneDuoFolded), (.lockScreen, .iPhoneDuoOpen):
             [
                 Step(key: "WidgetGuide.LockScreen.Step1", picture: .lockScreenHolding),
                 Step(key: "WidgetGuide.LockScreen.Step2", picture: .lockScreenGallery),

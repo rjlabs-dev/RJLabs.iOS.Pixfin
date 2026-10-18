@@ -2,18 +2,27 @@
 import SwiftUI
 import UIKit
 
-/// A device a picture draws its screen in: the iPhone every picture of a phone has drawn, and the
-/// iPad onboarding's first page and the widget how-to draw on an iPad.
+/// A device a picture draws its screen in: the iPhone every picture of a phone has drawn, the
+/// iPad onboarding's first page and the widget how-to draw on an iPad, and the iPhone Duo, folded
+/// or open, which onboarding's first page draws on a Duo.
 ///
 /// **One switch for everything that differs by device.** Each case knows its drawing and the
 /// screen inside it, and every place a picture changes with the device switches over this enum,
-/// never an `if` on one case - so a device added here (the iPhone Duo is next) is a list of
-/// compiler errors naming each place that has to decide, rather than a place somebody forgot.
+/// never an `if` on one case - so a device added here is a list of compiler errors naming each
+/// place that has to decide, rather than a place somebody forgot.
+///
+/// **The Duo is two cases, one a posture**, since folding it changes the screen, the body and the
+/// layout the app takes, everything a case stands for. Only page one draws them: the how-to guides'
+/// pictures are of iOS's own screens, measured on a phone and an iPad, so a Duo's reader gets the
+/// phone's steps (`guideDevice`).
 public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
     case iPhone
     case iPad
+    case iPhoneDuoFolded
+    case iPhoneDuoOpen
 
-    /// The device the app runs on: an iPad on an iPad, and an iPhone everywhere else.
+    /// The device the app runs on, as the how-to guides draw it: an iPad on an iPad, and an iPhone
+    /// everywhere else, a Duo included.
     @MainActor
     public static var current: MockupDevice {
         switch UIDevice.current.userInterfaceIdiom {
@@ -22,23 +31,49 @@ public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
         }
     }
 
+    /// The device the app runs on, as onboarding's first page draws it: the Duo in the posture
+    /// its hinge reports (`HingeReader`), or `current` on a device with no hinge.
+    @MainActor
+    public static func current(duoPosture: DuoPosture?) -> MockupDevice {
+        switch duoPosture {
+        case .folded: .iPhoneDuoFolded
+        case .open:   .iPhoneDuoOpen
+        case nil:     current
+        }
+    }
+
+    /// The device whose pictures a how-to guide shows for this one: the Duo's are the phone's.
+    public var guideDevice: MockupDevice {
+        switch self {
+        case .iPhone, .iPhoneDuoFolded, .iPhoneDuoOpen: .iPhone
+        case .iPad: .iPad
+        }
+    }
+
+    /// The devices a how-to guide draws pictures of.
+    public static let guideDevices: [MockupDevice] = [.iPhone, .iPad]
+
     /// The display a screen is laid out on inside the drawing.
     public var screen: CGSize {
         switch self {
-        case .iPhone: PhoneMockupGeometry.screen
-        case .iPad:   PadMockupGeometry.screen
+        case .iPhone:          PhoneMockupGeometry.screen
+        case .iPad:            PadMockupGeometry.screen
+        case .iPhoneDuoFolded: DuoMockupGeometry.screen(.folded)
+        case .iPhoneDuoOpen:   DuoMockupGeometry.screen(.open)
         }
     }
 
     /// Everything the drawing covers at full size: the body and its buttons.
     public var size: CGSize {
         switch self {
-        case .iPhone: PhoneMockupGeometry.size
-        case .iPad:   PadMockupGeometry.size
+        case .iPhone:          PhoneMockupGeometry.size
+        case .iPad:            PadMockupGeometry.size
+        case .iPhoneDuoFolded: DuoMockupGeometry.size(.folded)
+        case .iPhoneDuoOpen:   DuoMockupGeometry.size(.open)
         }
     }
 
-    /// Where the screen's top-left corner is in the drawing: both drawings centre it.
+    /// Where the screen's top-left corner is in the drawing: every drawing centres it.
     public var screenOrigin: CGPoint {
         CGPoint(x: (size.width - screen.width) / 2, y: (size.height - screen.height) / 2)
     }
@@ -47,15 +82,17 @@ public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
     /// drawing, at the top and at the foot.
     public var topFadeFraction: CGFloat {
         switch self {
-        case .iPhone: PhoneMockupGeometry.topFadeFraction
-        case .iPad:   PadMockupGeometry.topFadeFraction
+        case .iPhone:                         PhoneMockupGeometry.topFadeFraction
+        case .iPad:                           PadMockupGeometry.topFadeFraction
+        case .iPhoneDuoFolded, .iPhoneDuoOpen: DuoMockupGeometry.topFadeFraction
         }
     }
 
     public var bottomFadeFraction: CGFloat {
         switch self {
-        case .iPhone: PhoneMockupGeometry.bottomFadeFraction
-        case .iPad:   PadMockupGeometry.bottomFadeFraction
+        case .iPhone:                         PhoneMockupGeometry.bottomFadeFraction
+        case .iPad:                           PadMockupGeometry.bottomFadeFraction
+        case .iPhoneDuoFolded, .iPhoneDuoOpen: DuoMockupGeometry.bottomFadeFraction
         }
     }
 
@@ -71,17 +108,19 @@ public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
     /// with icons and rows the same size, so its picture has to be wider for them to be as big, and
     /// for the words its menus, sheets and lists carry to be read. 72% still leaves the sheet's and
     /// the card's padding either side in the narrowest window an iPad gives an app, 320 pt.
+    ///
+    /// **A Duo takes a phone's**, as no guide draws one (`guideDevice`).
     public func guidePictureWidth(in length: CGFloat) -> CGFloat {
         switch self {
-        case .iPhone: min(length * 0.46, 240)
-        case .iPad:   min(length * 0.72, 520)
+        case .iPhone, .iPhoneDuoFolded, .iPhoneDuoOpen: min(length * 0.46, 240)
+        case .iPad:                                     min(length * 0.72, 520)
         }
     }
 }
 
 /// `device` drawn in code around `screen`, laid out at `device.screen`: the phone's drawing
-/// (`PhoneMockup`) or the iPad's (`PadMockup`), cut to `visibleRange` of its height, whole by
-/// default. Like both, it takes the width it is offered and the height that width implies.
+/// (`PhoneMockup`), the iPad's (`PadMockup`) or the Duo's (`DuoMockup`), cut to `visibleRange` of its height, whole by
+/// default. Like each, it takes the width it is offered and the height that width implies.
 public struct DeviceMockup<Screen: View>: View {
 
     private let device: MockupDevice
@@ -104,6 +143,10 @@ public struct DeviceMockup<Screen: View>: View {
             PhoneMockup(visibleRange: visibleRange) { screen }
         case .iPad:
             PadMockup(visibleRange: visibleRange) { screen }
+        case .iPhoneDuoFolded:
+            DuoMockup(.folded, visibleRange: visibleRange) { screen }
+        case .iPhoneDuoOpen:
+            DuoMockup(.open, visibleRange: visibleRange) { screen }
         }
     }
 }

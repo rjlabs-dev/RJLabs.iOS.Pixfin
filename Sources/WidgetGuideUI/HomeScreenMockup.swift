@@ -877,8 +877,8 @@ struct EditMenuGlyph: View {
     /// The device under Customize's paintbrush: a phone's apps on a phone, an iPad's on an iPad.
     private var customizeSymbol: String {
         switch device {
-        case .iPhone: "apps.iphone"
-        case .iPad:   "apps.ipad"
+        case .iPhone, .iPhoneDuoFolded, .iPhoneDuoOpen: "apps.iphone"
+        case .iPad:                                     "apps.ipad"
         }
     }
 }

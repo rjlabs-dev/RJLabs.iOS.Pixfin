@@ -189,9 +189,10 @@ extension HealthAccessGuideSheet {
     /// **An iPad's differ in their pictures and in the first step's words**: Settings keeps its
     /// sections in a list on the left there, so the reader taps Apps in it (`.Pad` on step 1)
     /// where a phone goes back to it from Pixfin's own page. The other five say the same on both.
+    /// A Duo gets the phone's (`MockupDevice.guideDevice`).
     static func steps(on device: MockupDevice) -> [Step] {
         switch device {
-        case .iPhone:
+        case .iPhone, .iPhoneDuoFolded, .iPhoneDuoOpen:
             [
                 Step(key: "HealthAccessGuide.Step.Back", picture: .phone(.pixfinSettings)),
                 Step(key: "HealthAccessGuide.Step.Search", picture: .phone(.appsSearch)),
