@@ -56,6 +56,11 @@ struct OnboardingConceptScreen: View {
     /// it, and the ground runs this far on under the page, past the pinned bar and the home
     /// indicator.
     let fullScreenHeight: CGFloat
+    /// How far the ground runs on past the page's sides, into the screen's side safe areas: the
+    /// column down the right of a folded iPhone Duo, which holds the status bar and leaves the
+    /// rest of its height to the water. The ground is background, as the water is, so it fills
+    /// that column too, while the device and the words stay on the page.
+    var groundOutsets = OnboardingConceptGround.Outsets()
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
     /// Turns the wheel for as long as the call lasts. The page's task holds it, so it ends with
     /// the view, with the app leaving the foreground, and with VoiceOver coming on.
@@ -72,8 +77,12 @@ struct OnboardingConceptScreen: View {
             if dynamicTypeSize.isAccessibilitySize {
                 wordsOnly
             } else {
-                OnboardingConceptLayout(fullScreenHeight: fullScreenHeight, device: device) {
-                    OnboardingConceptGround()
+                OnboardingConceptLayout(
+                    fullScreenHeight: fullScreenHeight,
+                    device: device,
+                    groundOutsets: groundOutsets
+                ) {
+                    OnboardingConceptGround(outsets: groundOutsets)
                     OnboardingConceptWheel(turns: turns, reduceMotion: reduceMotion, now: now, device: device)
                     OnboardingConceptDots(turns: turns)
                     OnboardingConceptCopy(turns: turns, focusedStep: focusedStep, onStep: onStep)
@@ -105,8 +114,10 @@ struct OnboardingConceptScreen: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(alignment: .top) {
-            OnboardingConceptGround()
+            OnboardingConceptGround(outsets: groundOutsets)
                 .frame(height: fullScreenHeight * 2)
+                .padding(.leading, -groundOutsets.leading)
+                .padding(.trailing, -groundOutsets.trailing)
                 .offset(y: OnboardingConceptLayout.Metrics.wordsOnlyCrestTop)
         }
     }
@@ -135,6 +146,8 @@ struct OnboardingConceptLayout: Layout {
     let fullScreenHeight: CGFloat
     /// The device drawn, whose proportions the wheel's room is shaped to.
     let device: MockupDevice
+    /// How far the ground runs on past the page's sides (`OnboardingConceptScreen.groundOutsets`).
+    var groundOutsets = OnboardingConceptGround.Outsets()
 
     enum Metrics {
         /// The space between the words and the pinned bar's first control.
@@ -232,7 +245,14 @@ struct OnboardingConceptLayout: Layout {
                 proposal: ProposedViewSize(width: bounds.width, height: height)
             )
         }
-        place(ground, top: plan.crestTop, height: plan.groundHeight)
+        ground.place(
+            at: CGPoint(x: bounds.minX - groundOutsets.leading, y: bounds.minY + plan.crestTop),
+            anchor: .topLeading,
+            proposal: ProposedViewSize(
+                width: bounds.width + groundOutsets.leading + groundOutsets.trailing,
+                height: plan.groundHeight
+            )
+        )
         place(wheel, top: plan.deviceTop, height: plan.deviceHeight)
         place(dots, top: plan.dotsTop, height: plan.showsDevice ? Metrics.dotsHeight : 0)
         place(copy, top: plan.copyTop, height: copyHeight)
@@ -245,16 +265,27 @@ struct OnboardingConceptLayout: Layout {
 /// at the page's middle, in the page's own background colour, filled down past the foot of the
 /// screen.
 ///
-/// **Exactly as wide as the page**, because the page slides sideways on its way out and a ground
-/// any wider would paint over the page coming in beside it.
+/// **As wide as the page and the side safe areas beside it**, the folded iPhone Duo's column down
+/// the right: background, as the water is, so it does not stop short of the screen's edge. No
+/// wider, because the page slides sideways on its way out and a ground any wider would paint over
+/// the page coming in beside it; the push travels the same extra distance
+/// (`OnboardingPushTransition.width`), so the two never meet.
 ///
 /// **Not quite the page's background in Dark mode**: a shade up from black
 /// (`secondarySystemBackground`), so the drawn device, whose body is black, keeps an edge where it
 /// stands on the ground.
 struct OnboardingConceptGround: View {
 
+    /// How far past the page's sides the ground runs, in points.
+    struct Outsets: Equatable {
+        var leading: CGFloat = 0
+        var trailing: CGFloat = 0
+    }
+
+    var outsets = Outsets()
+
     var body: some View {
-        OnboardingConceptCrest()
+        OnboardingConceptCrest(outsets: outsets)
             .fill(Self.color)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -271,9 +302,12 @@ struct OnboardingConceptGround: View {
     }
 }
 
-/// The ground's outline: its top edge a shallow curve peaking at the middle of the frame's top,
-/// its sides and foot the frame's.
+/// The ground's outline: its top edge a shallow curve peaking at the middle of the page's top,
+/// its sides and foot the frame's. Where the frame runs past the page (`outsets`), the curve runs
+/// on along the same parabola, so the peak stays over the page's middle and under the device.
 struct OnboardingConceptCrest: Shape {
+
+    var outsets = OnboardingConceptGround.Outsets()
 
     /// How far the crest falls from its peak to the page's edges: a tenth of the width on a phone,
     /// held at 64 pt on a wide page so an iPad's crest is no steeper than a phone's.
@@ -282,19 +316,33 @@ struct OnboardingConceptCrest: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        let sagitta = Self.sagitta(forWidth: rect.width)
+        let page = CGRect(
+            x: rect.minX + outsets.leading,
+            y: rect.minY,
+            width: max(0, rect.width - outsets.leading - outsets.trailing),
+            height: rect.height
+        )
+        guard page.width > 0 else { return Path(rect) }
+        let sagitta = Self.sagitta(forWidth: page.width)
+        // The page's parabola, run on to whichever side of the frame is further from the page's
+        // middle: falling `sagitta` over half the page, it falls by the square of the ratio over
+        // the longer reach. Drawn symmetric about the page's middle and cut to the frame below.
+        let reach = max(page.midX - rect.minX, rect.maxX - page.midX)
+        let ratio = reach / (page.width / 2)
+        let fall = sagitta * ratio * ratio
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY + sagitta))
+        path.move(to: CGPoint(x: page.midX - reach, y: rect.minY + fall))
         // A quadratic's middle is half-way between its control point and its ends' chord, so a
         // control point this far above the frame puts the curve's peak on the frame's top edge.
         path.addQuadCurve(
-            to: CGPoint(x: rect.maxX, y: rect.minY + sagitta),
-            control: CGPoint(x: rect.midX, y: rect.minY - sagitta)
+            to: CGPoint(x: page.midX + reach, y: rect.minY + fall),
+            control: CGPoint(x: page.midX, y: rect.minY - fall)
         )
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: page.midX + reach, y: rect.maxY))
+        path.addLine(to: CGPoint(x: page.midX - reach, y: rect.maxY))
         path.closeSubpath()
-        return path
+        if outsets == .init() { return path }
+        return path.intersection(Path(rect))
     }
 }
 

@@ -147,7 +147,11 @@ struct OnboardingScreenContent: View {
                         screen: container.size,
                         fullScreenHeight: container.size.height
                             + container.safeAreaInsets.top
-                            + container.safeAreaInsets.bottom
+                            + container.safeAreaInsets.bottom,
+                        sideInsets: OnboardingConceptGround.Outsets(
+                            leading: container.safeAreaInsets.leading,
+                            trailing: container.safeAreaInsets.trailing
+                        )
                     )
                 },
                 bar: {
@@ -211,19 +215,29 @@ struct OnboardingScreenContent: View {
     ///
     /// `fullScreenHeight` is the screen's height with its safe areas, which the companion
     /// page's tanks are a third of, as the paywall's are.
-    private func pages(screen: CGSize, fullScreenHeight: CGFloat) -> some View {
+    ///
+    /// `sideInsets` are the screen's side safe areas, the folded iPhone Duo's column down the
+    /// right: page one's ground runs on into them, and a page travels across them as well as the
+    /// tour's width, so it leaves the screen entirely and that ground never paints over the page
+    /// coming in beside it.
+    private func pages(screen: CGSize, fullScreenHeight: CGFloat, sideInsets: OnboardingConceptGround.Outsets) -> some View {
         ZStack {
             page(
                 for: store.step,
                 screenHeight: screen.height,
-                fullScreenHeight: fullScreenHeight
+                fullScreenHeight: fullScreenHeight,
+                sideInsets: sideInsets
             )
                 // Its own container, for the page's root id - on every page, from here,
                 // so no page has to remember to set one.
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier(AccessibilityID.Onboarding.page(store.step.accessibilityName))
                 .id(store.step)
-                .transition(OnboardingPushTransition(store: store, width: screen.width, reduceMotion: reduceMotion))
+                .transition(OnboardingPushTransition(
+                    store: store,
+                    width: screen.width + sideInsets.leading + sideInsets.trailing,
+                    reduceMotion: reduceMotion
+                ))
         }
     }
 
@@ -231,7 +245,8 @@ struct OnboardingScreenContent: View {
     private func page(
         for step: OnboardingFeature.Step,
         screenHeight: CGFloat,
-        fullScreenHeight: CGFloat
+        fullScreenHeight: CGFloat,
+        sideInsets: OnboardingConceptGround.Outsets
     ) -> some View {
         switch step {
         case .concept:
@@ -245,6 +260,7 @@ struct OnboardingScreenContent: View {
                 now: forcedToday ?? Date(),
                 device: conceptDevice,
                 fullScreenHeight: fullScreenHeight,
+                groundOutsets: sideInsets,
                 focusedStep: $focusedStep,
                 runCarousel: { await store.send(.conceptCarouselStarted).finish() },
                 onStep: { store.send(.conceptSlideStepped(forward: $0)) }
@@ -1461,7 +1477,8 @@ private struct OnboardingGrantedControls: View {
 struct OnboardingPushTransition: Transition {
 
     let store: StoreOf<OnboardingFeature>
-    /// How far a page travels: the width of the tour, so it leaves the screen entirely.
+    /// How far a page travels: the width of the tour and the side safe areas beside it, so it
+    /// leaves the screen entirely.
     let width: CGFloat
     let reduceMotion: Bool
 
