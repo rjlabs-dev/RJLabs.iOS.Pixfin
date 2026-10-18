@@ -551,6 +551,50 @@ struct OnboardingConceptCarouselTests {
         )
     }
 
+    /// An iPhone Duo's Gallery is scrolled past its header, as screenshots of the app on the
+    /// Simulator have it, and shows the first four rows of the regular layout's grid: open, five to
+    /// a row, Freshwater, the Amazon's two rows and the reef's first; folded, three to a row,
+    /// Freshwater and the whole of the Amazon, down to the arapaima and the frog.
+    @Test("the Gallery on page one's Duo is scrolled past its header, its first four rows drawn")
+    func duoGalleryShowsItsFirstFourRows() {
+        let gallery = OnboardingConceptSample.gallery
+        let metrics = OnboardingConceptGalleryScreen.Metrics.self
+
+        let open = metrics.grid(in: .duoOpen)
+        let openDrawn = OnboardingConceptGalleryPage.drawnSections(of: gallery, grid: open)
+        #expect(OnboardingConceptChrome.duoOpen.galleryScrolledTop == 12)
+        #expect(open.columns == 5)
+        #expect(open.rows == metrics.drawnRows)
+        #expect(openDrawn.map(\.section.theme) == [.freshwater, .amazon, .tropicalReef])
+        #expect(openDrawn.flatMap(\.rows).map { $0.map(\.id) } == Self.rows(of: gallery, columns: 5).prefix(4).map { $0.map(\.id) })
+
+        let folded = metrics.grid(in: .duoFolded)
+        let foldedDrawn = OnboardingConceptGalleryPage.drawnSections(of: gallery, grid: folded)
+        #expect(OnboardingConceptChrome.duoFolded.galleryScrolledTop == 4)
+        #expect(folded.columns == 3)
+        #expect(foldedDrawn.map(\.section.theme) == [.freshwater, .amazon])
+        #expect(foldedDrawn.flatMap(\.rows).last?.map(\.id) == ["arapaima", "poison-frog"])
+
+        #expect(OnboardingConceptChrome.pad.galleryScrolledTop == nil)
+    }
+
+    /// Nothing of the open Duo's Gallery is drawn under its floating tab bar, in any language: its
+    /// four rows end clear of the bar's top edge, lifting at most as far as where its first title
+    /// would reach the bar across the top.
+    @Test("the Gallery's page on page one's open Duo fits above the tab bar, in every language",
+          arguments: SnapshotLanguage.allCases)
+    func openDuoGalleryPageFitsAboveTheTabBar(language: SnapshotLanguage) throws {
+        let metrics = OnboardingConceptGalleryScreen.Metrics.self
+        let chrome = OnboardingConceptChrome.duoOpen
+        let height = try #require(Self.idealHeight(width: chrome.screen.width, language: language) {
+            OnboardingConceptGalleryPage(gallery: OnboardingConceptSample.gallery, grid: metrics.grid(in: chrome))
+                .dynamicTypeSize(.large)
+        })
+        let tabBarTop = chrome.bottomTabBarCentre.y - OnboardingConceptChrome.BottomTabBar.height / 2
+        let room = tabBarTop - chrome.safeAreaTop - metrics.tabBarClearance
+        #expect(height <= room, "In \(language.label) the Gallery's page is \(height) pt, with \(room) pt above the tab bar")
+    }
+
     /// Goals met, which only an iPad's Progress tab has the room to show, is the tab's own count
     /// over the sample's plan: its days from the first through today, each measured against the
     /// goal it had then, 23 of them met. Today is not among them - its morning is short of its goal,

@@ -1162,6 +1162,14 @@ private struct OnboardingConceptCompanionCard: View {
 /// under either; on an iPad at its top, under its large title, the header and every biome, a row
 /// of creatures each, down to where the screen ends.
 ///
+/// **On an iPhone Duo it is scrolled past its header too, in the regular layout's grid**, as
+/// screenshots of the app on the Simulator's iPhone Duo have it (`galleryScrolledTop`). Open, its
+/// title is in the bar across the top, beside the buttons, and the page shows Freshwater, the
+/// Amazon and the reef's first row, five to a row, ending above the floating tab bar with nothing
+/// drawn under it. Folded, there is no bar to fold a title into - the buttons are in the column down
+/// the right - so the page starts at the top of the screen with Freshwater and runs on through the
+/// Amazon to the foot of the screen, three to a row.
+///
 /// **Drawn to the Gallery's measurements** (`GalleryHeaderView`, `GallerySectionView`,
 /// `GalleryCell`), which live in the Gallery module this one does not link: the same fonts, spacing
 /// and ink, with its glass drawn (`OnboardingConceptGlass`), and every number the example reader's
@@ -1251,7 +1259,7 @@ struct OnboardingConceptGalleryScreen: View {
                 OnboardingConceptGalleryPage.Grid(
                     columns: columns(in: chrome),
                     cellWidth: cellWidth(in: chrome),
-                    rows: nil,
+                    rows: chrome.galleryScrolledTop == nil ? nil : drawnRows,
                     blockSpacing: blockSpacing
                 )
             }
@@ -1276,7 +1284,11 @@ struct OnboardingConceptGalleryScreen: View {
         case .compact:
             compact
         case .regular:
-            regular
+            if let top = chrome.galleryScrolledTop {
+                scrolled(top: top)
+            } else {
+                regular
+            }
         }
     }
 
@@ -1292,7 +1304,9 @@ struct OnboardingConceptGalleryScreen: View {
                     title: Text("Onboarding.Concept.Phone.Tab.Gallery", bundle: .module),
                     symbols: Metrics.toolbarSymbols
                 )
-                .background(alignment: .bottom) { scrollEdge }
+                .background(alignment: .bottom) {
+                    scrollEdge(height: chrome.safeAreaTop + OnboardingConceptNavigationBar.height)
+                }
                 OnboardingConceptGalleryPlacement(
                     restingTop: Metrics.pageInset,
                     clearance: Metrics.tabBarClearance
@@ -1342,20 +1356,77 @@ struct OnboardingConceptGalleryScreen: View {
         }
     }
 
-    /// A phone's bar's ground once the page has scrolled under it: the water again, from the top of
-    /// the screen to the bar's edge and a shade lighter, as the Gallery's bar is. Its gradient and
-    /// light shaft only: the bubbles rise under the bar and out of sight.
-    private var scrollEdge: some View {
+    /// An iPhone Duo's: scrolled past the header in the regular layout's grid, its first biome `top`
+    /// under the top of the tab's content. Under a bar across the top, open, the title is in that bar;
+    /// with none, folded, there is no title. Where the tab bar floats over the foot of the screen the
+    /// page ends above it, as a phone's does; where it stands in the column the page runs on to the
+    /// foot of the screen.
+    private func scrolled(top: CGFloat) -> some View {
+        let page = OnboardingConceptGalleryPage(gallery: gallery, grid: Metrics.grid(in: chrome))
+        return OnboardingConceptScreenFrame(
+            chrome: chrome,
+            tab: .gallery,
+            margin: 0,
+            toolbarSymbols: Metrics.toolbarSymbols,
+            now: now
+        ) {
+            ZStack(alignment: .top) {
+                OnboardingConceptGalleryWater(reduceMotion: reduceMotion)
+                if chrome.safeAreaTop > 0 {
+                    inlineBar
+                }
+            }
+        } content: {
+            Group {
+                switch chrome.tabBar {
+                case .bottom:
+                    OnboardingConceptGalleryPlacement(restingTop: top, clearance: Metrics.tabBarClearance) {
+                        page
+                    }
+                    .clipped()
+                case .top, .trailing:
+                    page
+                        .padding(.top, top)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(height: chrome.screen.height - chrome.safeAreaTop, alignment: .top)
+                        .clipped()
+                }
+            }
+            // Dark over the bright water in Light mode and white in Dark, as the Gallery's words are.
+            .sceneOverlayBackdrop(brightInLightMode: true)
+        }
+    }
+
+    /// The open Duo's bar over a Gallery scrolled under it: the scroll edge's ground from the top of
+    /// the screen to the content's, a hairline at its foot, and the title in the middle, level with
+    /// the tab's buttons beside it, as the app's bar has it.
+    private var inlineBar: some View {
+        ZStack {
+            scrollEdge(height: chrome.safeAreaTop)
+                .overlay(alignment: .bottom) {
+                    Rectangle()
+                        .fill(Color(.separator))
+                        .frame(height: 0.5)
+                }
+            Text("Onboarding.Concept.Phone.Tab.Gallery", bundle: .module)
+                .font(.headline)
+                .lineLimit(1)
+                .position(x: chrome.screen.width / 2, y: chrome.toolbar.centreY)
+        }
+        .frame(width: chrome.screen.width, height: chrome.safeAreaTop)
+    }
+
+    /// A bar's ground once the page has scrolled under it: the water again, from the top of the
+    /// screen `height` down to the bar's edge and a shade lighter, as the Gallery's bar is. Its
+    /// gradient and light shaft only: the bubbles rise under the bar and out of sight.
+    private func scrollEdge(height: CGFloat) -> some View {
         let screen = chrome.screen
         return ZStack {
             TankWaterGradient(palette: OnboardingConceptGalleryWater.palette)
             LightRaysView(style: OnboardingConceptGalleryWater.lightRays)
         }
         .frame(width: screen.width, height: screen.height)
-        .frame(
-            height: chrome.safeAreaTop + OnboardingConceptNavigationBar.height,
-            alignment: .top
-        )
+        .frame(height: height, alignment: .top)
         .clipped()
         .overlay {
             Color.white.opacity(0.04)

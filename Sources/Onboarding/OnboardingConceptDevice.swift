@@ -90,6 +90,11 @@ struct OnboardingConceptChrome: Equatable, Sendable {
     /// the folded Duo the tank's top row starts at the top of the screen and the titles 30 pt
     /// lower.
     var largeTitleTop: CGFloat = 0
+    /// Where the drawing shows the Gallery scrolled past its header, as screenshots of the app on
+    /// this device have it: how far under the top of a tab's content its first biome's title rests.
+    /// `nil` where the regular layout shows the Gallery at its top, under its large title, as an
+    /// iPad's does. The compact layout is always scrolled and ignores it.
+    var galleryScrolledTop: CGFloat? = nil
     /// The home indicator along the foot of the screen, where the drawing shows one: an iPad's,
     /// under a tab that runs down to it. `nil` for the phone, whose drawing has always left it out.
     let homeIndicator: CGSize?
@@ -128,7 +133,8 @@ struct OnboardingConceptChrome: Equatable, Sendable {
     /// Simulator: a tab's content starts 82 pt down, which puts the large title's line 118 pt down
     /// and the tank's name 109; the tank's panel ends 30 pt over the tab bar, as a phone's does;
     /// and the tab's buttons, 48 pt across, are centred 48 pt down, the last one's right edge
-    /// 144 pt in, 24 pt left of the time. A tab that scrolls runs on under the tab bar.
+    /// 144 pt in, 24 pt left of the time. The Gallery is scrolled past its header, its first
+    /// biome's title 12 pt under the bar.
     static let duoOpen = OnboardingConceptChrome(
         screen: DuoMockupGeometry.screen(.open),
         layout: .regular,
@@ -138,6 +144,7 @@ struct OnboardingConceptChrome: Equatable, Sendable {
         safeAreaTop: 82,
         safeAreaBottom: BottomTabBar.height + BottomTabBar.bottomGap,
         margin: 20,
+        galleryScrolledTop: 12,
         homeIndicator: nil
     )
 
@@ -147,7 +154,8 @@ struct OnboardingConceptChrome: Equatable, Sendable {
     /// content keeps 83 pt off the right edge, ending 383 pt in; the tank's panel ends 30 pt over a
     /// 38 pt inset at the foot; the tab's buttons, 48 pt across, are stacked down the column from
     /// 197 pt, centred 419 pt in under the status cluster; and the tab bar stands upright at the
-    /// column's foot, 48 x 211 pt, 24 pt in from the right edge and 28 pt up from the foot.
+    /// column's foot, 48 x 211 pt, 24 pt in from the right edge and 28 pt up from the foot. The
+    /// Gallery is scrolled past its header, its first biome's title 4 pt from the top.
     static let duoFolded = OnboardingConceptChrome(
         screen: DuoMockupGeometry.screen(.folded),
         layout: .regular,
@@ -159,6 +167,7 @@ struct OnboardingConceptChrome: Equatable, Sendable {
         margin: 20,
         trailingColumn: 83,
         largeTitleTop: 30,
+        galleryScrolledTop: 4,
         homeIndicator: nil
     )
 
