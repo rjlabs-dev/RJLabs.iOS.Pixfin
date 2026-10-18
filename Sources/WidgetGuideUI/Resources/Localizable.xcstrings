@@ -181,6 +181,96 @@
         }
       }
     },
+    "WidgetGuide.HomeScreen.Step2.Duo": {
+      "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps on an iPhone Duo, in order. Step 2 on a Duo: jiggle mode's two buttons are stacked in the top-right corner there, the checkmark on top and the paintbrush icon under it (on an iPhone the paintbrush is in the top-left corner, WidgetGuide.HomeScreen.Step2); tap the paintbrush, then Add Widget in the menu it opens. Name the icons as a paintbrush and a checkmark, as WidgetGuide.HomeScreen.Step2 and Step5 do, and quote the system's own button name the way your language's other steps do.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe oben rechts auf den Pinsel unter dem Häkchen und dann auf „Widget hinzufügen“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the paintbrush under the checkmark in the top-right corner, then choose Add Widget."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the paintbrush under the tick in the top-right corner, then choose Add Widget."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the paintbrush under the checkmark in the top-right corner, then choose Add Widget."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the paintbrush under the tick in the top-right corner, then choose Add Widget."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the paintbrush under the tick in the top-right corner, then choose Add Widget."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el pincel bajo la marca de verificación, en la esquina superior derecha, y elige «Añadir widget»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez le pinceau sous la coche, dans le coin supérieur droit, puis choisissez « Ajouter un widget »."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez le pinceau sous la coche, dans le coin supérieur droit, puis choisissez « Ajouter un widget »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca il pennello sotto il segno di spunta, nell’angolo in alto a destra, poi scegli «Aggiungi widget»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右上のチェックマークの下にあるブラシのアイコンをタップし、「ウィジェットを追加」を選びます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque no pincel abaixo da marca de seleção, no canto superior direito, e escolha Adicionar Widget."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点右上角勾号下方的画笔图标，然后选择「添加小组件」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下右上角勾號下方的畫筆圖像，然後選擇「加入小工具」。"
+          }
+        }
+      }
+    },
     "WidgetGuide.HomeScreen.Step3": {
       "comment": "The how-to sheet for putting Pixfin outside the app, opened from the Widgets section at the top of Settings and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 3: in the sheet Add Widget opens, search for Pixfin and tap it in the results. Picking a size and tapping Add Widget are step 4.",
       "extractionState": "manual",

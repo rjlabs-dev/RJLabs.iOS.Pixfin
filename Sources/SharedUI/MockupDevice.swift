@@ -3,8 +3,8 @@ import SwiftUI
 import UIKit
 
 /// A device a picture draws its screen in: the iPhone every picture of a phone has drawn, the
-/// iPad onboarding's first page and the widget how-to draw on an iPad, and the iPhone Duo, folded
-/// or open, which onboarding's first page draws on a Duo.
+/// iPad onboarding's first page and the how-to guides draw on an iPad, and the iPhone Duo, folded
+/// or open, which they draw on a Duo.
 ///
 /// **One switch for everything that differs by device.** Each case knows its drawing and the
 /// screen inside it, and every place a picture changes with the device switches over this enum,
@@ -12,18 +12,17 @@ import UIKit
 /// place that has to decide, rather than a place somebody forgot.
 ///
 /// **The Duo is two cases, one a posture**, since folding it changes the screen, the body and the
-/// layout the app takes, everything a case stands for. Onboarding's first page draws them, and the
-/// Health access guide's pictures of Settings; the widget how-to's pictures are of iOS's own Home
-/// and Lock Screens, measured on a phone and an iPad, so a Duo's reader gets the phone's steps there
-/// (`guideDevice`).
+/// layout the app takes, everything a case stands for. Onboarding's first page draws them, the
+/// Health access guide's pictures of Settings, and the widget how-to's pictures of the Home Screen;
+/// its Lock Screen and Watch app pictures stay a phone's on a Duo.
 public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
     case iPhone
     case iPad
     case iPhoneDuoFolded
     case iPhoneDuoOpen
 
-    /// The device the app runs on, as the widget how-to draws it: an iPad on an iPad, and an iPhone
-    /// everywhere else, a Duo included.
+    /// The device the app runs on, by its idiom alone: an iPad on an iPad, and an iPhone everywhere
+    /// else, a Duo included. `current(duoPosture:)` tells a Duo apart.
     @MainActor
     public static var current: MockupDevice {
         switch UIDevice.current.userInterfaceIdiom {
@@ -32,8 +31,8 @@ public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// The device the app runs on, as onboarding's first page and the Health access guide draw it:
-    /// the Duo in the posture its hinge reports (`HingeReader`), or `current` on a device with no
+    /// The device the app runs on, as onboarding's first page and the how-to guides draw it: the
+    /// Duo in the posture its hinge reports (`HingeReader`), or `current` on a device with no
     /// hinge.
     @MainActor
     public static func current(duoPosture: DuoPosture?) -> MockupDevice {
@@ -43,17 +42,6 @@ public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
         case nil:     current
         }
     }
-
-    /// The device whose pictures the widget how-to shows for this one: the Duo's are the phone's.
-    public var guideDevice: MockupDevice {
-        switch self {
-        case .iPhone, .iPhoneDuoFolded, .iPhoneDuoOpen: .iPhone
-        case .iPad: .iPad
-        }
-    }
-
-    /// The devices the widget how-to draws pictures of.
-    public static let guideDevices: [MockupDevice] = [.iPhone, .iPad]
 
     /// The display a screen is laid out on inside the drawing.
     public var screen: CGSize {

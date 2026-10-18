@@ -21,14 +21,19 @@ struct WidgetGuideStepsTests {
     // MARK: The device
 
     /// An iPad adds a widget its own way, so on an iPad the Home Screen's and the Lock Screen's
-    /// steps draw an iPad; on an iPhone, an iPhone.
-    @Test("each device's Home Screen and Lock Screen steps draw that device")
+    /// steps draw an iPad; on an iPhone, an iPhone. A Duo's Home Screen steps draw the Duo in its
+    /// posture, and its Lock Screen steps an iPhone.
+    @Test("each device's Home Screen and Lock Screen steps draw that device, a Duo's Lock Screen an iPhone")
     func stepsDrawTheReadersDevice() {
-        for device in MockupDevice.guideDevices {
+        for device in MockupDevice.allCases {
             for place in [Place.homeScreen, .lockScreen] {
+                let expected: MockupDevice = switch (place, device) {
+                case (.lockScreen, .iPhoneDuoFolded), (.lockScreen, .iPhoneDuoOpen): .iPhone
+                default: device
+                }
                 let devices = place.steps(on: device).map(\.picture.device)
                 #expect(!devices.isEmpty, "\(place) on \(device)")
-                #expect(devices.allSatisfy { $0 == device }, "\(place) on \(device)")
+                #expect(devices.allSatisfy { $0 == expected }, "\(place) on \(device)")
             }
         }
     }
@@ -44,14 +49,29 @@ struct WidgetGuideStepsTests {
         #expect(onPad.allSatisfy { $0.picture.device == .iPhone })
     }
 
-    /// The widget how-to draws no Duo: a Duo's reader gets an iPhone's steps, folded or open.
-    @Test("a Duo's steps are an iPhone's")
-    func duoStepsAreAnIPhones() {
+    /// A Duo's Lock Screen and watch steps are an iPhone's, pictures and words, folded or open.
+    @Test("a Duo's Lock Screen and watch steps are an iPhone's")
+    func duoLockScreenAndWatchStepsAreAnIPhones() {
         for duo in [MockupDevice.iPhoneDuoFolded, .iPhoneDuoOpen] {
-            #expect(duo.guideDevice == .iPhone)
-            for place in Place.allCases {
+            for place in [Place.lockScreen, .watch] {
                 #expect(place.steps(on: duo).map(\.picture) == place.steps(on: .iPhone).map(\.picture), "\(place) on \(duo)")
                 #expect(place.steps(on: duo).map(\.key) == place.steps(on: .iPhone).map(\.key), "\(place) on \(duo)")
+            }
+        }
+    }
+
+    /// A Duo's Home Screen steps say the iPhone's words but in step 2, the iPhone's key with
+    /// `.Duo` on the end, since the paintbrush is under the checkmark in the top-right corner
+    /// there.
+    @Test("a Duo's Home Screen steps say the iPhone's words but where the paintbrush is")
+    func duoHomeScreenWordsDifferOnlyInStepTwo() {
+        let phone = Place.homeScreen.steps(on: .iPhone).map(\.key)
+        for duo in [MockupDevice.iPhoneDuoFolded, .iPhoneDuoOpen] {
+            let keys = Place.homeScreen.steps(on: duo).map(\.key)
+            #expect(keys.count == phone.count, "\(duo)")
+            for (index, (phoneKey, duoKey)) in zip(phone, keys).enumerated() {
+                let number = index + 1
+                #expect(duoKey == (number == 2 ? phoneKey + ".Duo" : phoneKey), "\(duo), step \(number)")
             }
         }
     }
@@ -60,7 +80,7 @@ struct WidgetGuideStepsTests {
     @Test("every picture is a step on some device")
     func everyPictureIsAStep() {
         let drawn = Set(Place.allCases.flatMap { place in
-            MockupDevice.guideDevices.flatMap { place.steps(on: $0).map(\.picture) }
+            MockupDevice.allCases.flatMap { place.steps(on: $0).map(\.picture) }
         })
         #expect(drawn == Set(Picture.allCases))
     }
@@ -95,7 +115,7 @@ struct WidgetGuideStepsTests {
     /// Every step's words, on every device.
     private static var stepKeys: [String] {
         let keys = Place.allCases.flatMap { place in
-            MockupDevice.guideDevices.flatMap { place.steps(on: $0).map(\.key) }
+            MockupDevice.allCases.flatMap { place.steps(on: $0).map(\.key) }
         }
         return Set(keys).sorted()
     }
@@ -188,13 +208,36 @@ struct WidgetGuideStepsTests {
     /// asks for a window the drawing keeps as asked.
     @Test("a device's pictures each keep the same share of it, so its cards are one height")
     func picturesAreOneHeight() throws {
-        for device in MockupDevice.guideDevices {
+        for device in MockupDevice.allCases {
             let pictures = Picture.allCases.filter { $0.device == device }
             #expect(pictures.allSatisfy { MockupWindowRange.clamped($0.visibleRange) == $0.visibleRange })
             let shares = pictures.map { $0.visibleRange.upperBound - $0.visibleRange.lowerBound }
             let first = try #require(shares.first)
             #expect(shares.allSatisfy { abs($0 - first) < 1e-9 }, "\(device)")
         }
+    }
+
+    // MARK: The Duo's Home Screen
+
+    /// The paintbrush's menu hangs from its trailing edge, which stays on the screen, and the
+    /// menu's narrowest width leaves its leading edge on the screen too.
+    @Test("a Duo's paintbrush menu fits its screen", arguments: DuoPosture.allCases)
+    func duoMenuFitsTheScreen(posture: DuoPosture) {
+        let layout = DuoHomeScreenMockup.Metrics.layout(posture)
+        #expect(layout.menuTrailing <= layout.screen.width)
+        #expect(layout.menuTrailing - DuoHomeScreenMockup.Metrics.menuMinWidth >= 0.0)
+    }
+
+    /// The sheets run inside the screen's sides, and the added widget, at the medium widget's
+    /// proportions, does too.
+    @Test("a Duo's sheets and added widget fit its screen", arguments: DuoPosture.allCases)
+    func duoSheetsFitTheScreen(posture: DuoPosture) {
+        let layout = DuoHomeScreenMockup.Metrics.layout(posture)
+        let screen = CGRect(origin: .zero, size: layout.screen)
+        #expect(layout.sheetX >= 0.0 && layout.sheetX + layout.sheetWidth <= layout.screen.width)
+        #expect(screen.contains(layout.placedWidgetFrame))
+        #expect(screen.contains(layout.addWidgetButton))
+        #expect(layout.searchField.maxX < layout.searchCloseCentreX - layout.searchField.height / 2)
     }
 
     // MARK: The iPad's gallery

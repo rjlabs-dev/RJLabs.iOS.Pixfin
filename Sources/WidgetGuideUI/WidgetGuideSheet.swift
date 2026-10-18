@@ -52,7 +52,15 @@ import Widgets
 /// Add Widgets waits near the foot of the screen rather than under the clock. Four steps' words
 /// change with the pictures (their `.Pad` keys). The watch's steps stay an iPhone's on any device,
 /// since the Watch app is on the iPhone. Each picture names the device it draws
-/// (`Picture.device`), and the sheet takes the steps for the reader's own (`MockupDevice.current`).
+/// (`Picture.device`), and the sheet takes the steps for the reader's own
+/// (`MockupDevice.current(duoPosture:)`).
+///
+/// **On an iPhone Duo the Home Screen's pictures are of the Duo, folded or open as the reader holds
+/// it** (`DuoHomeScreenMockup`), and they change as it is folded or opened: the hinge is read by the
+/// sheet itself (`onHingePostureChange`). Jiggle mode's buttons are stacked in the top-right corner
+/// there, the checkmark over the paintbrush, so step 2 says where the paintbrush is (its `.Duo`
+/// key); the other four say the iPhone's words. The Lock Screen's steps and the watch's stay an
+/// iPhone's on a Duo.
 ///
 /// **The pictures and the words are iOS 27's**, and only iOS 27's. On the Home Screen, jiggle
 /// mode's two buttons are a paintbrush and a checkmark. On the Lock Screen, Customize opens its
@@ -73,8 +81,11 @@ public struct WidgetGuideSheet: View {
 
     let guide: WidgetGuide
 
-    /// The device the steps are for: the reader's own, whose screens the pictures draw.
-    let device: MockupDevice
+    /// The device the steps are for, when it is not the reader's own: `nil` draws the reader's.
+    let fixedDevice: MockupDevice?
+
+    /// The posture an iPhone Duo's hinge reports, `nil` on every other device.
+    @State private var duoPosture: DuoPosture?
 
     @Environment(\.dismiss) private var dismiss
 
@@ -88,15 +99,24 @@ public struct WidgetGuideSheet: View {
     @State private var scrollPosition = ScrollPosition(edge: .top)
 
     public init(guide: WidgetGuide) {
-        self.init(guide: guide, device: .current)
+        self.init(guide: guide, fixedDevice: nil)
     }
 
     /// The sheet with its steps for `device`, whatever the device it runs on.
     init(guide: WidgetGuide, device: MockupDevice) {
+        self.init(guide: guide, fixedDevice: device)
+    }
+
+    private init(guide: WidgetGuide, fixedDevice: MockupDevice?) {
         self.guide = guide
-        self.device = device
+        self.fixedDevice = fixedDevice
         // A guide always has a place; the fallback only keeps this free of a force unwrap.
         _selectedPlace = State(initialValue: guide.places.first ?? .homeScreen)
+    }
+
+    /// The device the steps are for: the reader's own, whose screens the pictures draw.
+    private var device: MockupDevice {
+        fixedDevice ?? .current(duoPosture: duoPosture)
     }
 
     public var body: some View {
@@ -135,6 +155,7 @@ public struct WidgetGuideSheet: View {
                 }
             }
         }
+        .onHingePostureChange { duoPosture = $0 }
         // iPad: full-page card instead of the small default sheet (iPhone unaffected). Applied
         // here so both presenters, Settings and the tank, inherit it.
         .presentationSizing(.page)
@@ -335,7 +356,7 @@ extension WidgetGuide.Place {
     }
 
     /// A picture of the screen a step happens on.
-    enum Picture: CaseIterable, Sendable {
+    enum Picture: CaseIterable, Hashable, Sendable {
         /// The Home Screen with its apps jiggling, a finger holding an empty spot.
         case homeScreenHolding
         /// The paintbrush's menu open over the jiggling Home Screen, a finger on Add Widget.
@@ -389,9 +410,24 @@ extension WidgetGuide.Place {
         case padLockScreenWidgetSheet
         /// The iPad's editor with Pixfin's rectangular widget in its box, a finger on Done.
         case padLockScreenWidgetAdded
+        /// An iPhone Duo's Home Screen, folded or open, at one of the iPhone's five moments.
+        case duoHomeScreen(DuoPosture, DuoHomeScreenMockup.Moment)
 
-        /// The device the picture draws: an iPad for an iPad's screens, and an iPhone for the
-        /// rest, the watch's steps included, since the Watch app is on the iPhone.
+        static let allCases: [Picture] = [
+            .homeScreenHolding, .homeScreenEditMenu, .homeScreenWidgetSearch, .homeScreenWidgetSizes,
+            .homeScreenWidgetAdded, .lockScreenHolding, .lockScreenGallery, .lockScreenEditor,
+            .lockScreenWidgetList, .lockScreenWidgetSheet, .lockScreenWidgetAdded, .watchAppIcon,
+            .watchMyWatch, .watchAvailableApps, .padHomeScreenHolding, .padHomeScreenEditMenu,
+            .padHomeScreenWidgetList, .padHomeScreenWidgetSizes, .padHomeScreenWidgetAdded,
+            .padLockScreenHolding, .padLockScreenGallery, .padLockScreenEditor,
+            .padLockScreenWidgetList, .padLockScreenWidgetSheet, .padLockScreenWidgetAdded,
+        ] + DuoPosture.allCases.flatMap { posture in
+            DuoHomeScreenMockup.Moment.allCases.map { Picture.duoHomeScreen(posture, $0) }
+        }
+
+        /// The device the picture draws: an iPad for an iPad's screens, the Duo in its posture for
+        /// a Duo's, and an iPhone for the rest, the watch's steps included, since the Watch app is
+        /// on the iPhone.
         var device: MockupDevice {
             switch self {
             case .homeScreenHolding, .homeScreenEditMenu, .homeScreenWidgetSearch, .homeScreenWidgetSizes,
@@ -404,6 +440,10 @@ extension WidgetGuide.Place {
                  .padLockScreenGallery, .padLockScreenEditor, .padLockScreenWidgetList,
                  .padLockScreenWidgetSheet, .padLockScreenWidgetAdded:
                 .iPad
+            case .duoHomeScreen(.folded, _):
+                .iPhoneDuoFolded
+            case .duoHomeScreen(.open, _):
+                .iPhoneDuoOpen
             }
         }
 
@@ -443,6 +483,9 @@ extension WidgetGuide.Place {
         /// and both of the widget gallery's keep the foot of the screen, where Customize, Add
         /// Widgets and the gallery are; and the last keeps the top, with Done, since the widget
         /// it adds sits near the foot, out of reach of any window that holds Done.
+        ///
+        /// **A Duo's keep 70% of it folded and 58% open** (`DuoHomeScreenMockup.Metrics`), the top
+        /// for every step but Pixfin's sheet, whose Add Widget is at the foot of the screen.
         var visibleRange: ClosedRange<CGFloat> {
             switch self {
             case .homeScreenHolding, .homeScreenEditMenu, .homeScreenWidgetSearch, .homeScreenWidgetAdded: 0...0.58
@@ -456,6 +499,7 @@ extension WidgetGuide.Place {
             case .padLockScreenHolding: 0.04...0.74
             case .padLockScreenGallery, .padLockScreenEditor, .padLockScreenWidgetList, .padLockScreenWidgetSheet: 0.3...1
             case .padLockScreenWidgetAdded: 0...0.7
+            case .duoHomeScreen(let posture, let moment): DuoHomeScreenMockup.Metrics.visibleRange(moment, posture)
             }
         }
 
@@ -487,6 +531,7 @@ extension WidgetGuide.Place {
             case .padLockScreenWidgetList:  PadLockScreenMockup.Moment.widgetList.touchPoint
             case .padLockScreenWidgetSheet: PadLockScreenMockup.Moment.widgetSheet.touchPoint
             case .padLockScreenWidgetAdded: PadLockScreenMockup.Moment.widgetAdded.touchPoint
+            case .duoHomeScreen(let posture, let moment): DuoHomeScreenMockup.Metrics.touchPoint(moment, posture)
             }
         }
 
@@ -545,6 +590,8 @@ extension WidgetGuide.Place {
                 PadLockScreenMockup(moment: .widgetSheet, widget: widgetEntry)
             case .padLockScreenWidgetAdded:
                 PadLockScreenMockup(moment: .widgetAdded, widget: widgetEntry)
+            case .duoHomeScreen(let posture, let moment):
+                DuoHomeScreenMockup(posture: posture, moment: moment, jiggles: moving, widget: widgetEntry)
             }
         }
     }
@@ -574,15 +621,22 @@ extension WidgetGuide.Place {
     /// gallery's sidebar rather than searched for on the Home Screen (`.Pad` on step 3) and found
     /// in the same sidebar on the Lock Screen (step 4), whose Add Widgets is near the foot of the
     /// screen (step 3) and whose one sheet has one close button (step 6). The watch's steps are
-    /// the iPhone's on either device, since the Watch app is on the iPhone. A Duo gets the
-    /// iPhone's steps (`MockupDevice.guideDevice`).
+    /// the iPhone's on every device, since the Watch app is on the iPhone.
+    ///
+    /// **A Duo's Home Screen steps draw the Duo in its posture**, and say the iPhone's words but in
+    /// step 2: the paintbrush is under the checkmark in the top-right corner there (`.Duo`). Its
+    /// Lock Screen steps are the iPhone's.
     ///
     /// The watch's install the watch app, which is all a watch needs before the tank reaches it,
     /// the way the recording of iOS 27 does: open the Watch app, tap Apps at the foot of My
     /// Watch, then Install beside Pixfin at the foot of that list.
     func steps(on device: MockupDevice) -> [Step] {
         switch (self, device) {
-        case (.homeScreen, .iPhone), (.homeScreen, .iPhoneDuoFolded), (.homeScreen, .iPhoneDuoOpen):
+        case (.homeScreen, .iPhoneDuoFolded):
+            Self.duoHomeScreenSteps(.folded)
+        case (.homeScreen, .iPhoneDuoOpen):
+            Self.duoHomeScreenSteps(.open)
+        case (.homeScreen, .iPhone):
             [
                 Step(key: "WidgetGuide.HomeScreen.Step1", picture: .homeScreenHolding),
                 Step(key: "WidgetGuide.HomeScreen.Step2", picture: .homeScreenEditMenu),
@@ -623,5 +677,17 @@ extension WidgetGuide.Place {
                 Step(key: "WidgetGuide.Watch.Step3", picture: .watchAvailableApps),
             ]
         }
+    }
+
+    /// A Duo's Home Screen steps in `posture`: the iPhone's words but where the paintbrush is, over
+    /// pictures of the Duo.
+    private static func duoHomeScreenSteps(_ posture: DuoPosture) -> [Step] {
+        [
+            Step(key: "WidgetGuide.HomeScreen.Step1", picture: .duoHomeScreen(posture, .holding)),
+            Step(key: "WidgetGuide.HomeScreen.Step2.Duo", picture: .duoHomeScreen(posture, .editMenu)),
+            Step(key: "WidgetGuide.HomeScreen.Step3", picture: .duoHomeScreen(posture, .widgetSearch)),
+            Step(key: "WidgetGuide.HomeScreen.Step4", picture: .duoHomeScreen(posture, .widgetSizes)),
+            Step(key: "WidgetGuide.HomeScreen.Step5", picture: .duoHomeScreen(posture, .widgetAdded)),
+        ]
     }
 }
