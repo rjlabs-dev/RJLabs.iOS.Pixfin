@@ -19,32 +19,37 @@ struct HealthAccessGuideStepsTests {
 
     // MARK: The device
 
-    /// Settings keeps its sections in a sidebar on an iPad, so an iPad's steps draw an iPad and a
-    /// phone's a phone, six of each.
+    /// Settings keeps its sections in a sidebar on an iPad and an open Duo, and its back button in a
+    /// column down the right on a folded Duo, so each device's steps draw that device, six of each.
     @Test("each device's steps draw that device")
     func stepsDrawTheReadersDevice() {
-        for device in MockupDevice.guideDevices {
+        for device in MockupDevice.allCases {
             let steps = HealthAccessGuideSheet.steps(on: device)
             #expect(steps.count == 6, "\(device)")
             #expect(steps.allSatisfy { $0.picture.device == device }, "\(device)")
         }
     }
 
-    /// No guide draws a Duo: a Duo's reader gets a phone's steps, folded or open.
-    @Test("a Duo's steps are a phone's")
-    func duoStepsAreAPhones() {
+    /// A Duo's steps are the phone's moments and the phone's words, drawn on the Duo: Settings opens
+    /// on Pixfin's own page there, folded or open, and its back button leads to Apps.
+    @Test("a Duo's steps say a phone's words over the phone's moments")
+    func duoStepsFollowAPhones() {
         let phone = HealthAccessGuideSheet.steps(on: .iPhone)
-        for duo in [MockupDevice.iPhoneDuoFolded, .iPhoneDuoOpen] {
+        for (duo, posture) in [(MockupDevice.iPhoneDuoFolded, DuoPosture.folded), (.iPhoneDuoOpen, .open)] {
             let steps = HealthAccessGuideSheet.steps(on: duo)
-            #expect(steps.map(\.picture) == phone.map(\.picture), "\(duo)")
             #expect(steps.map(\.key) == phone.map(\.key), "\(duo)")
+            let moments = phone.compactMap { step -> HealthSettingsMockup.Moment? in
+                guard case .phone(let moment) = step.picture else { return nil }
+                return moment
+            }
+            #expect(steps.map(\.picture) == moments.map { Picture.duo(posture, $0) }, "\(duo)")
         }
     }
 
     /// Every picture is some device's step, once, so none is kept that nothing draws.
     @Test("every picture is a step on some device, once")
     func everyPictureIsAStep() {
-        let drawn = MockupDevice.guideDevices.flatMap { HealthAccessGuideSheet.steps(on: $0).map(\.picture) }
+        let drawn = MockupDevice.allCases.flatMap { HealthAccessGuideSheet.steps(on: $0).map(\.picture) }
         #expect(drawn.count == Set(drawn).count)
         #expect(Set(drawn) == Set(Picture.allCases))
     }
@@ -90,7 +95,7 @@ struct HealthAccessGuideStepsTests {
     @Test("every one of the guide's words is in every language Pixfin ships")
     func everyWordIsTranslated() throws {
         let tableKeys = try Self.guideKeys()
-        let stepKeys = MockupDevice.guideDevices.flatMap { HealthAccessGuideSheet.steps(on: $0).map(\.key) }
+        let stepKeys = MockupDevice.allCases.flatMap { HealthAccessGuideSheet.steps(on: $0).map(\.key) }
         // The table has to have been read, and read whole, or the loop below checks nothing.
         #expect(Set(stepKeys).isSubset(of: Set(tableKeys)), "A step's words are not in the English table.")
 
@@ -175,12 +180,12 @@ struct HealthAccessGuideStepsTests {
         #expect(clear.contains(bottom), "\(picture): the foot of the finger is in a fade")
     }
 
-    /// Pixfin's row is what step 4 taps, so the whole of it shows clear of the fades, on both
-    /// devices, not only the finger on it.
-    @Test("Pixfin's row in Sources shows whole, clear of the fades, on both devices")
+    /// Pixfin's row is what step 4 taps, so the whole of it shows clear of the fades, on every
+    /// device, not only the finger on it.
+    @Test("Pixfin's row in Sources shows whole, clear of the fades, on every device")
     func pixfinRowIsInSight() {
         let rowHeight = HealthSettingsMockup.Metrics.sourceRowHeight
-        for picture in [Picture.phone(.sources), .pad(.sources)] {
+        for picture in [Picture.phone(.sources), .pad(.sources), .duo(.folded, .sources), .duo(.open, .sources)] {
             let centre = picture.device.screenOrigin.y + picture.touchPoint.y
             let clear = Self.clearStretch(of: picture)
             #expect(clear.contains(centre - rowHeight / 2), "\(picture): the top of Pixfin's row is in a fade")
@@ -227,6 +232,40 @@ struct HealthAccessGuideStepsTests {
         }
         #expect(metrics.searchField.minX > metrics.columnMidX)
         #expect(metrics.searchField.maxX < metrics.screen.width)
+    }
+
+    // MARK: The Duo's pictures
+
+    /// The lists sit inside the Duo's screen: folded, left of the column down the right where the
+    /// back button and the status stand; open, in the column beside the sidebar.
+    @Test("a Duo's lists sit clear of its chrome, inside the screen")
+    func duoListsSitClearOfTheChrome() {
+        let metrics = DuoHealthSettingsMockup.Metrics.self
+        let folded = metrics.cardLeading(.folded) + metrics.cardWidth(.folded)
+        #expect(metrics.cardLeading(.folded) > 0)
+        #expect(folded < metrics.foldedBackButton.x - metrics.backButtonSize / 2)
+        #expect(metrics.cardLeading(.open) > metrics.sidebarWidth)
+        #expect(metrics.cardLeading(.open) + metrics.cardWidth(.open) < metrics.screen(.open).width)
+        #expect(metrics.selection.maxX < metrics.sidebarWidth)
+    }
+
+    /// Folded, the finger taps the back button in the column down the right; open, the back button
+    /// at the column's top-left. Either way the ring is on the button.
+    @Test("the first Duo step's finger is on the back button")
+    func duoFirstFingerIsOnTheBackButton() {
+        let metrics = DuoHealthSettingsMockup.Metrics.self
+        for (posture, button) in [(DuoPosture.folded, metrics.foldedBackButton), (.open, metrics.openBackButton)] {
+            let point = metrics.touchPoint(.pixfinSettings, posture)
+            #expect(abs(point.x - button.x) < metrics.backButtonSize / 2, "\(posture)")
+            #expect(abs(point.y - button.y) < metrics.backButtonSize / 2, "\(posture)")
+        }
+    }
+
+    /// The open sidebar lists Apps once, and the picked capsule is drawn round it.
+    @Test("the open Duo's sidebar has one Apps row")
+    func duoSidebarHasOneAppsRow() {
+        let rows = DuoHealthSettingsMockup.Metrics.sidebarRows
+        #expect(rows.filter { $0.item == .apps }.count == 1)
     }
 }
 #endif

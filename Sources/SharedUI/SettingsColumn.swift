@@ -3,8 +3,8 @@ import SwiftUI
 import UIKit
 
 /// A column of iOS Settings' grouped lists, drawn for the Health access guide's pictures: the whole
-/// of an iPhone's screen (`HealthSettingsMockup`), or the column beside an iPad's sidebar
-/// (`PadHealthSettingsMockup`).
+/// of an iPhone's screen (`HealthSettingsMockup`), the column beside an iPad's sidebar
+/// (`PadHealthSettingsMockup`), or an iPhone Duo's, folded or open (`DuoHealthSettingsMockup`).
 ///
 /// **The pieces every screen of the path is made of**, drawn where the column puts them: the
 /// navigation bar, the headings and footnotes, and cards of rows, the rows a step is not about as
@@ -30,6 +30,15 @@ struct SettingsColumn {
     let backButton: CGPoint
     let titleWidth: CGFloat
 
+    /// The back button's width: the phone's 44 pt, or the 48 pt an iPhone Duo draws.
+    var backButtonSize: CGFloat = HealthSettingsMockup.Metrics.backButtonSize
+
+    /// Where a title starting at the leading edge starts, and its middle's distance down the
+    /// screen: a folded iPhone Duo's, which sits top-left over the list while its back button
+    /// stands in the column down the right. `nil` centres the title over the column, level with
+    /// the back button, as every other screen does.
+    var titleLeadingOrigin: CGPoint?
+
     /// Where a heading's and a footnote's words start across the screen: as far into the column as
     /// a card of words alone starts its rows' words.
     var headerLeading: CGFloat {
@@ -52,22 +61,27 @@ struct SettingsColumn {
                         .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(.primary)
                 }
-                .frame(width: Metrics.backButtonSize, height: Metrics.backButtonSize)
+                .frame(width: backButtonSize, height: backButtonSize)
                 .position(backButton)
 
             self.title(title)
         }
     }
 
-    /// The screen's title alone, centred over the column level with where the back button goes: a
-    /// list Settings shows first has no back button.
+    /// The screen's title alone, centred over the column level with where the back button goes, or
+    /// from `titleLeadingOrigin` where the column has one: a list Settings shows first has no back
+    /// button.
     func title(_ title: Text) -> some View {
-        title
+        let styled = title
             .font(.system(size: Metrics.nameFontSize, weight: .semibold))
             .foregroundStyle(.primary)
             .lineLimit(1)
-            .frame(width: titleWidth)
-            .position(x: midX, y: backButton.y)
+        let alignment: Alignment = titleLeadingOrigin == nil ? .center : .leading
+        let centre = titleLeadingOrigin.map { CGPoint(x: $0.x + titleWidth / 2, y: $0.y) }
+            ?? CGPoint(x: midX, y: backButton.y)
+        return styled
+            .frame(width: titleWidth, alignment: alignment)
+            .position(centre)
     }
 
     // MARK: - Headings and footnotes
@@ -346,6 +360,44 @@ struct SettingsColumn {
             }
             .frame(width: frame.width, height: frame.height)
             .position(x: frame.midX, y: frame.midY)
+    }
+
+    /// The button beside the Apps list's search field that ends the search, `size` across with its
+    /// middle at `centre`: over the keyboard on an iPhone, at the foot of the column on an open
+    /// iPhone Duo.
+    func searchCancelButton(centre: CGPoint, size: CGFloat) -> some View {
+        Circle()
+            .fill(Color(uiColor: .secondarySystemGroupedBackground))
+            .overlay { Circle().strokeBorder(Color(uiColor: .separator), lineWidth: 0.5) }
+            .overlay {
+                Image(systemName: "xmark")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(.primary)
+            }
+            .frame(width: size, height: size)
+            .position(centre)
+    }
+
+    /// Settings' own icon for Apps, in the sidebar an iPad and an open iPhone Duo list their
+    /// sections in: nine coloured squares on a violet tile.
+    var appsIcon: some View {
+        typealias Pad = PadHealthSettingsMockup.Metrics
+        return RoundedRectangle(cornerRadius: Metrics.iconCornerRadius, style: .continuous)
+            .fill(Color.indigo.gradient)
+            .overlay {
+                VStack(spacing: Pad.appsIconSquareGap) {
+                    ForEach(0..<3, id: \.self) { row in
+                        HStack(spacing: Pad.appsIconSquareGap) {
+                            ForEach(0..<3, id: \.self) { column in
+                                RoundedRectangle(cornerRadius: 1, style: .continuous)
+                                    .fill(Pad.appsIconColours[row * 3 + column])
+                                    .frame(width: Pad.appsIconSquare, height: Pad.appsIconSquare)
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(width: Metrics.iconSize, height: Metrics.iconSize)
     }
 
     /// Health's own icon: a pink heart on white.

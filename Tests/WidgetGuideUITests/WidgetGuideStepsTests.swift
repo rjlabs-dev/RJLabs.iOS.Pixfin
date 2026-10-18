@@ -44,7 +44,7 @@ struct WidgetGuideStepsTests {
         #expect(onPad.allSatisfy { $0.picture.device == .iPhone })
     }
 
-    /// No guide draws a Duo: a Duo's reader gets an iPhone's steps, folded or open.
+    /// The widget how-to draws no Duo: a Duo's reader gets an iPhone's steps, folded or open.
     @Test("a Duo's steps are an iPhone's")
     func duoStepsAreAnIPhones() {
         for duo in [MockupDevice.iPhoneDuoFolded, .iPhoneDuoOpen] {

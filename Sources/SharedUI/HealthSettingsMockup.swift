@@ -160,17 +160,7 @@ struct HealthSettingsMockup: View {
     private var searchField: some View {
         ZStack(alignment: .topLeading) {
             column.searchField(frame: Metrics.searchField)
-
-            Circle()
-                .fill(Color(uiColor: .secondarySystemGroupedBackground))
-                .overlay { Circle().strokeBorder(Color(uiColor: .separator), lineWidth: 0.5) }
-                .overlay {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(.primary)
-                }
-                .frame(width: Metrics.searchCancelSize, height: Metrics.searchCancelSize)
-                .position(Metrics.searchCancelCentre)
+            column.searchCancelButton(centre: Metrics.searchCancelCentre, size: Metrics.searchCancelSize)
         }
     }
 

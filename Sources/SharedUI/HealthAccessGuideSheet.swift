@@ -28,7 +28,13 @@ import UIKit
 /// its sections in a list down the left there, so the first step taps Apps in that list, where
 /// the phone goes back from Pixfin's page, and its words change with it (their `.Pad` key); the
 /// other five say the same on both. Each picture names the device it draws (`Picture.device`), and
-/// the sheet takes the steps for the reader's own (`MockupDevice.current`).
+/// the sheet takes the steps for the reader's own (`MockupDevice.current(duoPosture:)`).
+///
+/// **On an iPhone Duo the pictures are of the Duo, folded or open as the reader holds it**
+/// (`DuoHealthSettingsMockup`), and they change as it is folded or opened: the hinge is read by the
+/// sheet itself (`onHingePostureChange`). Folded, Settings is the phone's with its back button and
+/// status in a column down the right; open, it is an iPad's, its sections in a sidebar, but it
+/// opens on Pixfin's own page as a phone's does, so the steps say the phone's words on both.
 ///
 /// **Store-less**, like the widget how-to: it has nothing to decide. The presenter owns the one
 /// thing it does - `onGoToSettings`, which reports the tap, takes the sheet down and opens
@@ -38,19 +44,28 @@ public struct HealthAccessGuideSheet: View {
 
     let onGoToSettings: () -> Void
 
-    /// The device the steps are for: the reader's own, whose screens the pictures draw.
-    let device: MockupDevice
+    /// The device the steps are for, when it is not the reader's own: `nil` draws the reader's.
+    let fixedDevice: MockupDevice?
+
+    /// The posture an iPhone Duo's hinge reports, `nil` on every other device.
+    @State private var duoPosture: DuoPosture?
 
     @Environment(\.dismiss) private var dismiss
 
     public init(onGoToSettings: @escaping () -> Void) {
-        self.init(device: .current, onGoToSettings: onGoToSettings)
+        self.fixedDevice = nil
+        self.onGoToSettings = onGoToSettings
     }
 
     /// The sheet with its steps for `device`, whatever the device it runs on.
     init(device: MockupDevice, onGoToSettings: @escaping () -> Void) {
-        self.device = device
+        self.fixedDevice = device
         self.onGoToSettings = onGoToSettings
+    }
+
+    /// The device the steps are for: the reader's own, whose screens the pictures draw.
+    private var device: MockupDevice {
+        fixedDevice ?? .current(duoPosture: duoPosture)
     }
 
     /// Pixfin's own page in iOS Settings, where the path starts.
@@ -119,6 +134,7 @@ public struct HealthAccessGuideSheet: View {
                 }
             }
         }
+        .onHingePostureChange { duoPosture = $0 }
         // iPad: full-page card instead of the small default sheet (iPhone unaffected). Applied
         // here so every presenter - onboarding, the tank, Progress and Settings - inherits it.
         .presentationSizing(.page)
@@ -140,37 +156,46 @@ extension HealthAccessGuideSheet {
     }
 
     /// A picture of the screen a step happens on: Settings at one moment of the path, on an iPhone
-    /// (`HealthSettingsMockup`) or on an iPad (`PadHealthSettingsMockup`).
+    /// (`HealthSettingsMockup`), on an iPad (`PadHealthSettingsMockup`) or on an iPhone Duo, folded
+    /// or open (`DuoHealthSettingsMockup`).
     enum Picture: Hashable, CaseIterable {
         case phone(HealthSettingsMockup.Moment)
         case pad(PadHealthSettingsMockup.Moment)
+        case duo(DuoPosture, HealthSettingsMockup.Moment)
 
         static var allCases: [Picture] {
             HealthSettingsMockup.Moment.allCases.map(Picture.phone)
                 + PadHealthSettingsMockup.Moment.allCases.map(Picture.pad)
+                + DuoPosture.allCases.flatMap { posture in
+                    HealthSettingsMockup.Moment.allCases.map { Picture.duo(posture, $0) }
+                }
         }
 
         /// The device the picture draws.
         var device: MockupDevice {
             switch self {
-            case .phone: .iPhone
-            case .pad:   .iPad
+            case .phone:          .iPhone
+            case .pad:            .iPad
+            case .duo(.folded, _): .iPhoneDuoFolded
+            case .duo(.open, _):   .iPhoneDuoOpen
             }
         }
 
         /// The stretch of the device's height the picture keeps, as shares of it from the top.
         var visibleRange: ClosedRange<CGFloat> {
             switch self {
-            case .phone(let moment): moment.visibleRange
-            case .pad(let moment):   moment.visibleRange
+            case .phone(let moment):             moment.visibleRange
+            case .pad(let moment):               moment.visibleRange
+            case .duo(let posture, let moment):  DuoHealthSettingsMockup.Metrics.visibleRange(moment, posture)
             }
         }
 
         /// Where the picture's finger is, on the device's screen.
         var touchPoint: CGPoint {
             switch self {
-            case .phone(let moment): moment.touchPoint
-            case .pad(let moment):   moment.touchPoint
+            case .phone(let moment):             moment.touchPoint
+            case .pad(let moment):               moment.touchPoint
+            case .duo(let posture, let moment):  DuoHealthSettingsMockup.Metrics.touchPoint(moment, posture)
             }
         }
 
@@ -178,8 +203,9 @@ extension HealthAccessGuideSheet {
         @MainActor @ViewBuilder
         var screen: some View {
             switch self {
-            case .phone(let moment): HealthSettingsMockup(moment: moment)
-            case .pad(let moment):   PadHealthSettingsMockup(moment: moment)
+            case .phone(let moment):             HealthSettingsMockup(moment: moment)
+            case .pad(let moment):               PadHealthSettingsMockup(moment: moment)
+            case .duo(let posture, let moment):  DuoHealthSettingsMockup(posture: posture, moment: moment)
             }
         }
     }
@@ -189,10 +215,15 @@ extension HealthAccessGuideSheet {
     /// **An iPad's differ in their pictures and in the first step's words**: Settings keeps its
     /// sections in a list on the left there, so the reader taps Apps in it (`.Pad` on step 1)
     /// where a phone goes back to it from Pixfin's own page. The other five say the same on both.
-    /// A Duo gets the phone's (`MockupDevice.guideDevice`).
+    /// A Duo's draw the Duo in the posture it is held, and say the phone's words: folded or open,
+    /// Settings opens there on Pixfin's own page, and its back button leads to Apps.
     static func steps(on device: MockupDevice) -> [Step] {
         switch device {
-        case .iPhone, .iPhoneDuoFolded, .iPhoneDuoOpen:
+        case .iPhoneDuoFolded:
+            duoSteps(.folded)
+        case .iPhoneDuoOpen:
+            duoSteps(.open)
+        case .iPhone:
             [
                 Step(key: "HealthAccessGuide.Step.Back", picture: .phone(.pixfinSettings)),
                 Step(key: "HealthAccessGuide.Step.Search", picture: .phone(.appsSearch)),
@@ -212,6 +243,14 @@ extension HealthAccessGuideSheet {
             ]
         }
     }
+
+    /// A Duo's steps in `posture`: the phone's words, over pictures of the Duo.
+    private static func duoSteps(_ posture: DuoPosture) -> [Step] {
+        steps(on: .iPhone).map { step in
+            guard case .phone(let moment) = step.picture else { return step }
+            return Step(key: step.key, picture: .duo(posture, moment))
+        }
+    }
 }
 
 /// A step with a picture of the screen it happens on: the device above the step's words, in a
@@ -219,7 +258,8 @@ extension HealthAccessGuideSheet {
 ///
 /// **The widget how-to's card, at its proportions** (`MockupDevice.guidePictureWidth(in:)`): a
 /// phone takes 46% of the sheet's width, at most 240 pt, which keeps a row of Settings readable
-/// without the phone crowding the words, and an iPad 72%, at most 520 pt.
+/// without the phone crowding the words, an iPad and an open Duo 72%, at most 520 pt, and a folded
+/// Duo 60%, at most 300 pt.
 private struct HealthAccessGuideStepCard: View {
 
     let number: Int

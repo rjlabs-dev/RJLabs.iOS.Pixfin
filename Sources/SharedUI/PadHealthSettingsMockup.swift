@@ -298,7 +298,7 @@ struct PadHealthSettingsMockup: View {
         case .general:
             column.standInTile(symbol: "gear", tint: .gray)
         case .apps:
-            appsIcon
+            column.appsIcon
         }
     }
 
@@ -318,26 +318,6 @@ struct PadHealthSettingsMockup: View {
                 .lineLimit(1)
                 .fixedSize()
         }
-    }
-
-    /// Settings' own icon for Apps: nine coloured squares on a violet tile.
-    private var appsIcon: some View {
-        RoundedRectangle(cornerRadius: HealthSettingsMockup.Metrics.iconCornerRadius, style: .continuous)
-            .fill(Color.indigo.gradient)
-            .overlay {
-                VStack(spacing: Metrics.appsIconSquareGap) {
-                    ForEach(0..<3, id: \.self) { row in
-                        HStack(spacing: Metrics.appsIconSquareGap) {
-                            ForEach(0..<3, id: \.self) { column in
-                                RoundedRectangle(cornerRadius: 1, style: .continuous)
-                                    .fill(Metrics.appsIconColours[row * 3 + column])
-                                    .frame(width: Metrics.appsIconSquare, height: Metrics.appsIconSquare)
-                            }
-                        }
-                    }
-                }
-            }
-            .frame(width: HealthSettingsMockup.Metrics.iconSize, height: HealthSettingsMockup.Metrics.iconSize)
     }
 
     // MARK: - Step 1: General, as Settings opens

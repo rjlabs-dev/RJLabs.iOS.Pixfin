@@ -12,16 +12,17 @@ import UIKit
 /// place that has to decide, rather than a place somebody forgot.
 ///
 /// **The Duo is two cases, one a posture**, since folding it changes the screen, the body and the
-/// layout the app takes, everything a case stands for. Only page one draws them: the how-to guides'
-/// pictures are of iOS's own screens, measured on a phone and an iPad, so a Duo's reader gets the
-/// phone's steps (`guideDevice`).
+/// layout the app takes, everything a case stands for. Onboarding's first page draws them, and the
+/// Health access guide's pictures of Settings; the widget how-to's pictures are of iOS's own Home
+/// and Lock Screens, measured on a phone and an iPad, so a Duo's reader gets the phone's steps there
+/// (`guideDevice`).
 public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
     case iPhone
     case iPad
     case iPhoneDuoFolded
     case iPhoneDuoOpen
 
-    /// The device the app runs on, as the how-to guides draw it: an iPad on an iPad, and an iPhone
+    /// The device the app runs on, as the widget how-to draws it: an iPad on an iPad, and an iPhone
     /// everywhere else, a Duo included.
     @MainActor
     public static var current: MockupDevice {
@@ -31,8 +32,9 @@ public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// The device the app runs on, as onboarding's first page draws it: the Duo in the posture
-    /// its hinge reports (`HingeReader`), or `current` on a device with no hinge.
+    /// The device the app runs on, as onboarding's first page and the Health access guide draw it:
+    /// the Duo in the posture its hinge reports (`HingeReader`), or `current` on a device with no
+    /// hinge.
     @MainActor
     public static func current(duoPosture: DuoPosture?) -> MockupDevice {
         switch duoPosture {
@@ -42,7 +44,7 @@ public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// The device whose pictures a how-to guide shows for this one: the Duo's are the phone's.
+    /// The device whose pictures the widget how-to shows for this one: the Duo's are the phone's.
     public var guideDevice: MockupDevice {
         switch self {
         case .iPhone, .iPhoneDuoFolded, .iPhoneDuoOpen: .iPhone
@@ -50,7 +52,7 @@ public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// The devices a how-to guide draws pictures of.
+    /// The devices the widget how-to draws pictures of.
     public static let guideDevices: [MockupDevice] = [.iPhone, .iPad]
 
     /// The display a screen is laid out on inside the drawing.
@@ -109,11 +111,17 @@ public enum MockupDevice: String, CaseIterable, Hashable, Sendable {
     /// for the words its menus, sheets and lists carry to be read. 72% still leaves the sheet's and
     /// the card's padding either side in the narrowest window an iPad gives an app, 320 pt.
     ///
-    /// **A Duo takes a phone's**, as no guide draws one (`guideDevice`).
+    /// **An open Duo takes an iPad's**: its Settings is an iPad's, a sidebar beside a column of
+    /// lists, on a screen whose rows are the same size again.
+    ///
+    /// **A folded Duo takes 60% of it, at most 300 pt**: its screen is half as wide again as a
+    /// phone's against two thirds of its height, so at a phone's share its rows would be drawn
+    /// smaller than the phone's; at 60% they are drawn at about a phone's size.
     public func guidePictureWidth(in length: CGFloat) -> CGFloat {
         switch self {
-        case .iPhone, .iPhoneDuoFolded, .iPhoneDuoOpen: min(length * 0.46, 240)
-        case .iPad:                                     min(length * 0.72, 520)
+        case .iPhone:                min(length * 0.46, 240)
+        case .iPhoneDuoFolded:       min(length * 0.6, 300)
+        case .iPad, .iPhoneDuoOpen:  min(length * 0.72, 520)
         }
     }
 }
