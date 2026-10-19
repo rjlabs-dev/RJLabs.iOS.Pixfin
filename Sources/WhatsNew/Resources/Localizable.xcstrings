@@ -3241,6 +3241,186 @@
         }
       }
     },
+    "Changelog.iphone-duo.Description" : {
+      "comment" : "Changelog entry description: on iPhone Duo, the pictures in the first onboarding page, the widget how-to and the Health step-access guide now draw the reader's own phone, folded or open, and change as it folds",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem iPhone Duo zeigen die erste Seite der Einführung, die Anleitung zum Hinzufügen des Widgets und die Anleitung zum Erlauben des Zugriffs auf deine Schrittzahl jetzt dein eigenes iPhone, zugeklappt oder aufgeklappt, und ändern sich, sobald du es zu- oder aufklappst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On iPhone Duo, the first page of the welcome tour, the steps for adding the widget and the guide to turning on step access now show your own phone, folded or open, and change as you fold or open it."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On iPhone Duo, the first page of the welcome tour, the steps for adding the widget and the guide to turning on step access now show your own phone, folded or open, and change as you fold or open it."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On iPhone Duo, the first page of the welcome tour, the steps for adding the widget and the guide to turning on step access now show your own phone, folded or open, and change as you fold or open it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On iPhone Duo, the first page of the welcome tour, the steps for adding the widget and the guide to turning on step access now show your own phone, folded or open, and change as you fold or open it."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On iPhone Duo, the first page of the welcome tour, the steps for adding the widget and the guide to turning on step access now show your own phone, folded or open, and change as you fold or open it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el iPhone Duo, la primera página de la presentación, las instrucciones para añadir el widget y la guía para activar el acceso a tus pasos ahora muestran tu propio iPhone, plegado o abierto, y cambian al plegarlo o abrirlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur iPhone Duo, la première page de la visite guidée, les étapes pour ajouter le widget et le guide pour autoriser l’accès à vos pas montrent désormais votre propre iPhone, plié ou ouvert, et changent dès que vous le pliez ou l’ouvrez."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur iPhone Duo, la première page de la visite guidée, les étapes pour ajouter le widget et le guide pour autoriser l’accès à vos pas montrent désormais votre propre iPhone, plié ou ouvert, et changent dès que vous le pliez ou l’ouvrez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su iPhone Duo, la prima pagina del tour di benvenuto, i passaggi per aggiungere il widget e la guida per consentire l’accesso ai tuoi passi ora mostrano il tuo iPhone, chiuso o aperto, e cambiano quando lo chiudi o lo apri."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo では、はじめのツアーの最初のページ、ウィジェットを追加する手順、歩数へのアクセスをオンにするガイドが、閉じた状態でも開いた状態でもお使いの iPhone の見た目になり、閉じたり開いたりすると切り替わります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iPhone Duo, a primeira página do tour de boas-vindas, as etapas para adicionar o widget e o guia para permitir o acesso aos seus passos agora mostram o seu próprio iPhone, fechado ou aberto, e mudam quando você o fecha ou abre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone Duo 上，欢迎导览的第一页、添加小组件的步骤和开启步数访问权限的指南，现在无论合上还是展开，都会显示成你自己 iPhone 的样子，并随你合上或展开而切换。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone Duo 上，歡迎導覽的第一頁、加入小工具的步驟和開啟步數存取權限的指南，現在無論闔上還是展開，都會顯示成你自己 iPhone 的樣子，並隨你闔上或展開而切換。"
+          }
+        }
+      }
+    },
+    "Changelog.iphone-duo.Title" : {
+      "comment" : "Changelog entry title: on iPhone Duo, the pictures in the first onboarding page, the widget how-to and the Health step-access guide now draw the reader's own phone, folded or open, and change as it folds",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder deines iPhone Duo"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pictures of your iPhone Duo"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pictures of your iPhone Duo"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pictures of your iPhone Duo"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pictures of your iPhone Duo"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pictures of your iPhone Duo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes de tu iPhone Duo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des images de votre iPhone Duo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des images de votre iPhone Duo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immagini del tuo iPhone Duo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo の画像"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagens do seu iPhone Duo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示你的 iPhone Duo"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示你的 iPhone Duo"
+          }
+        }
+      }
+    },
     "Changelog.journey-audio.Description" : {
       "comment" : "Changelog entry description: all seventeen journeys gained an ambient soundscape",
       "extractionState" : "manual",

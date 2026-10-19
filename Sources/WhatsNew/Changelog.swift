@@ -121,6 +121,12 @@ public enum Changelog {
     /// not reach the screen.
     public static let releases: [ChangelogRelease] = [
         ChangelogRelease(
+            version: "3.1.0",
+            entries: [
+                ChangelogEntry(id: "iphone-duo", kind: .improvement),
+            ]
+        ),
+        ChangelogRelease(
             version: "3.0.0",
             entries: [
                 ChangelogEntry(id: "daily-walk", kind: .feature),
