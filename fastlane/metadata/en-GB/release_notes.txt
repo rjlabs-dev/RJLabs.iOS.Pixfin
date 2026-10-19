@@ -1,5 +1,1 @@
-Pixfin 3.1 is ready for iPhone Duo.
-
-On iPhone Duo, the pictures that show you around Pixfin now look like your own phone, folded or open, and change as you fold or open it: the first page of the welcome tour, the steps for adding the widget to your Home Screen or Lock Screen, and the guide to turning on step access in Settings.
-
-When the tour asks where you heard about Pixfin, you can now answer Facebook, or an AI like ChatGPT or Gemini.
+Bug fixes and improvements.

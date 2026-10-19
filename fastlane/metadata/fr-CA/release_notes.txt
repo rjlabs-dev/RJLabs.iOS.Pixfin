@@ -1,5 +1,1 @@
-Pixfin 3.1 est prêt pour l’iPhone Duo.
-
-Sur iPhone Duo, les images qui vous font découvrir Pixfin ressemblent désormais à votre propre iPhone, plié ou ouvert, et changent dès que vous le pliez ou l’ouvrez : la première page de la visite guidée, les étapes pour ajouter le widget à l’écran d’accueil ou à l’écran verrouillé, et le guide pour autoriser l’accès à vos pas dans Réglages.
-
-Quand la visite guidée vous demande où vous avez découvert Pixfin, vous pouvez désormais choisir Facebook, ou une IA comme ChatGPT ou Gemini.
+Corrections de bogues et améliorations.

@@ -1,5 +1,1 @@
-Pixfin 3.1 現已支援 iPhone Duo。
-
-在 iPhone Duo 上，帶你認識 Pixfin 的示意圖現在無論闔上還是展開，都會顯示成你自己 iPhone 的樣子，並隨你闔上或展開而切換：歡迎導覽的第一頁、將小工具加入主畫面或鎖定畫面的步驟，以及在「設定」中開啟步數存取權限的指南。
-
-導覽問你從哪裡知道 Pixfin 時，現在也可以選擇 Facebook，或 ChatGPT、Gemini 等 AI。
+錯誤修正與改進。

@@ -1,5 +1,1 @@
-Pixfin 3.1 ist bereit für das iPhone Duo.
-
-Auf dem iPhone Duo sehen die Bilder, die dich durch Pixfin führen, jetzt aus wie dein eigenes iPhone, zugeklappt oder aufgeklappt, und ändern sich, sobald du es zu- oder aufklappst: die erste Seite der Einführung, die Anleitung zum Hinzufügen des Widgets zum Home-Bildschirm oder Sperrbildschirm und die Anleitung, mit der du in den Einstellungen den Zugriff auf deine Schrittzahl erlaubst.
-
-Fragt dich die Einführung, wo du von Pixfin gehört hast, kannst du jetzt auch Facebook oder eine KI wie ChatGPT oder Gemini angeben.
+Fehlerbehebungen und Verbesserungen.
