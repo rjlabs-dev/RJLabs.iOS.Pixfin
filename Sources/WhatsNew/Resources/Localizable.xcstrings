@@ -3308,7 +3308,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone Duo では、はじめのツアーの最初のページ、ウィジェットを追加する手順、歩数へのアクセスをオンにするガイドが、閉じた状態でも開いた状態でもお使いの iPhone の見た目になり、閉じたり開いたりすると切り替わります。"
+            "value" : "iPhone Duo では、はじめのツアーの最初のページ、ウィジェットを追加する手順、歩数へのアクセスをオンにするガイドが、閉じた状態でも開いた状態でもお使いの iPhone と同じ見た目になり、閉じたり開いたりすると切り替わります。"
           }
         },
         "pt" : {
@@ -3398,7 +3398,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone Duo の画像"
+            "value" : "画像が iPhone Duo に対応"
           }
         },
         "pt" : {
@@ -3410,13 +3410,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "显示你的 iPhone Duo"
+            "value" : "示意图画的就是你的 iPhone Duo"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示你的 iPhone Duo"
+            "value" : "示意圖畫的就是你的 iPhone Duo"
           }
         }
       }
