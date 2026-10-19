@@ -1,27 +1,5 @@
-Com o Pixfin 3.0, você tem uma meta de passos para cada dia e uma nova aba Progresso que acompanha o seu plano de caminhada.
+O Pixfin 3.1 está pronto para o iPhone Duo.
 
-UMA META PARA HOJE
-• Abaixo da barra de passos, o Pixfin agora define uma meta a partir da sua própria semana, com os minutos de caminhada que faltam hoje e o dia em que a sua criatura chega à próxima fase se você continuar assim.
-• No widget, na tela bloqueada e no seu Apple Watch, o anel agora mostra a caminhada de hoje e se fecha quando você cumpre a meta do dia.
-• Os lembretes de caminhada substituem os lembretes de beber água. Cada um chama você para caminhar com a sua criatura e diz a sua meta de hoje; no dia em que você já cumpriu a meta, nenhum chega. Os horários que você tinha definido continuam valendo.
+No iPhone Duo, as imagens que mostram o Pixfin para você agora se parecem com o seu próprio iPhone, fechado ou aberto, e mudam quando você o fecha ou abre: a primeira página do tour de boas-vindas, as etapas para adicionar o widget à tela de início ou à tela bloqueada e o guia para permitir o acesso aos seus passos nos Ajustes.
 
-SEU PROGRESSO
-A nova aba Progresso substitui a tela de Estatísticas: as metas cumpridas, a evolução dos seus passos e a sua criatura em cada fase que ela já alcançou.
-
-SEUS PASSOS BASTAM
-Não é mais preciso registrar copos de água. Agora a sua criatura cresce só com os seus passos, que o Pixfin lê do Apple Saúde, então não há nada para anotar à mão.
-
-PIXFIN PREMIUM
-O Pixfin agora precisa de uma assinatura Premium. Se você está criando uma criatura, mantém tudo até terminar esse aquário, e uma compra vitalícia continua sendo sua. Todas as variedades de cor agora estão incluídas sem custo extra.
-
-TAMBÉM NESTA ATUALIZAÇÃO
-• Volte ao app depois de uma caminhada e ele lê seus passos na hora; depois a barra de passos se enche, parando em cada nova fase enquanto a sua criatura cresce.
-• O widget da tela de início e o Pixfin no seu Apple Watch agora mostram a água do seu próprio aquário, com suas cores, sua luz e partículas flutuando.
-• Os Ajustes agora abrem com o seu próprio aquário, do jeito que o widget mostra. Toque nele para ver em imagens como adicionar o widget à tela de início ou à tela bloqueada.
-• O peixe-dourado, o betta e o guppy foram redesenhados em todas as fases e em todas as cores, e muitas outras criaturas também ganharam desenhos novos.
-• Se o Pixfin não conseguir ler os seus passos, um guia mostra, tela por tela, onde ativá-los nos Ajustes do iOS.
-• O Pixfin agora fala inglês britânico, canadense, australiano e neozelandês, e francês canadense, cada um com ortografia e vocabulário próprios.
-• Quando você envia comentários, o e-mail agora começa com suas próprias palavras, e a versão do app e os dados do aparelho vão anexados em um arquivo.
-
-CORREÇÕES
-• O peixe-dourado, o betta e o guppy ficavam mais altos no aquário do que as outras criaturas. Agora estão centralizados na água.
+Quando o tour pergunta onde você conheceu o Pixfin, agora você também pode responder Facebook, ou uma IA como ChatGPT ou Gemini.

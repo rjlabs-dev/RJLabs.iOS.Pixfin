@@ -1,27 +1,5 @@
-Avec Pixfin 3.0, vous avez un objectif de pas pour chaque jour et un nouvel onglet Progrès pour suivre votre plan de marche.
+Pixfin 3.1 est prêt pour l’iPhone Duo.
 
-UN OBJECTIF POUR AUJOURD’HUI
-• Sous la barre de pas, Pixfin vous fixe désormais un objectif tiré de votre propre semaine, avec les minutes de marche qu’il vous reste aujourd’hui et le jour où votre créature atteindra le stade suivant si vous continuez ainsi.
-• Sur le widget, l’écran verrouillé et votre Apple Watch, l’anneau montre désormais votre marche du jour et se boucle quand vous atteignez votre objectif de la journée.
-• Les rappels de marche remplacent les rappels pour boire de l’eau. Chacun vous invite à marcher avec votre créature et indique votre objectif du jour ; aucun n’arrive un jour où vous l’avez déjà atteint. Les heures que vous aviez réglées sont conservées.
+Sur iPhone Duo, les images qui vous font découvrir Pixfin ressemblent désormais à votre propre iPhone, plié ou ouvert, et changent dès que vous le pliez ou l’ouvrez : la première page de la visite guidée, les étapes pour ajouter le widget à l’écran d’accueil ou à l’écran verrouillé, et le guide pour autoriser l’accès à vos pas dans Réglages.
 
-VOS PROGRÈS
-Le nouvel onglet Progrès remplace l’écran Statistiques : les objectifs atteints, l’évolution de vos pas et votre créature à chaque stade déjà franchi.
-
-VOS PAS SUFFISENT
-Fini les verres d’eau à enregistrer. Votre créature grandit désormais avec vos seuls pas, que Pixfin lit dans Apple Santé. Il n’y a plus rien à saisir à la main.
-
-PIXFIN PREMIUM
-Pixfin nécessite désormais un abonnement Premium. Si vous élevez une créature, vous gardez tout jusqu’à ce que cet aquarium soit terminé, et un achat à vie reste acquis. Toutes les variétés de couleur sont désormais incluses sans supplément.
-
-AUSSI DANS CETTE MISE À JOUR
-• Revenez dans l’app après une marche : elle lit vos pas aussitôt, puis remplit la barre de pas en s’arrêtant à chaque nouveau stade, le temps que votre créature grandisse.
-• Le widget de l’écran d’accueil et Pixfin sur votre Apple Watch affichent désormais l’eau de votre propre aquarium, avec ses couleurs, sa lumière et ses particules en suspension.
-• Les Réglages s’ouvrent désormais sur votre propre aquarium, tel que le widget l’affiche. Touchez-le pour voir en images comment ajouter le widget à l’écran d’accueil ou à l’écran verrouillé.
-• Le poisson rouge, le betta et le guppy sont redessinés à chaque stade et dans chaque couleur, et bien d’autres créatures ont aussi de nouveaux dessins.
-• Si Pixfin ne peut pas lire vos pas, un guide vous montre, écran par écran, où les activer dans les Réglages d’iOS.
-• Pixfin parle désormais l’anglais britannique, canadien, australien et néo-zélandais, ainsi que le français canadien, chacun avec son orthographe et ses usages.
-• Quand vous envoyez un commentaire, l’e-mail s’ouvre désormais sur vos propres mots, avec la version de l’app et les informations sur l’appareil jointes dans un fichier.
-
-CORRECTIFS
-• Le poisson rouge, le betta et le guppy se tenaient plus haut dans l’aquarium que les autres créatures. Ils sont maintenant centrés dans l’eau.
+Quand la visite guidée vous demande où vous avez découvert Pixfin, vous pouvez désormais choisir Facebook, ou une IA comme ChatGPT ou Gemini.
