@@ -739,6 +739,8 @@ platform :ios do
     #   fastlane metadata stage_only:true          # stage it all, say what deliver would upload, and stop
     #   fastlane metadata skip_screenshots:true    # copy only, the fast path: no screenshots, no previews
     #   fastlane metadata previews_only:true       # the App Previews alone: no copy, no screenshots
+    #   fastlane metadata screenshots_only:true    # the screenshots alone: no copy, no previews
+    #   fastlane metadata lang:ja remove_previews:true   # take the App Previews off, upload nothing
     #   fastlane metadata fields:release_notes,description skip_screenshots:true
     #   fastlane metadata force:false              # confirm deliver's HTML preview first
     #   fastlane metadata sync:false               # deliver's delete-then-upload path
@@ -779,10 +781,38 @@ platform :ios do
     # deliver's own preview upload (Deliver::SyncAppPreviews, what upload_to_app_store runs
     # for them), with the poster's time code. upload_to_app_store itself is never called, so
     # the copy and the screenshots can't be touched - not even by the sync path's diff.
+    #
+    # `screenshots_only:true` is its mirror: it empties only the screenshot sets of the
+    # locales it targets and hands the staged decks to deliver's sync (with_screenshot_sync_scoped_to,
+    # Deliver::SyncScreenshots held to those locales), so the copy and the App Previews can't
+    # be touched.
+    #
+    # `remove_previews:true` takes the App Previews off the editable version for the locales it
+    # targets and uploads nothing: the purge empties their preview sets alone, and the library
+    # clean-up then deletes the videos that left placed nowhere. The previews stay on disk, so a
+    # later full run or previews_only:true covering those locales puts them back.
     root = project_root(BUILD_NUMBER_XCCONFIG)
     skip_screenshots = options[:skip_screenshots].to_s == "true"
     stage_only = options[:stage_only].to_s == "true"
     previews_only = options[:previews_only].to_s == "true"
+    screenshots_only = options[:screenshots_only].to_s == "true"
+    remove_previews = options[:remove_previews].to_s == "true"
+    if remove_previews
+      others = %i[skip_screenshots previews_only screenshots_only creative_only stage_only fields sync force kind submit place borrow]
+      used = others.select { |key| !options[key].nil? }
+      unless used.empty?
+        UI.user_error!("remove_previews:true removes the App Previews and does nothing else, so #{used.join(', ')} have nothing to act on.")
+      end
+      unless options[:lang]
+        UI.user_error!("remove_previews:true needs lang: naming the locales to take the previews off, so a bare run can't empty every locale.")
+      end
+      languages = resolve_screenshot_languages(options[:lang])
+      UI.message("Removing the App Previews for #{languages.join(', ')}")
+      purge_remote_media!(languages, screenshots: false)
+      prune_unplaced_library_previews!
+      UI.success("🗑 App Previews removed for #{languages.length} locale(s). They are still on disk in #{STORE_PREVIEWS_DIR}.")
+      next
+    end
     creative_only = options[:creative_only].to_s == "true"
     creative = options[:creative].to_s != "false"
     kinds = resolve_creative_kinds(options[:kind])
@@ -793,8 +823,8 @@ platform :ios do
     end
     if creative_only
       UI.user_error!("creative_only:true uploads the creative assets, which creative:false leaves out.") unless creative
-      if skip_screenshots || previews_only || options[:fields] || options[:sync] || options[:force]
-        UI.user_error!("creative_only:true uploads the creative assets alone, so skip_screenshots, previews_only, fields, sync and force have nothing to act on.")
+      if skip_screenshots || previews_only || screenshots_only || options[:fields] || options[:sync] || options[:force]
+        UI.user_error!("creative_only:true uploads the creative assets alone, so skip_screenshots, previews_only, screenshots_only, fields, sync and force have nothing to act on.")
       end
       # No version is read or needed: creative assets live in the app's Asset Library, not in a version.
       languages = resolve_screenshot_languages(options[:lang])
@@ -805,13 +835,17 @@ platform :ios do
       next
     end
     # The creative assets ride with the full upload, after deliver: never with skip_screenshots
-    # or previews_only, which keep meaning what they meant before there were any.
-    uploads_creative = creative && !skip_screenshots && !previews_only
+    # or previews_only, which keep meaning what they meant before there were any, nor with
+    # screenshots_only.
+    uploads_creative = creative && !skip_screenshots && !previews_only && !screenshots_only
     if (submit || !options[:place].nil? || options[:kind]) && !uploads_creative
-      UI.user_error!("submit:, place: and kind: act on the creative assets, which creative:false, skip_screenshots:true and previews_only:true leave out.")
+      UI.user_error!("submit:, place: and kind: act on the creative assets, which creative:false, skip_screenshots:true, previews_only:true and screenshots_only:true leave out.")
     end
-    if previews_only && (skip_screenshots || options[:fields] || options[:sync] || options[:force])
-      UI.user_error!("previews_only:true uploads the App Previews alone, so skip_screenshots, fields, sync and force have nothing to act on.")
+    if previews_only && (skip_screenshots || screenshots_only || options[:fields] || options[:sync] || options[:force])
+      UI.user_error!("previews_only:true uploads the App Previews alone, so skip_screenshots, screenshots_only, fields, sync and force have nothing to act on.")
+    end
+    if screenshots_only && (skip_screenshots || options[:fields] || options[:sync] || options[:force])
+      UI.user_error!("screenshots_only:true uploads the screenshots alone, so skip_screenshots, fields, sync and force have nothing to act on.")
     end
     version = marketing_version!(File.join(root, BUILD_NUMBER_XCCONFIG))
     # `sync` is forced off when screenshots are skipped, and that is a guard rather than a
@@ -883,6 +917,42 @@ platform :ios do
       next
     end
 
+    if screenshots_only
+      borrow = options[:borrow].to_s != "false"
+      UI.message("#{stage_only ? 'Staging' : 'Uploading'} the screenshots alone for #{version} - #{languages.join(', ')}")
+      staged = stage_app_store_upload!(root, languages, screenshots: true, previews: false, borrow: borrow)
+      deliver_paths = { screenshots_path: File.join(staged, "screenshots") }
+
+      if stage_only
+        begin
+          report_staged_upload!(staged, deliver_paths, screenshots: true, previews: false)
+        rescue StandardError
+          UI.important("The staged tree is left in #{staged} for a look. Delete it when you're done.")
+          raise
+        end
+        UI.success("📦 Staged in #{staged}, and nothing sent to App Store Connect. Delete it when you're done.")
+        next
+      end
+
+      begin
+        # After staging, for the reason the full upload purges after it, and the screenshot sets
+        # only. The purge signs in, so the app is found on the same session.
+        purge_remote_media!(languages, previews: false)
+        require "deliver"
+        identifier = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+        screenshots = Deliver::Loader.load_app_screenshots(deliver_paths[:screenshots_path], false)
+        ENV["FASTLANE_ENABLE_BETA_DELIVER_SYNC_SCREENSHOTS"] = "true"
+        with_screenshot_sync_scoped_to(languages) do
+          Deliver::SyncScreenshots.new(app: Spaceship::ConnectAPI::App.find(identifier), platform: "IOS").sync(screenshots)
+        end
+      ensure
+        FileUtils.remove_entry(staged)
+      end
+
+      UI.success("🖼 #{version} screenshots uploaded for #{languages.length} locale(s)")
+      next
+    end
+
     scope = fields ? fields.join(", ") : "all fields"
     media = skip_screenshots ? "" : ", the screenshots and the App Previews"
     UI.message("#{stage_only ? 'Staging' : 'Uploading'} App Store metadata (#{scope})#{media} for #{version} - #{languages.join(', ')}")
@@ -935,59 +1005,64 @@ platform :ios do
     purge_remote_media!(languages) unless skip_screenshots
 
     begin
-      upload_to_app_store(
-        api_key: app_store_connect_api_key(
-          key_id: ENV.fetch("ASC_KEY_ID"),
-          issuer_id: ENV.fetch("ASC_ISSUER_ID"),
-          key_filepath: ENV.fetch("ASC_KEY_FILEPATH")
-        ),
-        app_version: version,
-        # The metadata, the screenshots and the previews, with the poster's time code. The
-        # previews go into App Preview sets the purge above emptied, so there is nothing for
-        # `overwrite_preview_videos` to delete: deliver skips a preview whose checksum is
-        # already up, and puts a changed one up beside the old unless something deletes it
-        # first, which the purge does for every locale it targets, as it does the screenshots.
-        **deliver_paths,
-        # Binaries are `beta`'s job. Without this deliver hunts for an .ipa and fails.
-        skip_binary_upload: true,
-        skip_screenshots: skip_screenshots,
-        # SYNC RATHER THAN DELETE-THEN-UPLOAD, and this is not a preference.
-        # deliver's default screenshot path re-uploads the ENTIRE set whenever its
-        # post-upload verification is unhappy - and that verification compares each
-        # local file's MD5 against the `source_file_checksum` App Store Connect
-        # reports back, which ASC does not always populate promptly. When it doesn't,
-        # every screenshot reads as missing, `retry_upload_screenshots_if_needed`
-        # deletes only the *incomplete* ones and re-runs the whole upload, and each
-        # already-complete screenshot lands a second time. That is not theoretical:
-        # it put 2 watch frames up as 4, and 7 phone and 7 iPad frames up as 14 each,
-        # silently truncated to App Store Connect's per-set limit of 10.
-        #
-        # The sync path diffs instead. ScreenshotComparable keys every screenshot on
-        # "<locale>/<filename>/<checksum>", so uploads are `local - remote` and
-        # deletions are `remote - local`; anything already up there with the same name
-        # and bytes is left alone, which makes a re-run a no-op and makes its own retry
-        # idempotent. Our staged filenames and file contents are both stable across
-        # runs, so those keys match every time.
-        #
-        # It is still flagged beta upstream, hence the env var, which is set here
-        # rather than left to the caller so the option can't silently do nothing.
-        # `sync:false` falls back to the duplicating path if this ever regresses.
-        sync_screenshots: sync,
-        # Read only by the non-sync path, where it deletes the set before uploading.
-        overwrite_screenshots: true,
-        # Skip the HTML preview deliver otherwise opens and blocks on, so the lane
-        # runs unattended. It was defaulted off while the locale mapping was unproven
-        # - the preview is the cheapest place to catch copy landing under the wrong
-        # locale - and that has since been confirmed good across all nine. Pass
-        # `force:false` to get it back, which is worth doing after any edit to the
-        # copy itself: the preview renders each locale in the listing layout, and it
-        # is the only place a wrong-language description is visible before upload.
-        force: force,
-        # Nothing here submits. Review submission stays a deliberate act in ASC.
-        submit_for_review: false,
-        run_precheck_before_submit: false,
-        precheck_include_in_app_purchases: false
-      )
+      # Held to the targeted locales, or a `lang:` run deletes every other locale's screenshots
+      # (with_screenshot_sync_scoped_to has the mechanism). Only the sync path needs it; the
+      # legacy path already works locale by locale.
+      with_screenshot_sync_scoped_to(languages) do
+        upload_to_app_store(
+          api_key: app_store_connect_api_key(
+            key_id: ENV.fetch("ASC_KEY_ID"),
+            issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+            key_filepath: ENV.fetch("ASC_KEY_FILEPATH")
+          ),
+          app_version: version,
+          # The metadata, the screenshots and the previews, with the poster's time code. The
+          # previews go into App Preview sets the purge above emptied, so there is nothing for
+          # `overwrite_preview_videos` to delete: deliver skips a preview whose checksum is
+          # already up, and puts a changed one up beside the old unless something deletes it
+          # first, which the purge does for every locale it targets, as it does the screenshots.
+          **deliver_paths,
+          # Binaries are `beta`'s job. Without this deliver hunts for an .ipa and fails.
+          skip_binary_upload: true,
+          skip_screenshots: skip_screenshots,
+          # SYNC RATHER THAN DELETE-THEN-UPLOAD, and this is not a preference.
+          # deliver's default screenshot path re-uploads the ENTIRE set whenever its
+          # post-upload verification is unhappy - and that verification compares each
+          # local file's MD5 against the `source_file_checksum` App Store Connect
+          # reports back, which ASC does not always populate promptly. When it doesn't,
+          # every screenshot reads as missing, `retry_upload_screenshots_if_needed`
+          # deletes only the *incomplete* ones and re-runs the whole upload, and each
+          # already-complete screenshot lands a second time. That is not theoretical:
+          # it put 2 watch frames up as 4, and 7 phone and 7 iPad frames up as 14 each,
+          # silently truncated to App Store Connect's per-set limit of 10.
+          #
+          # The sync path diffs instead. ScreenshotComparable keys every screenshot on
+          # "<locale>/<filename>/<checksum>", so uploads are `local - remote` and
+          # deletions are `remote - local`; anything already up there with the same name
+          # and bytes is left alone, which makes a re-run a no-op and makes its own retry
+          # idempotent. Our staged filenames and file contents are both stable across
+          # runs, so those keys match every time.
+          #
+          # It is still flagged beta upstream, hence the env var, which is set here
+          # rather than left to the caller so the option can't silently do nothing.
+          # `sync:false` falls back to the duplicating path if this ever regresses.
+          sync_screenshots: sync,
+          # Read only by the non-sync path, where it deletes the set before uploading.
+          overwrite_screenshots: true,
+          # Skip the HTML preview deliver otherwise opens and blocks on, so the lane
+          # runs unattended. It was defaulted off while the locale mapping was unproven
+          # - the preview is the cheapest place to catch copy landing under the wrong
+          # locale - and that has since been confirmed good across all nine. Pass
+          # `force:false` to get it back, which is worth doing after any edit to the
+          # copy itself: the preview renders each locale in the listing layout, and it
+          # is the only place a wrong-language description is visible before upload.
+          force: force,
+          # Nothing here submits. Review submission stays a deliberate act in ASC.
+          submit_for_review: false,
+          run_precheck_before_submit: false,
+          precheck_include_in_app_purchases: false
+        )
+      end
     rescue FastlaneCore::Interface::FastlaneError => error
       # The copy and the screenshots went up before the previews, so a preview error is
       # the last thing the upload did, and the settle below decides whether it matters.
@@ -1793,8 +1868,9 @@ end
 # preview would land beside the one it replaces, in a set that holds three at most. Its
 # `overwrite_preview_videos` deletes a set's previews first, but only for a locale it found videos
 # for; the purge clears every locale the upload targets, and checks it took. `screenshots: false`
-# clears the preview sets alone, for `metadata previews_only:true`.
-def purge_remote_media!(languages, screenshots: true)
+# clears the preview sets alone, for `metadata previews_only:true`, and `previews: false` the
+# screenshot sets alone, for `metadata screenshots_only:true`.
+def purge_remote_media!(languages, screenshots: true, previews: true)
   require "spaceship"
 
   Spaceship::ConnectAPI.auth(
@@ -1816,7 +1892,7 @@ def purge_remote_media!(languages, screenshots: true)
   targeted = -> { version.get_app_store_version_localizations.select { |localization| languages.include?(localization.locale) } }
   held = lambda do |localizations|
     shots = screenshots ? localizations.sum { |l| l.get_app_screenshot_sets.sum { |set| (set.app_screenshots || []).count } } : 0
-    videos = localizations.sum { |l| l.get_app_preview_sets.sum { |set| (set.app_previews || []).count } }
+    videos = previews ? localizations.sum { |l| l.get_app_preview_sets.sum { |set| (set.app_previews || []).count } } : 0
     [shots, videos]
   end
 
@@ -1826,7 +1902,7 @@ def purge_remote_media!(languages, screenshots: true)
       removed[0] += (set.app_screenshots || []).count
       set.delete!
     end
-    localization.get_app_preview_sets.each do |set|
+    (previews ? localization.get_app_preview_sets : []).each do |set|
       removed[1] += (set.app_previews || []).count
       set.delete!
     end
@@ -1852,6 +1928,32 @@ def purge_remote_media!(languages, screenshots: true)
 
   UI.user_error!("Could not clear the existing screenshots and previews - they are still in App Store Connect. " \
                  "Re-run, or clear them with Delete All in App Store Connect.")
+end
+
+# deliver's screenshot sync, held to the locales an upload targets, for the length of the block.
+# Its own sync reads every localization of the version: it deletes `remote - local`, so with only
+# some locales staged, every screenshot in a locale the run doesn't target counts as missing
+# locally and is deleted, and its completion check compares every locale's processed count against
+# the screenshots it was handed, which never match. Narrowing the localizations it fetches narrows
+# the diff, the localizations it enables and the check alike. upload_to_app_store builds its own
+# SyncScreenshots, with no option to scope it, hence a prepended override that reads the locales
+# set here, and nothing outside the block.
+def with_screenshot_sync_scoped_to(languages)
+  require "deliver"
+  sync_class = Deliver::SyncScreenshots
+  unless sync_class.instance_variable_get(:@pixfin_scoped)
+    sync_class.prepend(Module.new do
+      def fetch_localizations
+        locales = Deliver::SyncScreenshots.instance_variable_get(:@pixfin_locales)
+        locales ? super.select { |localization| locales.include?(localization.locale) } : super
+      end
+    end)
+    sync_class.instance_variable_set(:@pixfin_scoped, true)
+  end
+  sync_class.instance_variable_set(:@pixfin_locales, languages)
+  yield
+ensure
+  Deliver::SyncScreenshots.instance_variable_set(:@pixfin_locales, nil) if defined?(Deliver::SyncScreenshots)
 end
 
 # The studio's device table (marketing/studio/devices.json): every deck the store takes, keyed by
