@@ -99,8 +99,8 @@ export type ScreenshotProps = {
   readonly captureSize: PixelSize;
   readonly device: DeviceFrameKind;
   readonly headline: readonly TextLine[];
-  /** The app's own water behind the frame, captured full screen at the canvas size. */
-  readonly water: string;
+  /** The deck's backdrop behind the frame (marketing/studio/backgrounds), at the canvas size. */
+  readonly backdrop: string;
   /** Drawn over the creature, in this order. */
   readonly cutouts: readonly StagedCutout[];
   readonly creature: StagedCreature | null;

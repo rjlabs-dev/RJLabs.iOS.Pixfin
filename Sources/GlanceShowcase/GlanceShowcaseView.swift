@@ -263,14 +263,16 @@ public enum GlanceShowcaseFixture {
         TankWidgetShowcase.illustrativeWalk(on: day)
     }
 
-    /// The tank, started `startedDaysAgo` days before `now` at `startedAt`, in the
-    /// clownfish's theme's default journey.
+    /// The tank, started `startedDaysAgo` days before `now` at `startedAt`, in Still Water,
+    /// the teal the App Store screenshots draw every tank in.
     public static func tank(now: Date, calendar: Calendar = .current) -> Tank? {
         guard let species = BundledSpeciesRepository().species(id: speciesID) else {
             assertionFailure("'\(speciesID)' is missing from the bundled species catalog")
             return nil
         }
-        let journey = BundledJourneyRepository().defaultJourney(for: species.theme)
+        let journeys = BundledJourneyRepository()
+        let journey = journeys.journey(id: BundledJourneyRepository.JourneyID.stillWater)
+            ?? journeys.defaultJourney(for: species.theme)
         let day = calendar.date(byAdding: .day, value: -startedDaysAgo, to: now) ?? now
         let started = calendar.date(
             bySettingHour: startedAt.hour, minute: startedAt.minute, second: 0, of: day

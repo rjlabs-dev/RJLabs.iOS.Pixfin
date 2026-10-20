@@ -51,7 +51,7 @@
 // and for render: --skip-preview (everything but the videos, the previews and the search asset), --creative-out DIR
 // (the search asset and the header, default marketing/creative), --jobs N (stills, or a preview's
 // frames, at a time, default 4), --src DIR (the captures, default fastlane/screenshots, with the
-// water beside it in fastlane/water), --takes DIR (the takes, default fastlane/takes), --out DIR
+// header's water beside it in fastlane/water), --takes DIR (the takes, default fastlane/takes), --out DIR
 // (the screenshots, default marketing/screenshots), --previews-out DIR (the previews, default
 // marketing/previews). For record: --app PATH (the Debug simulator build, default
 // build/takes/Build/Products/Debug-iphonesimulator/Pixfin.app), --attempts N (how often a take that
@@ -264,7 +264,7 @@ async function main() {
       const problems: string[] = [];
       const frames = SCREENSHOT_DESIGNS.map((design) => design.frame);
       for (const locale of locales) problems.push(...loadCopy(locale, frames).problems);
-      // The captures, their regions and their water are checked as they're staged: they're
+      // The captures, their regions and the decks' backdrops are checked as they're staged: they're
       // regenerable and may not be on disk yet. What a design asks of the repo is checked here.
       for (const design of SCREENSHOT_DESIGNS) {
         problems.push(...designProblems(design).map((problem) => `${design.frame}: ${problem}`));

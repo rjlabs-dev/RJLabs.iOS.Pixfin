@@ -104,14 +104,15 @@ function inFullScreenApps(simulator: Simulator): boolean {
 export const STATUS_BAR_TIME = new Date(2007, 0, 9, 9, 41).toISOString();
 
 /**
- * The status bar full and at 09:41 on 9 January. The time goes in a call of its own, after the
+ * The status bar full and at 09:41 on 9 January, the battery discharging rather than charged,
+ * which draws a charging bolt. The time goes in a call of its own, after the
  * rest: set in the same call as the battery or the signal, an iPad's date came out "Sun 9 Jan",
  * the wrong weekday, and set alone after them it reads "Tue 9 Jan".
  */
 function overrideStatusBar(simulator: Simulator) {
   simctl([
     "status_bar", simulator.udid, "override",
-    "--batteryState", "charged", "--batteryLevel", "100", "--wifiBars", "3", "--cellularBars", "4",
+    "--batteryState", "discharging", "--batteryLevel", "100", "--wifiBars", "3", "--cellularBars", "4",
   ]);
   simctl(["status_bar", simulator.udid, "override", "--time", STATUS_BAR_TIME]);
 }

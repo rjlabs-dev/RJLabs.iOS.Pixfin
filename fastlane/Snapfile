@@ -7,7 +7,7 @@
 #
 # Captures on iPhone 18 Pro Max (6.9") + iPad Pro 13-inch (M5) (13"), both on iOS 27.0 - Apple's
 # two required App Store display sizes, since Pixfin ships iPad - across all nine shipped
-# localizations, in Dark (dark_mode below). snapshot runs the whole ScreenshotUITests suite once
+# localizations, in Light (dark_mode below). snapshot runs the whole ScreenshotUITests suite once
 # per device per language and writes the PNGs flat into one folder per language
 # (fastlane/screenshots/<language>/), each filename getting a per-device prefix (e.g.
 # "iPhone 18 Pro Max-01_Walk.png") so nothing collides.
@@ -137,6 +137,10 @@ headless(false)
 # resize handle a window carries (DatedStatusBar and FullScreenAppsOnErase there).
 override_status_bar(true)
 
+# snapshot's own default arguments, but with the battery discharging at 100%: its default,
+# `charged`, draws the battery with a charging bolt, as a phone on its cable shows it.
+override_status_bar_arguments("--time 09:41 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --operatorName '' --cellularBars 4 --batteryState discharging --batteryLevel 100")
+
 # Erase every simulator before every pass, so each pass runs on the simulator's first boot after an
 # erase. Since 2026-10-07 the XCUITest accessibility loader times out ("Timed out waiting for AX
 # loaded notification") on an iOS 27 simulator's second boot and every one after it - test or no
@@ -147,8 +151,10 @@ override_status_bar(true)
 # every test seeds its own state.
 erase_simulator(true)
 
-# Dark, for the whole run: snapshot sets each simulator's own appearance before the pass, so the
-# app follows it as it follows a device's, and every capture, second screen and water background
-# comes out in it. The App Store set is Dark to match the preview video, whose glow and bloom
-# read best on dark water - and Freshwater, the star's water, is pale in Light.
-dark_mode(true)
+# Light, for the whole run: snapshot sets each simulator's own appearance before the pass, so the
+# app follows it as it follows a device's, and every capture and second screen comes out in it.
+# The screenshots stand on a bright, sunlit reef backdrop (marketing/studio/backgrounds), where a
+# dark app read heavy beside it; their tanks swim in Still Water, which is teal in both
+# appearances, rather than Freshwater, which is pale in Light. The preview's takes stay Dark
+# (marketing/studio/cli/simulator.ts).
+dark_mode(false)

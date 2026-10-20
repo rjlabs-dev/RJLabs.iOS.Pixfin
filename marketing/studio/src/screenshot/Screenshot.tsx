@@ -2,7 +2,7 @@ import type React from "react";
 import { AbsoluteFill, Img, staticFile, useVideoConfig } from "remotion";
 import { capturePlacement, DeviceFrame, frameHeight } from "../devices/DeviceFrame";
 import type { DeviceFrameKind, ScreenshotProps } from "../types";
-import { DISPLAY_COLORS, FONT_STACK } from "../typography";
+import { FONT_STACK } from "../typography";
 import { Headline, type HeadlineStyle } from "./Headline";
 import { Breakout, type CaptureToCanvas, Cutout } from "./Lifted";
 
@@ -33,10 +33,17 @@ const LAYOUTS: Record<DeviceFrameKind, Layout> = {
   ipad: { fontSize: 0.075, textWidth: 0.86, deviceWidth: 0.78, deviceTop: 0.2 },
 };
 
-/** The set's display colours, and a soft shadow that lifts the headline off the water. */
+/**
+ * The screenshots' headline colours, for the bright reef backdrop: deep navy words with one phrase
+ * in deep coral pink, and a soft pale glow that keeps them clear of the sun rays. White and gold,
+ * the previews' colours (DISPLAY_COLORS), vanish on this water: across the headline band's
+ * brightest twentieth white measures 1.1:1 and the gold no better, where the navy measures 6:1 or
+ * more and the pink 5:1 on both decks' backdrops.
+ */
 const HEADLINE_COLORS = {
-  ...DISPLAY_COLORS,
-  shadow: "0 0.03em 0.18em rgba(0, 0, 0, 0.28)",
+  color: "#0B2545",
+  highlight: "#C2185B",
+  shadow: "0 0.02em 0.22em rgba(255, 255, 255, 0.55)",
 } as const;
 
 export const Screenshot: React.FC<ScreenshotProps> = ({
@@ -45,7 +52,7 @@ export const Screenshot: React.FC<ScreenshotProps> = ({
   capture,
   captureSize,
   headline,
-  water,
+  backdrop,
   cutouts,
   creature,
 }) => {
@@ -69,9 +76,9 @@ export const Screenshot: React.FC<ScreenshotProps> = ({
 
   return (
     <AbsoluteFill lang={locale} style={{ fontFamily: FONT_STACK, background: "#000" }}>
-      {/* The app's own water behind the frame, captured full screen at the canvas size. */}
+      {/* The deck's sunlit reef, exactly the canvas size, so it is drawn whole. */}
       <Img
-        src={staticFile(water)}
+        src={staticFile(backdrop)}
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
       />
       {/* Centred above the device, so a headline that had to shrink to fit stays balanced. */}

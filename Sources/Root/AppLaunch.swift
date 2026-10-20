@@ -388,16 +388,16 @@ public enum AppLaunch {
 
         // 05_NoStreaks - the onboarding tour's answers up to its page on how Pixfin works
         // differently, which the test opens the tour on (`UITestLaunchValue.onboardingPage`).
-        // A genji firefly called Hotaru, chosen in the firefly-dusk tank the companion page's
-        // carousel draws it in - the water the tour then draws behind its pages, and the
-        // screenshot's background - and "I broke my streak and gave up" as the reason another
-        // app was dropped, so the streak pair leads both of the page's cards. Hotaru is the name
+        // A genji firefly called Hotaru, chosen in Still Water - the water the tour then draws
+        // behind its pages, the teal every screenshot's phone shows - and "I broke my streak and
+        // gave up" as the reason another app was dropped, so the streak pair leads both of the
+        // page's cards. Hotaru is the name
         // 03_Collect's collection gives its firefly. The answers after that page stay unasked.
         if UITestLaunchArgument.screenshotNoStreaks.isEnabled {
             Shared(wrappedValue: OnboardingProfile(), .onboardingProfile).withLock {
                 $0 = OnboardingProfile(
                     companionSpeciesID: "genji-firefly",
-                    companionJourneyID: BundledJourneyRepository.JourneyID.fireflyDusk,
+                    companionJourneyID: BundledJourneyRepository.JourneyID.stillWater,
                     companionName: "Hotaru",
                     goals: [.energy, .habit],
                     activity: .someWalking,
@@ -450,8 +450,8 @@ public enum AppLaunch {
         }
     }
 
-    /// A tank for a screenshot seed: `speciesID` in its theme's default journey, started
-    /// `startedDaysAgo` days before `now`.
+    /// A tank for a screenshot seed: `speciesID` in `journeyID`, or its theme's default journey,
+    /// started `startedDaysAgo` days before `now`.
     ///
     /// `time` pins the hour the tank started, which makes its first day a fixed share of a whole
     /// one wherever a capture reads that day's steps; without it the tank started at this
@@ -464,11 +464,13 @@ public enum AppLaunch {
         at time: (hour: Int, minute: Int)? = nil,
         completed: Bool,
         name: String,
+        journeyID: Journey.ID? = nil,
         now: Date,
         calendar: Calendar
     ) -> Tank? {
         guard let species = BundledSpeciesRepository().species(id: speciesID) else { return nil }
-        let journey = BundledJourneyRepository().defaultJourney(for: theme)
+        let journeys = BundledJourneyRepository()
+        let journey = journeyID.flatMap { journeys.journey(id: $0) } ?? journeys.defaultJourney(for: theme)
         let day = calendar.date(byAdding: .day, value: -startedDaysAgo, to: now) ?? now
         let startedAt = time.flatMap {
             calendar.date(bySettingHour: $0.hour, minute: $0.minute, second: 0, of: day)
@@ -486,16 +488,18 @@ public enum AppLaunch {
         )
     }
 
-    /// 01_Walk's tank: Bubbles the betta, in Freshwater's default journey, on Day 4 of a first
-    /// tank. Bubbles stars in the preview video too, whose first tank grows up on Day 5, and the
-    /// grown betta is the app icon.
+    /// 01_Walk's tank: Bubbles the betta, in Still Water, on Day 4 of a first tank. Still Water
+    /// is the app's teal, which reads against the screenshots' bright reef backdrop where
+    /// Freshwater's default journey reads pale. Bubbles stars in the preview video too, whose
+    /// first tank grows up on Day 5, and the grown betta is the app icon.
     ///
     /// Shared by the seed and by the screenshot's water, which is this tank's water at the
     /// keyframe its steps reach, so the background and the phone in front of it cannot drift.
     private static func walkTank(now: Date, calendar: Calendar) -> Tank? {
         screenshotTank(
             "betta", .freshwater, ordinal: 1, startedDaysAgo: 3, at: (8, 30),
-            completed: false, name: "Bubbles", now: now, calendar: calendar
+            completed: false, name: "Bubbles", journeyID: BundledJourneyRepository.JourneyID.stillWater,
+            now: now, calendar: calendar
         )
     }
 
@@ -512,7 +516,8 @@ public enum AppLaunch {
     private static func grownTank(now: Date, calendar: Calendar) -> Tank? {
         screenshotTank(
             "betta", .freshwater, ordinal: 1, startedDaysAgo: 4, at: (8, 30),
-            completed: true, name: "Bubbles", now: now, calendar: calendar
+            completed: true, name: "Bubbles", journeyID: BundledJourneyRepository.JourneyID.stillWater,
+            now: now, calendar: calendar
         )
     }
 

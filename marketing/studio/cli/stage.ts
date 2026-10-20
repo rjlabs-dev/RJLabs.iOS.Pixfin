@@ -37,7 +37,7 @@ import { appImage, creatureSprite, type Sprite } from "./art.ts";
 import { decodeTrack, deliveredTrack, STAGED_SEARCH_TRACK, STAGED_TRACK, type TrackFacts, trackProblems } from "./audio.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
 import { cutClip, cutWater, grabFrame } from "./footage.ts";
-import { IPHONE_BEZEL, REPO, SEARCH_AUDIO, waterRoot } from "./paths.ts";
+import { BACKGROUNDS, IPHONE_BEZEL, REPO, SEARCH_AUDIO, waterRoot } from "./paths.ts";
 import { PREVIEW_ASSET, type PreviewFile, resolvePreview, timelineProblems } from "./preview.ts";
 import { exactPixelRect, pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
@@ -358,7 +358,7 @@ export function stage(options: StageOptions): Stage {
 
         const label = `${locale}/${deck.name}/${design.frame}`;
         try {
-          const drawn = resolveScreenshot({ design, deck, deckDir, capture, water: waterRoot(captures), locale });
+          const drawn = resolveScreenshot({ design, deck, deckDir, capture, locale });
           const [width, height] = deck.screenshot;
           screenshots.push({
             locale,
@@ -544,7 +544,6 @@ type ResolveInput = {
   readonly deckDir: string;
   /** The capture drawn: the frame's own, or its stand-in's. */
   readonly capture: string;
-  readonly water: string;
   readonly locale: string;
 };
 
@@ -557,24 +556,18 @@ type Resolved = {
 };
 
 /**
- * One screenshot's images and geometry: its capture, the water behind it, its zoom-outs cut
- * by its regions file, and its creature art. Throws a StudioError naming what's missing.
+ * One screenshot's images and geometry: its capture, the deck's backdrop behind it, its zoom-outs
+ * cut by its regions file, and its creature art. Throws a StudioError naming what's missing.
  */
-function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: ResolveInput): Resolved {
+function resolveScreenshot({ design, deck, deckDir, capture, locale }: ResolveInput): Resolved {
   const device = deck.frame;
   if (device === null) throw new StudioError(`the ${deck.name} deck has no device frame to draw in`);
   const captureFile = path.join(deckDir, `${capture}.png`);
   const captureSize = pngSize(captureFile);
 
-  // Captured once a device rather than once a locale: every locale's screenshot shares it.
-  const waterFile = path.join(water, deck.name, `${capture}.png`);
-  if (!existsSync(waterFile)) {
-    throw new StudioError(`no water at ${waterFile} - \`fastlane screenshots\` captures it beside the frame`);
-  }
-
   const files: StagedFile[] = [
     { public: `captures/${locale}/${deck.name}/${capture}.png`, source: captureFile },
-    { public: `water/${deck.name}/${capture}.png`, source: waterFile },
+    { public: `backgrounds/${deck.name}.png`, source: backdropFile(deck) },
   ];
 
   const layout = layoutFor(design, device);
@@ -668,11 +661,28 @@ function resolveScreenshot({ design, deck, deckDir, capture, water, locale }: Re
       capture: files[0]!.public,
       captureSize,
       device,
-      water: files[1]!.public,
+      backdrop: files[1]!.public,
       cutouts,
       creature,
     },
   };
+}
+
+/**
+ * A deck's backdrop: marketing/studio/backgrounds/<deck>.png, exactly the deck's store size, so it
+ * is drawn whole: never cropped, never stretched. The same for every frame and locale of the deck.
+ */
+function backdropFile(deck: Deck): string {
+  const file = path.join(BACKGROUNDS, `${deck.name}.png`);
+  if (!existsSync(file)) throw new StudioError(`no backdrop at ${file} for the ${deck.name} deck`);
+  const [width, height] = pngSize(file);
+  const [deckWidth, deckHeight] = deck.screenshot;
+  if (width !== deckWidth || height !== deckHeight) {
+    throw new StudioError(
+      `the backdrop at ${file} is ${width}x${height}, not the ${deck.name} deck's ${deckWidth}x${deckHeight}`,
+    );
+  }
+  return file;
 }
 
 /**
