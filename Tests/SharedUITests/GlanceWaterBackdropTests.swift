@@ -37,7 +37,7 @@ struct GlanceWaterBackdropTests {
     @Test("white type clears 4.5:1 on every palette a glance can draw, dark")
     func darkPalettesClearTheFloor() {
         let palettes = Self.palettes
-        #expect(palettes.count == 18, "expected every shipped journey and Still Water, got \(palettes.count)")
+        #expect(palettes.count == 19, "expected every shipped journey and Still Water, got \(palettes.count)")
 
         for (name, stopIDs) in palettes {
             for id in stopIDs {

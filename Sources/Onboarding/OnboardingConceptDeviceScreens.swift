@@ -10,7 +10,7 @@ import TankBackground
 // MARK: - The tank
 
 /// The tank tab with page one's betta in it, as the app draws it: the tank's water with its
-/// duckweed drifting and the betta swimming in it, and over them the tank's chrome - the
+/// silhouettes drifting and the betta swimming in it, and over them the tank's chrome - the
 /// creature's name and day beside the reminders, sound and share pills, the morph button, and
 /// the steps bar with today's walk in a glass panel above the tab bar, or on an iPad above the
 /// foot of the screen. Nine days into its tank and a stage short of grown, with the sound on and
@@ -68,7 +68,7 @@ struct OnboardingConceptTankScreen: View {
 
     private var steps: Int { min(snapshot.tankStepDelta, budget) }
 
-    private var journeyID: Journey.ID { tank?.journeyID ?? BundledJourneyRepository.JourneyID.quietPond }
+    private var journeyID: Journey.ID { tank?.journeyID ?? BundledJourneyRepository.JourneyID.stillWater }
 
     /// Whether the water is bright in Light mode, which the steps bar's empty track and the
     /// walk's ring read, as the tank's do.

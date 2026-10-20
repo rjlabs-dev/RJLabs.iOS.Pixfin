@@ -6,11 +6,12 @@ import SwiftUI
 ///
 /// A saturated, theme-neutral aquarium teal deepening to blue, painted with
 /// `.driftingCreatures`: fish, jellyfish and octopus silhouettes crossing the
-/// frame laterally rather than matter obeying gravity. It belongs to no journey
-/// and no theme on purpose, because every screen that paints it is a screen
-/// where the user has not picked a biome yet - so there is no water that would
-/// be honest to show, and a journey's would be showing a scene they have not
-/// chosen.
+/// frame laterally rather than matter obeying gravity. Every screen that paints
+/// it is a screen where the user has not picked a biome yet - so there is no
+/// water that would be honest to show, and a journey's would be showing a scene
+/// they have not chosen. Freshwater's `still-water` journey draws the same stops
+/// and layer as a tank of its own, but this view stays the scene, not that
+/// journey: these screens have no tank and no progress to draw.
 ///
 /// It is the one ambient scene whose subject is *variety* rather than a species,
 /// which is why it draws three silhouettes where every journey layer draws one.

@@ -246,7 +246,7 @@ struct OnboardingConceptCarouselTests {
         let tank = try #require(snapshot.tank)
         let species = tank.companionSpecies
         #expect(species.id == OnboardingShowcase.pageOneSpeciesID)
-        #expect(tank.journeyID == BundledJourneyRepository.JourneyID.quietPond)
+        #expect(tank.journeyID == BundledJourneyRepository.JourneyID.stillWater)
         #expect(!tank.isCompleted)
         #expect(snapshot.stageIndex == species.stageCount - 2, "the betta is drawn at stage \(snapshot.stageIndex)")
         #expect(snapshot.dayNumber == OnboardingConceptSample.tankAgeDays + 1)

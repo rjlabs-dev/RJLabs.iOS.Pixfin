@@ -89,7 +89,7 @@ public enum CreatureCarouselRoster {
     /// - A creature swims in a journey of **its own biome**. The picture is a tank
     ///   the reader could actually raise, and a poison frog in deep-sea water is not
     ///   one.
-    /// - **All seventeen journeys appear**, so the carousel is the whole catalog of
+    /// - **All eighteen journeys appear**, so the carousel is the whole catalog of
     ///   scenes as well as the whole roster of creatures.
     /// - **No two neighbours share a journey, across the seam included.** Two runs
     ///   the product order asks for put three reef creatures and three Satoyama
@@ -102,7 +102,7 @@ public enum CreatureCarouselRoster {
     /// storm.
     static let roster: [(speciesID: Species.ID, journeyID: Journey.ID)] = [
         ("jellyfish",            JourneyID.bioluminescentDrift),
-        ("betta",                JourneyID.quietPond),
+        ("betta",                JourneyID.stillWater),
         ("poison-frog",          JourneyID.floodedForest),
         ("goldfish",             JourneyID.freshwaterDrift),
         ("blacktip-reef-shark",  JourneyID.sunsetReef),

@@ -21,8 +21,8 @@ import SwiftUI
 ///
 /// **Always the dark palette, whatever the appearance.** Every label on both
 /// glances is white. White holds on every journey's dark stops, at 4.89:1 at
-/// worst on the Freshwater stops both Freshwater journeys draw, and fails on the
-/// Light stops of 14 of the 17 journeys, down to 1.13:1 on `snow-viewing`.
+/// worst on the Freshwater stops two Freshwater journeys draw, and fails on the
+/// Light stops of 14 of the 18 journeys, down to 1.13:1 on `snow-viewing`.
 /// `GlanceWaterBackdropTests` holds the dark floor. The cost is that a Light-mode
 /// home screen shows the Dark-mode version of the tank's water, as it showed the
 /// dark theme gradient before; the watch has no light appearance to lose.

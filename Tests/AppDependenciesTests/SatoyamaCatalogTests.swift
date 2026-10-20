@@ -295,6 +295,6 @@ struct SatoyamaCatalogTests {
 
         let journeyIDs = journeys.allJourneys().map(\.id)
         #expect(Set(journeyIDs).count == journeyIDs.count)
-        #expect(journeyIDs.count == 17, "8 marine + 5 Satoyama + 4 Amazon")
+        #expect(journeyIDs.count == 18, "9 marine + 5 Satoyama + 4 Amazon")
     }
 }

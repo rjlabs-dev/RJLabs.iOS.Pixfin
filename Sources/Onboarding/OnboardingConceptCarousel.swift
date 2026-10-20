@@ -254,13 +254,13 @@ struct OnboardingConceptSample: Sendable {
         return dailyCounts.filter { $0.day >= first }
     }
 
-    /// The first slide's tank: page one's betta in Quiet Pond's water, carrying the steps it has
+    /// The first slide's tank: page one's betta in Still Water's teal, carrying the steps it has
     /// seen - 50,750 of 60,000, a stage short of grown - and today's walk. Unnamed, so the screen
     /// draws it under the name its species suggests, as a creature nobody named carries.
     var tank: WatchTankSnapshot {
         guard let species = OnboardingShowcase.pageOneSpecies else { return .empty }
         let journeys = BundledJourneyRepository()
-        let journey = journeys.journey(id: BundledJourneyRepository.JourneyID.quietPond)
+        let journey = journeys.journey(id: BundledJourneyRepository.JourneyID.stillWater)
             ?? journeys.defaultJourney(for: species.theme)
         let tank = Tank(
             id: Self.tankID,

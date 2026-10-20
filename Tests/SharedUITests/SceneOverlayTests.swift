@@ -61,7 +61,7 @@ struct SceneOverlayTests {
         for id in ["freshwater-drift", "quiet-pond", "tropical-reef-swim", "sunset-reef"] {
             #expect(SceneOverlay.isBrightInLightMode(journeyID: id), "\(id) should be bright")
         }
-        for id in ["moonlit-reef", "deep-sea-descent", "bioluminescent-drift", "marine-snow"] {
+        for id in ["moonlit-reef", "deep-sea-descent", "bioluminescent-drift", "marine-snow", "still-water"] {
             #expect(SceneOverlay.isBrightInLightMode(journeyID: id) == false, "\(id) should be dark")
         }
     }
@@ -74,7 +74,7 @@ struct SceneOverlayTests {
         let bright = SceneOverlay.brightInLightJourneyIDs
         let dark = Set(journeys.allJourneys().map(\.id)).subtracting(bright)
         #expect(bright.count == 10, "10 pale scenes")
-        #expect(dark.count == 7, "7 dark scenes: 4 marine + the 3 night journeys")
+        #expect(dark.count == 8, "8 dark scenes: 4 marine + still-water + the 3 night journeys")
         for id in ["firefly-dusk", "blackwater-night", "night-lilies"] {
             #expect(dark.contains(id))
         }

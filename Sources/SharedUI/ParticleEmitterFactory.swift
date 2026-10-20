@@ -1744,8 +1744,9 @@ public enum ParticleEmitterFactory {
         e.emissionAngle = -.pi / 2
         e.emissionAngleRange = .pi / 3
         // Joint-longest of the kinds a journey draws, with `.marineSnow`,
-        // `.duckweed` and `.salpChain`. Only `.driftingCreatures` outlives it,
-        // and that one belongs to no journey — it is the empty tank's.
+        // `.duckweed` and `.salpChain`. Only `.driftingCreatures` outlives it -
+        // Still Water's, the one journey that wears the app's "nothing chosen
+        // yet" scene.
         e.particleLifetime = 11.0
         e.particleLifetimeRange = 4.0
         e.yAcceleration = -3             // Barely heavier than the water.

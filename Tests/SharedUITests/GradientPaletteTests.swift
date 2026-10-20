@@ -62,6 +62,22 @@ struct GradientPaletteTests {
         }
     }
 
+    /// Freshwater's `still-water` journey restates the Still Water scene's stops
+    /// in `AppDependencies`, which cannot import SharedUI. A tank started there
+    /// is meant to swim in the water its owner met on the tour, so the copy has
+    /// to stay the scene's: stops, particle layer and no light rays.
+    @Test("the still-water journey draws the Still Water scene")
+    func stillWaterJourneyMatchesTheScene() throws {
+        let journey = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.stillWater))
+        #expect(journey.theme == .freshwater)
+        let scene = AmbientScene.stillWater
+        for keyframe in journey.keyframes {
+            #expect(keyframe.gradientColorIDs == scene.colorIDs)
+            #expect(keyframe.particleConfig == scene.particle)
+            #expect(keyframe.lightRays == scene.lightRays)
+        }
+    }
+
     @Test("every journey keyframe's gradient stops resolve to a real colorset")
     func journeyKeyframeStopsResolve() {
         for journey in journeys.allJourneys() {

@@ -37,7 +37,7 @@ public protocol JourneyRepository: Sendable {
     /// (the catalog guarantees at least one journey per theme). Defaults:
     /// `freshwater-drift`, `tropical-reef-swim`, `deep-sea-descent`,
     /// `dragon-gate`, `flooded-forest` — every other journey in a theme
-    /// (`quiet-pond`, `sunset-reef`, `moonlit-reef`, `bioluminescent-drift`,
+    /// (`quiet-pond`, `still-water`, `sunset-reef`, `moonlit-reef`, `bioluminescent-drift`,
     /// `marine-snow`, Satoyama's other four and Amazon's other three) is
     /// reachable only via the "Pick a scene" step at tank creation.
     func defaultJourney(for theme: SpeciesTheme) -> Journey
@@ -111,6 +111,7 @@ extension BundledJourneyRepository {
     public enum JourneyID {
         public static let freshwaterDrift        = "freshwater-drift"
         public static let quietPond              = "quiet-pond"
+        public static let stillWater             = "still-water"
         public static let tropicalReefSwim       = "tropical-reef-swim"
         public static let sunsetReef             = "sunset-reef"
         public static let moonlitReef            = "moonlit-reef"
@@ -169,6 +170,23 @@ extension BundledJourneyRepository {
             ),
             displayNameKey: "Journey.QuietPond.Name",
             descriptionKey: "Journey.QuietPond.Description"
+        ),
+        Journey(
+            id: JourneyID.stillWater,
+            theme: .freshwater,
+            keyframes: Self.makeKeyframes(
+                // The app's "nothing chosen yet" water - the onboarding tour's
+                // and the theme step's - offered as a tank of its own: the same
+                // saturated teal stops and the same drifting silhouettes, so a
+                // tank started here swims in the water its owner first met.
+                // Spelled out rather than read from `SceneGradients`, which
+                // lives in SharedUI, a target this one cannot import.
+                gradientColorIDs: Self.stillWaterStops,
+                hueRamp: { Double($0) * 2.0 },           // 0/2/4/6/8/10 - deepens a touch toward blue
+                particle: .driftingCreatures
+            ),
+            displayNameKey: "Journey.StillWater.Name",
+            descriptionKey: "Journey.StillWater.Description"
         ),
 
         // MARK: Tropical Reef
@@ -481,6 +499,15 @@ extension BundledJourneyRepository {
         "Theme.Freshwater.Stop2",
         "Theme.Freshwater.Stop3",
         "Theme.Freshwater.Stop4",
+    ]
+
+    /// Still Water, the scene of every screen where no biome has been chosen
+    /// yet, as a journey. Vivid in both appearances, so it keeps white chrome.
+    private static let stillWaterStops = [
+        "Scene.StillWater.Stop1",
+        "Scene.StillWater.Stop2",
+        "Scene.StillWater.Stop3",
+        "Scene.StillWater.Stop4",
     ]
 
     private static let tropicalReefStops = [

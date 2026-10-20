@@ -27,7 +27,7 @@ struct JourneyPickerFeatureTests {
         }
 
         let freshwaterJourneys = BundledJourneyRepository().journeys(in: .freshwater)
-        #expect(freshwaterJourneys.count == 2)
+        #expect(freshwaterJourneys.count == 3)
 
         await store.send(.onLoad) {
             $0.availableJourneys = freshwaterJourneys

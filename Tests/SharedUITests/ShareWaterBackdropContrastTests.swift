@@ -56,7 +56,7 @@ struct ShareWaterBackdropContrastTests {
     @Test("bare card text clears 4.5:1 on the top three stops, in both appearances")
     func bareTextClearsTheFloor() {
         let palettes = Self.palettesByJourney
-        #expect(palettes.count == 17, "expected every shipped journey, got \(palettes.count)")
+        #expect(palettes.count == 18, "expected every shipped journey, got \(palettes.count)")
 
         for (journeyID, stopIDs) in palettes {
             for scheme in [ColorScheme.light, .dark] {
