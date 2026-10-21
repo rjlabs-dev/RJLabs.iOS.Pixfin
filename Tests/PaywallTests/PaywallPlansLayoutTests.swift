@@ -139,7 +139,7 @@ struct PaywallPlansLayoutTests {
 
     @Test("each space draws its season's photograph whose shape is nearest it")
     func nearestPhotograph() {
-        for season in [PaywallParkSeason.spring, .autumn, .winter] {
+        for season in PaywallParkSeason.allCases {
             #expect(PaywallParkPhoto.nearest(toAspect: 440 / 550, in: season).shape == .tall)
             #expect(PaywallParkPhoto.nearest(toAspect: 375 / 417, in: season).shape == .square)
             #expect(PaywallParkPhoto.nearest(toAspect: 1032 / 600, in: season).shape == .wide)
@@ -151,7 +151,7 @@ struct PaywallPlansLayoutTests {
     @Test("the photograph fills its space, centred on the phone's screen as far as filling allows")
     func placementFillsAndCentres() {
         let size = CGSize(width: 375, height: 417)
-        for season in [PaywallParkSeason.spring, .autumn, .winter] {
+        for season in PaywallParkSeason.allCases {
             let placement = PaywallParkPhoto(season: season, shape: .square).placement(in: size)
             // It covers the whole space.
             #expect(placement.photo.minX <= 0 && placement.photo.minY <= 0)
@@ -215,12 +215,11 @@ struct PaywallPlansLayoutTests {
         #expect(PaywallParkSeason.current(at: Self.midMonth(12), calendar: Self.utc, region: Locale.Region("NZ")) == .summer)
     }
 
-    @Test("spring, autumn and winter show their own photographs, and summer borrows autumn's")
-    func seasonsWithoutPhotographsBorrow() {
-        #expect(PaywallParkSeason.spring.photographed == .spring)
-        #expect(PaywallParkSeason.autumn.photographed == .autumn)
-        #expect(PaywallParkSeason.winter.photographed == .winter)
-        #expect(PaywallParkSeason.summer.photographed == .autumn)
+    @Test("every season shows its own photographs")
+    func everySeasonShowsItsOwn() {
+        for season in PaywallParkSeason.allCases {
+            #expect(season.photographed == season)
+        }
     }
 
     // MARK: Restore

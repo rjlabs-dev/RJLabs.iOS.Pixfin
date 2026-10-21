@@ -24,7 +24,8 @@ import TankBackground
 ///
 /// **The park is in the reader's season** (`PaywallParkSeason`): autumn leaves in the autumn, snow
 /// in the winter, by the month and the hemisphere the reader's region is in. A season with no
-/// photographs of its own yet borrows another's (`PaywallParkSeason.photographed`): summer, for now.
+/// photographs of its own would borrow another's (`PaywallParkSeason.photographed`); every season has
+/// its own now, and summer's park is a beach.
 ///
 /// **Its foot fades into the page**, so the photograph ends in the page's own water rather than
 /// at a line, in either appearance.
@@ -157,15 +158,9 @@ enum PaywallParkSeason: String, CaseIterable, Sendable {
         "PE", "PF", "PY", "SZ", "UY", "WS", "ZA", "ZM", "ZW",
     ]
 
-    /// The season whose photographs show this one: its own where they exist. Summer has none
-    /// yet, and shows autumn's golden park, which sits better beside a green season than snow or
-    /// blossom does. Point it at its own once they are in the catalog.
-    var photographed: PaywallParkSeason {
-        switch self {
-        case .spring, .autumn, .winter:  self
-        case .summer:                    .autumn
-        }
-    }
+    /// The season whose photographs show this one: its own, now that every season has them. Kept
+    /// as the one place to point a season at another's, should a season's set ever be pulled.
+    var photographed: PaywallParkSeason { self }
 }
 
 /// The four shapes each season is photographed in.
@@ -200,11 +195,14 @@ struct PaywallParkPhoto: Equatable, Sendable {
         case (.spring, .square):     (CGSize(width: 1254, height: 1254), CGRect(x: 461, y: 214, width: 332, height: 716))
         case (.spring, .wide):       (CGSize(width: 1672, height: 941), CGRect(x: 696, y: 106, width: 280, height: 596))
         case (.spring, .ultrawide):  (CGSize(width: 2000, height: 667), CGRect(x: 923, y: 200, width: 147, height: 309))
-        // Autumn's, which summer borrows until it has its own.
-        case (_, .tall):             (CGSize(width: 1122, height: 1402), CGRect(x: 376, y: 242, width: 371, height: 804))
-        case (_, .square):           (CGSize(width: 1254, height: 1254), CGRect(x: 437, y: 184, width: 377, height: 816))
-        case (_, .wide):             (CGSize(width: 1672, height: 941), CGRect(x: 680, y: 134, width: 312, height: 645))
-        case (_, .ultrawide):        (CGSize(width: 2172, height: 724), CGRect(x: 990, y: 148, width: 197, height: 422))
+        case (.summer, .tall):       (CGSize(width: 1122, height: 1402), CGRect(x: 400, y: 265, width: 316, height: 670))
+        case (.summer, .square):     (CGSize(width: 1254, height: 1254), CGRect(x: 470, y: 217, width: 309, height: 659))
+        case (.summer, .wide):       (CGSize(width: 1672, height: 941), CGRect(x: 733, y: 181, width: 207, height: 444))
+        case (.summer, .ultrawide):  (CGSize(width: 2000, height: 667), CGRect(x: 936, y: 212, width: 130, height: 280))
+        case (.autumn, .tall):             (CGSize(width: 1122, height: 1402), CGRect(x: 376, y: 242, width: 371, height: 804))
+        case (.autumn, .square):           (CGSize(width: 1254, height: 1254), CGRect(x: 437, y: 184, width: 377, height: 816))
+        case (.autumn, .wide):             (CGSize(width: 1672, height: 941), CGRect(x: 680, y: 134, width: 312, height: 645))
+        case (.autumn, .ultrawide):        (CGSize(width: 2172, height: 724), CGRect(x: 990, y: 148, width: 197, height: 422))
         }
     }
 
