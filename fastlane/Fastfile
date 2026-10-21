@@ -79,7 +79,6 @@ SNAPSHOT_CACHE_FILES = %w[language.txt locale.txt snapshot-launch_arguments.txt]
 #   <language>/<device>-04_GrowUp+card.png   -> fastlane/screenshots/<language>/<deck>/04_GrowUp/card.png
 #   <language>/<device>-04_GrowUp+card.json  -> fastlane/screenshots/<language>/<deck>/04_GrowUp/card.json
 #   water/<device>-01_Walk.png               -> fastlane/water/<deck>/01_Walk.png
-#   water/<device>-header.png                -> fastlane/water/<deck>/header.png  (the header's)
 #
 # The layout is the suite's (`CaptureExtras` in ScreenshotUITests.swift); keep the two in step.
 CAPTURE_EXTRAS_DIR = File.join(SNAPSHOT_CACHE_DIR, "pixfin").freeze
@@ -347,8 +346,8 @@ platform :ios do
     #      marketing/previews/<locale>/<set>-01_Preview.mp4, with the cue sheet their sound is made to
     #      at marketing/previews/cue-sheet.txt, over the track delivered into marketing/studio/audio/
     #      or a silent one. That is the set `fastlane metadata` uploads. With the takes, the search
-    #      asset, and with 01_Walk, the product page header (a still over the water its test
-    #      renders), into marketing/creative/<locale>/.
+    #      asset, and with 01_Walk, the product page header (a still over the reef backdrop in
+    #      marketing/studio/backgrounds/), into marketing/creative/<locale>/.
     #
     #   fastlane screenshots                                    # everything: every frame and take, both devices, nine languages
     #   fastlane screenshots lang:en-US                         # one language, end to end
@@ -357,16 +356,14 @@ platform :ios do
     #   fastlane screenshots skip_preview:true                  # the screenshots alone: no takes, no previews
     #   fastlane screenshots skip_capture:true lang:en-US       # render from what is on disk
     #   fastlane screenshots borrow:false                       # every locale makes its own, regional ones included
-    #   fastlane screenshots creative_only:true lang:en-US      # the creative assets alone: header water, search takes, both rendered
+    #   fastlane screenshots creative_only:true lang:en-US      # the creative assets alone: search takes, both rendered
     #   fastlane screenshots creative:false                     # everything but the creative assets
     #
     # **The creative assets** (the search asset and the product page header, README Part IV §4)
-    # ride with the rest by default: the header with 01_Walk, whose test renders its water, and the
+    # ride with the rest by default: the header with 01_Walk, whose headline it carries, and the
     # search asset with the takes. `creative:false` leaves them out: no search take recorded and
-    # neither rendered (01_Walk's test still writes the header's water, which costs seconds).
-    # `kind:search` or `kind:header` narrows them to one. `creative_only:true` makes them alone:
-    # on the iPhone, the header's water from a test of its own and 04_GrowUp, whose regions cut the
-    # search asset's payoff card; the search asset's takes (search-* on the iPhone, water-* on the
+    # neither rendered. `kind:search` or `kind:header` narrows them to one. `creative_only:true`
+    # makes them alone: on the iPhone, 04_GrowUp, whose regions cut the search asset's payoff card; the search asset's takes (search-* on the iPhone, water-* on the
     # iPad, recorded once a run into fastlane/takes/shared/, since water has no words); then the
     # two rendered. It honours lang:, device: (the takes), take: (a creative take),
     # kind:, skip_capture:true and borrow:.
@@ -556,8 +553,8 @@ platform :ios do
       # is narrowed. A locale that borrows one half renders the other alone, so the languages are
       # rendered in groups by which halves they make: one studio run each, usually just the one.
       # The search asset rides with the previews, from the same takes, unless the locale borrows it.
-      # The header rides with the stills, from 01_Walk's headline and the water its test renders,
-      # whenever 01_Walk is in the run, unless the locale borrows it.
+      # The header rides with the stills, from 01_Walk's headline over the reef backdrop, whenever
+      # 01_Walk is in the run, unless the locale borrows it.
       header_frame = frames.include?("01_Walk")
       groups = (still_languages | take_languages).group_by do |language|
         [stills && still_languages.include?(language), takes && take_languages.include?(language),
@@ -2589,10 +2586,9 @@ def creative_file_name(root, kind)
   name
 end
 
-# `fastlane screenshots creative_only:true`: the creative assets alone. On the iPhone, the
-# header's water from its own test (testHeaderWater), the same picture on every device and in
-# every language, and 04_GrowUp, whose regions cut the search asset's payoff card; the search
-# asset's takes on the devices named; then both rendered. A regional locale whose line matches its parent's makes nothing of its own.
+# `fastlane screenshots creative_only:true`: the creative assets alone. On the iPhone, 04_GrowUp,
+# whose regions cut the search asset's payoff card; the search asset's takes on the devices named;
+# then both rendered. The header needs no capture: it is the locale's copy over the reef backdrop. A regional locale whose line matches its parent's makes nothing of its own.
 def make_creative_assets!(root, languages:, devices:, take_names:, kinds:, skip_capture:, borrow:)
   creative_takes = search_take_names(root)
   if take_names
@@ -2618,37 +2614,29 @@ def make_creative_assets!(root, languages:, devices:, take_names:, kinds:, skip_
 
   device_decks = devices.map { |device| SCREENSHOT_DEVICES[device][:folder] }
   recorded = take_names || creative_takes
-  # The tests the creative assets need, on the iPhone whatever device: names: the search asset's
-  # payoff card is cut by the regions 04_GrowUp's test records on the iPhone (its words, so in
-  # each search locale), and the header's water is one picture for every device and language.
+  # The one test the creative assets need, on the iPhone whatever device: names: the search
+  # asset's payoff card is cut by the regions 04_GrowUp's test records on the iPhone (its words,
+  # so in each search locale).
   phone = SCREENSHOT_DEVICES.keys.find { |device| SCREENSHOT_DEVICES[device][:folder] == "iPhone" }
   card_test = screenshot_test_index.find { |entry| entry[:frame] == "04_GrowUp" }
   UI.user_error!("No 04_GrowUp test in #{SCREENSHOT_TEST_SOURCE}, whose regions cut the search asset's card") if card_test.nil?
-  tests = []
-  tests << "#{SCREENSHOT_TEST_SUITE}/testHeaderWater" if header_languages.any?
-  tests << "#{SCREENSHOT_TEST_SUITE}/#{card_test[:method]}" if search_languages.any?
-  capture_languages = search_languages.any? ? search_languages : [header_languages.first]
+  card_test_name = "#{SCREENSHOT_TEST_SUITE}/#{card_test[:method]}"
   plan = []
-  unless skip_capture
-    plan << "capture #{tests.map { |test| test.split('/').last }.join(' and ')} on #{phone} in #{capture_languages.join(', ')}"
-    plan << "record #{recorded.join(', ')} on #{device_decks.join(' and ')}" if search_languages.any?
+  if !skip_capture && search_languages.any?
+    plan << "capture #{card_test[:method]} on #{phone} in #{search_languages.join(', ')}"
+    plan << "record #{recorded.join(', ')} on #{device_decks.join(' and ')}"
   end
   plan << "render #{[('the search asset' if search_languages.any?), ('the header' if header_languages.any?)].compact.join(' and ')}"
   UI.message("Creative assets for #{(search_languages | header_languages).join(', ')}: #{plan.join(', then ')}.")
-  started = Time.now
+  captures = !skip_capture && search_languages.any?
 
   begin
-    unless skip_capture
-      capture_with_snapshot!(devices: [phone], languages: capture_languages, only_testing: tests)
+    if captures
+      capture_with_snapshot!(devices: [phone], languages: search_languages, only_testing: [card_test_name])
       organize_screenshots!(File.join(root, "fastlane", "screenshots"), water_dir: File.join(root, "fastlane", "water"), expect_watch: false)
-      if header_languages.any? && Dir[File.join(root, "fastlane", "water", "*", "header.png")].none? { |file| File.mtime(file) > started }
-        UI.user_error!("testHeaderWater wrote no water - is SIMULATOR_HOST_HOME reaching the test?")
-      end
-      if search_languages.any?
-        app = build_take_app!(root)
-        studio!(root, "record", "--lang", search_languages.join(","), "--device", device_decks.join(","), "--app", app,
-                "--take", recorded.join(","))
-      end
+      app = build_take_app!(root)
+      studio!(root, "record", "--lang", search_languages.join(","), "--device", device_decks.join(","), "--app", app,
+              "--take", recorded.join(","))
     end
 
     (search_languages | header_languages).group_by { |language| [search_languages.include?(language), header_languages.include?(language)] }
@@ -2658,7 +2646,7 @@ def make_creative_assets!(root, languages:, devices:, take_names:, kinds:, skip_
               "--creative-out", File.join(root, STORE_CREATIVE_DIR))
     end
   ensure
-    shut_down_screenshot_simulators! unless skip_capture
+    shut_down_screenshot_simulators! if captures
   end
   UI.success("🎨 The creative assets for #{(search_languages | header_languages).join(', ')} are in #{STORE_CREATIVE_DIR}/")
 end

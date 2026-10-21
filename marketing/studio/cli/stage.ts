@@ -15,10 +15,10 @@
 // Studio and renders stage into separate folders, so a render never rewrites what a
 // running Studio is showing.
 
-import { copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, linkSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type FrameLayout, layoutFor, type ScreenshotDesign, SCREENSHOT_DESIGNS } from "../src/designs.ts";
-import { HEADER_ASSET, HEADER_CREATURE, HEADER_HEADLINE_FRAME, HEADER_SIZE, HEADER_WATER } from "../src/header.ts";
+import { HEADER_ASSET, HEADER_BACKGROUND, HEADER_CREATURES, HEADER_HEADLINE_FRAME, HEADER_SIZE } from "../src/header.ts";
 import { SEARCH_ASSET, SEARCH_FPS, SEARCH_SECONDS, SEARCH_SIZE } from "../src/search.ts";
 import type {
   HeaderStill,
@@ -37,7 +37,7 @@ import { appImage, creatureSprite, type Sprite } from "./art.ts";
 import { decodeTrack, deliveredTrack, STAGED_SEARCH_TRACK, STAGED_TRACK, type TrackFacts, trackProblems } from "./audio.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
 import { cutClip, cutWater, grabFrame } from "./footage.ts";
-import { BACKGROUNDS, IPHONE_BEZEL, REPO, SEARCH_AUDIO, waterRoot } from "./paths.ts";
+import { BACKGROUNDS, IPHONE_BEZEL, REPO, SEARCH_AUDIO } from "./paths.ts";
 import { PREVIEW_ASSET, type PreviewFile, resolvePreview, timelineProblems } from "./preview.ts";
 import { exactPixelRect, pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
@@ -168,7 +168,7 @@ export function stage(options: StageOptions): Stage {
   // The search asset is cut from takes as the preview is, so --skip-preview leaves it out too.
   const wantsPreview = namesPreview && options.skipPreview !== true;
   const wantsSearch = namesSearch && options.skipPreview !== true;
-  // The header is a still, drawn from the water 01_Walk's test writes: --skip-preview keeps it.
+  // The header is a still over its own backdrop: --skip-preview keeps it.
   const isHeader = (query: string) => frameMatches(query, HEADER_ASSET);
   const wantsHeader = frameQueries === null || frameQueries.some(isHeader);
   const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !isVideo(query) && !isHeader(query));
@@ -221,11 +221,11 @@ export function stage(options: StageOptions): Stage {
     }
   }
 
-  // The header's water and creature, once for every locale: the same render serves them all.
-  let headerArt: { water: string; sprite: Sprite } | null = null;
+  // The header's backdrop and creatures, once for every locale: the same art serves them all.
+  let headerArt: { backdrop: string; sprites: Sprite[] } | null = null;
   if (wantsHeader) {
     try {
-      headerArt = { water: headerWater(captures), sprite: headerSprite() };
+      headerArt = { backdrop: headerBackdrop(), sprites: headerSprites() };
     } catch (error) {
       if (!(error instanceof StudioError)) throw error;
       (mode === "render" ? problems : notes).push(`the header: ${error.message}`);
@@ -303,19 +303,28 @@ export function stage(options: StageOptions): Stage {
     if (headerArt !== null) {
       const lines = copyOnce()?.headlines.get(HEADER_HEADLINE_FRAME);
       if (lines !== undefined) {
-        const water = `water/${HEADER_WATER}.png`;
-        const sprite = `art/${path.basename(headerArt.sprite.file)}`;
+        const backdrop = `backgrounds/${HEADER_BACKGROUND}.png`;
+        const art = headerArt;
+        const creatures = HEADER_CREATURES.map((creature, index) => {
+          const sprite = art.sprites[index]!;
+          return {
+            sprite: `art/${path.basename(sprite.file)}`,
+            spriteSize: sprite.size,
+            height: creature.height,
+            mirrored: creature.mirrored,
+          };
+        });
         header.push({
           locale,
           files: [
-            { public: water, source: headerArt.water },
-            { public: sprite, source: headerArt.sprite.file },
+            { public: backdrop, source: art.backdrop },
+            ...art.sprites.map((sprite, index) => ({ public: creatures[index]!.sprite, source: sprite.file })),
           ],
           still: {
             id: compositionId(locale, HEADER_ASSET),
             width: HEADER_SIZE[0],
             height: HEADER_SIZE[1],
-            props: { locale, water, sprite, spriteSize: headerArt.sprite.size, headline: lines },
+            props: { locale, backdrop, creatures, headline: lines },
           },
         });
       }
@@ -686,37 +695,29 @@ function backdropFile(deck: Deck): string {
 }
 
 /**
- * The header's water: fastlane/water/<deck>/header.png, the newest of the decks' copies, since
- * 01_Walk's test renders the same picture on each device it runs on. Exactly the header's size.
+ * The header's backdrop: marketing/studio/backgrounds/header.png, exactly the header's size, so it
+ * is drawn whole. The same for every locale.
  */
-function headerWater(captures: string): string {
-  const root = waterRoot(captures);
-  const copies = (existsSync(root) ? readdirSync(root) : [])
-    .map((deck) => path.join(root, deck, `${HEADER_WATER}.png`))
-    .filter((file) => existsSync(file))
-    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
-  const file = copies[0];
-  if (file === undefined) {
-    throw new StudioError(
-      `no water at ${path.join(root, "<deck>", `${HEADER_WATER}.png`)} - 01_Walk's test renders it (\`fastlane screenshots test:01\`)`,
-    );
-  }
+function headerBackdrop(): string {
+  const file = path.join(BACKGROUNDS, `${HEADER_BACKGROUND}.png`);
+  if (!existsSync(file)) throw new StudioError(`no backdrop at ${file}`);
   const [width, height] = pngSize(file);
   if (width !== HEADER_SIZE[0] || height !== HEADER_SIZE[1]) {
-    throw new StudioError(`the water at ${file} is ${width}x${height}, not the header's ${HEADER_SIZE[0]}x${HEADER_SIZE[1]}`);
+    throw new StudioError(`the backdrop at ${file} is ${width}x${height}, not the header's ${HEADER_SIZE[0]}x${HEADER_SIZE[1]}`);
   }
   return file;
 }
 
-/** Grown Bubbles, the app's own sprite. */
-function headerSprite(): Sprite {
-  return creatureSprite(HEADER_CREATURE.species, HEADER_CREATURE.stage);
+/** The header's creatures, the app's own sprites, left to right. */
+function headerSprites(): Sprite[] {
+  return HEADER_CREATURES.map((creature) => creatureSprite(creature.species, creature.stage));
 }
 
 /** What the header asks of the repo that no capture can make right. `npm run check` reports these. */
 export function headerProblems(): string[] {
   try {
-    headerSprite();
+    headerSprites();
+    headerBackdrop();
     return [];
   } catch (error) {
     if (!(error instanceof StudioError)) throw error;

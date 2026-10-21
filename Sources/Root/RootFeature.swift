@@ -177,11 +177,7 @@ public struct RootView: View {
             // extension process and the watch a separate device. Same shape as every
             // other screenshot override in the codebase - a DEBUG check at the exact
             // render site.
-            if let path = UITestLaunchValue.headerWater.stringValue, UITestLaunchArgument.uiTestRun.isEnabled {
-                // The App Store header's water, rendered offscreen and written to the path named.
-                let water = AppLaunch.headerWater()
-                HeaderWaterExport(scene: water.scene, theme: water.theme, ambient: water.ambient, path: path)
-            } else if let water = AppLaunch.waterTake() {
+            if let water = AppLaunch.waterTake() {
                 // A journey's live water alone, for the App Store search asset's open water.
                 WaterTakeView(water: water.water, portrait: water.portrait)
             } else if let water = screenshotWater {

@@ -586,17 +586,6 @@ public enum AppLaunch {
         return (water: .journey(scene, journey.theme), portrait: portrait)
     }
 
-    /// The App Store header's water (`UITestLaunchValue.headerWater`): Still Water, the app's
-    /// water before a biome is chosen, teal with its marine life drifting in silhouette, as behind
-    /// 06_Glance. Bubbles' own Freshwater water is slate-blue in Dark, which read grey at the top
-    /// of the product page. No light rays: the header is open water around one creature.
-    static func headerWater() -> (scene: JourneyScene, theme: SpeciesTheme, ambient: AmbientScene) {
-        let scene = BundledJourneyRepository().scene(
-            journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift, theme: .freshwater, progress: 0
-        )
-        return (scene: scene, theme: .freshwater, ambient: .stillWater)
-    }
-
     /// What each App Store screenshot's background draws: the water of the screen in that
     /// frame's phone, decided here beside the seed the frame launches with.
     static func screenshotWater(_ water: ScreenshotWater) -> WaterShowcaseView.Water {

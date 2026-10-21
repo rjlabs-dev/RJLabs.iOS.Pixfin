@@ -264,12 +264,19 @@ export type SearchVideo = {
 /** The App Store product page header (src/header.ts): Bubbles and screenshot 1's line over the water. */
 export type HeaderProps = {
   readonly locale: string;
-  /** The app's own water at the header's size, as a path in the staged public folder. */
-  readonly water: string;
-  /** Grown Bubbles, the app's own sprite, as a path in the staged public folder. */
+  /** The reef backdrop at the header's size, as a path in the staged public folder. */
+  readonly backdrop: string;
+  /** The creatures, left to right: the app's own sprites, as paths in the staged public folder. */
+  readonly creatures: readonly HeaderCreature[];
+  readonly headline: readonly TextLine[];
+};
+
+export type HeaderCreature = {
   readonly sprite: string;
   readonly spriteSize: PixelSize;
-  readonly headline: readonly TextLine[];
+  /** Its height as a share of the row's (HEADER_CREATURES). */
+  readonly height: number;
+  readonly mirrored: boolean;
 };
 
 export type HeaderStill = {

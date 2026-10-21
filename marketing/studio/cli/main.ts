@@ -15,8 +15,8 @@
 //                                      cue sheet its sound is made to at marketing/creative/cue-sheet.txt, over the track
 //                                      delivered into audio/search/ (no sound until there is one).
 //                                      And the App Store product page header, a still, into
-//                                      marketing/creative/<locale>/header.png: Bubbles and screenshot
-//                                      1's headline over the water 01_Walk's test renders.
+//                                      marketing/creative/<locale>/header.png: three reef creatures and
+//                                      screenshot 1's headline over backgrounds/header.png.
 //   npm run record -- [selectors]      Record the preview's and the search asset's takes into
 //                                      fastlane/takes/<locale>/<deck>/.
 //   npm run web -- [selectors]         Render the landing pages' screenshots, the phone alone, into
@@ -51,7 +51,7 @@
 // and for render: --skip-preview (everything but the videos, the previews and the search asset), --creative-out DIR
 // (the search asset and the header, default marketing/creative), --jobs N (stills, or a preview's
 // frames, at a time, default 4), --src DIR (the captures, default fastlane/screenshots, with the
-// header's water beside it in fastlane/water), --takes DIR (the takes, default fastlane/takes), --out DIR
+// screenshots' water beside it in fastlane/water), --takes DIR (the takes, default fastlane/takes), --out DIR
 // (the screenshots, default marketing/screenshots), --previews-out DIR (the previews, default
 // marketing/previews). For record: --app PATH (the Debug simulator build, default
 // build/takes/Build/Products/Debug-iphonesimulator/Pixfin.app), --attempts N (how often a take that

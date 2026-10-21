@@ -40,7 +40,7 @@ const LAYOUTS: Record<DeviceFrameKind, Layout> = {
  * brightest twentieth white measures 1.1:1 and the gold no better, where the navy measures 6:1 or
  * more and the pink 5:1 on both decks' backdrops.
  */
-const HEADLINE_COLORS = {
+export const HEADLINE_COLORS = {
   color: "#0B2545",
   highlight: "#C2185B",
   shadow: "0 0.02em 0.22em rgba(255, 255, 255, 0.55)",

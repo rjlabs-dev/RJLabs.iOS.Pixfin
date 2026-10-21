@@ -335,13 +335,6 @@ public enum UITestLaunchValue: String {
     /// seeds no state and navigates nowhere.
     case screenshotWater = "uitest-screenshot-water"
 
-    /// The App Store header's water, rendered offscreen and written as a PNG to the path this
-    /// names (a path on the Mac, which the simulator's processes write to directly). Its presence
-    /// swaps the whole app for `HeaderWaterExport`, which renders the water `AppLaunch.headerWater()`
-    /// decides at the header's exact pixel size, writes it, and says so in its one element's label.
-    /// Like `screenshotWater` it seeds nothing and navigates nowhere.
-    case headerWater = "uitest-header-water"
-
     /// The onboarding tour's page to open on, by the page's name in accessibility ids
     /// (`different`, `other-apps-reason`), for an App Store screenshot of a page deep in the
     /// tour that walking there would make slow and fragile: the companion page's carousel drifts
