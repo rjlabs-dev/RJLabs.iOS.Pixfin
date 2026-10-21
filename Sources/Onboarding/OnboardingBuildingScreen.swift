@@ -15,6 +15,13 @@ import SwiftUI
 ///
 /// **It scrolls only when it must**, the Health page's rule: the title and a row carry a name of
 /// up to 32 characters, which a larger text size can push past the page.
+///
+/// **One scroll view, never a `ViewThatFits` of the page and a scrolling copy**, which is how
+/// the Health page does it. On 3.1.1 that pair crashed a reader's tour (Sentry PIXFIN-A):
+/// SwiftUI measured the scrolling copy on a background thread while the bar was filling,
+/// built the checklist's rows there, and Swift 6's main-actor check stopped the app. A single
+/// scroll view whose content is at least the screen's height lays the page out once and
+/// centres it the same way.
 struct OnboardingBuildingScreen: View {
 
     /// Where the loader is: which rows tick, and how far the bar and the count have got.
@@ -48,17 +55,18 @@ struct OnboardingBuildingScreen: View {
     }
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            page
+        GeometryReader { proxy in
             ScrollView {
+                // At least the screen's height, so the page's spacers centre it as they did
+                // when it was drawn without a scroll view; taller only when the words need it.
                 page
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
         // "Your plan is ready", once, when the last row ticks: the rows tick where VoiceOver's
         // focus is not, so without it a reader who cannot see them hears nothing between the
-        // title and the plan. Posted outside `ViewThatFits`, which lays out both of its pages.
+        // title and the plan.
         .onChange(of: loader.isFinished) { _, isFinished in
             guard isFinished else { return }
             AccessibilityNotification.Announcement(
