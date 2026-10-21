@@ -271,4 +271,42 @@ struct PaywallPlansLayoutTests {
         let own: CGFloat = 1
         #expect(Self.isClose(accessibility, own))
     }
+
+    @Test("the least the page can be keeps the headline the least gap under the status bar, with no wall")
+    func leastHeightKeepsTheHeadlineUnderTheStatusBar() {
+        // A Pro Max's page, the status bar ending 62 pt down: the bar, the least gap, the words
+        // and the least gaps either side of the timeline. 62 + 16 + 248 + 15 + 68 + 15 + 123.
+        let layout = Self.layout(wallTop: 62, displayScale: 3)
+        let least = layout.leastHeight(
+            upperHeight: Self.upperHeight,
+            timelineHeight: Self.timelineHeight,
+            lowerHeight: Self.lowerHeight
+        )
+        let expected: CGFloat = 547
+        #expect(Self.isClose(least, expected))
+
+        // Laid out at that height, as a scrolling page is: no room for the wall, and the
+        // headline the least gap under the status bar rather than up under it.
+        let parts = Self.arrangement(wallTop: 62, displayScale: 3, height: least, width: 440)
+        let noWall: CGFloat = 0
+        #expect(Self.isClose(parts.wallHeight, noWall))
+        let upperTop: CGFloat = 62 + 16
+        #expect(Self.isClose(parts.upperTop, upperTop))
+        let lowerTop: CGFloat = 547 - 123
+        #expect(Self.isClose(parts.lowerTop, lowerTop))
+    }
+
+    @Test("under a navigation bar the least the page can be keeps only the least gap at its top")
+    func leastHeightUnderANavigationBar() {
+        // The standard sheet starts the page under its navigation bar, 40 pt below where the
+        // status bar ends: nothing of the bar is on the page to keep clear of.
+        let layout = Self.layout(wallTop: -40, displayScale: 3)
+        let least = layout.leastHeight(
+            upperHeight: Self.upperHeight,
+            timelineHeight: Self.timelineHeight,
+            lowerHeight: Self.lowerHeight
+        )
+        let expected: CGFloat = 16 + 248 + 15 + 68 + 15 + 123
+        #expect(Self.isClose(least, expected))
+    }
 }

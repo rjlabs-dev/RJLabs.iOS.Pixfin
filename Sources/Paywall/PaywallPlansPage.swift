@@ -102,7 +102,15 @@ struct PaywallPlansPage: View {
                 room: proxy.size.height - statusBarBottom,
                 textGrowth: bodySize / 17
             )
-            ViewThatFits(in: .vertical) {
+            // **One layout in one scroll view, never a `ViewThatFits` of the page and a
+            // scrolling copy.** That pair crashed onboarding's building page (Sentry PIXFIN-A):
+            // SwiftUI measured the scrolling copy on a background thread while the page was
+            // animating, built its views there, and Swift 6's main-actor check stopped the app.
+            // The layout is at least the screen's height, so wherever the words fit it is the
+            // page it always was and does not scroll; at the accessibility text sizes, where
+            // they do not, it is as tall as they need (`leastHeight`), the wall has no room
+            // left, and the page scrolls.
+            ScrollView {
                 PaywallPlansLayout(
                     wallTop: statusBarBottom,
                     wallGap: Metrics.wallGap * pageScale,
@@ -120,19 +128,12 @@ struct PaywallPlansPage: View {
                     timelineContent
                     lowerContent(pageScale: pageScale)
                 }
-
-                // The accessibility text sizes: the words alone are taller than the screen, so the
-                // page scrolls and the wall gives its room up entirely.
-                ScrollView {
-                    VStack(spacing: Metrics.timelineGap * pageScale) {
-                        upperContent(pageScale: pageScale)
-                        timelineContent
-                        lowerContent(pageScale: pageScale)
-                    }
-                    .padding(.top, Metrics.minWallGap * pageScale)
-                }
-                .scrollBounceBehavior(.basedOnSize)
+                .frame(minHeight: proxy.size.height)
             }
+            .scrollBounceBehavior(.basedOnSize)
+            // The wall's tiles drift past the screen's sides, and under a navigation bar it
+            // reaches up past the layout's top: a scroll view's clipping would cut both.
+            .scrollClipDisabled()
             // Every view on the page draws its own sizes at the page's scale.
             .environment(\.paywallPageScale, pageScale)
             // A container of its own, so the page's root id stays on it: an identifier on a plain
@@ -473,7 +474,11 @@ struct PaywallPlansLayout: Layout {
         // with no end, reads past the last subview and traps.
         let ownHeight = ProposedViewSize(width: proposal.width, height: nil)
         let words = [subviews[1], subviews[2], subviews[3]].map { $0.sizeThatFits(ownHeight) }
-        let height = words.reduce(2 * timelineGap) { $0 + $1.height }
+        let height = leastHeight(
+            upperHeight: words[0].height,
+            timelineHeight: words[1].height,
+            lowerHeight: words[2].height
+        )
         let width = proposal.width ?? words.map(\.width).max() ?? 0
         guard let proposed = proposal.height, proposed.isFinite else {
             return CGSize(width: width, height: height)
@@ -512,6 +517,18 @@ struct PaywallPlansLayout: Layout {
                 proposal: ProposedViewSize(width: bounds.width, height: height)
             )
         }
+    }
+
+    /// The least the page can be, around parts of the given heights: the words with the least
+    /// gaps either side of the timeline, and the headline the least gap under the status bar.
+    /// The page scrolls past the screen when it needs more than that, and then the wall has no
+    /// room at all.
+    ///
+    /// **The status bar counts**, where a page with no room at all once stood the headline on
+    /// the timeline with nothing to keep it from running up under the bar. Never less than the
+    /// least gap for a layout that starts under a navigation bar, whose `wallTop` is negative.
+    func leastHeight(upperHeight: CGFloat, timelineHeight: CGFloat, lowerHeight: CGFloat) -> CGFloat {
+        max(0, wallTop) + minWallGap + upperHeight + timelineGap + timelineHeight + timelineGap + lowerHeight
     }
 
     /// Where the parts go, measured down from the layout's top.

@@ -115,13 +115,18 @@ struct PaywallSpecialOfferScreen: View {
                 // The whole offer on one screen wherever it fits, its button on the floor and
                 // its plan centred above that; at the accessibility text sizes, where it does
                 // not, it scrolls.
-                ViewThatFits(in: .vertical) {
+                //
+                // **One scroll view, never a `ViewThatFits` of the offer and a scrolling copy.**
+                // That pair crashed onboarding's building page (Sentry PIXFIN-A): SwiftUI
+                // measured the scrolling copy on a background thread while the page was
+                // animating, built its views there, and Swift 6's main-actor check stopped the
+                // app. At least the screen's height, the column's spacers place the plan and
+                // the button as they did without a scroll view.
+                ScrollView {
                     PaywallSpecialOfferContent(store: store, reduceMotion: reduceMotion)
-                    ScrollView {
-                        PaywallSpecialOfferContent(store: store, reduceMotion: reduceMotion)
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
+                        .frame(minHeight: proxy.size.height)
                 }
+                .scrollBounceBehavior(.basedOnSize)
                 .environment(\.paywallPageScale, pageScale)
             }
             .background {
