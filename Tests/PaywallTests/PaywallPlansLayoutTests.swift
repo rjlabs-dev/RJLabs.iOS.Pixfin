@@ -1,216 +1,173 @@
 import CoreGraphics
-import CreatureCarousel
 import Testing
 
 @testable import Paywall
 
-/// The prices page's arrangement, Brainrot's: the wall of creatures from where the status bar
-/// ends, the headline and the plans hanging under its rows, "Cancel anytime", the button and the
-/// small print on the page's floor, and the timeline midway between the plans and "Cancel
-/// anytime". The room the wall's Brainrot-sized tiles leave on a taller phone first widens the
-/// gap under the rows to Brainrot's, then opens evenly either side of the timeline; on a phone
-/// with none, everything closes up and the tiles shrink. The wall is what gives way, so the words
-/// never have to scroll on a phone.
+/// The prices page's arrangement: the park photograph from the screen's top edge, the headline
+/// and the plans hanging under it, and "Cancel anytime" and the button on the page's floor. The
+/// photograph takes the room the words leave, up to its tallest shape, and past that the gap above
+/// "Cancel anytime" widens; where too little of it would show under the status bar the page
+/// draws none.
 ///
 /// The parts are given round heights rather than measured ones - 248 pt for the headline and the
-/// plans, 68 for the timeline, 123 for the rest - since the arrangement is arithmetic on whatever
-/// they measure.
+/// plans, 123 for the rest - since the arrangement is arithmetic on whatever they measure.
 ///
 /// And the page drawn larger on an iPad (`PaywallPlansPage.pageScale`), never on a phone, at about
 /// the walk page's scale.
 ///
 /// Every expected value is a typed `CGFloat` local, compared to within a thousandth of a point:
 /// `#expect` type-checks its two sides apart, so a bare integer literal beside a `CGFloat`
-/// compares false however equal the two are, and the tiles' thirds of a point are only nearly
-/// exact in binary.
+/// compares false however equal the two are.
 ///
 /// On the main actor, as the page's own sizes are: they are members of views.
 @MainActor
 struct PaywallPlansLayoutTests {
 
     private static let upperHeight: CGFloat = 248
-    private static let timelineHeight: CGFloat = 68
     private static let lowerHeight: CGFloat = 123
 
-    /// The page's own layout, drawn `pageScale` times its phone size, with the status bar ending
-    /// `wallTop` down it.
-    private static func layout(wallTop: CGFloat, displayScale: CGFloat, pageScale: CGFloat = 1) -> PaywallPlansLayout {
+    /// The page's own layout, drawn `pageScale` times its phone size, from a screen top `photoTop`
+    /// down it and a status bar ending `statusBarBottom` down it.
+    private static func layout(photoTop: CGFloat = 0, statusBarBottom: CGFloat, pageScale: CGFloat = 1) -> PaywallPlansLayout {
         PaywallPlansLayout(
-            wallTop: wallTop,
-            wallGap: PaywallPlansPage.Metrics.wallGap * pageScale,
-            minWallGap: PaywallPlansPage.Metrics.minWallGap * pageScale,
-            timelineGap: PaywallPlansPage.Metrics.timelineGap * pageScale,
-            displayScale: displayScale,
-            pageScale: pageScale
+            photoTop: photoTop,
+            statusBarBottom: statusBarBottom,
+            plansGap: PaywallPlansPage.Metrics.plansGap * pageScale,
+            minTopGap: PaywallPlansPage.Metrics.minTopGap * pageScale,
+            minPhotoHeight: PaywallPlansPage.Metrics.minPhotoHeight * pageScale
         )
     }
 
     private static func arrangement(
-        wallTop: CGFloat,
-        displayScale: CGFloat,
+        photoTop: CGFloat = 0,
+        statusBarBottom: CGFloat,
         height: CGFloat,
         width: CGFloat
     ) -> PaywallPlansLayout.Arrangement {
-        layout(wallTop: wallTop, displayScale: displayScale).arrangement(
+        layout(photoTop: photoTop, statusBarBottom: statusBarBottom).arrangement(
             height: height,
             width: width,
             upperHeight: upperHeight,
-            timelineHeight: timelineHeight,
             lowerHeight: lowerHeight
         )
     }
 
-    /// From the plans' bottom edge down to the timeline's top, for plans `upperHeight` tall.
-    private static func gapAboveTimeline(
+    /// From the plans' bottom edge down to the top of "Cancel anytime".
+    private static func gapAboveLower(
         _ parts: PaywallPlansLayout.Arrangement,
         upperHeight: CGFloat = PaywallPlansLayoutTests.upperHeight
     ) -> CGFloat {
-        parts.timelineTop - (parts.upperTop + upperHeight)
-    }
-
-    /// From the timeline's bottom edge down to the top of "Cancel anytime", for a timeline
-    /// `timelineHeight` tall.
-    private static func gapBelowTimeline(
-        _ parts: PaywallPlansLayout.Arrangement,
-        timelineHeight: CGFloat = PaywallPlansLayoutTests.timelineHeight
-    ) -> CGFloat {
-        parts.lowerTop - (parts.timelineTop + timelineHeight)
+        parts.lowerTop - (parts.upperTop + upperHeight)
     }
 
     private static func isClose(_ value: CGFloat, _ expected: CGFloat) -> Bool {
         abs(value - expected) < 0.001
     }
 
-    @Test("on a Pro Max the headline hangs Brainrot's gap under the rows, and the timeline sits midway in the room below")
-    func headlineHangsUnderTheWallOnATallPhone() {
-        // A Pro Max's page, laid out from the screen's top edge, the status bar ending 62 pt down.
-        let parts = Self.arrangement(wallTop: 62, displayScale: 3, height: 956, width: 440)
-        // "Cancel anytime" on the floor: 956 - 123.
-        let lowerTop: CGFloat = 833
+    @Test("on a 12 mini the photograph takes every point the words leave, and the headline hangs under it")
+    func photographTakesTheRoomOnASmallPhone() {
+        // "Cancel anytime" on the floor at 812 - 123, the headline at its lowest 24 + 248 above.
+        let parts = Self.arrangement(statusBarBottom: 50, height: 812, width: 375)
+        let lowerTop: CGFloat = 689
         #expect(Self.isClose(parts.lowerTop, lowerTop))
-        // The wall may run down to 16 over the headline at its lowest, which is the timeline's
-        // and the plans' heights and two least gaps over the floor: 833 - 98 - 248 = 487.
-        let wallHeight: CGFloat = 487 - 16 - 62
-        #expect(Self.isClose(parts.wallHeight, wallHeight))
-
-        // Its three rows of Brainrot-sized tiles take 291 of that, then the gap widens to 36.
-        let wall = CreatureWallLayout(height: wallHeight, width: 440, displayScale: 3)
-        #expect(wall.rows == 3)
-        let upperTop: CGFloat = 62 + 291 + 36
-        #expect(Self.isClose(parts.upperTop, upperTop))
-
-        // The plans end at 637: 196 pt down to "Cancel anytime", less the 68 pt timeline, split
-        // evenly either side of it.
-        let half: CGFloat = 64
-        #expect(Self.isClose(Self.gapAboveTimeline(parts), half))
-        #expect(Self.isClose(Self.gapBelowTimeline(parts), half))
+        let photo: CGFloat = 417
+        #expect(Self.isClose(parts.photoHeight, photo))
+        #expect(Self.isClose(parts.upperTop, photo))
+        let leastGap: CGFloat = PaywallPlansPage.Metrics.plansGap
+        #expect(Self.isClose(Self.gapAboveLower(parts), leastGap))
     }
 
-    @Test("on a 12 mini the gap under the wall is Brainrot's, and the timeline sits midway in what is left")
-    func headlineHangsUnderTheWallOnASmallPhone() {
-        // The status bar ends 50 pt down; "Cancel anytime" at 689, the headline at its lowest at
-        // 343, so the wall may run to 327.
-        let parts = Self.arrangement(wallTop: 50, displayScale: 3, height: 812, width: 375)
-        let wallHeight: CGFloat = 277
-        #expect(Self.isClose(parts.wallHeight, wallHeight))
-        // Rows of 78.33 pt take 251, and 26 are left: 20 widen the gap, and the other 6 go 3 to
-        // either side of the timeline.
-        let upperTop: CGFloat = 50 + 251 + 36
-        #expect(Self.isClose(parts.upperTop, upperTop))
-        let half: CGFloat = 15 + 3
-        #expect(Self.isClose(Self.gapAboveTimeline(parts), half))
-        #expect(Self.isClose(Self.gapBelowTimeline(parts), half))
+    @Test("on a Pro Max the photograph stops at its tallest shape, and the rest opens above Cancel anytime")
+    func photographStopsAtItsTallestShape() {
+        // The words leave 561 pt, more than the tallest photograph's shape at 440 pt across.
+        let parts = Self.arrangement(statusBarBottom: 62, height: 956, width: 440)
+        let tallest: CGFloat = 440 * 1402 / 1122
+        #expect(Self.isClose(parts.photoHeight, tallest))
+        #expect(Self.isClose(parts.upperTop, tallest))
+        let wider: CGFloat = 833 - tallest - 248
+        #expect(Self.isClose(Self.gapAboveLower(parts), wider))
     }
 
-    @Test("on an iPhone SE there is no room: the parts close up to their least gaps and the tiles shrink")
-    func partsCloseUpWithoutRoom() {
-        // The status bar ends 20 pt down; "Cancel anytime" at 544, the headline at its lowest at
-        // 198.
-        let parts = Self.arrangement(wallTop: 20, displayScale: 2, height: 667, width: 375)
-        let wallHeight: CGFloat = 162
-        #expect(Self.isClose(parts.wallHeight, wallHeight))
-        // Three rows of 48.5 pt fill it bar half a point, so the gap is 16.5 and the headline
-        // starts as low as it can.
-        let wall = CreatureWallLayout(height: wallHeight, width: 375, displayScale: 2)
-        #expect(wall.rows == 3)
-        let lowest: CGFloat = 198
-        #expect(Self.isClose(parts.upperTop, lowest))
-        let leastGap: CGFloat = PaywallPlansPage.Metrics.timelineGap
-        #expect(Self.isClose(Self.gapAboveTimeline(parts), leastGap))
-        #expect(Self.isClose(Self.gapBelowTimeline(parts), leastGap))
+    @Test("on an iPhone SE the photograph is shorter, and still drawn")
+    func photographOnAnSE() {
+        let parts = Self.arrangement(statusBarBottom: 20, height: 667, width: 375)
+        let photo: CGFloat = 667 - 123 - 24 - 248
+        #expect(Self.isClose(parts.photoHeight, photo))
+        #expect(Self.isClose(parts.upperTop, photo))
     }
 
-    @Test("a page that starts under the navigation bar puts the headline where one from the screen's top edge does")
-    func headlineLandsInTheSamePlaceWhereverThePageStarts() {
-        // The Pro Max's page again, starting 106 pt down under a 44 pt bar and ending 34 above
-        // the bottom: the status bar ends 44 above its top.
-        let inset: CGFloat = 106
-        let parts = Self.arrangement(wallTop: 62 - inset, displayScale: 3, height: 956 - inset - 34, width: 440)
-        // On screen the headline starts where it does on the page that runs edge to edge: the
-        // rows hang from the status bar either way. The timeline is still midway.
-        let onScreen: CGFloat = 62 + 291 + 36
-        #expect(Self.isClose(parts.upperTop + inset, onScreen))
-        #expect(Self.isClose(Self.gapAboveTimeline(parts), Self.gapBelowTimeline(parts)))
-    }
-
-    @Test("words that leave the wall no rows stand the headline and the plans on the timeline")
-    func noRowsStackTheWords() {
-        // "Cancel anytime" at 397 and the headline at its lowest at 51: 51 - 16 - 62 is less than
-        // nothing.
-        let parts = Self.arrangement(wallTop: 62, displayScale: 3, height: 520, width: 440)
+    @Test("too little photograph under the status bar draws none, and the words close up on the floor")
+    func noRoomDrawsNoPhotograph() {
+        // The headline at its lowest at 125: 63 pt under the status bar, short of the 140 needed.
+        let parts = Self.arrangement(statusBarBottom: 62, height: 520, width: 440)
         let none: CGFloat = 0
-        #expect(Self.isClose(parts.wallHeight, none))
-        let stacked: CGFloat = 51
-        #expect(Self.isClose(parts.upperTop, stacked))
-        let leastGap: CGFloat = PaywallPlansPage.Metrics.timelineGap
-        #expect(Self.isClose(Self.gapAboveTimeline(parts), leastGap))
-        #expect(Self.isClose(Self.gapBelowTimeline(parts), leastGap))
-
-        // A sliver of water too short for a tile draws none either: 42 pt.
-        #expect(CreatureWallLayout(height: 42, width: 440, displayScale: 3).rows == 0)
+        #expect(Self.isClose(parts.photoHeight, none))
+        let lowest: CGFloat = 125
+        #expect(Self.isClose(parts.upperTop, lowest))
     }
 
-    // MARK: Drawn larger on an iPad
+    @Test("a page that starts under the navigation bar still runs its photograph from the screen's top edge")
+    func photographStartsAtTheScreensTop() {
+        // The page starts 106 pt down and ends 34 above the bottom; the screen's top is 106 above it.
+        let inset: CGFloat = 106
+        let parts = Self.arrangement(photoTop: -inset, statusBarBottom: 62 - inset, height: 956 - inset - 34, width: 440)
+        // The headline at its lowest is 816 - 123 - 24 - 248 = 421 down the page, and the
+        // photograph runs from the screen's top to there.
+        let upperTop: CGFloat = 421
+        #expect(Self.isClose(parts.upperTop, upperTop))
+        #expect(Self.isClose(parts.photoHeight, upperTop + inset))
+    }
 
-    @Test("on a 13-inch iPad everything is half as large again, the wall's tiles grown with the page rather than the screen")
-    func iPadDrawsThePageHalfAsLargeAgain() {
-        // The page at 1.5 on a 13-inch iPad, the status bar ending 32 pt down, its parts half as
-        // large again: 372 pt for the headline and the plans, 102 for the timeline, 184.5 for the
-        // rest.
+    @Test("on a 13-inch iPad the words are half as large again and the photograph takes the rest")
+    func iPadPhotograph() {
         let scale: CGFloat = 1.5
         let upper = Self.upperHeight * scale
-        let timeline = Self.timelineHeight * scale
         let lower = Self.lowerHeight * scale
-        let parts = Self.layout(wallTop: 32, displayScale: 2, pageScale: scale).arrangement(
+        let parts = Self.layout(statusBarBottom: 32, pageScale: scale).arrangement(
             height: 1376,
             width: 1032,
             upperHeight: upper,
-            timelineHeight: timeline,
             lowerHeight: lower
         )
-        // "Cancel anytime" on the floor: 1376 - 184.5.
-        let lowerTop: CGFloat = 1191.5
-        #expect(Self.isClose(parts.lowerTop, lowerTop))
-        // The headline at its lowest is 1191.5 - 22.5 - 102 - 22.5 - 372 = 672.5, and the wall may
-        // run to 24 over it.
-        let wallHeight: CGFloat = 672.5 - 24 - 32
-        #expect(Self.isClose(parts.wallHeight, wallHeight))
-
-        // Three rows of 137.5 pt tiles 12 apart take 436.5 of it, where tiles sized across the
-        // iPad's own width would have been 215.5 - and the gap under them widens to 54.
-        let wall = CreatureWallLayout(height: wallHeight, width: 1032, displayScale: 2, scale: scale)
-        #expect(wall.rows == 3)
-        let tile: CGFloat = 137.5
-        #expect(wall.tileHeight == tile)
-        let upperTop: CGFloat = 32 + 436.5 + 54
-        #expect(Self.isClose(parts.upperTop, upperTop))
-
-        // The plans end at 894.5: 297 pt down to "Cancel anytime", less the 102 pt timeline,
-        // split evenly either side of it - a Pro Max's 64, half as large again and a little more.
-        let half: CGFloat = 97.5
-        #expect(Self.isClose(Self.gapAboveTimeline(parts, upperHeight: upper), half))
-        #expect(Self.isClose(Self.gapBelowTimeline(parts, timelineHeight: timeline), half))
+        // 1376 - 184.5 - 36 - 372.
+        let photo: CGFloat = 783.5
+        #expect(Self.isClose(parts.photoHeight, photo))
+        #expect(Self.isClose(parts.upperTop, photo))
     }
+
+    // MARK: The photograph
+
+    @Test("each space draws the photograph whose shape is nearest it")
+    func nearestPhotograph() {
+        #expect(PaywallParkPhoto.nearest(toAspect: 440 / 550) == .tall)
+        #expect(PaywallParkPhoto.nearest(toAspect: 375 / 417) == .square)
+        #expect(PaywallParkPhoto.nearest(toAspect: 1032 / 600) == .wide)
+        #expect(PaywallParkPhoto.nearest(toAspect: 1376 / 450) == .ultrawide)
+    }
+
+    @Test("the photograph fills its space, centred on the phone's screen as far as filling allows")
+    func placementFillsAndCentres() {
+        let size = CGSize(width: 375, height: 417)
+        let placement = PaywallParkPhoto.square.placement(in: size)
+        // It covers the whole space.
+        #expect(placement.photo.minX <= 0 && placement.photo.minY <= 0)
+        #expect(placement.photo.maxX >= size.width - 0.001 && placement.photo.maxY >= size.height - 0.001)
+        // Wider than tall here, so it crops across: the screen sits in the middle.
+        let centre: CGFloat = 375 / 2
+        #expect(abs(placement.screen.midX - centre) < 1)
+        // And the screen is inside the space.
+        #expect(placement.screen.minY >= 0 && placement.screen.maxY <= size.height)
+    }
+
+    @Test("every photograph's screen lies inside it")
+    func screensLieInsideThePhotographs() {
+        for photo in PaywallParkPhoto.allCases {
+            let bounds = CGRect(origin: .zero, size: photo.pixelSize)
+            #expect(bounds.contains(photo.screenPixels))
+        }
+    }
+
+    // MARK: The page's scale
 
     @Test("every phone draws the page at its own size, however tall")
     func phonesDrawThePageAtItsOwnSize() {
@@ -272,41 +229,30 @@ struct PaywallPlansLayoutTests {
         #expect(Self.isClose(accessibility, own))
     }
 
-    @Test("the least the page can be keeps the headline the least gap under the status bar, with no wall")
+    // MARK: The least height
+
+    @Test("the least the page can be keeps the headline the least gap under the status bar, with no photograph")
     func leastHeightKeepsTheHeadlineUnderTheStatusBar() {
-        // A Pro Max's page, the status bar ending 62 pt down: the bar, the least gap, the words
-        // and the least gaps either side of the timeline. 62 + 16 + 248 + 15 + 68 + 15 + 123.
-        let layout = Self.layout(wallTop: 62, displayScale: 3)
-        let least = layout.leastHeight(
-            upperHeight: Self.upperHeight,
-            timelineHeight: Self.timelineHeight,
-            lowerHeight: Self.lowerHeight
-        )
-        let expected: CGFloat = 547
+        // 62 + 16 + 248 + 24 + 123.
+        let layout = Self.layout(statusBarBottom: 62)
+        let least = layout.leastHeight(upperHeight: Self.upperHeight, lowerHeight: Self.lowerHeight)
+        let expected: CGFloat = 473
         #expect(Self.isClose(least, expected))
 
-        // Laid out at that height, as a scrolling page is: no room for the wall, and the
-        // headline the least gap under the status bar rather than up under it.
-        let parts = Self.arrangement(wallTop: 62, displayScale: 3, height: least, width: 440)
-        let noWall: CGFloat = 0
-        #expect(Self.isClose(parts.wallHeight, noWall))
+        // Laid out at that height, as a scrolling page is: no photograph, and the headline the
+        // least gap under the status bar.
+        let parts = Self.arrangement(statusBarBottom: 62, height: least, width: 440)
+        let none: CGFloat = 0
+        #expect(Self.isClose(parts.photoHeight, none))
         let upperTop: CGFloat = 62 + 16
         #expect(Self.isClose(parts.upperTop, upperTop))
-        let lowerTop: CGFloat = 547 - 123
-        #expect(Self.isClose(parts.lowerTop, lowerTop))
     }
 
     @Test("under a navigation bar the least the page can be keeps only the least gap at its top")
     func leastHeightUnderANavigationBar() {
-        // The standard sheet starts the page under its navigation bar, 40 pt below where the
-        // status bar ends: nothing of the bar is on the page to keep clear of.
-        let layout = Self.layout(wallTop: -40, displayScale: 3)
-        let least = layout.leastHeight(
-            upperHeight: Self.upperHeight,
-            timelineHeight: Self.timelineHeight,
-            lowerHeight: Self.lowerHeight
-        )
-        let expected: CGFloat = 16 + 248 + 15 + 68 + 15 + 123
+        let layout = Self.layout(photoTop: -84, statusBarBottom: -40)
+        let least = layout.leastHeight(upperHeight: Self.upperHeight, lowerHeight: Self.lowerHeight)
+        let expected: CGFloat = 16 + 248 + 24 + 123
         #expect(Self.isClose(least, expected))
     }
 }

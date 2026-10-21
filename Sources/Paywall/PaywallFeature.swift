@@ -277,8 +277,8 @@ public struct PaywallFeature {
     /// timeline of the free week, and `trial_offer` and `trial_reminder`, the free week's
     /// offer and the promise of a reminder before it ends, which sat between the walk page
     /// and the prices in the 3.0.0 TestFlight builds. The paywall is two pages now,
-    /// Brainrot's shape, and the reminder's promise lives on the prices page as one stop of
-    /// its timeline (`State.plansTimeline`). Rows recorded before keep the old values.
+    /// Brainrot's shape, and the reminder's promise was one stop of the prices page's timeline
+    /// until the park photograph took its place. Rows recorded before keep the old values.
     public enum GuidedStep: String, Hashable, CaseIterable, Sendable {
         case value
         case walk
@@ -293,28 +293,6 @@ public struct PaywallFeature {
     public enum MoveDirection: String, Hashable, Sendable {
         case forward
         case back
-    }
-
-    /// The three stops under the prices page's plans, where Brainrot quotes a review: what the
-    /// picked plan does once the button is tapped (`State.plansTimeline`).
-    ///
-    /// **A timeline rather than a review, because Pixfin has no review to quote.** The listing
-    /// had no ratings at all on 2026-10-01, and the README allows only a real review quoted
-    /// word for word. The free week's stops keep the promise the trial reminder page used to
-    /// make, in one row; a genuine review can take the slot once there is one.
-    enum PlansTimeline: Equatable, Sendable {
-        /// The yearly plan's free week: today everything unlocks, in 5 days a reminder - or,
-        /// with notifications off, in 6 days the last day to cancel for nothing - and in 7 days
-        /// the year's price.
-        case freeWeek(remindsYou: Bool)
-        /// A plan without a free week: today its price, every period it renews, any day it can
-        /// be cancelled in Settings.
-        case renewing(Period)
-
-        enum Period: Equatable, Sendable {
-            case month
-            case year
-        }
     }
 
     /// The plans the prices page sells, in the order it draws them: Yearly on top, the
@@ -413,11 +391,6 @@ public struct PaywallFeature {
         /// (`DailyWalkGoal.starterSteps`), or 5,000 for a reader the tour never asked. Read once,
         /// at presentation. Never reported - it is an answer about the reader's body.
         let starterGoal: Int
-        /// Whether notifications are allowed, read on the guided flow's `.onLoad` for the
-        /// prices page's timeline, whose reminder only shows while they are. `nil` until the
-        /// read lands, and on the standard sheet, which no gate opens and which keeps the
-        /// optimistic answer (`plansTimeline`).
-        var notificationAuthorization: NotificationAuthorization?
         var selectedPlan: SubscriptionPlan
         /// Whether `.onLoad` has already run for this presentation.
         ///
@@ -490,58 +463,20 @@ public struct PaywallFeature {
         /// they never touch species would have had to stop asserting it.
         let speciesCount: Int
 
-        /// Whether the yearly plan's free week is offered, which the prices page's timeline is the
-        /// one place to say.
-        ///
-        /// Optimistic until the product fetch lands. The trial is the shipped
-        /// offer, so the only thing that can take it away is a positive answer
-        /// from StoreKit that this Apple ID has already used it. Flipping the
-        /// copy ON after the fetch would make the eligible majority watch the
-        /// trial appear out of nowhere; flipping it OFF for an ineligible user
-        /// is the one correction this exists to make. A failed fetch stays
-        /// optimistic for the same reason - purchase re-reads the product on
-        /// its own, and Apple's sheet states the real terms either way. A load
-        /// that came back without a yearly row at all is no answer, not a no.
-        var showsTrial: Bool {
-            guard let yearly = productInfos[.yearly] else { return true }
-            return yearly.isTrialAvailable
-        }
-
-        /// What the prices page's timeline says - see `PlansTimeline`. The free week while the
-        /// yearly plan is picked and its trial is on offer, and otherwise how the picked plan
-        /// renews, so a reader who picks Monthly is never shown a free week it does not have.
-        ///
-        /// **The reminder stop says what the app will do, so it follows the permission.** The
-        /// reminder is queued whatever the answer and shows only if notifications are on when
-        /// it comes due, so once the read has said they are not - never asked, or declined -
-        /// the stop names the last day to cancel for nothing instead of a reminder that would
-        /// never appear. Before the read lands it promises the reminder, which is what most
-        /// readers get: the tour's reminders page is where they allow notifications.
-        var plansTimeline: PlansTimeline {
-            plansTimeline(for: selectedPlan)
-        }
-
-        /// The timeline `plan` would show if it were picked. The page lays out every offered
-        /// plan's, hidden behind the picked one, so the slot keeps the tallest one's height and
-        /// picking a plan changes the words and nothing else on the page.
-        func plansTimeline(for plan: SubscriptionPlan) -> PlansTimeline {
-            guard plan == .yearly, showsTrial else {
-                return .renewing(plan == .monthly ? .month : .year)
-            }
-            let remindsYou = notificationAuthorization.map { $0 == .authorized } ?? true
-            return .freeWeek(remindsYou: remindsYou)
-        }
-
         /// The creature the walk page draws for the reader's companion: the one chosen - on the
         /// tour's companion page or on the new-tank gate's carousel - or page one's betta when
         /// nobody has been (`PaywallFeature.standInSpeciesID`). `nil` only for a catalog that
         /// has lost both, which draws no tank.
         ///
-        /// The prices page's wall draws `chosenSpecies` instead, with no stand-in: a creature
-        /// held still in the middle of the wall is somebody the reader picked, and with nobody
-        /// picked the whole wall drifts.
+        /// The prices page's photograph draws it too, on its phone's screen (`PaywallParkScene`).
         var drawnCompanion: Species? {
             chosenSpecies ?? CreatureCarouselRoster.species(id: PaywallFeature.standInSpeciesID)
+        }
+
+        /// The water `drawnCompanion` swims in on the prices page's photographed phone: the
+        /// chosen tank's, or the stand-in's carousel tank's, the water the walk page draws it in.
+        var drawnCompanionJourneyID: Journey.ID? {
+            chosenJourneyID ?? drawnCompanion.flatMap { CreatureCarouselRoster.journeyID(of: $0.id) }
         }
 
         /// The yearly plan's price a month - "$3.75" for $44.99 - drawn as the yearly card's
@@ -921,12 +856,9 @@ public struct PaywallFeature {
         /// under VoiceOver, choosing its creature. Tapping another changes the
         /// choice; tapping the chosen one again changes nothing.
         case creatureChosen(Species)
-        /// Whether notifications are allowed, read on the guided flow's `.onLoad` for the
-        /// prices page's timeline (`State.plansTimeline`). Never reported.
-        case notificationAuthorizationResolved(NotificationAuthorization)
         case purchaseComplete(Result<Entitlement, Error>)
-        /// A purchase that started the free week has queued the reminder the prices page's
-        /// timeline promised, with notifications allowed or not. Sent before the
+        /// A purchase that started the free week has queued the trial reminder, with
+        /// notifications allowed or not. Sent before the
         /// purchase hands back (`delegate(.subscribed)`), since the presenter takes the
         /// sheet down on that, and the effects with it. Analytics only.
         case trialReminderScheduled(authorized: Bool)
@@ -1098,15 +1030,7 @@ public struct PaywallFeature {
                 @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
                 let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: lifetimeTanksStarted + 1)
                 let window = StepPace.window(endingBefore: now, calendar: .current)
-                // The prices page's timeline promises a reminder only while this says
-                // notifications are on. Only the guided flow asks - the standard sheet, which
-                // no gate opens, keeps the optimistic answer - and the dependency is only
-                // reached there.
-                let notifications: (any NotificationsService)? = state.presentation == .guided
-                    ? notificationsService
-                    : nil
-                // The reader's own week first, then the localized prices, the entitlement
-                // and whether notifications are on. The week is the first thing the guided
+                // The reader's own week first, then the localized prices and the entitlement. The week is the first thing the guided
                 // flow draws, on its walk page, and Health answers it from the device in
                 // moments, where the prices are a StoreKit round trip a page away. It
                 // used to come last, behind the prices, when the prices were the first thing
@@ -1117,7 +1041,7 @@ public struct PaywallFeature {
                 // The special offer alone draws no week, so it reads none: its prices are the
                 // whole of what it draws.
                 let readsWeek = state.presentation != .specialOffer
-                return .run { [subscriptionService, healthKitService, notifications] send in
+                return .run { [subscriptionService, healthKitService] send in
                     if readsWeek {
                         let days = try? await healthKitService.dailySteps(from: window.from, to: window.to)
                         await send(.weekRead(days.flatMap { PaywallWeek(dailyCounts: $0, stepsBudget: stepsBudget) }))
@@ -1128,11 +1052,6 @@ public struct PaywallFeature {
                     await send(.entitlementResolved(
                         await subscriptionService.currentEntitlement()
                     ))
-                    if let notifications {
-                        await send(.notificationAuthorizationResolved(
-                            await notifications.authorizationStatus()
-                        ))
-                    }
                 }
 
             case .entitlementResolved(let entitlement):
@@ -1142,10 +1061,6 @@ public struct PaywallFeature {
             case let .weekRead(week):
                 state.hasReadWeek = true
                 state.week = week
-                return .none
-
-            case let .notificationAuthorizationResolved(authorization):
-                state.notificationAuthorization = authorization
                 return .none
 
             case .productsResponse(.success(let infos)):
@@ -1325,8 +1240,8 @@ public struct PaywallFeature {
                 else {
                     return .send(.delegate(.subscribed(outcome)))
                 }
-                // The free trial just started, so the reminder - the one the prices page's
-                // timeline promised, for the free week - is queued now, and **before** the
+                // The free trial just started, so the reminder for the free week is
+                // queued now, and **before** the
                 // purchase hands back, not beside it. The presenter takes the sheet down on
                 // `.subscribed`, and a presentation's effects go with it, so a reminder
                 // queued in parallel could be cancelled half-way and never reported. What it
@@ -1908,7 +1823,7 @@ public struct PaywallView: View {
 
     /// The safe-area insets of the window the paywall covers. **Its top is the status bar's
     /// height** - 62 pt on an iPhone Pro Max, 50 on a 12 mini, 20 on an SE, 24 on an iPad - where
-    /// the prices page's wall of creatures starts. **Its bottom is the home indicator's strip** -
+    /// the prices page's headline never starts above. **Its bottom is the home indicator's strip** -
     /// 34 pt on an iPhone with Face ID, none on an SE, 20 on an iPad - which the prices page's
     /// purchase button stands clear of, as Brainrot's does.
     ///
@@ -1941,7 +1856,7 @@ public struct PaywallView: View {
 /// not user data, so one instance for the file.
 ///
 /// The prices page's benefit rows drew from it too, until the prices became Brainrot's two
-/// cards under a wall of every creature (`CreatureWall`).
+/// cards under a wall of every creature, which the park photograph has since replaced.
 enum PaywallShowcase {
 
     /// One bundled-catalog instance for resolving the collection row's fixed
@@ -1986,8 +1901,8 @@ struct PaywallGuidedContent: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
     let reduceMotion: Bool
-    /// How tall the status bar is (`PaywallView.windowSafeArea`): the prices page's wall starts
-    /// where it ends. The snapshot suites pass their device's top safe-area inset in its place.
+    /// How tall the status bar is (`PaywallView.windowSafeArea`): the prices page's headline
+    /// never starts above where it ends. The snapshot suites pass their device's top safe-area inset in its place.
     let statusBarHeight: CGFloat
     /// How tall the home indicator's strip is (`PaywallView.windowSafeArea`): the prices page's
     /// purchase button stands clear of it. The snapshot suites pass their device's bottom
@@ -2014,6 +1929,7 @@ struct PaywallGuidedContent: View {
                 page(
                     store.step,
                     screenHeight: proxy.size.height,
+                    screenTop: -proxy.safeAreaInsets.top,
                     statusBarBottom: statusBarBottom(in: proxy),
                     homeIndicatorOverlap: homeIndicatorOverlap(in: proxy)
                 )
@@ -2057,7 +1973,7 @@ struct PaywallGuidedContent: View {
                     .accessibilityIdentifier(AccessibilityID.Paywall.back)
                 }
             }
-            // **Restore at the bar's trailing end, on the prices**, over the wall of creatures.
+            // **Restore at the bar's trailing end, on the prices**, over the photograph.
             // For a returning subscriber it is the way out, so it sits in the bar rather than in
             // the small print. It stood at the leading end, Brainrot's top-left, until a product
             // call moved it across; the leading end stays empty, with no way back from here.
@@ -2112,6 +2028,7 @@ struct PaywallGuidedContent: View {
     private func page(
         _ step: PaywallFeature.GuidedStep,
         screenHeight: CGFloat,
+        screenTop: CGFloat,
         statusBarBottom: CGFloat,
         homeIndicatorOverlap: CGFloat
     ) -> some View {
@@ -2136,6 +2053,7 @@ struct PaywallGuidedContent: View {
                 store: store,
                 focusedStep: $focusedStep,
                 reduceMotion: reduceMotion,
+                screenTop: screenTop,
                 statusBarBottom: statusBarBottom,
                 homeIndicatorOverlap: homeIndicatorOverlap
             )
@@ -2308,8 +2226,8 @@ struct PaywallSmallPrint: View {
 /// **One headline, on purpose.** It used to carry a headline, a subtitle explaining
 /// the mechanic and a trial line. Everyone who reaches this page has been through
 /// onboarding or has raised a creature already, so the mechanic was news to
-/// nobody, and the fewer words there are, the more of them get read. The free week is
-/// on the prices page, in its timeline.
+/// nobody, and the fewer words there are, the more of them get read. Apple's sheet states
+/// the free week.
 ///
 /// **The second line is not a subtitle creeping back.** The tanks became choices -
 /// tap one and it is the creature the purchase brings home - and a control nobody
@@ -2461,8 +2379,8 @@ struct PaywallBackdrop: View {
             // full-screen behind the sheet. The mask holds its alpha below 1
             // everywhere - richest at the top, eased (but still present) under the
             // words - so the bright turquoise never overwhelms the text: the glass
-            // cards frost the scene beneath them, and the bare headline, timeline
-            // and small print stay legible over the knocked-back wash.
+            // cards frost the scene beneath them, and the bare headline and the
+            // small print stay legible over the knocked-back wash.
             // progress 0.6 picks the keyframe (the hue) the new-tank pickers
             // render at; the particles are the standard at any progress. Tune the
             // stops to taste (raise all three toward 1 for a fully uniform, more

@@ -357,8 +357,8 @@ public enum AccessibilityID {
         /// "Redeem a code" in the walk page's small print, under its Continue, beside Terms and
         /// Privacy.
         public static let walkRedeemCode = "paywall.walk.redeem-code"
-        /// The prices page - the wall of creatures, the headline, the two plan cards, the
-        /// timeline and the purchase button. On the page's own container, so its buttons keep
+        /// The prices page - the park photograph, the headline, the two plan cards and the
+        /// purchase button. On the page's own container, so its buttons keep
         /// their ids.
         public static let plans = "paywall.plans"
         /// The prices page's headline, "Choose your Pixfin Plan", the plan in the accent: the
@@ -367,16 +367,6 @@ public enum AccessibilityID {
         /// "MOST POPULAR" across the top of the yearly plan's card. Drawn over the card's
         /// button rather than inside it, so it is an element of its own.
         public static let plansBanner = "paywall.plans.banner"
-        /// The timeline under the plan cards: the free week's three stops, or how the picked
-        /// plan renews.
-        public static let plansTimeline = "paywall.plans.timeline"
-        /// One of the timeline's stops, by its id (`PaywallPlansTimeline.Stop.id`). While the free
-        /// week is offered: `today`, then `reminder` - or `deadline`, the last free day, with
-        /// notifications off - and `end`. Otherwise `today`, `renews` and `cancel`. Lets a test
-        /// tell which promise the page makes without reading its words.
-        public static func plansTimelineStop(_ id: String) -> String {
-            "paywall.plans.timeline.\(id)"
-        }
         /// "🐠 Cancel anytime" over the purchase button. The error and restore messages take
         /// its place when there is one.
         public static let cancelAnytime = "paywall.plans.cancel-anytime"

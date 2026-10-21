@@ -237,6 +237,27 @@ struct OnboardingConceptCarouselTests {
     private static let now = Date(timeIntervalSince1970: 1_790_251_200)
     private static let sample = OnboardingConceptSample(now: now)
 
+    /// The paywall's prices page puts the reader's companion in the same tank
+    /// (`CompanionTankPhoneScreen`): every creature the catalog has lands on the stage before its
+    /// last, whatever its ladder, in the water and under the name it is given.
+    @Test("any creature in the sample's tank is a stage short of grown, in its own water and name")
+    func anyCreatureIsAStageShortOfGrown() throws {
+        let species = BundledSpeciesRepository().allSpecies()
+        #expect(!species.isEmpty)
+        for creature in species {
+            let snapshot = Self.sample.tank(of: creature, journeyID: nil, name: "Pip")
+            let tank = try #require(snapshot.tank)
+            #expect(snapshot.stageIndex == creature.stageCount - 2, "\(creature.id) is drawn at stage \(snapshot.stageIndex)")
+            #expect(!tank.isCompleted)
+            #expect(tank.companionName == "Pip")
+            #expect(tank.journeyID == BundledJourneyRepository().defaultJourney(for: creature.theme).id)
+        }
+        let goldfish = try #require(BundledSpeciesRepository().species(id: "goldfish"))
+        let chosen = Self.sample.tank(of: goldfish, journeyID: BundledJourneyRepository.JourneyID.quietPond)
+        #expect(chosen.tank?.journeyID == BundledJourneyRepository.JourneyID.quietPond)
+        #expect(chosen.tank?.companionName == "")
+    }
+
     /// The first screen is page one's betta, nine days into its tank and a stage short of grown, and
     /// its walk is the plan's goal for today on the second: one reader on both screens.
     @Test("page one's screens tell one story: the betta's tank, its walk as today's goal")

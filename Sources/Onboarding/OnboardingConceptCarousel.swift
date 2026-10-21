@@ -259,8 +259,17 @@ struct OnboardingConceptSample: Sendable {
     /// draws it under the name its species suggests, as a creature nobody named carries.
     var tank: WatchTankSnapshot {
         guard let species = OnboardingShowcase.pageOneSpecies else { return .empty }
+        return tank(of: species, journeyID: BundledJourneyRepository.JourneyID.stillWater)
+    }
+
+    /// The same tank with another creature in it, in `journeyID`'s water (its theme's default
+    /// scene for one the catalog lacks) and under `name` (its species' suggestion for an empty
+    /// one): the paywall's prices page, whose photographed phone shows the reader's companion.
+    /// 50,750 of 60,000 steps is the stage before the last on every ladder the catalog has, from
+    /// three stages to seven.
+    func tank(of species: Species, journeyID: Journey.ID?, name: String = "") -> WatchTankSnapshot {
         let journeys = BundledJourneyRepository()
-        let journey = journeys.journey(id: BundledJourneyRepository.JourneyID.stillWater)
+        let journey = journeyID.flatMap { journeys.journey(id: $0) }
             ?? journeys.defaultJourney(for: species.theme)
         let tank = Tank(
             id: Self.tankID,
@@ -270,7 +279,8 @@ struct OnboardingConceptSample: Sendable {
             companionSpecies: species,
             journeyID: journey.id,
             growthSegmentsPerBar: max(1, species.stageCount - 1),
-            stepsSegmentsPerBar: journey.segmentsPerBar
+            stepsSegmentsPerBar: journey.segmentsPerBar,
+            companionName: name
         )
         return .make(
             tank: tank,

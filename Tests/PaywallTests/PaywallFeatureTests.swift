@@ -202,8 +202,6 @@ struct PaywallFeatureTests {
         } withDependencies: {
             // `.onLoad` reads the last week of steps first. None here, so no week to show.
             $0.healthKitService = StubStepHistory()
-            // And, on the guided flow, whether notifications are on, for the prices
-            // page's timeline.
             $0.notificationsService = StubNotifications()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
@@ -217,9 +215,6 @@ struct PaywallFeatureTests {
             $0.priceLoadState = .loaded
         }
         await store.receive(\.entitlementResolved, .notSubscribed)
-        await store.receive(\.notificationAuthorizationResolved, .authorized) {
-            $0.notificationAuthorization = .authorized
-        }
 
         await store.finish()
         let recorded = await recorder.commands
@@ -420,7 +415,6 @@ struct PaywallFeatureTests {
         } withDependencies: {
             // `.onLoad` reads the last week of steps first. None here, so no week to show.
             $0.healthKitService = StubStepHistory()
-            // Read on the guided flow's `.onLoad`, for the prices page's timeline.
             $0.notificationsService = StubNotifications()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(
@@ -482,7 +476,6 @@ struct PaywallFeatureTests {
         } withDependencies: {
             // `.onLoad` reads the last week of steps first. None here, so no week to show.
             $0.healthKitService = StubStepHistory()
-            // Read on the guided flow's `.onLoad`, for the prices page's timeline.
             $0.notificationsService = StubNotifications()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(
@@ -1565,10 +1558,9 @@ extension PaywallFeatureTests {
         #expect(PaywallFeature.State(entryPoint: .launchGate).guidedSteps == [.plans])
     }
 
-    /// StoreKit's answer changes the prices page's words and nothing about the pages: the
-    /// timeline says how the year renews instead of offering a free week. A reader standing on
-    /// the prices stays there.
-    @Test("a used-up trial changes what the prices say, and leaves the reader where they are")
+    /// StoreKit's answer changes nothing about the pages: a reader standing on the prices stays
+    /// there.
+    @Test("a used-up trial leaves the reader where they are")
     func usedTrialChangesThePricesWords() async throws {
         let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
         var initial = PaywallFeature.State(
@@ -1578,7 +1570,6 @@ extension PaywallFeatureTests {
         )
         #expect(initial.step == .walk, "the tour's paywall opens on the reader's walk")
         initial.step = .plans
-        #expect(initial.plansTimeline == .freeWeek(remindsYou: true))
 
         let recorder = RecordingAnalyticsProvider()
         let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
@@ -1594,7 +1585,7 @@ extension PaywallFeatureTests {
             $0.priceLoadState = .loaded
         }
         #expect(store.state.guidedSteps == [.walk, .plans])
-        #expect(store.state.plansTimeline == .renewing(.year))
+        #expect(store.state.step == .plans)
 
         await store.finish()
         #expect(await recorder.commands == [])
@@ -1618,33 +1609,6 @@ extension PaywallFeatureTests {
         }
         #expect(store.state.step == .value)
         #expect(store.state.nextGuidedStep == .walk)
-
-        await store.finish()
-    }
-
-    /// A fetch that fails is no answer, not a no - the rule `showsTrial` keeps for every
-    /// mention of the trial - so the prices still offer the free week.
-    @Test("a failed product fetch keeps the free week on the prices")
-    func failedFetchKeepsTheFreeWeek() async throws {
-        let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
-        var initial = PaywallFeature.State(
-            entryPoint: .onboardingCompleted,
-            presentation: .guided,
-            companion: .init(species: jellyfish, journeyID: CreatureCarouselRoster.journeyID(of: "jellyfish"))
-        )
-        initial.step = .plans
-        let store = TestStore(initialState: initial) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
-        }
-
-        await store.send(.productsResponse(.failure(StubError.boom))) {
-            $0.priceLoadState = .failed
-        }
-        #expect(store.state.step == .plans)
-        #expect(store.state.plansTimeline == .freeWeek(remindsYou: true))
 
         await store.finish()
     }
@@ -2387,9 +2351,6 @@ extension PaywallFeatureTests {
             $0.priceLoadState = .loaded
         }
         await store.receive(\.entitlementResolved, .notSubscribed)
-        await store.receive(\.notificationAuthorizationResolved, .authorized) {
-            $0.notificationAuthorization = .authorized
-        }
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
@@ -2848,28 +2809,6 @@ extension PaywallFeatureTests {
 
 extension PaywallFeatureTests {
 
-    /// StoreKit consumes an introductory offer once per subscription group, so a lapsed
-    /// subscriber gets the same product back - trial still configured on it - and is no
-    /// longer eligible. The copy has to follow that answer, and only that answer.
-    @Test("showsTrial: optimistic until StoreKit answers, then exactly what it said")
-    func showsTrialReadsEligibility() {
-        var state = PaywallFeature.State(entryPoint: .launchGate)
-        // Nothing fetched yet. The trial is the shipped offer, and the eligible majority
-        // must not watch it blink in after the load.
-        #expect(state.showsTrial)
-
-        state.productInfos = SubscriptionProductInfo.mocksByPlan
-        #expect(state.showsTrial)
-
-        state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
-        #expect(!state.showsTrial)
-
-        // A load that came back without the yearly row at all (product not yet approved in
-        // App Store Connect) is no answer, not a no.
-        state.productInfos[.yearly] = nil
-        #expect(state.showsTrial)
-    }
-
     /// The flag has to survive the real path in, not just direct assignment: a yearly row
     /// that arrives with the trial withheld must land in state as-is, and the paywall's
     /// impression analytics are unaffected by what it carries.
@@ -2894,7 +2833,7 @@ extension PaywallFeatureTests {
             $0.priceLoadState = .loaded
         }
         await store.receive(\.entitlementResolved, .notSubscribed)
-        #expect(!store.state.showsTrial)
+        #expect(store.state.productInfos[.yearly]?.isTrialAvailable == false)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -2911,106 +2850,6 @@ extension PaywallFeatureTests {
 // MARK: - The trial reminder
 
 extension PaywallFeatureTests {
-
-    /// The timeline's middle stop is the reminder's promise, so it makes it only while the app
-    /// can keep it: the reminder shows only if notifications are on when it comes due. Once the
-    /// read has said they are off - never asked, or declined - the stop names the last day a
-    /// cancellation costs nothing instead. Before the read lands it promises the reminder, which
-    /// is what most readers get: the tour's reminders page is where they allow notifications.
-    @Test("the timeline promises the reminder until the read says notifications are off")
-    func timelineReminderFollowsTheRead() {
-        var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
-        #expect(state.plansTimeline == .freeWeek(remindsYou: true))
-
-        state.notificationAuthorization = .authorized
-        #expect(state.plansTimeline == .freeWeek(remindsYou: true))
-
-        state.notificationAuthorization = .denied
-        #expect(state.plansTimeline == .freeWeek(remindsYou: false))
-
-        state.notificationAuthorization = .notDetermined
-        #expect(state.plansTimeline == .freeWeek(remindsYou: false))
-    }
-
-    /// The free week is the yearly plan's, so a reader who picks Monthly is shown how Monthly
-    /// renews, and an Apple ID that has used its week how the year renews. The page lays every
-    /// offered plan's timeline out hidden, to hold the slot's height while the cards are tapped,
-    /// so each has to be the one picking that plan would show.
-    @Test("the timeline follows the picked plan and the trial")
-    func timelineFollowsThePlanAndTheTrial() {
-        var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
-        state.productInfos = SubscriptionProductInfo.mocksByPlan
-        #expect(state.plansTimeline == .freeWeek(remindsYou: true))
-        #expect(state.plansTimeline(for: .monthly) == .renewing(.month))
-
-        state.selectedPlan = .monthly
-        #expect(state.plansTimeline == .renewing(.month))
-        #expect(state.plansTimeline(for: .yearly) == .freeWeek(remindsYou: true))
-
-        state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
-        #expect(state.plansTimeline(for: .yearly) == .renewing(.year))
-        state.selectedPlan = .yearly
-        #expect(state.plansTimeline == .renewing(.year))
-    }
-
-    /// Only the guided flow asks whether notifications are on - last on its `.onLoad`, after the
-    /// week of steps, the prices and the entitlement - and whatever it hears is what the
-    /// timeline follows.
-    @Test("the guided flow's onLoad reads whether notifications are on",
-          arguments: [NotificationAuthorization.notDetermined, .denied, .authorized])
-    func guidedOnLoadReadsNotifications(authorization: NotificationAuthorization) async {
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)) {
-            PaywallFeature()
-        } withDependencies: {
-            // `.onLoad` reads the last week of steps first. None here, so no week to show.
-            $0.healthKitService = StubStepHistory()
-            $0.notificationsService = StubNotifications(authorization: authorization)
-            $0.date.now = Self.fixedNow
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
-        }
-
-        await store.send(.onLoad) { $0.didLoad = true }
-        await store.receive(\.weekRead, nil) { $0.hasReadWeek = true }
-        await store.receive(\.productsResponse.success) {
-            $0.productInfos = SubscriptionProductInfo.mocksByPlan
-            $0.priceLoadState = .loaded
-        }
-        await store.receive(\.entitlementResolved, .notSubscribed)
-        await store.receive(\.notificationAuthorizationResolved, authorization) {
-            $0.notificationAuthorization = authorization
-        }
-
-        await store.finish()
-        #expect(store.state.plansTimeline == .freeWeek(remindsYou: authorization == .authorized))
-    }
-
-    /// The standard sheet, which no gate opens, keeps the timeline's optimistic answer rather
-    /// than asking: the unimplemented service fails the test if its `.onLoad` reaches for it.
-    @Test("the standard sheet's onLoad never reads notifications")
-    func standardOnLoadLeavesNotificationsAlone() async {
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
-            PaywallFeature()
-        } withDependencies: {
-            // `.onLoad` reads the last week of steps first. None here, so no week to show.
-            $0.healthKitService = StubStepHistory()
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.date.now = Self.fixedNow
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
-        }
-
-        await store.send(.onLoad) { $0.didLoad = true }
-        await store.receive(\.weekRead, nil) { $0.hasReadWeek = true }
-        await store.receive(\.productsResponse.success) {
-            $0.productInfos = SubscriptionProductInfo.mocksByPlan
-            $0.priceLoadState = .loaded
-        }
-        await store.receive(\.entitlementResolved, .notSubscribed)
-
-        await store.finish()
-        #expect(store.state.notificationAuthorization == nil)
-    }
 
     /// Queued whatever the permission, as the walk reminders are: iOS shows it if notifications
     /// are on by the time it comes due. `authorized` says whether they were when it was queued,
@@ -3243,8 +3082,6 @@ extension PaywallFeatureTests {
             PaywallFeature()
         } withDependencies: {
             $0.healthKitService = history
-            // Read on the guided flow's `.onLoad` after the week, for the prices page's timeline.
-            $0.notificationsService = StubNotifications(authorization: .denied)
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -3267,9 +3104,6 @@ extension PaywallFeatureTests {
             $0.priceLoadState = .loaded
         }
         await store.receive(\.entitlementResolved, .notSubscribed)
-        await store.receive(\.notificationAuthorizationResolved, .denied) {
-            $0.notificationAuthorization = .denied
-        }
 
         await store.finish()
         #expect(store.state.stepPace == week.pace)

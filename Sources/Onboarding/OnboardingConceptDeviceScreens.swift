@@ -36,11 +36,18 @@ struct OnboardingConceptTankScreen: View {
     private let sample: OnboardingConceptSample
     private let snapshot: WatchTankSnapshot
 
-    init(sample: OnboardingConceptSample, reduceMotion: Bool, chrome: OnboardingConceptChrome) {
+    /// Page one's betta, or `tank` - the sample's tank with another creature in it
+    /// (`OnboardingConceptSample.tank(of:journeyID:name:)`), as the paywall's prices page draws it.
+    init(
+        sample: OnboardingConceptSample,
+        tank: WatchTankSnapshot? = nil,
+        reduceMotion: Bool,
+        chrome: OnboardingConceptChrome
+    ) {
         self.sample = sample
         self.reduceMotion = reduceMotion
         self.chrome = chrome
-        self.snapshot = sample.tank
+        self.snapshot = tank ?? sample.tank
     }
 
     var body: some View {
@@ -178,13 +185,13 @@ struct OnboardingConceptTankScreen: View {
         .sceneOverlayBackdrop(journeyID: journeyID)
     }
 
-    /// The name the species suggests, which an unnamed creature carries on its tank
-    /// (`Species.defaultCompanionName`), and the chevron that says it opens the creature's sheet.
-    /// The species' own name only for one with no suggestion.
+    /// The tank's name, or the name the species suggests, which an unnamed creature carries on its
+    /// tank (`Species.defaultCompanionName`), and the chevron that says it opens the creature's
+    /// sheet. The species' own name only for one with no suggestion.
     private var name: some View {
         HStack(spacing: 4) {
-            if let species {
-                (species.suggestedNameText ?? species.displayNameText)
+            if species != nil {
+                creatureName
                     .font(.headline)
                     .sceneOverlayForegroundStyle()
                     .lineLimit(1)
@@ -194,6 +201,13 @@ struct OnboardingConceptTankScreen: View {
                 .sceneOverlayForegroundStyle(secondary: true)
         }
         .padding(.vertical, 8)
+    }
+
+    /// What the screen calls the creature: the name its tank carries, else its species'
+    /// suggestion, else its species' name.
+    private var creatureName: Text {
+        if let given = tank?.companionName, !given.isEmpty { return Text(verbatim: given) }
+        return species.map { $0.suggestedNameText ?? $0.displayNameText } ?? Text(verbatim: "")
     }
 
     /// "Day 9 · Sub-adult", the tank's own line.
@@ -285,7 +299,7 @@ struct OnboardingConceptTankScreen: View {
 
     /// "Keep it up and Ember finishes growing tomorrow.", under the name the tank's top row draws.
     private func projectionText(_ projection: DailyWalkProjection) -> Text {
-        let name = species.map { $0.suggestedNameText ?? $0.displayNameText } ?? Text(verbatim: "")
+        let name = creatureName
         let when = whenText(daysFromToday: projection.daysFromToday)
         switch projection.milestone {
         case .nextStage:

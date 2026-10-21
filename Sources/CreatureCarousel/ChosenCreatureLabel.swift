@@ -61,7 +61,7 @@ public struct ChosenCreatureLabel: View {
 /// with the creature on it.
 ///
 /// **Inside the button rather than above it.** Above it, the disc would add a row to the
-/// prices page's floor, and the wall of creatures over the plans gives up whatever the
+/// prices page's floor, and the park photograph over the plans gives up whatever the
 /// floor takes. In the label it costs nothing, and the button is the one thing on the
 /// page everybody looks at before they tap.
 ///

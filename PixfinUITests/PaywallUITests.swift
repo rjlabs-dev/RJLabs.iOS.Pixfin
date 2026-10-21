@@ -212,8 +212,6 @@ final class PaywallUITests: PixfinUITestCase {
                 ("headline", element(AccessibilityID.Paywall.plansHeadline)),
                 ("yearly", app.buttons[AccessibilityID.Paywall.plan(.yearly)]),
                 ("monthly", app.buttons[AccessibilityID.Paywall.plan(.monthly)]),
-                // A stop rather than the timeline's container, which is no hit-test target.
-                ("timeline", element(AccessibilityID.Paywall.plansTimelineStop("today"))),
                 ("cancel anytime", element(AccessibilityID.Paywall.cancelAnytime)),
                 ("subscribe", app.buttons[AccessibilityID.Paywall.subscribe]),
                 ("restore", app.buttons[AccessibilityID.Paywall.restore]),
@@ -319,46 +317,6 @@ final class PaywallUITests: PixfinUITestCase {
             assertSelected(.monthly)
             banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             assertSelected(.yearly)
-        }
-    }
-
-    /// The timeline is where the trial reminder page's promise lives now: today everything
-    /// unlocks, in five days a reminder, in seven the year's price. The mock notification
-    /// service says notifications are on, as the tour leaves them for most readers.
-    func testTheTimelinePromisesTheReminder() {
-        forEachPresentation { presentation in
-            reachPaywall(presentation)
-            XCTAssertTrue(element(AccessibilityID.Paywall.plansTimelineStop("reminder")).waitForExistence(timeout: 5),
-                          "With notifications on, the timeline should promise the reminder")
-            XCTAssertFalse(element(AccessibilityID.Paywall.plansTimelineStop("deadline")).exists)
-            XCTAssertTrue(element(AccessibilityID.Paywall.plansTimelineStop("end")).exists,
-                          "The timeline should end on the day the year begins")
-        }
-    }
-
-    /// The reminder only shows if notifications are on when it comes due, so a reader who never
-    /// allowed them is promised none: the middle stop names the last day a cancellation costs
-    /// nothing instead.
-    func testTheTimelineNamesTheLastFreeDayWhenNotificationsAreOff() {
-        launch(onboardingSeen: true, freeTierSubscription: true, notificationsNotDetermined: true)
-        presentPaywall(.guided)
-        XCTAssertTrue(element(AccessibilityID.Paywall.plansTimelineStop("deadline")).waitForExistence(timeout: 5),
-                      "With notifications never allowed, the timeline should name the last free day")
-        XCTAssertFalse(element(AccessibilityID.Paywall.plansTimelineStop("reminder")).exists,
-                       "No reminder can be promised with notifications off")
-    }
-
-    /// The free week is the yearly plan's: a reader who picks Monthly is shown how Monthly
-    /// renews, and no free week.
-    func testPickingMonthlyShowsHowItRenews() {
-        forEachPresentation { presentation in
-            reachPaywall(presentation)
-            tapPaywallButton(AccessibilityID.Paywall.plan(.monthly))
-            assertSelected(.monthly)
-            XCTAssertTrue(element(AccessibilityID.Paywall.plansTimelineStop("renews")).waitForExistence(timeout: 5),
-                          "Monthly's timeline should say it renews")
-            XCTAssertFalse(element(AccessibilityID.Paywall.plansTimelineStop("reminder")).exists,
-                           "Monthly has no free week to remind anybody of")
         }
     }
 

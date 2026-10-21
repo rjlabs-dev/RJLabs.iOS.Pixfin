@@ -18,7 +18,7 @@ import UIKit
 struct PaywallFeatureSnapshotTests {
 
     /// The prices page, the standard sheet's only page and the guided flow's last. It is laid out
-    /// to fit the screen - the wall of creatures takes whatever the words leave - so it renders
+    /// to fit the screen - the park photograph takes whatever the words leave - so it renders
     /// through a hosting controller at the device's own size, as the guided pages below do,
     /// rather than at the height of its content. The iPhone the axis models is the 12 mini, the
     /// phone the page is built to fit without scrolling.
@@ -26,13 +26,11 @@ struct PaywallFeatureSnapshotTests {
     /// **The navigation bar is not in these captures**, Restore included: it belongs to the
     /// navigation stack `PaywallView` builds, which is not here. The UI tests cover it. The
     /// status bar's height is the device's top safe-area inset, and the home indicator's its
-    /// bottom one, standing in for the window's that `PaywallView` reads, so the wall starts where
-    /// it would on the device, its first row just below the status bar with nothing over it here,
-    /// and the purchase button stands clear of the home indicator.
+    /// bottom one, standing in for the window's that `PaywallView` reads, so the headline never
+    /// runs up under the status bar, and the purchase button stands clear of the home indicator.
     ///
-    /// reduceMotion: true holds the wall's rows still - the drift has no stable offscreen frame.
-    /// Injected as a value because the accessibilityReduceMotion environment key is read-only. `displayScale` is pinned to the device the axis models because the wall rounds
-    /// its tiles to whole device pixels.
+    /// reduceMotion: true holds the photograph's screen still. Injected as a value because the
+    /// accessibilityReduceMotion environment key is read-only.
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: Variant, language: SnapshotLanguage) {
         for theme in language.themes {
@@ -75,14 +73,15 @@ struct PaywallFeatureSnapshotTests {
     }
 
     /// The prices page's states, on the standard sheet's state, which opens straight on them:
-    /// the launch gate with nobody chosen, so the headline has no name and the whole wall drifts
-    /// - held still here.
+    /// the launch gate with nobody chosen, so the photograph's phone shows the walk page's
+    /// stand-in betta.
     ///
     /// `lifetimeSelected` is gone with the Lifetime card, and `stepPace` / `stepPaceUnhurried`
     /// with the plan the old hero said under its headline: the walk page draws the reader's
     /// week, and `GuidedVariant` covers it. `withRecovery` and `recoveryWithoutPrice` went with
     /// the offer of the monthly plan in the timeline's place: a cancel opens the special offer
-    /// over the whole paywall now, which `SpecialOfferVariant` covers.
+    /// over the whole paywall now, which `SpecialOfferVariant` covers. `trialUnavailable` and
+    /// `notificationsOff` went with the timeline, which was all they changed.
     enum Variant: String, CaseIterable, Sendable {
         case `default`
         case monthlySelected
@@ -90,8 +89,6 @@ struct PaywallFeatureSnapshotTests {
         case withRestoreMessage
         case pricesLoading
         case pricesFailed
-        case trialUnavailable
-        case notificationsOff
         case creatureChosen
 
         var state: PaywallFeature.State {
@@ -107,11 +104,11 @@ struct PaywallFeatureSnapshotTests {
                 // Yearly is the default selectedPlan per PaywallFeature.State.init,
                 // so this variant covers the most common entry-state: "Most popular"
                 // over the yearly card, "$3.75/month" beside the monthly card's
-                // "$9.99/month", and the free week's timeline promising a reminder.
+                // "$9.99/month".
                 break
             case .monthlySelected:
-                // The monthly card in the accent and the yearly one in grey, and the
-                // timeline saying how Monthly renews. The button says Continue either way.
+                // The monthly card in the accent and the yearly one in grey. The button
+                // says Continue either way.
                 state.selectedPlan = .monthly
             case .withError:
                 // In the reassurance line's place, over the button.
@@ -119,26 +116,17 @@ struct PaywallFeatureSnapshotTests {
             case .withRestoreMessage:
                 state.restoreMessage = .nothingToRestore
             case .pricesLoading:
-                // No prices yet: redacted figures on both cards, and the timeline's
-                // last stop saying what happens without the figure.
+                // No prices yet: redacted figures on both cards.
                 state.productInfos = [:]
                 state.priceLoadState = .loading
             case .pricesFailed:
                 // Fetch failed: the skeleton plus the tap-to-retry control, which
-                // takes its height from the wall.
+                // takes its height from the photograph.
                 state.productInfos = [:]
                 state.priceLoadState = .failed
-            case .trialUnavailable:
-                // StoreKit reported this Apple ID has already used the yearly plan's
-                // introductory offer: the timeline says how the year renews.
-                state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
-            case .notificationsOff:
-                // The read said notifications are off, so the timeline's middle stop
-                // names the last free day instead of promising a reminder.
-                state.notificationAuthorization = .denied
             case .creatureChosen:
-                // A creature chosen on the new-tank gate's carousel: the wall holds it
-                // still in its middle row, ringed, and the purchase button carries it.
+                // A creature chosen on the new-tank gate's carousel: it swims on the
+                // photograph's phone, and the purchase button carries it.
                 // Seated on this standard-shaped state because only the guided flow can
                 // make the choice, which is why the reducer is not asked to.
                 state.chosenSpecies = BundledSpeciesRepository().species(id: "jellyfish")
@@ -346,13 +334,12 @@ struct PaywallFeatureSnapshotTests {
         case walkGate
         /// The paywall the tour opens once its companion page has chosen, for an account
         /// that has used its trial: the prices straight after the walk page, and the tour's
-        /// creature on the purchase button. With no free week to offer, the timeline says how
-        /// the year renews and the button subscribes.
+        /// creature on the purchase button. With no free week to offer, nothing on the page
+        /// changes but Apple's sheet.
         case tourPlans
-        /// The prices the tour's reader reaches from the walk page: the wall with the tour's
-        /// jellyfish held still in its middle, "Choose your Pixfin Plan" and the two plans
-        /// hanging under it with "Most popular" over the yearly one, and the free week's
-        /// timeline on the floor. At the device's own size, which is the point: on the 12 mini
+        /// The prices the tour's reader reaches from the walk page: the park photograph with the
+        /// tour's jellyfish on its phone, and "Choose your Pixfin Plan" and the two plans
+        /// hanging under it with "Most popular" over the yearly one. At the device's own size, which is the point: on the 12 mini
         /// the axis models, the whole page fits with no scrolling.
         case plans
 
@@ -400,9 +387,6 @@ struct PaywallFeatureSnapshotTests {
             case .plans:
                 state = Self.tourState(jellyfish, name: "Pip")
                 state.step = .plans
-                // Notifications on, as the tour's reminders page leaves them for most readers,
-                // so the timeline's middle stop promises the reminder.
-                state.notificationAuthorization = .authorized
             }
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             if self == .tourPlans {

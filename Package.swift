@@ -216,6 +216,12 @@ let package = Package(
                 // along, as it does for the tour, so neither of those two may ever
                 // link the paywall: that would be a cycle.
                 "CreatureSimulation",
+                // The prices page's photographed phone shows the reader's companion on
+                // the Tank tab as onboarding page one draws its betta
+                // (`CompanionTankPhoneScreen`), the tank's chrome to its measurements.
+                // Onboarding links nothing that presents the paywall, so this edge makes
+                // no cycle; nothing it links may ever start to.
+                "Onboarding",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],

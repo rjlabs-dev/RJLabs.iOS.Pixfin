@@ -349,7 +349,7 @@ struct PaywallSpecialOfferContent: View {
 
     /// "3 days free, then $22.99 a year", or how the plan renews for an Apple ID whose free trial
     /// is spent - StoreKit's answer, which the offer always has by the time it is up. What the
-    /// tap costs and when, where the prices page says it with its timeline.
+    /// tap costs and when.
     @ViewBuilder
     private func terms(_ offer: PaywallSpecialOffer) -> some View {
         Group {

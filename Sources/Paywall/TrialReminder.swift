@@ -3,8 +3,8 @@ import Foundation
 import Models
 
 /// The reminder a free trial's purchase queues: "Your free week ends in 2 days", at the reader's
-/// walk time on the trial's fifth day. The prices page's timeline promises it ("In 5 days - We
-/// remind you", `PaywallPlansTimeline`) while notifications are on; this is the promise kept.
+/// walk time on the trial's fifth day. The prices page's timeline promised it ("In 5 days - We
+/// remind you") until the park photograph took the timeline's place; it is still queued.
 ///
 /// **The special offer's three free days get one too** (`Trial.threeDays`), which nothing on
 /// the offer promises: three days is the shortest window there is to forget a trial in. It
@@ -18,14 +18,12 @@ import Models
 /// nothing has to be running when it comes due.
 ///
 /// **When it comes.** At the reader's walk time (10:00 without one), on the latest day that
-/// still leaves two days before the free week ends. That is the trial's fifth day - the "In 5
-/// days" on the prices page's timeline - whatever time of day the week began, and it always
+/// still leaves two days before the free week ends. That is the trial's fifth day whatever time of day the week began, and it always
 /// leaves at least 23 hours before the deadline it states.
 ///
 /// **The deadline is a day before the week ends, rounded down to the hour.** Apple charges for
 /// a renewal within the last 24 hours of a period, and a cancellation only avoids the charge
-/// made at least 24 hours before the end - which is why the prices page's timeline, with
-/// notifications off, names the sixth day as the last free one. So a reminder naming the end
+/// made at least 24 hours before the end. So a reminder naming the end
 /// itself would promise a cancellation that could already be too late, and nothing is charged
 /// before the deadline it names, which is what "Nothing is charged until then" claims. Rounded down so it reads "3:00 PM" rather than the
 /// minute the purchase happened to land on, and rounding down only ever makes it earlier.
