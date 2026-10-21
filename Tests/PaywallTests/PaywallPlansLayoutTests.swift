@@ -137,34 +137,90 @@ struct PaywallPlansLayoutTests {
 
     // MARK: The photograph
 
-    @Test("each space draws the photograph whose shape is nearest it")
+    @Test("each space draws its season's photograph whose shape is nearest it")
     func nearestPhotograph() {
-        #expect(PaywallParkPhoto.nearest(toAspect: 440 / 550) == .tall)
-        #expect(PaywallParkPhoto.nearest(toAspect: 375 / 417) == .square)
-        #expect(PaywallParkPhoto.nearest(toAspect: 1032 / 600) == .wide)
-        #expect(PaywallParkPhoto.nearest(toAspect: 1376 / 450) == .ultrawide)
+        for season in [PaywallParkSeason.autumn, .winter] {
+            #expect(PaywallParkPhoto.nearest(toAspect: 440 / 550, in: season).shape == .tall)
+            #expect(PaywallParkPhoto.nearest(toAspect: 375 / 417, in: season).shape == .square)
+            #expect(PaywallParkPhoto.nearest(toAspect: 1032 / 600, in: season).shape == .wide)
+            #expect(PaywallParkPhoto.nearest(toAspect: 1376 / 450, in: season).shape == .ultrawide)
+            #expect(PaywallParkPhoto.nearest(toAspect: 1, in: season).season == season)
+        }
     }
 
     @Test("the photograph fills its space, centred on the phone's screen as far as filling allows")
     func placementFillsAndCentres() {
         let size = CGSize(width: 375, height: 417)
-        let placement = PaywallParkPhoto.square.placement(in: size)
-        // It covers the whole space.
-        #expect(placement.photo.minX <= 0 && placement.photo.minY <= 0)
-        #expect(placement.photo.maxX >= size.width - 0.001 && placement.photo.maxY >= size.height - 0.001)
-        // Wider than tall here, so it crops across: the screen sits in the middle.
-        let centre: CGFloat = 375 / 2
-        #expect(abs(placement.screen.midX - centre) < 1)
-        // And the screen is inside the space.
-        #expect(placement.screen.minY >= 0 && placement.screen.maxY <= size.height)
+        for season in [PaywallParkSeason.autumn, .winter] {
+            let placement = PaywallParkPhoto(season: season, shape: .square).placement(in: size)
+            // It covers the whole space.
+            #expect(placement.photo.minX <= 0 && placement.photo.minY <= 0)
+            #expect(placement.photo.maxX >= size.width - 0.001 && placement.photo.maxY >= size.height - 0.001)
+            // Wider than tall here, so it crops across: the screen sits in the middle.
+            let centre: CGFloat = 375 / 2
+            #expect(abs(placement.screen.midX - centre) < 1)
+            // And the screen is inside the space.
+            #expect(placement.screen.minY >= 0 && placement.screen.maxY <= size.height)
+        }
     }
 
-    @Test("every photograph's screen lies inside it")
+    @Test("every photograph's screen lies inside it, and is a phone screen's shape")
     func screensLieInsideThePhotographs() {
-        for photo in PaywallParkPhoto.allCases {
-            let bounds = CGRect(origin: .zero, size: photo.pixelSize)
-            #expect(bounds.contains(photo.screenPixels))
+        for season in PaywallParkSeason.allCases {
+            for shape in PaywallParkShape.allCases {
+                let photo = PaywallParkPhoto(season: season, shape: shape)
+                let bounds = CGRect(origin: .zero, size: photo.pixelSize)
+                #expect(bounds.contains(photo.screenPixels))
+                let tallness = photo.screenPixels.height / photo.screenPixels.width
+                #expect(tallness > 2 && tallness < 2.3, "\(photo.imageName)'s screen is \(tallness) tall")
+            }
         }
+    }
+
+    // MARK: The season
+
+    /// A moment at noon UTC on the 15th of `month`, 2026.
+    private static func midMonth(_ month: Int) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        return calendar.date(from: DateComponents(year: 2026, month: month, day: 15, hour: 12)) ?? .distantPast
+    }
+
+    private static var utc: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        return calendar
+    }
+
+    @Test("the season runs by whole months in the north")
+    func northernSeasons() {
+        let expected: [PaywallParkSeason] = [
+            .winter, .winter, .spring, .spring, .spring, .summer,
+            .summer, .summer, .autumn, .autumn, .autumn, .winter,
+        ]
+        for (index, season) in expected.enumerated() {
+            #expect(PaywallParkSeason.current(at: Self.midMonth(index + 1), calendar: Self.utc, region: Locale.Region("LT")) == season)
+        }
+        // A reader with no region is reckoned northern.
+        #expect(PaywallParkSeason.current(at: Self.midMonth(1), calendar: Self.utc, region: nil) == .winter)
+    }
+
+    @Test("south of the equator the seasons run half a year round")
+    func southernSeasons() {
+        let australia = Locale.Region("AU")
+        #expect(PaywallParkSeason.current(at: Self.midMonth(7), calendar: Self.utc, region: australia) == .winter)
+        #expect(PaywallParkSeason.current(at: Self.midMonth(1), calendar: Self.utc, region: australia) == .summer)
+        #expect(PaywallParkSeason.current(at: Self.midMonth(4), calendar: Self.utc, region: australia) == .autumn)
+        #expect(PaywallParkSeason.current(at: Self.midMonth(10), calendar: Self.utc, region: australia) == .spring)
+        #expect(PaywallParkSeason.current(at: Self.midMonth(12), calendar: Self.utc, region: Locale.Region("NZ")) == .summer)
+    }
+
+    @Test("autumn and winter show their own photographs, and spring and summer borrow autumn's")
+    func seasonsWithoutPhotographsBorrow() {
+        #expect(PaywallParkSeason.autumn.photographed == .autumn)
+        #expect(PaywallParkSeason.winter.photographed == .winter)
+        #expect(PaywallParkSeason.spring.photographed == .autumn)
+        #expect(PaywallParkSeason.summer.photographed == .autumn)
     }
 
     // MARK: Restore

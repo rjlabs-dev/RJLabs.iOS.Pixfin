@@ -17,10 +17,14 @@ import TankBackground
 /// panel and tab bar, in the reader's appearance. The Dynamic Island and the bezel stay the
 /// photograph's.
 ///
-/// **Four photographs, one per shape** (`PaywallParkPhoto`): the space above the headline runs from
-/// taller than wide on a Pro Max to three times wider than tall on an iPad on its side, and one
-/// photograph cropped to all of them would either lose the phone or show a sliver of park. The
-/// shape nearest the space is drawn, filling it and centred on the phone.
+/// **Four photographs a season, one per shape** (`PaywallParkPhoto`): the space above the headline
+/// runs from taller than wide on a Pro Max to three times wider than tall on an iPad on its side,
+/// and one photograph cropped to all of them would either lose the phone or show a sliver of park.
+/// The shape nearest the space is drawn, filling it and centred on the phone.
+///
+/// **The park is in the reader's season** (`PaywallParkSeason`): autumn leaves in the autumn, snow
+/// in the winter, by the month and the hemisphere the reader's region is in. A season with no
+/// photographs of its own yet borrows another's (`PaywallParkSeason.photographed`).
 ///
 /// **Its foot fades into the page**, so the photograph ends in the page's own water rather than
 /// at a line, in either appearance.
@@ -37,9 +41,14 @@ struct PaywallParkScene: View {
     let name: String
     let reduceMotion: Bool
 
-    /// When the screen is dated from: its day count and today's walk. Read once, so the screen
-    /// does not change under the reader.
-    @State private var now = Date()
+    /// When the scene is dated from: its season and its screen's day count and today's walk. Read
+    /// once, so neither changes under the reader.
+    @State private var liveNow = Date()
+    /// A fixed moment in place of the clock: the snapshot suites', so their baselines do not change
+    /// with the season they are recorded in.
+    @Environment(\.paywallParkNow) private var pinnedNow
+
+    private var now: Date { pinnedNow ?? liveNow }
 
     init(companion: Species?, journeyID: Journey.ID?, name: String, reduceMotion: Bool) {
         self.companion = companion
@@ -55,7 +64,8 @@ struct PaywallParkScene: View {
         GeometryReader { proxy in
             let size = proxy.size
             if size.width >= 1, size.height >= 1 {
-                let photo = PaywallParkPhoto.nearest(toAspect: size.width / size.height)
+                let season = PaywallParkSeason.current(at: now).photographed
+                let photo = PaywallParkPhoto.nearest(toAspect: size.width / size.height, in: season)
                 let placement = photo.placement(in: size)
                 ZStack(alignment: .topLeading) {
                     screen
@@ -107,49 +117,95 @@ struct PaywallParkScene: View {
     }
 }
 
-/// One of the four photographs, by the shape it was made for.
-enum PaywallParkPhoto: CaseIterable {
-    /// 1122 x 1402: the Pro Max's space, taller than wide.
+extension EnvironmentValues {
+    /// A fixed moment for the prices page's photograph to show, in place of the clock: its season
+    /// and its phone's day. `nil`, the clock, everywhere but the snapshot suites.
+    @Entry var paywallParkNow: Date? = nil
+}
+
+/// The season the prices page's photograph shows.
+enum PaywallParkSeason: String, CaseIterable, Sendable {
+    case spring
+    case summer
+    case autumn
+    case winter
+
+    /// The season at `date` for a reader in `region`: by the meteorological seasons, whole months
+    /// - spring March to May, summer June to August, autumn September to November, winter December
+    /// to February - and turned half a year round south of the equator, where July is winter.
+    static func current(
+        at date: Date,
+        calendar: Calendar = .current,
+        region: Locale.Region? = Locale.current.region
+    ) -> PaywallParkSeason {
+        let month = calendar.component(.month, from: date)
+        let southern = region.map { southernRegions.contains($0.identifier) } ?? false
+        let shifted = southern ? (month + 5) % 12 + 1 : month
+        switch shifted {
+        case 3...5:  return .spring
+        case 6...8:  return .summer
+        case 9...11: return .autumn
+        default:     return .winter
+        }
+    }
+
+    /// The countries whose people mostly live south of the equator, where the seasons run half a
+    /// year apart from the north's. The tropics barely have these seasons at all; they follow their
+    /// hemisphere here, which is right more often than not.
+    static let southernRegions: Set<String> = [
+        "AR", "AU", "BO", "BR", "BW", "CL", "FJ", "LS", "MG", "MU", "MW", "MZ", "NA", "NC", "NZ",
+        "PE", "PF", "PY", "SZ", "UY", "WS", "ZA", "ZM", "ZW",
+    ]
+
+    /// The season whose photographs show this one: its own where they exist. Spring and summer
+    /// have none yet, and show autumn's golden park, which sits better beside a green season than
+    /// snow does. Point them at their own once they are in the catalog.
+    var photographed: PaywallParkSeason {
+        switch self {
+        case .autumn, .winter:  self
+        case .spring, .summer:  .autumn
+        }
+    }
+}
+
+/// The four shapes each season is photographed in.
+enum PaywallParkShape: String, CaseIterable, Sendable {
+    /// About 4:5: the Pro Max's space, taller than wide.
     case tall
-    /// 1254 x 1254: the smaller iPhones and the iPhone Duo folded.
+    /// 1:1: the smaller iPhones and the iPhone Duo folded.
     case square
-    /// 1672 x 941: an upright iPad and the iPhone Duo open upright.
+    /// About 16:9: an upright iPad and the iPhone Duo open upright.
     case wide
-    /// 2172 x 724: an iPad on its side and the iPhone Duo open on its side.
+    /// About 3:1: an iPad on its side and the iPhone Duo open on its side.
     case ultrawide
+}
 
-    var imageName: String { "paywall-park-\(slug)" }
-    var maskName: String { "paywall-park-\(slug)-mask" }
+/// One photograph: a season's, in one shape.
+struct PaywallParkPhoto: Equatable, Sendable {
+    let season: PaywallParkSeason
+    let shape: PaywallParkShape
 
-    private var slug: String {
-        switch self {
-        case .tall:      "tall"
-        case .square:    "square"
-        case .wide:      "wide"
-        case .ultrawide: "ultrawide"
+    var imageName: String { "paywall-park-\(season.rawValue)-\(shape.rawValue)" }
+    var maskName: String { "\(imageName)-mask" }
+
+    /// The photograph's size in pixels, and the magenta screen's bounds in it, measured off the
+    /// image the mask was keyed from.
+    private var measurements: (size: CGSize, screen: CGRect) {
+        switch (season, shape) {
+        case (.winter, .tall):       (CGSize(width: 1122, height: 1402), CGRect(x: 411, y: 265, width: 303, height: 667))
+        case (.winter, .square):     (CGSize(width: 1254, height: 1254), CGRect(x: 469, y: 184, width: 312, height: 678))
+        case (.winter, .wide):       (CGSize(width: 1672, height: 941), CGRect(x: 707, y: 154, width: 258, height: 551))
+        case (.winter, .ultrawide):  (CGSize(width: 2000, height: 667), CGRect(x: 924, y: 198, width: 145, height: 313))
+        // Autumn's, which spring and summer borrow until they have their own.
+        case (_, .tall):             (CGSize(width: 1122, height: 1402), CGRect(x: 376, y: 242, width: 371, height: 804))
+        case (_, .square):           (CGSize(width: 1254, height: 1254), CGRect(x: 437, y: 184, width: 377, height: 816))
+        case (_, .wide):             (CGSize(width: 1672, height: 941), CGRect(x: 680, y: 134, width: 312, height: 645))
+        case (_, .ultrawide):        (CGSize(width: 2172, height: 724), CGRect(x: 990, y: 148, width: 197, height: 422))
         }
     }
 
-    /// The photograph's size in pixels.
-    var pixelSize: CGSize {
-        switch self {
-        case .tall:      CGSize(width: 1122, height: 1402)
-        case .square:    CGSize(width: 1254, height: 1254)
-        case .wide:      CGSize(width: 1672, height: 941)
-        case .ultrawide: CGSize(width: 2172, height: 724)
-        }
-    }
-
-    /// The magenta screen's bounds in the photograph, in its pixels, measured off the image the
-    /// mask was keyed from.
-    var screenPixels: CGRect {
-        switch self {
-        case .tall:      CGRect(x: 376, y: 242, width: 371, height: 804)
-        case .square:    CGRect(x: 437, y: 184, width: 377, height: 816)
-        case .wide:      CGRect(x: 680, y: 134, width: 312, height: 645)
-        case .ultrawide: CGRect(x: 990, y: 148, width: 197, height: 422)
-        }
-    }
+    var pixelSize: CGSize { measurements.size }
+    var screenPixels: CGRect { measurements.screen }
 
     var aspect: CGFloat { pixelSize.width / pixelSize.height }
 
@@ -158,11 +214,14 @@ enum PaywallParkPhoto: CaseIterable {
     /// which is main-actor isolated, so the placement can be worked out anywhere.
     static let screenBleed: CGFloat = 3
 
-    /// The photograph whose shape is nearest `aspect`, width over height, measured as a ratio so
-    /// a space twice as wide as one photograph and half as wide as the next sits between them.
-    static func nearest(toAspect aspect: CGFloat) -> PaywallParkPhoto {
+    /// `season`'s photograph whose shape is nearest `aspect`, width over height, measured as a
+    /// ratio so a space twice as wide as one photograph and half as wide as the next sits between
+    /// them.
+    static func nearest(toAspect aspect: CGFloat, in season: PaywallParkSeason) -> PaywallParkPhoto {
         let target = log(max(aspect, 0.01))
-        return allCases.min { abs(log($0.aspect) - target) < abs(log($1.aspect) - target) } ?? .square
+        let photos = PaywallParkShape.allCases.map { PaywallParkPhoto(season: season, shape: $0) }
+        return photos.min { abs(log($0.aspect) - target) < abs(log($1.aspect) - target) }
+            ?? PaywallParkPhoto(season: season, shape: .square)
     }
 
     /// Where the photograph and its screen are drawn to fill a space `size`.

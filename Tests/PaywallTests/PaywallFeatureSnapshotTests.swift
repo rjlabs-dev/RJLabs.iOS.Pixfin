@@ -17,6 +17,10 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct PaywallFeatureSnapshotTests {
 
+    /// The moment the prices page's photograph shows: Thursday, 24 September 2026, at noon UTC, an
+    /// autumn day in the north, so the baselines do not change with the season they are recorded in.
+    static let parkNow = Date(timeIntervalSince1970: 1_790_251_200)
+
     /// The prices page, the standard sheet's only page and the guided flow's last. It is laid out
     /// to fit the screen - the park photograph takes whatever the words leave - so it renders
     /// through a hosting controller at the device's own size, as the guided pages below do,
@@ -56,6 +60,8 @@ struct PaywallFeatureSnapshotTests {
                     .snapshotGlassDisabled()
                     .snapshotTankParticlesDisabled()
                     .snapshotCreatureScenesDisabled()
+                    // The park in autumn, whatever the season the suite runs in.
+                    .environment(\.paywallParkNow, Self.parkNow)
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -176,6 +182,8 @@ struct PaywallFeatureSnapshotTests {
                         .snapshotGlassDisabled()
                         .snapshotTankParticlesDisabled()
                         .snapshotCreatureScenesDisabled()
+                    // The park in autumn, whatever the season the suite runs in.
+                    .environment(\.paywallParkNow, Self.parkNow)
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -282,6 +290,8 @@ struct PaywallFeatureSnapshotTests {
                     .snapshotGlassDisabled()
                     .snapshotTankParticlesDisabled()
                     .snapshotCreatureScenesDisabled()
+                    // The park in autumn, whatever the season the suite runs in.
+                    .environment(\.paywallParkNow, Self.parkNow)
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 
