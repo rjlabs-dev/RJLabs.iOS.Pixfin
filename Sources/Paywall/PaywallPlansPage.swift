@@ -121,6 +121,10 @@ struct PaywallPlansPage: View {
                 .frame(minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // No soft edge under the navigation bar: it blurred the photograph's top into a
+            // smear, and the page only scrolls at the largest text sizes, where the photograph is
+            // gone anyway.
+            .scrollEdgeEffectHidden(true, for: .top)
             // The photograph reaches up past the layout's top when the page starts under the
             // navigation bar: a scroll view's clipping would cut it.
             .scrollClipDisabled()

@@ -50,9 +50,6 @@ struct PaywallParkScene: View {
 
     /// How much of the scene's foot fades into the page.
     static let fadeFraction: CGFloat = 0.16
-    /// How far past the hole the screen is drawn, in the photograph's pixels: under the hole's
-    /// soft edge, so no seam shows where the mask turns opaque.
-    static let screenBleed: CGFloat = 3
 
     var body: some View {
         GeometryReader { proxy in
@@ -156,6 +153,11 @@ enum PaywallParkPhoto: CaseIterable {
 
     var aspect: CGFloat { pixelSize.width / pixelSize.height }
 
+    /// How far past the hole the screen is drawn, in the photograph's pixels: under the hole's
+    /// soft edge, so no seam shows where the mask turns opaque. Here rather than on the view,
+    /// which is main-actor isolated, so the placement can be worked out anywhere.
+    static let screenBleed: CGFloat = 3
+
     /// The photograph whose shape is nearest `aspect`, width over height, measured as a ratio so
     /// a space twice as wide as one photograph and half as wide as the next sits between them.
     static func nearest(toAspect aspect: CGFloat) -> PaywallParkPhoto {
@@ -170,11 +172,11 @@ enum PaywallParkPhoto: CaseIterable {
     }
 
     /// The photograph filling `size`, centred on the phone's screen as far as filling allows, and
-    /// the screen's rect in the same space, grown by `PaywallParkScene.screenBleed`.
+    /// the screen's rect in the same space, grown by `screenBleed`.
     func placement(in size: CGSize) -> Placement {
         let scale = max(size.width / pixelSize.width, size.height / pixelSize.height)
         let drawn = CGSize(width: pixelSize.width * scale, height: pixelSize.height * scale)
-        let screen = screenPixels.insetBy(dx: -PaywallParkScene.screenBleed, dy: -PaywallParkScene.screenBleed)
+        let screen = screenPixels.insetBy(dx: -Self.screenBleed, dy: -Self.screenBleed)
         func origin(space: CGFloat, drawn: CGFloat, centre: CGFloat) -> CGFloat {
             min(0, max(space - drawn, space / 2 - centre * scale))
         }

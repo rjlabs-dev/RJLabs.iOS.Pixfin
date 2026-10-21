@@ -1909,6 +1909,26 @@ struct PaywallGuidedContent: View {
     /// safe-area inset in its place.
     let homeIndicatorHeight: CGFloat
     @AccessibilityFocusState private var focusedStep: PaywallFeature.GuidedStep?
+    /// The iPhone Duo's hinge, folded or open, or `nil` on every other device: a Duo's Restore
+    /// moves to the bar's leading end, away from its status cluster (`restorePlacement`).
+    @State private var duoPosture: DuoPosture?
+    /// Where the prices page's Restore stands.
+    enum RestorePlacement: Equatable {
+        /// The bar's trailing end, as on every device but a Duo.
+        case trailing
+        /// The bar's leading end, empty on the prices: an iPhone Duo, folded or open, either way
+        /// up, whose status cluster sits in the top-right corner where the bar's trailing items
+        /// land beside it.
+        case leading
+    }
+
+    static func restorePlacement(duoPosture: DuoPosture?) -> RestorePlacement {
+        duoPosture == nil ? .trailing : .leading
+    }
+
+    private var restorePlacement: RestorePlacement {
+        Self.restorePlacement(duoPosture: duoPosture)
+    }
 
     /// How long a move between pages takes: the push, or the cross-fade under Reduce Motion. The
     /// tour's own, so the paywall moves as the pages before it did.
@@ -1939,6 +1959,7 @@ struct PaywallGuidedContent: View {
                         width: proxy.size.width,
                         reduceMotion: reduceMotion
                     ))
+
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(proxy.safeAreaInsets)
@@ -1977,8 +1998,13 @@ struct PaywallGuidedContent: View {
             // For a returning subscriber it is the way out, so it sits in the bar rather than in
             // the small print. It stood at the leading end, Brainrot's top-left, until a product
             // call moved it across; the leading end stays empty, with no way back from here.
+            //
+            // **On an iPhone Duo it takes the bar's empty leading end** (`restorePlacement`):
+            // there the trailing items sit beside the status cluster in the screen's top-right
+            // corner, and Restore read as part of it - and under it, the stacked cluster of a
+            // folded Duo or one on its side ran into it.
             if store.step == .plans {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: restorePlacement == .leading ? .topBarLeading : .topBarTrailing) {
                     Button {
                         store.send(.restoreTapped)
                     } label: {
@@ -1997,6 +2023,7 @@ struct PaywallGuidedContent: View {
         // Restore was neither drawn nor tappable. Visible is what the bar already is before the
         // first push, and the pages ignore the container's safe area, so nothing on them moves.
         .toolbarVisibility(.visible, for: .navigationBar)
+        .onHingePostureChange { duoPosture = $0 }
         .onChange(of: store.step) { _, newStep in
             // Move VoiceOver focus to the newly shown page's title on page change.
             focusedStep = newStep
