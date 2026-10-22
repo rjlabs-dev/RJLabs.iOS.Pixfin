@@ -259,18 +259,6 @@ public enum UITestLaunchArgument: String {
     /// only renames; `testScreenshot01Walk` relaunches with it after capturing the frame.
     case screenshotSearch = "uitest-screenshot-search"
 
-    // MARK: - Marketing video capture (fastlane clips)
-
-    // The marketing-video seeds are NOT here — they carry a value (which species, which shot)
-    // rather than mere presence, so they live in `UITestLaunchValue` below. The one flag here is
-    // the take recorder's own, which says how the launch is filmed rather than what it shows.
-
-    /// The launch is being recorded as a take for the App Store preview, by the studio's take
-    /// recorder rather than a test: the app opens on the clap - its window solid magenta for a
-    /// moment - and writes the moments the edit cuts on into its own container (`TakeMarks`),
-    /// timed from the clap coming down. Read only under `uiTestRun`.
-    case recordTake = "uitest-record-take"
-
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
 
@@ -303,12 +291,10 @@ public enum UITestLaunchArgument: String {
 
 /// Launch arguments that carry a **value** rather than mere presence — the same
 /// `NSArgumentDomain` mechanism as `UITestLaunchArgument`, just read as a string instead of a
-/// Bool (`-uitest-video-species octopus` rather than `-uitest-video-shot YES`).
+/// Bool (`-uitest-screenshot-watch-page glance` rather than `-uitest-screenshot-glances YES`).
 ///
-/// Both marketing captures use it. The video needs it because a shot takes overrides (species,
-/// steps) rather than a flag per state, and `Species.theme` means the species id alone resolves the
-/// theme, the journey and the growth-stage count. The watch deck needs it to say which page it
-/// mounts.
+/// The screenshot captures use it where a flag can't say enough: which watch page the watch deck
+/// mounts, which screenshot's water to draw, which onboarding page to open on.
 public enum UITestLaunchValue: String {
 
     /// Ordinal for `seedNearCompleteTank`, so completion tests can exercise the
@@ -318,8 +304,7 @@ public enum UITestLaunchValue: String {
     /// Which watch page the App Store **watch deck** frame renders - `glance`, the one raw value of
     /// `WatchShowcaseView.Page`.
     ///
-    /// Its presence is what arms the watch showcase at all; there is no separate Bool flag, the
-    /// same shape `videoShot` uses. `RootView` swaps the whole app for `WatchShowcaseView` when it
+    /// Its presence is what arms the watch showcase at all; there is no separate Bool flag. `RootView` swaps the whole app for `WatchShowcaseView` when it
     /// parses, so like `screenshotGlances` this seeds no state and navigates nowhere - the page is
     /// mounted from a fixture, not from the live `@Shared` slices.
     ///
@@ -343,110 +328,11 @@ public enum UITestLaunchValue: String {
     /// tour on its first page as usual.
     case onboardingPage = "uitest-onboarding-page"
 
-    /// Which species stars in the shot (a `Species.id`, e.g. `octopus`, `snowflake-moray`).
-    /// Defaults to `goldfish` app-side when absent.
-    case videoSpecies = "uitest-video-species"
-
-    /// The name the shot's creature carries, in place of `VideoShot.creatureName(for:)` and its
-    /// species' suggested name: the App Store search asset names its three creatures itself, so
-    /// its betta is not the screenshots' Bubbles. Unlocalized, as those names are.
-    case videoName = "uitest-video-name"
-
-    /// Which `VideoShot` to set up. Its presence is what arms the video seeding at all — there
-    /// is no separate Bool flag.
-    case videoShot = "uitest-video-shot"
-
-    /// Steps to seed for the tank, overriding the shot's default - a real tank is rarely at a tidy
-    /// 50%. It is where the on-camera climb starts. The seed clamps it below the target: a full
-    /// steps bar is the completion condition, and a full bar at launch would complete the tank
-    /// before the take begins.
-    case videoSteps = "uitest-video-steps"
-
-    /// Seconds before the walk arrives, counted from the launch: how long the tank is on screen
-    /// before its steps move. 8 when absent - the time a take recorded by hand needs to start
-    /// the screen recording once the tank is up. The studio's take recorder films from before
-    /// the launch, so its takes need only a beat, and pass a short one. Seconds of the take: a
-    /// take in slow motion (`timeScale`) waits as many times longer.
-    case videoHold = "uitest-video-hold"
-
-    /// Seconds the walk takes to arrive once it starts: the HealthKit mock counts the steps up
-    /// over this long, eased at both ends. `0` delivers the whole walk at once, the way a walk
-    /// taken away from the app arrives on a return, and the steps bar then travels to it at its
-    /// own pace, two seconds a growth segment. 3 when absent: about how long the phone in the
-    /// dolphin-ride plate holds the screen before the bloom.
-    case videoClimb = "uitest-video-climb"
-
-    /// The journey the shot's tank swims, by id, in place of its theme's default, for a creature
-    /// whose own water is another of its theme's journeys - the genji firefly's is firefly
-    /// dusk. An id that is not one of the species' own theme's journeys leaves the default.
-    case videoJourney = "uitest-video-journey"
-
-    /// How many times slower than real time the app runs, for a take recorded in slow motion
-    /// and sped back up: `8` is the App Store preview's. Read by `TimeScale`, and only under
-    /// `uiTestRun`, since the slowed clock it installs is a UI-test dependency; a value under 1,
-    /// or one that is not a number, runs the app at real time.
-    case timeScale = "uitest-time-scale"
-
-    /// A journey's water alone, for the water behind the X ads and the plan reel: its
-    /// presence swaps the whole app for `WaterTakeView`, the journey's live gradient and particles
-    /// with no light rays and no chrome, laid out landscape on a portrait screen for the studio to
-    /// turn back. A `Journey.ID`. Like `screenshotWater` it seeds nothing and navigates nowhere.
-    case videoWater = "uitest-video-water"
-    // (Or an `AmbientScene` by its raw value - `still-water` - for a scene that belongs to no journey.)
-
-    /// How far along its journey `videoWater`'s water is, 0 to 1: the keyframe the tank it stands
-    /// beside draws. 0 when absent.
-    case videoWaterProgress = "uitest-video-water-progress"
-
-    /// `videoWater`'s water laid out upright, filling the portrait screen as it is, for the
-    /// studio's 9:16 social reel, where the search asset's is laid out landscape and turned.
-    /// Any value but `NO` turns it on.
-    case videoWaterPortrait = "uitest-video-water-portrait"
-
-    /// `steps-goal`'s week before today, as the steps it averages a day, in place of the week the
-    /// shot works out for itself: the plan reel's walker, whose 4,000 a day the app turns into its
-    /// own goal of 4,500 (`DailyWalkGoal`). With it the shot sizes its walk to that goal rather
-    /// than the goal to the walk, which leaves the line under the bar free to name a weekday, so
-    /// a take setting it leaves the line out (`videoNoProjection`).
-    case videoWeekAverage = "uitest-video-week-average"
-
-    /// `steps-goal`'s steps walked today before the walk, with `videoWeekAverage`: where today's
-    /// ring stands when the take opens. A sixth of the goal when absent.
-    case videoTodaySteps = "uitest-video-today-steps"
-
-    /// With `videoWeekAverage`, `last` has `steps-goal`'s walk cross the creature's terminal line:
-    /// it grows into its last stage and the tank completes, its history running back as many days
-    /// as a walk of that size takes at the week's average.
-    case videoCrossing = "uitest-video-crossing"
-
-    /// With `videoCrossing` `last`, how many growth lines the walk crosses, the terminal one last:
-    /// `2` has it grow the creature twice, from two stages short of its last. One when absent.
-    case videoCrossings = "uitest-video-crossings"
-
-    /// The tank's daily-walk line under the bar left out (`DailyWalkView`'s projection nil, the
-    /// app's own state for a stage more than six days out), for a take whose goal it would date
-    /// with a weekday. Any value but `NO` turns it on.
-    case videoNoProjection = "uitest-video-no-projection"
-
-    /// The tank's top row - the creature's name, the day line and the pills - left undrawn but
-    /// keeping its place, so the creature stays where it always is: the social reel lays its own
-    /// headline there. On a completed tank, its pills and "Tank complete!" header the same way.
-    /// Any value but `NO` turns it on.
-    case videoNoTopRow = "uitest-video-no-top-row"
-
-    /// A completed tank's stats and its "Start a new tank" button left undrawn but keeping their
-    /// place, for the social reel, which ends on the grown creature alone. Any value but `NO`
-    /// turns it on.
-    case videoNoCompletionFooter = "uitest-video-no-completion-footer"
-
     /// The `-<key> <value>` pair to append to `XCUIApplication.launchArguments` (test side).
     public func launchArguments(_ value: String) -> [String] { ["-\(rawValue)", value] }
 
     /// The value set for the current process, or `nil` (app side, DEBUG).
     public var stringValue: String? { UserDefaults.standard.string(forKey: rawValue) }
-
-    /// Whether a value that switches something on is set to anything but `NO` (app side, DEBUG).
-    public var isOn: Bool { stringValue.map { $0.uppercased() != "NO" } ?? false }
 }
 
 /// The water behind each App Store screenshot: the vocabulary of
@@ -487,179 +373,4 @@ public enum ScreenshotWater: String, CaseIterable, Sendable {
     /// Behind 07_Facts: the Encyclopedia's Kelp Garden, the water behind the shelf the
     /// species entry in the phone is pushed from.
     case facts = "07_Facts"
-}
-
-/// The app states the marketing video takes are recorded from: the TikTok take recorded by hand
-/// (`VideoUITests`), and the App Store preview's, which the studio's take recorder films. A shot
-/// is a seeded starting state, not a take - one shot can feed several takes with different
-/// overrides, so there is deliberately no `index` here. Three seat a live first tank whose steps
-/// the DEBUG HealthKit mock counts up on camera: there is no tap in any of them, because walking
-/// is the only thing that grows a creature now. The fourth seats nothing and scrolls the Gallery,
-/// and the fifth opens the onboarding tour on its plan page, whose line draws itself in.
-public enum VideoShot: String, CaseIterable, Sendable {
-
-    /// A walk crosses one growth segment and the creature morphs. Seeds the steps just short of
-    /// the creature's next segment and climbs them across it, so it works for ANY species whether
-    /// it has 3 stages or 7; `videoSteps` aims the climb at a different crossing. The walk goes
-    /// on past the line to within a day's goal of the next one, so the line under the bar says
-    /// the next stage comes tomorrow rather than naming a weekday, which would date the take.
-    case stepsMorph = "steps-morph"
-
-    /// The payoff. Steps are seeded at half and the HealthKit mock counts them up to the target on
-    /// camera, so the last of them fills the bar by itself: the creature reaches its final stage,
-    /// the bloom plays and the celebration card lands. Made for footage of someone who is plainly
-    /// not walking while their steps bar fills - the dolphin ride.
-    case stepsCompletion = "steps-completion"
-
-    /// One walk crosses a growth line and then the day's goal: the creature grows a stage, today's
-    /// ring closes, and the creature loops the loop - the one shot whose goal is cheered on camera
-    /// (`cheersDailyWalk`). Seeds Day 3 of a first tank a little short of the creature's second
-    /// growth line, with today's walk about two thirds of the way to its goal and the week before
-    /// it dated day by day, so the goal is that week's own and the walk can meet it.
-    ///
-    /// **The crossings are placed along the climb**, the line at three tenths of its time and the
-    /// goal at five sixths, so the ring closes after the stage-up has played rather than over it:
-    /// it needs a climb (`videoClimb` over 0) of about three seconds. The goal is the least that
-    /// keeps the line under the bar on "today" and then "tomorrow" all the way up, never a
-    /// weekday, which would date the take. Tuned for Bubbles the betta: its second line is
-    /// 20,000 steps, Day 3 · Juvenile.
-    case stepsGoal = "steps-goal"
-
-    /// The Gallery on its own tab, scrolling itself from its header down through the whole
-    /// collection: `galleryScrollHold` seconds after the take starts, over `galleryScrollSeconds`,
-    /// eased at both ends. Seeds nothing of its own - the take pairs it with
-    /// `UITestLaunchArgument.screenshotCollect`, the 12-of-32 collection the second screenshot
-    /// shows - and runs no tank.
-    case galleryScroll = "gallery-scroll"
-
-    /// The onboarding tour's plan page, for the App Store preview: Bubbles the betta's plan,
-    /// "Your plan: 4,800 steps a day" over a usual 4,300, its line holding for `planLineHold`
-    /// seconds of the take and then climbing to 8,000 a day (`TakeMark.planLine`), with the words
-    /// under the chart, which name a date, left undrawn (`OnboardingPlanLine.showsWords`). Seeds the
-    /// tour's answers and a dated week of walking that averages 4,300, which sets that plan - the
-    /// plan 02_Plan's Progress tab shows six weeks on - and runs no tank. The take opens the tour
-    /// on the page with `UITestLaunchValue.onboardingPage` and leaves `completeOnboarding` off.
-    case plan = "plan"
-
-    /// The shot this launch names, if any.
-    public static var launched: VideoShot? {
-        UITestLaunchValue.videoShot.stringValue.flatMap(VideoShot.init(rawValue:))
-    }
-
-    /// Whether the shot seats a running tank: all but the Gallery's and the plan page's.
-    public var seatsTank: Bool { self != .galleryScroll && self != .plan }
-
-    /// Whether the day's goal is cheered on camera. Only `stepsGoal`'s walk meets it while the
-    /// take runs. Every other tank shot reads the curated week, whose today is over its goal
-    /// before the take starts, so a cheer would land at the top of the take.
-    public var cheersDailyWalk: Bool { self == .stepsGoal }
-
-    /// Seconds of the Gallery's take before it starts to scroll, counted from the clap coming
-    /// down: a beat on its header, 12 of 32, before the grid moves.
-    public static let galleryScrollHold: Double = 1
-
-    /// Seconds the Gallery's scroll takes, top to bottom. About 1,900 points on a phone, so it
-    /// passes a row of creatures in about a third of a second at its fastest - quick enough to
-    /// say how many there are, slow enough to see which are raised and which are still to raise.
-    /// An iPad's eight columns put the whole collection on one screen, and its scroll is short.
-    public static let galleryScrollSeconds: Double = 6
-
-    /// Seconds of the plan page's take before its line starts to climb, counted from the clap
-    /// coming down: room for the preview's shot to start on the page at rest, which it does half
-    /// a second before the line moves. The line arrives a second and a half after it starts.
-    public static let planLineHold: Double = 2
-
-    /// The creature's on-screen name for a given species, used by the seeded tanks so the
-    /// completion card reads as somebody's pet rather than a label.
-    ///
-    /// Only the species a take actually stars need an entry; anything else falls back to the
-    /// pet name its species suggests (`Species.defaultCompanionName`), localized. "Sunny" matches
-    /// the dev gallery roster's clownfish, so a clownfish
-    /// take never introduces a second name for the creature the gallery already shows, and
-    /// "Bubbles" is the betta the App Store screenshots raise, the App Store preview's star.
-    public static func creatureName(for speciesID: String) -> String? {
-        switch speciesID {
-        case "goldfish":      return "Goldie"
-        case "clownfish":     return "Sunny"
-        case "betta":         return "Bubbles"
-        case "river-dolphin": return "Pinky"
-        default:              return nil
-        }
-    }
-}
-
-/// The locales the marketing video takes are recorded in — one per shipping localization.
-///
-/// **Language and region are separate axes and both matter.** `-AppleLanguages` picks the
-/// String Catalog, but every number, date and weekday in the app comes from
-/// `Locale.autoupdatingCurrent`, which follows the *region*. Setting only the language would
-/// produce Japanese copy over US dates and US number grouping.
-///
-/// Both arguments land in `NSArgumentDomain` and are read by Foundation at launch, so a UI test —
-/// which drives the real app process — gets the whole locale, not just part of it. That is why
-/// video is the only surface that renders a locale completely correctly: snapshot tests can inject
-/// the *environment* locale per view, so their eagerly-resolved strings and formatted numbers stay
-/// in the process language, but here the process itself is the target locale.
-///
-/// The region for each language is chosen from where Pixfin actually sells, which is not always
-/// the obvious default — see `localeIdentifier`.
-public enum VideoLocale: String, CaseIterable, Sendable {
-
-    case english = "en"
-    /// British English: `en` with the en-GB spelling overrides on top, and the UK's
-    /// day-month dates.
-    case britishEnglish = "en-GB"
-    /// Australian English: `en` with the en-AU spelling overrides on top (the British
-    /// spelling, but program), and Australia's region.
-    case australianEnglish = "en-AU"
-    /// Canadian English: `en` with the en-CA spelling overrides on top (colour,
-    /// centre, travelled, but recognize and program), and Canada's region.
-    case canadianEnglish = "en-CA"
-    case german = "de"
-    case spanish = "es"
-    case french = "fr"
-    /// Canadian French: `fr` with the fr-CA overrides on top (no space before
-    /// ? ! ;, iOS's own fr-CA system words), and Canada's region.
-    case canadianFrench = "fr-CA"
-    case italian = "it"
-    case portuguese = "pt"
-    case japanese = "ja"
-    case simplifiedChinese = "zh-Hans"
-    case traditionalChinese = "zh-Hant"
-
-    /// The `-AppleLanguages` value. Must be a plist ARRAY literal, hence the parentheses — a bare
-    /// `es` is parsed as a string and silently ignored.
-    public var languageArgumentValue: String { "(\(rawValue))" }
-
-    /// The `-AppleLocale` value: what drives number grouping, date order and the 12/24h clock.
-    ///
-    /// Two of these are deliberately not the obvious choice. **Simplified Chinese uses `zh_SG`,
-    /// not `zh_CN`** — China mainland is outside Pixfin's App Store availability, so Simplified
-    /// serves Singapore and Malaysia. **Portuguese uses `pt_BR`** because the bare `pt` catalog is
-    /// Brazilian by deliberate decision, not a neutral mid-Atlantic register. Traditional Chinese
-    /// takes Taiwan, the largest Chinese-reading market Pixfin can sell to.
-    public var localeIdentifier: String {
-        switch self {
-        case .english:            return "en_US"
-        case .britishEnglish:     return "en_GB"
-        case .australianEnglish:  return "en_AU"
-        case .canadianEnglish:    return "en_CA"
-        case .german:             return "de_DE"
-        case .spanish:            return "es_ES"
-        case .french:             return "fr_FR"
-        case .canadianFrench:     return "fr_CA"
-        case .italian:            return "it_IT"
-        case .portuguese:         return "pt_BR"
-        case .japanese:           return "ja_JP"
-        case .simplifiedChinese:  return "zh_SG"
-        case .traditionalChinese: return "zh_TW"
-        }
-    }
-
-    /// The two launch arguments, ready to append to `XCUIApplication.launchArguments`. The
-    /// `localeIdentifier` also names the recording folder, `marketing/clips/<localeIdentifier>/`,
-    /// so the region stays visible in the path.
-    public var launchArguments: [String] {
-        ["-AppleLanguages", languageArgumentValue, "-AppleLocale", localeIdentifier]
-    }
 }

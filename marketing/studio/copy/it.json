@@ -8,13 +8,5 @@
     "05_NoStreaks": "Salti un giorno?\n**Non perdi nulla.**",
     "06_Glance": "Il tuo pesce,\n**sempre con te**",
     "07_Facts": "Animali veri,\n**fatti veri**"
-  },
-  "preview": {
-    "walked": "Hai camminato.",
-    "grewUp": "Ora è **grande.**",
-    "newStage": "Una nuova fase\n**ogni paio di giorni**",
-    "goalMet": "Obiettivo centrato.\n**E fa festa.**",
-    "creatures": "**32 creature**\nda allevare",
-    "companion": { "app": "Onboarding", "key": "Onboarding.Concept.Tank.Headline" }
   }
 }

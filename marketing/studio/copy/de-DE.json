@@ -8,13 +8,5 @@
     "05_NoStreaks": "Tag verpasst?\n**Nichts verloren.**",
     "06_Glance": "Dein Fisch,\n**immer dabei**",
     "07_Facts": "Echte Tiere,\n**echte Fakten**"
-  },
-  "preview": {
-    "walked": "Du bist gelaufen.",
-    "grewUp": "Jetzt ist er **groß.**",
-    "newStage": "Eine neue Phase\n**alle paar Tage**",
-    "goalMet": "Heute am Ziel.\n**Er feiert mit.**",
-    "creatures": "**32 Tiere**\nzum Großziehen",
-    "companion": { "app": "Onboarding", "key": "Onboarding.Concept.Tank.Headline" }
   }
 }

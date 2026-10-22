@@ -118,16 +118,7 @@ public struct AppFeature {
         /// brought one back (`seatPlanStartIfNeeded`), and never written again.
         @Shared(.planStartedOn) var planStartedOn: DayKey?
 
-        public init() {
-            #if DEBUG
-            // The App Store preview's Gallery take opens on the Gallery, which then scrolls
-            // itself (`VideoShot.galleryScroll`): nothing gets tapped in a take.
-            if VideoShot.launched == .galleryScroll {
-                selectedTab = .gallery
-                loadedTabs = [.gallery]
-            }
-            #endif
-        }
+        public init() {}
 
         /// Whether the app is on screen: it has been active, and has not been in the
         /// background since. A Control Center pull-down or a notification over the app still

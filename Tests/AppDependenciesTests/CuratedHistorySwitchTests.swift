@@ -39,23 +39,6 @@ struct CuratedHistorySwitchTests {
         #expect(MockHealthKitService.usesCuratedHistory(requested: false, defaults: defaults))
     }
 
-    /// The video takes carry a value rather than a flag: which shot.
-    @Test("a video take reads the curated history")
-    func videoTakeReadsCuratedHistory() throws {
-        let defaults = try freshDefaults()
-        defaults.set("steps-completion", forKey: "uitest-video-shot")
-        #expect(MockHealthKitService.usesCuratedHistory(requested: false, defaults: defaults))
-    }
-
-    /// The one take that meets today's goal on camera dates its own week, with today under the
-    /// goal; the curated week's today is over it from the start.
-    @Test("the goal-meeting video take reads its own dated week")
-    func goalTakeReadsItsOwnWeek() throws {
-        let defaults = try freshDefaults()
-        defaults.set("steps-goal", forKey: "uitest-video-shot")
-        #expect(!MockHealthKitService.usesCuratedHistory(requested: false, defaults: defaults))
-    }
-
     /// The glance showcase draws a fixture rather than the tank, so its flag asks for nothing.
     @Test("the glance showcase's flag reads the honest series")
     func glanceShowcaseReadsHonestSeries() throws {

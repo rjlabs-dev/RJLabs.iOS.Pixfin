@@ -1,7 +1,7 @@
 {
   "name": "pixfin-studio",
   "private": true,
-  "description": "Pixfin's App Store assets: the screenshots and the App Preview videos, and the landing pages' screenshots, rendered with Remotion from captures of the real app.",
+  "description": "Pixfin's App Store assets: the screenshots, the search asset and the header, and the landing pages' screenshots, rendered with Remotion from captures of the real app.",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -9,10 +9,7 @@
   "scripts": {
     "studio": "node cli/main.ts studio",
     "render": "node cli/main.ts render",
-    "record": "node cli/main.ts record",
     "web": "node cli/main.ts web",
-    "reel": "node cli/main.ts reel",
-    "ads": "node cli/main.ts ads",
     "check": "node cli/main.ts check",
     "typecheck": "tsc --noEmit"
   },

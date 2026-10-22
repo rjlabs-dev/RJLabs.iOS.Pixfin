@@ -8,16 +8,5 @@
     "05_NoStreaks": "Un jour sauté ?\n**Rien n’est perdu.**",
     "06_Glance": "Votre poisson\n**vous suit partout**",
     "07_Facts": "De vrais animaux,\n**de vrais faits**"
-  },
-  "preview": {
-    "walked": "Vous marchez.",
-    "grewUp": "Il **grandit.**",
-    "newStage": "Nouveau stade\n**tous les 2-3 jours**",
-    "goalMet": "Objectif atteint.\n**Il fête ça.**",
-    "creatures": "**32 créatures**\nà élever",
-    "companion": {
-      "app": "Onboarding",
-      "key": "Onboarding.Concept.Tank.Headline"
-    }
   }
 }

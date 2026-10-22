@@ -24,7 +24,6 @@
 		D9510BDE2FA4325900A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */; };
 		D95EDF392FA4293C00F3B2D8 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D95EDF372FA4293C00F3B2D8 /* InfoPlist.xcstrings */; };
 		D969994C2FDE420900BF3BF3 /* SharedUI in Frameworks */ = {isa = PBXBuildFile; productRef = D969994B2FDE420900BF3BF3 /* SharedUI */; };
-		D980A6EA300EBDBB00DBC7E5 /* VideoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D980A6E9300EBDBB00DBC7E5 /* VideoUITests.swift */; };
 		D98604C12FCA589A007A4837 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D98604BF2FCA589A007A4837 /* AppIcon.icon */; };
 		D98604C52FCA5CDD007A4837 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D98604BF2FCA589A007A4837 /* AppIcon.icon */; };
 		D9A2DF4A304E3403000C2A76 /* MorphOfferUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9A2DF49304E3403000C2A76 /* MorphOfferUITests.swift */; };
@@ -137,7 +136,6 @@
 		D95EDF372FA4293C00F3B2D8 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		D969993F2FDE404400BF3BF3 /* PixfinUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PixfinUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D96FA46D2F9D725900F132C1 /* Pixfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pixfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		D980A6E9300EBDBB00DBC7E5 /* VideoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoUITests.swift; sourceTree = "<group>"; };
 		D98604BF2FCA589A007A4837 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		D993A3532FDE452E00B65822 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		D993A3542FDE452E00B65822 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
@@ -286,7 +284,6 @@
 				D911922B2FF319D200133001 /* SnapshotHelper.swift */,
 				D90D112B2FE0B1D600BFE89A /* TankCompletionUITests.swift */,
 				D9D519422FDF3E5600B0F727 /* TankUITests.swift */,
-				D980A6E9300EBDBB00DBC7E5 /* VideoUITests.swift */,
 				D9D519442FDF5CD100B0F727 /* WaterRemindersUITests.swift */,
 				D9108518304D9981009D5B34 /* WhatsNewUITests.swift */,
 			);
@@ -703,7 +700,6 @@
 				D90D112C2FE0B1D600BFE89A /* TankCompletionUITests.swift in Sources */,
 				D9A2DF4A304E3403000C2A76 /* MorphOfferUITests.swift in Sources */,
 				D90D11282FE09BFF00BFE89A /* SettingsUITests.swift in Sources */,
-				D980A6EA300EBDBB00DBC7E5 /* VideoUITests.swift in Sources */,
 				D911922C2FF319D200133001 /* ScreenshotUITests.swift in Sources */,
 				D911922D2FF319D200133001 /* SnapshotHelper.swift in Sources */,
 				D915DCB72FDE5B6E0098EC94 /* OnboardingUITests.swift in Sources */,

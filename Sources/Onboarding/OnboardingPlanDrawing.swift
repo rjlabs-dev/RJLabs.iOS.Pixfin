@@ -32,11 +32,6 @@ import SwiftUI
 /// **Read off the clock**, as the commit page's water is: a drawing is when it started, and every
 /// frame is worked out from the time since, so a busy frame or a trip to the background lands the
 /// line where it would have been rather than holding it back.
-///
-/// **That clock slows for the App Store preview's take of the page** (`VideoShot.plan`), which
-/// films the app in slow motion and speeds the recording back up (`timeScale`). Read off the wall
-/// clock there, the line would climb at full speed, mostly behind the take's opening clap, and
-/// be a blink once sped up. Everywhere else the scale is 1 and nothing changes.
 struct OnboardingPlanDrawing: Hashable, Sendable {
 
     /// Where the drawing is.
@@ -82,7 +77,7 @@ struct OnboardingPlanDrawing: Hashable, Sendable {
     func frame(at date: Date) -> Frame {
         switch phase {
         case .waiting: .blank
-        case .drawing(let since): Self.frame(elapsed: date.timeIntervalSince(since) / Self.timeScale)
+        case .drawing(let since): Self.frame(elapsed: date.timeIntervalSince(since))
         case .drawn: .drawn
         }
     }
@@ -91,17 +86,7 @@ struct OnboardingPlanDrawing: Hashable, Sendable {
     /// none is running.
     func secondsToDrawn(from date: Date) -> TimeInterval? {
         guard case .drawing(let since) = phase else { return nil }
-        return max(0, Self.duration * Self.timeScale - date.timeIntervalSince(since))
-    }
-
-    /// How many times slower than real time the drawing runs: the time scale of a take recorded
-    /// for the App Store preview (`TimeScale`), and 1 on every other launch.
-    static var timeScale: Double {
-        #if DEBUG
-        TimeScale.factor
-        #else
-        1
-        #endif
+        return max(0, Self.duration - date.timeIntervalSince(since))
     }
 
     /// Whether the line draws itself in on this arrival at the page, or is simply there.
@@ -341,7 +326,6 @@ struct OnboardingPlanLine: View {
                     .sceneOverlayForegroundStyle(secondary: true)
                     .fixedSize(horizontal: false, vertical: true)
                     .onboardingPlanWords(fadedInFor: frame.words)
-                    .opacity(Self.showsWords ? 1 : 0)
                     .accessibilityHidden(true)
             }
         }
@@ -366,26 +350,9 @@ struct OnboardingPlanLine: View {
         }
     }
 
-    /// Waits for the push onto the page to land (`OnboardingPlanDrawing.leadIn`), at the drawing's
-    /// own pace.
-    ///
-    /// In the App Store preview's take of the page (`VideoShot.plan`) it waits for the take
-    /// instead: for the clap to come down, which is where the take starts, and then for
-    /// `VideoShot.planLineHold` seconds of it, so the shot opens on the page at rest and the line
-    /// climbs as far into every take whatever the launch cost.
+    /// Waits for the push onto the page to land (`OnboardingPlanDrawing.leadIn`).
     private func waitToLand() async throws {
-        #if DEBUG && os(iOS)
-        if VideoShot.launched == .plan {
-            if TakeMarks.isRecording {
-                while TakeMarks.launchedAt == nil {
-                    try await Task.sleep(for: .milliseconds(16))
-                }
-            }
-            try await Task.sleep(for: .seconds(VideoShot.planLineHold * OnboardingPlanDrawing.timeScale))
-            return
-        }
-        #endif
-        try await Task.sleep(for: OnboardingPlanDrawing.leadIn * OnboardingPlanDrawing.timeScale)
+        try await Task.sleep(for: OnboardingPlanDrawing.leadIn)
     }
 
     /// Starts the drawing once the page has landed and the chart is half on screen, whichever
@@ -393,9 +360,6 @@ struct OnboardingPlanLine: View {
     private func startIfDue() {
         guard hasLanded, isOnScreen, drawing.isWaiting else { return }
         drawing.start(at: .now)
-        #if DEBUG && os(iOS)
-        TakeMarks.record(.planLine)
-        #endif
     }
 
     /// Settles a running drawing once it has run its course, which stops the chart being redrawn a
@@ -413,18 +377,6 @@ struct OnboardingPlanLine: View {
     /// Between the chart and the words under it: the card's own spacing, so the two sit in it as
     /// they did as rows of the card.
     static let spacing: CGFloat = 12
-
-    /// Whether the words under the chart are drawn: everywhere but the App Store preview's take of
-    /// the page (`VideoShot.plan`). They name a date, which a preview shown for months would show
-    /// out of date. They keep their place either way, laid out whole from the first frame as they
-    /// always are, so nothing on the card moves for their absence.
-    static var showsWords: Bool {
-        #if DEBUG
-        VideoShot.launched != .plan
-        #else
-        true
-        #endif
-    }
 }
 
 // MARK: - The words

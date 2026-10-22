@@ -35,10 +35,9 @@ const LAYOUTS: Record<DeviceFrameKind, Layout> = {
 
 /**
  * The screenshots' headline colours, for the bright reef backdrop: deep navy words with one phrase
- * in deep coral pink, and a soft pale glow that keeps them clear of the sun rays. White and gold,
- * the previews' colours (DISPLAY_COLORS), vanish on this water: across the headline band's
- * brightest twentieth white measures 1.1:1 and the gold no better, where the navy measures 6:1 or
- * more and the pink 5:1 on both decks' backdrops.
+ * in deep coral pink, and a soft pale glow that keeps them clear of the sun rays. White and gold
+ * vanish on this water: across the headline band's brightest twentieth white measures 1.1:1 and
+ * the gold no better, where the navy measures 6:1 or more and the pink 5:1 on both decks' backdrops.
  */
 export const HEADLINE_COLORS = {
   color: "#0B2545",

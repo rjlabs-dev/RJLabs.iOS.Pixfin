@@ -1,19 +1,16 @@
 import type React from "react";
-import { XAd } from "./ads/XAd";
 import { Composition, Folder, Still } from "remotion";
 import { Header } from "./header/Header";
-import { Preview } from "./preview/Preview";
-import { PlanReel } from "./reel/PlanReel";
 import { Screenshot } from "./screenshot/Screenshot";
 import { SearchResults } from "./search/SearchResults";
 import { stageData } from "./stage";
-import type { HeaderStill, PreviewVideo, ReelVideo, ScreenshotStill, SearchStill, WebShotStill } from "./types";
+import type { HeaderStill, ScreenshotStill, SearchStill, WebShotStill } from "./types";
 import { WebShot } from "./web/WebShot";
 
-// Every asset the staged captures and takes can draw, one composition each, filed the way the
-// decks are: Screenshots / <locale> / <deck> / <frame>, Previews / <locale> / <deck>, the search
-// asset's Search / <locale>, the header's Header / <locale>-Header, the landing pages' Web / <locale> / <frame>, and the plan
-// reels `npm run reel -- --studio` stages, Reels / <locale>, and the X ads `npm run ads` stages, Ads. The command line renders them by id.
+// Every asset the staged captures can draw, one composition each, filed the way the decks are:
+// Screenshots / <locale> / <deck> / <frame>, the search asset's Search / <locale>, the header's
+// Header / <locale>-Header and the landing pages' Web / <locale> / <frame>. The command line
+// renders them by id.
 export const Root: React.FC = () => (
   <>
     <Folder name="Screenshots">
@@ -32,24 +29,6 @@ export const Root: React.FC = () => (
                 />
               ))}
             </Folder>
-          ))}
-        </Folder>
-      ))}
-    </Folder>
-    <Folder name="Previews">
-      {groupBy(stageData.previews, (video) => video.props.locale).map(([locale, videos]) => (
-        <Folder key={locale} name={locale}>
-          {videos.map((video) => (
-            <Composition
-              key={video.id}
-              id={video.id}
-              component={Preview}
-              width={video.width}
-              height={video.height}
-              fps={video.fps}
-              durationInFrames={video.durationInFrames}
-              defaultProps={video.props}
-            />
           ))}
         </Folder>
       ))}
@@ -78,36 +57,6 @@ export const Root: React.FC = () => (
         />
       ))}
     </Folder>
-    <Folder name="Reels">
-      {groupBy(stageData.reels ?? [], (video) => video.props.locale).map(([locale, videos]) => (
-        <Folder key={locale} name={locale}>
-          {videos.map((video) => (
-            <Composition
-              key={video.id}
-              id={video.id}
-              component={PlanReel}
-              width={video.width}
-              height={video.height}
-              fps={video.fps}
-              durationInFrames={video.durationInFrames}
-              defaultProps={video.props}
-            />
-          ))}
-        </Folder>
-      ))}
-    </Folder>
-    <Folder name="Ads">
-      {(stageData.ads ?? []).map((still) => (
-        <Still
-          key={still.id}
-          id={still.id}
-          component={XAd}
-          width={still.width}
-          height={still.height}
-          defaultProps={still.props}
-        />
-      ))}
-    </Folder>
     <Folder name="Web">
       {groupBy(stageData.web, (still) => still.props.locale).map(([locale, stills]) => (
         <Folder key={locale} name={locale}>
@@ -128,7 +77,7 @@ export const Root: React.FC = () => (
 );
 
 /** Groups in first-seen order, which is the order the command line staged them in. */
-function groupBy<Item extends ScreenshotStill | PreviewVideo | WebShotStill | SearchStill | ReelVideo>(
+function groupBy<Item extends ScreenshotStill | WebShotStill | SearchStill>(
   items: readonly Item[],
   key: (item: Item) => string,
 ) {

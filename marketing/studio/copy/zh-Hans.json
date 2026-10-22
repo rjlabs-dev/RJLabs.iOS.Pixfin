@@ -8,13 +8,5 @@
     "05_NoStreaks": "就算哪天没走\n**也毫无损失**",
     "06_Glance": "你的鱼\n**时刻陪着你**",
     "07_Facts": "真实的生物\n**真实的知识**"
-  },
-  "preview": {
-    "walked": "你去散步了",
-    "grewUp": "它**长大了**",
-    "newStage": "**每隔几天**\n就进入新阶段",
-    "goalMet": "今日目标达成\n**它也来庆祝啦**",
-    "creatures": "**32 种生物**\n等你养大",
-    "companion": { "app": "Onboarding", "key": "Onboarding.Concept.Tank.Headline" }
   }
 }

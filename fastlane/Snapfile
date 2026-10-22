@@ -37,7 +37,7 @@
 # resampling; the iPhone's copy is discarded.
 #
 # Every name here must resolve to exactly ONE installed simulator (as both do today), so nothing
-# that finds them by name - the take recorder in marketing/studio among them - is ambiguous. Verify
+# that finds them by name is ambiguous. Verify
 # with:
 #   xcrun simctl list devices available | grep -E 'iPhone 18 Pro Max|iPad Pro 13-inch \(M5\)'
 # No ios_version is set, and none is needed: snapshot resolves a name to the newest runtime that

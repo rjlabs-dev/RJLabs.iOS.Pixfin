@@ -1,17 +1,10 @@
-// The display type the studio sets: the screenshots' headlines and the previews' captions are one
-// style, so the video in search reads as one set with the two screenshots beside it.
+// The display type the studio sets: the screenshots' headlines, and the header's.
 
 import type React from "react";
 import type { TextLine } from "./types";
 
 /** System type, as on the device: SF on the Mac, with the system's own CJK fallbacks. */
 export const FONT_STACK = `-apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif`;
-
-/** White words with one warm phrase, which carries against every blue of the water. */
-export const DISPLAY_COLORS = {
-  color: "#FFFFFF",
-  highlight: "#FFD45E",
-} as const;
 
 /**
  * One line of display type at `fontSize`: heavy, tight, and never wrapped by the browser. The copy

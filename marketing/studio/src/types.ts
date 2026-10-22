@@ -114,60 +114,6 @@ export type ScreenshotStill = {
   readonly props: ScreenshotProps;
 };
 
-/** One shot of a preview, resolved against its take: which take, from which of its frames, for how long. */
-export type StagedShot = {
-  /** Its name in the timeline (`PREVIEW_SHOTS`). */
-  readonly name: string;
-  /** The take, as a path in the staged public folder. */
-  readonly video: string;
-  /** The take's size in pixels: the simulator's screen. */
-  readonly videoSize: PixelSize;
-  /** The preview's frame it starts on. */
-  readonly from: number;
-  readonly durationInFrames: number;
-  /** The take's frame its first frame shows. */
-  readonly trimBefore: number;
-};
-
-/** One caption of a preview, resolved: its words, its frames, and the screen it sits on. */
-export type StagedCaption = {
-  /** Its id in the copy (`PREVIEW_CAPTIONS`). */
-  readonly caption: string;
-  readonly lines: readonly TextLine[];
-  /** The preview's frame it comes in on. */
-  readonly from: number;
-  readonly durationInFrames: number;
-  /** The screen it sits on, which decides where: `CaptionPlace` in src/timeline.ts. */
-  readonly place: "tank" | "finished";
-  /** Whether it comes in with a short pop. Not on the preview's first frame, which has to be whole. */
-  readonly pops: boolean;
-  /** Whether it fades out. Not at a cut, which takes it, nor where another caption takes its place. */
-  readonly fades: boolean;
-};
-
-export type PreviewProps = {
-  readonly locale: string;
-  readonly deck: string;
-  readonly device: DeviceFrameKind;
-  readonly shots: readonly StagedShot[];
-  readonly captions: readonly StagedCaption[];
-  /**
-   * The delivered track every preview carries, as a path in the staged public folder, from the
-   * preview's first frame; or null until one is delivered, when a render lays a silent one.
-   */
-  readonly audio: string | null;
-};
-
-export type PreviewVideo = {
-  /** The Remotion composition id, which the command line renders by. */
-  readonly id: string;
-  readonly width: number;
-  readonly height: number;
-  readonly fps: number;
-  readonly durationInFrames: number;
-  readonly props: PreviewProps;
-};
-
 /** A landing-page screenshot: a frame's iPhone capture in the phone alone (src/web.ts). */
 export type WebShotProps = {
   readonly locale: string;
@@ -183,21 +129,6 @@ export type WebShotStill = {
   readonly width: number;
   readonly height: number;
   readonly props: WebShotProps;
-};
-
-/** A video a reel plays, its frames resolved. */
-export type StagedClip = {
-  readonly name: string;
-  /** The video, as a path in the staged public folder. */
-  readonly video: string;
-  readonly videoSize: PixelSize;
-  /** The asset's frame it starts on, and how many it plays. */
-  readonly from: number;
-  readonly durationInFrames: number;
-  /** The video's frame its first frame shows. */
-  readonly trimBefore: number;
-  /** Frames it fades in over, from its first, over what is under it. */
-  readonly fadeInFrames: number;
 };
 
 /** The App Store search asset (src/search.ts): a capture drawn onto a photographed phone's screen. */
@@ -246,111 +177,9 @@ export type HeaderStill = {
   readonly props: HeaderProps;
 };
 
-/** A caption or headline of the plan reel, resolved: its lines and the frames it shows. */
-export type ReelText = {
-  readonly id: string;
-  readonly lines: readonly TextLine[];
-  readonly from: number;
-  readonly to: number;
-};
-
-/** The plan reel (src/reel.ts), every number and moment resolved by the command line. */
-export type ReelProps = {
-  readonly locale: string;
-  /** The delivered track, staged as a public file, or null while none is delivered. */
-  readonly audio: string | null;
-  /** Every word, formatted for the locale, numbers included. */
-  readonly words: {
-    readonly hook: readonly TextLine[];
-    readonly answer: readonly TextLine[];
-    readonly example: string;
-    readonly tagline: string;
-    readonly pill: string;
-  };
-  /** The example walker's steps a day, formatted, and the same with every digit a "?". */
-  readonly start: string;
-  readonly unknown: string;
-  /**
-   * The plan's steps, from the example to the target: the frame each comes in on, the number as
-   * the locale writes it, the plan's week it is (0 for the example), and the label under it.
-   */
-  readonly planSteps: readonly { readonly frame: number; readonly week: number; readonly text: string; readonly label: string }[];
-  /** The plan's goal for each week, from week 1, and its target. */
-  readonly weeks: readonly number[];
-  readonly target: number;
-  /** The plan's headline and the phone's headlines. */
-  readonly captions: readonly ReelText[];
-  readonly headlines: readonly ReelText[];
-  /** Every beat (`REEL_BEATS`) as a frame of the reel. */
-  readonly beats: Readonly<Record<string, number>>;
-  /** The water: its run, and its last second's crossfade into the second before its first frame. */
-  readonly water: { readonly main: StagedClip; readonly tail: StagedClip };
-  /** The phone, in canvas pixels, its push-in toward the creature, and its shot. */
-  readonly phone: {
-    readonly left: number;
-    readonly top: number;
-    readonly width: number;
-    readonly zoom: {
-      readonly scale: number;
-      /** Each push-in: the frame it starts, its frames in, and the frame it eases back out from (none: it holds). */
-      readonly pushes: readonly { readonly from: number; readonly inFrames: number; readonly outFrom: number | null; readonly outFrames: number }[];
-      readonly originX: number;
-      readonly originY: number;
-    };
-  };
-  readonly shot: StagedClip;
-  /** The end card's creature: the app's own sprite at the stage the take grew it into. */
-  readonly creature: { readonly sprite: string; readonly spriteSize: PixelSize };
-  /** Apple's badge, as a path in the staged public folder, or null for the labelled placeholder. */
-  readonly badge: string | null;
-};
-
-export type ReelVideo = {
-  /** The Remotion composition id, which the command line renders by. */
-  readonly id: string;
-  readonly width: number;
-  readonly height: number;
-  readonly fps: number;
-  readonly durationInFrames: number;
-  readonly props: ReelProps;
-};
-
 export type StageData = {
   readonly screenshots: readonly ScreenshotStill[];
-  readonly previews: readonly PreviewVideo[];
   readonly web: readonly WebShotStill[];
   readonly search: readonly SearchStill[];
   readonly header: readonly HeaderStill[];
-  /** Staged only by `npm run reel`; absent from every other stage. */
-  readonly reels?: readonly ReelVideo[];
-  /** Staged only by `npm run ads`; absent from every other stage. */
-  readonly ads?: readonly AdStill[];
-};
-
-/** A sprite in the staged public folder, with its own pixel size. */
-export type StagedSprite = { readonly file: string; readonly size: PixelSize };
-
-/** One row of the X chart ad: a week's average and the plan's daily goal in each week from week 1. */
-export type AdChartRow = { readonly average: number; readonly goals: readonly number[] };
-
-export type AdProps = {
-  readonly kind: "chart" | "growth" | "timeline";
-  /** The language the ad is written in: a key of `AD_COPY`. */
-  readonly lang: "en" | "ja";
-  /** The app's own water, a screenshot's, as a path in the staged public folder. */
-  readonly water: string;
-  /** Bubbles at each stage of its ladder, by stage id. */
-  readonly sprites: Readonly<Record<string, StagedSprite>>;
-  /** The app icon's three layers, back to front. */
-  readonly icon: readonly string[];
-  /** The chart ad's rows, and the target they climb to; empty for the others. */
-  readonly chart: readonly AdChartRow[];
-  readonly target: number;
-};
-
-export type AdStill = {
-  readonly id: string;
-  readonly width: number;
-  readonly height: number;
-  readonly props: AdProps;
 };

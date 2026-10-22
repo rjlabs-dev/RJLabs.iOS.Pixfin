@@ -27,20 +27,11 @@ function snapfileList(name: string): string[] {
  */
 export const snapfileLocales = (): string[] => snapfileList("languages");
 
-/** The Snapfile's `devices([...])`: the simulators, by name, that the screenshots and takes are made on. */
-export const snapfileDevices = (): string[] => snapfileList("devices");
-
 export type Deck = {
   readonly name: string;
   readonly screenshot: readonly [number, number];
   /** null for a deck copied through untouched. */
   readonly frame: DeviceFrameKind | null;
-  readonly preview?: {
-    readonly size: readonly [number, number];
-    readonly set: string;
-    /** How many times slower than real time the app runs while the preview's takes are recorded. */
-    readonly timeScale: number;
-  };
 };
 
 /** The studio's device table, in its own order. */
@@ -55,10 +46,6 @@ export function loadDecks(): Deck[] {
     }
     if (deck.frame !== null && deck.frame !== "iphone" && deck.frame !== "ipad") {
       throw new StudioError(`devices.json: ${name} names an unknown frame "${String(deck.frame)}".`);
-    }
-    const timeScale = deck.preview?.timeScale;
-    if (deck.preview && !(typeof timeScale === "number" && Number.isFinite(timeScale) && timeScale >= 1)) {
-      throw new StudioError(`devices.json: ${name}'s preview needs a timeScale of at least 1.`);
     }
     return { name, ...deck };
   });

@@ -325,15 +325,6 @@ public struct GalleryListView: View {
             GalleryListContent(store: store)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 24)
-                #if DEBUG && os(iOS)
-                // The App Store preview's Gallery take: the grid scrolls itself, top to
-                // bottom, on the take's own time.
-                .scrollsByItself(
-                    VideoShot.launched == .galleryScroll,
-                    after: VideoShot.galleryScrollHold,
-                    over: VideoShot.galleryScrollSeconds
-                )
-                #endif
         }
         // Ambient "Open Water" backdrop behind the whole grid. Mounted on the
         // ScrollView (not the content) so it fills the viewport and stays put
@@ -389,12 +380,6 @@ public struct GalleryListView: View {
         .sceneOverlayNavigationBarStyle()
         .sceneOverlayBackdrop(brightInLightMode: true)
         .onLoad { store.send(.onLoad) }
-        #if DEBUG
-        // A take recorded in slow motion (`TimeScale`) slows what animates here
-        // with everything else - here rather than above the tab view, where it
-        // would stop it animating.
-        .timeScaledAnimations()
-        #endif
     }
 }
 

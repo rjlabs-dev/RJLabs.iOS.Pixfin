@@ -67,9 +67,6 @@ fastlane/screenshots
 # The water behind each App Store screenshot, captured by `fastlane screenshots` beside the
 # frames; regenerable like them.
 fastlane/water
-# The App Preview's takes, recorded from the simulators by the studio (`npm run record`), with
-# the marks each is cut on; regenerable, and large.
-fastlane/takes
 fastlane/test_output
 
 # CocoaPods / Carthage (not used in Pixfin — kept here as awareness reminders)
@@ -101,21 +98,18 @@ marketing/clips/src/**/.DS_Store
 # PNGs, regenerable from fastlane/screenshots.
 marketing/screenshots/
 
-# The studio (marketing/studio) that makes the App Store screenshots and previews: its
-# sources, package.json and lockfile are tracked, and so is the track delivered for the previews'
-# sound (marketing/studio/audio/), which nothing regenerates; its dependencies (and the headless
-# browser Remotion keeps beside them) and its staging folders are regenerable. It renders the
-# screenshots into marketing/screenshots/ (ignored above) and the App Previews, with the cue sheet
-# their sound is made to, into marketing/previews/: the set `fastlane metadata` uploads, regenerable
-# by `fastlane screenshots`. The App Store search asset goes into marketing/creative/, the same
-# way, and its own sound slot (marketing/studio/audio/search/) is tracked with the previews'.
+# The studio (marketing/studio) that makes the App Store screenshots and creative assets: its
+# sources, package.json and lockfile are tracked; its dependencies (and the headless browser
+# Remotion keeps beside them) and its staging folders are regenerable. It renders the screenshots
+# into marketing/screenshots/ (ignored above) and the search asset and the header into
+# marketing/creative/: the set `fastlane metadata` uploads, regenerable by `fastlane screenshots`.
 marketing/studio/node_modules/
 marketing/studio/.stage/
-marketing/previews/
 marketing/creative/
-# The plan reel (`npm run reel`, README Part IV §5) renders into marketing/social/reels/, the same
-# way: regenerable from its takes, so local. Its copy and the App Store badge slot
-# (marketing/studio/badges/) are tracked.
+# Outputs of the retired App Preview, take recorder and plan reel, kept ignored so any copies
+# still on disk stay local.
+fastlane/takes
+marketing/previews/
 marketing/social/
 
 # Journey ambient-audio working files (masters, auditions, bake scratch).

@@ -1,14 +1,11 @@
 // Staging: everything the bundle draws, gathered in one folder Remotion can serve.
 //
 // Remotion loads files over HTTP from its public folder, so a capture on disk can't be
-// handed to it as a file:// path. A stage folder holds a `public/` with every image and video
-// the assets draw, hard-linked rather than copied: the captures from fastlane/screenshots, with
-// any second screens filed beside them, the water behind them from fastlane/water, the creature
-// art from the app's own catalog, the previews' takes from fastlane/takes (for a render, each
-// shot's frames cut from its take: `cutClip`), and the previews' delivered track, decoded
-// (cli/audio.ts). Beside it, `stage.json` holds every asset with its props resolved here, in
-// Node, from the captures and their regions files, the takes and their marks, the copy and the
-// art. The bundle imports stage.json through the `@stage` alias, so Remotion Studio and a render
+// handed to it as a file:// path. A stage folder holds a `public/` with every image the assets
+// draw, hard-linked rather than copied: the captures from fastlane/screenshots, with any second
+// screens filed beside them, the decks' backdrops and the creature art from the app's own
+// catalog. Beside it, `stage.json` holds every asset with its props resolved here, in Node, from
+// the captures and their regions files, the copy and the art. The bundle imports stage.json through the `@stage` alias, so Remotion Studio and a render
 // read exactly the same data. The landing pages' screenshots (src/web.ts) are staged the same way,
 // by `stageWeb` for their own render and beside everything else for Remotion Studio.
 //
@@ -23,7 +20,6 @@ import { SEARCH_ASSET, SEARCH_PLATE, SEARCH_PLATE_SIZE, SEARCH_SCREEN, SEARCH_SC
 import type {
   HeaderStill,
   PixelSize,
-  PreviewVideo,
   ScreenshotProps,
   SearchStill,
   ScreenshotStill,
@@ -34,11 +30,9 @@ import type {
 } from "../src/types.ts";
 import { webCanvas } from "../src/web.ts";
 import { appImage, creatureSprite, type Sprite } from "./art.ts";
-import { decodeTrack, deliveredTrack, STAGED_TRACK, type TrackFacts, trackProblems } from "./audio.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
-import { cutClip, scaleImage } from "./footage.ts";
+import { scaleImage } from "./images.ts";
 import { BACKGROUNDS, IPHONE_BEZEL, REPO } from "./paths.ts";
-import { PREVIEW_ASSET, type PreviewFile, resolvePreview, timelineProblems } from "./preview.ts";
 import { exactPixelRect, pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
 import { checkFrameQueries, frameMatches } from "./select.ts";
@@ -51,12 +45,8 @@ export type StageOptions = {
   readonly locales: readonly string[];
   readonly decks: readonly Deck[];
   readonly frameQueries: readonly string[] | null;
-  /** Leave the previews out: everything else `frameQueries` names (all of it when null). */
-  readonly skipPreview?: boolean;
   /** The captures root: <locale>/<deck>/NN_Name.png. The water is beside it (see paths.ts). */
   readonly captures: string;
-  /** The takes root: <locale>/<deck>/<take>.mp4, with its marks in <take>.json. */
-  readonly takes: string;
   /** Stage the landing pages' screenshots too, for Remotion Studio to show beside the rest. */
   readonly web?: boolean;
   readonly dir: string;
@@ -64,9 +54,13 @@ export type StageOptions = {
 
 /**
  * A file the bundle draws: where it sits in the staged public folder, and where it comes from.
- * A file with a `cut` is a span of a take, cut into a clip of its own (a preview's, for a render).
+ * A file with a `resize` is scaled to that size as it is staged (`scaleImage`), rather than linked.
  */
-export type StagedFile = PreviewFile;
+export type StagedFile = {
+  readonly public: string;
+  readonly source: string;
+  readonly resize?: readonly [number, number];
+};
 
 export type StagedScreenshot = {
   readonly still: ScreenshotStill;
@@ -76,13 +70,6 @@ export type StagedScreenshot = {
 };
 
 export type Passthrough = { readonly locale: string; readonly deck: Deck; readonly frame: string; readonly source: string };
-
-export type StagedPreview = {
-  readonly video: PreviewVideo;
-  readonly locale: string;
-  readonly deck: Deck;
-  readonly files: readonly StagedFile[];
-};
 
 /** One locale's App Store search asset (src/search.ts). */
 export type StagedSearch = {
@@ -111,7 +98,6 @@ export type OwnedDeck = { readonly locale: string; readonly deck: Deck; readonly
 export type Stage = {
   readonly dir: string;
   readonly screenshots: readonly StagedScreenshot[];
-  readonly previews: readonly StagedPreview[];
   /** The search asset, one a locale. */
   readonly search: readonly StagedSearch[];
   /** The product page header, one a locale. */
@@ -120,8 +106,6 @@ export type Stage = {
   readonly owned: readonly OwnedDeck[];
   /** The landing pages' screenshots, when the stage asked for them. */
   readonly web: readonly StagedWebShot[];
-  /** The delivered track the staged previews carry, or null when they carry a silent one. */
-  readonly track: TrackFacts | null;
   /** What stops a render. */
   readonly problems: readonly string[];
   /** What a run reports and carries on past. */
@@ -133,7 +117,6 @@ export function stage(options: StageOptions): Stage {
   const problems: string[] = [];
   const notes: string[] = [];
   const screenshots: StagedScreenshot[] = [];
-  const previews: StagedPreview[] = [];
   const search: StagedSearch[] = [];
   const header: StagedHeader[] = [];
   const passthrough: Passthrough[] = [];
@@ -147,50 +130,18 @@ export function stage(options: StageOptions): Stage {
   const wanted = (frame: string) => frameQueries === null || frameQueries.some((query) => frameMatches(query, frame));
 
   // Every frame a query could name, so a typo fails rather than quietly rendering nothing. The
-  // preview is named like a frame (`--frame preview`), and a frame query names no preview.
-  const nameable = new Set<string>([...designedFrames, PREVIEW_ASSET, SEARCH_ASSET, HEADER_ASSET]);
+  // creative assets are named like frames (`--frame search`, `--frame header`).
+  const nameable = new Set<string>([...designedFrames, SEARCH_ASSET, HEADER_ASSET]);
   for (const locale of options.locales) {
     for (const deck of decks) {
       if (deck.frame === null) for (const frame of framesIn(path.join(captures, locale, deck.name))) nameable.add(frame);
     }
   }
   checkFrameQueries(frameQueries ? [...frameQueries] : null, nameable);
-  const isVideo = (query: string) => frameMatches(query, PREVIEW_ASSET);
-  const namesPreview = frameQueries === null || frameQueries.some(isVideo);
-  if (options.skipPreview && frameQueries !== null && frameQueries.every(isVideo)) {
-    throw new StudioError("--frame names only the preview, which --skip-preview leaves out.");
-  }
-  const wantsPreview = namesPreview && options.skipPreview !== true;
-  // The creative assets are stills: --skip-preview keeps them.
   const isCreative = (query: string) => frameMatches(query, HEADER_ASSET) || frameMatches(query, SEARCH_ASSET);
   const wantsHeader = frameQueries === null || frameQueries.some((query) => frameMatches(query, HEADER_ASSET));
   const wantsSearch = frameQueries === null || frameQueries.some((query) => frameMatches(query, SEARCH_ASSET));
-  const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !isVideo(query) && !isCreative(query));
-
-  // The timeline's own mistakes stop every preview, in every locale: report them once.
-  const timeline = wantsPreview ? timelineProblems() : [];
-  (mode === "render" ? problems : notes).push(...timeline.map((problem) => `the preview's timeline: ${problem}`));
-
-  // The delivered track, which every preview carries: decoded once, beside the stage folder, and
-  // linked into it with the rest. One that's wrong for the previews stops a render; Studio plays
-  // it anyway, to hear it against the cut.
-  let track: TrackFacts | null = null;
-  const decoded = path.join(path.dirname(dir), `.${path.basename(dir)}-track.wav`);
-  rmSync(decoded, { force: true });
-  if (wantsPreview && timeline.length === 0) {
-    try {
-      const source = deliveredTrack();
-      if (source !== null) {
-        track = decodeTrack(source, decoded);
-        const found = trackProblems(track).map((problem) => `the delivered track, ${path.relative(REPO, source)}: ${problem}`);
-        (mode === "render" ? problems : notes).push(...found);
-      }
-    } catch (error) {
-      if (!(error instanceof StudioError)) throw error;
-      (mode === "render" ? problems : notes).push(`the previews' sound: ${error.message}`);
-      track = null;
-    }
-  }
+  const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !isCreative(query));
 
   // The search asset's plate, once for every locale: the same photograph serves them all.
   let searchPlate: string | null = null;
@@ -234,31 +185,6 @@ export function stage(options: StageOptions): Stage {
       }
       return copy;
     };
-
-    if (wantsPreview && timeline.length === 0) {
-      for (const deck of decks) {
-        if (deck.preview === undefined) continue;
-        const localeCopy = copyOnce();
-        if (!localeCopy) break;
-        try {
-          const resolved = resolvePreview({
-            locale,
-            deck,
-            takes: options.takes,
-            copy: localeCopy,
-            audio: track === null ? null : STAGED_TRACK,
-            mode,
-          });
-          const files = track === null ? resolved.files : [...resolved.files, { public: STAGED_TRACK, source: decoded }];
-          previews.push({ video: resolved.video, locale, deck, files });
-        } catch (error) {
-          if (!(error instanceof StudioError)) throw error;
-          const label = `${locale}/${deck.name}/${PREVIEW_ASSET}`;
-          if (mode === "render") problems.push(`${label}: ${error.message}`);
-          else notes.push(`${label}: skipped - ${error.message}`);
-        }
-      }
-    }
 
     if (searchPlate !== null) {
       const screenFile = path.join(captures, locale, SEARCH_SCREEN.deck, SEARCH_SCREEN.frame, `${SEARCH_SCREEN.part}.png`);
@@ -399,19 +325,15 @@ export function stage(options: StageOptions): Stage {
     notes.push(...staged.notes);
   }
 
-  write(dir, screenshots, previews, web, search, header);
-  // Linked into the stage, so the decoded tracks live on there alone.
-  rmSync(decoded, { force: true });
+  write(dir, screenshots, web, search, header);
   return {
     dir,
     screenshots,
-    previews,
     search,
     header,
     passthrough,
     owned,
     web,
-    track: previews.length > 0 ? track : null,
     problems,
     notes,
   };
@@ -481,7 +403,7 @@ export type WebStage = { readonly dir: string; readonly web: readonly StagedWebS
 export function stageWeb(options: WebShotsInput & { readonly dir: string }): WebStage {
   checkFrameQueries(options.frameQueries ? [...options.frameQueries] : null, SCREENSHOT_DESIGNS.map((design) => design.frame));
   const { shots, notes } = webShots(options);
-  write(options.dir, [], [], shots, [], []);
+  write(options.dir, [], shots, [], []);
   return { dir: options.dir, web: shots, notes };
 }
 
@@ -750,7 +672,6 @@ export const compositionId = (...parts: string[]) => parts.join("-").replace(/[^
 function write(
   dir: string,
   screenshots: readonly StagedScreenshot[],
-  previews: readonly StagedPreview[],
   web: readonly StagedWebShot[],
   search: readonly StagedSearch[],
   header: readonly StagedHeader[],
@@ -758,17 +679,13 @@ function write(
   rmSync(dir, { recursive: true, force: true });
   const publicDir = path.join(dir, "public");
   mkdirSync(publicDir, { recursive: true });
-  for (const { files } of [...screenshots, ...previews, ...web, ...search, ...header]) {
+  for (const { files } of [...screenshots, ...web, ...search, ...header]) {
     for (const file of files) {
       const target = path.join(publicDir, file.public);
       if (existsSync(target)) continue;
       mkdirSync(path.dirname(target), { recursive: true });
       if (file.resize) {
         scaleImage({ image: file.source, out: target, size: file.resize });
-        continue;
-      }
-      if (file.cut) {
-        cutClip({ take: file.source, out: target, from: file.cut.from, frames: file.cut.frames });
         continue;
       }
       // Remotion's file server refuses symlinks, so each file is hard-linked: a real file
@@ -782,7 +699,6 @@ function write(
   }
   const data: StageData = {
     screenshots: screenshots.map(({ still }) => still),
-    previews: previews.map(({ video }) => video),
     web: web.map(({ still }) => still),
     search: search.map(({ still }) => still),
     header: header.map(({ still }) => still),

@@ -1,8 +1,7 @@
 // The App Store product page header, as data: a still at the top of the product page on iOS and
 // iPadOS 27 and later (App Store Connect's "Product page header" creative asset). Three grown
 // Tropical Reef creatures under screenshot 1's headline, on the sunlit reef the screenshots stand
-// on. A still because the App Preview autoplays just below the header: a calm still leaves the
-// motion to it, and can be drawn at full resolution.
+// on. A still, drawn at full resolution.
 //
 // Read by the command line and bundled by webpack, so this file imports nothing at runtime.
 

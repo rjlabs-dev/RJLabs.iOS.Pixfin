@@ -1,7 +1,3 @@
-#if DEBUG
-// `Animation.timeScaled`, for a debug build's slow-motion takes.
-import SharedUI
-#endif
 import SwiftUI
 
 /// Sustained aquatic celebration layered **over** the creature (foreground) so a
@@ -145,17 +141,6 @@ public struct TankAuraView: View {
         .accessibilityHidden(true)
     }
 
-    /// One of the aura's own looping animations, at the capture's time scale in a slow-motion
-    /// take (`TimeScale`). They are implicit, each declared on its layer, so the transaction the
-    /// screen slows never reaches them and they are slowed here instead. Real time in Release.
-    private static func paced(_ animation: Animation) -> Animation {
-        #if DEBUG
-        animation.timeScaled
-        #else
-        animation
-        #endif
-    }
-
     // MARK: God-rays
 
     private func godRays(width w: CGFloat, height h: CGFloat) -> some View {
@@ -182,11 +167,9 @@ public struct TankAuraView: View {
                 .animation(
                     reduceMotion
                         ? nil
-                        : Self.paced(
-                            .easeInOut(duration: ray.period)
-                                .repeatForever(autoreverses: true)
-                                .delay(ray.delay)
-                        ),
+                        : .easeInOut(duration: ray.period)
+                            .repeatForever(autoreverses: true)
+                            .delay(ray.delay),
                     value: animating
                 )
         }
@@ -203,11 +186,9 @@ public struct TankAuraView: View {
                 .animation(
                     reduceMotion
                         ? nil
-                        : Self.paced(
-                            .easeInOut(duration: spot.period)
-                                .repeatForever(autoreverses: true)
-                                .delay(spot.delay)
-                        ),
+                        : .easeInOut(duration: spot.period)
+                            .repeatForever(autoreverses: true)
+                            .delay(spot.delay),
                     value: animating
                 )
         }
@@ -237,11 +218,9 @@ public struct TankAuraView: View {
                 .animation(
                     reduceMotion
                         ? nil
-                        : Self.paced(
-                            .easeIn(duration: bubble.duration)
-                                .repeatForever(autoreverses: false)
-                                .delay(bubble.delay)
-                        ),
+                        : .easeIn(duration: bubble.duration)
+                            .repeatForever(autoreverses: false)
+                            .delay(bubble.delay),
                     value: animating
                 )
         }

@@ -1,29 +1,17 @@
 // Rendering: stage the selection, bundle once, open one browser, render every still through
-// it several at a time and every preview through it frame by frame, check every output against
-// what App Store Connect takes (a still's pixel size, a preview's encode and its sound), delete
-// the frames no capture produces any more, copy the decks without a frame through untouched, and
-// write the cue sheet the previews' sound is made to beside them.
+// it several at a time, check every output against what App Store Connect takes (its pixel size),
+// delete the frames no capture produces any more, and copy the decks without a frame through
+// untouched.
 
 import { execFileSync } from "node:child_process";
-import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, readSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, readSync, rmSync } from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
-import {
-  type EmittedArtifact,
-  ensureBrowser,
-  type FfmpegOverrideFn,
-  getCompositions,
-  openBrowser,
-  renderMedia,
-  renderStill,
-} from "@remotion/renderer";
+import { type EmittedArtifact, ensureBrowser, getCompositions, openBrowser, renderStill } from "@remotion/renderer";
 import { FIT_ARTIFACT, type FitReport } from "../src/fit.ts";
-import { decibels, describeTrack } from "./audio.ts";
-import { writeCueSheet } from "./cues.ts";
 import { HEADER_FILE, HEADER_SIZE } from "../src/header.ts";
 import { SEARCH_FILE, SEARCH_SIZE } from "../src/search.ts";
-import { AUDIO, ENTRY, REPO, STAGE } from "./paths.ts";
-import { previewFileName, previewProblems } from "./preview.ts";
+import { ENTRY, REPO, STAGE } from "./paths.ts";
 import { FRAME_FILE, pngSize, StudioError, type Deck } from "./repo.ts";
 import { requireNoProblems, stage, type OwnedDeck, type Stage } from "./stage.ts";
 import { stageAlias } from "./webpack.ts";
@@ -32,41 +20,27 @@ export type RenderOptions = {
   readonly locales: readonly string[];
   readonly decks: readonly Deck[];
   readonly frameQueries: readonly string[] | null;
-  /** Leave the previews out: no preview rendered, and no cue sheet written. */
-  readonly skipPreview?: boolean;
   readonly captures: string;
-  readonly takes: string;
   /** The screenshots' root: <locale>/<deck>/NN_Name.png. */
   readonly out: string;
-  /** The previews' root: <locale>/<set>-01_Preview.mp4. */
-  readonly previewsOut: string;
   /** The creative assets' root: <locale>/search-results.png and <locale>/header.png. */
   readonly creativeOut: string;
   readonly jobs: number;
 };
 
 export async function render(options: RenderOptions) {
-  const { out, previewsOut, creativeOut, jobs } = options;
+  const { out, creativeOut, jobs } = options;
   const shown = (file: string) => path.relative(REPO, file);
   const staged = stage({ ...options, mode: "render", dir: path.join(STAGE, "render") });
   for (const note of staged.notes) console.log(`  ! ${note}`);
   requireNoProblems(staged);
   if (
     staged.screenshots.length === 0 &&
-    staged.previews.length === 0 &&
     staged.search.length === 0 &&
     staged.header.length === 0 &&
     staged.passthrough.length === 0
   ) {
     throw new StudioError("Nothing to render for that selection.");
-  }
-
-  if (staged.previews.length > 0) {
-    console.log(
-      staged.track === null
-        ? `Sound: nothing delivered in ${shown(AUDIO)}/ yet, so the previews carry a silent track`
-        : `Sound: the delivered track, ${describeTrack(staged.track)}`,
-    );
   }
 
   const retired = prune(staged.owned, out);
@@ -79,7 +53,7 @@ export async function render(options: RenderOptions) {
   /** How far each asset's type had to shrink, as the bundle reports it. */
   const fits: Fit[] = [];
 
-  if (staged.screenshots.length > 0 || staged.previews.length > 0 || staged.search.length > 0 || staged.header.length > 0) {
+  if (staged.screenshots.length > 0 || staged.search.length > 0 || staged.header.length > 0) {
     console.log(`Bundling the studio...`);
     const started = Date.now();
     const serveUrl = await bundle({
@@ -171,72 +145,8 @@ export async function render(options: RenderOptions) {
           rmSync(pending, { force: true });
         }
       }
-
-      // The previews one after another, each rendered `jobs` frames at a time.
-      if (staged.previews.length > 0) console.log(`Rendering ${staged.previews.length} preview(s), ${jobs} frames at a time`);
-      for (const { video, locale, deck } of staged.previews) {
-        const label = `${locale}/${deck.name}/${path.basename(previewFileName(deck), ".mp4")}`;
-        const output = path.join(previewsOut, locale, previewFileName(deck));
-        // Written beside its final name and moved into place once it passes, so a preview on
-        // disk is always one that does; one that fails leaves none, rather than the one before it.
-        const pending = path.join(previewsOut, locale, `.${previewFileName(deck)}`);
-        const started = Date.now();
-        try {
-          const composition = compositions.find((candidate) => candidate.id === video.id);
-          if (!composition) throw new StudioError(`the bundle has no composition "${video.id}"`);
-          mkdirSync(path.dirname(output), { recursive: true });
-          let reported = -1;
-          await renderMedia({
-            composition,
-            serveUrl,
-            outputLocation: pending,
-            puppeteerInstance: browser,
-            concurrency: jobs,
-            overwrite: true,
-            logLevel: "warn",
-            ...PREVIEW_ENCODE,
-            onArtifact: (artifact) => {
-              const report = fitReport(artifact);
-              if (report) fits.push({ locale, deck: deck.name, asset: "preview", report });
-            },
-            onProgress: ({ progress }) => {
-              const tenth = Math.floor(progress * 10);
-              if (tenth > reported) {
-                reported = tenth;
-                process.stdout.write(tenth === 0 ? `  ${label}: ` : tenth < 10 ? `${tenth * 10}% ` : "100%\n");
-              }
-            },
-          });
-          const { problems, facts } = previewProblems(pending, deck, staged.track);
-          if (problems.length > 0) throw new StudioError(problems.join("; "));
-          renameSync(pending, output);
-          written.push(output);
-          const sound = staged.track === null ? "silent" : `the delivered track, peaking at ${decibels(facts.audioPeak)} dBFS`;
-          console.log(
-            `    ${facts.seconds.toFixed(1)} s, ${facts.videoMbps.toFixed(2)} Mbps video at level ${(facts.level / 10).toFixed(1)}, ` +
-              `${Math.round(facts.audioKbps)} kbps audio (${sound}), ${facts.megabytes.toFixed(1)} MB, in ${Math.round((Date.now() - started) / 1000)} s`,
-          );
-        } catch (error) {
-          rmSync(pending, { force: true });
-          rmSync(output, { force: true });
-          failures.push(`${label}: ${(error as Error).message.split("\n")[0]}`);
-        }
-      }
-
     } finally {
       await browser.close({ silent: false });
-    }
-  }
-
-  // The cue sheet, from every preview the takes on disk make: one track carries them all.
-  let cues: string | undefined;
-  if (staged.previews.length > 0) {
-    try {
-      const sheet = writeCueSheet({ takes: options.takes, out: previewsOut });
-      cues = sheet.file;
-      for (const skipped of sheet.skipped) console.log(`  ! the cue sheet leaves out ${skipped}`);
-    } catch (error) {
-      failures.push(`the cue sheet: ${(error as Error).message.split("\n")[0]}`);
     }
   }
 
@@ -258,101 +168,14 @@ export async function render(options: RenderOptions) {
     throw new StudioError([`${failures.length} failed:`, ...failures.map((failure) => `  x ${failure}`)].join("\n"));
   }
   const copied = staged.passthrough.length;
-  const previews = staged.previews.length;
   const search = staged.search.length;
   const header = staged.header.length;
   console.log(
-    `\nOK - ${written.length - copied - previews - search - header} rendered + ${copied} copied through -> ${shown(out)}/` +
-      (previews > 0 ? `, ${previews} preview(s) -> ${shown(previewsOut)}/` : "") +
-      (cues === undefined ? "" : `, their cue sheet -> ${shown(cues)}`) +
+    `\nOK - ${written.length - copied - search - header} rendered + ${copied} copied through -> ${shown(out)}/` +
       (search > 0 ? `, ${search} search asset(s) -> ${shown(creativeOut)}/` : "") +
       (header > 0 ? `, ${header} header(s) -> ${shown(creativeOut)}/` : ""),
   );
 }
-
-/**
- * Tags the preview's transfer as sRGB's, where Remotion's BT.709 tags BT.709's. The takes' values
- * are sRGB's, tagged sRGB in BT.709's primaries (the recorder relabels them), and Chrome composes
- * the preview's frames in sRGB, so the frames hold sRGB values: tagged BT.709, a colour-managed
- * player (the App Store's is AVFoundation's) would decode them on BT.709's curve and draw every
- * mid-tone lighter than the app does. The matrix, the range and the primaries stay BT.709's.
- *
- * The tag is the conversion's, not the encoder option's: ffmpeg 7 encodes a frame with the colour
- * its filters gave it, over `-color_trc`. So Remotion's conversion into BT.709 (zscale) is told
- * the transfer is sRGB's on both sides, which converts nothing (measured: the same YUV, byte for
- * byte, as from 709 to 709) and tags the frames sRGB.
- *
- * And pins the H.264 profile and level App Store Connect names, High at 4.0, where x264 would
- * otherwise pick its own, and makes the rate constant (`nal-hrd=cbr`): on the encode, whichever
- * step does it.
- */
-const appStoreEncode: FfmpegOverrideFn = ({ args }) => {
-  const result = args.map((arg) =>
-    typeof arg === "string" && arg.startsWith("zscale=")
-      ? arg.replace("transferin=709", "transferin=iec61966-2-1").replace(/(:|^)transfer=709/, "$1transfer=iec61966-2-1")
-      : arg,
-  );
-  for (let index = 0; index < result.length - 1; index++) {
-    if (result[index] === "-color_trc:v") result[index + 1] = "iec61966-2-1";
-  }
-  const codec = result.findIndex((arg, index) => arg === "-c:v" && result[index + 1] === "libx264");
-  if (codec >= 0) {
-    result.splice(codec + 2, 0, "-profile:v", "high", "-level:v", "4.0");
-    const params = result.indexOf("-x264-params");
-    if (params >= 0 && typeof result[params + 1] === "string") {
-      result[params + 1] = `${result[params + 1]}:nal-hrd=cbr`;
-    } else {
-      result.splice(codec + 2, 0, "-x264-params", "nal-hrd=cbr");
-    }
-  }
-  return result;
-};
-
-/**
- * The encode App Store Connect takes: H.264 High at level 4.0, 4:2:0 in BT.709, 10 to 12 Mbps, a
- * constant 30 fps, and a stereo AAC track at 256 kbps and 48 kHz - silent until the delivered
- * audio is laid under it, since App Store Connect refuses a preview with no audio track. Frames
- * are handed to the encoder as PNG, losslessly.
- *
- * **The rate is constant, 11 Mbps**, in the middle of Apple's 10 to 12: x264 in its constant-rate
- * mode (`nal-hrd=cbr`, with the rate, its ceiling and a two-second buffer all at 11) pads calm
- * stretches with filler rather than spending less. A one-pass target was used until 2026-10-07,
- * and x264 spends less than it is given on calm footage: asked for 11.8 and held to 12, it landed
- * near 10.5 - and at 9.5 once the plan page's still shot replaced the Gallery's scroll, twice in a
- * row. `previewProblems` fails a preview outside 10 to 12.
- */
-const PREVIEW_ENCODE = {
-  codec: "h264",
-  imageFormat: "png",
-  pixelFormat: "yuv420p",
-  colorSpace: "bt709",
-  x264Preset: "slow",
-  videoBitrate: "11M",
-  encodingMaxRate: "11M",
-  encodingBufferSize: "22M",
-  audioCodec: "aac",
-  audioBitrate: "256k",
-  enforceAudioTrack: true,
-  ffmpegOverride: appStoreEncode,
-} as const;
-
-/**
- * The plan reel's encode: H.264 High in 4:2:0 at a constant 30 fps, tagged in the takes' sRGB as
- * the previews are (`appStoreEncode` has why). Instagram names no bit rate or level for it, so its
- * quality is set by a constant rate factor rather than a target, and its level is x264's own.
- */
-export const constantQualityEncode: FfmpegOverrideFn = (input) => {
-  const args = appStoreEncode(input);
-  const level = args.indexOf("-level:v");
-  if (level >= 0) args.splice(level, 2);
-  const params = args.indexOf("-x264-params");
-  if (params >= 0 && typeof args[params + 1] === "string") {
-    const rest = (args[params + 1] as string).split(":").filter((param) => param !== "nal-hrd=cbr");
-    if (rest.length > 0) args[params + 1] = rest.join(":");
-    else args.splice(params, 2);
-  }
-  return args;
-};
 
 type Fit = { readonly locale: string; readonly deck: string; readonly asset: string; readonly report: FitReport };
 
@@ -364,32 +187,25 @@ function fitReport(artifact: EmittedArtifact): FitReport | null {
 
 /**
  * A table of how far the display type shrank: for each locale's deck, every headline's size as a
- * share of its full size (100% is a headline whose every line fits), and the size the preview's
- * captions share, in pixels and as a share of their base. The numbers are what say a language's
- * copy still reads at search-result size; the pictures say the rest.
+ * share of its full size (100% is a headline whose every line fits). The numbers are what say a
+ * language's copy still reads at search-result size; the pictures say the rest.
  */
 function fitTable(fits: readonly Fit[]): string {
-  const frames = [...new Set(fits.filter((fit) => fit.report.kind === "headline").map((fit) => fit.asset))].sort();
+  const frames = [...new Set(fits.map((fit) => fit.asset))].sort();
   const rows = [...new Set(fits.map((fit) => `${fit.locale}/${fit.deck}`))];
   const cell = (locale: string, deck: string, asset: string) => {
     const report = fits.find((fit) => fit.locale === locale && fit.deck === deck && fit.asset === asset)?.report;
-    if (report === undefined) return "";
-    const share = `${Math.round(report.scale * 100)}%`;
-    return report.kind === "captions" ? `${Math.round(report.fontSize)} px, ${share}` : share;
+    return report === undefined ? "" : `${Math.round(report.scale * 100)}%`;
   };
-  const header = ["", "", ...frames.map((frame) => (/^\d/.test(frame) ? frame.slice(0, 2) : frame)), "captions"];
+  const header = ["", "", ...frames.map((frame) => (/^\d/.test(frame) ? frame.slice(0, 2) : frame))];
   const body = rows.map((row) => {
     const [locale, deck] = row.split("/") as [string, string];
-    return [locale, deck, ...frames.map((frame) => cell(locale, deck, frame)), cell(locale, deck, "preview")];
+    return [locale, deck, ...frames.map((frame) => cell(locale, deck, frame))];
   });
   const widths = header.map((_, column) => Math.max(...[header, ...body].map((line) => (line[column] ?? "").length)));
   const format = (line: readonly string[]) =>
     `  ${line.map((value, column) => (column < 2 ? value.padEnd(widths[column] ?? 0) : value.padStart(widths[column] ?? 0))).join("  ")}`.trimEnd();
-  return [
-    "Fit: each headline's size as a share of its full size (the header's too), and the size the preview's captions share:",
-    format(header),
-    ...body.map(format),
-  ].join("\n");
+  return ["Fit: each headline's size as a share of its full size (the header's too):", format(header), ...body.map(format)].join("\n");
 }
 
 /**

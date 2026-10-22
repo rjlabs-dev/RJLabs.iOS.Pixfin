@@ -8,13 +8,5 @@
     "05_NoStreaks": "1日休んでも\n**何も失わない**",
     "06_Glance": "あなたの魚が\n**いつもそばに**",
     "07_Facts": "本物の生き物\n**本物の豆知識**"
-  },
-  "preview": {
-    "walked": "たくさん歩いたら",
-    "grewUp": "**立派に育った**",
-    "newStage": "**数日ごとに**\n新しいステージへ",
-    "goalMet": "今日の目標達成\n**相棒も大喜び**",
-    "creatures": "育てられる生き物\n**全32種**",
-    "companion": { "app": "Onboarding", "key": "Onboarding.Concept.Tank.Headline" }
   }
 }

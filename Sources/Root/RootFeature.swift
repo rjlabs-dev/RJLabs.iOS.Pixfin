@@ -177,10 +177,7 @@ public struct RootView: View {
             // extension process and the watch a separate device. Same shape as every
             // other screenshot override in the codebase - a DEBUG check at the exact
             // render site.
-            if let water = AppLaunch.waterTake() {
-                // A journey's live water alone, for the App Store search asset's open water.
-                WaterTakeView(water: water.water, portrait: water.portrait)
-            } else if let water = screenshotWater {
+            if let water = screenshotWater {
                 // The water behind one App Store screenshot, alone, for the
                 // studio to draw that screenshot over.
                 WaterShowcaseView(water: AppLaunch.screenshotWater(water))
@@ -206,22 +203,12 @@ public struct RootView: View {
         // scene. Reading `store.appearanceMode` here re-evaluates this on any
         // change written from Settings.
         .preferredColorScheme(preferredColorScheme)
-        #if DEBUG
-        // A take recorded in slow motion (`TimeScale`) slows the window's UIKit and
-        // Core Animation: pushes, presentations. Only the window, though: SwiftUI's
-        // animations are slowed on the screens a take shows, never from up here,
-        // where a transaction modifier above the tab view would take them away.
-        .timeScaledWindow()
-        // A take for the App Store preview opens on the clap, over everything, so the
-        // recorder can time the marks the app writes against the video.
-        .takeClap()
-        #endif
     }
 
     #if DEBUG
     /// The watch page the App Store watch deck asked for, if any. Presence of a
     /// parseable value is what arms the showcase - there is no separate Bool
-    /// flag, the same shape the video capture's `videoShot` uses.
+    /// flag.
     private var watchShowcasePage: WatchShowcaseView.Page? {
         UITestLaunchValue.screenshotWatchPage.stringValue.flatMap(WatchShowcaseView.Page.init(rawValue:))
     }

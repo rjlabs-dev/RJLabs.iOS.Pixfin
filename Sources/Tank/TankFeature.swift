@@ -1911,15 +1911,10 @@ extension TankFeature {
         // and the clock is not worth reading on every action to find that out.
         guard walk.day == DayKey(now) else { return .none }
         #if DEBUG
-        // Marketing capture. A screenshot freezes the creature in its hero pose, and a video
-        // take is timed to the second - and both read the curated week, whose today is over
-        // its goal, so the loop would land in the frame or at the top of the take. Left
-        // uncheered rather than marked, so nothing is recorded. The one take made to film the
-        // cheer walks its own goal on camera (`VideoShot.cheersDailyWalk`).
+        // Marketing capture. A screenshot freezes the creature in its hero pose and reads the
+        // curated week, whose today is over its goal, so the loop would land in the frame. Left
+        // uncheered rather than marked, so nothing is recorded.
         if UITestLaunchArgument.screenshotPose.isEnabled { return .none }
-        if UITestLaunchValue.videoShot.stringValue != nil, VideoShot.launched?.cheersDailyWalk != true {
-            return .none
-        }
         #endif
         state.$dailyWalkCheeredDay.withLock { $0 = walk.day.compactValue }
         return .merge(
@@ -3587,17 +3582,6 @@ public struct TankView: View {
         .onAppear { store.send(.sceneVisibilityChanged(true)) }
         .onDisappear { store.send(.sceneVisibilityChanged(false)) }
         .onLoad { store.send(.onLoad) }
-        #if DEBUG
-        // A take recorded in slow motion (`TimeScale`) slows the bar's travel, the
-        // completion header's spring and the aura's entrance with everything else.
-        // Here rather than above the tab view, where it would stop them animating.
-        .timeScaledAnimations()
-        // A take for the App Store preview is cut on the day's goal being cheered,
-        // which is when the cheered day is written: in the turn that starts the loop.
-        .onChange(of: store.dailyWalkCheeredDay) { _, _ in
-            TakeMarks.record(.cheer)
-        }
-        #endif
     }
 }
 
@@ -3959,19 +3943,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         // dark at the bottom on EVERY journey, so the bottom bars stay white
         // (their default) - a single scene-wide color can't serve both ends.
         .sceneOverlayBackdrop(journeyID: tank.journeyID)
-        #if DEBUG
-        // A take whose headline goes where this row is draws it nowhere, keeping its place so
-        // the creature stays where it always is (`UITestLaunchValue.videoNoTopRow`).
-        .opacity(Self.hidesTopRowForTake ? 0 : 1)
-        #endif
     }
-
-    #if DEBUG
-    /// Computed: the view is generic, which allows no static stored property.
-    private static var hidesTopRowForTake: Bool {
-        UITestLaunchValue.videoNoTopRow.isOn && UITestLaunchArgument.uiTestRun.isEnabled
-    }
-    #endif
 
     /// The resubscribe banner, while a subscription that will not renew is still running.
     @ViewBuilder
@@ -4213,10 +4185,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // Set here rather than inside the bar, which lives in SharedUI because
             // onboarding's meet page draws it too - that copy is not the tank's.
             .accessibilityIdentifier(AccessibilityID.Tank.stepsBar)
-            #if DEBUG
-            // Where the social reel cuts its close-up of the bar from.
-            .takeFrameMark(.stepsBar)
-            #endif
             // Directly under the bar it explains, inside the same glass panel -
             // the pinned `0 / N` is the thing that needs the sentence, so the
             // sentence belongs against it rather than somewhere else on screen.
@@ -4232,7 +4200,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 // lands, rather than yesterday's numbers as today's.
                 DailyWalkView(
                     walk: walk,
-                    projection: dailyWalkProjection,
+                    projection: store.dailyWalkProjection,
                     creatureName: tank.companionName,
                     now: now,
                     backdropIsBright: backdropIsBright
@@ -4247,19 +4215,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
         // `.contentShape`; falls back to an opaque fill under Reduce
         // Transparency / in snapshots via the SharedUI helper.
         .glassSurface(in: RoundedRectangle(cornerRadius: 20, style: .continuous), clear: true)
-        #if DEBUG
-        // Where the social reel cuts its close-up of this panel from.
-        .takeFrameMark(.stepsPanel)
-        #endif
-    }
-
-    /// The line under today's walk, which a take whose goal it would date with a weekday leaves
-    /// out (`UITestLaunchValue.videoNoProjection`, DEBUG).
-    private var dailyWalkProjection: DailyWalkProjection? {
-        #if DEBUG
-        if UITestLaunchValue.videoNoProjection.isOn, UITestLaunchArgument.uiTestRun.isEnabled { return nil }
-        #endif
-        return store.dailyWalkProjection
     }
 
 }
@@ -4295,10 +4250,6 @@ struct CompletedTankContent: View {
             // completed screen keeps it at scene center (≈ the completed band's
             // center, since the top / bottom chrome are roughly balanced).
             store.send(.simulation(.bandCenterChanged(nil)))
-            #if DEBUG
-            // A take for the App Store preview cuts to "Tank complete!" here.
-            TakeMarks.record(.complete)
-            #endif
         }
     }
 }
@@ -4422,11 +4373,6 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 header
             }
             .sceneOverlayBackdrop(journeyID: tank.journeyID)
-            #if DEBUG
-            // A take whose headline goes where this chrome is draws it nowhere, keeping its place
-            // (`UITestLaunchValue.videoNoTopRow`), as the active screen does with its top row.
-            .opacity(UITestLaunchValue.videoNoTopRow.isOn && UITestLaunchArgument.uiTestRun.isEnabled ? 0 : 1)
-            #endif
             Spacer(minLength: 8)
             // Above the stats and the "Start a new tank" button, leaving the celebration's header
             // to itself: starting the next tank is what a subscription that runs out would stop.
@@ -4440,11 +4386,6 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 statsGrid
                 actions
             }
-            #if DEBUG
-            // A take that ends on the grown creature alone draws these nowhere, keeping their place
-            // (`UITestLaunchValue.videoNoCompletionFooter`).
-            .opacity(UITestLaunchValue.videoNoCompletionFooter.isOn && UITestLaunchArgument.uiTestRun.isEnabled ? 0 : 1)
-            #endif
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)

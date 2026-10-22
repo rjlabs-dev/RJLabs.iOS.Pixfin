@@ -156,21 +156,11 @@ final class TankParticleScene: SKScene {
         backgroundColor = .clear
         physicsWorld.gravity = .zero
         applyClip(on: view)
-        #if DEBUG
-        // A take recorded in slow motion (`TimeScale`): the storm's falling drops are actions.
-        // The far-plane's drift and the emitters slow on their own.
-        speed = CGFloat(1 / TimeScale.factor)
-        #endif
     }
 
     override func update(_ currentTime: TimeInterval) {
         if startTime == nil { startTime = currentTime }
-        #if DEBUG
-        // Slowed time in a slow-motion take (`TimeScale`), so the drift keeps step.
-        let elapsed = (currentTime - (startTime ?? currentTime)) / TimeScale.factor
-        #else
         let elapsed = currentTime - (startTime ?? currentTime)
-        #endif
         // Defensive resize: keep the scene's coordinate space synced to the
         // view's bounds. SwiftUI's `SpriteView` doesn't reliably propagate
         // bounds changes into the scene's `size` even with `.resizeFill`, so

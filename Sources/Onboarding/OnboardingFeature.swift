@@ -773,9 +773,8 @@ public struct OnboardingFeature {
                 // After Health's probe rather than beside it, so the loader the return leads to
                 // reads the week - and decides whether to say so - from Health's freshest answer.
                 #if DEBUG
-                // A tour opened straight onto its plan page, which only the App Store preview's
-                // plan take does (`VideoShot.plan`, `UITestLaunchValue.onboardingPage`), has had
-                // no loader to read the week: read it now, as the loader would have, so the page
+                // A tour opened straight onto its plan page (`UITestLaunchValue.onboardingPage`)
+                // has had no loader to read the week: read it now, as the loader would have, so the page
                 // draws the week's plan rather than the answers'.
                 if case .onLoad = action, state.step == .plan, state.stepPace == nil, !state.isLoadingPace {
                     state.isLoadingPace = true

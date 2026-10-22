@@ -362,18 +362,3 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
     },
   },
 ];
-
-/**
- * The App Preview's captions, in the order the timeline shows them. Every locale's copy
- * file carries each one.
- */
-export const PREVIEW_CAPTIONS = [
-  "walked",
-  "grewUp",
-  "newStage",
-  "goalMet",
-  "creatures",
-  "companion",
-] as const;
-
-export type PreviewCaption = (typeof PREVIEW_CAPTIONS)[number];

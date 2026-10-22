@@ -402,10 +402,6 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     private static let walked = Mutex<[WalkedSteps]>([])
     private static let stepsRamp = Mutex<StepsRamp?>(nil)
     private static let curatedHistoryRequested = Mutex<Bool>(false)
-    #if DEBUG
-    /// How many times slower than real time the step climbs run (`slowDown(by:)`).
-    private static let timeScale = Mutex<Double>(1)
-    #endif
 
     /// A batch of steps the mock has walked, dated when it was written.
     ///
@@ -418,8 +414,8 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         let count: Int
     }
 
-    /// A climb of the step count on a fixed schedule, armed by a marketing-video seed so the steps
-    /// bar fills on camera. Scheduled against the clock rather than started by a stream, so an
+    /// A climb of the step count on a fixed schedule, armed by a UI-test seed so the steps
+    /// bar fills while a test watches. Scheduled against the clock rather than started by a stream, so an
     /// observer that is cancelled and re-armed mid-climb picks the count up where it should be.
     private struct StepsRamp: Sendable {
         let from: Int
@@ -498,27 +494,6 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         curatedHistoryRequested.withLock { $0 = true }
     }
 
-    #if DEBUG
-    /// Dev seed - runs every step climb `factor` times slower than real time, for a take
-    /// recorded in slow motion: its wait, its climb and the pace it reports the count at, so
-    /// the count reaches the steps bar as it would at real time, in slowed time. `AppLaunch`
-    /// calls it with the take's time scale, which this target cannot read for itself, before
-    /// any seed schedules a climb.
-    public static func slowDown(by factor: Double) {
-        timeScale.withLock { $0 = max(1, factor) }
-    }
-    #endif
-
-    /// `duration` as long as it lasts in a slow-motion take (`slowDown(by:)`), and itself
-    /// otherwise.
-    private static func slowed(_ duration: Duration) -> Duration {
-        #if DEBUG
-        duration * timeScale.withLock { $0 }
-        #else
-        duration
-        #endif
-    }
-
     /// Delivers `count` as a SINGLE update `delay` from now - the way a walk taken while the app
     /// was closed arrives: one observer tick carrying the whole cumulative total, not a climb.
     ///
@@ -530,7 +505,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         rampSteps(to: count, after: delay, over: .milliseconds(1))
     }
 
-    /// Marketing-video seed — schedules a climb from the stored count to `target`, starting `delay`
+    /// UI-test seed — schedules a climb from the stored count to `target`, starting `delay`
     /// from now and lasting `duration`. Every `stepUpdates` stream opened before it ends follows it.
     ///
     /// `target` is the whole of what will have been walked, every dated batch included.
@@ -540,8 +515,8 @@ public final class MockHealthKitService: HealthKitService, Sendable {
             $0 = StepsRamp(
                 from: before.reduce(0) { $0 + $1.count },
                 target: target,
-                start: .now + slowed(delay),
-                duration: slowed(duration),
+                start: .now + delay,
+                duration: duration,
                 walkedBefore: before
             )
         }
@@ -601,7 +576,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// exactly, mirroring the live impl's contract.
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
-        // App Store screenshot / marketing-video mode.
+        // App Store screenshot mode.
         if Self.usesCuratedHistory {
             return Self.curatedStepsSeries(from: from, to: to, calendar: calendar)
         }
@@ -649,7 +624,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         return counts
     }
 
-    /// Yields the steps walked since `startDate` once and finishes - unless a video seed scheduled
+    /// Yields the steps walked since `startDate` once and finishes - unless a seed scheduled
     /// a climb that has not ended yet, in which case the stream stays open and follows it. The
     /// walked steps move with the climb, so `cumulativeSteps`, today's walk and the Progress tab's
     /// reads agree with the bar mid-take.
@@ -661,10 +636,8 @@ public final class MockHealthKitService: HealthKitService, Sendable {
                 continuation.finish()
             }
         }
-        // Twenty updates a second: smooth enough for the count label, light on the reducer. As
-        // many in a second of slowed time when a take runs in slow motion, so the reducer is
-        // handed the same counts it would be at real time.
-        let interval = Self.slowed(.milliseconds(50))
+        // Twenty updates a second: smooth enough for the count label, light on the reducer.
+        let interval = Duration.milliseconds(50)
         return AsyncStream { continuation in
             continuation.yield(current)
             let climb = Task {
@@ -696,10 +669,8 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// The Progress frame was the only reader once. Today's walk on the tank is the second, and
     /// it reads the same weeks: without this a capture that seats a tank tens of thousands of
     /// steps in would put that whole count on *today* against a starter goal - "Today 34,420 /
-    /// 5,000" under the listing's lead creature - and the video takes would do the same on camera.
-    /// So the captures that draw a running tank read the history the Progress frame draws, and
-    /// today's walk reads as a real day of a real week - those whose seed walks no dated days of
-    /// its own (`setWalks(_:)`).
+    /// 5,000" under the listing's lead creature. So the captures that draw a running tank read the history the Progress frame draws, and
+    /// today's walk reads as a real day of a real week.
     ///
     /// Raw keys mirror `UITestLaunchArgument` and `UITestLaunchValue`; this target can't
     /// import `SharedUI`, so keep the strings in sync. 01_Walk's capture has no key here: its seed
@@ -710,21 +681,9 @@ public final class MockHealthKitService: HealthKitService, Sendable {
 
     /// The rule behind `usesCuratedHistory`, split out so it can be tested against a defaults suite
     /// of its own rather than the process's, and without asking for the history process-wide.
-    ///
-    /// Every video shot reads the curated week but two, whose seeds date weeks of their own
-    /// (`setWalks(_:)`): `steps-goal` (`VideoShot.stepsGoal`), whose walk meets today's goal on
-    /// camera where the curated week's today is over its goal from the start, and `plan`
-    /// (`VideoShot.plan`), whose week sets the plan the curated history starts from rather than
-    /// the one it has risen to.
     static func usesCuratedHistory(requested: Bool, defaults: UserDefaults) -> Bool {
-        requested
-            || defaults.bool(forKey: "uitest-screenshot-progress")
-            || defaults.string(forKey: "uitest-video-shot").map { !ownWeekVideoShots.contains($0) } == true
+        requested || defaults.bool(forKey: "uitest-screenshot-progress")
     }
-
-    /// The video shots whose seeds date a week of their own: `VideoShot` raw values, which this
-    /// target can't import.
-    private static let ownWeekVideoShots: Set<String> = ["steps-goal", "plan"]
 
     #if DEBUG
     /// What the curated history's week before today averages a day: 5,900, which sets today's
