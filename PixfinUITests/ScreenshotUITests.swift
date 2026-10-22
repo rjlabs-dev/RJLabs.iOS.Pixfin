@@ -167,7 +167,9 @@ final class ScreenshotUITests: PixfinUITestCase {
         openTab(AccessibilityID.Tab.gallery, label: "Gallery", fallbackIndex: 2, timeout: 15)
         XCTAssertTrue(element(AccessibilityID.Gallery.root).waitForExistence(timeout: 15),
                       "gallery never appeared")
-        let tiles = Dictionary(uniqueKeysWithValues: Self.collectTiles.enumerated().map {
+        // The iPad's first screen holds every biome, so it lifts four more tiles than a phone.
+        let lifted = Self.collectTiles + (UIDevice.current.userInterfaceIdiom == .pad ? Self.collectTilesPad : [])
+        let tiles = Dictionary(uniqueKeysWithValues: lifted.enumerated().map {
             ("tile\($0.offset + 1)", AccessibilityID.Gallery.cell($0.element))
         })
         // A folded iPhone Duo's short screen cuts the Amazon row off at its foot, so the grid is
@@ -202,6 +204,11 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// has nothing to its right, and the dolphin's and the stingray's have the grid's next row
     /// under them. The betta stays in the grid beside the guppy, which keeps the tie to frame 1.
     private static let collectTiles = ["river-dolphin", "river-stingray", "guppy"]
+
+    /// The four more tiles 03_Collect lifts on the iPad, whose first screen holds the whole grid
+    /// (`tile4` to `tile7`): one from each row the three leave still, at the Amazon row's end and
+    /// from the reef and Satoyama, each with room around it in the iPad's grid.
+    private static let collectTilesPad = ["poison-frog", "clownfish", "octopus", "genji-firefly"]
 
     /// 04_GrowUp - from hatchling to fully grown: **Bubbles grown up**, the first tank finished on
     /// Day 5 at 40,000 steps, and as a second screen the Progress tab's Your companion card, which

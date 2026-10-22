@@ -162,16 +162,18 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
         // and its 20 pt corners. Drawn pixel for pixel, which on the phone is about 1.4x.
         { regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 1 },
       ],
-      creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.92 },
+      // Moved up into the open water under the day line, still covering the betta in the tank:
+      // centred on it, the sprite sat low, with the empty water above it.
+      creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.92, offset: [0, -50] },
     },
     // On the iPad the panel runs the screen's whole width: at 0.95 of its pixels it spans 91% of
     // the canvas, as the phone's does. Bubbles is the sprite at its own pixels, 0.66 of the iPad
-    // canvas - narrower than the device, so it can't overhang both of its sides as on the phone.
-    // It is moved 149 pt toward its head instead, and swims out past the device's right edge
-    // while still covering the betta in the tank.
+    // canvas, centred on the betta in the tank, which sits in the middle of the screen. It is
+    // narrower than the device, so it stays inside it rather than overhanging both sides as on
+    // the phone; moved toward its head to swim out past one edge, it read as off centre.
     ipad: {
       cutouts: [{ regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 0.95 }],
-      creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.66, offset: [149, 0] },
+      creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.66 },
     },
     // On the folded iPhone Duo the content stops short of the tab bar down the right side, so the
     // panel is centred on the screen rather than over itself, a little larger and lower; the betta
@@ -220,10 +222,19 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
     // pixel, its card is taller than the room between "Amazon River" above it and "Tropical
     // Reef" below, so all three are drawn at 0.9 of their pixels (1.25x the tile), and the
     // stingray's moved down to sit between the two headers. The dolphin's moved left off the
-    // piranha's caption and the guppy's right, into the empty end of its row. Fitted to the
-    // en-US grid, as the phone's are.
+    // piranha's caption and the guppy's right, into the empty end of its row. The iPad's first
+    // screen holds every biome, so four more are lifted there, one from each row the three leave
+    // still: the poison frog at the Amazon row's end, the clownfish and the octopus from the
+    // reef, the firefly from Satoyama. Three cards over a grid that size read as a few stray
+    // tiles; seven read as the collection coming off the screen. The two at the screen's edges
+    // are moved in so they overhang the device by no more than the others overhang their tiles.
+    // Fitted to the en-US grid, as the phone's are.
     ipad: {
       cutouts: [
+        { regions: ["tile7"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [0, -4], rotate: -4 },
+        { regions: ["tile6"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [-3, 6], rotate: 3 },
+        { regions: ["tile5"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [2, 12], rotate: -2 },
+        { regions: ["tile4"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [-10, 2], rotate: 3 },
         { regions: ["tile3"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [8, -4], rotate: 4 },
         { regions: ["tile2"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [0, 12.75], rotate: -2 },
         { regions: ["tile1"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [-6.5, 0], rotate: 5 },
