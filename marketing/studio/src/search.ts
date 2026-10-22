@@ -39,8 +39,8 @@ export const SEARCH_SCREEN = { frame: "01_Walk", part: "search", deck: "iPhone" 
  * again whenever the plate changes.
  */
 export const SEARCH_SCREEN_CORNERS = [
-  [598.0, 119.4],
-  [900.2, 111.5],
-  [913.1, 752.2],
-  [612.9, 759.6],
+  [581.5, 93.5],
+  [944.6, 93.5],
+  [946.0, 876.9],
+  [581.5, 878.9],
 ] as const;
