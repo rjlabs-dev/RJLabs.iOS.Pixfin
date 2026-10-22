@@ -9,6 +9,10 @@
       "screenshot": [2064, 2752],
       "frame": "ipad"
     },
+    "iPhoneDuo": {
+      "screenshot": [1398, 2034],
+      "frame": "duo"
+    },
     "watch": {
       "screenshot": [422, 514],
       "frame": null

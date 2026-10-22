@@ -91,6 +91,9 @@ public struct GlanceShowcaseView: View {
             }
         }
         .ignoresSafeArea()
+        // No status bar: this screen exists to be cut from, and on a folded iPhone Duo the clock
+        // and its Wi-Fi ring stand down the right side, across the widget.
+        .statusBarHidden()
     }
 
     // MARK: - Widget

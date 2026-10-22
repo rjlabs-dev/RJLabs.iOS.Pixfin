@@ -44,7 +44,7 @@ export function loadDecks(): Deck[] {
     if (!Number.isInteger(width) || !Number.isInteger(height)) {
       throw new StudioError(`devices.json: ${name} needs a [width, height] screenshot size.`);
     }
-    if (deck.frame !== null && deck.frame !== "iphone" && deck.frame !== "ipad") {
+    if (deck.frame !== null && deck.frame !== "iphone" && deck.frame !== "ipad" && deck.frame !== "duo") {
       throw new StudioError(`devices.json: ${name} names an unknown frame "${String(deck.frame)}".`);
     }
     return { name, ...deck };

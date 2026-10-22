@@ -4,10 +4,10 @@ import XCTest
 
 /// App Store screenshot capture via fastlane `snapshot`: the device screens the studio in
 /// `marketing/studio` draws the App Store screenshots from. Run with `fastlane screenshots`,
-/// which drives this suite once per device per language - iPhone 18 Pro Max (6.9") and iPad
-/// Pro 13-inch (M5) (13"), across every localization in `fastlane/Snapfile`, with the
-/// simulators set to Dark - and files what it leaves behind into
-/// `fastlane/screenshots/<language>/{iPhone,iPad,watch}/`.
+/// which drives this suite once per device per language - iPhone 18 Pro Max (6.9"), iPad
+/// Pro 13-inch (M5) (13") and the iPhone Duo, folded, across every localization in
+/// `fastlane/Snapfile`, with the simulators set to Light - and files what it leaves behind into
+/// `fastlane/screenshots/<language>/{iPhone,iPad,iPhoneDuo,watch}/`.
 ///
 /// Each frame's test seats a deterministic state with a `screenshot*` launch flag (seeded
 /// app-side in `AppLaunch.seedScreenshotStateIfRequested`), navigates to its screen and calls
@@ -167,14 +167,18 @@ final class ScreenshotUITests: PixfinUITestCase {
         openTab(AccessibilityID.Tab.gallery, label: "Gallery", fallbackIndex: 2, timeout: 15)
         XCTAssertTrue(element(AccessibilityID.Gallery.root).waitForExistence(timeout: 15),
                       "gallery never appeared")
-        MainActor.assumeIsolated { snapshot("03_Collect") }
         let tiles = Dictionary(uniqueKeysWithValues: Self.collectTiles.enumerated().map {
             ("tile\($0.offset + 1)", AccessibilityID.Gallery.cell($0.element))
         })
+        // A folded iPhone Duo's short screen cuts the Amazon row off at its foot, so the grid is
+        // lifted just far enough to show it whole. Every other device shows it whole already.
+        liftWhole(Array(tiles.values))
+        MainActor.assumeIsolated { snapshot("03_Collect") }
         let frames = recordRegions(of: "03_Collect", tiles)
         // A phone's tab bar floats over the bottom of the content, an iPad's sits across the top
-        // above it, so only a bar in the lower half covers anything.
-        let tabBar = frames.tabBar ?? .zero
+        // above it, so only a bar in the lower half covers anything. A folded iPhone Duo's stands
+        // upright down the right side, beside the content rather than over the bottom of it.
+        let tabBar = Self.acrossTheScreen(frames.tabBar) ?? .zero
         let visibleBottom = tabBar.midY > app.frame.midY ? tabBar.minY : app.frame.maxY
         for (key, id) in tiles.sorted(by: { $0.key < $1.key }) {
             guard let tile = frames.elements[id] else { continue }
@@ -489,6 +493,29 @@ final class ScreenshotUITests: PixfinUITestCase {
         return found
     }
 
+    /// Scrolls the content up just far enough that every element in `ids` ends whole above a tab
+    /// bar running across the foot of the screen, or the screen's own foot - and not at all when
+    /// they already do. For a frame whose first screen is the point, on a screen too short for it.
+    private func liftWhole(_ ids: [String]) {
+        let margin: CGFloat = 16
+        let found = framesOnScreen(of: Set(ids))
+        let tabBar = Self.acrossTheScreen(found.tabBar) ?? .zero
+        let bottom = tabBar.midY > app.frame.midY ? tabBar.minY : app.frame.maxY
+        let lowest = ids.compactMap { found.elements[$0]?.maxY }.max() ?? 0
+        guard lowest > bottom else { return }
+        let rise = lowest - bottom + margin
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+        let end = start.withOffset(CGVector(dx: 0, dy: -rise))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+    }
+
+    /// A tab bar that runs across the screen, which is the only kind that covers a band of it top
+    /// to bottom: nil for one standing upright, as a folded iPhone Duo's does down its right side.
+    private static func acrossTheScreen(_ tabBar: CGRect?) -> CGRect? {
+        guard let tabBar, tabBar.width > tabBar.height else { return nil }
+        return tabBar
+    }
+
     /// Scrolls until the element carrying `id` is whole on screen: below the navigation bar, and
     /// above a phone's tab bar, which floats over the bottom of the content - an iPad's sits across
     /// the top. For a second screen whose zoom-out is that element, which has to be cut whole and
@@ -508,7 +535,7 @@ final class ScreenshotUITests: PixfinUITestCase {
                 return
             }
             let screen = app.frame
-            let tabBar = found.tabBar ?? .zero
+            let tabBar = Self.acrossTheScreen(found.tabBar) ?? .zero
             let top = max(found.navigationBar?.maxY ?? 0, tabBar.midY < screen.midY ? tabBar.maxY : 0) + margin
             let bottom = (tabBar.midY > screen.midY ? tabBar.minY : screen.maxY) - margin
             if frame.minY >= top && frame.maxY <= bottom { return }

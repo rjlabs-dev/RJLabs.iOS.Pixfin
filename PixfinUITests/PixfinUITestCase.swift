@@ -225,6 +225,13 @@ class PixfinUITestCase: XCTestCase {
             return
         }
         if let fallbackIndex {
+            // A folded iPhone Duo's tab bar is no `tabBar` to XCUITest: it stands down the right
+            // side in a toolbar, its buttons a column with no ids. Reached by its place in that
+            // column, as a phone's is by its place in the bar.
+            if !app.tabBars.firstMatch.waitForExistence(timeout: 2), let upright = uprightTab(at: fallbackIndex, timeout: timeout) {
+                upright.tap()
+                return
+            }
             let byIndex = app.tabBars.buttons.element(boundBy: fallbackIndex)
             XCTAssertTrue(byIndex.waitForExistence(timeout: timeout),
                           "tab '\(id)' not found at index \(fallbackIndex)", file: file, line: line)
@@ -235,6 +242,25 @@ class PixfinUITestCase: XCTestCase {
         XCTAssertTrue(byLabel.waitForExistence(timeout: timeout),
                       "tab '\(id)' / '\(label)' not found", file: file, line: line)
         byLabel.tap()
+    }
+
+    /// The app's tabs: Tank, Progress, Gallery and Settings. A column of fewer toolbar buttons is no tab bar.
+    private static let tabCount = 4
+
+    /// The tab at `index` in a tab bar standing upright in a toolbar - a folded iPhone Duo's - by
+    /// its place down the column: the toolbar buttons sharing one column, top to bottom. Nil when
+    /// no toolbar holds such a column within `timeout`.
+    private func uprightTab(at index: Int, timeout: TimeInterval) -> XCUIElement? {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            let buttons = app.toolbars.buttons.allElementsBoundByIndex.filter { $0.exists && !$0.frame.isEmpty }
+            let columns = Dictionary(grouping: buttons) { Int($0.frame.minX.rounded()) }
+            if let column = columns.values.filter({ $0.count >= Self.tabCount && $0.count > index }).max(by: { $0.count < $1.count }) {
+                return column.sorted { $0.frame.minY < $1.frame.minY }[index]
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        } while Date() < deadline
+        return nil
     }
 
     /// Taps the leading navigation-bar button — the system back chevron on a pushed screen —

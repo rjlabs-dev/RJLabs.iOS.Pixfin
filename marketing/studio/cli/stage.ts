@@ -411,11 +411,19 @@ export function stageWeb(options: WebShotsInput & { readonly dir: string }): Web
  * What a design asks for that no capture can make right: a piece drawn larger than its own
  * pixels, or creature art the app doesn't have. `npm run check` reports these too.
  */
+/**
+ * The most a folded iPhone Duo's piece may be enlarged past its own pixels. Its screen is short,
+ * so a piece drawn pixel for pixel reads small beside the frame; the store shows the screenshot
+ * far smaller than its 1398 px, where 1.12 is no softer than 1.
+ */
+const DUO_PIECE_CEILING = 1.12;
+
 export function designProblems(design: ScreenshotDesign): string[] {
   const problems: string[] = [];
   const layouts: [string, FrameLayout | undefined][] = [
     ["iphone", design.iphone],
     ["ipad", design.ipad],
+    ["duo", design.duo],
   ];
   for (const [device, layout] of layouts) {
     if (layout === undefined) continue;
@@ -423,8 +431,9 @@ export function designProblems(design: ScreenshotDesign): string[] {
       const source = cutout.part === undefined ? "" : ` of the ${cutout.part} part`;
       const which = `${device} cutout ${index + 1} (${cutout.regions.join(" + ")}${source})`;
       if (cutout.regions.length === 0) problems.push(`${which} names no region`);
-      if (!(cutout.scale > 0 && cutout.scale <= 1)) {
-        problems.push(`${which} is drawn at ${cutout.scale} of its own pixels; a zoom-out is at most pixel for pixel`);
+      const ceiling = device === "duo" ? DUO_PIECE_CEILING : 1;
+      if (!(cutout.scale > 0 && cutout.scale <= ceiling)) {
+        problems.push(`${which} is drawn at ${cutout.scale} of its own pixels; a zoom-out is at most ${ceiling === 1 ? "pixel for pixel" : `${ceiling} of them`}`);
       }
       if (!(cutout.cornerRadius >= 0)) problems.push(`${which} has a negative corner radius`);
       const grow = cutout.grow === undefined ? [] : typeof cutout.grow === "number" ? [cutout.grow] : cutout.grow;

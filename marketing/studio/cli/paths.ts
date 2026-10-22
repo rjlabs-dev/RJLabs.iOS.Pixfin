@@ -11,8 +11,7 @@ export const CAPTURES = path.join(REPO, "fastlane", "screenshots");
 /**
  * The backdrop behind every screenshot of a deck, <deck>.png at exactly the deck's store size:
  * a sunlit reef painted for the set, in place of the app's own water. Tracked, since it is made
- * by hand (generated, upscaled, then resized to the deck's size) and nothing regenerates it. A
- * deck the studio has no frame for yet may have one waiting (iPhoneDuo.png).
+ * by hand (generated, upscaled, then resized to the deck's size) and nothing regenerates it.
  */
 export const BACKGROUNDS = path.join(STUDIO, "backgrounds");
 /** The Snapfile, which owns the locales and the simulators. */

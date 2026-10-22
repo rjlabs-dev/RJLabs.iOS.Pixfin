@@ -36,10 +36,14 @@
 # from the **iPad** pass, where a 2x capture makes the crop exact in both origin and size with no
 # resampling; the iPhone's copy is discarded.
 #
+# **The iPhone Duo is captured folded**, at 1398 x 2034 (466 x 678 pt at 3x), one of the two sizes
+# App Store Connect takes for its slot. Erased, the simulator boots folded, and XCUITest records the
+# outer screen; the open screen (2007 x 2853) captures black there, and simctl can't unfold it.
+#
 # Every name here must resolve to exactly ONE installed simulator (as both do today), so nothing
 # that finds them by name is ambiguous. Verify
 # with:
-#   xcrun simctl list devices available | grep -E 'iPhone 18 Pro Max|iPad Pro 13-inch \(M5\)'
+#   xcrun simctl list devices available | grep -E 'iPhone 18 Pro Max|iPad Pro 13-inch \(M5\)|iPhone Duo'
 # No ios_version is set, and none is needed: snapshot resolves a name to the newest runtime that
 # has it, which is how both land on iOS 27.0. If a later runtime ever adds a second copy of
 # either, delete the stale one (`xcrun simctl delete <UDID>`) rather than letting two tools pick
@@ -57,10 +61,11 @@
 devices([
   "iPhone 18 Pro Max",     # 6.9" - required iPhone display
   "iPad Pro 13-inch (M5)", # 13"  - required iPad display
+  "iPhone Duo",            # its own App Store slot, captured folded (below)
 ])
 # All nine shipped localizations. snapshot runs the whole suite once per (device, language), so
-# this is 9 x 2 x 8 = 144 captures from 18 xcodebuild passes, landing as 135 files (7 iPhone +
-# 7 iPad + 1 watch per language, the iPhone's watch copy being discarded), plus three frames'
+# this is 9 x 3 x 8 = 216 captures from 27 xcodebuild passes, landing as 198 files (7 iPhone +
+# 7 iPad + 7 Duo + 1 watch per language, the two phones' watch copies being discarded), plus three frames'
 # second screens in each deck and language, each frame's regions, and the water, once a device -
 # and note number_of_retries(0) below means one failure ends the lane. Frames already collected
 # stay on disk, but organize_screenshots! only runs after capture_screenshots returns, so a lane

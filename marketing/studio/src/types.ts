@@ -18,7 +18,7 @@ export type TextRun = {
 export type TextLine = readonly TextRun[];
 
 /** The device frame a deck draws its captures in. */
-export type DeviceFrameKind = "iphone" | "ipad";
+export type DeviceFrameKind = "iphone" | "ipad" | "duo";
 
 /** A width and a height in pixels. */
 export type PixelSize = readonly [number, number];

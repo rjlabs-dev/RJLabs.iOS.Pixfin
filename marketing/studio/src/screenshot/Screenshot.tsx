@@ -18,6 +18,9 @@ import { Breakout, type CaptureToCanvas, Cutout } from "./Lifted";
  * headlines read alike side by side, where the phone's share of the wider canvas would set it
  * half as large again: 5.6% of the height against the phone's 5.2%, a little larger, since the
  * iPad's screen draws everything in it smaller.
+ *
+ * The folded iPhone Duo is drawn at the width that gives the same 1.39 too, from the same 0.2, and
+ * its headline is the phone's against the height: 5.2% of it, which is 0.075 of the Duo's width.
  */
 type Layout = {
   /** The headline's type size and widest line, as shares of the canvas width. */
@@ -31,6 +34,7 @@ type Layout = {
 const LAYOUTS: Record<DeviceFrameKind, Layout> = {
   iphone: { fontSize: 0.112, textWidth: 0.9, deviceWidth: 0.8, deviceTop: 0.2 },
   ipad: { fontSize: 0.075, textWidth: 0.86, deviceWidth: 0.78, deviceTop: 0.2 },
+  duo: { fontSize: 0.075, textWidth: 0.9, deviceWidth: 0.774, deviceTop: 0.2 },
 };
 
 /**

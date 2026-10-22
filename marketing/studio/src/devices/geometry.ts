@@ -12,9 +12,28 @@ export const IPHONE_SCREEN = { left: 52, top: 46, width: 918, height: 1990, corn
 export const IPAD = { width: 770, height: 1000 };
 export const IPAD_SCREEN = { left: 0.04, top: 0.028, width: 0.92, height: 0.944 };
 
+/**
+ * The folded iPhone Duo's body, drawn in code: its outer screen, 466 x 678 pt, inside an even bezel,
+ * in body units. The screen's corners are tight on the hinge side, the left, and round on the
+ * other, 8 and 59 pt as the simulator draws them; the front camera sits at the top of the right
+ * side's column, over the clock the status cluster stands under it.
+ */
+export const DUO = { width: 1000, height: 1423 };
+export const DUO_POINT = 930 / 466;
+export const DUO_SCREEN = {
+  left: 35,
+  top: 35,
+  width: 930,
+  height: 1353,
+  hingeRadius: 8 * DUO_POINT,
+  outerRadius: 59 * DUO_POINT,
+  camera: { x: 411 * DUO_POINT, y: 38 * DUO_POINT, diameter: 22 * DUO_POINT },
+};
+
+const BODIES = { iphone: IPHONE, ipad: IPAD, duo: DUO } as const;
+
 /** A frame's height for a given width. */
-export const frameHeight = (kind: DeviceFrameKind, width: number) =>
-  kind === "iphone" ? (width * IPHONE.height) / IPHONE.width : (width * IPAD.height) / IPAD.width;
+export const frameHeight = (kind: DeviceFrameKind, width: number) => (width * BODIES[kind].height) / BODIES[kind].width;
 
 /** The screen opening inside a frame of the given width, from the frame's top left. */
 export function screenOpening(kind: DeviceFrameKind, width: number) {
@@ -25,6 +44,14 @@ export function screenOpening(kind: DeviceFrameKind, width: number) {
       top: (IPHONE_SCREEN.top / IPHONE.height) * height,
       width: (IPHONE_SCREEN.width / IPHONE.width) * width,
       height: (IPHONE_SCREEN.height / IPHONE.height) * height,
+    };
+  }
+  if (kind === "duo") {
+    return {
+      left: (DUO_SCREEN.left / DUO.width) * width,
+      top: (DUO_SCREEN.top / DUO.height) * height,
+      width: (DUO_SCREEN.width / DUO.width) * width,
+      height: (DUO_SCREEN.height / DUO.height) * height,
     };
   }
   return {

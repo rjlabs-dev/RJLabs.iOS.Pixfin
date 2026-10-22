@@ -26,7 +26,7 @@ export type Cutout = {
   readonly cornerRadius: number;
   /**
    * Its size as a share of its capture's own pixels: 1 draws it pixel for pixel, the sharpest it
-   * can be, and larger is refused. The phone draws the screen smaller than that, so even a piece
+   * can be, and larger is refused, but on the folded iPhone Duo up to 1.12. The phone draws the screen smaller than that, so even a piece
    * drawn at 1 is enlarged against the phone.
    */
   readonly scale: number;
@@ -138,6 +138,11 @@ export type ScreenshotDesign = {
    */
   readonly ipad?: FrameLayout;
   /**
+   * How it's drawn in the folded iPhone Duo's: its regions are the Duo's own, and its tab bar
+   * stands down the right side. The iPhone's layout until it has its own.
+   */
+  readonly duo?: FrameLayout;
+  /**
    * A capture drawn in this frame's place until the suite captures the frame itself.
    * The frame's own capture wins whenever it is on disk.
    */
@@ -145,8 +150,8 @@ export type ScreenshotDesign = {
 };
 
 /** The layout a design draws in a device frame. */
-export const layoutFor = (design: ScreenshotDesign, device: "iphone" | "ipad"): FrameLayout =>
-  (device === "ipad" ? design.ipad : undefined) ?? design.iphone;
+export const layoutFor = (design: ScreenshotDesign, device: "iphone" | "ipad" | "duo"): FrameLayout =>
+  (device === "ipad" ? design.ipad : device === "duo" ? design.duo : undefined) ?? design.iphone;
 
 export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
   {
@@ -168,6 +173,13 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
       cutouts: [{ regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 0.95 }],
       creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.66, offset: [149, 0] },
     },
+    // On the folded iPhone Duo the content stops short of the tab bar down the right side, so the
+    // panel is centred on the screen rather than over itself, a little larger and lower; the betta
+    // goes up into the room the short top row leaves.
+    duo: {
+      cutouts: [{ regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 1.12, across: "screen", offset: [0, 40] }],
+      creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.92, offset: [0, -60] },
+    },
   },
   {
     frame: "02_Plan",
@@ -183,6 +195,9 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
     // moved 10 pt down, it grows between the tab's large title and that header and covers neither.
     ipad: {
       cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1, offset: [0, 10] }],
+    },
+    duo: {
+      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1.12, pin: "top", across: "screen", offset: [0, -24] }],
     },
   },
   {
@@ -234,6 +249,11 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
     ipad: {
       cutouts: [
         { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 41] },
+      ],
+    },
+    duo: {
+      cutouts: [
+        { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", across: "screen", offset: [0, 109] },
       ],
     },
   },
@@ -295,6 +315,24 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
           across: "screen",
           pin: "bottom",
           offset: [132, 179],
+          mask: { target: "GlanceShowcase", image: "watch-bezel", region: "watch" },
+        },
+      ],
+    },
+    // The folded iPhone Duo's screen is shorter, so its watch sits 66 pt higher than the
+    // phone's, its foot about 50 px clear of the canvas's.
+    duo: {
+      cutouts: [
+        { part: "glances", regions: ["widget"], cornerRadius: 24, scale: 1, over: ["name"], across: "screen", pin: "top" },
+        {
+          part: "glances",
+          regions: ["watch"],
+          cornerRadius: 0,
+          scale: 0.62,
+          over: ["dailyWalk"],
+          across: "screen",
+          pin: "bottom",
+          offset: [132, 113],
           mask: { target: "GlanceShowcase", image: "watch-bezel", region: "watch" },
         },
       ],

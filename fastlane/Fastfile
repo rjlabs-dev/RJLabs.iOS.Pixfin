@@ -44,10 +44,13 @@ BUILD_NUMBER_XCCONFIG = "App/Configs/Shared.xcconfig"
 # iPhone 18 Pro Max is 1320 × 2868 px over a 440 × 956 pt screen (3×), iPad Pro
 # 13-inch (M5) is 2064 × 2752 over 1032 × 1376 (2×). Both screens are identical in
 # size and scale to the iPhone 16 Pro Max and M4 iPad they replaced on the move to
-# Xcode 27, so the watch crop and the store sizes carried over untouched.
+# Xcode 27, so the watch crop and the store sizes carried over untouched. The iPhone Duo is
+# captured folded, 1398 × 2034 px over its 466 × 678 pt outer screen (3×): it boots folded, and
+# its open screen captures black.
 SCREENSHOT_DEVICES = {
-  "iPhone 18 Pro Max"     => { folder: "iPhone", scale: 3 },
-  "iPad Pro 13-inch (M5)" => { folder: "iPad",   scale: 2 },
+  "iPhone 18 Pro Max"     => { folder: "iPhone",    scale: 3 },
+  "iPad Pro 13-inch (M5)" => { folder: "iPad",      scale: 2 },
+  "iPhone Duo"            => { folder: "iPhoneDuo", scale: 3 },
 }.freeze
 
 # The suite `capture_screenshots` runs, and the source the lane's `test:` selector
@@ -328,13 +331,13 @@ platform :ios do
     #   1. capture the stills: snapshot runs ScreenshotUITests once per device per language, and
     #      organize_screenshots! files each frame into its deck with its regions, its second screens
     #      and the water behind it (fastlane/screenshots/<locale>/<deck>/, fastlane/water/<deck>/);
-    #   2. render them through the studio into marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png:
+    #   2. render them through the studio into marketing/screenshots/<locale>/{iPhone,iPad,iPhoneDuo,watch}/NN_Name.png:
     #      the set `fastlane metadata` uploads. With 01_Walk, the creative assets into
     #      marketing/creative/<locale>/: the search asset (Lucky's tank in the park photograph's
     #      phone) and the product page header (three reef creatures over the reef backdrop), both
     #      stills over plates in marketing/studio/backgrounds/.
     #
-    #   fastlane screenshots                                    # everything: every frame, both devices, every language
+    #   fastlane screenshots                                    # everything: every frame, every device, every language
     #   fastlane screenshots lang:en-US                         # one language, end to end
     #   fastlane screenshots test:02 lang:en-US device:iPhone   # one frame captured and rendered
     #   fastlane screenshots skip_capture:true lang:en-US       # render from what is on disk
@@ -357,7 +360,7 @@ platform :ios do
     # **A narrowed re-run is safe for what is already on disk.** snapshot's
     # clear_previous_screenshots globs `<output>/*/*.png` - exactly one level deep - while
     # organize_screenshots! has already moved every frame two levels down into
-    # `<language>/{iPhone,iPad,watch}/`, so a narrowed run overwrites only what it re-captures, and
+    # `<language>/{iPhone,iPad,iPhoneDuo,watch}/`, so a narrowed run overwrites only what it re-captures, and
     # the studio prunes from the decks it renders only the frames no capture produces any more. The
     # same one-level glob means snapshot can never remove a frame the suite stopped capturing, so
     # organize_screenshots! does that itself, by the whole suite rather than by this run's
@@ -497,7 +500,12 @@ platform :ios do
                             "--out", File.join(root, STORE_SCREENSHOTS_DIR),
                             "--creative-out", File.join(root, STORE_CREATIVE_DIR)]
         unless selection.nil? && group_search && group_header
-          queries = frames.map { |frame| WATCH_FRAMES[frame] || frame }
+          # A watch frame only by its watch-deck name, and only when the run makes the watch deck:
+          # without the iPad there is none, and the studio refuses a frame it has nothing for.
+          queries = frames.filter_map do |frame|
+            next frame unless WATCH_FRAMES.key?(frame)
+            WATCH_FRAMES[frame] if decks.include?("watch")
+          end
           queries << "header" if group_header
           queries << "search" if group_search
           render_arguments += ["--frame", queries.join(",")]
@@ -652,7 +660,7 @@ platform :ios do
     # owns CURRENT_PROJECT_VERSION in that file; this only ever reads
     # MARKETING_VERSION, so the two never contend over it.
     #
-    #   fastlane metadata                          # every locale: text and all three decks
+    #   fastlane metadata                          # every locale: text and all four decks
     #   fastlane metadata lang:en-US               # one locale (do this first)
     #   fastlane metadata stage_only:true          # stage it all, say what deliver would upload, and stop
     #   fastlane metadata skip_screenshots:true    # copy only, the fast path: no screenshots
@@ -1010,7 +1018,7 @@ platform :ios do
     #
     # ONLY `lang:` IS FORWARDED to `screenshots`, and that is deliberate. `device:` and
     # `test:` narrow the capture and the render but cannot narrow the upload, and
-    # `metadata` requires all three decks present for every locale
+    # `metadata` requires all four decks present for every locale
     # it touches. A narrowed run would therefore either hard-error while staging or, worse,
     # upload a freshly made iPhone deck beside a stale iPad one that nothing in this chain
     # regenerated. Narrow with the individual lanes when that is what you want.
