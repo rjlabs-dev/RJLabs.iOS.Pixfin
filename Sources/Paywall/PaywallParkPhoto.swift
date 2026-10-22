@@ -23,9 +23,10 @@ import TankBackground
 /// The shape nearest the space is drawn, filling it and centred on the phone.
 ///
 /// **The park is in the reader's season** (`PaywallParkSeason`): autumn leaves in the autumn, snow
-/// in the winter, by the month and the hemisphere the reader's region is in. A season with no
-/// photographs of its own would borrow another's (`PaywallParkSeason.photographed`); every season has
-/// its own now, and summer's park is a beach.
+/// in the winter, by the month and the hemisphere the reader's region is in, and a park lit for
+/// Christmas at night from 5 December to 15 January. A season with no photographs of its own would
+/// borrow another's (`PaywallParkSeason.photographed`); every season has its own now, and summer's
+/// park is a beach.
 ///
 /// **Its foot fades into the page**, so the photograph ends in the page's own water rather than
 /// at a line, in either appearance.
@@ -130,11 +131,36 @@ enum PaywallParkSeason: String, CaseIterable, Sendable {
     case summer
     case autumn
     case winter
+    /// The Christmas park, from 5 December to 15 January, in place of whatever season it is.
+    case christmas
 
-    /// The season at `date` for a reader in `region`: by the meteorological seasons, whole months
-    /// - spring March to May, summer June to August, autumn September to November, winter December
-    /// to February - and turned half a year round south of the equator, where July is winter.
+    /// The season at `date` for a reader in `region`: Christmas through its window
+    /// (`isChristmas`), and the season of the year (`ofYear`) the rest of the time.
     static func current(
+        at date: Date,
+        calendar: Calendar = .current,
+        region: Locale.Region? = Locale.current.region
+    ) -> PaywallParkSeason {
+        isChristmas(date, calendar: calendar) ? .christmas : ofYear(at: date, calendar: calendar, region: region)
+    }
+
+    /// Whether `date` falls between 5 December and 15 January, both days included, in the
+    /// reader's own calendar. Everywhere, south of the equator too: a summer Christmas is still
+    /// drawn with snow and lights, on cards as much as here.
+    static func isChristmas(_ date: Date, calendar: Calendar = .current) -> Bool {
+        let parts = calendar.dateComponents([.month, .day], from: date)
+        switch (parts.month, parts.day) {
+        case (12, let day?): return day >= 5
+        case (1, let day?):  return day <= 15
+        default:             return false
+        }
+    }
+
+    /// The season of the year at `date` for a reader in `region`: by the meteorological seasons,
+    /// whole months - spring March to May, summer June to August, autumn September to November,
+    /// winter December to February - and turned half a year round south of the equator, where July
+    /// is winter.
+    static func ofYear(
         at date: Date,
         calendar: Calendar = .current,
         region: Locale.Region? = Locale.current.region
@@ -158,8 +184,9 @@ enum PaywallParkSeason: String, CaseIterable, Sendable {
         "PE", "PF", "PY", "SZ", "UY", "WS", "ZA", "ZM", "ZW",
     ]
 
-    /// The season whose photographs show this one: its own, now that every season has them. Kept
-    /// as the one place to point a season at another's, should a season's set ever be pulled.
+    /// The season whose photographs show this one: its own, now that every season and Christmas
+    /// have them. Kept as the one place to point a season at another's, should a set ever be
+    /// pulled.
     var photographed: PaywallParkSeason { self }
 }
 
@@ -187,22 +214,26 @@ struct PaywallParkPhoto: Equatable, Sendable {
     /// image the mask was keyed from.
     private var measurements: (size: CGSize, screen: CGRect) {
         switch (season, shape) {
-        case (.winter, .tall):       (CGSize(width: 1122, height: 1402), CGRect(x: 411, y: 265, width: 303, height: 667))
-        case (.winter, .square):     (CGSize(width: 1254, height: 1254), CGRect(x: 469, y: 184, width: 312, height: 678))
-        case (.winter, .wide):       (CGSize(width: 1672, height: 941), CGRect(x: 707, y: 154, width: 258, height: 551))
-        case (.winter, .ultrawide):  (CGSize(width: 2000, height: 667), CGRect(x: 924, y: 198, width: 145, height: 313))
-        case (.spring, .tall):       (CGSize(width: 1122, height: 1402), CGRect(x: 394, y: 253, width: 338, height: 713))
-        case (.spring, .square):     (CGSize(width: 1254, height: 1254), CGRect(x: 461, y: 214, width: 332, height: 716))
-        case (.spring, .wide):       (CGSize(width: 1672, height: 941), CGRect(x: 696, y: 106, width: 280, height: 596))
-        case (.spring, .ultrawide):  (CGSize(width: 2000, height: 667), CGRect(x: 923, y: 200, width: 147, height: 309))
-        case (.summer, .tall):       (CGSize(width: 1122, height: 1402), CGRect(x: 400, y: 265, width: 316, height: 670))
-        case (.summer, .square):     (CGSize(width: 1254, height: 1254), CGRect(x: 470, y: 217, width: 309, height: 659))
-        case (.summer, .wide):       (CGSize(width: 1672, height: 941), CGRect(x: 733, y: 181, width: 207, height: 444))
-        case (.summer, .ultrawide):  (CGSize(width: 2000, height: 667), CGRect(x: 936, y: 212, width: 130, height: 280))
-        case (.autumn, .tall):             (CGSize(width: 1122, height: 1402), CGRect(x: 376, y: 242, width: 371, height: 804))
-        case (.autumn, .square):           (CGSize(width: 1254, height: 1254), CGRect(x: 437, y: 184, width: 377, height: 816))
-        case (.autumn, .wide):             (CGSize(width: 1672, height: 941), CGRect(x: 680, y: 134, width: 312, height: 645))
-        case (.autumn, .ultrawide):        (CGSize(width: 2172, height: 724), CGRect(x: 990, y: 148, width: 197, height: 422))
+        case (.winter, .tall):           (CGSize(width: 1122, height: 1402), CGRect(x: 373, y: 203, width: 377, height: 813))
+        case (.winter, .square):         (CGSize(width: 1254, height: 1254), CGRect(x: 432, y: 163, width: 389, height: 845))
+        case (.winter, .wide):           (CGSize(width: 1672, height: 941), CGRect(x: 693, y: 175, width: 274, height: 593))
+        case (.winter, .ultrawide):      (CGSize(width: 2172, height: 724), CGRect(x: 997, y: 190, width: 176, height: 380))
+        case (.spring, .tall):           (CGSize(width: 1122, height: 1402), CGRect(x: 387, y: 310, width: 350, height: 765))
+        case (.spring, .square):         (CGSize(width: 1254, height: 1254), CGRect(x: 471, y: 214, width: 312, height: 681))
+        case (.spring, .wide):           (CGSize(width: 1672, height: 941), CGRect(x: 700, y: 180, width: 272, height: 582))
+        case (.spring, .ultrawide):      (CGSize(width: 2172, height: 724), CGRect(x: 1008, y: 213, width: 151, height: 343))
+        case (.summer, .tall):           (CGSize(width: 1122, height: 1402), CGRect(x: 374, y: 265, width: 374, height: 794))
+        case (.summer, .square):         (CGSize(width: 1254, height: 1254), CGRect(x: 451, y: 157, width: 350, height: 750))
+        case (.summer, .wide):           (CGSize(width: 1672, height: 941), CGRect(x: 671, y: 127, width: 325, height: 689))
+        case (.summer, .ultrawide):      (CGSize(width: 2172, height: 724), CGRect(x: 995, y: 147, width: 181, height: 398))
+        case (.autumn, .tall):           (CGSize(width: 1122, height: 1402), CGRect(x: 369, y: 245, width: 386, height: 855))
+        case (.autumn, .square):         (CGSize(width: 1254, height: 1254), CGRect(x: 450, y: 201, width: 354, height: 778))
+        case (.autumn, .wide):           (CGSize(width: 1672, height: 941), CGRect(x: 678, y: 137, width: 317, height: 670))
+        case (.autumn, .ultrawide):      (CGSize(width: 2172, height: 724), CGRect(x: 993, y: 183, width: 183, height: 395))
+        case (.christmas, .tall):        (CGSize(width: 1122, height: 1402), CGRect(x: 406, y: 288, width: 310, height: 684))
+        case (.christmas, .square):      (CGSize(width: 1254, height: 1254), CGRect(x: 462, y: 180, width: 331, height: 744))
+        case (.christmas, .wide):        (CGSize(width: 1672, height: 941), CGRect(x: 701, y: 154, width: 271, height: 586))
+        case (.christmas, .ultrawide):   (CGSize(width: 2172, height: 724), CGRect(x: 1011, y: 251, width: 153, height: 317))
         }
     }
 

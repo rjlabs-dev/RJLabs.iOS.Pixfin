@@ -199,23 +199,43 @@ struct PaywallPlansLayoutTests {
             .summer, .summer, .autumn, .autumn, .autumn, .winter,
         ]
         for (index, season) in expected.enumerated() {
-            #expect(PaywallParkSeason.current(at: Self.midMonth(index + 1), calendar: Self.utc, region: Locale.Region("LT")) == season)
+            #expect(PaywallParkSeason.ofYear(at: Self.midMonth(index + 1), calendar: Self.utc, region: Locale.Region("LT")) == season)
         }
         // A reader with no region is reckoned northern.
-        #expect(PaywallParkSeason.current(at: Self.midMonth(1), calendar: Self.utc, region: nil) == .winter)
+        #expect(PaywallParkSeason.ofYear(at: Self.midMonth(1), calendar: Self.utc, region: nil) == .winter)
     }
 
     @Test("south of the equator the seasons run half a year round")
     func southernSeasons() {
         let australia = Locale.Region("AU")
-        #expect(PaywallParkSeason.current(at: Self.midMonth(7), calendar: Self.utc, region: australia) == .winter)
-        #expect(PaywallParkSeason.current(at: Self.midMonth(1), calendar: Self.utc, region: australia) == .summer)
-        #expect(PaywallParkSeason.current(at: Self.midMonth(4), calendar: Self.utc, region: australia) == .autumn)
-        #expect(PaywallParkSeason.current(at: Self.midMonth(10), calendar: Self.utc, region: australia) == .spring)
-        #expect(PaywallParkSeason.current(at: Self.midMonth(12), calendar: Self.utc, region: Locale.Region("NZ")) == .summer)
+        #expect(PaywallParkSeason.ofYear(at: Self.midMonth(7), calendar: Self.utc, region: australia) == .winter)
+        #expect(PaywallParkSeason.ofYear(at: Self.midMonth(1), calendar: Self.utc, region: australia) == .summer)
+        #expect(PaywallParkSeason.ofYear(at: Self.midMonth(4), calendar: Self.utc, region: australia) == .autumn)
+        #expect(PaywallParkSeason.ofYear(at: Self.midMonth(10), calendar: Self.utc, region: australia) == .spring)
+        #expect(PaywallParkSeason.ofYear(at: Self.midMonth(12), calendar: Self.utc, region: Locale.Region("NZ")) == .summer)
     }
 
-    @Test("every season shows its own photographs")
+    /// A moment at noon UTC on `day` `month`, 2026.
+    private static func day(_ day: Int, of month: Int) -> Date {
+        Self.utc.date(from: DateComponents(year: 2026, month: month, day: day, hour: 12)) ?? .distantPast
+    }
+
+    @Test("Christmas runs from 5 December to 15 January, both days included, north and south")
+    func christmasWindow() {
+        for region in [Locale.Region("LT"), Locale.Region("AU"), nil] {
+            #expect(PaywallParkSeason.current(at: Self.day(4, of: 12), calendar: Self.utc, region: region) != .christmas)
+            #expect(PaywallParkSeason.current(at: Self.day(5, of: 12), calendar: Self.utc, region: region) == .christmas)
+            #expect(PaywallParkSeason.current(at: Self.day(31, of: 12), calendar: Self.utc, region: region) == .christmas)
+            #expect(PaywallParkSeason.current(at: Self.day(1, of: 1), calendar: Self.utc, region: region) == .christmas)
+            #expect(PaywallParkSeason.current(at: Self.day(15, of: 1), calendar: Self.utc, region: region) == .christmas)
+            #expect(PaywallParkSeason.current(at: Self.day(16, of: 1), calendar: Self.utc, region: region) != .christmas)
+        }
+        // Outside the window the season of the year shows.
+        #expect(PaywallParkSeason.current(at: Self.day(16, of: 1), calendar: Self.utc, region: Locale.Region("LT")) == .winter)
+        #expect(PaywallParkSeason.current(at: Self.day(4, of: 12), calendar: Self.utc, region: Locale.Region("AU")) == .summer)
+    }
+
+    @Test("every season shows its own photographs, Christmas included")
     func everySeasonShowsItsOwn() {
         for season in PaywallParkSeason.allCases {
             #expect(season.photographed == season)
