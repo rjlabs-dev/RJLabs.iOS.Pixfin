@@ -222,7 +222,7 @@ struct PaywallParkPhoto: Equatable, Sendable {
         case (.spring, .square):         (CGSize(width: 1254, height: 1254), CGRect(x: 471, y: 214, width: 312, height: 681))
         case (.spring, .wide):           (CGSize(width: 1672, height: 941), CGRect(x: 700, y: 180, width: 272, height: 582))
         case (.spring, .ultrawide):      (CGSize(width: 2172, height: 724), CGRect(x: 1008, y: 213, width: 151, height: 343))
-        case (.summer, .tall):           (CGSize(width: 1122, height: 1402), CGRect(x: 374, y: 265, width: 374, height: 794))
+        case (.summer, .tall):           (CGSize(width: 1122, height: 1402), CGRect(x: 375, y: 265, width: 372, height: 794))
         case (.summer, .square):         (CGSize(width: 1254, height: 1254), CGRect(x: 451, y: 157, width: 350, height: 750))
         case (.summer, .wide):           (CGSize(width: 1672, height: 941), CGRect(x: 671, y: 127, width: 325, height: 689))
         case (.summer, .ultrawide):      (CGSize(width: 2172, height: 724), CGRect(x: 995, y: 147, width: 181, height: 398))
