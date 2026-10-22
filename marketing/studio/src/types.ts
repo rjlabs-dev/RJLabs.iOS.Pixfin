@@ -185,7 +185,7 @@ export type WebShotStill = {
   readonly props: WebShotProps;
 };
 
-/** A video the search asset plays, its frames resolved: the phone's takes and the open water's. */
+/** A video a reel plays, its frames resolved. */
 export type StagedClip = {
   readonly name: string;
   /** The video, as a path in the staged public folder. */
@@ -200,64 +200,23 @@ export type StagedClip = {
   readonly fadeInFrames: number;
 };
 
-/** Where an image is drawn on one frame of the asset, in canvas pixels: its centre, width, turn and opacity. */
-export type SearchPose = {
-  readonly frame: number;
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  /** Radians, clockwise. */
-  readonly rotation: number;
-  readonly opacity: number;
-  /** A bell's pulse: its height over its width's share, 1 for none. */
-  readonly squash: number;
-};
-
-/**
- * An image the search asset draws over the water and the phone, frame by frame: a creature
- * swimming in or out, or a piece of the payoff card. `crop` is the part of the image drawn,
- * in its own pixels; `cornerRadius` rounds it, in those pixels.
- */
-export type SearchLayer = {
-  readonly name: string;
-  readonly image: string;
-  readonly imageSize: PixelSize;
-  readonly crop: PixelRect;
-  readonly cornerRadius: number;
-  /** Whether it carries a soft shadow: a piece of the card, lifted off the water. */
-  readonly lifted: boolean;
-  readonly poses: readonly SearchPose[];
-};
-
+/** The App Store search asset (src/search.ts): a capture drawn onto a photographed phone's screen. */
 export type SearchProps = {
   readonly locale: string;
-  /** The phone: where it stands, in canvas pixels, and the takes on its screen. */
-  readonly phone: { readonly left: number; readonly top: number; readonly width: number };
-  readonly shots: readonly StagedClip[];
-  readonly water: readonly StagedClip[];
-  /** Drawn over the phone, in this order. */
-  readonly layers: readonly SearchLayer[];
-  /** The caption, and its opacity on each frame it shows. */
-  readonly caption: {
-    readonly lines: readonly TextLine[];
-    readonly centerX: number;
-    readonly top: number;
-    readonly bottom: number;
-    readonly maxWidth: number;
-    readonly fontSize: number;
-    readonly opacity: readonly number[];
-  };
-  /** The delivered track, as a path in the staged public folder, or null: no sound at all. */
-  readonly audio: string | null;
+  /** The capture on the screen, as a path in the staged public folder, and its size. */
+  readonly screen: string;
+  readonly screenSize: PixelSize;
+  /** The screen's corners in canvas pixels: top left, top right, bottom right, bottom left. */
+  readonly corners: readonly (readonly [number, number])[];
+  /** The photograph keyed to a plate, drawn over the capture at the canvas's size. */
+  readonly plate: string;
 };
 
-export type SearchVideo = {
+export type SearchStill = {
   /** The Remotion composition id, which the command line renders by. */
   readonly id: string;
   readonly width: number;
   readonly height: number;
-  readonly fps: number;
-  readonly durationInFrames: number;
   readonly props: SearchProps;
 };
 
@@ -360,7 +319,7 @@ export type StageData = {
   readonly screenshots: readonly ScreenshotStill[];
   readonly previews: readonly PreviewVideo[];
   readonly web: readonly WebShotStill[];
-  readonly search: readonly SearchVideo[];
+  readonly search: readonly SearchStill[];
   readonly header: readonly HeaderStill[];
   /** Staged only by `npm run reel`; absent from every other stage. */
   readonly reels?: readonly ReelVideo[];

@@ -21,11 +21,9 @@ import { FIT_ARTIFACT, type FitReport } from "../src/fit.ts";
 import { decibels, describeTrack } from "./audio.ts";
 import { writeCueSheet } from "./cues.ts";
 import { HEADER_FILE, HEADER_SIZE } from "../src/header.ts";
-import { SEARCH_FILE, SEARCH_FPS, SEARCH_SECONDS } from "../src/search.ts";
-import { PREVIEW_TEMPO } from "../src/timeline.ts";
-import { AUDIO, ENTRY, REPO, SEARCH_AUDIO, STAGE } from "./paths.ts";
+import { SEARCH_FILE, SEARCH_SIZE } from "../src/search.ts";
+import { AUDIO, ENTRY, REPO, STAGE } from "./paths.ts";
 import { previewFileName, previewProblems } from "./preview.ts";
-import { SEARCH_FRAMES, searchProblems } from "./search.ts";
 import { FRAME_FILE, pngSize, StudioError, type Deck } from "./repo.ts";
 import { requireNoProblems, stage, type OwnedDeck, type Stage } from "./stage.ts";
 import { stageAlias } from "./webpack.ts";
@@ -42,7 +40,7 @@ export type RenderOptions = {
   readonly out: string;
   /** The previews' root: <locale>/<set>-01_Preview.mp4. */
   readonly previewsOut: string;
-  /** The creative assets' root: <locale>/search-results.mp4 and <locale>/header.png. */
+  /** The creative assets' root: <locale>/search-results.png and <locale>/header.png. */
   readonly creativeOut: string;
   readonly jobs: number;
 };
@@ -68,14 +66,6 @@ export async function render(options: RenderOptions) {
       staged.track === null
         ? `Sound: nothing delivered in ${shown(AUDIO)}/ yet, so the previews carry a silent track`
         : `Sound: the delivered track, ${describeTrack(staged.track)}`,
-    );
-  }
-
-  if (staged.search.length > 0) {
-    console.log(
-      staged.searchTrack === null
-        ? `Search asset's sound: nothing delivered in ${shown(SEARCH_AUDIO)}/, so it carries none`
-        : `Search asset's sound: the delivered track, ${describeTrack(staged.searchTrack)}`,
     );
   }
 
@@ -144,12 +134,16 @@ export async function render(options: RenderOptions) {
         await Promise.all(Array.from({ length: Math.max(1, Math.min(jobs, queue.length)) }, worker));
       }
 
-      // The product page header, one a locale: a still, flattened to opaque RGB and checked
-      // against what App Store Connect takes for it.
-      for (const { still, locale } of staged.header) {
-        const label = `${locale}/${HEADER_FILE}`;
-        const output = path.join(creativeOut, locale, HEADER_FILE);
-        const pending = path.join(creativeOut, locale, `.rendered-${HEADER_FILE}`);
+      // The creative assets, the product page header and the search asset, one of each a locale:
+      // stills, flattened to opaque RGB and checked against what App Store Connect takes for them.
+      const creative = [
+        ...staged.header.map(({ still, locale }) => ({ still, locale, file: HEADER_FILE, size: HEADER_SIZE, asset: "header" })),
+        ...staged.search.map(({ still, locale }) => ({ still, locale, file: SEARCH_FILE, size: SEARCH_SIZE, asset: "search" })),
+      ];
+      for (const { still, locale, file, size, asset } of creative) {
+        const label = `${locale}/${file}`;
+        const output = path.join(creativeOut, locale, file);
+        const pending = path.join(creativeOut, locale, `.rendered-${file}`);
         try {
           const composition = compositions.find((candidate) => candidate.id === still.id);
           if (!composition) throw new StudioError(`the bundle has no composition "${still.id}"`);
@@ -164,10 +158,10 @@ export async function render(options: RenderOptions) {
             logLevel: "warn",
             onArtifact: (artifact) => {
               const report = fitReport(artifact);
-              if (report) fits.push({ locale, deck: "creative", asset: "header", report });
+              if (report) fits.push({ locale, deck: "creative", asset, report });
             },
           });
-          flattenHeader(pending, output);
+          flattenStill(pending, output, size);
           written.push(output);
           console.log(`  ${label}`);
         } catch (error) {
@@ -229,70 +223,8 @@ export async function render(options: RenderOptions) {
         }
       }
 
-      // The search asset, one a locale, each rendered `jobs` frames at a time.
-      if (staged.search.length > 0) console.log(`Rendering ${staged.search.length} search asset(s), ${jobs} frames at a time`);
-      for (const { video, locale } of staged.search) {
-        const label = `${locale}/${SEARCH_FILE}`;
-        const output = path.join(creativeOut, locale, SEARCH_FILE);
-        const pending = path.join(creativeOut, locale, `.${SEARCH_FILE}`);
-        const started = Date.now();
-        try {
-          const composition = compositions.find((candidate) => candidate.id === video.id);
-          if (!composition) throw new StudioError(`the bundle has no composition "${video.id}"`);
-          mkdirSync(path.dirname(output), { recursive: true });
-          let reported = -1;
-          await renderMedia({
-            composition,
-            serveUrl,
-            outputLocation: pending,
-            puppeteerInstance: browser,
-            concurrency: jobs,
-            overwrite: true,
-            logLevel: "warn",
-            ...SEARCH_ENCODE,
-            // No sound at all until a track is delivered: search plays muted, and App Store
-            // Connect asks the asset for none.
-            muted: video.props.audio === null,
-            enforceAudioTrack: false,
-            onArtifact: (artifact) => {
-              const report = fitReport(artifact);
-              if (report) fits.push({ locale, deck: "search", asset: "search", report });
-            },
-            onProgress: ({ progress }) => {
-              const tenth = Math.floor(progress * 10);
-              if (tenth > reported) {
-                reported = tenth;
-                process.stdout.write(tenth === 0 ? `  ${label}: ` : tenth < 10 ? `${tenth * 10}% ` : "100%\n");
-              }
-            },
-          });
-          const { problems, facts } = searchProblems(pending, staged.searchTrack);
-          if (problems.length > 0) throw new StudioError(problems.join("; "));
-          renameSync(pending, output);
-          written.push(output);
-          const sound = staged.searchTrack === null ? "no sound" : `the delivered track, peaking at ${decibels(facts.audioPeak)} dBFS`;
-          console.log(
-            `    ${facts.seconds.toFixed(2)} s, ${facts.videoMbps.toFixed(1)} Mbps, ${sound}, ${facts.megabytes.toFixed(1)} MB, ` +
-              `in ${Math.round((Date.now() - started) / 1000)} s`,
-          );
-        } catch (error) {
-          rmSync(pending, { force: true });
-          rmSync(output, { force: true });
-          failures.push(`${label}: ${(error as Error).message.split("\n")[0]}`);
-        }
-      }
     } finally {
       await browser.close({ silent: false });
-    }
-  }
-
-  // The search asset's cue sheet, from the locales it rendered: one track loops under them all.
-  let searchCues: string | undefined;
-  if (staged.search.length > 0) {
-    try {
-      searchCues = writeSearchCueSheet(staged.search, creativeOut);
-    } catch (error) {
-      failures.push(`the search asset's cue sheet: ${(error as Error).message.split("\n")[0]}`);
     }
   }
 
@@ -334,7 +266,6 @@ export async function render(options: RenderOptions) {
       (previews > 0 ? `, ${previews} preview(s) -> ${shown(previewsOut)}/` : "") +
       (cues === undefined ? "" : `, their cue sheet -> ${shown(cues)}`) +
       (search > 0 ? `, ${search} search asset(s) -> ${shown(creativeOut)}/` : "") +
-      (searchCues === undefined ? "" : `, its cue sheet -> ${shown(searchCues)}`) +
       (header > 0 ? `, ${header} header(s) -> ${shown(creativeOut)}/` : ""),
   );
 }
@@ -406,12 +337,11 @@ const PREVIEW_ENCODE = {
 } as const;
 
 /**
- * The search asset's encode: H.264 High in 4:2:0 at a constant 30 fps, tagged in the takes' sRGB
- * as the previews are (`appStoreEncode` has why). App Store Connect names no bit rate or level for
- * it, so its quality is set by a constant rate factor rather than a target, and its level is
- * x264's own: 1920 x 1280 is past what level 4.0 holds.
+ * The plan reel's encode: H.264 High in 4:2:0 at a constant 30 fps, tagged in the takes' sRGB as
+ * the previews are (`appStoreEncode` has why). Instagram names no bit rate or level for it, so its
+ * quality is set by a constant rate factor rather than a target, and its level is x264's own.
  */
-export const searchEncode: FfmpegOverrideFn = (input) => {
+export const constantQualityEncode: FfmpegOverrideFn = (input) => {
   const args = appStoreEncode(input);
   const level = args.indexOf("-level:v");
   if (level >= 0) args.splice(level, 2);
@@ -423,59 +353,6 @@ export const searchEncode: FfmpegOverrideFn = (input) => {
   }
   return args;
 };
-
-const SEARCH_ENCODE = {
-  codec: "h264",
-  imageFormat: "png",
-  pixelFormat: "yuv420p",
-  colorSpace: "bt709",
-  x264Preset: "slow",
-  crf: 16,
-  audioCodec: "aac",
-  audioBitrate: "256k",
-  ffmpegOverride: searchEncode,
-} as const;
-
-/**
- * The search asset's cue sheet, beside the locales' assets as cue-sheet.txt: its length, which a
- * track must loop at seamlessly, and every moment, with the app's own sound where it has one. The
- * moments come from each rendered locale's own takes, and a moment's time is the latest any locale
- * puts it at, which is a frame or two at most.
- */
-function writeSearchCueSheet(search: Stage["search"], out: string): string {
-  const rows = new Map<string, { frames: number[]; sound?: string }>();
-  for (const { moments } of search) {
-    for (const moment of moments) {
-      const row = rows.get(moment.what) ?? { frames: [], ...(moment.sound ? { sound: moment.sound } : {}) };
-      row.frames.push(moment.frame);
-      rows.set(moment.what, row);
-    }
-  }
-  const beat = 60 / PREVIEW_TEMPO;
-  const sorted = [...rows].map(([what, row]) => ({ what, frame: Math.max(...row.frames), spread: Math.max(...row.frames) - Math.min(...row.frames), sound: row.sound })).sort((a, b) => a.frame - b.frame);
-  const lines = [
-    "Pixfin - the App Store search asset's cue sheet",
-    "",
-    `Locales: ${search.map((entry) => entry.locale).join(", ")}`,
-    `Length: ${SEARCH_SECONDS.toFixed(3)} s, ${SEARCH_FRAMES} frames at ${SEARCH_FPS} fps (${(SEARCH_SECONDS / beat).toFixed(2)} beats at ${PREVIEW_TEMPO} BPM).`,
-    "The asset LOOPS: the track must loop seamlessly at exactly that length, its last sample running into its first.",
-    "Search plays it muted today, so nothing may depend on the sound.",
-    `Deliver a stereo WAV at 48 kHz, ${SEARCH_SECONDS.toFixed(3)} s (${Math.round(SEARCH_SECONDS * 48000)} samples), about -16 LUFS integrated, true peak at or under -1 dBTP, alone in marketing/studio/audio/search/.`,
-    "",
-    `${"time s".padStart(8)}  ${"frame".padStart(5)}  ${"bar.beat".padStart(8)}  moment`,
-  ];
-  for (const row of sorted) {
-    const seconds = row.frame / SEARCH_FPS;
-    const beats = seconds / beat;
-    const barBeat = `${Math.floor(beats / 4) + 1}.${((beats % 4) + 1).toFixed(2)}`;
-    const extra = [row.sound ? `the app's ${row.sound}.m4a` : "", row.spread > 0 ? `spread ${row.spread} frame(s) across locales` : ""].filter(Boolean).join("; ");
-    lines.push(`${seconds.toFixed(3).padStart(8)}  ${String(row.frame).padStart(5)}  ${barBeat.padStart(8)}  ${row.what}${extra ? ` (${extra})` : ""}`);
-  }
-  mkdirSync(out, { recursive: true });
-  const file = path.join(out, "cue-sheet.txt");
-  writeFileSync(file, `${lines.join("\n")}\n`);
-  return file;
-}
 
 type Fit = { readonly locale: string; readonly deck: string; readonly asset: string; readonly report: FitReport };
 
@@ -516,19 +393,19 @@ function fitTable(fits: readonly Fit[]): string {
 }
 
 /**
- * The header as App Store Connect takes it: the render flattened to opaque 8-bit RGB (a header may
- * carry no alpha channel), then checked: exactly the header's size, and RGB with no alpha.
+ * A creative asset as App Store Connect takes it: the render flattened to opaque 8-bit RGB (neither
+ * may carry an alpha channel), then checked: exactly its size, and RGB with no alpha.
  */
-function flattenHeader(rendered: string, output: string) {
+function flattenStill(rendered: string, output: string, size: readonly [number, number]) {
   execFileSync("ffmpeg", ["-y", "-v", "error", "-i", rendered, "-pix_fmt", "rgb24", "-frames:v", "1", output], {
     stdio: ["ignore", "ignore", "pipe"],
   });
   const [width, height] = pngSize(output);
-  if (width !== HEADER_SIZE[0] || height !== HEADER_SIZE[1]) {
-    throw new StudioError(`${width}x${height}, but the header is ${HEADER_SIZE[0]}x${HEADER_SIZE[1]}`);
+  if (width !== size[0] || height !== size[1]) {
+    throw new StudioError(`${width}x${height}, but App Store Connect takes ${size[0]}x${size[1]} for it`);
   }
   const colorType = pngColorType(output);
-  if (colorType !== 2) throw new StudioError(`PNG colour type ${colorType}, but the header takes RGB with no alpha (2)`);
+  if (colorType !== 2) throw new StudioError(`PNG colour type ${colorType}, but it takes RGB with no alpha (2)`);
 }
 
 /** A PNG's colour type, from its IHDR: 2 is RGB, 6 RGBA, 3 a palette (which may carry alpha). */

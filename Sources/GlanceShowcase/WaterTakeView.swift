@@ -4,17 +4,16 @@ import SharedUI
 import SwiftUI
 import TankBackground
 
-/// A journey's water alone, live, for the App Store search asset's open water beside the phone:
-/// the studio's take recorder films it, and the studio plays it behind the phone and the creatures
-/// that swim out of it.
+/// A journey's water alone, live, for the water behind the studio's X ads (a frame of it) and its
+/// plan reel: the studio's take recorder films it.
 ///
-/// **Live, where a screenshot's water is a still** (`WaterShowcaseView`): the asset is a video, and
+/// **Live, where a screenshot's water is a still** (`WaterShowcaseView`): the reel is a video, and
 /// its water has to move. So it is the tank's own `TankBackgroundView`, the gradient, the hue shift
 /// and the SpriteKit particle field, slowed with the rest of the take (`TimeScale`), and nothing
-/// else: no light rays, which belong to a tank seen through a phone rather than to the open water
-/// around it, no chrome, no status bar.
+/// else: no light rays, which belong to a tank seen through a phone rather than to open water, no
+/// chrome, no status bar.
 ///
-/// **Laid out landscape on a portrait screen.** The asset is 3:2 landscape, and the take recorder
+/// **Laid out landscape on a portrait screen**, for the X ads' landscape water. The take recorder
 /// films a simulator in its portrait orientation, so the water is laid out at the screen's height by
 /// its width and turned a quarter clockwise to fill it; the studio turns the recording back. The
 /// particle field is priced and paced on the landscape scene it is drawn in, so it lands as dense

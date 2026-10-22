@@ -7,7 +7,7 @@ import { PlanReel } from "./reel/PlanReel";
 import { Screenshot } from "./screenshot/Screenshot";
 import { SearchResults } from "./search/SearchResults";
 import { stageData } from "./stage";
-import type { HeaderStill, PreviewVideo, ReelVideo, ScreenshotStill, SearchVideo, WebShotStill } from "./types";
+import type { HeaderStill, PreviewVideo, ReelVideo, ScreenshotStill, SearchStill, WebShotStill } from "./types";
 import { WebShot } from "./web/WebShot";
 
 // Every asset the staged captures and takes can draw, one composition each, filed the way the
@@ -55,16 +55,14 @@ export const Root: React.FC = () => (
       ))}
     </Folder>
     <Folder name="Search">
-      {(stageData.search ?? []).map((video) => (
-        <Composition
-          key={video.id}
-          id={video.id}
+      {(stageData.search ?? []).map((still) => (
+        <Still
+          key={still.id}
+          id={still.id}
           component={SearchResults}
-          width={video.width}
-          height={video.height}
-          fps={video.fps}
-          durationInFrames={video.durationInFrames}
-          defaultProps={video.props}
+          width={still.width}
+          height={still.height}
+          defaultProps={still.props}
         />
       ))}
     </Folder>
@@ -130,7 +128,7 @@ export const Root: React.FC = () => (
 );
 
 /** Groups in first-seen order, which is the order the command line staged them in. */
-function groupBy<Item extends ScreenshotStill | PreviewVideo | WebShotStill | SearchVideo | ReelVideo>(
+function groupBy<Item extends ScreenshotStill | PreviewVideo | WebShotStill | SearchStill | ReelVideo>(
   items: readonly Item[],
   key: (item: Item) => string,
 ) {

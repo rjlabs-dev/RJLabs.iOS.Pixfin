@@ -56,19 +56,13 @@ export const COPY = path.join(STUDIO, "copy");
  */
 export const AUDIO = path.join(STUDIO, "audio");
 /**
- * The search asset's sound, as the previews' is theirs: the one stereo track delivered for it,
- * alone in this folder, made to loop at the asset's length. Empty until one is delivered, when the
- * asset carries no sound at all. A folder inside the previews' slot, which counts only files.
- */
-export const SEARCH_AUDIO = path.join(AUDIO, "search");
-/**
  * The plan reel's sound: the one stereo track delivered for it, alone in this folder, made to loop
  * at the reel's length. Empty until one is delivered, when the reel carries no sound at all.
  */
 export const REEL_AUDIO = path.join(AUDIO, "reel");
 /**
- * Where the creative assets land: the search asset, <locale>/search-results.mp4, with
- * the cue sheet its sound is made to beside the locales, and the header, <locale>/header.png. Regenerable and ignored.
+ * Where the creative assets land: the search asset, <locale>/search-results.png, and the header,
+ * <locale>/header.png. Regenerable and ignored.
  */
 export const CREATIVE_OUT = path.join(REPO, "marketing", "creative");
 /**

@@ -311,47 +311,6 @@ export function cutClip(options: { readonly take: string; readonly out: string; 
 }
 
 /**
- * Cuts `frames` frames of a water take, from frame `from`, into a clip the search asset plays
- * full frame: turned back from the portrait screen it was filmed on (`WaterTakeView` lays the
- * water out landscape and turns it a quarter clockwise), cut to 3:2 about its middle, and scaled
- * to `size` - down, from the iPad's 2752 across - in 4:4:4, as `cutClip` cuts a shot.
- */
-export function cutWater(options: {
-  readonly take: string;
-  readonly out: string;
-  readonly from: number;
-  readonly frames: number;
-  readonly size: readonly [number, number];
-}) {
-  const { take, out, from, frames, size } = options;
-  const [width, height] = size;
-  const filters = [
-    `trim=start_frame=${from}:end_frame=${from + frames}`,
-    "setpts=PTS-STARTPTS",
-    "transpose=2",
-    `crop='min(iw,ih*${width}/${height})':'min(ih,iw*${height}/${width})'`,
-    `scale=${width}:${height}:flags=accurate_rnd+full_chroma_int+lanczos`,
-    "format=yuv444p",
-  ].join(",");
-  try {
-    execFileSync(
-      "ffmpeg",
-      [
-        "-y", "-v", "error", "-i", take, "-an", "-vf", filters,
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "4",
-        "-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709", "-color_range", "tv",
-        out,
-      ],
-      { stdio: ["ignore", "ignore", "pipe"] },
-    );
-  } catch (error) {
-    throw new StudioError(`ffmpeg couldn't cut ${take}: ${String((error as { stderr?: unknown }).stderr ?? error).trim()}`);
-  }
-  const cut = frameCount(out);
-  if (cut !== frames) throw new StudioError(`cutting ${frames} frames of ${take} from ${from} gave ${cut}`);
-}
-
-/**
  * Cuts `frames` frames of an upright water take, from frame `from`, into a clip the plan reel
  * plays full frame: cut to `size`'s aspect about the middle of the screen, which on the iPhone
  * leaves the Dynamic Island the recording always shows well above it, and scaled to `size` -
@@ -397,20 +356,16 @@ export function cutPortraitWater(options: {
   if (cut !== frames) throw new StudioError(`cutting ${frames} frames of ${take} from ${from} gave ${cut}`);
 }
 
-/** Frame `frame` of a take as a PNG, decoded exactly (`cutClip` has why), at the take's own size. */
-export function grabFrame(options: { readonly take: string; readonly out: string; readonly frame: number }) {
-  const { take, out, frame } = options;
+/** An image scaled to `size` with Lanczos, as a PNG: a capture staged at about the size it is drawn at. */
+export function scaleImage(options: { readonly image: string; readonly out: string; readonly size: readonly [number, number] }) {
+  const { image, out, size } = options;
   try {
     execFileSync(
       "ffmpeg",
-      [
-        "-y", "-v", "error", "-i", take, "-an",
-        "-vf", `select='eq(n\\,${frame})',scale=flags=accurate_rnd+full_chroma_int+lanczos:in_color_matrix=bt709:in_range=tv:out_range=pc,format=rgb24`,
-        "-frames:v", "1", "-fps_mode", "passthrough", out,
-      ],
+      ["-y", "-v", "error", "-i", image, "-vf", `scale=${size[0]}:${size[1]}:flags=accurate_rnd+full_chroma_int+lanczos`, "-frames:v", "1", out],
       { stdio: ["ignore", "ignore", "pipe"] },
     );
   } catch (error) {
-    throw new StudioError(`ffmpeg couldn't grab frame ${frame} of ${take}: ${String((error as { stderr?: unknown }).stderr ?? error).trim()}`);
+    throw new StudioError(`ffmpeg couldn't scale ${image}: ${String((error as { stderr?: unknown }).stderr ?? error).trim()}`);
   }
 }

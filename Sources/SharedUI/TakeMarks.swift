@@ -36,18 +36,6 @@ public enum TakeMark: String, Sendable {
     /// the first frame of its drawing.
     case planLine
 
-    /// The tank's creature drawn again after the span it was hidden for from the launch
-    /// (`UITestLaunchValue.videoCreatureArrives`): the studio's own copy of the sprite has swum in
-    /// and landed where the app draws it, and hands it over here. Carries where it is drawn
-    /// (`TakeCreatureFrame`).
-    case creatureShown
-
-    /// The tank's creature hidden at a stage-up's swap (`UITestLaunchArgument.videoCreatureLeaves`),
-    /// the trough of the flourish where the old stage has faded to almost nothing: the studio's
-    /// copy of the new stage takes over from the same place and swims out of the phone. Carries
-    /// where it was drawn (`TakeCreatureFrame`).
-    case creatureHidden
-
     /// A water take's water on screen (`UITestLaunchValue.videoWater`), written once the clap has
     /// come down: what such a take runs until, since nothing happens in it.
     case water
@@ -69,19 +57,6 @@ public enum TakeViewFrame {
 
     public static func detail(frame: CGRect, screen: CGSize) -> String {
         [frame.minX, frame.minY, frame.width, frame.height, screen.width, screen.height]
-            .map { String(format: "%.3f", Double($0)) }
-            .joined(separator: ",")
-    }
-}
-
-/// Where a take's creature is drawn, as a mark's detail: `cx,cy,w,h,rotation,screenW,screenH`,
-/// the sprite's centre and its unrotated size in the window's points, its rotation in radians
-/// clockwise on screen, and the window's size in points - so the studio can draw the app's own
-/// sprite on exactly those pixels of the take, whatever its scale.
-public enum TakeCreatureFrame {
-
-    public static func detail(center: CGPoint, size: CGSize, clockwiseRotation: CGFloat, screen: CGSize) -> String {
-        [center.x, center.y, size.width, size.height, clockwiseRotation, screen.width, screen.height]
             .map { String(format: "%.3f", Double($0)) }
             .joined(separator: ",")
     }

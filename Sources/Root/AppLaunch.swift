@@ -495,10 +495,13 @@ public enum AppLaunch {
     ///
     /// Shared by the seed and by the screenshot's water, which is this tank's water at the
     /// keyframe its steps reach, so the background and the phone in front of it cannot drift.
+    ///
+    /// The search asset's screen (`screenshotSearch`) is this tank with its betta named Lucky.
     private static func walkTank(now: Date, calendar: Calendar) -> Tank? {
-        screenshotTank(
+        let name = UITestLaunchArgument.screenshotSearch.isEnabled ? "Lucky" : "Bubbles"
+        return screenshotTank(
             "betta", .freshwater, ordinal: 1, startedDaysAgo: 3, at: (8, 30),
-            completed: false, name: "Bubbles", journeyID: BundledJourneyRepository.JourneyID.stillWater,
+            completed: false, name: name, journeyID: BundledJourneyRepository.JourneyID.stillWater,
             now: now, calendar: calendar
         )
     }
@@ -568,7 +571,7 @@ public enum AppLaunch {
         return walks
     }
 
-    /// The journey water a search-asset water take draws (`UITestLaunchValue.videoWater`), at the
+    /// The journey water a water take draws (`UITestLaunchValue.videoWater`), at the
     /// progress it asks for, or nil when the launch names none, or names no journey the catalog has.
     static func waterTake() -> (water: WaterTakeView.Water, portrait: Bool)? {
         guard UITestLaunchArgument.uiTestRun.isEnabled,

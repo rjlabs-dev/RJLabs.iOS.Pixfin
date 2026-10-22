@@ -10,14 +10,13 @@
 //                                      one), with the cue sheet it is made to beside them,
 //                                      marketing/previews/cue-sheet.txt: the set `fastlane metadata`
 //                                      uploads.
-//                                      And the App Store search asset into
-//                                      marketing/creative/<locale>/search-results.mp4, with the
-//                                      cue sheet its sound is made to at marketing/creative/cue-sheet.txt, over the track
-//                                      delivered into audio/search/ (no sound until there is one).
+//                                      And the App Store search asset, a still, into
+//                                      marketing/creative/<locale>/search-results.png: Lucky's tank
+//                                      (01_Walk's second screen) in the phone of backgrounds/search.png.
 //                                      And the App Store product page header, a still, into
 //                                      marketing/creative/<locale>/header.png: three reef creatures and
 //                                      screenshot 1's headline over backgrounds/header.png.
-//   npm run record -- [selectors]      Record the preview's and the search asset's takes into
+//   npm run record -- [selectors]      Record the preview's takes, and the X ads' water, into
 //                                      fastlane/takes/<locale>/<deck>/.
 //   npm run web -- [selectors]         Render the landing pages' screenshots, the phone alone, into
 //                                      the site's repo: <site>/public/apps/pixfin/img/<page>/nn_name.webp,
@@ -48,7 +47,7 @@
 //   --frame 01,Walk       a frame by its number, its label or its name, `preview` for the preview,
 //                         `search` for the search asset, or `header` for the header
 //   --take bubbles-complete  a take by its name (record)
-// and for render: --skip-preview (everything but the videos, the previews and the search asset), --creative-out DIR
+// and for render: --skip-preview (everything but the previews), --creative-out DIR
 // (the search asset and the header, default marketing/creative), --jobs N (stills, or a preview's
 // frames, at a time, default 4), --src DIR (the captures, default fastlane/screenshots, with the
 // screenshots' water beside it in fastlane/water), --takes DIR (the takes, default fastlane/takes), --out DIR
@@ -69,15 +68,13 @@ import { SCREENSHOT_DESIGNS } from "../src/designs.ts";
 import { TAKES } from "../src/takes.ts";
 import { decodeTrack, deliveredTrack, describeTrack, trackProblems } from "./audio.ts";
 import { loadCopy } from "./copy.ts";
-import { AUDIO, CAPTURES, CREATIVE_OUT, DEFAULT_SITE, OUT, PREVIEWS_OUT, REPO, SEARCH_AUDIO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
+import { AUDIO, CAPTURES, CREATIVE_OUT, DEFAULT_SITE, OUT, PREVIEWS_OUT, REPO, STAGE, STUDIO, TAKES_ROOT } from "./paths.ts";
 import { timelineProblems } from "./preview.ts";
 import { DEFAULT_APP, DEFAULT_ATTEMPTS, record, takeProblems } from "./record.ts";
-import { searchTimelineProblems } from "./search.ts";
-import { SEARCH_FPS, SEARCH_SECONDS } from "../src/search.ts";
 import { render } from "./render.ts";
 import { loadDecks, localesIn, snapfileLocales, StudioError } from "./repo.ts";
 import { selectDecks, selectLocales, splitList } from "./select.ts";
-import { designProblems, headerProblems, stage } from "./stage.ts";
+import { designProblems, headerProblems, searchProblems, stage } from "./stage.ts";
 import { renderWeb } from "./web.ts";
 import { reel, reelCheckProblems } from "./reel.ts";
 import { REELS_OUT } from "./paths.ts";
@@ -274,9 +271,8 @@ async function main() {
       // The preview's timeline, against the takes and the marks. Its moments are resolved against
       // each recorded take as a preview is staged.
       problems.push(...timelineProblems().map((problem) => `the preview's timeline: ${problem}`));
-      // The search asset's design, against the takes and the marks. Its moments are resolved
-      // against each recorded take as it is staged.
-      problems.push(...searchTimelineProblems().map((problem) => `the search asset: ${problem}`));
+      // The search asset's plate. Its capture is checked as it's staged, like the screenshots'.
+      problems.push(...searchProblems().map((problem) => `the search asset: ${problem}`));
       // The header's creature. Its water is checked as it's staged, like the screenshots'.
       problems.push(...headerProblems().map((problem) => `the header: ${problem}`));
       // The plan reel's copy, its takes against the app, and the plan arithmetic it reads.
@@ -301,32 +297,11 @@ async function main() {
         sound = "no track read, for the reason below";
       }
       console.log(`Sound: ${sound}`);
-      // The search asset's own slot, the same way.
-      let searchSound = `no track delivered in ${path.relative(REPO, SEARCH_AUDIO)}/ yet, so the search asset carries none`;
-      try {
-        const source = deliveredTrack(SEARCH_AUDIO);
-        if (source !== null) {
-          const decoded = path.join(STAGE, ".check-search-track.wav");
-          try {
-            const track = decodeTrack(source, decoded);
-            const length = { seconds: SEARCH_SECONDS, fps: SEARCH_FPS, what: "the search asset" };
-            problems.push(...trackProblems(track, length).map((problem) => `the search asset's track, ${path.relative(REPO, source)}: ${problem}`));
-            searchSound = `the delivered track, ${describeTrack(track)}`;
-          } finally {
-            rmSync(decoded, { force: true });
-          }
-        }
-      } catch (error) {
-        if (!(error instanceof StudioError)) throw error;
-        problems.push(`the search asset's sound: ${error.message}`);
-        searchSound = "no track read, for the reason below";
-      }
-      console.log(`Search asset's sound: ${searchSound}`);
       if (problems.length > 0) {
         throw new StudioError([`${problems.length} problem(s):`, ...problems.map((problem) => `  x ${problem}`)].join("\n"));
       }
       console.log(
-        `OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s), ${TAKES.length} take(s), the preview's timeline, the search asset, the header and their sound.`,
+        `OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s), ${TAKES.length} take(s), the preview's timeline, the search asset, the header and the sound.`,
       );
       return;
     }

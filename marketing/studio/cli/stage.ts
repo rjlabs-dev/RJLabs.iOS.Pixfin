@@ -19,13 +19,13 @@ import { copyFileSync, existsSync, linkSync, mkdirSync, rmSync, writeFileSync } 
 import path from "node:path";
 import { type FrameLayout, layoutFor, type ScreenshotDesign, SCREENSHOT_DESIGNS } from "../src/designs.ts";
 import { HEADER_ASSET, HEADER_BACKGROUND, HEADER_CREATURES, HEADER_HEADLINE_FRAME, HEADER_SIZE } from "../src/header.ts";
-import { SEARCH_ASSET, SEARCH_FPS, SEARCH_SECONDS, SEARCH_SIZE } from "../src/search.ts";
+import { SEARCH_ASSET, SEARCH_PLATE, SEARCH_PLATE_SIZE, SEARCH_SCREEN, SEARCH_SCREEN_CORNERS, SEARCH_SIZE } from "../src/search.ts";
 import type {
   HeaderStill,
   PixelSize,
   PreviewVideo,
   ScreenshotProps,
-  SearchVideo,
+  SearchStill,
   ScreenshotStill,
   StageData,
   StagedCreature,
@@ -34,14 +34,13 @@ import type {
 } from "../src/types.ts";
 import { webCanvas } from "../src/web.ts";
 import { appImage, creatureSprite, type Sprite } from "./art.ts";
-import { decodeTrack, deliveredTrack, STAGED_SEARCH_TRACK, STAGED_TRACK, type TrackFacts, trackProblems } from "./audio.ts";
+import { decodeTrack, deliveredTrack, STAGED_TRACK, type TrackFacts, trackProblems } from "./audio.ts";
 import { loadCopy, type LocaleCopy } from "./copy.ts";
-import { cutClip, cutWater, grabFrame } from "./footage.ts";
-import { BACKGROUNDS, IPHONE_BEZEL, REPO, SEARCH_AUDIO } from "./paths.ts";
+import { cutClip, scaleImage } from "./footage.ts";
+import { BACKGROUNDS, IPHONE_BEZEL, REPO } from "./paths.ts";
 import { PREVIEW_ASSET, type PreviewFile, resolvePreview, timelineProblems } from "./preview.ts";
 import { exactPixelRect, pixelRect, pixelsPerPoint, readRegions, type Regions } from "./regions.ts";
 import { type Deck, framesIn, pngSize, StudioError } from "./repo.ts";
-import { resolveSearch, type SearchMoment, searchTimelineProblems } from "./search.ts";
 import { checkFrameQueries, frameMatches } from "./select.ts";
 
 export type StageMode = "studio" | "render";
@@ -85,12 +84,11 @@ export type StagedPreview = {
   readonly files: readonly StagedFile[];
 };
 
-/** One locale's search asset (src/search.ts), with the moments its cue sheet lists. */
+/** One locale's App Store search asset (src/search.ts). */
 export type StagedSearch = {
-  readonly video: SearchVideo;
+  readonly still: SearchStill;
   readonly locale: string;
   readonly files: readonly StagedFile[];
-  readonly moments: readonly SearchMoment[];
 };
 
 /** One locale's App Store product page header (src/header.ts). */
@@ -116,8 +114,6 @@ export type Stage = {
   readonly previews: readonly StagedPreview[];
   /** The search asset, one a locale. */
   readonly search: readonly StagedSearch[];
-  /** The delivered track the search asset carries, or null when it carries no sound. */
-  readonly searchTrack: TrackFacts | null;
   /** The product page header, one a locale. */
   readonly header: readonly StagedHeader[];
   readonly passthrough: readonly Passthrough[];
@@ -159,19 +155,17 @@ export function stage(options: StageOptions): Stage {
     }
   }
   checkFrameQueries(frameQueries ? [...frameQueries] : null, nameable);
-  const isVideo = (query: string) => frameMatches(query, PREVIEW_ASSET) || frameMatches(query, SEARCH_ASSET);
-  const namesPreview = frameQueries === null || frameQueries.some((query) => frameMatches(query, PREVIEW_ASSET));
-  const namesSearch = frameQueries === null || frameQueries.some((query) => frameMatches(query, SEARCH_ASSET));
+  const isVideo = (query: string) => frameMatches(query, PREVIEW_ASSET);
+  const namesPreview = frameQueries === null || frameQueries.some(isVideo);
   if (options.skipPreview && frameQueries !== null && frameQueries.every(isVideo)) {
-    throw new StudioError("--frame names only the videos, the preview and the search asset, which --skip-preview leaves out.");
+    throw new StudioError("--frame names only the preview, which --skip-preview leaves out.");
   }
-  // The search asset is cut from takes as the preview is, so --skip-preview leaves it out too.
   const wantsPreview = namesPreview && options.skipPreview !== true;
-  const wantsSearch = namesSearch && options.skipPreview !== true;
-  // The header is a still over its own backdrop: --skip-preview keeps it.
-  const isHeader = (query: string) => frameMatches(query, HEADER_ASSET);
-  const wantsHeader = frameQueries === null || frameQueries.some(isHeader);
-  const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !isVideo(query) && !isHeader(query));
+  // The creative assets are stills: --skip-preview keeps them.
+  const isCreative = (query: string) => frameMatches(query, HEADER_ASSET) || frameMatches(query, SEARCH_ASSET);
+  const wantsHeader = frameQueries === null || frameQueries.some((query) => frameMatches(query, HEADER_ASSET));
+  const wantsSearch = frameQueries === null || frameQueries.some((query) => frameMatches(query, SEARCH_ASSET));
+  const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !isVideo(query) && !isCreative(query));
 
   // The timeline's own mistakes stop every preview, in every locale: report them once.
   const timeline = wantsPreview ? timelineProblems() : [];
@@ -198,26 +192,14 @@ export function stage(options: StageOptions): Stage {
     }
   }
 
-  // The search asset's design, and its delivered track, as the preview's: once for every locale.
-  const searchDesign = wantsSearch ? searchTimelineProblems() : [];
-  (mode === "render" ? problems : notes).push(...searchDesign.map((problem) => `the search asset: ${problem}`));
-  let searchTrack: TrackFacts | null = null;
-  const searchDecoded = path.join(path.dirname(dir), `.${path.basename(dir)}-search-track.wav`);
-  rmSync(searchDecoded, { force: true });
-  if (wantsSearch && searchDesign.length === 0) {
+  // The search asset's plate, once for every locale: the same photograph serves them all.
+  let searchPlate: string | null = null;
+  if (wantsSearch) {
     try {
-      const source = deliveredTrack(SEARCH_AUDIO);
-      if (source !== null) {
-        searchTrack = decodeTrack(source, searchDecoded);
-        const found = trackProblems(searchTrack, { seconds: SEARCH_SECONDS, fps: SEARCH_FPS, what: "the search asset" }).map(
-          (problem) => `the search asset's delivered track, ${path.relative(REPO, source)}: ${problem}`,
-        );
-        (mode === "render" ? problems : notes).push(...found);
-      }
+      searchPlate = searchPlateFile();
     } catch (error) {
       if (!(error instanceof StudioError)) throw error;
-      (mode === "render" ? problems : notes).push(`the search asset's sound: ${error.message}`);
-      searchTrack = null;
+      (mode === "render" ? problems : notes).push(`the search asset: ${error.message}`);
     }
   }
 
@@ -278,25 +260,40 @@ export function stage(options: StageOptions): Stage {
       }
     }
 
-    if (wantsSearch && searchDesign.length === 0) {
-      const localeCopy = copyOnce();
-      if (localeCopy) {
-        try {
-          const resolved = resolveSearch({
-            locale,
-            takes: options.takes,
-            captures,
-            copy: localeCopy,
-            audio: searchTrack === null ? null : STAGED_SEARCH_TRACK,
-          });
-          const files = searchTrack === null ? resolved.files : [...resolved.files, { public: STAGED_SEARCH_TRACK, source: searchDecoded }];
-          search.push({ video: resolved.video, locale, files, moments: resolved.moments });
-        } catch (error) {
-          if (!(error instanceof StudioError)) throw error;
-          const label = `${locale}/${SEARCH_ASSET}`;
-          if (mode === "render") problems.push(`${label}: ${error.message}`);
-          else notes.push(`${label}: skipped - ${error.message}`);
-        }
+    if (searchPlate !== null) {
+      const screenFile = path.join(captures, locale, SEARCH_SCREEN.deck, SEARCH_SCREEN.frame, `${SEARCH_SCREEN.part}.png`);
+      const label = `${locale}/${SEARCH_ASSET}`;
+      if (!existsSync(screenFile)) {
+        const problem = `no ${SEARCH_SCREEN.frame}/${SEARCH_SCREEN.part}.png at ${path.relative(REPO, screenFile)} - run \`fastlane screenshots test:01\``;
+        if (mode === "render") problems.push(`${label}: ${problem}`);
+        else notes.push(`${label}: skipped - ${problem}`);
+      } else {
+        const plate = `backgrounds/${SEARCH_PLATE}.png`;
+        const screen = `search/${locale}-screen.png`;
+        // The corners are measured on the plate; the plate is drawn at the canvas's size.
+        const scaleX = SEARCH_SIZE[0] / SEARCH_PLATE_SIZE[0];
+        const scaleY = SEARCH_SIZE[1] / SEARCH_PLATE_SIZE[1];
+        const corners = SEARCH_SCREEN_CORNERS.map(([x, y]) => [x * scaleX, y * scaleY] as const);
+        // The capture is scaled down to about the size it is drawn at as it is staged: Chrome
+        // samples an image under a 3D transform without mipmaps, so drawing the full capture
+        // three times smaller would alias the app's words.
+        const [captureWidth, captureHeight] = pngSize(screenFile);
+        const drawnHeight = (Math.hypot(corners[3]![0] - corners[0]![0], corners[3]![1] - corners[0]![1]) +
+          Math.hypot(corners[2]![0] - corners[1]![0], corners[2]![1] - corners[1]![1])) / 2;
+        const screenSize = [Math.round((drawnHeight * captureWidth) / captureHeight), Math.round(drawnHeight)] as const;
+        search.push({
+          locale,
+          files: [
+            { public: plate, source: searchPlate },
+            { public: screen, source: screenFile, resize: screenSize },
+          ],
+          still: {
+            id: compositionId(locale, SEARCH_ASSET),
+            width: SEARCH_SIZE[0],
+            height: SEARCH_SIZE[1],
+            props: { locale, screen, screenSize, corners, plate },
+          },
+        });
       }
     }
 
@@ -405,13 +402,11 @@ export function stage(options: StageOptions): Stage {
   write(dir, screenshots, previews, web, search, header);
   // Linked into the stage, so the decoded tracks live on there alone.
   rmSync(decoded, { force: true });
-  rmSync(searchDecoded, { force: true });
   return {
     dir,
     screenshots,
     previews,
     search,
-    searchTrack: search.length > 0 ? searchTrack : null,
     header,
     passthrough,
     owned,
@@ -708,6 +703,19 @@ function headerBackdrop(): string {
   return file;
 }
 
+/** The search asset's plate: the park photograph with its screen keyed out, at the size its corners are measured in. */
+function searchPlateFile(): string {
+  const file = path.join(BACKGROUNDS, `${SEARCH_PLATE}.png`);
+  if (!existsSync(file)) throw new StudioError(`no plate at ${file}`);
+  const [width, height] = pngSize(file);
+  if (width !== SEARCH_PLATE_SIZE[0] || height !== SEARCH_PLATE_SIZE[1]) {
+    throw new StudioError(
+      `the plate at ${file} is ${width}x${height}, not the ${SEARCH_PLATE_SIZE[0]}x${SEARCH_PLATE_SIZE[1]} its screen's corners are measured in`,
+    );
+  }
+  return file;
+}
+
 /** The header's creatures, the app's own sprites, left to right. */
 function headerSprites(): Sprite[] {
   return HEADER_CREATURES.map((creature) => creatureSprite(creature.species, creature.stage));
@@ -718,6 +726,17 @@ export function headerProblems(): string[] {
   try {
     headerSprites();
     headerBackdrop();
+    return [];
+  } catch (error) {
+    if (!(error instanceof StudioError)) throw error;
+    return [error.message];
+  }
+}
+
+/** What the search asset asks of the repo that no capture can make right: its plate. `npm run check` reports these. */
+export function searchProblems(): string[] {
+  try {
+    searchPlateFile();
     return [];
   } catch (error) {
     if (!(error instanceof StudioError)) throw error;
@@ -744,12 +763,8 @@ function write(
       const target = path.join(publicDir, file.public);
       if (existsSync(target)) continue;
       mkdirSync(path.dirname(target), { recursive: true });
-      if (file.cut?.kind === "water") {
-        cutWater({ take: file.source, out: target, from: file.cut.from, frames: file.cut.frames, size: SEARCH_SIZE });
-        continue;
-      }
-      if (file.cut?.kind === "frame") {
-        grabFrame({ take: file.source, out: target, frame: file.cut.from });
+      if (file.resize) {
+        scaleImage({ image: file.source, out: target, size: file.resize });
         continue;
       }
       if (file.cut) {
@@ -769,7 +784,7 @@ function write(
     screenshots: screenshots.map(({ still }) => still),
     previews: previews.map(({ video }) => video),
     web: web.map(({ still }) => still),
-    search: search.map(({ video }) => video),
+    search: search.map(({ still }) => still),
     header: header.map(({ still }) => still),
   };
   writeFileSync(path.join(dir, "stage.json"), `${JSON.stringify(data, null, 2)}\n`);

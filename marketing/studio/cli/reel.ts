@@ -51,7 +51,7 @@ import { displayText, withHangingMarks } from "./copy.ts";
 import { cutClip, cutPortraitWater, ffprobe } from "./footage.ts";
 import { BADGES, ENTRY, REEL_AUDIO, REEL_COPY, REPO, STAGE, STUDIO, takeFolder } from "./paths.ts";
 import { record, takeProblems } from "./record.ts";
-import { searchEncode } from "./render.ts";
+import { constantQualityEncode } from "./render.ts";
 import { loadDecks, StudioError } from "./repo.ts";
 import { compositionId } from "./stage.ts";
 import { stageAlias } from "./webpack.ts";
@@ -651,8 +651,8 @@ export async function reel(options: ReelOptions) {
 
 /**
  * The reel's encode: H.264 High in 4:2:0 at a constant 30 fps, tagged in the takes' sRGB as the
- * previews and the search asset are, its quality set by a constant rate factor, as the search
- * asset's is, since Instagram re-encodes whatever it is given.
+ * previews are, its quality set by a constant rate factor, since Instagram re-encodes whatever it
+ * is given.
  */
 const REEL_ENCODE = {
   codec: "h264",
@@ -663,7 +663,7 @@ const REEL_ENCODE = {
   crf: 16,
   audioCodec: "aac",
   audioBitrate: "256k",
-  ffmpegOverride: searchEncode,
+  ffmpegOverride: constantQualityEncode,
 } as const;
 
 /** Where the decoded track sits in the reel's public folder. */

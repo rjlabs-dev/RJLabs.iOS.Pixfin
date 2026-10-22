@@ -39,7 +39,8 @@ import XCTest
 ///
 /// The frames:
 ///   01_Walk      - Bubbles the betta, a sub-adult on Day 4 of a first tank, today's walk under
-///                  the bar (how it works)
+///                  the bar (how it works); and the same tank with the betta named Lucky, as a
+///                  second screen, for the App Store search asset
 ///   02_Plan      - the Progress tab over a plan six weeks old, Goals met at its top
 ///                  (what you get: a little more walking every week)
 ///   03_Collect   - the Gallery at 12 of 32 (how much there is to collect)
@@ -105,6 +106,18 @@ final class ScreenshotUITests: PixfinUITestCase {
             "stepsBar": AccessibilityID.Tank.stepsBar,
             "dailyWalk": AccessibilityID.Tank.dailyWalk,
         ])
+
+        // The App Store search asset's screen: this tank with its betta named Lucky, which the
+        // studio draws into the phone of the search asset's park photograph. A second screen of
+        // this frame, so it is captured in every language this frame is.
+        app.launchArguments += UITestLaunchArgument.screenshotSearch.launchArguments
+        app.launch()
+        XCTAssertTrue(element(AccessibilityID.Tank.dailyWalk).waitForExistence(timeout: 15),
+                      "today's walk never drew under Lucky's bar")
+        XCTAssertTrue(element(AccessibilityID.Tank.creature).waitForExistence(timeout: 15),
+                      "the posed creature never reported where it is")
+        capturePart("search", of: "01_Walk", regions: [:])
+
         captureWater(.walk)
     }
 

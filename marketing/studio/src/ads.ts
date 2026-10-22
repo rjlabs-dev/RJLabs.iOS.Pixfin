@@ -25,7 +25,7 @@ export type AdStage = (typeof AD_STAGES)[number];
  * The water behind each ad, never with light rays. Still Water is a screenshot's water (06_Glance's,
  * which has none); the screenshots' violet carries twilight shafts the app adds over it, so the
  * violet is a frame of the app's own water take instead (`WaterTakeView`: the live gradient and
- * particles, no rays, no chrome), the one the search asset is drawn on.
+ * particles, no rays, no chrome).
  */
 export const AD_WATER = {
   /** Still Water, the app's teal for a screen where nothing is chosen yet. */

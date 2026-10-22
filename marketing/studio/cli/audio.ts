@@ -19,9 +19,8 @@ import { ffprobe } from "./footage.ts";
 import { AUDIO, REPO } from "./paths.ts";
 import { StudioError } from "./repo.ts";
 
-/** Where the decoded track sits in a stage's public folder, and the search asset's beside it. */
+/** Where the decoded track sits in a stage's public folder. */
 export const STAGED_TRACK = "audio/track.wav";
-export const STAGED_SEARCH_TRACK = "audio/search.wav";
 
 /** The lowest sample rate a delivered track may have: below it, the top of its sound is gone. */
 const LOWEST_SAMPLE_RATE = 44_100;

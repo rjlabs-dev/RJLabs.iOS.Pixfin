@@ -1,7 +1,6 @@
 // The device frames' geometry: the bezel artwork's size and the screen opening measured inside
 // it, and where a capture lands in a frame. Plain data and arithmetic, so the command line places
-// things on the phone exactly as the bundle draws it (the search asset's creatures hand over to
-// the app on the take's own pixels).
+// things on the phone exactly as the bundle draws it.
 
 import type { DeviceFrameKind, PixelSize } from "../types.ts";
 

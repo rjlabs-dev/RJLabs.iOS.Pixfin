@@ -53,7 +53,7 @@ export const Headline: React.FC<{ lines: readonly TextLine[]; style: HeadlineSty
     continueRender(handle);
   }, [scale, continueRender, handle]);
 
-  // Once per render: in a video (the search asset) an artifact's name may be emitted on one frame only.
+  // Once per render: in a video an artifact's name may be emitted on one frame only.
   const frame = useCurrentFrame();
   const report: FitReport | null = scale === null || frame !== 0 ? null : { kind: "headline", scale };
 

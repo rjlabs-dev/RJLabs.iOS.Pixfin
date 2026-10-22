@@ -26,9 +26,8 @@ export type Take = {
   /** The longest the take may run, in seconds, waiting for its `until` mark. 60 when absent. */
   readonly limit?: number;
   /**
-   * The decks it is recorded on, by deck folder: every deck with a preview when absent. The
-   * search asset's tanks play in its phone, the iPhone's, and its open water is filmed on the
-   * iPad, the widest screen there is.
+   * The decks it is recorded on, by deck folder: every deck with a preview when absent. Open water
+   * is filmed on the iPad, the widest screen there is.
    */
   readonly decks?: readonly string[];
   /**
@@ -69,12 +68,6 @@ const PAST_THE_TOUR = { "uitest-complete-onboarding": "YES" } as const;
  * the take, so two seconds is a beat of the tank at rest before the action.
  */
 const WALK_AT_ONCE = { "uitest-video-hold": "2", "uitest-video-climb": "0" } as const;
-
-/**
- * What a search-asset tank launches with on top: its creature leaves the app at the stage-up's
- * swap (`uitest-video-creature-leaves`). Each take adds when its creature arrives.
- */
-const SEARCH_HIDING = { "uitest-video-creature-leaves": "YES" } as const;
 
 export const TAKES: readonly Take[] = [
   {
@@ -142,70 +135,9 @@ export const TAKES: readonly Take[] = [
     launch: { "uitest-video-shot": "plan", "uitest-onboarding-page": "plan" },
     until: { mark: "planLine", after: 4 },
   },
-  // The App Store search asset's takes (src/search.ts): three tanks whose creature is hidden for
-  // the spans the studio's own copy of its sprite swims in and out of the phone, and the open
-  // water around the phone. The tanks are the preview's, with the hiding on top, so they are takes
-  // of their own: the preview plays the creature in the app.
-  {
-    // The moon jellyfish Bubbles over bioluminescent drift, a sub-adult medusa a half segment
-    // short of its last line: it grows into a medusa and its tank completes, which plays on in
-    // the phone while the medusa holds outside it. It opens the asset already arrived, so it runs
-    // on long enough for seven seconds from its arrival.
-    name: "search-jellyfish",
-    launch: {
-      ...PAST_THE_TOUR,
-      "uitest-video-shot": "steps-completion",
-      "uitest-video-species": "jellyfish",
-      "uitest-video-journey": "bioluminescent-drift",
-      "uitest-video-name": "Bubbles",
-      ...WALK_AT_ONCE,
-      ...SEARCH_HIDING,
-      "uitest-video-creature-arrives": "1.7",
-    },
-    until: { mark: "complete", after: 7 },
-    decks: ["iPhone"],
-  },
-  {
-    // bubbles-complete's tank, its betta named Ember rather than the screenshots' Bubbles: hidden
-    // until 1.7 s - a second before the stage-up - and hidden again at the stage-up's swap, when
-    // grown Ember swims out of the phone under the payoff card cut from this take.
-    name: "search-betta",
-    launch: {
-      ...PAST_THE_TOUR,
-      "uitest-video-shot": "steps-completion",
-      "uitest-video-species": "betta",
-      "uitest-video-name": "Ember",
-      ...WALK_AT_ONCE,
-      ...SEARCH_HIDING,
-      "uitest-video-creature-arrives": "1.7",
-    },
-    until: { mark: "complete", after: 6 },
-    decks: ["iPhone"],
-  },
-  {
-    // stage-up-poison-frog, named Mango: the four-limb tadpole arrives a second before it grows
-    // into a froglet, which leaps out of the phone and holds outside it while the tank plays on.
-    name: "search-poison-frog",
-    launch: {
-      ...PAST_THE_TOUR,
-      "uitest-video-shot": "steps-morph",
-      "uitest-video-species": "poison-frog",
-      "uitest-video-name": "Mango",
-      ...WALK_AT_ONCE,
-      ...SEARCH_HIDING,
-      "uitest-video-creature-arrives": "1.3",
-    },
-    until: { mark: "stageUp", after: 7 },
-    decks: ["iPhone"],
-  },
-  // The open water beside the phone, one take for each water the asset shows: the journey of the
-  // tank in the phone, without its light rays, live, laid out landscape on the iPad's screen.
-  // Freshwater twice: at its first keyframe, the teal the loop opens on, and at its last, the
-  // violet of the finished tank, which the opening fades to across the climb.
-  waterTake("water-freshwater-teal", "freshwater-drift", 0),
+  // The open water behind the X ads (src/ads.ts): Bubbles' freshwater-drift at its last keyframe,
+  // the violet of the finished tank, live, laid out landscape on the iPad's screen.
   waterTake("water-freshwater-violet", "freshwater-drift", 1),
-  waterTake("water-bioluminescent-drift", "bioluminescent-drift", 1),
-  waterTake("water-flooded-forest", "flooded-forest", 0.85),
 ];
 
 /**

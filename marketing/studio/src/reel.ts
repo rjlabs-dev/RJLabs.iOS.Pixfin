@@ -8,7 +8,7 @@
 // One reel per combination of creature, the tank journey in the phone (`bezel`), the water behind
 // everything (`background`) and the creature's name, each from takes recorded for it
 // (`reelTakes`). The command line resolves every moment of the phone's shot against its take's
-// marks (cli/reel.ts), as it does the preview's and the search asset's.
+// marks (cli/reel.ts), as it does the preview's.
 //
 // Read by the command line and bundled by webpack, so this file imports nothing at runtime.
 
@@ -36,7 +36,7 @@ export const REEL_FRAMES = Math.round(REEL_SECONDS * REEL_FPS);
 /** What a combination is when the command line names none of it. */
 export const REEL_DEFAULTS = {
   creature: "jellyfish",
-  /** The search asset's name for its jellyfish. */
+  /** The jellyfish's name, the reel's since the retired search video's. */
   name: "Bubbles",
   /** Still Water: the app's own teal, the water of every screen where nothing is chosen yet. */
   background: "still-water",

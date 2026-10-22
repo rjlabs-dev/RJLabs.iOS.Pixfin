@@ -253,6 +253,12 @@ public enum UITestLaunchArgument: String {
     /// doesn't ship. `testScreenshot06Glance` relaunches with it after capturing the tank.
     case screenshotGlances = "uitest-screenshot-glances"
 
+    /// The App Store search asset's screen, a second screen of 01_Walk: 01_Walk's tank with its
+    /// betta named **Lucky** rather than Bubbles. The studio draws this capture into the phone of
+    /// the search asset's park photograph. Read (DEBUG) by the `screenshotWalk` seed, which it
+    /// only renames; `testScreenshot01Walk` relaunches with it after capturing the frame.
+    case screenshotSearch = "uitest-screenshot-search"
+
     // MARK: - Marketing video capture (fastlane clips)
 
     // The marketing-video seeds are NOT here — they carry a value (which species, which shot)
@@ -264,13 +270,6 @@ public enum UITestLaunchArgument: String {
     /// moment - and writes the moments the edit cuts on into its own container (`TakeMarks`),
     /// timed from the clap coming down. Read only under `uiTestRun`.
     case recordTake = "uitest-record-take"
-
-    /// The tank's creature leaves the app at its next stage-up, for the App Store search asset: the
-    /// scene hides it at the flourish's swap, the trough of the fade where the old stage is all but
-    /// gone, and keeps it hidden for the rest of the take, writing `TakeMark.creatureHidden` with
-    /// where it was. The glow ring and the bubbles still play; the studio draws the new stage
-    /// swimming out of the phone from that spot. Read by `TankScene`, only under `recordTake`.
-    case videoCreatureLeaves = "uitest-video-creature-leaves"
 
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
@@ -388,15 +387,7 @@ public enum UITestLaunchValue: String {
     /// or one that is not a number, runs the app at real time.
     case timeScale = "uitest-time-scale"
 
-    /// Seconds of the take, from the clap coming down, the tank's creature stays hidden for, for
-    /// the App Store search asset: the studio's copy of the sprite swims in from the edge of the
-    /// frame and lands where the app draws it, and the scene shows its own at that moment, writing
-    /// `TakeMark.creatureShown` with where. While hidden the creature holds still at the pose it
-    /// will be shown in, so the hand-over has nothing to match but a place. Read by `TankScene`,
-    /// only under `UITestLaunchArgument.recordTake`.
-    case videoCreatureArrives = "uitest-video-creature-arrives"
-
-    /// A journey's water alone, for the App Store search asset's open water beside the phone: its
+    /// A journey's water alone, for the water behind the X ads and the plan reel: its
     /// presence swaps the whole app for `WaterTakeView`, the journey's live gradient and particles
     /// with no light rays and no chrome, laid out landscape on a portrait screen for the studio to
     /// turn back. A `Journey.ID`. Like `screenshotWater` it seeds nothing and navigates nowhere.

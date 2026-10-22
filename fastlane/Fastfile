@@ -233,9 +233,9 @@ STUDIO_DIR = File.join("marketing", "studio").freeze
 STORE_SCREENSHOTS_DIR = File.join("marketing", "screenshots").freeze
 STORE_PREVIEWS_DIR = File.join("marketing", "previews").freeze
 # Where it renders the App Store creative assets: the search asset App Store search shows in place
-# of the screenshots, <locale>/search-results.mp4, with the cue sheet
-# its sound is made to beside the locales; and the product page header, <locale>/header.png, a
-# still over the water 01_Walk's test renders. The creative upload reads them from here.
+# of the screenshots, <locale>/search-results.png, a park photograph with Lucky's tank on its
+# phone; and the product page header, <locale>/header.png, three reef creatures over the reef
+# backdrop. The creative upload reads them from here.
 STORE_CREATIVE_DIR = File.join("marketing", "creative").freeze
 # The regional listings that can show another locale's assets, and whose. A regional language
 # differs from its parent in spelling or typography, and on the screens the decks and the preview
@@ -345,9 +345,10 @@ platform :ios do
     #      marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png and the previews into
     #      marketing/previews/<locale>/<set>-01_Preview.mp4, with the cue sheet their sound is made to
     #      at marketing/previews/cue-sheet.txt, over the track delivered into marketing/studio/audio/
-    #      or a silent one. That is the set `fastlane metadata` uploads. With the takes, the search
-    #      asset, and with 01_Walk, the product page header (a still over the reef backdrop in
-    #      marketing/studio/backgrounds/), into marketing/creative/<locale>/.
+    #      or a silent one. That is the set `fastlane metadata` uploads. With 01_Walk, the creative
+    #      assets into marketing/creative/<locale>/: the search asset (Lucky's tank in the park
+    #      photograph's phone) and the product page header (three reef creatures over the reef
+    #      backdrop), both stills over plates in marketing/studio/backgrounds/.
     #
     #   fastlane screenshots                                    # everything: every frame and take, both devices, nine languages
     #   fastlane screenshots lang:en-US                         # one language, end to end
@@ -356,17 +357,15 @@ platform :ios do
     #   fastlane screenshots skip_preview:true                  # the screenshots alone: no takes, no previews
     #   fastlane screenshots skip_capture:true lang:en-US       # render from what is on disk
     #   fastlane screenshots borrow:false                       # every locale makes its own, regional ones included
-    #   fastlane screenshots creative_only:true lang:en-US      # the creative assets alone: search takes, both rendered
+    #   fastlane screenshots creative_only:true lang:en-US      # the creative assets alone: 01_Walk, both rendered
     #   fastlane screenshots creative:false                     # everything but the creative assets
     #
     # **The creative assets** (the search asset and the product page header, README Part IV §4)
-    # ride with the rest by default: the header with 01_Walk, whose headline it carries, and the
-    # search asset with the takes. `creative:false` leaves them out: no search take recorded and
-    # neither rendered. `kind:search` or `kind:header` narrows them to one. `creative_only:true`
-    # makes them alone: on the iPhone, 04_GrowUp, whose regions cut the search asset's payoff card; the search asset's takes (search-* on the iPhone, water-* on the
-    # iPad, recorded once a run into fastlane/takes/shared/, since water has no words); then the
-    # two rendered. It honours lang:, device: (the takes), take: (a creative take),
-    # kind:, skip_capture:true and borrow:.
+    # ride with 01_Walk by default: the header carries its headline, and the search asset draws its
+    # second screen, Lucky's tank, into a photographed phone. `creative:false` leaves them out.
+    # `kind:search` or `kind:header` narrows them to one. `creative_only:true` makes them alone:
+    # 01_Walk on the iPhone for the search asset (the header needs no capture), then the two
+    # rendered. It honours lang:, kind:, skip_capture:true and borrow:.
     #
     # **Two halves, each narrowed by its own selector.** `test:` names frames, the stills; `take:`
     # names takes. Naming one half's slice runs that half alone, so `test:02` re-captures and
@@ -403,14 +402,12 @@ platform :ios do
     UI.user_error!("kind: narrows the creative assets, which creative:false leaves out.") if options[:kind] && !creative
     if creative_only
       UI.user_error!("creative_only:true makes the creative assets, which creative:false leaves out.") unless creative
-      if options[:test] || skip_preview
-        UI.user_error!("creative_only:true makes no screenshots or previews, so test: and skip_preview:true have nothing to act on.")
+      if options[:test] || options[:take] || options[:device] || skip_preview
+        UI.user_error!("creative_only:true makes no screenshots or previews, so test:, take:, device: and skip_preview:true have nothing to act on.")
       end
       make_creative_assets!(
         root,
         languages: resolve_screenshot_languages(options[:lang]),
-        devices: resolve_screenshot_devices(options[:device]),
-        take_names: resolve_take_names(options[:take], root),
         kinds: kinds,
         skip_capture: skip_capture,
         borrow: options[:borrow].to_s != "false"
@@ -424,18 +421,12 @@ platform :ios do
     if take_names && skip_preview
       UI.user_error!("take: names takes for the previews, which skip_preview:true leaves out.")
     end
-    # The search asset's takes are recorded only when the search asset is made.
-    creative_takes = search_take_names(root)
     makes_search = creative && kinds.include?("search")
     makes_header = creative && kinds.include?("header")
-    if take_names && !makes_search && (take_names & creative_takes).any?
-      UI.user_error!("take: names #{(take_names & creative_takes).join(', ')}, the search asset's, which creative:false or kind:header leaves out.")
-    end
     stills = !selection.nil? || take_names.nil?
     takes = !skip_preview && (!take_names.nil? || selection.nil?)
-    # What the recorder is asked for: the takes named, or every take but the search asset's when
-    # it isn't being made. nil records them all.
-    record_takes = take_names || (makes_search ? nil : resolve_take_names(nil, root, all: true) - creative_takes)
+    # What the recorder is asked for: the takes named. nil records them all.
+    record_takes = take_names
 
     devices = resolve_screenshot_devices(options[:device])
     languages = resolve_screenshot_languages(options[:lang])
@@ -446,8 +437,8 @@ platform :ios do
     # recorded or rendered for it there. `metadata` stages the parent's in its place.
     # `borrow:false` turns this off, so every locale captures, records and renders its own.
     borrow = options[:borrow].to_s != "false"
-    # The search asset quotes one of the preview's captions, so it borrows on that caption alone,
-    # and the header on screenshot 1's headline alone.
+    # The search asset draws 01_Walk's second screen, so it borrows with the screenshots, and the
+    # header on screenshot 1's headline alone.
     borrowed = { "screenshots" => {}, "preview" => {}, "search" => {}, "header" => {} }
     (borrow ? languages : []).each do |language|
       borrowed.each_key do |section|
@@ -457,16 +448,16 @@ platform :ios do
     end
     still_languages = languages - borrowed["screenshots"].keys
     take_languages = languages - borrowed["preview"].keys
-    search_languages = take_languages - borrowed["search"].keys
+    search_languages = still_languages - borrowed["search"].keys
     header_languages = still_languages - borrowed["header"].keys
     single = %w[search header]
     { "screenshots" => "screenshots", "preview" => "preview", "search" => "search asset", "header" => "header" }.each do |section, noun|
       borrowed[section].each do |language, parent|
-        next if section == "search" && borrowed["preview"].key?(language)
+        next if section == "search" && borrowed["screenshots"].key?(language)
         next if section == "header" && borrowed["screenshots"].key?(language)
 
-        what = { "screenshots" => "headlines", "preview" => "captions", "search" => "caption", "header" => "headline" }[section]
-        UI.message("#{language} shows #{parent}'s #{noun}: its #{what} match#{single.include?(section) ? 'es' : ''}. " \
+        what = { "screenshots" => "headlines", "preview" => "captions", "search" => "headlines", "header" => "headline" }[section]
+        UI.message("#{language} shows #{parent}'s #{noun}: its #{what} match#{section == "header" ? 'es' : ''}. " \
                    "Run lang:#{parent} to refresh #{single.include?(section) ? 'it' : 'them'}.")
       end
     end
@@ -486,7 +477,7 @@ platform :ios do
     rendered << "the screenshots" if stills
     rendered << "the header" if stills && makes_header && frames.include?("01_Walk")
     rendered << "the previews" if takes
-    rendered << "the search asset" if takes && makes_search
+    rendered << "the search asset" if stills && makes_search && frames.include?("01_Walk")
     plan << "render #{rendered.join(', ')} through the studio" if stills || takes
     if plan.empty?
       UI.success("Nothing to make: #{languages.join(', ')} show#{languages.length == 1 ? 's' : ''} another locale's assets.")
@@ -552,13 +543,13 @@ platform :ios do
       # name in the watch deck - and the preview when the takes half is in. Everything when neither
       # is narrowed. A locale that borrows one half renders the other alone, so the languages are
       # rendered in groups by which halves they make: one studio run each, usually just the one.
-      # The search asset rides with the previews, from the same takes, unless the locale borrows it.
-      # The header rides with the stills, from 01_Walk's headline over the reef backdrop, whenever
-      # 01_Walk is in the run, unless the locale borrows it.
+      # The creative assets ride with the stills whenever 01_Walk is in the run, unless the locale
+      # borrows them: the header carries its headline over the reef backdrop, and the search asset
+      # draws its second screen into the park photograph.
       header_frame = frames.include?("01_Walk")
       groups = (still_languages | take_languages).group_by do |language|
         [stills && still_languages.include?(language), takes && take_languages.include?(language),
-         makes_search && takes && search_languages.include?(language),
+         makes_search && stills && header_frame && search_languages.include?(language),
          makes_header && stills && header_frame && header_languages.include?(language)]
       end
       groups.each do |(group_stills, group_takes, group_search, group_header), group_languages|
@@ -571,7 +562,7 @@ platform :ios do
         # out; otherwise the list, by name.
         if selection.nil? && group_stills && group_takes && group_search && group_header
           # no --frame
-        elsif selection.nil? && group_stills && group_header && !group_takes
+        elsif selection.nil? && group_stills && group_header && group_search && !group_takes
           render_arguments << "--skip-preview"
         else
           queries = []
@@ -1352,15 +1343,14 @@ end
 # recorder matches them. nil when `take:` isn't given. Checked here so a take the studio doesn't
 # know stops the lane before it builds or captures anything, rather than when the recorder
 # reaches it twenty minutes in - or, under skip_capture:true, where nothing records, not at all.
-def resolve_take_names(selector, root, all: false)
-  return nil if selector.nil? && !all
+def resolve_take_names(selector, root)
+  return nil if selector.nil?
 
   path = File.join(root, STUDIO_DIR, "src", "takes.ts")
   source = File.read(path, encoding: "UTF-8")
   # A take is named in its entry, or by the helper that makes a water take: waterTake("<name>", ...).
   names = source.scan(/^\s*name:\s*"([^"]+)",\s*$/).flatten + source.scan(/^\s*waterTake\("([^"]+)"/).flatten
   UI.user_error!("Couldn't read the takes' names from #{path}") if names.empty?
-  return names.uniq if selector.nil?
 
   split_selector(selector).map do |query|
     match = names.find { |name| normalize_selector(name) == normalize_selector(query) }
@@ -1988,10 +1978,10 @@ def resolved_store_copy(root, locale, section)
   return nil unless File.exist?(path)
 
   parsed = JSON.parse(File.read(path, encoding: "UTF-8"))
-  # The search asset's one caption is the preview's `companion`, and the header's one line is
-  # screenshot 1's headline.
+  # The search asset borrows with the screenshots, whose capture it draws, and the header's one
+  # line is screenshot 1's headline.
   copy = case section
-         when "search" then parsed["preview"]&.slice("companion")
+         when "search" then parsed["screenshots"]
          when "header" then parsed["screenshots"]&.slice("01_Walk")
          else parsed[section]
          end
@@ -2529,7 +2519,7 @@ end
 # Store Connect API directly (the Asset Library resources) through Spaceship's ConnectAPI client,
 # on the API key the other lanes use, and are kept apart from the deliver path.
 #
-#   marketing/creative/<locale>/search-results.mp4   -> an Asset Library video, APP_STORE_SEARCH_RESULTS_ASSET
+#   marketing/creative/<locale>/search-results.png   -> an Asset Library image, APP_STORE_SEARCH_RESULTS_ASSET
 #   marketing/creative/<locale>/header.png           -> an Asset Library image, PRODUCT_PAGE_HEADER_ASSET
 #
 # **A file is uploaded once, whatever locales show it.** Each asset's reference name carries a
@@ -2539,7 +2529,7 @@ end
 # once per localization.
 CREATIVE_KINDS = {
   "search" => { studio_source: "search.ts", file_constant: "SEARCH_FILE", placement_type: "APP_STORE_SEARCH_RESULTS_ASSET",
-                media: :video, noun: "search asset", reference: "search results" },
+                media: :image, noun: "search asset", reference: "search results" },
   "header" => { studio_source: "header.ts", file_constant: "HEADER_FILE", placement_type: "PRODUCT_PAGE_HEADER_ASSET",
                 media: :image, noun: "header", reference: "header" },
 }.freeze
@@ -2568,15 +2558,6 @@ def resolve_creative_kinds(selector)
   end.uniq
 end
 
-# The takes the search asset is cut from, read out of its design (marketing/studio/src/search.ts)
-# rather than restated: its shots' and its open water's `take:`s.
-def search_take_names(root)
-  path = File.join(root, STUDIO_DIR, "src", "search.ts")
-  names = File.read(path, encoding: "UTF-8").scan(/\btake:\s*"([^"]+)"/).flatten.uniq
-  UI.user_error!("Couldn't read the search asset's takes from #{path}") if names.empty?
-  names
-end
-
 # A creative asset's file name in each locale's folder, read from the studio, which writes it.
 def creative_file_name(root, kind)
   meta = CREATIVE_KINDS.fetch(kind)
@@ -2586,17 +2567,11 @@ def creative_file_name(root, kind)
   name
 end
 
-# `fastlane screenshots creative_only:true`: the creative assets alone. On the iPhone, 04_GrowUp,
-# whose regions cut the search asset's payoff card; the search asset's takes on the devices named;
-# then both rendered. The header needs no capture: it is the locale's copy over the reef backdrop. A regional locale whose line matches its parent's makes nothing of its own.
-def make_creative_assets!(root, languages:, devices:, take_names:, kinds:, skip_capture:, borrow:)
-  creative_takes = search_take_names(root)
-  if take_names
-    others = take_names - creative_takes
-    UI.user_error!("take: names #{others.join(', ')}, which no creative asset is cut from. Its takes: #{creative_takes.join(', ')}") unless others.empty?
-    UI.user_error!("take: names the search asset's takes, which kind:header leaves out.") unless kinds.include?("search")
-  end
-
+# `fastlane screenshots creative_only:true`: the creative assets alone. On the iPhone, 01_Walk,
+# whose second screen (Lucky's tank) the search asset draws into its photographed phone; then both
+# rendered. The header needs no capture: it is the locale's copy over the reef backdrop. A regional
+# locale that borrows an asset makes nothing of its own for it.
+def make_creative_assets!(root, languages:, kinds:, skip_capture:, borrow:)
   own = kinds.to_h do |kind|
     made = languages.reject do |language|
       parent = borrow && borrowed_asset_locale(root, language, kind)
@@ -2612,31 +2587,22 @@ def make_creative_assets!(root, languages:, devices:, take_names:, kinds:, skip_
     return
   end
 
-  device_decks = devices.map { |device| SCREENSHOT_DEVICES[device][:folder] }
-  recorded = take_names || creative_takes
-  # The one test the creative assets need, on the iPhone whatever device: names: the search
-  # asset's payoff card is cut by the regions 04_GrowUp's test records on the iPhone (its words,
-  # so in each search locale).
+  # The one test the creative assets need, on the iPhone: 01_Walk, whose second screen is the
+  # search asset's (its words, so in each search locale).
   phone = SCREENSHOT_DEVICES.keys.find { |device| SCREENSHOT_DEVICES[device][:folder] == "iPhone" }
-  card_test = screenshot_test_index.find { |entry| entry[:frame] == "04_GrowUp" }
-  UI.user_error!("No 04_GrowUp test in #{SCREENSHOT_TEST_SOURCE}, whose regions cut the search asset's card") if card_test.nil?
-  card_test_name = "#{SCREENSHOT_TEST_SUITE}/#{card_test[:method]}"
+  walk_test = screenshot_test_index.find { |entry| entry[:frame] == "01_Walk" }
+  UI.user_error!("No 01_Walk test in #{SCREENSHOT_TEST_SOURCE}, whose second screen the search asset draws") if walk_test.nil?
   plan = []
-  if !skip_capture && search_languages.any?
-    plan << "capture #{card_test[:method]} on #{phone} in #{search_languages.join(', ')}"
-    plan << "record #{recorded.join(', ')} on #{device_decks.join(' and ')}"
-  end
+  plan << "capture #{walk_test[:method]} on #{phone} in #{search_languages.join(', ')}" if !skip_capture && search_languages.any?
   plan << "render #{[('the search asset' if search_languages.any?), ('the header' if header_languages.any?)].compact.join(' and ')}"
   UI.message("Creative assets for #{(search_languages | header_languages).join(', ')}: #{plan.join(', then ')}.")
   captures = !skip_capture && search_languages.any?
 
   begin
     if captures
-      capture_with_snapshot!(devices: [phone], languages: search_languages, only_testing: [card_test_name])
+      capture_with_snapshot!(devices: [phone], languages: search_languages,
+                             only_testing: ["#{SCREENSHOT_TEST_SUITE}/#{walk_test[:method]}"])
       organize_screenshots!(File.join(root, "fastlane", "screenshots"), water_dir: File.join(root, "fastlane", "water"), expect_watch: false)
-      app = build_take_app!(root)
-      studio!(root, "record", "--lang", search_languages.join(","), "--device", device_decks.join(","), "--app", app,
-              "--take", recorded.join(","))
     end
 
     (search_languages | header_languages).group_by { |language| [search_languages.include?(language), header_languages.include?(language)] }
