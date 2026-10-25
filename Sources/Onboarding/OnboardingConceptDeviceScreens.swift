@@ -67,6 +67,14 @@ struct OnboardingConceptTankScreen: View {
 
     private var species: Species? { tank?.companionSpecies }
 
+    /// Match the tank's morph availability: a catalog entry with art for every growth stage.
+    private var showsMorphButton: Bool {
+        guard let species else { return false }
+        return BundledVariantRepository()
+            .variants(forSpeciesID: species.id)
+            .contains { species.resolvesEveryStage(variant: $0.id) }
+    }
+
     private var stage: GrowthStage? { snapshot.creature?.stage }
 
     private var budget: Int {
@@ -160,7 +168,9 @@ struct OnboardingConceptTankScreen: View {
             topRow
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 24) {
-                morphButton
+                if showsMorphButton {
+                    morphButton
+                }
                 panel
             }
         }
