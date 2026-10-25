@@ -5,7 +5,7 @@ import Testing
 
 /// A bundle does not fall back from `en-GB` to `en` key by key: once it has an
 /// `en-GB.lproj`, a key missing from that table resolves to the key itself, so the
-/// screen draws "Paywall.TrialReminder.Notification.Title" on a British phone. And a
+/// screen draws "Paywall.Plans.Title" on a British phone. And a
 /// key with a format specifier and no entry is compiled into the table as itself.
 /// So each regional language (`en-GB`, `en-AU`, `en-CA`, `en-NZ`, `fr-CA`) a catalog
 /// has is a complete copy of its parent, `en` or `fr`, with the strings that differ

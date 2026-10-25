@@ -6,7 +6,7 @@ import SwiftUI
 /// The walk-time page's question, `walk_time`: when the reader can usually walk. Asked straight
 /// after the Health page, whichever way the reader left it, and it is what a walk reminder is
 /// for: the time chosen here is the one the reader is reminded at, the reason the tour asks for
-/// notifications at all, and the hour the plan and the trial reminder use.
+/// notifications at all, and the hour the plan uses.
 ///
 /// **One answer, and a time with it.** Each row but the last suggests a time of day - 8:00
 /// before work, 12:30 over lunch, 17:30 after work, 19:30 in the evening - shown under its label

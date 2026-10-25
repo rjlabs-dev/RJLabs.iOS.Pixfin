@@ -75,8 +75,7 @@ public struct WalkReminderCompanion: Equatable, Sendable {
 /// - **Every one names the companion** and carries its picture.
 ///
 /// **The window is as long as iOS's queue allows**, capped at `longestWindowDays`. The system
-/// keeps 64 pending notifications per app; `pendingBudget` leaves room for the trial reminder
-/// and a margin. Somebody who does not open the app, and whose phone delivers no steps, for
+/// keeps 64 pending notifications per app; `pendingBudget` leaves a margin. Somebody who does not open the app, and whose phone delivers no steps, for
 /// longer than the window stops being reminded - which by then is the right answer anyway.
 public enum WalkReminderPlan {
 

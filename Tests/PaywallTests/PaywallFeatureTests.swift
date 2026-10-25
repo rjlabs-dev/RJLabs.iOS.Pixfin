@@ -77,23 +77,6 @@ struct PaywallFeatureTests {
         status: .trialActive(until: Date(timeIntervalSince1970: 1_800_000_000))
     )
 
-    /// The reminder a purchase of `trialEntitlement` queues at `fixedNow`, worked out by the
-    /// same rule with the calendar the reducer uses. The rule's own arithmetic is
-    /// `TrialReminderTests`'; what these tests pin is that a purchase hands it the right week,
-    /// name and walk time.
-    private static func expectedReminder(
-        name: String? = nil,
-        walkTime: OnboardingProfile.WalkTime? = nil
-    ) throws -> QueuedTrialReminder {
-        QueuedTrialReminder(try #require(TrialReminder(
-            trialEnd: Date(timeIntervalSince1970: 1_800_000_000),
-            walkTime: walkTime,
-            name: name,
-            now: fixedNow,
-            calendar: .current
-        )))
-    }
-
     // MARK: - Plan selection
 
     @Test("planSelected switches between the two plans the page sells")
@@ -202,7 +185,6 @@ struct PaywallFeatureTests {
         } withDependencies: {
             // `.onLoad` reads the last week of steps first. None here, so no week to show.
             $0.healthKitService = StubStepHistory()
-            $0.notificationsService = StubNotifications()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -415,7 +397,6 @@ struct PaywallFeatureTests {
         } withDependencies: {
             // `.onLoad` reads the last week of steps first. None here, so no week to show.
             $0.healthKitService = StubStepHistory()
-            $0.notificationsService = StubNotifications()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
@@ -476,7 +457,6 @@ struct PaywallFeatureTests {
         } withDependencies: {
             // `.onLoad` reads the last week of steps first. None here, so no week to show.
             $0.healthKitService = StubStepHistory()
-            $0.notificationsService = StubNotifications()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
@@ -675,18 +655,14 @@ struct PaywallFeatureTests {
 
     // MARK: - Subscribe flow
 
-    /// The yearly plan's purchase starts the free week, so it queues the reminder the prices
-    /// page's timeline promised before it hands back: the presenter takes the sheet down on
-    /// `.subscribed`, and a presentation's effects go with it.
-    @Test("subscribeTapped → success with premium entitlement: queues the free week's reminder, then emits delegate(.subscribed)")
+    /// A successful trial purchase immediately hands the entitlement back to the presenter.
+    @Test("subscribeTapped → success with premium entitlement: emits delegate(.subscribed)")
     func subscribeSuccessEmitsDelegate() async throws {
         let recorder = RecordingAnalyticsProvider()
-        let notifications = StubNotifications()
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.notificationsService = notifications
             $0.subscriptionService = StubSubscriptionService(
                 purchase: .success(Self.trialEntitlement)
             )
@@ -700,11 +676,9 @@ struct PaywallFeatureTests {
             $0.isLoading = false
             $0.entitlement = Self.trialEntitlement
         }
-        await store.receive(\.trialReminderScheduled, true)
         await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
 
         await store.finish()
-        #expect(notifications.queued.value == [try Self.expectedReminder()])
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(
@@ -723,16 +697,6 @@ struct PaywallFeatureTests {
                     .presentation:   .string("standard"),
                 ]
             )),
-            // Beside the purchase, with the funnel it carries, so how many free weeks the
-            // reminder can reach splits by gate the way the purchases do.
-            .track(.init(
-                id: .trialReminderScheduled,
-                properties: [
-                    .authorized:   .bool(true),
-                    .entryPoint:   .string("launch_gate"),
-                    .presentation: .string("standard"),
-                ]
-            )),
         ])
     }
 
@@ -749,9 +713,7 @@ struct PaywallFeatureTests {
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
-            // A yearly purchase starts the free week, which queues its reminder.
             $0.date.now = Self.fixedNow
-            $0.notificationsService = StubNotifications()
             $0.subscriptionService = StubSubscriptionService(
                 purchase: .success(Self.trialEntitlement)
             )
@@ -1393,9 +1355,7 @@ struct PaywallFeatureTests {
         let store = TestStore(initialState: state) {
             PaywallFeature()
         } withDependencies: {
-            // A yearly purchase starts the free week, which queues its reminder.
             $0.date.now = Self.fixedNow
-            $0.notificationsService = StubNotifications()
             $0.subscriptionService = StubSubscriptionService(
                 purchase: .success(Self.trialEntitlement)
             )
@@ -1411,7 +1371,6 @@ struct PaywallFeatureTests {
             $0.isLoading = false
             $0.entitlement = Self.trialEntitlement
         }
-        await store.receive(\.trialReminderScheduled, true)
         await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
 
         await store.finish()
@@ -1424,10 +1383,6 @@ struct PaywallFeatureTests {
             .track(.init(
                 id: .paywallPurchaseSucceeded,
                 properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
-            )),
-            .track(.init(
-                id: .trialReminderScheduled,
-                properties: [.authorized: .bool(true), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -2046,13 +2001,12 @@ extension PaywallFeatureTests {
 
     /// The tour names its companion before any price, so the paywall it opens has the name
     /// to say, and a purchase hands it back with the creature: the tank it starts carries the
-    /// name the reader gave, not the species'. The free week's reminder says it too.
+    /// name the reader gave, not the species'.
     @Test("after a tour that named its companion, the paywall carries the name, and a purchase hands it back")
     func tourNameRidesToTheOutcome() async throws {
         Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: "Pip")
         let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
 
-        let notifications = StubNotifications()
         let store = TestStore(initialState: PaywallFeature.State(
             entryPoint: .onboardingCompleted,
             presentation: .guided
@@ -2060,7 +2014,6 @@ extension PaywallFeatureTests {
             PaywallFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.notificationsService = notifications
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
                 purchase: .success(Self.trialEntitlement)
@@ -2074,7 +2027,6 @@ extension PaywallFeatureTests {
             $0.isLoading = false
             $0.entitlement = Self.trialEntitlement
         }
-        await store.receive(\.trialReminderScheduled, true)
         await store.receive(\.delegate.subscribed, .init(
             entitlement: Self.trialEntitlement,
             chosenSpecies: jellyfish,
@@ -2083,8 +2035,6 @@ extension PaywallFeatureTests {
         ))
 
         await store.finish()
-        #expect(notifications.queued.value == [try Self.expectedReminder(name: "Pip")])
-        #expect(notifications.queued.value.first?.body.contains("Pip") == true)
     }
 
     /// A tour that chose and never reached its naming page leaves no name, and neither does
@@ -2147,9 +2097,7 @@ extension PaywallFeatureTests {
         )) {
             PaywallFeature()
         } withDependencies: {
-            // A yearly purchase starts the free week, which queues its reminder.
             $0.date.now = Self.fixedNow
-            $0.notificationsService = StubNotifications()
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
                 purchase: .success(Self.trialEntitlement)
@@ -2163,7 +2111,6 @@ extension PaywallFeatureTests {
             $0.isLoading = false
             $0.entitlement = Self.trialEntitlement
         }
-        await store.receive(\.trialReminderScheduled, true)
         await store.receive(\.delegate.subscribed, .init(
             entitlement: Self.trialEntitlement,
             chosenSpecies: jellyfish,
@@ -2333,9 +2280,6 @@ extension PaywallFeatureTests {
         } withDependencies: {
             // `.onLoad` reads the last week of steps first. None here, so no week to show.
             $0.healthKitService = StubStepHistory()
-            // And whether notifications are on; the purchase then queues the free week's
-            // reminder.
-            $0.notificationsService = StubNotifications()
             $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
@@ -2356,7 +2300,6 @@ extension PaywallFeatureTests {
             $0.isLoading = false
             $0.entitlement = Self.trialEntitlement
         }
-        await store.receive(\.trialReminderScheduled, true)
         await store.receive(\.delegate.subscribed, .init(
             entitlement: Self.trialEntitlement,
             chosenSpecies: jellyfish,
@@ -2370,7 +2313,7 @@ extension PaywallFeatureTests {
             return event
         }
         #expect(tracked.map(\.id) == [
-            .paywallViewed, .paywallSubscribeTapped, .paywallPurchaseSucceeded, .trialReminderScheduled,
+            .paywallViewed, .paywallSubscribeTapped, .paywallPurchaseSucceeded,
         ])
         for event in tracked {
             #expect(event.properties[.chosenSpeciesId] == .string("jellyfish"),
@@ -2578,20 +2521,17 @@ extension PaywallFeatureTests {
     }
 
     /// Claiming the offer buys the discounted yearly plan through the same purchase every other
-    /// tap goes through, and leaves the picked card as it was. Its three free days queue their
-    /// own reminder, under its own title, before the purchase hands back; the purchase reports
+    /// tap goes through, and leaves the picked card as it was. The purchase reports
     /// the plan it bought and what it cost.
-    @Test("claiming the offer buys the discounted yearly plan and queues its trial's reminder")
+    @Test("claiming the offer buys the discounted yearly plan")
     func claimBuysTheDiscountedPlan() async throws {
         let recorder = RecordingAnalyticsProvider()
-        let notifications = StubNotifications()
         var initial = Self.pricedState()
         initial.showsSpecialOffer = true
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.notificationsService = notifications
             $0.subscriptionService = StubSubscriptionService(purchase: .success(Self.threeDayTrial))
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -2605,30 +2545,10 @@ extension PaywallFeatureTests {
             $0.isPurchasingSpecialOffer = false
             $0.entitlement = Self.threeDayTrial
         }
-        await store.receive(\.trialReminderScheduled, true)
         await store.receive(\.delegate.subscribed, .init(entitlement: Self.threeDayTrial))
 
         await store.finish()
         #expect(store.state.selectedPlan == .yearly, "the picked card is left as it was")
-        let expected = QueuedTrialReminder(try #require(TrialReminder(
-            trialEnd: Self.fixedNow.addingTimeInterval(3 * 24 * 60 * 60),
-            walkTime: nil,
-            name: nil,
-            trial: .threeDays,
-            now: Self.fixedNow,
-            calendar: .current
-        )))
-        #expect(notifications.queued.value == [expected])
-        // Its own title rather than the free week's, which would name a week it is not.
-        let week = try #require(TrialReminder(
-            trialEnd: Self.fixedNow.addingTimeInterval(3 * 24 * 60 * 60),
-            walkTime: nil,
-            name: nil,
-            now: Self.fixedNow,
-            calendar: .current
-        ))
-        #expect(expected.title != week.title)
-
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .paywallSubscribeTapped, properties: [
@@ -2642,11 +2562,6 @@ extension PaywallFeatureTests {
                 .presentation: Self.standard,
                 .revenue:      .decimal(22.99),
                 .currency:     .string("USD"),
-            ])),
-            .track(.init(id: .trialReminderScheduled, properties: [
-                .authorized:   .bool(true),
-                .entryPoint:   Self.entryPoint,
-                .presentation: Self.standard,
             ])),
         ])
     }
@@ -2847,216 +2762,6 @@ extension PaywallFeatureTests {
     }
 }
 
-// MARK: - The trial reminder
-
-extension PaywallFeatureTests {
-
-    /// Queued whatever the permission, as the walk reminders are: iOS shows it if notifications
-    /// are on by the time it comes due. `authorized` says whether they were when it was queued,
-    /// which is the share of free weeks the reminder can reach as things stand.
-    @Test("a free week's reminder is queued with notifications off too, and reports that they were off",
-          arguments: [NotificationAuthorization.notDetermined, .denied])
-    func reminderQueuedWithNotificationsOff(authorization: NotificationAuthorization) async throws {
-        let recorder = RecordingAnalyticsProvider()
-        let notifications = StubNotifications(authorization: authorization)
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.date.now = Self.fixedNow
-            $0.notificationsService = notifications
-            $0.subscriptionService = StubSubscriptionService(purchase: .success(Self.trialEntitlement))
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.subscribeTapped) { $0.isLoading = true }
-        await store.receive(\.purchaseComplete.success) {
-            $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
-        }
-        await store.receive(\.trialReminderScheduled, false)
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
-
-        await store.finish()
-        #expect(notifications.queued.value == [try Self.expectedReminder()])
-        #expect(await recorder.commands.contains(.track(.init(
-            id: .trialReminderScheduled,
-            properties: [
-                .authorized:   .bool(false),
-                .entryPoint:   .string("launch_gate"),
-                .presentation: .string("standard"),
-            ]
-        ))))
-    }
-
-    /// A purchase that starts no free week has nothing to remind anybody of: the monthly plan
-    /// has no trial, and a yearly plan bought by somebody whose free week is used up is charged
-    /// today. None of them reaches the notification service -
-    /// or the clock, which only the reminder's arithmetic reads. Neither is overridden here, so
-    /// either one being reached fails the test.
-    @Test("a purchase that starts no free week queues nothing", arguments: NoFreeWeek.allCases)
-    func purchaseWithoutAFreeWeekQueuesNothing(purchase: NoFreeWeek) async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .launchGate)
-        initial.selectedPlan = purchase.plan
-        let store = TestStore(initialState: initial) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.subscriptionService = StubSubscriptionService(purchase: .success(purchase.entitlement))
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.subscribeTapped) { $0.isLoading = true }
-        await store.receive(\.purchaseComplete.success) {
-            $0.isLoading = false
-            $0.entitlement = purchase.entitlement
-        }
-        await store.receive(\.delegate.subscribed, .init(entitlement: purchase.entitlement))
-
-        await store.finish()
-        let tracked = await recorder.commands.compactMap { command -> AnalyticsEventId? in
-            guard case let .track(event) = command else { return nil }
-            return event.id
-        }
-        #expect(tracked == [.paywallSubscribeTapped, .paywallPurchaseSucceeded])
-    }
-
-    enum NoFreeWeek: String, CaseIterable, Sendable {
-        case monthly
-        /// The yearly plan for somebody whose Apple ID has had its free week.
-        case yearlyWithTheWeekUsed
-
-        var plan: SubscriptionPlan {
-            switch self {
-            case .monthly:               .monthly
-            case .yearlyWithTheWeekUsed: .yearly
-            }
-        }
-
-        var entitlement: Entitlement {
-            switch self {
-            case .monthly:
-                Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_791_600_000)))
-            case .yearlyWithTheWeekUsed:
-                Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_820_500_000)))
-            }
-        }
-    }
-
-    /// A restore or a redeemed code can land on a free week that is already running, and
-    /// neither queues anything: the reminder is the promise the prices page's timeline makes
-    /// about the week a purchase starts. A week started on another device carries its reminder there.
-    @Test("a restore that finds a free week running queues no reminder")
-    func restoreQueuesNoReminder() async {
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.subscriptionService = StubSubscriptionService(restore: .success(Self.trialEntitlement))
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
-        }
-
-        await store.send(.restoreTapped) { $0.isRestoring = true }
-        await store.receive(\.restoreComplete.success) {
-            $0.isRestoring = false
-            $0.entitlement = Self.trialEntitlement
-        }
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
-
-        await store.finish()
-    }
-
-    /// The reader has paid, and there is nothing they could do about a request iOS refused
-    /// from inside a paywall that is about to close, so the purchase hands back as it would
-    /// have anyway - and nothing claims a reminder was queued.
-    @Test("a reminder the system refuses holds nothing up and reports nothing")
-    func refusedReminderStillHandsBack() async {
-        let recorder = RecordingAnalyticsProvider()
-        let notifications = StubNotifications(scheduleError: StubError.boom)
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.date.now = Self.fixedNow
-            $0.notificationsService = notifications
-            $0.subscriptionService = StubSubscriptionService(purchase: .success(Self.trialEntitlement))
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.subscribeTapped) { $0.isLoading = true }
-        await store.receive(\.purchaseComplete.success) {
-            $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
-        }
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
-
-        await store.finish()
-        #expect(notifications.queued.value.isEmpty)
-        let tracked = await recorder.commands.compactMap { command -> AnalyticsEventId? in
-            guard case let .track(event) = command else { return nil }
-            return event.id
-        }
-        #expect(!tracked.contains(.trialReminderScheduled))
-    }
-
-    /// A free week whose reminder moment has already passed - one StoreKit's sandbox, which
-    /// runs a week in minutes, hands back - has no reminder that could still come true, so
-    /// none is queued and the notification service is never reached.
-    @Test("a free week too short for its reminder queues none")
-    func freeWeekTooShortQueuesNothing() async {
-        let shortWeek = Entitlement(status: .trialActive(until: Self.fixedNow.addingTimeInterval(3 * 60)))
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.date.now = Self.fixedNow
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.subscriptionService = StubSubscriptionService(purchase: .success(shortWeek))
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
-        }
-
-        await store.send(.subscribeTapped) { $0.isLoading = true }
-        await store.receive(\.purchaseComplete.success) {
-            $0.isLoading = false
-            $0.entitlement = shortWeek
-        }
-        await store.receive(\.delegate.subscribed, .init(entitlement: shortWeek))
-
-        await store.finish()
-    }
-
-    /// The time of day is the one the reader gave the tour's walk-time page: the reminder
-    /// arrives when they said they would be out walking anyway.
-    @Test("the reminder comes at the walk time the reader gave the tour")
-    func reminderUsesTheToursWalkTime() async throws {
-        let walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 30)
-        @Shared(.onboardingProfile) var profile: OnboardingProfile
-        $profile.withLock { $0.walkTime = walkTime }
-
-        let notifications = StubNotifications()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.date.now = Self.fixedNow
-            $0.notificationsService = notifications
-            $0.subscriptionService = StubSubscriptionService(purchase: .success(Self.trialEntitlement))
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
-        }
-
-        await store.send(.subscribeTapped) { $0.isLoading = true }
-        await store.receive(\.purchaseComplete.success) {
-            $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
-        }
-        await store.receive(\.trialReminderScheduled, true)
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
-
-        await store.finish()
-        let expected = try Self.expectedReminder(walkTime: walkTime)
-        #expect(notifications.queued.value == [expected])
-        #expect(Calendar.current.dateComponents([.hour, .minute], from: expected.date)
-            == DateComponents(hour: 12, minute: 30))
-    }
-}
-
 // MARK: - The reader's week
 
 /// The reader's week, read first on `.onLoad`: drawn by the walk page beside the plan it sets
@@ -3068,7 +2773,7 @@ extension PaywallFeatureTests {
     fileprivate static let ordinaryWeek = stepWeek([4_200, 4_400, 0, 4_300, 4_250, 4_350, 4_300])
 
     /// The whole path: the week of steps first, projected onto the tank a purchase would start,
-    /// then the prices, the entitlement and, on the guided flow, notifications. The one thing it
+    /// then the prices and the entitlement. The one thing it
     /// must not do is report any of it - a step average is a HealthKit-derived measurement of
     /// the user.
     @Test("onLoad reads the week before today first and projects it onto the next tank, reporting none of it")
@@ -3379,59 +3084,6 @@ private struct StubSubscriptionService: SubscriptionService {
     func products() async throws -> [SubscriptionProductInfo] {
         if let productsError { throw productsError }
         return productInfos
-    }
-}
-
-/// Answers the notification permission with `authorization` and records every trial reminder
-/// queued - the paywall's only two calls. It never asks for the permission or touches the walk
-/// reminders, so those calls fail the test.
-private struct StubNotifications: NotificationsService {
-
-    var authorization: NotificationAuthorization = .authorized
-    var scheduleError: (any Error)?
-    let queued = LockIsolated<[QueuedTrialReminder]>([])
-
-    func requestAuthorization() async throws -> Bool {
-        Issue.record("The paywall never asks for notifications")
-        return false
-    }
-
-    func isAuthorized() async -> Bool { authorization == .authorized }
-
-    func authorizationStatus() async -> NotificationAuthorization { authorization }
-
-    func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {
-        Issue.record("The paywall never queues walk reminders")
-    }
-
-    func cancelAllReminders() async {
-        Issue.record("The paywall never cancels walk reminders")
-    }
-
-    func scheduleTrialReminder(at date: Date, title: String, body: String) async throws {
-        if let scheduleError { throw scheduleError }
-        queued.withValue { $0.append(QueuedTrialReminder(date: date, title: title, body: body)) }
-    }
-
-    func hasPendingTrialReminder() async -> Bool { !queued.value.isEmpty }
-
-    func cancelTrialReminder() async { queued.setValue([]) }
-}
-
-/// A trial reminder as it was handed to the notification service: when, and its words.
-private struct QueuedTrialReminder: Equatable {
-    let date: Date
-    let title: String
-    let body: String
-
-    init(date: Date, title: String, body: String) {
-        self.date = date
-        self.title = title
-        self.body = body
-    }
-
-    init(_ reminder: TrialReminder) {
-        self.init(date: reminder.fireDate, title: reminder.title, body: reminder.body)
     }
 }
 

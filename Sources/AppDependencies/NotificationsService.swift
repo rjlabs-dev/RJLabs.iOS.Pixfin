@@ -60,21 +60,6 @@ public protocol NotificationsService: Sendable {
     /// this only queues them.
     func scheduleReminders(_ requests: [WalkReminderRequest]) async throws
     func cancelAllReminders() async
-
-    /// Queues the trial reminder, the one push a free week's reader is promised before the
-    /// charge: a single notification at `date`, never repeating, replacing any trial reminder
-    /// already queued.
-    ///
-    /// **Its own identifier prefix, kept apart from the walk reminders'**
-    /// (`NotificationsServiceImpl.trialReminderIdentifierPrefix`), because a walk-reminder
-    /// re-schedule cancels everything stamped with theirs - and launch, the tank and the
-    /// reminders sheet all re-schedule. A trial reminder under that prefix would be removed
-    /// the first time any of them ran, days before it was due.
-    func scheduleTrialReminder(at date: Date, title: String, body: String) async throws
-    /// Whether a trial reminder is queued and still to come.
-    func hasPendingTrialReminder() async -> Bool
-    /// Takes the queued trial reminder down, if there is one.
-    func cancelTrialReminder() async
 }
 
 public extension NotificationsService {
@@ -86,13 +71,6 @@ public extension NotificationsService {
     func authorizationStatus() async -> NotificationAuthorization {
         await isAuthorized() ? .authorized : .notDetermined
     }
-
-    /// Defaults for the conformances that model walk reminders only - the test stubs of every
-    /// feature but the paywall, which is the one thing that queues a trial reminder. The live
-    /// impl, the DEBUG mock and `AppTesting`'s stubs implement all three.
-    func scheduleTrialReminder(at date: Date, title: String, body: String) async throws {}
-    func hasPendingTrialReminder() async -> Bool { false }
-    func cancelTrialReminder() async {}
 }
 
 public struct NotificationsServiceImpl: NotificationsService {
@@ -113,20 +91,6 @@ public struct NotificationsServiceImpl: NotificationsService {
     /// walk reminder beside it and the user would get both, at the same minute, for as
     /// long as the app is installed.
     public static let legacyReminderIdentifierPrefixes = ["pixfin.water-reminder."]
-
-    /// Prefix on the trial reminder's request identifier - see `scheduleTrialReminder`.
-    ///
-    /// **Never listed with the walk reminders' prefixes**, in `legacyReminderIdentifierPrefixes`
-    /// or anywhere else `cancelAllReminders()` reads, and never one that starts with theirs:
-    /// a walk-reminder re-schedule runs on every launch that has reminders set, so a trial
-    /// reminder it could match would never survive to fire. The prefix is also how a tap on
-    /// it is classified (`PushNotificationKind.trialReminder`).
-    public static let trialReminderIdentifierPrefix = "pixfin.trial-reminder."
-
-    /// The trial reminder's whole identifier. Fixed rather than unique, so queueing one
-    /// replaces whatever the same identifier already held: there is only ever one free week
-    /// to warn about.
-    static let trialReminderIdentifier = trialReminderIdentifierPrefix + "yearly"
 
     public init() {}
 
@@ -197,73 +161,23 @@ public struct NotificationsServiceImpl: NotificationsService {
         )
     }
 
-    /// Which of `identifiers` a walk-reminder re-schedule takes down: the walk reminders'
-    /// own, and those an older build stamped its water reminders with. Never the trial
-    /// reminder's, which a re-schedule on the next launch would otherwise take down days
-    /// before it was due.
+    /// Walk reminders and the water reminders replaced by them.
     static func walkReminderIdentifiers(among identifiers: [String]) -> [String] {
         let prefixes = [reminderIdentifierPrefix] + legacyReminderIdentifierPrefixes
         return identifiers.filter { identifier in prefixes.contains { identifier.hasPrefix($0) } }
     }
 
-    /// Queued whatever the permission, as a walk reminder is: `add` succeeds for an app the
-    /// user has declined and the request simply never shows, and one queued before the
-    /// permission is granted is shown if it is on by the time the request comes due. The
-    /// caller reads the permission for itself where it needs to say which it was.
-    public func scheduleTrialReminder(at date: Date, title: String, body: String) async throws {
-        await cancelTrialReminder()
-        try await UNUserNotificationCenter.current().add(
-            Self.trialReminderRequest(at: date, title: title, body: body)
-        )
-    }
-
-    /// The trial reminder's request, built apart from the notification center so a test can
-    /// read it: `UNUserNotificationCenter.current()` needs an app around it, and the tests
-    /// run without one.
-    ///
-    /// A calendar trigger rather than an interval, so the reminder keeps to the reader's walk
-    /// time on the day it falls, wherever they are by then.
-    static func trialReminderRequest(
-        at date: Date,
-        title: String,
-        body: String,
-        calendar: Calendar = .current
-    ) -> UNNotificationRequest {
-        let components = calendar.dateComponents(
-            [.year, .month, .day, .hour, .minute],
-            from: date
-        )
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
-        content.sound = .default
-
-        return UNNotificationRequest(
-            identifier: trialReminderIdentifier,
-            content: content,
-            trigger: trigger
-        )
-    }
-
-    public func hasPendingTrialReminder() async -> Bool {
-        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
-        return !Self.trialReminderIdentifiers(among: pending.map(\.identifier)).isEmpty
-    }
-
-    public func cancelTrialReminder() async {
+    /// Removes notifications left by the retired trial-reminder feature on update.
+    public static func removeRetiredTrialNotifications() async {
         let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests().map(\.identifier)
-        center.removePendingNotificationRequests(
-            withIdentifiers: Self.trialReminderIdentifiers(among: pending)
-        )
-    }
-
-    /// Which of `identifiers` are the trial reminder: what `hasPendingTrialReminder()` looks
-    /// for and `cancelTrialReminder()` takes down. Never a walk reminder.
-    static func trialReminderIdentifiers(among identifiers: [String]) -> [String] {
-        identifiers.filter { $0.hasPrefix(trialReminderIdentifierPrefix) }
+        let pending = await center.pendingNotificationRequests()
+        center.removePendingNotificationRequests(withIdentifiers: pending
+            .map(\.identifier)
+            .filter { $0.hasPrefix("pixfin.trial-reminder.") })
+        let delivered = await center.deliveredNotifications()
+        center.removeDeliveredNotifications(withIdentifiers: delivered
+            .map { $0.request.identifier }
+            .filter { $0.hasPrefix("pixfin.trial-reminder.") })
     }
 }
 
@@ -304,15 +218,6 @@ public struct MockNotificationsService: NotificationsService {
     public func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {}
 
     public func cancelAllReminders() async {}
-
-    /// Queues nothing, as the walk reminders queue nothing, and so reports nothing queued: a
-    /// Debug build never shows the trial reminder, and the launch check never finds one to take
-    /// down.
-    public func scheduleTrialReminder(at date: Date, title: String, body: String) async throws {}
-
-    public func hasPendingTrialReminder() async -> Bool { false }
-
-    public func cancelTrialReminder() async {}
 }
 
 extension DependencyValues {

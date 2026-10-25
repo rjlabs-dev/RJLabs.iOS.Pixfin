@@ -363,8 +363,7 @@ public struct PaywallFeature {
         /// creature chosen here, on the carousel, which nobody has named yet: its tank
         /// starts under the pet name its species suggests (`Species.defaultCompanionName`).
         ///
-        /// The walk page's headline says it, and so does the reminder a free week's purchase
-        /// queues. Never reported - it is the reader's own text.
+        /// The walk page's headline says it. Never reported - it is the reader's own text.
         var chosenName: String?
         /// Where the tour's reader said they want their companion to live, on its placement
         /// page, handed back in `Outcome` so the tank the purchase starts can open the widget
@@ -501,7 +500,7 @@ public struct PaywallFeature {
 
         /// The plan the purchase in flight buys: the special offer's discounted yearly plan
         /// while the offer's own purchase is under way, and the picked card's otherwise. What
-        /// the purchase reports, and what decides its trial reminder.
+        /// the purchase reports.
         var purchasePlan: SubscriptionPlan {
             isPurchasingSpecialOffer ? .yearlyDiscount : selectedPlan
         }
@@ -857,11 +856,6 @@ public struct PaywallFeature {
         /// choice; tapping the chosen one again changes nothing.
         case creatureChosen(Species)
         case purchaseComplete(Result<Entitlement, Error>)
-        /// A purchase that started the free week has queued the trial reminder, with
-        /// notifications allowed or not. Sent before the
-        /// purchase hands back (`delegate(.subscribed)`), since the presenter takes the
-        /// sheet down on that, and the effects with it. Analytics only.
-        case trialReminderScheduled(authorized: Bool)
         case restoreComplete(Result<Entitlement, Error>)
         case delegate(Delegate)
     }
@@ -920,7 +914,6 @@ public struct PaywallFeature {
 
     @Dependency(\.subscriptionService) var subscriptionService
     @Dependency(\.healthKitService) var healthKitService
-    @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.continuousClock) var clock
     @Dependency(\.date.now) var now
 
@@ -943,48 +936,6 @@ public struct PaywallFeature {
         (error as? SubscriptionError) == .cancelled
             && !state.isPurchasingSpecialOffer
             && state.specialOffer != nil
-    }
-
-    /// When the free trial a purchase just started ends, and which trial it is, or `nil` when
-    /// it started none: a purchase of one of the two yearly products whose entitlement is
-    /// their trial - the yearly plan's free week, or the special offer's three days - and only
-    /// that. A code redeemed for a free month reads as a trial too, but never arrives through
-    /// a purchase, and a reminder about a free week would be wrong for it.
-    static func freeTrial(
-        of entitlement: Entitlement,
-        plan: SubscriptionPlan
-    ) -> (end: Date, trial: TrialReminder.Trial)? {
-        guard case let .trialActive(until) = entitlement.status else { return nil }
-        switch plan {
-        case .yearly:              return (until, .week)
-        case .yearlyDiscount:      return (until, .threeDays)
-        case .monthly, .lifetime:  return nil
-        }
-    }
-
-    /// The reminder for a free trial ending at `trialEnd`.
-    ///
-    /// The time of day is the tour's walk time, read from its answers - 10:00 for a reader it
-    /// never asked, or who said the time changes day to day. The name is the one the tank the
-    /// purchase starts will carry (`Outcome.chosenName`), and nothing for a creature nobody
-    /// named: that tank starts under the pet name its species suggests, which the reader never
-    /// gave it, so the reminder speaks of "your companion" as the pages before the purchase did.
-    static func trialReminder(
-        endingAt trialEnd: Date,
-        trial: TrialReminder.Trial,
-        name: String?,
-        now: Date,
-        calendar: Calendar = .current
-    ) -> TrialReminder? {
-        @Shared(.onboardingProfile) var profile: OnboardingProfile
-        return TrialReminder(
-            trialEnd: trialEnd,
-            walkTime: profile.walkTime,
-            name: name,
-            trial: trial,
-            now: now,
-            calendar: calendar
-        )
     }
 
     /// Whether a price fetch that returned `infos` left this presentation with nothing to draw:
@@ -1220,54 +1171,11 @@ public struct PaywallFeature {
                 return .none
 
             case .purchaseComplete(.success(let entitlement)):
-                // Read before the flag below goes: it is what says which plan was bought.
-                let plan = state.purchasePlan
                 state.isLoading = false
                 state.isPurchasingSpecialOffer = false
                 state.entitlement = entitlement
                 guard entitlement.isPremium else { return .none }
-                let outcome = state.outcome(entitlement)
-                // In this order, so the clock is only read for a purchase that started a
-                // free trial.
-                guard
-                    let trial = Self.freeTrial(of: entitlement, plan: plan),
-                    let reminder = Self.trialReminder(
-                        endingAt: trial.end,
-                        trial: trial.trial,
-                        name: outcome.chosenName,
-                        now: now
-                    )
-                else {
-                    return .send(.delegate(.subscribed(outcome)))
-                }
-                // The free trial just started, so the reminder for the free week is
-                // queued now, and **before** the
-                // purchase hands back, not beside it. The presenter takes the sheet down on
-                // `.subscribed`, and a presentation's effects go with it, so a reminder
-                // queued in parallel could be cancelled half-way and never reported. What it
-                // costs is the moment the permission read and the request take; the sheet is
-                // already showing the purchase done.
-                //
-                // Queued whatever the permission, as the walk reminders are: iOS shows it
-                // if notifications are on by the time it comes due. `authorized` says
-                // whether they were when it was queued. A request that throws reports
-                // nothing and holds nothing up - the reader has paid, and there is nothing
-                // they could do about it here.
-                return .run { [notificationsService] send in
-                    let authorized = await notificationsService.authorizationStatus() == .authorized
-                    do {
-                        try await notificationsService.scheduleTrialReminder(
-                            at: reminder.fireDate,
-                            title: reminder.title,
-                            body: reminder.body
-                        )
-                        await send(.trialReminderScheduled(authorized: authorized))
-                    } catch {}
-                    await send(.delegate(.subscribed(outcome)))
-                }
-
-            case .trialReminderScheduled:
-                return .none
+                return .send(.delegate(.subscribed(state.outcome(entitlement))))
 
             case .purchaseComplete(.failure(let error)):
                 // Decided on the state the cancel found, before the flags below change: a
@@ -1530,17 +1438,6 @@ public struct PaywallFeature {
                     )))
                 }
                 return commands
-
-            // The reminder a free week's purchase queued, and whether it will show. It
-            // carries the funnel like the purchase beside it, so "how many free weeks can
-            // the reminder reach" splits by gate and channel the way the purchases do.
-            // Never the time it is due or the name it says: one is the reader's walk time,
-            // which never leaves the device, and the other their own text.
-            case let .trialReminderScheduled(authorized):
-                return [.track(.init(
-                    id: .trialReminderScheduled,
-                    properties: attributed([.authorized: .bool(authorized)])
-                ))]
 
             // How far into the guided flow a presentation got. `paywall_viewed` already
             // covers the opening page, so this fires for the arrivals after it; a page's

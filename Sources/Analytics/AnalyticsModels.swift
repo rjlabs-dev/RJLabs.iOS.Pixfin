@@ -363,18 +363,6 @@ public enum AnalyticsEventId: String, Sendable {
     /// two pages between the walk page and the prices that went before release;
     /// the values are retired and never reused.
     case paywallStepViewed                 = "paywall_step_viewed"
-    /// A purchase that started the yearly plan's free week queued the reminder the
-    /// prices page's timeline promised, for two days before the charge - or the special
-    /// offer's purchase its three free days, a day and a half before theirs. `authorized`
-    /// says whether notifications were allowed when it was queued, which is whether
-    /// it will actually show: a request is queued for a declined app all the same,
-    /// and nothing ever appears. Read against `paywall_purchase_succeeded` on the
-    /// yearly plan, it is how many free weeks the reminder can reach.
-    ///
-    /// Carries the funnel like every event the paywall sends. Never the time it is
-    /// due or the name it says: the time is the reader's walk time, which never
-    /// leaves the device, and the name is their own text.
-    case trialReminderScheduled            = "trial_reminder_scheduled"
     /// A creature was chosen on the new-tank gate's carousel, by tapping its tank
     /// (or activating it under VoiceOver): the one paywall that opens on it, since
     /// every other follows the tour, which asked on its own page. `chosen_species_id`
@@ -857,14 +845,9 @@ public enum AnalyticsEventId: String, Sendable {
     /// A notification was TAPPED - the half of the re-engagement loop that
     /// scheduling alone cannot report.
     ///
-    /// Pixfin schedules two kinds, so `push_kind` reads `walk_reminder` or
-    /// `trial_reminder` (or `other`) on every new row: the walk reminders the user
-    /// sets, and the one reminder a free week's purchase queues for two days before
-    /// the charge. Both open the tank. `water_reminder`
-    /// is a water reminder - every row before 3.0.0, and afterwards only one already
-    /// delivered before the update and tapped later. Rows carrying `milestone` are
-    /// from before the tank-completion push was removed and still mean what they
-    /// meant.
+    /// `push_kind` identifies walk reminders, historical water reminders, or an unknown
+    /// notification. All taps open the tank. Historical trial-reminder and milestone
+    /// rows retain their meaning; those notifications are no longer scheduled.
     case pushOpened                        = "push_opened"
 
     // MARK: Offer codes
@@ -1025,10 +1008,7 @@ public enum AnalyticsParameterId: String, Sendable {
     /// suggestions are names people keep. Never the name itself.
     case usedSuggestion        = "used_suggestion"
     case granted               = "granted"
-    /// Whether notifications were allowed when the trial reminder was queued, on
-    /// `trial_reminder_scheduled`. Not `granted`, which answers a permission prompt:
-    /// nothing is asked here, the standing state is only read.
-    case authorized            = "authorized"
+    // `authorized` is retired with trial reminders; historical analytics retain its meaning.
     case enabled               = "enabled"
     /// The standing state of the ambient-soundscape preference, as reported by
     /// a view event. Deliberately not the `enabled` above: that one is the state

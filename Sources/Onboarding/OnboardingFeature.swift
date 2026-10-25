@@ -1203,8 +1203,7 @@ public struct OnboardingFeature {
                     // the read below is out, so a second tap cannot start a second read.
                     guard !state.isBusy, let walkTime = state.walkTime else { return .none }
                     // When the reader can walk, and the time they are reminded at: what the page
-                    // asking for notifications sets, and the hour the plan and the trial reminder
-                    // use. The time never leaves the device. The page keeps its answer, so one the
+                    // asking for notifications sets, and the hour the plan uses. The time never leaves the device. The page keeps its answer, so one the
                     // reader comes back to shows it.
                     //
                     // Kept first, since the reminders page joins the reader's path only once a
