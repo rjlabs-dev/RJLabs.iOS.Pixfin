@@ -102,6 +102,9 @@ public struct TankNavigationStackFeature {
         /// paywall it eventually seats still reports the moment that shut the
         /// door rather than a generic one.
         var pendingHardGate: PaywallEntryPoint?
+        /// A value snapshot of the last policy evaluation. The app reports
+        /// changes, including the tab selected before it brings Tank forward.
+        public private(set) var lastGateDecision: GateDecision?
 
         /// The hand-off the tour's paywall would have made, owed to a reader it never met.
         ///
@@ -162,6 +165,9 @@ public struct TankNavigationStackFeature {
         /// settling both arrive here with `.onboardingCompleted`, so this is the one
         /// place that sees both.
         public mutating func evaluateHardGate(_ reason: PaywallEntryPoint) {
+            let entryPoint = pendingHardGate ?? tank.paywall?.entryPoint ?? reason
+            var outcome = GateDecision.Outcome.allowed
+            defer { recordGateDecision(outcome, entryPoint: entryPoint) }
             // Premium is the end of it.
             guard !tank.entitlement.isPremium else {
                 pendingHardGate = nil
@@ -192,6 +198,7 @@ public struct TankNavigationStackFeature {
             // first. `onboarding_completed` is the series with real history, so
             // it is the one that must survive.
             guard entitlementResolved else {
+                outcome = .waiting
                 pendingHardGate = pendingHardGate ?? reason
                 return
             }
@@ -207,8 +214,19 @@ public struct TankNavigationStackFeature {
             }
 
             pendingHardGate = nil
+            outcome = .paywallRequested
             guard tank.paywall == nil else { return }
             tank.presentPaywall(entryPoint: reason, presentation: .guided)
+        }
+
+        fileprivate mutating func recordGateDecision(_ outcome: GateDecision.Outcome, entryPoint: PaywallEntryPoint) {
+            lastGateDecision = GateDecision(
+                entryPoint: entryPoint,
+                outcome: outcome,
+                entitlementResolved: entitlementResolved,
+                isPremium: tank.entitlement.isPremium,
+                tankStatus: tank.currentTank.map { $0.isCompleted ? "completed" : "running" } ?? "none"
+            )
         }
 
         /// Re-runs a held evaluation now that the launch reconcile has answered.
@@ -280,6 +298,8 @@ public struct TankNavigationStackFeature {
                 evaluateHardGate(.newTankGate)
                 return
             }
+
+            recordGateDecision(.allowed, entryPoint: .newTankGate)
 
             let preferred = preferredSpecies
             pendingPreferredSpecies = preferred
@@ -533,6 +553,30 @@ public struct TankNavigationStackFeature {
         #endif
     }
 
+    public struct GateDecision: Equatable, Sendable {
+        public enum Outcome: String, Sendable {
+            case waiting
+            case allowed
+            case paywallRequested = "paywall_requested"
+        }
+
+        public let entryPoint: PaywallEntryPoint
+        public let outcome: Outcome
+        public let entitlementResolved: Bool
+        public let isPremium: Bool
+        public let tankStatus: String
+
+        public var analyticsProperties: [AnalyticsParameterId: AnalyticsValue] {
+            [
+                .entryPoint: .string(entryPoint.rawValue),
+                .gateDecision: .string(outcome.rawValue),
+                .entitlementResolved: .bool(entitlementResolved),
+                .isPremium: .bool(isPremium),
+                .tankStatus: .string(tankStatus),
+            ]
+        }
+    }
+
     public enum Action {
         case path(StackAction<Path.State, Path.Action>)
         case tank(TankFeature.Action)
@@ -650,6 +694,7 @@ public struct TankNavigationStackFeature {
                     state.evaluateHardGate(.newTankGate)
                     return .none
                 }
+                state.recordGateDecision(.allowed, entryPoint: .newTankGate)
                 state.pushJourneyStep(theme: theme)
                 return .none
 

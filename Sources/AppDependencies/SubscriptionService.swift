@@ -188,9 +188,9 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     }
 
     public func reconcileAtLaunch() async {
-        // Beside the entitlement rather than after it, so the banner is not held up by the
-        // fresh-install backoff below.
-        async let ending: Void = Self.publishSubscriptionEnding()
+        // Only the entitlement gates the app. RootFeature refreshes renewal
+        // status independently, so a slow product/status request cannot keep
+        // the launch completion signal (and a held paywall) waiting.
         // Capture the lock (not `self`) so the read stays a small Sendable unit.
         let lastVerified = lastVerifiedEntitlement
         await Self.runLaunchReconcile(
@@ -202,7 +202,6 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         // runLaunchReconcile returns at the resolution point (premium found, or
         // backoff exhausted) — mark resolved so Settings drops "Checking…".
         markEntitlementResolved()
-        await ending
     }
 
     // Re-read cadence after the first `Transaction.currentEntitlements` read,

@@ -5,6 +5,7 @@
 //  Created by Rokas on 27/04/2026.
 //
 
+import Analytics
 import AppDependencies
 import AppRoot
 import ComposableArchitecture
@@ -62,12 +63,54 @@ public struct RootFeature {
         case openURL(URL)
         /// The launch entitlement reconcile has answered: StoreKit's record is in
         /// `@Shared(.iapEntitlements)`, and `@Shared(.entitlementResolved)` says so.
-        case entitlementReconciled
+        case entitlementReconciled(startedAt: ContinuousClock.Instant)
     }
 
     @Dependency(\.subscriptionService) var subscriptionService
+    @Dependency(\.analyticsService) var analyticsService
 
     public var body: some ReducerOf<Self> {
+        core
+            .analytics { _, action in
+                switch action {
+                case .launch:
+                    return [.track(.init(id: .subscriptionCheckStarted,
+                                         properties: Self.subscriptionCheckProperties()))]
+                case let .entitlementReconciled(startedAt):
+                    return [.track(.init(id: .subscriptionCheckDelivered,
+                                         properties: Self.subscriptionCheckProperties(startedAt: startedAt)))]
+                default:
+                    return []
+                }
+            }
+            .analyticsTransitions { before, after, _ in
+                // The tour creates AppFeature.State directly; its initial gate
+                // decision therefore doesn't pass through AppFeature's reducer.
+                guard case .onboarding = before.screen, case let .app(app) = after.screen,
+                      let command = app.hardGateDiagnostic() else { return [] }
+                return [command]
+            }
+    }
+
+    private static func subscriptionCheckProperties(
+        startedAt: ContinuousClock.Instant? = nil
+    ) -> [AnalyticsParameterId: AnalyticsValue] {
+        @Shared(.iapEntitlements) var entitlement: Entitlement
+        @Shared(.entitlementResolved) var resolved: Bool
+        var properties: [AnalyticsParameterId: AnalyticsValue] = [
+            .isPremium: .bool(entitlement.isPremium),
+            .entitlementResolved: .bool(resolved),
+        ]
+        if let startedAt {
+            let duration = startedAt.duration(to: .now).components
+            let milliseconds = duration.seconds * 1_000 + duration.attoseconds / 1_000_000_000_000_000
+            properties[.elapsedMs] = .int(max(0, Int(milliseconds)))
+        }
+        return properties
+    }
+
+    @ReducerBuilder<State, Action>
+    private var core: some ReducerOf<Self> {
         Scope(\.screen, action: \.screen) {
             Screen.body
         }
@@ -95,9 +138,18 @@ public struct RootFeature {
                 // backoff so a subscriber resolves here instead of only after the
                 // paywall's later read. `.launch` is sent once per process, by the app
                 // delegate, so this runs once.
-                let reconcile: Effect<Action> = .run { [subscriptionService] send in
+                let startedAt = ContinuousClock.now
+                let reconcile: Effect<Action> = .run { [subscriptionService, analyticsService] send in
                     await subscriptionService.reconcileAtLaunch()
-                    await send(.entitlementReconciled)
+                    analyticsService.enqueue([.track(.init(
+                        id: .subscriptionCheckResolved,
+                        properties: Self.subscriptionCheckProperties(startedAt: startedAt)
+                    ))])
+                    await send(.entitlementReconciled(startedAt: startedAt))
+                    await analyticsService.flush()
+                }
+                let refreshEnding: Effect<Action> = .run { [subscriptionService] _ in
+                    await subscriptionService.refreshSubscriptionEnding()
                 }
 
                 // The rest of launch-time coordination (HealthKit step observer, watch
@@ -110,8 +162,8 @@ public struct RootFeature {
                 // does. Not forwarded during onboarding; once that finishes and the app
                 // screen mounts, the app screen's own view `.onLoad` arms coordination
                 // (the idempotent guard dedupes the two).
-                guard case .app = state.screen else { return reconcile }
-                return .merge(reconcile, .send(.screen(.app(.onLoad))))
+                guard case .app = state.screen else { return .merge(reconcile, refreshEnding) }
+                return .merge(reconcile, refreshEnding, .send(.screen(.app(.onLoad))))
 
             case .screen(.onboarding(.delegate(.completed))):
                 state.$hasSeenOnboarding.withLock { $0 = true }

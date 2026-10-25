@@ -1303,14 +1303,21 @@ public struct PaywallFeature {
             // readable against how often its impressions arrived with no prices at
             // all, and that is a per-surface ratio.
             case let .productsResponse(.success(infos)):
-                // An empty result is a soft failure (StoreKit returned nothing),
-                // so it counts toward the same price-load-failure signal.
-                return Self.pricesFailed(infos, presentation: state.presentation)
-                    ? [.track(.init(id: .paywallPricesLoadFailed, properties: funnel))]
-                    : []
+                var properties = funnel
+                properties[.productCount] = .int(Set(infos.map(\.plan)).count)
+                if Self.pricesFailed(infos, presentation: state.presentation) {
+                    properties[.failureReason] = .string(infos.isEmpty ? "no_products" : "missing_required_products")
+                    return [.track(.init(id: .paywallPricesLoadFailed, properties: properties))]
+                }
+                return [.track(.init(id: .paywallPricesLoaded, properties: properties))]
 
-            case .productsResponse(.failure):
-                return [.track(.init(id: .paywallPricesLoadFailed, properties: funnel))]
+            case let .productsResponse(.failure(error)):
+                var properties = funnel
+                properties[.failureReason] = .string("request_failed")
+                properties[.errorCode] = .string(SubscriptionError.analyticsCode(for: error))
+                properties[.errorDomain] = .string((error as NSError).domain)
+                properties[.errorNumber] = .int((error as NSError).code)
+                return [.track(.init(id: .paywallPricesLoadFailed, properties: properties))]
 
             case .retryProductsTapped:
                 // Guarded on the pre-base state so a no-op retry (the control

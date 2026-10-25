@@ -208,6 +208,11 @@ struct PaywallFeatureTests {
                 // the impression has to split the way everything read against it does.
                 .presentation:   .string("guided"),
             ])),
+            .track(.init(id: .paywallPricesLoaded, properties: [
+                .entryPoint:     .string(entryPoint.rawValue),
+                .presentation:   .string("guided"),
+                .productCount: .int(3),
+            ])),
         ])
     }
 
@@ -253,6 +258,11 @@ struct PaywallFeatureTests {
             .track(.init(id: .paywallViewed, properties: [
                 .entryPoint:     .string("new_tank_gate"),
                 .presentation:   .string("standard"),
+            ])),
+            .track(.init(id: .paywallPricesLoaded, properties: [
+                .entryPoint:     .string("new_tank_gate"),
+                .presentation:   .string("standard"),
+                .productCount: .int(3),
             ])),
         ])
     }
@@ -314,6 +324,13 @@ struct PaywallFeatureTests {
                 .tankOrdinal:    .int(3),
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
+            ])),
+            .track(.init(id: .paywallPricesLoaded, properties: [
+                .tankId:         .string("00000000-0000-0000-0000-0000000000AB"),
+                .tankOrdinal:    .int(3),
+                .entryPoint:     .string("launch_gate"),
+                .presentation:   .string("standard"),
+                .productCount: .int(3),
             ])),
             .track(.init(id: .paywallPlanSelected, properties: [
                 .plan:         .string("monthly"),
@@ -422,7 +439,7 @@ struct PaywallFeatureTests {
             return event
         }
         #expect(tracked.map(\.id) == [
-            .paywallViewed, .paywallPlanSelected, .paywallSubscribeTapped, .paywallPurchaseSucceeded,
+            .paywallViewed, .paywallPricesLoaded, .paywallPlanSelected, .paywallSubscribeTapped, .paywallPurchaseSucceeded,
         ])
         for event in tracked {
             #expect(
@@ -481,7 +498,7 @@ struct PaywallFeatureTests {
             return event
         }
         #expect(tracked.map(\.id) == [
-            .paywallViewed, .paywallPlanSelected, .paywallSubscribeTapped, .paywallPurchaseSucceeded,
+            .paywallViewed, .paywallPricesLoaded, .paywallPlanSelected, .paywallSubscribeTapped, .paywallPurchaseSucceeded,
         ])
         for event in tracked {
             #expect(
@@ -532,6 +549,11 @@ struct PaywallFeatureTests {
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
             ])),
+            .track(.init(id: .paywallPricesLoaded, properties: [
+                .entryPoint:     .string("launch_gate"),
+                .presentation:   .string("standard"),
+                .productCount: .int(2),
+            ])),
         ])
     }
 
@@ -565,7 +587,12 @@ struct PaywallFeatureTests {
             ])),
             .track(.init(
                 id: .paywallPricesLoadFailed,
-                properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")]
+                properties: [
+                    .entryPoint: .string("launch_gate"), .presentation: .string("standard"),
+                    .failureReason: .string("request_failed"), .errorCode: .string("unknown"),
+                    .errorDomain: .string((StubError.boom as NSError).domain),
+                    .errorNumber: .int((StubError.boom as NSError).code),
+                ]
             )),
         ])
     }
@@ -600,9 +627,32 @@ struct PaywallFeatureTests {
             ])),
             .track(.init(
                 id: .paywallPricesLoadFailed,
-                properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")]
+                properties: [
+                    .entryPoint: .string("launch_gate"), .presentation: .string("standard"),
+                    .failureReason: .string("no_products"), .productCount: .int(0),
+                ]
             )),
         ])
+    }
+
+    @Test("a product request error is distinguished from a missing-product response")
+    func productRequestErrorHasADifferentReasonFromMissingProducts() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        let offlineError = NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet)
+        await store.send(.productsResponse(.failure(offlineError))) {
+            $0.priceLoadState = .failed
+        }
+        await store.finish()
+        #expect(await recorder.commands == [.track(.init(id: .paywallPricesLoadFailed, properties: [
+            .entryPoint: .string("new_tank_gate"), .presentation: .string("guided"),
+            .failureReason: .string("request_failed"), .errorCode: .string("unknown"),
+            .errorDomain: .string(NSURLErrorDomain), .errorNumber: .int(NSURLErrorNotConnectedToInternet),
+        ]))])
     }
 
     @Test("retryProductsTapped after a failure re-fetches and populates prices; tracks the retry")
@@ -632,6 +682,10 @@ struct PaywallFeatureTests {
                 id: .paywallPricesRetryTapped,
                 properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
+            .track(.init(id: .paywallPricesLoaded, properties: [
+                .entryPoint: .string("launch_gate"), .presentation: .string("standard"),
+                .productCount: .int(3),
+            ])),
         ])
     }
 
@@ -1543,7 +1597,13 @@ extension PaywallFeatureTests {
         #expect(store.state.step == .plans)
 
         await store.finish()
-        #expect(await recorder.commands == [])
+        #expect(await recorder.commands == [
+            .track(.init(id: .paywallPricesLoaded, properties: [
+                .entryPoint: .string("onboarding_completed"), .presentation: .string("guided"),
+                .chosenSpeciesId: .string("jellyfish"),
+                .productCount: .int(3),
+            ])),
+        ])
     }
 
     /// On the new-tank gate's carousel a used-up trial changes nothing the reader can see yet:
@@ -2313,7 +2373,7 @@ extension PaywallFeatureTests {
             return event
         }
         #expect(tracked.map(\.id) == [
-            .paywallViewed, .paywallSubscribeTapped, .paywallPurchaseSucceeded,
+            .paywallViewed, .paywallPricesLoaded, .paywallSubscribeTapped, .paywallPurchaseSucceeded,
         ])
         for event in tracked {
             #expect(event.properties[.chosenSpeciesId] == .string("jellyfish"),
@@ -2758,6 +2818,11 @@ extension PaywallFeatureTests {
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
             ])),
+            .track(.init(id: .paywallPricesLoaded, properties: [
+                .entryPoint:     .string("launch_gate"),
+                .presentation:   .string("standard"),
+                .productCount: .int(3),
+            ])),
         ])
     }
 }
@@ -2821,6 +2886,11 @@ extension PaywallFeatureTests {
             .track(.init(id: .paywallViewed, properties: [
                 .entryPoint:   .string("onboarding_completed"),
                 .presentation: .string("guided"),
+            ])),
+            .track(.init(id: .paywallPricesLoaded, properties: [
+                .entryPoint:   .string("onboarding_completed"),
+                .presentation: .string("guided"),
+                .productCount: .int(3),
             ])),
         ])
     }
@@ -3154,6 +3224,11 @@ extension PaywallFeatureTests {
                 .entryPoint:   .string("resubscribe_banner"),
                 .presentation: .string("special_offer"),
             ])),
+            .track(.init(id: .paywallPricesLoaded, properties: [
+                .entryPoint:   .string("resubscribe_banner"),
+                .presentation: .string("special_offer"),
+                .productCount: .int(3),
+            ])),
         ])
     }
 
@@ -3180,6 +3255,7 @@ extension PaywallFeatureTests {
             .track(.init(id: .paywallPricesLoadFailed, properties: [
                 .entryPoint:   .string("resubscribe_banner"),
                 .presentation: .string("special_offer"),
+                .failureReason: .string("missing_required_products"), .productCount: .int(2),
             ])),
         ])
 

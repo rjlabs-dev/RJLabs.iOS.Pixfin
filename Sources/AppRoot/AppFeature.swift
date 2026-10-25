@@ -134,6 +134,13 @@ public struct AppFeature {
         public mutating func evaluateHardGate(_ reason: PaywallEntryPoint) {
             tank.evaluateHardGate(reason)
         }
+
+        public func hardGateDiagnostic(selectedTab: Tab? = nil) -> AnalyticsCommand? {
+            guard let decision = tank.lastGateDecision else { return nil }
+            var properties = decision.analyticsProperties
+            properties[.selectedTab] = .string(String(describing: selectedTab ?? self.selectedTab))
+            return .track(.init(id: .paywallGateDecision, properties: properties))
+        }
     }
 
     /// The scene's phase, as `AppView` observes it. A local mirror of SwiftUI's rather than that
@@ -467,6 +474,18 @@ public struct AppFeature {
     #endif
 
     public var body: some ReducerOf<Self> {
+        core.analyticsTransitions { before, after, _ in
+            let changed = before.tank.lastGateDecision != after.tank.lastGateDecision
+            let requestedCover = before.tank.tank.paywall == nil && after.tank.tank.paywall != nil
+            guard changed || requestedCover,
+                  let command = after.hardGateDiagnostic(selectedTab: before.selectedTab)
+            else { return [] }
+            return [command]
+        }
+    }
+
+    @ReducerBuilder<State, Action>
+    private var core: some ReducerOf<Self> {
         // Switching tabs reveals a screen, and nothing else announces it.
         //
         // A tab's root announces itself from `.onLoad`, which is `@State`-backed and so

@@ -295,6 +295,14 @@ public enum AnalyticsEventId: String, Sendable {
     case progressionCreatureAdvanced       = "progression_creature_advanced"
     case progressionTankCompleted          = "progression_tank_completed"
 
+    // MARK: Subscription diagnostics
+    case subscriptionCheckStarted          = "subscription_check_started"
+    case subscriptionCheckResolved         = "subscription_check_resolved"
+    case subscriptionCheckDelivered        = "subscription_check_delivered"
+    /// A policy decision, not a screen impression. Compare a requested gate
+    /// with `paywall_viewed` to find covers that never loaded.
+    case paywallGateDecision               = "paywall_gate_decision"
+
     // MARK: Paywall
     case paywallViewed                     = "paywall_viewed"
     /// A plan card was picked, carrying `plan`. A tap on the card already picked is not a
@@ -334,6 +342,7 @@ public enum AnalyticsEventId: String, Sendable {
     /// only readable against how often its impressions arrived with no prices at
     /// all, which is a per-surface ratio.
     case paywallPricesLoadFailed           = "paywall_prices_load_failed"
+    case paywallPricesLoaded               = "paywall_prices_loaded"
     /// The retry under the plan rows. Only reachable while the fetch has failed,
     /// and guarded on that, so it never counts a no-op.
     case paywallPricesRetryTapped          = "paywall_prices_retry_tapped"
@@ -936,6 +945,12 @@ extension AnalyticsEventId {
         case .offerCodeRedeemed:
             return true
 
+        // These explain a gate held by a background launch too. They report
+        // technical progress, never a claim that a user saw a screen.
+        case .subscriptionCheckStarted, .subscriptionCheckResolved,
+             .subscriptionCheckDelivered, .paywallGateDecision:
+            return true
+
         default:
             return false
         }
@@ -944,6 +959,15 @@ extension AnalyticsEventId {
 
 
 public enum AnalyticsParameterId: String, Sendable {
+    case elapsedMs             = "elapsed_ms"
+    case entitlementResolved   = "entitlement_resolved"
+    case gateDecision          = "gate_decision"
+    case tankStatus            = "tank_status"
+    case selectedTab           = "selected_tab"
+    case productCount          = "product_count"
+    case failureReason         = "failure_reason"
+    case errorDomain           = "error_domain"
+    case errorNumber           = "error_number"
     /// The changelog version an auto-presented What's New sheet was opened *from*.
     case fromVersion                = "from_version"
     case step                  = "step"

@@ -1496,13 +1496,39 @@ struct AppFeatureTests {
 
     // MARK: - Launch reconcile → held hard gate
 
+    @Test("a subscriber's new-tank request records its allowed decision once")
+    func premiumStartNewTankRecordsAllowedDecision() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            var completed = Self.restoredTank()
+            completed.completedAt = Self.tankStart.addingTimeInterval(3600)
+            state.tank.tank.$currentTank.withLock { $0 = completed }
+            state.tank.tank.$entitlement.withLock { $0 = .lifetime }
+            state.tank.$entitlementResolved.withLock { $0 = true }
+        })
+        await store.send(.tank(.tank(.startNewTankTapped)))
+        await store.send(.tank(.tank(.startNewTankTapped)))
+        await store.finish()
+        #expect(store.state.tank.path.count == 1)
+        #expect(store.state.tank.tank.paywall == nil)
+        #expect(await recorder.commands == [
+            .track(.init(id: .tankStartNewTapped, properties: [.isPremium: .bool(true)])),
+            .track(.init(id: .paywallGateDecision, properties: [
+                .entryPoint: .string("new_tank_gate"), .gateDecision: .string("allowed"),
+                .isPremium: .bool(true), .entitlementResolved: .bool(true),
+                .tankStatus: .string("completed"), .selectedTab: .string("tank"),
+            ])),
+        ])
+    }
+
     /// The October 25 session repeatedly tapped the completed tank's CTA, then
     /// visited other tabs without a recorded paywall. Exercise the CTA itself
     /// while StoreKit is pending, rather than pre-seating a launch gate.
     @Test("repeated start-new taps held for StoreKit still present the gate after a tab switch",
           arguments: [AppFeature.Tab.tank, .progress, .gallery, .settings])
     func repeatedStartNewTapsSettleIntoTheGate(tab: AppFeature.Tab) async {
-        let store = Self.makeStore(configure: { state in
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
             var completed = Self.restoredTank()
             completed.completedAt = Self.tankStart.addingTimeInterval(3600)
             state.tank.tank.$currentTank.withLock { $0 = completed }
@@ -1519,6 +1545,11 @@ struct AppFeatureTests {
         #expect(store.state.tank.tank.paywall == nil)
         #expect(store.state.tank.path.isEmpty)
         #expect(store.state.tank.tank.currentTank == completedTank)
+
+        // An equivalent evaluation is a no-op for diagnostics too, even when
+        // the completion callback arrives before the shared resolution flag.
+        await store.send(.entitlementReconciled)
+        await store.send(.entitlementReconciled)
 
         // Move away while the subscription answer is outstanding, as in the
         // observed session. Use the actual tab binding so app routing runs too.
@@ -1545,6 +1576,17 @@ struct AppFeatureTests {
         await store.send(.entitlementReconciled)
         await store.finish()
         #expect(store.state.tank.tank.paywall == presentedPaywall)
+        let decisions = await recorder.commands.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command, event.id == .paywallGateDecision else { return nil }
+            return event
+        }
+        #expect(decisions.map { $0.properties[.gateDecision] } == [
+            .string("waiting"), .string("paywall_requested"),
+        ], "repeated callbacks must not duplicate unchanged decisions")
+        #expect(decisions.first?.properties[.selectedTab] == .string("tank"))
+        #expect(decisions.last?.properties[.selectedTab] == .string(String(describing: tab)),
+                "record the tab before the gate brings Tank forward")
+        #expect(decisions.allSatisfy { $0.properties[.tankStatus] == .string("completed") })
     }
 
     /// A gate reached before StoreKit has answered is held, and the launch
@@ -1590,8 +1632,13 @@ struct AppFeatureTests {
 
         await store.finish()
         #expect(
-            await recorder.commands == [],
-            "settling the gate reports nothing of its own, the tab it brings forward included: the paywall announces itself"
+            await recorder.commands == [.track(.init(id: .paywallGateDecision, properties: [
+                .entryPoint: .string("launch_gate"), .gateDecision: .string("paywall_requested"),
+                .isPremium: .bool(false), .entitlementResolved: .bool(true),
+                .tankStatus: .string(completedTank ? "completed" : "none"),
+                .selectedTab: .string(String(describing: tab)),
+            ]))],
+            "the policy decision is recorded; the paywall announces its own view"
         )
     }
 
@@ -1721,7 +1768,8 @@ struct AppFeatureTests {
     /// is simply the app with nothing locked, so there is nothing else to check.
     @Test("a held gate settles into grace when a tank is still running")
     func entitlementReconciledSettlesIntoGrace() async {
-        let store = Self.makeStore(configure: { state in
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = Self.restoredTank() }
             state.tank.$entitlementResolved.withLock { $0 = false }
@@ -1736,6 +1784,11 @@ struct AppFeatureTests {
         #expect(store.state.tank.tank.paywall == nil, "a running tank is seen out, not repossessed")
         #expect(store.state.tank.pendingHardGate == nil)
         await store.finish()
+        #expect(await recorder.commands == [.track(.init(id: .paywallGateDecision, properties: [
+            .entryPoint: .string("launch_gate"), .gateDecision: .string("allowed"),
+            .isPremium: .bool(false), .entitlementResolved: .bool(true),
+            .tankStatus: .string("running"), .selectedTab: .string("tank"),
+        ]))])
     }
 
     /// A CloudKit restore lands the tank the launch evaluation could not see, so

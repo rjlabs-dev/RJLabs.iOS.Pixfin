@@ -49,4 +49,35 @@ extension Reducer {
     ) -> AnalyticsReducer<Self> {
         AnalyticsReducer(base: self, map: map)
     }
+
+    /// Records decisions after reduction, comparing value snapshots so repeated
+    /// evaluations with the same outcome emit nothing. Commands are still
+    /// enqueued synchronously before any returned effect can run.
+    /// Shared references remain shared; compare stored decision values rather
+    /// than expecting a copy to preserve an earlier shared value.
+    public func analyticsTransitions(
+        _ map: @escaping @Sendable (State, State, Action) -> [AnalyticsCommand]
+    ) -> AnalyticsTransitionReducer<Self> {
+        AnalyticsTransitionReducer(base: self, map: map)
+    }
+}
+
+public struct AnalyticsTransitionReducer<Base: Reducer>: Reducer {
+    public typealias State = Base.State
+    public typealias Action = Base.Action
+
+    let base: Base
+    let map: @Sendable (Base.State, Base.State, Base.Action) -> [AnalyticsCommand]
+
+    @Dependency(\.analyticsService) var analyticsService
+
+    public func _reduce(into state: inout Base.State, action: Base.Action) -> Effect<Base.Action> {
+        let previous = state
+        let effect = base._reduce(into: &state, action: action)
+        let commands = map(previous, state, action)
+        guard !commands.isEmpty else { return effect }
+        analyticsService.enqueue(commands)
+        let analyticsService = self.analyticsService
+        return .merge(effect, .run { _ in await analyticsService.flush() })
+    }
 }

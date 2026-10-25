@@ -88,9 +88,7 @@ struct RootFeatureTests {
             await store.send(.screen(.onboarding(.delegate(.completed(result))))) {
                 $0.$hasSeenOnboarding.withLock { $0 = true }
                 var app = AppFeature.State()
-                app.tank.tank.paywall = PaywallFeature.State(
-                    entryPoint: .onboardingCompleted, presentation: .guided
-                )
+                app.evaluateHardGate(.onboardingCompleted)
                 $0.screen = .app(app)
             }
 
@@ -104,7 +102,7 @@ struct RootFeatureTests {
             }
             #expect(app.tank.tank.paywall == nil)
         }
-        let recorded = await recorder.commands
+        let recorded = Self.withoutDiagnostics(await recorder.commands)
         #expect(recorded == [.track(.init(id: .onboardingCompleted, properties: [
             .isReplay: .bool(false),
             .healthKitGranted: .bool(healthKitGranted),
@@ -131,11 +129,13 @@ struct RootFeatureTests {
             let result = OnboardingFeature.OnboardingResult(healthKitGranted: true)
             await store.send(.screen(.onboarding(.delegate(.completed(result))))) {
                 $0.$hasSeenOnboarding.withLock { $0 = true }
-                $0.screen = .app(.init())
+                var app = AppFeature.State()
+                app.evaluateHardGate(.onboardingCompleted)
+                $0.screen = .app(app)
             }
             await store.finish()
         }
-        let recorded = await recorder.commands
+        let recorded = Self.withoutDiagnostics(await recorder.commands)
         #expect(recorded == [.track(.init(id: .onboardingCompleted, properties: [
             .isReplay: .bool(false),
             .healthKitGranted: .bool(true),
@@ -261,7 +261,7 @@ struct RootFeatureTests {
                 "an answer of subscribed leaves the door open rather than shutting it"
             )
         }
-        let recorded = await recorder.commands
+        let recorded = Self.withoutDiagnostics(await recorder.commands)
         #expect(recorded == [.track(.init(id: .onboardingCompleted, properties: [
             .isReplay: .bool(false),
             .healthKitGranted: .bool(true),
@@ -316,22 +316,93 @@ struct RootFeatureTests {
                 "the held gate shuts once the answer is free"
             )
         }
-        let recorded = await recorder.commands
+        let recorded = Self.withoutDiagnostics(await recorder.commands)
         #expect(recorded == [.track(.init(id: .onboardingCompleted, properties: [
             .isReplay: .bool(false),
             .healthKitGranted: .bool(true),
         ]))])
+        let diagnostics = await recorder.commands.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command, event.id != .onboardingCompleted else { return nil }
+            return event
+        }
+        #expect(diagnostics.map(\.id) == [
+            .subscriptionCheckStarted, .paywallGateDecision,
+            .subscriptionCheckResolved, .subscriptionCheckDelivered, .paywallGateDecision,
+        ])
+        #expect(diagnostics.filter { $0.id == .paywallGateDecision }.map { $0.properties[.gateDecision] }
+                == [.string("waiting"), .string("paywall_requested")])
+        let times = diagnostics.compactMap { event -> Int? in
+            guard case let .int(elapsed)? = event.properties[.elapsedMs] else { return nil }
+            return elapsed
+        }
+        #expect(times.count == 2)
+        #expect(times.allSatisfy { $0 >= 0 })
+        #expect(times == times.sorted(), "delivery must follow entitlement resolution")
     }
 
     // MARK: - Launch
+
+    @Test("a stalled renewal-status request cannot hold the entitlement answer or paywall", .timeLimit(.minutes(1)))
+    func stalledSubscriptionEndingDoesNotHoldTheGate() async {
+        let (entitlements, resolveEntitlements) = AsyncStream.makeStream(of: Void.self)
+        let (ending, finishEnding) = AsyncStream.makeStream(of: Void.self)
+        let (started, endingStarted) = AsyncStream.makeStream(of: Void.self)
+        let service = UnsyncedSubscriptionService(
+            entitlement: .notSubscribed,
+            syncLanded: entitlements,
+            endingMayFinish: ending,
+            endingStarted: endingStarted
+        )
+        defer {
+            resolveEntitlements.finish()
+            finishEnding.finish()
+            endingStarted.finish()
+        }
+
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.subscriptionService = service
+        } operation: {
+            @Shared(.iapEntitlements) var entitlement: Entitlement
+            @Shared(.entitlementResolved) var resolved: Bool
+            $entitlement.withLock { $0 = .notSubscribed }
+            $resolved.withLock { $0 = false }
+            Self.clearCurrentTank()
+            let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
+            store.exhaustivity = .off(showSkippedAssertions: false)
+
+            await store.send(.launch)
+            // Handshake instead of sleeping: the secondary StoreKit request is
+            // definitely outstanding before the entitlement answer is released.
+            var iterator = started.makeAsyncIterator()
+            _ = await iterator.next()
+            await store.send(.screen(.onboarding(.delegate(.completed(
+                OnboardingFeature.OnboardingResult(healthKitGranted: true)
+            )))))
+            #expect(store.state.screen.app?.tank.tank.paywall == nil)
+
+            resolveEntitlements.yield()
+            await store.receive(\.entitlementReconciled)
+            await store.receive(\.screen.app.entitlementReconciled)
+            #expect(store.state.screen.app?.tank.tank.paywall?.entryPoint == .onboardingCompleted)
+            #expect(!service.endingFinished.value,
+                    "presentation must not wait for the optional renewal-status request")
+
+            finishEnding.yield()
+            await store.finish()
+        }
+    }
 
     /// The entitlement reconcile runs from `.launch` whichever screen is up, so a fresh install
     /// asks StoreKit while the tour is still on screen rather than after it has handed over. The
     /// rest of the launch cascade still waits for the app screen.
     @Test(".launch during onboarding reconciles the entitlement and forwards nothing to the app")
     func launchDuringOnboardingReconcilesEntitlement() async {
+        let recorder = RecordingAnalyticsProvider()
         await withDependencies {
             $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             // Answers at once: the protocol's own `reconcileAtLaunch` is a single read that
             // marks the entitlement resolved.
             $0.subscriptionService = MockSubscriptionServiceFreeTier()
@@ -352,6 +423,21 @@ struct RootFeatureTests {
             #expect(entitlementResolved, "the reconcile ran while onboarding was on screen")
             #expect(store.state.screen.is(\.onboarding))
         }
+        let events = await recorder.commands.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command else { return nil }
+            return event
+        }
+        #expect(events.map(\.id) == [
+            .subscriptionCheckStarted, .subscriptionCheckResolved, .subscriptionCheckDelivered,
+        ])
+        for event in events.dropFirst() {
+            guard case let .int(elapsed)? = event.properties[.elapsedMs] else {
+                Issue.record("Subscription completion diagnostics must carry elapsed milliseconds")
+                continue
+            }
+            #expect(elapsed >= 0)
+            #expect(event.properties[.entitlementResolved] == .bool(true))
+        }
     }
 
     // MARK: - Helpers
@@ -361,6 +447,21 @@ struct RootFeatureTests {
     /// when the test process exits.
     private static func uniqueSuite() -> String {
         "RootFeatureTests.\(UUID().uuidString)"
+    }
+
+    /// Keep onboarding payload assertions focused on that contract. Dedicated
+    /// checks below assert the diagnostic sequence and payloads separately.
+    private static func withoutDiagnostics(_ commands: [AnalyticsCommand]) -> [AnalyticsCommand] {
+        commands.filter { command in
+            guard case let .track(event) = command else { return true }
+            switch event.id {
+            case .subscriptionCheckStarted, .subscriptionCheckResolved,
+                 .subscriptionCheckDelivered, .paywallGateDecision:
+                return false
+            default:
+                return true
+            }
+        }
     }
 }
 
@@ -385,6 +486,9 @@ private struct UnsyncedSubscriptionService: SubscriptionService {
     let entitlement: Entitlement
     /// Yields when StoreKit has synced the account's purchases back to this install.
     let syncLanded: AsyncStream<Void>
+    var endingMayFinish: AsyncStream<Void>? = nil
+    var endingStarted: AsyncStream<Void>.Continuation? = nil
+    let endingFinished = LockIsolated(false)
     let synced = LockIsolated(false)
 
     func currentEntitlement() async -> Entitlement { publish(read()) }
@@ -397,6 +501,13 @@ private struct UnsyncedSubscriptionService: SubscriptionService {
         publish(entitlement)
         @Shared(.entitlementResolved) var resolved: Bool
         $resolved.withLock { $0 = true }
+    }
+
+    func refreshSubscriptionEnding() async {
+        guard let endingMayFinish else { return }
+        endingStarted?.yield()
+        for await _ in endingMayFinish { break }
+        endingFinished.setValue(true)
     }
 
     func purchase(plan: SubscriptionPlan) async throws -> Entitlement {

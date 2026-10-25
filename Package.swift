@@ -537,6 +537,7 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "GlanceShowcase",
+                "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ]
