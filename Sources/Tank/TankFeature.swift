@@ -1208,13 +1208,9 @@ extension TankFeature {
         // MARK: New-tank flow entry points
 
         case .startNewTankTapped:
-            // Parent (TankNavigationStack) intercepts this delegate and pushes
-            // the theme step onto its stack path, over the completed tank so
-            // back returns to the creature just finished. The empty state's
-            // "Create your first tank" used to funnel through here too; with no
-            // tank the tab now opens on the theme step itself, so there is no
-            // CTA left to ask for the flow.
-            return .send(.delegate(.openNewTankFlow))
+            // The stack handles the tap synchronously, so another tap cannot enqueue
+            // a second delegate before the first one has opened the flow.
+            return .none
 
         case let .newTankConfirmed(_, journey, species, name, variantID):
             // Journey is now explicit — picked by the user in the
@@ -2741,22 +2737,10 @@ extension TankFeature {
             guard state.paywall == nil, !state.launchReportOwed else { return [] }
             return Self.tankViewedCommands(state: state)
 
-        // The one remaining door into the new-tank flow, carrying the tier like every step
-        // of the flow behind it. Its denominator is `tank_viewed`, which splits by it, so a
-        // bare tap left the first step of a per-tier funnel with a split denominator and a
-        // merged numerator - and the flow's own first event cannot stand in, since the root
-        // mount leads there too. Pre-base is the right read: a tap changes nothing about who
-        // is tapping.
-        //
-        // `tank_create_first_tapped` was the other and is retired with the empty state that
-        // fired it. Nothing replaces it: a user with no tank now arrives at
-        // `theme_picker_viewed` with no tap in between, so that event is the top of the
-        // funnel on that side.
+        // The stack owns this impression: only it knows whether the flow already covers
+        // the button. That lets it reject a repeated tap without recording another entry.
         case .startNewTankTapped:
-            return [.track(.init(
-                id: .tankStartNewTapped,
-                properties: [.isPremium: .bool(state.entitlement.isPremium)]
-            ))]
+            return []
 
         // A sheet closing reveals this screen again, so announce it again.
         //

@@ -30,7 +30,7 @@ struct TankFeatureTests {
     // event (`tank_create_first_tapped`) are both retired: with no tank the tab
     // opens on the theme step itself, so there is no tap between the tab and the
     // flow. The one remaining door into it, the completed tank's "Start a new
-    // tank", is covered by `startNewTankEmitsDelegate` further down.
+    // tank", is handled by the navigation stack; the child ownership check is below.
 
     // MARK: - New-tank confirm
 
@@ -2444,10 +2444,10 @@ struct TankFeatureTests {
     // MARK: - Completed-tank "Start a new tank"
 
     @Test(
-        "startNewTankTapped emits .delegate(.openNewTankFlow); tracks tankStartNewTapped with the tier",
+        "startNewTankTapped leaves navigation and tracking to the stack",
         arguments: [false, true]
     )
-    func startNewTankEmitsDelegate(isPremium: Bool) async {
+    func startNewTankIsHandledByTheStack(isPremium: Bool) async {
         let completed = Self.activeTank(completedAt: Self.fixedNow)
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
@@ -2455,18 +2455,22 @@ struct TankFeatureTests {
             entitlement: isPremium ? .lifetime : .notSubscribed,
             recorder: recorder
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.startNewTankTapped)
-        await store.receive(\.delegate.openNewTankFlow)
+        await store.send(.startNewTankTapped) {
+            // Every Tank action refreshes the scene's rendering inputs, even when
+            // navigation itself belongs to the parent stack.
+            let journeys = BundledJourneyRepository()
+            $0.simulation.reduce(
+                tank: completed,
+                growthSegment: $0.displayedGrowthSegment,
+                stepsSegment: $0.displayedStepsSegment,
+                journey: journeys.journey(id: completed.journeyID)
+                    ?? journeys.defaultJourney(for: completed.companionSpecies.theme),
+                reduceMotion: $0.reduceMotion
+            )
+        }
 
         await store.finish()
-        let recorded = await recorder.commands
-        // Both tiers finish tanks and come through this button, so it is where a bare count
-        // merged the most: the completed screen's `tank_viewed` splits by tier.
-        #expect(recorded == [
-            .track(.init(id: .tankStartNewTapped, properties: [.isPremium: .bool(isPremium)])),
-        ])
+        #expect(await recorder.commands == [])
     }
 
     @Test("completedRecord resolves the archived record by tankID once the tank is completed")

@@ -40,6 +40,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.didLoad = true
             // The first visit, which the cards report against.
             $0.isInFront = true
             $0.today = Self.expectedToday
@@ -54,6 +55,8 @@ struct ProgressFeatureTests {
             $0.stepHistory = history
         }
 
+        // A recreated view must not start another read or report another visit.
+        await store.send(.onLoad)
         await store.finish()
         #expect(health.dailyStepsWindows.value == [Self.wholeWindow])
         // No tank - the Home tab on the theme step - so no tank's days to read, and no companion.
@@ -141,6 +144,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.didLoad = true
             $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
@@ -188,6 +192,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.didLoad = true
             $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
@@ -225,6 +230,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.didLoad = true
             $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
@@ -265,6 +271,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.didLoad = true
             $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
@@ -1283,6 +1290,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.didLoad = true
             $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
@@ -1300,8 +1308,15 @@ struct ProgressFeatureTests {
         await store.send(.stepsWeekPicked(1)) {
             $0.stepsWeeksAgo = 1
         }
-        // A return reads the last days again in place, and the week stays where it was left.
+        // A repeated arrival during this visit does not read or report again.
         await store.send(.tabReappeared)
+        // A real return follows leaving the tab and keeps the selected week.
+        await store.send(.tabDisappeared) {
+            $0.isInFront = false
+        }
+        await store.send(.tabReappeared) {
+            $0.isInFront = true
+        }
         await store.receive(\.stepsAuthChecked, .readable)
         await store.receive(\.recentStepsLoaded.success)
 
@@ -1752,6 +1767,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.didLoad = true
             $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
@@ -1918,6 +1934,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.didLoad = true
             $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
@@ -1963,6 +1980,7 @@ struct ProgressFeatureTests {
         }
 
         await store.send(.onLoad) {
+            $0.didLoad = true
             $0.isInFront = true
             $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
@@ -2355,6 +2373,7 @@ struct ProgressFeatureTests {
             $0.visibleCards = [.goalsMet, .yourPlan]
         }
         await store.send(.onLoad) {
+            $0.didLoad = true
             $0.isInFront = true
             $0.reportedCards = [.goalsMet, .yourPlan]
             $0.today = Self.expectedToday

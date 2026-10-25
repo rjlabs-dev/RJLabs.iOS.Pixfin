@@ -146,6 +146,8 @@ public struct ProgressFeature {
         /// the scroll view says so again, and a card that turns visible after that reports once,
         /// the first time.
         var reportedCards: Set<ProgressCard>
+        /// Survives view recreation, unlike the view's `onLoad` flag.
+        var didLoad = false
         /// Whether the tab is the one on screen: from its load, or a return to it, until it leaves
         /// for another tab (`tabDisappeared`). Not whether the app is in front.
         ///
@@ -606,6 +608,8 @@ public struct ProgressFeature {
                 return .none
 
             case .onLoad:
+                guard !state.didLoad else { return .none }
+                state.didLoad = true
                 // The first visit. Its load is `.task`-backed, so the scroll view can report the
                 // cards at the top before it arrives; they count for this visit here.
                 Self.beginVisit(&state)
@@ -616,6 +620,7 @@ public struct ProgressFeature {
                 return load(&state, inPlace: false)
 
             case .tabReappeared:
+                guard !state.isInFront else { return .none }
                 // A new visit, so the prompt's count starts over - and a prompt that is already
                 // up is in front of someone again the moment the tab is, which is when it counts.
                 // The cards start over too, the ones on screen counted at once. The visit begins
@@ -788,6 +793,7 @@ public struct ProgressFeature {
             // depth profile read against the visits has to find them after the visit they count
             // for.
             case .onLoad:
+                guard !state.didLoad else { return [] }
                 return [.screen(.progress), Self.viewedCommand(state: state)]
                     + Self.cardsOnScreenCommands(state: state)
 
@@ -797,6 +803,7 @@ public struct ProgressFeature {
             // impression deliberately does not pair with it: it counts once per visit, and the
             // reducer sends it after this when the return owes it.
             case .tabReappeared:
+                guard !state.isInFront else { return [] }
                 return [Self.viewedCommand(state: state)] + Self.cardsOnScreenCommands(state: state)
 
             // Guarded on the state before the reducer marks the card, so the reducer's own

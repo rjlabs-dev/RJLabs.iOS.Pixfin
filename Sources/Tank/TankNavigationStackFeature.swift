@@ -254,7 +254,7 @@ public struct TankNavigationStackFeature {
         ///
         /// Shared by the two remaining entries into the flow: the completed-scene
         /// "Start a new tank" CTA (arriving as
-        /// `TankFeature.Delegate.openNewTankFlow`), and the cross-tab hop from a
+        /// `TankFeature.Action.startNewTankTapped`), and the cross-tab hop from a
         /// Gallery species detail's "Raise this one next". The empty-state CTA
         /// used to be a third and is gone with the empty state. A purchase made
         /// with a creature chosen before paying was a fourth; it skips the flow
@@ -570,15 +570,15 @@ public struct TankNavigationStackFeature {
         Reduce { state, action in
             switch action {
 
-            // Tank requested the new-tank flow be opened - push the theme
-            // step (see `State.openNewTankFlow` for the selection and mid-tank
-            // rules).
-            //
-            // One CTA arrives here now: "Start a new tank" on the celebration.
-            // It goes through `openNewTankFlow`, which is where the premium act
-            // is gated. The empty state's "Create your first tank" was the other
-            // and is gone with it - a user with no tank is already looking at
-            // the theme step.
+            case .tank(.startNewTankTapped):
+                guard state.path.isEmpty, state.rootScreen == .tank,
+                      state.tank.paywall == nil,
+                      Tank.allowsNewTank(currentTank: state.tank.currentTank) else { return .none }
+                state.openNewTankFlow()
+                return .none
+
+            // Explicit requests still use the same helper and premium gate. The
+            // celebration's button is handled above without an intermediate delegate.
             case .tank(.delegate(.openNewTankFlow)):
                 state.openNewTankFlow()
                 return .none
@@ -781,6 +781,17 @@ public struct TankNavigationStackFeature {
         .forEach(\.path, action: \.path)
         .analytics { state, action in
             switch action {
+
+            case .tank(.startNewTankTapped):
+                // Read before opening the flow: a second tap finds a picker or paywall
+                // already up, and cannot count as another accepted entry.
+                guard state.path.isEmpty, state.rootScreen == .tank,
+                      state.tank.paywall == nil,
+                      Tank.allowsNewTank(currentTank: state.tank.currentTank) else { return [] }
+                return [.track(.init(
+                    id: .tankStartNewTapped,
+                    properties: [.isPremium: .bool(state.tank.entitlement.isPremium)]
+                ))]
 
             // Tapping back reveals whatever is under the popped screen. Pushes need no
             // equivalent: a freshly pushed destination announces itself on its own load.

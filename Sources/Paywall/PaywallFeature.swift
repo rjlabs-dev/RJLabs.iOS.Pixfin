@@ -1043,6 +1043,7 @@ public struct PaywallFeature {
                 }
 
             case .planSelected(let plan):
+                guard !state.isLoading, !state.isRestoring else { return .none }
                 // Only a plan the page draws can be picked: Lifetime is still a plan the
                 // entitlement knows, and never one this sheet sells. The plan already
                 // picked, tapped again, is not a second choice - the check is already on
@@ -1171,6 +1172,7 @@ public struct PaywallFeature {
                 return .none
 
             case .purchaseComplete(.success(let entitlement)):
+                guard state.isLoading else { return .none }
                 state.isLoading = false
                 state.isPurchasingSpecialOffer = false
                 state.entitlement = entitlement
@@ -1178,6 +1180,7 @@ public struct PaywallFeature {
                 return .send(.delegate(.subscribed(state.outcome(entitlement))))
 
             case .purchaseComplete(.failure(let error)):
+                guard state.isLoading else { return .none }
                 // Decided on the state the cancel found, before the flags below change: a
                 // cancel over the offer's own purchase must not open it again.
                 let opensSpecialOffer = Self.opensSpecialOffer(after: error, state: state)
@@ -1323,6 +1326,7 @@ public struct PaywallFeature {
             // a tap on the card already picked is not reported again: it inflated the
             // per-plan counts with taps that changed nothing.
             case let .planSelected(plan):
+                guard !state.isLoading, !state.isRestoring else { return [] }
                 guard Self.offeredPlans.contains(plan), state.selectedPlan != plan else { return [] }
                 return [.track(.init(
                     id: .paywallPlanSelected,
@@ -1385,6 +1389,7 @@ public struct PaywallFeature {
             // `plan` is the plan the purchase was for (`State.purchasePlan`): the picked
             // card's, or the special offer's discounted yearly plan.
             case .purchaseComplete(.success):
+                guard state.isLoading else { return [] }
                 var properties = attributed([.plan: .string(state.purchasePlan.rawValue)])
                 // Revenue rides along only when the price fetch landed. Purchase
                 // works independently of that fetch (it re-reads the product), so
@@ -1397,6 +1402,7 @@ public struct PaywallFeature {
                 return [.track(.init(id: .paywallPurchaseSucceeded, properties: properties))]
 
             case let .purchaseComplete(.failure(error)):
+                guard state.isLoading else { return [] }
                 // Pending (deferred) is neither a failure nor a cancellation —
                 // keep the funnel honest with its own event.
                 let id: AnalyticsEventId

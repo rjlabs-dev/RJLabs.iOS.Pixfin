@@ -63,6 +63,33 @@ struct TankNavigationStackFeatureTests {
 
     // MARK: - Opening the flow
 
+    @Test("start-new tap opens the flow or gate once and tracks the tier once", arguments: [false, true])
+    func startNewTankTapIsHandledOnce(isPremium: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = Self.gateState(
+            entitlement: isPremium ? .lifetime : .notSubscribed,
+            resolved: true
+        )
+        initial.tank.$currentTank.withLock {
+            $0 = Self.activeTank(completedAt: Self.completionDate)
+        }
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(.tank(.startNewTankTapped))
+        await store.finish()
+        #expect(store.state.path.count == (isPremium ? 1 : 0))
+        #expect((store.state.tank.paywall != nil) == !isPremium)
+        let afterFirstTap = store.state
+
+        // The picker or gate already covers the CTA. A second callback changes nothing.
+        await store.send(.tank(.startNewTankTapped))
+        await store.finish()
+        #expect(store.state == afterFirstTap)
+        #expect(await recorder.commands == [
+            .track(.init(id: .tankStartNewTapped, properties: [.isPremium: .bool(isPremium)])),
+        ])
+    }
+
     /// Over a completed tank - the only tank that admits a new flow, and now the
     /// only thing that can send this delegate: the empty state's CTA is gone, so
     /// a user with no tank is already looking at the theme step.

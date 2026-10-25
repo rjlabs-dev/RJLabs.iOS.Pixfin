@@ -195,6 +195,9 @@ public struct OnboardingFeature {
     @ObservableState
     public struct State: Equatable {
         var step: Step
+        /// Presentation lifetime, independent of the SwiftUI view's identity.
+        var didLoad = false
+        var lastReportedStep: Step?
         /// Which way the last move went.
         ///
         /// The page transition reads it as a page leaves as well as when one arrives
@@ -737,6 +740,11 @@ public struct OnboardingFeature {
                 return .none
 
             case .onLoad, .refreshPermissionStatus:
+                if case .onLoad = action {
+                    guard !state.didLoad else { return .none }
+                    state.didLoad = true
+                    state.lastReportedStep = state.step
+                }
                 // Seed/refresh permission status so a *replayed* tour (Settings → Replay)
                 // shows an "already connected / on" confirmation, and a denied user sees the
                 // "Open Settings" route, instead of a misleading Connect / Allow CTA. On a
@@ -889,9 +897,11 @@ public struct OnboardingFeature {
                 // stage-up's hit.
                 return .run { [hapticsService] _ in await hapticsService.dailyWalkMet() }
 
-            case .stepAppeared:
+            case let .stepAppeared(from, to):
                 // Reported for the funnel alone: the move it describes has already
                 // happened.
+                guard from != to, state.lastReportedStep != to else { return .none }
+                state.lastReportedStep = to
                 return .none
 
             case .nextTapped:
@@ -1517,6 +1527,7 @@ public struct OnboardingFeature {
         .analytics { state, action in
             switch action {
             case .onLoad:
+                guard !state.didLoad else { return [] }
                 // The screen first, then the step it opened on: the pair is what makes the
                 // funnel's first stage countable, and every later stage arrives via
                 // `stepAppeared`. A replayed tour can open past `concept`, so this reads the
@@ -1537,6 +1548,7 @@ public struct OnboardingFeature {
                 ]
 
             case let .stepAppeared(from, to):
+                guard from != to, state.lastReportedStep != to else { return [] }
                 // Both steps ride on the action rather than being read from state, so the
                 // event describes the move the view saw, whenever it reports it.
                 //

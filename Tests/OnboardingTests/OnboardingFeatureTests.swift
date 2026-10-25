@@ -1496,8 +1496,11 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        // No state change: the step has already moved by the time the view reports it, which
-        // is what lets one `onChange` stand in for every route into the step.
+        // Navigation already moved; the arrival only remembers which impression it counted.
+        await store.send(.stepAppeared(from: from, to: step)) {
+            $0.lastReportedStep = step
+        }
+        // Repeated view callbacks must neither change state nor report another impression.
         await store.send(.stepAppeared(from: from, to: step))
 
         await store.finish()
@@ -1531,6 +1534,9 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
+        await store.send(.stepAppeared(from: from, to: step)) {
+            $0.lastReportedStep = step
+        }
         await store.send(.stepAppeared(from: from, to: step))
 
         await store.finish()
@@ -1560,8 +1566,12 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.stepAppeared(from: .concept, to: .healthKit))
-        await store.send(.stepAppeared(from: .healthKit, to: .concept))
+        await store.send(.stepAppeared(from: .concept, to: .healthKit)) {
+            $0.lastReportedStep = .healthKit
+        }
+        await store.send(.stepAppeared(from: .healthKit, to: .concept)) {
+            $0.lastReportedStep = .concept
+        }
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -1810,8 +1820,13 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.onLoad)
+        await store.send(.onLoad) {
+            $0.didLoad = true
+            $0.lastReportedStep = .healthKit
+        }
         await store.receive(\.permissionStatusResolved)
+        // Recreating the view must not reload permissions or repeat the opening impression.
+        await store.send(.onLoad)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1825,7 +1840,7 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    @Test("onLoad probes permission status and emits screen(.onboarding); ungranted leaves state untouched")
+    @Test("onLoad records the opening impression and probes permissions; ungranted leaves permission state untouched")
     func onLoadTracksScreen() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -1837,7 +1852,10 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.onLoad)
+        await store.send(.onLoad) {
+            $0.didLoad = true
+            $0.lastReportedStep = .concept
+        }
         await store.receive(\.permissionStatusResolved) // not granted → no state change
 
         await store.finish()
@@ -1862,7 +1880,10 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.onLoad)
+        await store.send(.onLoad) {
+            $0.didLoad = true
+            $0.lastReportedStep = .concept
+        }
         await store.receive(\.permissionStatusResolved) {
             $0.healthKitConnected = true
         }
@@ -1909,7 +1930,10 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.onLoad)
+        await store.send(.onLoad) {
+            $0.didLoad = true
+            $0.lastReportedStep = .concept
+        }
         await store.receive(\.permissionStatusResolved) {
             $0.healthKitAccessBlocked = true
         }
