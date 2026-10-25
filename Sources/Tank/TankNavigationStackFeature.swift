@@ -572,7 +572,7 @@ public struct TankNavigationStackFeature {
 
             case .tank(.startNewTankTapped):
                 guard state.path.isEmpty, state.rootScreen == .tank,
-                      state.tank.paywall == nil,
+                      state.tank.paywall == nil, state.pendingHardGate == nil,
                       Tank.allowsNewTank(currentTank: state.tank.currentTank) else { return .none }
                 state.openNewTankFlow()
                 return .none
@@ -783,10 +783,11 @@ public struct TankNavigationStackFeature {
             switch action {
 
             case .tank(.startNewTankTapped):
-                // Read before opening the flow: a second tap finds a picker or paywall
-                // already up, and cannot count as another accepted entry.
+                // Read before opening the flow: a second tap finds a picker,
+                // paywall, or gate waiting for StoreKit. A held gate has no
+                // visible cover yet, but is already an accepted entry.
                 guard state.path.isEmpty, state.rootScreen == .tank,
-                      state.tank.paywall == nil,
+                      state.tank.paywall == nil, state.pendingHardGate == nil,
                       Tank.allowsNewTank(currentTank: state.tank.currentTank) else { return [] }
                 return [.track(.init(
                     id: .tankStartNewTapped,

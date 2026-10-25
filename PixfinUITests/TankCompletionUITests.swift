@@ -129,6 +129,28 @@ final class TankCompletionUITests: PixfinUITestCase {
                       "Restore should be in the navigation bar")
     }
 
+    /// Returning from another tab must leave the completed tank's CTA wired to
+    /// a visible, interactive cover, rather than merely seating paywall state.
+    func testStartNewTankAfterReturningFromSettingsPresentsInteractiveGate() {
+        launch(onboardingSeen: true, premium: false, seedNearCompleteTank: true)
+        XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.completionTimeout),
+                      "The tank must finish before leaving its celebration")
+
+        openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 3)
+        openTab(AccessibilityID.Tab.tank, label: "Tank", fallbackIndex: 0)
+        tapButton(AccessibilityID.Tank.startNewTank)
+
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
+                      "Returning to the completed tank must not prevent its paywall from appearing")
+        XCTAssertFalse(app.buttons[AccessibilityID.Tank.startNewTank].isHittable,
+                       "The paywall must cover the completed tank's CTA")
+        let chooseCompanion = app.buttons[AccessibilityID.Paywall.guidedValueNext]
+        XCTAssertTrue(waitUntilHittable(chooseCompanion), "The cover must be interactive")
+        chooseCompanion.tap()
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
+                      "The presented paywall must advance to its walk page")
+    }
+
     // MARK: - The whole walk, arriving at once
 
     /// The app opened after days or weeks away: the tank is a fortnight old with nothing walked

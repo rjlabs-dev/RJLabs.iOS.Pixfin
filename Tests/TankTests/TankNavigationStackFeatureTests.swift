@@ -90,6 +90,35 @@ struct TankNavigationStackFeatureTests {
         ])
     }
 
+    /// A pending gate leaves both the path and paywall empty. Those two guards
+    /// alone therefore cannot distinguish a fresh request from another callback
+    /// for the same request while StoreKit is still answering.
+    @Test("start-new taps awaiting StoreKit count as one pending flow entry")
+    func repeatedStartNewTapsWhileGateIsHeldTrackOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = Self.gateState(entitlement: .notSubscribed, resolved: false)
+        initial.tank.$currentTank.withLock {
+            $0 = Self.activeTank(completedAt: Self.completionDate)
+        }
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(.tank(.startNewTankTapped))
+        await store.finish()
+        #expect(store.state.pendingHardGate == .newTankGate)
+        #expect(store.state.tank.paywall == nil)
+        #expect(store.state.path.isEmpty)
+
+        for _ in 0..<14 {
+            await store.send(.tank(.startNewTankTapped))
+        }
+        await store.finish()
+
+        #expect(store.state.pendingHardGate == .newTankGate)
+        #expect(await recorder.commands == [
+            .track(.init(id: .tankStartNewTapped, properties: [.isPremium: .bool(false)])),
+        ], "callbacks while the same gate is pending must not become new funnel entries")
+    }
+
     /// Over a completed tank - the only tank that admits a new flow, and now the
     /// only thing that can send this delegate: the empty state's CTA is gone, so
     /// a user with no tank is already looking at the theme step.

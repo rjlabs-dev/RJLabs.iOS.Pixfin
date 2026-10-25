@@ -1496,6 +1496,57 @@ struct AppFeatureTests {
 
     // MARK: - Launch reconcile → held hard gate
 
+    /// The October 25 session repeatedly tapped the completed tank's CTA, then
+    /// visited other tabs without a recorded paywall. Exercise the CTA itself
+    /// while StoreKit is pending, rather than pre-seating a launch gate.
+    @Test("repeated start-new taps held for StoreKit still present the gate after a tab switch",
+          arguments: [AppFeature.Tab.tank, .progress, .gallery, .settings])
+    func repeatedStartNewTapsSettleIntoTheGate(tab: AppFeature.Tab) async {
+        let store = Self.makeStore(configure: { state in
+            var completed = Self.restoredTank()
+            completed.completedAt = Self.tankStart.addingTimeInterval(3600)
+            state.tank.tank.$currentTank.withLock { $0 = completed }
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.$entitlementResolved.withLock { $0 = false }
+        })
+        let completedTank = store.state.tank.tank.currentTank
+
+        for _ in 0..<15 {
+            await store.send(.tank(.tank(.startNewTankTapped)))
+        }
+        await store.finish()
+        #expect(store.state.tank.pendingHardGate == .newTankGate)
+        #expect(store.state.tank.tank.paywall == nil)
+        #expect(store.state.tank.path.isEmpty)
+        #expect(store.state.tank.tank.currentTank == completedTank)
+
+        // Move away while the subscription answer is outstanding, as in the
+        // observed session. Use the actual tab binding so app routing runs too.
+        await store.send(.binding(.set(\.selectedTab, tab)))
+        await store.finish()
+        await store.skipReceivedActions(strict: false)
+
+        store.state.tank.$entitlementResolved.withLock { $0 = true }
+        await store.send(.entitlementReconciled)
+        await store.finish()
+        await store.skipReceivedActions(strict: false)
+
+        #expect(store.state.selectedTab == .tank)
+        #expect(store.state.tank.pendingHardGate == nil)
+        #expect(store.state.tank.tank.paywall == PaywallFeature.State(
+            entryPoint: .newTankGate, presentation: .guided
+        ))
+        #expect(store.state.tank.path.isEmpty)
+        #expect(store.state.tank.tank.currentTank == completedTank)
+
+        // A late callback cannot replace or dismiss the cover just seated.
+        let presentedPaywall = store.state.tank.tank.paywall
+        await store.send(.tank(.tank(.startNewTankTapped)))
+        await store.send(.entitlementReconciled)
+        await store.finish()
+        #expect(store.state.tank.tank.paywall == presentedPaywall)
+    }
+
     /// A gate reached before StoreKit has answered is held, and the launch
     /// reconcile's answer settles it here.
     ///
@@ -1506,13 +1557,16 @@ struct AppFeatureTests {
     /// cover goes up only over that tab. Seating it alone left the cover waiting,
     /// unseen, for the reader to come back to the Tank tab.
     @Test("the reconcile's answer settles a held gate, whichever tab is showing",
-          arguments: [AppFeature.Tab.tank, .progress, .gallery, .settings])
-    func entitlementReconciledSettlesTheHeldGate(tab: AppFeature.Tab) async {
+          arguments: [AppFeature.Tab.tank, .progress, .gallery, .settings], [false, true])
+    func entitlementReconciledSettlesTheHeldGate(tab: AppFeature.Tab, completedTank: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
-            // A free user with no tank, whose answer was not in at launch.
+            // A new user with no tank or a returning user whose tank has
+            // already finished. Neither grants grace while StoreKit answers.
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
-            state.tank.tank.$currentTank.withLock { $0 = nil }
+            var tank = Self.restoredTank()
+            tank.completedAt = Self.tankStart.addingTimeInterval(3600)
+            state.tank.tank.$currentTank.withLock { $0 = completedTank ? tank : nil }
             state.tank.$entitlementResolved.withLock { $0 = false }
             state.evaluateHardGate(.launchGate)
             state.selectedTab = tab
