@@ -1,30 +1,22 @@
 {
   "fill" : {
-    "automatic-gradient" : "extended-srgb:0.00000,0.53333,1.00000,1.00000"
+    "automatic-gradient" : "extended-srgb:0.00000,0.25490,0.31765,1.00000"
   },
   "groups" : [
     {
       "layers" : [
         {
-          "image-name" : "03-betta.png",
-          "name" : "03-betta"
-        },
-        {
-          "image-name" : "02-bubbles.png",
-          "name" : "02-bubbles"
-        },
-        {
-          "glass" : true,
-          "image-name" : "01-background.png",
-          "name" : "01-background"
+          "glass" : false,
+          "image-name" : "fish-footsteps.png",
+          "name" : "fish-footsteps"
         }
       ],
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.5
+        "opacity" : 0
       },
       "translucency" : {
-        "enabled" : true,
+        "enabled" : false,
         "value" : 0.5
       }
     }
