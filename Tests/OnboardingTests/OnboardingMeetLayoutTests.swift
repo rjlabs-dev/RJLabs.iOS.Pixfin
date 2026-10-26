@@ -233,11 +233,11 @@ struct OnboardingMeetLayoutTests {
 
     // MARK: With the bar
 
-    /// With room to spare the creature keeps its size over the bar, and the page's room is shared
-    /// out in four equal gaps: so the creature is centred between the top of the page and the bar,
-    /// and the copy between the bar and the bottom of the page, which is the top of Let's go.
-    @Test("with the bar, the creature is centred above it and the copy below it")
-    func barCentresTheCreatureAboveAndTheCopyBelow() {
+    /// With room to spare the creature keeps its size and a fixed gap above the bar. The
+    /// remaining room is shared equally above that group, between the bar and copy, and
+    /// below the copy, so a taller page does not push the bar away from the creature.
+    @Test("with the bar, the creature stays close to it and the remaining room is shared equally around the group and copy")
+    func barKeepsTheCreatureCloseAndSharesTheRemainingRoom() {
         let plan = Self.plan(barHeight: Self.bar)
         #expect(plan.creature == Self.tall)
         #expect(plan.barHeight == Self.bar)
@@ -246,7 +246,8 @@ struct OnboardingMeetLayoutTests {
         let barTop = plan.blockTop + plan.creature.height + plan.barGap
         let aboveCreature = plan.blockTop
         let belowCreature = barTop - plan.blockTop - plan.creature.height
-        #expect(abs(aboveCreature - belowCreature) < 0.001)
+        #expect(abs(belowCreature - MeetLayout.Metrics.barPageGap) < 0.001)
+        #expect(abs(aboveCreature - plan.gap) < 0.001)
 
         let barBottom = barTop + plan.barHeight
         let aboveCopy = plan.gap

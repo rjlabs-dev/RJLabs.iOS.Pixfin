@@ -2458,6 +2458,7 @@ extension OnboardingFeature.Step {
         case .companion:       return "companion"
         case .naming:          return "naming"
         case .meet:            return "meet"
+        case .companionShare:  return "companionShare"
         case .goal:            return "goal"
         case .activity:        return "activity"
         case .obstacles:       return "obstacles"

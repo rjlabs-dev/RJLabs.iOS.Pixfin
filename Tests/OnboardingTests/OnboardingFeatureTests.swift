@@ -3631,7 +3631,7 @@ struct OnboardingFeatureTests {
     }
 
     /// Every arrival at the meet page starts its growth afresh, as its bar's fill starts afresh
-    /// with the page: back from the goal page, the bar is empty again, the companion at its first
+    /// with the page: back from the sharing page, the bar is empty again, the companion at its first
     /// stage, and a drag counts as the first of a new visit.
     @Test("each visit to the meet page starts the growth afresh, and counts its own first drag")
     func meetGrowthStartsAfreshEachVisit() async {
@@ -3656,10 +3656,19 @@ struct OnboardingFeatureTests {
         await clock.advance(by: hold)
         await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.isGrowing = false }
 
-        // On to the goal page: the growth is left as it was, so the page slides away as the reader
-        // left it.
+        // An explored preview leads to sharing. The growth is left as it was, so the meet
+        // page slides away as the reader left it, and the introduction keeps their companion.
         await store.send(.nextTapped) {
-            $0.step = .goal
+            $0.step = .companionShare
+            $0.companionIntroduction = CompanionIntroductionShareData(
+                name: "Pip",
+                species: Self.jellyfish,
+                scene: BundledJourneyRepository().scene(
+                    journeyID: "bioluminescent-drift",
+                    theme: Self.jellyfish.theme,
+                    progress: 0
+                )
+            )
             $0.watchPairing = .asking
         }
         await store.receive(\.watchPairingResolved) { $0.watchPairing = .notPaired }

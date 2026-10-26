@@ -72,6 +72,16 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.path(isReplay: true) == [.concept, .healthKit, .plan])
         #expect(OnboardingFlow.path(isReplay: true, answers: Self.yesKept) == [.concept, .healthKit, .plan])
         #expect(OnboardingFlow.path(isReplay: true, answers: Self.timeKept) == [.concept, .healthKit, .plan])
+
+        // Exploring growth inserts sharing between meet and goals; the default paths above
+        // keep the direct route. Replays and returning subscribers never gain that page.
+        let sharing = OnboardingFlow.path(isReplay: false, answers: Self.yesKept, includesCompanionShare: true)
+        #expect(OnboardingFlow.page(after: .meet, on: sharing) == .companionShare)
+        #expect(OnboardingFlow.page(after: .companionShare, on: sharing) == .goal)
+        #expect(OnboardingFlow.page(before: .goal, on: sharing) == .companionShare)
+        #expect(OnboardingFlow.page(before: .companionShare, on: sharing) == .meet)
+        #expect(!OnboardingFlow.path(isReplay: true, includesCompanionShare: true).contains(.companionShare))
+        #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true, includesCompanionShare: true).contains(.companionShare))
     }
 
     /// The how-it-helps page hands back each obstacle the reader kept, so it is on the path
@@ -149,7 +159,8 @@ struct OnboardingFlowTests {
         #expect(!OnboardingFlow.showsTopChrome(on: .commit))
     }
 
-    /// Every page but the three shown only after an answer is on the path whatever the answers
+    /// Apart from sharing after an explored preview and the three pages shown only after an
+    /// answer, every page is on the path whatever the answers
     /// say - the different page among them, which leads with the page's first three when there
     /// is no reason to answer, the source, placement and walk-time pages, which every new
     /// reader is asked, the loader, which builds every new reader's plan, the rating page, which
@@ -157,7 +168,7 @@ struct OnboardingFlowTests {
     /// tank the paywall opens on.
     @Test("no other page waits on an answer")
     func noOtherPageWaitsOnAnAnswer() {
-        for step in Step.allCases where step != .howItHelps && step != .otherAppsReason && step != .reminders {
+        for step in Step.allCases where step != .companionShare && step != .howItHelps && step != .otherAppsReason && step != .reminders {
             #expect(OnboardingFlow.isOnPath(step, answers: OnboardingProfile()), "\(step)")
             #expect(OnboardingFlow.isOnPath(step, answers: Self.yesKept), "\(step)")
             #expect(OnboardingFlow.isOnPath(step, answers: Self.noKept), "\(step)")
@@ -580,8 +591,8 @@ struct OnboardingFlowTests {
     /// difference between the two, so a page's ids can be read off its analytics name.
     @Test("a page's accessibility name is its analytics name, hyphenated")
     func accessibilityNames() {
-        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "naming", "meet", "goal", "activity", "obstacles", "how-it-helps", "other-apps", "other-apps-reason", "different", "source", "placement", "health-kit", "walk-time", "reminders", "building", "plan", "rating", "commit"])
-        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "naming", "meet", "goal", "activity", "obstacles", "how_it_helps", "other_apps", "other_apps_reason", "different", "source", "placement", "health_kit", "walk_time", "reminders", "building", "plan", "rating", "commit"])
+        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "naming", "meet", "companion-share", "goal", "activity", "obstacles", "how-it-helps", "other-apps", "other-apps-reason", "different", "source", "placement", "health-kit", "walk-time", "reminders", "building", "plan", "rating", "commit"])
+        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "naming", "meet", "companion_share", "goal", "activity", "obstacles", "how_it_helps", "other_apps", "other_apps_reason", "different", "source", "placement", "health_kit", "walk_time", "reminders", "building", "plan", "rating", "commit"])
     }
 
     /// Still Water is saturated in both appearances, so the text over it stays white. A
