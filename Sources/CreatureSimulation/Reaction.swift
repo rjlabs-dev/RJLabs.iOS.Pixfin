@@ -19,9 +19,9 @@ import Foundation
 /// no frame or skeletal animation, no particles (bubbles belong to
 /// `fart`).
 ///
-/// `CreatureShowcaseScene` plays the same reactions from the same pools with no
-/// reducer behind it, holding each one for `duration` itself - so the durations
-/// below govern both surfaces.
+/// Showcases and decorative button creatures play these same reactions without a reducer,
+/// holding each one for `duration` themselves. Buttons scale the travel and bubble plume
+/// to their small space and play a shuffled deck automatically, without touch handling.
 public enum Reaction: String, Hashable, Sendable, CaseIterable {
 
     /// Vertical pop — up ~40pt and back. A clean breach.

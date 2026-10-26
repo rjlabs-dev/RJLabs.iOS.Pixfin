@@ -230,7 +230,7 @@ let package = Package(
 
         // The carousel of every creature, each in a tank of its own: the tour's
         // companion page and the guided paywall's first page, which ask the same
-        // question. A leaf with no reducer - each page owns what a choice means and
+        // question. UI with no reducer - each page owns what a choice means and
         // this draws the row, reports the tap and resolves a creature's place and
         // water. Its own target rather than a corner of `Paywall`, so the tour can
         // draw it without linking a feature it does not present. It does not link
@@ -241,6 +241,8 @@ let package = Package(
             dependencies: [
                 "Models",
                 "SharedUI",
+                // The button creature reuses the tank's reaction animations.
+                "CreatureSimulation",
                 // The bundled species, journey and morph catalogs the roster
                 // resolves from.
                 "AppDependencies",

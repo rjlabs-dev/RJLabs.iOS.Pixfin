@@ -417,6 +417,7 @@ struct OnboardingCommitControls: View {
     /// The tank's water, which the hold button moves.
     @Binding var water: OnboardingCommitWater
     let reduceMotion: Bool
+    var species: Species? = nil
     let onPressBegan: () -> Void
     let onPressEnded: () -> Void
     let onFilled: () -> Void
@@ -430,12 +431,16 @@ struct OnboardingCommitControls: View {
                 OnboardingForwardButton(
                     titleKey: "Onboarding.Commit.LetsGo",
                     accessibilityID: AccessibilityID.Onboarding.continueButton,
+                    species: species,
+                    reduceMotion: reduceMotion,
                     action: onLetsGo
                 )
                 .transition(swap)
             } else {
                 OnboardingCommitHoldButton(
                     name: name,
+                    species: species,
+                    reduceMotion: reduceMotion,
                     water: $water,
                     onPressBegan: onPressBegan,
                     onPressEnded: onPressEnded,
@@ -457,7 +462,7 @@ struct OnboardingCommitControls: View {
 }
 
 /// The commit page's hold button: a 64 pt glass circle, accent-tinted like every forward control
-/// in the tour, with a drop on it and a ring around it that fills as the tank's water rises.
+/// in the tour, with the chosen creature on it and a ring that fills as the tank's water rises.
 /// Held down, the water rises; let go, it drains, twice as fast; held again, it rises from
 /// wherever it got to. When the water reaches the top the tank is full, and the page's Let's go
 /// takes the button's place.
@@ -479,6 +484,8 @@ struct OnboardingCommitControls: View {
 struct OnboardingCommitHoldButton: View {
 
     let name: String?
+    let species: Species?
+    let reduceMotion: Bool
     @Binding var water: OnboardingCommitWater
     /// A finger came down, and the water started rising.
     let onPressBegan: () -> Void
@@ -517,12 +524,16 @@ struct OnboardingCommitHoldButton: View {
     /// memberwise initializer private, out of reach of the controls that build it.
     init(
         name: String?,
+        species: Species? = nil,
+        reduceMotion: Bool = false,
         water: Binding<OnboardingCommitWater>,
         onPressBegan: @escaping () -> Void,
         onPressEnded: @escaping () -> Void,
         onFilled: @escaping () -> Void
     ) {
         self.name = name
+        self.species = species
+        self.reduceMotion = reduceMotion
         self._water = water
         self.onPressBegan = onPressBegan
         self.onPressEnded = onPressEnded
@@ -564,6 +575,7 @@ struct OnboardingCommitHoldButton: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(label)
+        .accessibilityValue(species?.displayNameText ?? Text(verbatim: ""))
         .accessibilityHint(Text("Onboarding.Commit.Hold.Hint", bundle: .module))
         .accessibilityAction { fillQuickly() }
         .accessibilityIdentifier(AccessibilityID.Onboarding.commitHold)
@@ -591,12 +603,18 @@ struct OnboardingCommitHoldButton: View {
                 // A trim of nothing still draws its round cap, as a dot at the top.
                 .opacity(level > 0 ? 1 : 0)
 
-            Image(systemName: "drop.fill")
-                .font(.system(size: Metrics.glyphSize, weight: .semibold))
-                .frame(width: Metrics.diameter, height: Metrics.diameter)
-                .glassSurface(in: Circle(), interactive: true, clear: true, tint: .accentColor)
-                .scaleEffect(isPressed ? Metrics.pressedScale : 1)
-                .animation(.smooth(duration: 0.2), value: isPressed)
+            Group {
+                if let species {
+                    ChosenCreatureButtonArtwork(species: species, reduceMotion: reduceMotion)
+                } else {
+                    Image(systemName: "drop.fill")
+                        .font(.system(size: Metrics.glyphSize, weight: .semibold))
+                }
+            }
+            .frame(width: Metrics.diameter, height: Metrics.diameter)
+            .glassSurface(in: Circle(), interactive: true, clear: true, tint: .accentColor)
+            .scaleEffect(isPressed ? Metrics.pressedScale : 1)
+            .animation(.smooth(duration: 0.2), value: isPressed)
         }
         .sceneOverlayForegroundStyle()
     }

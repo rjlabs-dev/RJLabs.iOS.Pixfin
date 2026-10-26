@@ -340,7 +340,7 @@ struct PaywallSpecialOfferContent: View {
         }
         .glassButtonStyle(tint: .accentColor)
         .disabled(store.isLoading || store.isRestoring)
-        // The creature the button carries, in words, for VoiceOver: the disc is decorative.
+        // The creature the button carries, in words, for VoiceOver: the sprite is decorative.
         .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
         .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferClaim)
     }

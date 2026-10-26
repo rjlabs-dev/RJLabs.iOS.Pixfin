@@ -826,11 +826,13 @@ struct OnboardingBottomBar<Content: View>: View {
 /// its label**, hidden under the spinner, so VoiceOver and XCUITest still find a named
 /// button while it waits.
 ///
-/// **Its label is usually its words alone** (`init(titleKey:...)`); the companion page's
-/// leads them with the chosen creature's disc.
+/// Its title stays centered, with the selected companion inside the right edge. Page one's
+/// Get started has no companion, so it keeps its words alone.
 struct OnboardingForwardButton<Label: View>: View {
 
     let accessibilityID: String
+    let species: Species?
+    let reduceMotion: Bool
     let isEnabled: Bool
     let isBusy: Bool
     let action: () -> Void
@@ -838,12 +840,16 @@ struct OnboardingForwardButton<Label: View>: View {
 
     init(
         accessibilityID: String,
+        species: Species? = nil,
+        reduceMotion: Bool = false,
         isEnabled: Bool = true,
         isBusy: Bool = false,
         action: @escaping () -> Void,
         @ViewBuilder label: () -> Label
     ) {
         self.accessibilityID = accessibilityID
+        self.species = species
+        self.reduceMotion = reduceMotion
         self.isEnabled = isEnabled
         self.isBusy = isBusy
         self.action = action
@@ -852,9 +858,7 @@ struct OnboardingForwardButton<Label: View>: View {
 
     var body: some View {
         Button(action: action) {
-            // The style owns the label's font, width and padding, so it takes the bare
-            // label.
-            label
+            ChosenCreatureLabel(species: species, title: label, reduceMotion: reduceMotion)
                 .opacity(isBusy ? 0 : 1)
                 .overlay {
                     if isBusy { ProgressView() }
@@ -862,6 +866,7 @@ struct OnboardingForwardButton<Label: View>: View {
         }
         .glassButtonStyle(tint: .accentColor)
         .disabled(!isEnabled || isBusy)
+        .accessibilityValue(species?.displayNameText ?? Text(verbatim: ""))
         .accessibilityIdentifier(accessibilityID)
     }
 }
@@ -871,11 +876,20 @@ extension OnboardingForwardButton where Label == Text {
     init(
         titleKey: LocalizedStringKey,
         accessibilityID: String,
+        species: Species? = nil,
+        reduceMotion: Bool = false,
         isEnabled: Bool = true,
         isBusy: Bool = false,
         action: @escaping () -> Void
     ) {
-        self.init(accessibilityID: accessibilityID, isEnabled: isEnabled, isBusy: isBusy, action: action) {
+        self.init(
+            accessibilityID: accessibilityID,
+            species: species,
+            reduceMotion: reduceMotion,
+            isEnabled: isEnabled,
+            isBusy: isBusy,
+            action: action
+        ) {
             Text(titleKey, bundle: .module)
         }
     }
@@ -984,7 +998,7 @@ struct OnboardingConceptControls: View {
 struct OnboardingStepControls: View {
 
     let store: StoreOf<OnboardingFeature>
-    /// Stills the chosen creature's arrival on the companion page's Continue, and turns the
+    /// Stills the chosen creature's arrival on every forward button, and turns the
     /// commit page's swap from its hold button to Let's go into a plain cross-fade.
     let reduceMotion: Bool
     /// The commit page's water, which its hold button moves (`OnboardingScreenContent`).
@@ -1036,6 +1050,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isEnabled: store.committedCompanionName != nil
             ) {
                 forwardTaps += 1
@@ -1048,7 +1064,9 @@ struct OnboardingStepControls: View {
             // takes, whatever its button says.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Meet.LetsGo",
-                accessibilityID: AccessibilityID.Onboarding.continueButton
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion
             ) {
                 forwardTaps += 1
                 store.send(.nextTapped)
@@ -1057,24 +1075,31 @@ struct OnboardingStepControls: View {
             Button {
                 store.send(.shareCompanionTapped)
             } label: {
-                Label {
-                    if let introduction = store.companionIntroduction {
-                        Text("Onboarding.CompanionShare.Action \(introduction.name)", bundle: .module)
-                    } else {
-                        Text("Onboarding.CompanionShare.Action.NoName", bundle: .module)
-                    }
-                } icon: {
-                    Image(systemName: "square.and.arrow.up")
-                }
+                ChosenCreatureLabel(
+                    species: store.companion,
+                    title: Label {
+                        if let introduction = store.companionIntroduction {
+                            Text("Onboarding.CompanionShare.Action \(introduction.name)", bundle: .module)
+                        } else {
+                            Text("Onboarding.CompanionShare.Action.NoName", bundle: .module)
+                        }
+                    } icon: {
+                        Image(systemName: "square.and.arrow.up")
+                    },
+                    reduceMotion: reduceMotion
+                )
             }
             .glassButtonStyle()
             .sceneOverlayForegroundStyle()
             .disabled(store.companionIntroduction == nil)
+            .accessibilityValue(store.companion?.displayNameText ?? Text(verbatim: ""))
             .accessibilityIdentifier(AccessibilityID.Onboarding.companionShare)
 
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
-                accessibilityID: AccessibilityID.Onboarding.continueButton
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion
             ) {
                 forwardTaps += 1
                 store.send(.nextTapped)
@@ -1084,6 +1109,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isEnabled: store.goals.isAnswered
             ) {
                 forwardTaps += 1
@@ -1094,6 +1121,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isEnabled: store.activity.isAnswered
             ) {
                 forwardTaps += 1
@@ -1104,6 +1133,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isEnabled: store.obstacles.isAnswered
             ) {
                 forwardTaps += 1
@@ -1115,7 +1146,9 @@ struct OnboardingStepControls: View {
             // own id, as the meet page's Let's go takes.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
-                accessibilityID: AccessibilityID.Onboarding.continueButton
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion
             ) {
                 forwardTaps += 1
                 store.send(.nextTapped)
@@ -1125,6 +1158,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isEnabled: store.otherApps.isAnswered
             ) {
                 forwardTaps += 1
@@ -1135,6 +1170,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isEnabled: store.otherAppsReason.isAnswered
             ) {
                 forwardTaps += 1
@@ -1145,6 +1182,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isEnabled: store.source.isAnswered
             ) {
                 forwardTaps += 1
@@ -1156,6 +1195,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isEnabled: store.offeredPlacements.isAnswered
             ) {
                 forwardTaps += 1
@@ -1171,6 +1212,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isEnabled: store.walkTime != nil,
                 isBusy: store.isBusy
             ) {
@@ -1191,7 +1234,9 @@ struct OnboardingStepControls: View {
             // Let's go takes. It leads on to the commit page.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
-                accessibilityID: AccessibilityID.Onboarding.continueButton
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion
             ) {
                 forwardTaps += 1
                 store.send(.nextTapped)
@@ -1205,6 +1250,7 @@ struct OnboardingStepControls: View {
                 name: store.keptCompanionName,
                 water: $commitWater,
                 reduceMotion: reduceMotion,
+                species: store.companion,
                 onPressBegan: { store.send(.commitHoldBegan) },
                 onPressEnded: { store.send(.commitHoldEnded) },
                 onFilled: { store.send(.commitFilled) },
@@ -1239,7 +1285,9 @@ struct OnboardingStepControls: View {
             // notifications on.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Reminders.OpenSettings",
-                accessibilityID: AccessibilityID.Onboarding.remindersOpenSettings
+                accessibilityID: AccessibilityID.Onboarding.remindersOpenSettings,
+                species: store.companion,
+                reduceMotion: reduceMotion
             ) {
                 store.send(.openNotificationSettingsTapped)
             }
@@ -1257,6 +1305,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isBusy: store.isBusy
             ) {
                 forwardTaps += 1
@@ -1265,28 +1315,20 @@ struct OnboardingStepControls: View {
         }
     }
 
-    /// The companion page's Continue: disabled until a tank is chosen, and led by that
-    /// creature's disc once one is - the chosen creature arrives on the button the moment
-    /// it is tapped, as it does on the paywall's, so the eye goes from the row to the next
-    /// step. The words stay "Continue" whoever was chosen (`ChosenCreatureLabel` has why).
+    /// Disabled until a tank is chosen, then carrying its creature inside the right edge,
+    /// like every subsequent forward button. The title stays centered as the sprite arrives.
     private var companionControls: some View {
         OnboardingForwardButton(
+            titleKey: "Onboarding.Common.Continue",
             accessibilityID: AccessibilityID.Onboarding.continueButton,
+            species: store.companion,
+            reduceMotion: reduceMotion,
             isEnabled: store.companion != nil,
             action: {
                 forwardTaps += 1
                 store.send(.continueTapped)
             }
-        ) {
-            ChosenCreatureLabel(
-                species: store.companion,
-                title: Text("Onboarding.Common.Continue", bundle: .module),
-                reduceMotion: reduceMotion
-            )
-        }
-        // The chosen creature in words, for VoiceOver: the disc is decorative. Empty,
-        // and so silent, until one is chosen.
-        .accessibilityValue(store.companion?.displayNameText ?? Text(verbatim: ""))
+        )
     }
 
     @ViewBuilder
@@ -1301,6 +1343,8 @@ struct OnboardingStepControls: View {
                 statusKey: "Onboarding.HealthKit.Connected",
                 continueKey: "Onboarding.Common.Continue",
                 continueID: AccessibilityID.Onboarding.healthKitContinue,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 // The request too: a foreground re-probe can report the grant while Apple's
                 // sheet is still answering, and this button must not start a second read on
                 // top of the one that answer starts.
@@ -1331,7 +1375,9 @@ struct OnboardingStepControls: View {
             // a lock.
             OnboardingForwardButton(
                 titleKey: "Onboarding.HealthKit.OpenHealth",
-                accessibilityID: AccessibilityID.Onboarding.healthKitOpenHealth
+                accessibilityID: AccessibilityID.Onboarding.healthKitOpenHealth,
+                species: store.companion,
+                reduceMotion: reduceMotion
             ) {
                 store.send(.openHealthSettingsTapped)
             }
@@ -1367,6 +1413,8 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.healthKitConnect,
+                species: store.companion,
+                reduceMotion: reduceMotion,
                 isBusy: store.isBusy
             ) {
                 forwardTaps += 1
@@ -1384,7 +1432,9 @@ struct OnboardingStepControls: View {
             // page, and keeps that button's id, as shipped ids do.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
-                accessibilityID: AccessibilityID.Onboarding.planContinue
+                accessibilityID: AccessibilityID.Onboarding.planContinue,
+                species: store.companion,
+                reduceMotion: reduceMotion
             ) {
                 forwardTaps += 1
                 store.send(.continueTapped)
@@ -1397,7 +1447,9 @@ struct OnboardingStepControls: View {
             // comes back with Steps on.
             OnboardingForwardButton(
                 titleKey: "Onboarding.HealthKit.OpenHealth",
-                accessibilityID: AccessibilityID.Onboarding.planOpenHealth
+                accessibilityID: AccessibilityID.Onboarding.planOpenHealth,
+                species: store.companion,
+                reduceMotion: reduceMotion
             ) {
                 store.send(.openHealthSettingsTapped)
             }
@@ -1423,6 +1475,8 @@ private struct OnboardingGrantedControls: View {
     let statusKey: LocalizedStringKey
     let continueKey: LocalizedStringKey
     let continueID: String
+    var species: Species? = nil
+    var reduceMotion: Bool = false
     /// While Apple's sheet is still answering, or in the Settings replay while the reader's week
     /// is read on the way to the plan page.
     var isBusy: Bool = false
@@ -1442,6 +1496,8 @@ private struct OnboardingGrantedControls: View {
             OnboardingForwardButton(
                 titleKey: continueKey,
                 accessibilityID: continueID,
+                species: species,
+                reduceMotion: reduceMotion,
                 isBusy: isBusy,
                 action: action
             )

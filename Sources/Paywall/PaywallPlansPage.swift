@@ -304,7 +304,7 @@ struct PaywallPlansPage: View {
     /// **Brainrot's "Continue"**, whichever plan is picked, as the pages before it say: the plan
     /// cards above say what the tap costs, and Apple's sheet confirms it and the free week. The companion rides it as a picture (`ChosenCreatureLabel`). It does not pulse.
     ///
-    /// **It grows with the page on an iPad**, its words, its height and the disc with them
+    /// **It grows with the page on an iPad**, its words, its height and the creature with them
     /// (`paywallButtonLabel`), so it keeps the weight it has beside the cards on a phone. The walk
     /// page's Continue, pinned in a bar under that page, keeps its phone size.
     private func purchaseButton(pageScale: CGFloat) -> some View {
@@ -321,7 +321,7 @@ struct PaywallPlansPage: View {
         }
         .glassButtonStyle(tint: .accentColor)
         .disabled(store.isLoading || store.isRestoring)
-        // The creature the button carries, in words, for VoiceOver: the disc is decorative.
+        // The creature the button carries, in words, for VoiceOver: the sprite is decorative.
         // Empty, and so silent, when nothing was chosen.
         .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
         .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)

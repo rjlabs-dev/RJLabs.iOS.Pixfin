@@ -21,7 +21,7 @@ import SwiftUI
 /// are a third of the whole screen's height, as on the paywall.
 ///
 /// **Its Continue is the shell's**, in the pinned bar, disabled until a tank is chosen and
-/// carrying the chosen creature's disc once one is (`OnboardingStepControls`).
+/// carrying the chosen creature inside its right edge once one is (`OnboardingStepControls`).
 ///
 /// **Its words type themselves in as it arrives**, as Brainrot's second page's do: the title a
 /// letter at a time once the push has landed, then the line under it, each letter with a heavy

@@ -453,18 +453,22 @@ struct PaywallWalkPage: View {
 
     // MARK: The pinned bar
 
-    /// Continue, which leads on and buys nothing, over the paywall's small print: Terms, Privacy
-    /// and a code. No chosen creature's disc on the button: the tank above is that creature
-    /// already.
+    /// Continue, carrying the selected companion like the paywall's other primary buttons,
+    /// over the small print: Terms, Privacy and a code.
     private var bar: some View {
         VStack(spacing: 16) {
             // Accent-tinted, like every primary control in the paywall presentation.
             Button {
                 store.send(.nextTapped)
             } label: {
-                Text("Paywall.Guided.Continue", bundle: .module)
+                ChosenCreatureLabel(
+                    species: store.chosenSpecies,
+                    title: Text("Paywall.Guided.Continue", bundle: .module),
+                    reduceMotion: reduceMotion
+                )
             }
             .glassButtonStyle(tint: .accentColor)
+            .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
             .accessibilityIdentifier(AccessibilityID.Paywall.walkContinue)
 
             // Here rather than under the prices, so the prices page ends on its button as

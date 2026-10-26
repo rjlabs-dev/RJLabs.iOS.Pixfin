@@ -15,12 +15,11 @@ import TankBackground
 /// the name plaque, the ring and the check, which say which tank in a row is which, and
 /// the colour-morph cycle, since the tank the reader chose starts in the creature's own
 /// colouring whichever morph the carousel's goldfish happened to be wearing - the rule the
-/// chosen creature's disc keeps on the buttons (`ChosenCreatureLabel`).
+/// chosen creature's sprite keeps on the buttons (`ChosenCreatureLabel`).
 ///
-/// **It carries the chosen creature's disc's white rim** (`ChosenCreatureDisc`), which the
-/// row's tanks do not: they sit over Still Water, and a tank drawn alone usually sits over
-/// its own water - the tour's backdrop is the companion's journey from the companion page's
-/// Continue on - where nothing else would mark where the tank ends.
+/// **It carries a white rim**, which the row's tanks do not: they sit over Still Water,
+/// and a tank drawn alone usually sits over its own water - the tour's backdrop is the
+/// companion's journey from its choice onward - where nothing else would mark where the tank ends.
 ///
 /// **A page can put its own creature in it** (`init(species:reduceMotion:fill:inhabitant:)`):
 /// the tour's commit page draws the companion at its first stage, swimming, in the tank the
