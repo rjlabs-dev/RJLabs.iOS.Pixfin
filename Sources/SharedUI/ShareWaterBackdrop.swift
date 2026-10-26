@@ -40,12 +40,14 @@ public struct ShareWaterBackdrop: View {
 
     private let scene: JourneyScene?
     private let theme: SpeciesTheme
+    private let hasHeader: Bool
 
     @Environment(\.colorScheme) private var colorScheme
 
-    public init(scene: JourneyScene?, theme: SpeciesTheme) {
+    public init(scene: JourneyScene?, theme: SpeciesTheme, hasHeader: Bool = true) {
         self.scene = scene
         self.theme = theme
+        self.hasHeader = hasHeader
     }
 
     public var body: some View {
@@ -55,15 +57,18 @@ public struct ShareWaterBackdrop: View {
                     palette: Self.palette(scene.keyframe.gradientColorIDs, theme: theme),
                     hueShiftDegrees: scene.keyframe.hueShiftDegrees
                 )
-                // Behind the texture, so particles stay crisp over it, and above
-                // the gradient, which is the thing it is separating from the
-                // text. Only over the bands that carry type — the creature sits
-                // on untouched water.
-                ShareCardInk.resolve(scene: scene, theme: theme, colorScheme: colorScheme)
-                    .scrim
-                    .opacity(ShareCardInk.scrimStrength)
-                    .mask(Self.scrimMask)
-                texture(for: scene).mask(Self.legibilityMask)
+                if hasHeader {
+                    // Cards with a header protect their text bands with a contrast wash.
+                    ShareCardInk.resolve(scene: scene, theme: theme, colorScheme: colorScheme)
+                        .scrim
+                        .opacity(ShareCardInk.scrimStrength)
+                        .mask(Self.scrimMask)
+                    texture(for: scene).mask(Self.legibilityMask)
+                } else {
+                    // Headerless portraits use the scene directly: no contrast wash at
+                    // either end, and no text-band mask changing the scene's lighting.
+                    texture(for: scene)
+                }
             } else {
                 ThemeBackdrop(theme)
             }
@@ -71,7 +76,7 @@ public struct ShareWaterBackdrop: View {
         .accessibilityHidden(true)
     }
 
-    /// Where the wash lands: the header band at the top, and everything from the
+    /// Where the wash lands on a card with a header: the top band and everything from the
     /// TODAY row down. **Zero across the middle**, which is the creature — the
     /// part of the card a viewer actually reads as "my tank", and the part that
     /// must be the journey's own colour untouched.
@@ -128,7 +133,8 @@ public struct ShareWaterBackdrop: View {
     /// whatever it lands on, so the mask no longer has to carry legibility on
     /// its own; and emptying the end bands is the most visible way to make a
     /// card look thin, which is the opposite of what it should look like. It
-    /// thins the texture at the edges rather than clearing it.
+    /// thins the texture at the edges rather than clearing it. Headerless cards skip this
+    /// mask altogether and keep the scene's full texture.
     ///
     /// Fractional rather than absolute so it lands the same way on both the feed
     /// and story aspects, whose middles stretch while their end bands don't.
@@ -227,13 +233,25 @@ public struct ShareCardInk: Equatable, Sendable {
         return ShareCardInk(isDark: prefersDarkInk(palette: palette, colorScheme: colorScheme))
     }
 
+    /// Headerless portraits put both the name and wordmark in the bottom third of the
+    /// unmodified water gradient. Choose their ink from those stops alone: a bright
+    /// surface must not force black lettering over a dark footer, as on Still Water.
+    public static func resolveFooter(
+        scene: JourneyScene?,
+        theme: SpeciesTheme,
+        colorScheme: ColorScheme
+    ) -> ShareCardInk {
+        guard let scene else { return ShareCardInk(isDark: false) }
+        let palette = ShareWaterBackdrop.paletteIDs(scene.keyframe.gradientColorIDs, theme: theme)
+        return ShareCardInk(isDark: prefersDarkInk(palette: Array(palette.suffix(2)), colorScheme: colorScheme))
+    }
+
     /// Picks whichever ink reads better against the **worst** stop the card's
     /// bare text can land on.
     ///
     /// Worst-case rather than mean, because one unreadable line is what a reader
-    /// notices. The first three stops are the range that matters: four stops
-    /// spread evenly down the card put Stop4 at the very bottom, where the only
-    /// thing drawn is the wordmark (a logotype, exempt — see `wordmark`).
+    /// notices. Full cards use the first three stops; headerless portraits pass only
+    /// their footer stops, where both of their labels sit.
     static func prefersDarkInk(palette: [String], colorScheme: ColorScheme) -> Bool {
         #if os(iOS)
         let style: UIUserInterfaceStyle = colorScheme == .dark ? .dark : .light

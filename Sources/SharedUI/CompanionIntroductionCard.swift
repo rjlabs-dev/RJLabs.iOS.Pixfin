@@ -15,7 +15,7 @@ public struct CompanionIntroductionCard: View {
     }
 
     private var ink: ShareCardInk {
-        ShareCardInk.resolve(scene: data.scene, theme: data.species.theme, colorScheme: colorScheme)
+        ShareCardInk.resolveFooter(scene: data.scene, theme: data.species.theme, colorScheme: colorScheme)
     }
 
     public var body: some View {
@@ -25,18 +25,12 @@ public struct CompanionIntroductionCard: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityHidden(true)
 
-            VStack(spacing: 8) {
-                Text(verbatim: data.name)
-                    .font(.system(size: 34, weight: .heavy, design: .rounded))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .foregroundStyle(ink.tier())
-
-                Text("Share.Introduction.Companion", bundle: .module)
-                    .font(.system(size: 16, weight: .medium, design: .rounded))
-                    .foregroundStyle(ink.tier(0.85))
-            }
-            .multilineTextAlignment(.center)
+            Text(verbatim: data.name)
+                .font(.system(size: 34, weight: .heavy, design: .rounded))
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(ink.tier())
+                .multilineTextAlignment(.center)
 
             Text(verbatim: "Pixfin")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
@@ -45,7 +39,7 @@ public struct CompanionIntroductionCard: View {
         }
         .padding(28)
         .frame(width: format.size.width, height: format.size.height)
-        .background { ShareWaterBackdrop(scene: data.scene, theme: data.species.theme) }
+        .background { ShareWaterBackdrop(scene: data.scene, theme: data.species.theme, hasHeader: false) }
     }
 
     @ViewBuilder

@@ -79,7 +79,7 @@ struct TankProgressCard: View {
         .padding(28)
         .frame(width: format.size.width, height: format.size.height)
         .background {
-            ShareWaterBackdrop(scene: data.scene, theme: data.theme)
+            ShareWaterBackdrop(scene: data.scene, theme: data.theme, hasHeader: true)
         }
     }
 

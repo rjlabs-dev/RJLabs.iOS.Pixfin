@@ -90,7 +90,7 @@ struct CreaturePortraitCard: View {
             // An archived tank is finished by definition, so its scene is the
             // journey's terminal keyframe — the water the creature matured in,
             // not the one it hatched in.
-            ShareWaterBackdrop(scene: scene, theme: record.theme)
+            ShareWaterBackdrop(scene: scene, theme: record.theme, hasHeader: true)
         }
     }
 

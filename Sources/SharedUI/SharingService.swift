@@ -54,6 +54,12 @@ public struct CompanionIntroductionShareData: Equatable, Sendable {
         self.species = species
         self.scene = scene
     }
+
+    /// Shared by the onboarding post preview and the system share sheet, so the text
+    /// the reader sees beside the card is the text offered to their chosen destination.
+    public var caption: String {
+        String(localized: "Share.Caption.Introduction \(name)", bundle: .module)
+    }
 }
 
 /// One entry on the roster share card. A flattened projection of a
@@ -373,7 +379,7 @@ public struct SharingServiceImpl: SharingService {
             // whose integer specifier carries no digit grouping: "5,300", not "5300".
             return String(localized: "Share.Caption.Plan \(data.goal.formatted())", bundle: .module)
         case let .companionIntroduction(data):
-            return String(localized: "Share.Caption.Introduction \(data.name)", bundle: .module)
+            return data.caption
         }
     }
 

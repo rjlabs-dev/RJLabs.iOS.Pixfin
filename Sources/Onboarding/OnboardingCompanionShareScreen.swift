@@ -1,36 +1,32 @@
 import SharedUI
 import SwiftUI
 
-/// A quiet introduction after the reader explores growth. The postcard is exactly what the
-/// Share action exports; the shell keeps both Share and Continue pinned below it.
+/// A quiet introduction after the reader explores growth. A generic social feed shows the
+/// actual share caption and postcard together; Share and Continue stay pinned below it.
 struct OnboardingCompanionShareScreen: View {
     let introduction: CompanionIntroductionShareData?
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
 
+    @State private var naturalPreviewHeight: CGFloat = 0
+
     var body: some View {
         GeometryReader { viewport in
-            ScrollView {
-                VStack(spacing: 24) {
-                    Spacer(minLength: 12)
+            VStack(spacing: 24) {
+                title
+                    .font(.largeTitle.bold())
+                    .sceneOverlayForegroundStyle()
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused(focusedStep, equals: .companionShare)
 
-                    title
-                        .font(.largeTitle.bold())
-                        .sceneOverlayForegroundStyle()
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityFocused(focusedStep, equals: .companionShare)
-
-                    if let introduction {
-                        postcard(introduction, viewport: viewport.size)
-                    }
-
-                    Spacer(minLength: 12)
+                if let introduction {
+                    socialFeed(introduction)
                 }
-                .padding(.horizontal, 24)
-                .frame(maxWidth: .infinity, minHeight: viewport.size.height)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
+            .frame(width: viewport.size.width, height: viewport.size.height)
         }
     }
 
@@ -39,22 +35,29 @@ struct OnboardingCompanionShareScreen: View {
         return Text("Onboarding.CompanionShare.Title \(introduction.name)", bundle: .module)
     }
 
-    private func postcard(_ introduction: CompanionIntroductionShareData, viewport: CGSize) -> some View {
-        let size = ShareCardFormat.feed.size
-        let availableWidth = max(0, viewport.width - 48)
-        let comfortableWidth = max(180, (viewport.height - 160) / 1.25)
-        let width = min(320, min(availableWidth, comfortableWidth))
-        let scale = width / size.width
-        return CompanionIntroductionCard(data: introduction)
-            .scaleEffect(scale)
-            .frame(width: width, height: size.height * scale)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Onboarding.CompanionShare.Preview \(introduction.name)", bundle: .module))
-            .accessibilityIdentifier(AccessibilityID.Onboarding.companionSharePreview)
+    private func socialFeed(_ introduction: CompanionIntroductionShareData) -> some View {
+        GeometryReader { room in
+            let availableWidth = max(0, room.size.width) * 0.9
+            let width = min(380, availableWidth)
+            let widthScale = availableWidth / max(1, width)
+            let heightScale = max(0, room.size.height) / max(1, naturalPreviewHeight)
+            let scale = min(1.35, min(widthScale, heightScale))
+
+            OnboardingSocialFeedPreview(introduction: introduction, width: width)
+                // Measure the complete post at its natural size, including the footer and
+                // rounded background, before fitting it into the space below the title.
+                // Enlarge modestly on wider windows so the title stays prominent and the
+                // post keeps breathing room. Both dimensions still keep the footer visible.
+                .fixedSize(horizontal: true, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                    naturalPreviewHeight = $0
+                }
+                .scaleEffect(scale)
+                .opacity(naturalPreviewHeight > 0 ? 1 : 0)
+                .frame(width: room.size.width, height: room.size.height)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Onboarding.CompanionShare.Preview \(introduction.caption)", bundle: .module))
+                .accessibilityIdentifier(AccessibilityID.Onboarding.companionSharePreview)
+        }
     }
 }

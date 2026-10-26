@@ -2801,67 +2801,67 @@
       }
     },
     "Onboarding.CompanionShare.Preview %@" : {
-      "comment" : "VoiceOver label for the companion introduction postcard. %@ is the companion name.",
+      "comment" : "VoiceOver label for the generic social post preview. %@ is the complete localized caption, including the companion name and hashtag. The action icons are decorative.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Dein neuer Begleiter für Spaziergänge."
+            "value" : "Beitragsvorschau. %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Your new walking companion."
+            "value" : "Social post preview. %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Tu nuevo compañero de paseos."
+            "value" : "Vista previa de una publicación. %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Votre nouveau compagnon de marche."
+            "value" : "Aperçu de publication. %@"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Votre nouveau compagnon de marche."
+            "value" : "Aperçu de publication. %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Il tuo nuovo compagno di passeggiate."
+            "value" : "Anteprima del post. %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@。新しいお散歩の仲間です。"
+            "value" : "投稿のプレビュー。%@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Seu novo companheiro de caminhada."
+            "value" : "Prévia da publicação. %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@。你的新散步伙伴。"
+            "value" : "社交帖子预览。%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@。你的新散步夥伴。"
+            "value" : "社群貼文預覽。%@"
           }
         }
       }
