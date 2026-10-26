@@ -1,8 +1,9 @@
 import CoreGraphics
 import SharedUI
 
-/// Where a system family of the widget draws its type, which is where the water
-/// behind it (`GlanceWaterBackdrop`) thins its particles and keeps new ones out.
+/// Where a system family of the widget draws its type, used to soften the
+/// water's surface texture. Particle placement uses the measured creature,
+/// text and progress bounds in `TankWidgetView` instead of these broad bands.
 ///
 /// Written out rather than measured, as the watch measures its own, because
 /// WidgetKit fixes each family's canvas: the layouts put their words in the same

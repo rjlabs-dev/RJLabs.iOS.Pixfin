@@ -55,8 +55,10 @@ struct CreaturePortraitCard: View {
     var body: some View {
         VStack(spacing: 14) {
             stageBanner
+                .shareCardParticleExclusion()
 
             creatureSprite
+                .shareCardParticleExclusion(clearance: 12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 // Same reason as the progress card: `scaledToFit` fills the
                 // width, so the longest species would touch the card edge.
@@ -76,22 +78,20 @@ struct CreaturePortraitCard: View {
                     .lineLimit(1)
             }
             .foregroundStyle(ink.tier())
+            .shareCardParticleExclusion()
 
             statsRow
+                .shareCardParticleExclusion()
 
             Text(verbatim: "Pixfin")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .tracking(3)
                 .foregroundStyle(ink.wordmark)
+                .shareCardParticleExclusion()
         }
         .padding(28)
         .frame(width: format.size.width, height: format.size.height)
-        .background {
-            // An archived tank is finished by definition, so its scene is the
-            // journey's terminal keyframe — the water the creature matured in,
-            // not the one it hatched in.
-            ShareWaterBackdrop(scene: scene, theme: record.theme, hasHeader: true)
-        }
+        .shareWaterBackground(scene: scene, theme: record.theme)
     }
 
     /// A small capsule above the creature naming what it became. Reads

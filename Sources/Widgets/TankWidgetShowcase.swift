@@ -68,7 +68,13 @@ public struct TankWidgetShowcase: View {
         let widget = TankWidgetView(entry: entry)
         ZStack {
             widget.widgetBackground(for: family)
-            widget.content(for: family)
+            widget.content(
+                for: family,
+                particleInsets: EdgeInsets(
+                    top: contentMargin, leading: contentMargin,
+                    bottom: contentMargin, trailing: contentMargin
+                )
+            )
                 .padding(contentMargin)
         }
     }

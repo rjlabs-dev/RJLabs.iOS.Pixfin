@@ -3,6 +3,7 @@ import Models
 import Progression
 import SharedUI
 import SwiftUI
+import UIKit
 import WidgetKit
 
 /// Renders the home-screen tank widget for whichever family the system asks
@@ -23,31 +24,77 @@ import WidgetKit
 struct TankWidgetView: View {
 
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetContentMargins) private var contentMargins
+    @Environment(\.showsWidgetContainerBackground) private var showsContainerBackground
+    @Environment(\.widgetRenderingMode) private var renderingMode
+    @Environment(\.layoutDirection) private var layoutDirection
 
     let entry: TankWidgetEntry
 
     var body: some View {
-        content(for: family)
-            .containerBackground(for: .widget) { widgetBackground(for: family) }
-            // Tap-through: opens the app to the tank tab and records
-            // `widget_opened` with this family. The whole widget is the target.
-            .widgetURL(WidgetFamilyKind(family).map(WidgetDeepLink.url(family:)))
+        content(
+            for: family,
+            particleInsets: contentMargins,
+            showsParticles: showsContainerBackground && renderingMode == .fullColor
+        )
+        .containerBackground(for: .widget) { widgetBackground(for: family) }
+        // Tap-through: opens the app to the tank tab and records
+        // `widget_opened` with this family. The whole widget is the target.
+        .widgetURL(WidgetFamilyKind(family).map(WidgetDeepLink.url(family:)))
     }
 
     /// Family-specific content, taking the family explicitly so snapshot tests
     /// can render a given family directly — the `\.widgetFamily` environment
     /// value is read-only, so it can't be injected via `.environment(_:_:)`.
+    /// Particles share this layout pass so they can avoid the fitted creature,
+    /// text and progress indicators, including wrapped names and captions.
     @ViewBuilder
-    func content(for family: WidgetFamily) -> some View {
-        switch family {
-        case .systemSmall:          small
-        case .systemMedium:         medium
-        case .systemLarge:          large
-        case .systemExtraLarge:     extraLarge
-        case .accessoryCircular:    circular
-        case .accessoryRectangular: rectangular
-        case .accessoryInline:      inline
-        default:                    small
+    func content(
+        for family: WidgetFamily,
+        particleInsets: EdgeInsets = EdgeInsets(),
+        showsParticles: Bool = true
+    ) -> some View {
+        Group {
+            switch family {
+            case .systemSmall:          small
+            case .systemMedium:         medium
+            case .systemLarge:          large
+            case .systemExtraLarge:     extraLarge
+            case .accessoryCircular:    circular
+            case .accessoryRectangular: rectangular
+            case .accessoryInline:      inline
+            default:                    small
+            }
+        }
+        .backgroundPreferenceValue(WidgetParticleExclusionsKey.self) { exclusions in
+            if showsParticles, let layer = particleLayer(for: family) {
+                GeometryReader { proxy in
+                    let leftInset = layoutDirection == .leftToRight
+                        ? particleInsets.leading : particleInsets.trailing
+                    VisibleParticleField(
+                        config: layer.config,
+                        seed: layer.seed,
+                        exclusionRects: exclusions.flatMap { exclusion in
+                            let frame = proxy[exclusion.bounds]
+                                .offsetBy(dx: leftInset, dy: particleInsets.top)
+                            return exclusion.unitRects.map { unit in
+                                CGRect(
+                                    x: frame.minX + unit.minX * frame.width,
+                                    y: frame.minY + unit.minY * frame.height,
+                                    width: unit.width * frame.width, height: unit.height * frame.height
+                                ).insetBy(dx: -exclusion.clearance, dy: -exclusion.clearance)
+                            }
+                        },
+                        minimumCount: GlanceWaterBackdrop.defaultMinimumMarks
+                    )
+                    // The particle canvas includes WidgetKit's content margins.
+                    // Anchors above are translated into that full-bleed canvas.
+                    .padding(EdgeInsets(
+                        top: -particleInsets.top, leading: -particleInsets.leading,
+                        bottom: -particleInsets.bottom, trailing: -particleInsets.trailing
+                    ))
+                }
+            }
         }
     }
 
@@ -61,24 +108,25 @@ struct TankWidgetView: View {
     /// lines below dropped an `.opacity(0.85)` for the same floor, and stay
     /// de-emphasised by size, which is what was carrying it anyway.
     ///
-    /// All of it goes inside `.containerBackground`, so iOS still removes it
-    /// wherever it removes a widget's background (the Clear and Tinted home
-    /// screens, StandBy) rather than tinting the particles with the content.
+    /// The water goes inside `.containerBackground`. Particles are drawn behind
+    /// the measured content and follow the same visibility: disabled when the
+    /// system removes the container background or uses a monochrome/accented mode.
     @ViewBuilder
     func widgetBackground(for family: WidgetFamily) -> some View {
         switch family {
         case .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge:
             GlanceWaterBackdrop(
                 water: entry.snapshot.glanceWater,
-                textZones: textZone(for: family).zones
+                textZones: textZone(for: family).zones,
+                drawsParticles: false
             )
         default:
             Color.clear
         }
     }
 
-    /// Where a system family draws its type, which is where the backdrop thins
-    /// the particles and keeps new ones out. Follows the layouts below: the
+    /// Where a system family draws its type, used to soften surface texture.
+    /// Particle clearance uses the measured content above. Follows the layouts: the
     /// medium and extra-large tiles put their words in a column beside the
     /// creature, the small and large tiles above and below it, and the empty
     /// state centres its line on every tile.
@@ -89,6 +137,24 @@ struct TankWidgetView: View {
             return .trailingColumn
         default:
             return .bands
+        }
+    }
+
+    private func particleLayer(for family: WidgetFamily) -> (config: ParticleConfig, seed: UInt64)? {
+        switch family {
+        case .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge:
+            switch entry.snapshot.glanceWater {
+            case let .journey(scene, _):
+                guard let config = scene.keyframe.particleConfig else { return nil }
+                return (config, StaticParticleField.seed(for: scene.journeyID))
+            case .stillWater:
+                return (
+                    AmbientScene.stillWater.particle,
+                    StaticParticleField.seed(for: GlanceWaterBackdrop.stillWaterSeedKey)
+                )
+            }
+        default:
+            return nil
         }
     }
 
@@ -104,6 +170,7 @@ struct TankWidgetView: View {
                     Text("Widget.Day \(metrics.dayNumber)", bundle: .module)
                         .font(.caption2)
                 }
+                .widgetParticleExclusion()
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if let walk = metrics.walk {
@@ -116,8 +183,10 @@ struct TankWidgetView: View {
                             .dailyWalkAccessibility(walk)
                         miniBar(metrics.stepsFraction, tint: .green)
                     }
+                    .widgetParticleExclusion()
                 } else {
                     miniBar(metrics.stepsFraction, tint: .green)
+                        .widgetParticleExclusion()
                 }
             }
             .foregroundStyle(.white)
@@ -158,10 +227,13 @@ struct TankWidgetView: View {
     private func mediumColumn(_ metrics: Metrics, showsWalkStatus: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             nameLabel(metrics, font: .headline)
+                .widgetParticleExclusion()
             caption(metrics)
                 .font(.caption)
+                .widgetParticleExclusion()
             Spacer(minLength: 0)
             tankProgress(metrics, style: .compact, showsWalkStatus: showsWalkStatus)
+                .widgetParticleExclusion()
         }
     }
 
@@ -174,9 +246,11 @@ struct TankWidgetView: View {
                     caption(metrics)
                         .font(.subheadline)
                 }
+                .widgetParticleExclusion()
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 tankProgress(metrics, style: .compact)
+                    .widgetParticleExclusion()
             }
             .foregroundStyle(.white)
         } else {
@@ -197,10 +271,13 @@ struct TankWidgetView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack(alignment: .leading, spacing: 12) {
                     nameLabel(metrics, font: .title.weight(.bold))
+                        .widgetParticleExclusion()
                     caption(metrics)
                         .font(.title3)
+                        .widgetParticleExclusion()
                     Spacer(minLength: 0)
                     tankProgress(metrics, style: .expanded)
+                        .widgetParticleExclusion()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -230,6 +307,7 @@ struct TankWidgetView: View {
                 .multilineTextAlignment(.center)
         }
         .foregroundStyle(.white)
+        .widgetParticleExclusion()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -295,20 +373,30 @@ struct TankWidgetView: View {
     @ViewBuilder
     private func sprite(_ metrics: Metrics) -> some View {
         if let cached = entry.sprite {
-            Image(uiImage: cached)
-                .resizable()
-                .scaledToFit()
-        } else if let art = metrics.species.image(.stage(metrics.stage), variant: metrics.variantID) {
-            art
-                .resizable()
-                .scaledToFit()
-        } else {
-            Image(systemName: metrics.species.symbolPlaceholder)
-                .resizable()
-                .scaledToFit()
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(.white)
+            fittedSprite(cached)
+        } else if let art = metrics.species.uiImage(.stage(metrics.stage), variant: metrics.variantID) {
+            fittedSprite(art)
+        } else if let symbol = UIImage(systemName: metrics.species.symbolPlaceholder) {
+            fittedSprite(symbol.withTintColor(.white, renderingMode: .alwaysOriginal))
                 .padding(8)
+        }
+    }
+
+    private func fittedSprite(_ image: UIImage) -> some View {
+        let silhouette = image.cgImage.map { ImageSilhouette.unitRects(in: $0) }
+            ?? [CGRect(x: 0, y: 0, width: 1, height: 1)]
+        return GeometryReader { proxy in
+            let scale = min(
+                proxy.size.width / max(1, image.size.width),
+                proxy.size.height / max(1, image.size.height)
+            )
+            Image(uiImage: image)
+                .resizable()
+                // Explicit fitted dimensions keep the anchor off the flexible
+                // slot. Only visible parts of the art reserve particle space.
+                .frame(width: image.size.width * scale, height: image.size.height * scale)
+                .widgetParticleExclusion(clearance: 12, unitRects: silhouette)
+                .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
     }
 
@@ -595,5 +683,32 @@ struct TankWidgetView: View {
             variantID: tank.variantID,
             walk: entry.snapshot.dailyWalk
         )
+    }
+}
+
+private struct WidgetParticleExclusion {
+    let bounds: Anchor<CGRect>
+    let clearance: CGFloat
+    let unitRects: [CGRect]
+}
+
+private struct WidgetParticleExclusionsKey: PreferenceKey {
+    static var defaultValue: [WidgetParticleExclusion] { [] }
+
+    static func reduce(value: inout [WidgetParticleExclusion], nextValue: () -> [WidgetParticleExclusion]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+private extension View {
+    /// Measure artwork before its flexible frame, and text after font and
+    /// wrapping modifiers, so the protected area follows the actual layout.
+    func widgetParticleExclusion(
+        clearance: CGFloat = 6,
+        unitRects: [CGRect] = [CGRect(x: 0, y: 0, width: 1, height: 1)]
+    ) -> some View {
+        anchorPreference(key: WidgetParticleExclusionsKey.self, value: .bounds) {
+            [WidgetParticleExclusion(bounds: $0, clearance: clearance, unitRects: unitRects)]
+        }
     }
 }

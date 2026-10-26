@@ -1,4 +1,4 @@
-// The phone and the watch both draw this: the share cards and the home-screen
+// The phone and the watch both use this renderer: share cards and the home-screen
 // widget on one, the watch glance on the other. Not `#if canImport(SpriteKit)`,
 // the trap `ParticleEmitterFactory` records: this reads that factory, and it
 // tints through `ProceduralImage` because `UIGraphicsImageRenderer` does not
@@ -50,6 +50,7 @@ public struct StaticParticleField: View {
     private let densityScale: Double
     private let spawnRegions: [CGRect]?
     private let minimumCount: Int
+    private let exclusionRects: [CGRect]
 
     /// - Parameters:
     ///   - config: The keyframe's particle layer - kind and motion. An ambient
@@ -75,18 +76,22 @@ public struct StaticParticleField: View {
     ///     kind that fades over its life draws enough more that this many are
     ///     still lit (`Spec.visibleShare`). `0`, the default, is the coverage rule
     ///     alone. A layer suspended outright still draws nothing.
+    ///   - exclusionRects: Protected areas in canvas points. Complete particle
+    ///     footprints stay outside these rects, including rain drops and wakes.
     public init(
         config: ParticleConfig,
         seed: UInt64,
         densityScale: Double = 1,
         spawnRegions: [CGRect]? = nil,
-        minimumCount: Int = 0
+        minimumCount: Int = 0,
+        exclusionRects: [CGRect] = []
     ) {
         self.config = config
         self.seed = seed
         self.densityScale = densityScale
         self.spawnRegions = spawnRegions
         self.minimumCount = minimumCount
+        self.exclusionRects = exclusionRects
     }
 
     public var body: some View {
@@ -103,7 +108,8 @@ public struct StaticParticleField: View {
                 seed: seed,
                 densityScale: densityScale,
                 spawnRegions: spawnRegions,
-                minimumCount: minimumCount
+                minimumCount: minimumCount,
+                exclusionRects: exclusionRects
             )
         }
         .allowsHitTesting(false)
@@ -122,6 +128,44 @@ public struct StaticParticleField: View {
             hash = hash &* 0x0000_0100_0000_01B3
         }
         return hash
+    }
+}
+
+/// Distributes visible particles around measured content on a still surface.
+/// Coverage includes size and opacity, so faded particles cannot make a widget
+/// or share card appear empty. Protected bounds include the caller's clearance.
+public struct VisibleParticleField: View {
+    private let config: ParticleConfig
+    private let seed: UInt64
+    private let exclusionRects: [CGRect]
+    private let minimumCount: Int
+
+    public init(
+        config: ParticleConfig,
+        seed: UInt64,
+        exclusionRects: [CGRect],
+        minimumCount: Int = 0
+    ) {
+        self.config = config
+        self.seed = seed
+        self.exclusionRects = exclusionRects
+        self.minimumCount = max(0, minimumCount)
+    }
+
+    public var body: some View {
+        let spec = StaticParticleField.Spec.resolve(config)
+        Canvas { context, size in
+            spec.drawVisibleCoverage(
+                into: context,
+                size: size,
+                config: config,
+                seed: seed,
+                exclusionRects: exclusionRects,
+                minimumCount: minimumCount
+            )
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -151,9 +195,9 @@ public enum StaticParticleMetrics {
     public static let spawnReferenceExtent: CGFloat = 320
     public static let maxAreaFactor: CGFloat = 4
 
-    /// How much more ink a still frame carries than the live field. Every still
-    /// draws at it: the share cards, and the water behind both glances, the
-    /// home-screen widget and the watch.
+    /// How much more ink the watch's still frame and the water showcase carry
+    /// than the live field. Share cards and home-screen widgets instead spend
+    /// a visible ink budget through `VisibleParticleField`.
     ///
     /// **A still frame needs more particles to read as busy as a moving one.**
     /// Motion is most of what makes the live field register: a drifting petal
@@ -168,9 +212,7 @@ public enum StaticParticleMetrics {
     /// the standard itself equal to the live one, so a retune moves both
     /// together.
     ///
-    /// One number for every still because they are the same picture of the same
-    /// field at different sizes, and the coverage rule already accounts for the
-    /// size.
+    /// The coverage rule already accounts for these surfaces' different sizes.
     public static let stillFrameDensityScale: Double = 2.0
 
     /// Bubbles one rain column sheds over a fall, and the mean alpha they carry.
@@ -305,6 +347,11 @@ extension StaticParticleField {
             /// The texture's own point size; the rendered size is this times the
             /// particle's scale, exactly as SpriteKit sizes it.
             let textureSize: CGSize
+            /// Alpha-weighted area of this silhouette, before particle scaling.
+            let inkUnit: CGFloat
+            /// Visible bounds in unit texture coordinates. Transparent texture
+            /// padding must not prevent a mark from fitting in open water.
+            let inkBounds: CGRect
         }
 
         let variants: [Variant]
@@ -360,8 +407,14 @@ extension StaticParticleField {
                 let tint = index < tints.count ? tints[index] : emitter.particleColor
                 guard let image = tinted(texture, with: tint, blend: emitter.particleColorBlendFactor)
                 else { continue }
-                variants.append(Variant(image: Image(uiImage: image), textureSize: texture.size()))
-                inkUnits.append(ParticleEmitterFactory.inkAreaUnitScale(of: texture))
+                let ink = ParticleEmitterFactory.inkAreaUnitScale(of: texture)
+                variants.append(Variant(
+                    image: Image(uiImage: image),
+                    textureSize: texture.size(),
+                    inkUnit: ink * (emitter.particleColorBlendFactor > 0 ? tint.cgColor.alpha : 1),
+                    inkBounds: silhouetteBounds(of: image)
+                ))
+                inkUnits.append(ink)
             }
 
             let lifetime = max(0.0001, CGFloat(emitter.particleLifetime))
@@ -371,9 +424,14 @@ extension StaticParticleField {
             let rainDropInk: CGFloat
             if case .fallingBand = config.motion {
                 let dropTexture = ParticleEmitterFactory.raindropBulbTexture
-                rainDrop = tinted(dropTexture, with: emitter.particleColor, blend: 1.0)
-                    .map { Variant(image: Image(uiImage: $0), textureSize: dropTexture.size()) }
                 rainDropInk = ParticleEmitterFactory.inkAreaUnitScale(of: dropTexture)
+                rainDrop = tinted(dropTexture, with: emitter.particleColor, blend: 1.0)
+                    .map { Variant(
+                        image: Image(uiImage: $0),
+                        textureSize: dropTexture.size(),
+                        inkUnit: rainDropInk * emitter.particleColor.cgColor.alpha,
+                        inkBounds: silhouetteBounds(of: $0)
+                    ) }
             } else {
                 rainDrop = nil
                 rainDropInk = 0
@@ -394,6 +452,11 @@ extension StaticParticleField {
                 rainDrop: rainDrop,
                 rainDropInkUnit: rainDropInk
             )
+        }
+
+        private static func silhouetteBounds(of image: UIImage) -> CGRect {
+            guard let bitmap = image.cgImage else { return CGRect(x: 0, y: 0, width: 1, height: 1) }
+            return ImageSilhouette.unitRects(in: bitmap).reduce(CGRect.null) { $0.union($1) }
         }
 
         /// Paints a white silhouette mask with its runtime tint, once per
@@ -443,7 +506,8 @@ extension StaticParticleField.Spec {
         seed: UInt64,
         densityScale: Double,
         spawnRegions: [CGRect]? = nil,
-        minimumCount: Int = 0
+        minimumCount: Int = 0,
+        exclusionRects: [CGRect] = []
     ) {
         guard !variants.isEmpty, size.width > 0, size.height > 0 else { return }
         var rng = SplitMix64(seed: seed)
@@ -457,6 +521,7 @@ extension StaticParticleField.Spec {
                 densityScale: densityScale,
                 spawnRegions: spawnRegions,
                 minimumCount: minimumCount,
+                exclusionRects: exclusionRects,
                 rng: &rng
             )
         case let .fallingBand(travelFraction):
@@ -465,6 +530,7 @@ extension StaticParticleField.Spec {
                 size: size,
                 travelFraction: CGFloat(travelFraction),
                 densityScale: densityScale,
+                exclusionRects: exclusionRects,
                 rng: &rng
             )
         }
@@ -477,6 +543,7 @@ extension StaticParticleField.Spec {
         densityScale: Double,
         spawnRegions: [CGRect]?,
         minimumCount: Int,
+        exclusionRects: [CGRect],
         rng: inout SplitMix64
     ) {
         let coverage = StaticParticleMetrics.standardCoverage
@@ -498,8 +565,11 @@ extension StaticParticleField.Spec {
         // clip at the border the way a live field's do, instead of every one
         // sitting wholly inside the card and ringing it with empty margin.
         let overscan = largestRenderedExtent / 2
+        let placementBounds = (spawnRegions ?? [CGRect(x: 0, y: 0, width: 1, height: 1)])
+            .map { Self.spawnBounds(of: $0, in: size, overscan: overscan) }
 
-        if let spawnRegions, !spawnRegions.isEmpty {
+        if let spawnRegions {
+            guard !spawnRegions.isEmpty else { return }
             let points = Self.spawnPoints(
                 count: count,
                 regions: spawnRegions,
@@ -509,19 +579,66 @@ extension StaticParticleField.Spec {
             )
             let ages = Self.evenAges(count: points.count, rng: &rng)
             for (index, position) in points.enumerated() {
-                draw(variants[index % variants.count], at: position, into: context, rng: &rng, age: ages[index])
+                guard let position = ambientPosition(
+                    preferred: position, bounds: placementBounds, exclusionRects: exclusionRects, rng: &rng
+                ) else { continue }
+                draw(
+                    variants[index % variants.count], at: position, into: context, rng: &rng,
+                    age: ages[index], exclusionRects: exclusionRects
+                )
             }
             return
         }
 
         for index in 0..<count {
             let variant = variants[index % variants.count]
-            let position = CGPoint(
+            let proposed = CGPoint(
                 x: CGFloat.random(in: -overscan...(size.width + overscan), using: &rng),
                 y: CGFloat.random(in: -overscan...(size.height + overscan), using: &rng)
             )
-            draw(variant, at: position, into: context, rng: &rng)
+            guard let position = ambientPosition(
+                preferred: proposed, bounds: placementBounds, exclusionRects: exclusionRects, rng: &rng
+            ) else { continue }
+            draw(variant, at: position, into: context, rng: &rng, exclusionRects: exclusionRects)
         }
+    }
+
+    /// Relocate a mark that would spill into text instead of losing it from the
+    /// field. The largest possible rotated footprint makes every sampled size
+    /// and angle safe; keep the original stratified position whenever it fits.
+    private func ambientPosition(
+        preferred: CGPoint,
+        bounds: [CGRect],
+        exclusionRects: [CGRect],
+        rng: inout SplitMix64
+    ) -> CGPoint? {
+        guard !exclusionRects.isEmpty else { return preferred }
+        let maxScale = max(0, scale + scaleRange / 2)
+        let radius = (variants.map { hypot($0.textureSize.width, $0.textureSize.height) }.max() ?? 0)
+            * maxScale / 2
+        let protected = exclusionRects.map { $0.insetBy(dx: -radius, dy: -radius) }
+        if !protected.contains(where: { $0.contains(preferred) }) { return preferred }
+
+        let areas = bounds.map { $0.width * $0.height }
+        let total = areas.reduce(0, +)
+        guard total > 0 else { return nil }
+        for _ in 0..<48 {
+            var ticket = CGFloat.random(in: 0..<total, using: &rng)
+            var region = bounds[bounds.count - 1]
+            for (candidate, area) in zip(bounds, areas) {
+                if ticket < area {
+                    region = candidate
+                    break
+                }
+                ticket -= area
+            }
+            let point = CGPoint(
+                x: CGFloat.random(in: region.minX...region.maxX, using: &rng),
+                y: CGFloat.random(in: region.minY...region.maxY, using: &rng)
+            )
+            if !protected.contains(where: { $0.contains(point) }) { return point }
+        }
+        return nil
     }
 
     /// `river-storm`'s curtain: drops falling through the top `travelFraction`
@@ -539,6 +656,7 @@ extension StaticParticleField.Spec {
         size: CGSize,
         travelFraction: CGFloat,
         densityScale: Double,
+        exclusionRects: [CGRect],
         rng: inout SplitMix64
     ) {
         guard let drop = rainDrop, let wake = variants.first else { return }
@@ -582,7 +700,7 @@ extension StaticParticleField.Spec {
                 x: CGFloat.random(in: 0...size.width, using: &rng),
                 y: CGFloat.random(in: 0...travel, using: &rng)
             )
-            draw(wake, at: position, into: context, rng: &rng)
+            draw(wake, at: position, into: context, rng: &rng, exclusionRects: exclusionRects)
         }
 
         // Where a column may start, so the wind has somewhere to blow it in from.
@@ -606,7 +724,10 @@ extension StaticParticleField.Spec {
                 // depth. Same proportionality the live curtain applies, which is
                 // what keeps the track straight rather than curved.
                 let drift = shear * y / max(travel, 1)
-                draw(wake, at: CGPoint(x: x + drift + jitter, y: y), into: context, rng: &rng)
+                draw(
+                    wake, at: CGPoint(x: x + drift + jitter, y: y), into: context, rng: &rng,
+                    exclusionRects: exclusionRects
+                )
             }
             draw(
                 drop,
@@ -615,7 +736,8 @@ extension StaticParticleField.Spec {
                 rng: &rng,
                 forcedScale: 1,
                 forcedAlpha: StaticParticleMetrics.rainDropAlpha,
-                forcedRotation: slant
+                forcedRotation: slant,
+                exclusionRects: exclusionRects
             )
         }
     }
@@ -630,7 +752,8 @@ extension StaticParticleField.Spec {
         forcedScale: CGFloat? = nil,
         forcedAlpha: Double? = nil,
         forcedRotation: CGFloat? = nil,
-        age: CGFloat? = nil
+        age: CGFloat? = nil,
+        exclusionRects: [CGRect] = []
     ) {
         let s = forcedScale ?? max(0, scale + scaleRange * CGFloat.random(in: -0.5...0.5, using: &rng))
         guard s > 0 else { return }
@@ -648,6 +771,12 @@ extension StaticParticleField.Spec {
         // shift the seeded scatter of everything drawn after this particle.
         let jitter = baseRotation + rotationRange * CGFloat.random(in: -0.5...0.5, using: &rng)
         let rotation = forcedRotation ?? jitter
+        if !exclusionRects.isEmpty {
+            let bounds = CGRect(x: -w / 2, y: -h / 2, width: w, height: h)
+                .applying(CGAffineTransform(rotationAngle: rotation))
+                .offsetBy(dx: position.x, dy: position.y)
+            guard !exclusionRects.contains(where: { $0.intersects(bounds) }) else { return }
+        }
         if rotation != 0 { g.rotate(by: .radians(Double(rotation))) }
         g.draw(variant.image, in: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
     }
@@ -809,6 +938,243 @@ extension StaticParticleField.Spec {
         let maxScale = scale + scaleRange / 2
         let longest = variants.map { max($0.textureSize.width, $0.textureSize.height) }.max() ?? 0
         return longest * max(0, maxScale)
+    }
+}
+
+// MARK: - Visible coverage
+
+extension StaticParticleField.Spec {
+    private struct ShareParticle {
+        let variant: Variant
+        var position: CGPoint = .zero
+        let scale: CGFloat
+        var opacity: Double
+        let rotation: CGFloat
+
+        /// Visible pixels relative to the texture's origin, including rotation.
+        /// The offset matters for asymmetric and off-centre silhouettes.
+        var footprint: CGRect {
+            let width = variant.textureSize.width * scale
+            let height = variant.textureSize.height * scale
+            return CGRect(
+                x: (variant.inkBounds.minX - 0.5) * width,
+                y: (variant.inkBounds.minY - 0.5) * height,
+                width: variant.inkBounds.width * width,
+                height: variant.inkBounds.height * height
+            ).applying(CGAffineTransform(rotationAngle: rotation))
+        }
+
+        var bounds: CGRect {
+            footprint.offsetBy(dx: position.x, dy: position.y)
+        }
+
+        var ink: CGFloat { variant.inkUnit * scale * scale * CGFloat(opacity) }
+    }
+
+    func drawVisibleCoverage(
+        into context: GraphicsContext,
+        size: CGSize,
+        config: ParticleConfig,
+        seed: UInt64,
+        exclusionRects: [CGRect],
+        minimumCount: Int
+    ) {
+        guard !variants.isEmpty, size.width > 0, size.height > 0 else { return }
+        // The same fraction of the whole canvas for every kind and aspect. This
+        // budget includes texture alpha, sampled size and lifetime opacity, and
+        // is spent around the creature rather than lost behind it.
+        let target = size.width * size.height * StaticParticleMetrics.standardCoverage
+        guard target.isFinite, target > 0 else { return }
+        let canvas = CGRect(origin: .zero, size: size)
+        var context = context
+        context.blendMode = additive ? .plusLighter : .normal
+        var rng = SplitMix64(seed: seed)
+        var covered: CGFloat = 0
+        var placed: [CGRect] = []
+        var rain: [ShareParticle] = []
+        var drawn = 0
+        var placementFailures = 0
+
+        // Bound retries as well as draw calls: an almost completely protected
+        // card or an unlit particle kind must still finish rendering promptly.
+        for _ in 0..<(StaticParticleMetrics.maxDrawnParticles * 12) {
+            guard covered < target || drawn < minimumCount,
+                  drawn < StaticParticleMetrics.maxDrawnParticles,
+                  placementFailures < 32 else { break }
+            var particle: ShareParticle
+            switch config.motion {
+            case .ambient:
+                particle = shareParticle(variants[drawn % variants.count], rng: &rng)
+            case let .fallingBand(travelFraction):
+                if rain.isEmpty {
+                    rain = shareRainColumn(size: size, travelFraction: CGFloat(travelFraction), rng: &rng)
+                }
+                guard let next = rain.popLast() else { return }
+                particle = next
+            }
+            guard particle.scale > 0,
+                  particle.opacity >= Double(StaticParticleMetrics.visibleAlpha),
+                  particle.ink > 0 else { continue }
+
+            switch config.motion {
+            case .ambient:
+                guard let position = Self.sharePosition(
+                    footprint: particle.footprint,
+                    size: size,
+                    exclusionRects: exclusionRects,
+                    placed: placed,
+                    rng: &rng
+                ) else {
+                    placementFailures += 1
+                    continue
+                }
+                particle.position = position
+                placementFailures = 0
+            case .fallingBand:
+                // Preserve rain's sheared columns, omitting complete particles
+                // wherever they would enter the creature's protected area.
+                guard canvas.contains(particle.bounds),
+                      !exclusionRects.contains(where: { $0.intersects(particle.bounds) }) else { continue }
+            }
+
+            // Spend the remainder with the last mark instead of overshooting
+            // by an entire large leaf. Stop if the remainder would be invisible.
+            if drawn >= minimumCount {
+                particle.opacity *= Double(min(1, (target - covered) / particle.ink))
+            }
+            guard particle.opacity >= Double(StaticParticleMetrics.visibleAlpha) else { break }
+            draw(
+                particle.variant, at: particle.position, into: context, rng: &rng,
+                forcedScale: particle.scale, forcedAlpha: particle.opacity, forcedRotation: particle.rotation
+            )
+            covered += particle.ink
+            drawn += 1
+            placed.append(particle.bounds)
+        }
+    }
+
+    private func shareParticle(_ variant: Variant, rng: inout SplitMix64) -> ShareParticle {
+        ShareParticle(
+            variant: variant,
+            scale: max(0, scale + scaleRange * CGFloat.random(in: -0.5...0.5, using: &rng)),
+            opacity: alpha(using: &rng),
+            rotation: baseRotation + rotationRange * CGFloat.random(in: -0.5...0.5, using: &rng)
+        )
+    }
+
+    /// Pick the most separated of several valid positions. This spreads even a
+    /// small budget around the available water, and prevents overlapping marks
+    /// from counting the same patch of the card more than once.
+    private static func sharePosition(
+        footprint: CGRect,
+        size: CGSize,
+        exclusionRects: [CGRect],
+        placed: [CGRect],
+        rng: inout SplitMix64
+    ) -> CGPoint? {
+        guard !footprint.isNull, footprint.width > 0, footprint.height > 0,
+              footprint.width < size.width, footprint.height < size.height else { return nil }
+        var regions = [CGRect(
+            x: -footprint.minX, y: -footprint.minY,
+            width: size.width - footprint.width, height: size.height - footprint.height
+        )]
+        // Subtract forbidden particle origins first. Random rejection could
+        // repeatedly miss narrow valid gaps and leave a widget with one mark.
+        for obstacle in exclusionRects + placed.map({ $0.insetBy(dx: -2, dy: -2) }) {
+            let forbidden = CGRect(
+                x: obstacle.minX - footprint.maxX, y: obstacle.minY - footprint.maxY,
+                width: obstacle.width + footprint.width, height: obstacle.height + footprint.height
+            )
+            regions = regions.flatMap { Self.subtract(forbidden, from: $0) }
+            if regions.isEmpty { return nil }
+        }
+        let areas = regions.map { $0.width * $0.height }
+        let total = areas.reduce(0, +)
+        guard total > 0 else { return nil }
+        var best: CGPoint?
+        var bestDistance: CGFloat = -1
+        for _ in 0..<24 {
+            var ticket = CGFloat.random(in: 0..<total, using: &rng)
+            var region = regions[regions.count - 1]
+            for (candidate, area) in zip(regions, areas) {
+                if ticket < area {
+                    region = candidate
+                    break
+                }
+                ticket -= area
+            }
+            let point = CGPoint(
+                x: CGFloat.random(in: region.minX...region.maxX, using: &rng),
+                y: CGFloat.random(in: region.minY...region.maxY, using: &rng)
+            )
+            let bounds = footprint.offsetBy(dx: point.x, dy: point.y)
+            let distance = placed.map {
+                hypot(bounds.midX - $0.midX, bounds.midY - $0.midY)
+            }.min() ?? max(size.width, size.height)
+            if distance > bestDistance {
+                best = point
+                bestDistance = distance
+            }
+        }
+        return best
+    }
+
+    /// A disjoint partition of the water left after removing a rectangular
+    /// obstacle. Keeping it disjoint preserves area-weighted sampling.
+    private static func subtract(_ obstacle: CGRect, from region: CGRect) -> [CGRect] {
+        let overlap = region.intersection(obstacle)
+        guard !overlap.isNull, overlap.width > 0, overlap.height > 0 else { return [region] }
+        return [
+            CGRect(x: region.minX, y: region.minY, width: region.width, height: overlap.minY - region.minY),
+            CGRect(x: region.minX, y: overlap.maxY, width: region.width, height: region.maxY - overlap.maxY),
+            CGRect(x: region.minX, y: overlap.minY, width: overlap.minX - region.minX, height: overlap.height),
+            CGRect(x: overlap.maxX, y: overlap.minY, width: region.maxX - overlap.maxX, height: overlap.height),
+        ].filter { $0.width > 0 && $0.height > 0 }
+    }
+
+    /// Rain retains its drop, wake, surface froth and wind shear. Replenish
+    /// columns until their visible ink spends the same budget as ambient water.
+    private func shareRainColumn(
+        size: CGSize,
+        travelFraction: CGFloat,
+        rng: inout SplitMix64
+    ) -> [ShareParticle] {
+        guard let drop = rainDrop, let wake = variants.first else { return [] }
+        let travel = size.height * min(1, max(0, travelFraction))
+        guard travel > 0 else { return [] }
+        let shear = travel * StaticParticleMetrics.rainShearFraction
+        let x = CGFloat.random(in: -max(0, shear)...(size.width - min(0, shear)), using: &rng)
+        let depth = CGFloat.random(in: 0.15...1, using: &rng) * travel
+        let shed = Int(CGFloat(StaticParticleMetrics.rainBubblesPerFall) * depth / travel)
+        var particles: [ShareParticle] = []
+
+        for _ in 0..<(StaticParticleMetrics.rainBubblesPerFall / 2) {
+            var froth = shareParticle(wake, rng: &rng)
+            froth.position = CGPoint(
+                x: CGFloat.random(in: 0...size.width, using: &rng),
+                y: CGFloat.random(in: 0...travel, using: &rng)
+            )
+            particles.append(froth)
+        }
+        for step in 0..<shed {
+            let t = CGFloat(step) / CGFloat(max(1, shed))
+            let y = depth * (1 - t * t)
+            var bubble = shareParticle(wake, rng: &rng)
+            bubble.position = CGPoint(
+                x: x + shear * y / travel + CGFloat.random(in: -2...2, using: &rng), y: y
+            )
+            particles.append(bubble)
+        }
+        // Popped first, so a column starts with its drop when it is clear of
+        // the creature and the canvas edges.
+        particles.append(ShareParticle(
+            variant: drop,
+            position: CGPoint(x: x + shear * depth / travel, y: depth),
+            scale: 1,
+            opacity: StaticParticleMetrics.rainDropAlpha,
+            rotation: -atan2(shear, travel)
+        ))
+        return particles
     }
 }
 

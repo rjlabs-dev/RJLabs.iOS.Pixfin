@@ -17,7 +17,9 @@ import SwiftUI
 /// particle layer: its field is SpriteKit, which draws nothing there. The watch
 /// is a glance drawn from the same snapshot, and draws the same still.
 /// `StaticParticleField` is the same field, read back off the same emitters and
-/// drawn in a `Canvas`.
+/// drawn in a `Canvas`. Home-screen widgets disable this embedded field and
+/// draw `VisibleParticleField` behind their measured content instead, so their
+/// particles can avoid the fitted creature as well as each row of text.
 ///
 /// **Always the dark palette, whatever the appearance.** Every label on both
 /// glances is white. White holds on every journey's dark stops, at 4.89:1 at
@@ -37,17 +39,17 @@ import SwiftUI
 /// variant.
 ///
 /// **The type gets room over the water.** A wash dims all of the water, and
-/// where a glance draws its type the particle field and the storm's surface
-/// thin over it (`washStrength`, `textureInTextZones`). The light rays are left
+/// where a glance draws its type the storm's surface thins and the particle
+/// field stays clear (`washStrength`, `textureInTextZones`). The light rays stay
 /// whole: a shaft that fades out partway down reads as a fault, and the rays are
 /// faint (the brightest shaft is 0.17) on water that holds white at 10.5:1 or
 /// better on every journey that has them.
 ///
-/// **The particles are born in the open water, not under the type.** The canvas
+/// **Complete particles stay in the open water, clear of the type.** The canvas
 /// carries the particles its whole area would, spread evenly through the open
-/// water (`GlanceTextZones.openWater`) and evenly through their lives, and never
-/// shows fewer than `minimumMarks`. Scattered over the whole canvas, a small
-/// tile's handful could all land under the type, where the thinning leaves them
+/// water (`GlanceTextZones.openWater`) and evenly through their lives, aiming
+/// for at least `minimumMarks` wherever they fit clear of the text. Scattered
+/// over the whole canvas, a small tile's handful could all land under the type, where the thinning leaves them
 /// nearly invisible, and the water around the creature stood empty: on a Day 1
 /// `quiet-pond` widget, every duckweed did.
 public struct GlanceWaterBackdrop: View {
@@ -55,22 +57,27 @@ public struct GlanceWaterBackdrop: View {
     private let water: GlanceWater
     private let textZones: GlanceTextZones
     private let minimumMarks: Int
+    private let drawsParticles: Bool
 
     /// - Parameters:
     ///   - water: What to draw: a tank's journey, or Still Water with no tank.
-    ///   - textZones: Where the glance draws its type. The texture thins over it,
-    ///     and new particles are born clear of it.
+    ///   - textZones: Where the glance draws its type. The surface texture thins
+    ///     over it, and whole particles stay clear of it with a six-point gap.
     ///   - minimumMarks: The fewest particles the water shows lit, however sparse
     ///     the tank. The widget's four by default; a glance whose canvas or layout
     ///     needs more says so.
+    ///   - drawsParticles: Disable when the caller draws a separate particle
+    ///     layer around measured content, as the home-screen widgets do.
     public init(
         water: GlanceWater,
         textZones: GlanceTextZones,
-        minimumMarks: Int = GlanceWaterBackdrop.defaultMinimumMarks
+        minimumMarks: Int = GlanceWaterBackdrop.defaultMinimumMarks,
+        drawsParticles: Bool = true
     ) {
         self.water = water
         self.textZones = textZones
         self.minimumMarks = minimumMarks
+        self.drawsParticles = drawsParticles
     }
 
     public var body: some View {
@@ -91,8 +98,8 @@ public struct GlanceWaterBackdrop: View {
         .accessibilityHidden(true)
     }
 
-    /// The layers that thin over the type: the storm's broken surface and the
-    /// particle field.
+    /// The storm's broken surface thins over the type; the particle field uses
+    /// the same zones as protected areas, including clearance for each mark.
     @ViewBuilder
     private var texture: some View {
         ZStack {
@@ -101,14 +108,17 @@ public struct GlanceWaterBackdrop: View {
             if let depth = SurfaceShimmerView.depthFraction(for: particleConfig) {
                 SurfaceShimmerView(depthFraction: depth)
             }
-            if let particleConfig {
-                StaticParticleField(
-                    config: particleConfig,
-                    seed: particleSeed,
-                    densityScale: StaticParticleMetrics.stillFrameDensityScale,
-                    spawnRegions: textZones.openWater,
-                    minimumCount: minimumMarks
-                )
+            if drawsParticles, let particleConfig {
+                GeometryReader { proxy in
+                    StaticParticleField(
+                        config: particleConfig,
+                        seed: particleSeed,
+                        densityScale: StaticParticleMetrics.stillFrameDensityScale,
+                        spawnRegions: textZones.openWater,
+                        minimumCount: minimumMarks,
+                        exclusionRects: textZones.particleExclusionRects(in: proxy.size)
+                    )
+                }
             }
         }
     }
@@ -277,8 +287,8 @@ public struct GlanceTextZones: Equatable, Sendable {
     ///
     /// Derived from the profile rather than written out beside it, so the two
     /// cannot disagree: retune a zone and the water the particles use follows.
-    /// Particles near a region's edge still spill a little into the zone, where
-    /// the thinning fades them, so the field ends softly rather than on a line.
+    /// Spawn positions alone do not protect the type from large silhouettes;
+    /// `particleExclusionRects` also keeps their complete footprints clear.
     public var openWater: [CGRect] {
         var intervals: [(start: CGFloat, end: CGFloat)] = []
         // Before the first stop the weight is the first stop's, and after the
@@ -310,6 +320,33 @@ public struct GlanceTextZones: Equatable, Sendable {
                     return CGRect(x: 0, y: interval.start, width: 1, height: interval.end - interval.start)
                 }
             }
+    }
+
+    /// The complement of the spawn regions, padded in canvas points so text
+    /// and progress indicators keep the same gap on every widget size. Rain
+    /// uses these bounds too, although its columns have their own spawn path.
+    func particleExclusionRects(in size: CGSize, clearance: CGFloat = 6) -> [CGRect] {
+        var intervals: [(start: CGFloat, end: CGFloat)] = []
+        var cursor: CGFloat = 0
+        for region in openWater {
+            let start = min(1, max(0, axis == .horizontal ? region.minX : region.minY))
+            let end = min(1, max(0, axis == .horizontal ? region.maxX : region.maxY))
+            if start > cursor { intervals.append((cursor, start)) }
+            cursor = max(cursor, end)
+        }
+        if cursor < 1 { intervals.append((cursor, 1)) }
+        return intervals.map { interval in
+            let rect: CGRect
+            switch axis {
+            case .horizontal:
+                rect = CGRect(x: interval.start * size.width, y: 0,
+                              width: (interval.end - interval.start) * size.width, height: size.height)
+            case .vertical:
+                rect = CGRect(x: 0, y: interval.start * size.height,
+                              width: size.width, height: (interval.end - interval.start) * size.height)
+            }
+            return rect.insetBy(dx: -clearance, dy: -clearance)
+        }
     }
 
     // MARK: Measured rows

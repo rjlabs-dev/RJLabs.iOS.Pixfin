@@ -48,8 +48,10 @@ struct TankProgressCard: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+                .shareCardParticleExclusion()
 
             creatureSprite
+                .shareCardParticleExclusion(clearance: 12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 // Beyond the card's own padding: `scaledToFit` grows every
                 // sprite to fill the width, so the longest species (moray,
@@ -60,6 +62,7 @@ struct TankProgressCard: View {
 
             if let todaySteps = data.todaySteps {
                 todayLine(steps: todaySteps)
+                    .shareCardParticleExclusion()
                     .padding(.bottom, 14)
             }
 
@@ -69,18 +72,18 @@ struct TankProgressCard: View {
                 budget: data.stepBudget,
                 segments: data.segmentsPerBar
             )
+            .shareCardParticleExclusion()
 
             Text(verbatim: "Pixfin")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .tracking(3)
                 .foregroundStyle(ink.wordmark)
+                .shareCardParticleExclusion()
                 .padding(.top, 18)
         }
         .padding(28)
         .frame(width: format.size.width, height: format.size.height)
-        .background {
-            ShareWaterBackdrop(scene: data.scene, theme: data.theme, hasHeader: true)
-        }
+        .shareWaterBackground(scene: data.scene, theme: data.theme)
     }
 
     // MARK: Header

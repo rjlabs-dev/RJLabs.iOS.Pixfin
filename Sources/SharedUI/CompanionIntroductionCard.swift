@@ -21,6 +21,7 @@ public struct CompanionIntroductionCard: View {
     public var body: some View {
         VStack(spacing: 16) {
             creature
+                .shareCardParticleExclusion(clearance: 12)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityHidden(true)
@@ -31,15 +32,17 @@ public struct CompanionIntroductionCard: View {
                 .minimumScaleFactor(0.6)
                 .foregroundStyle(ink.tier())
                 .multilineTextAlignment(.center)
+                .shareCardParticleExclusion()
 
             Text(verbatim: "Pixfin")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .tracking(3)
                 .foregroundStyle(ink.wordmark)
+                .shareCardParticleExclusion()
         }
         .padding(28)
         .frame(width: format.size.width, height: format.size.height)
-        .background { ShareWaterBackdrop(scene: data.scene, theme: data.species.theme, hasHeader: false) }
+        .shareWaterBackground(scene: data.scene, theme: data.species.theme, hasHeader: false)
     }
 
     @ViewBuilder

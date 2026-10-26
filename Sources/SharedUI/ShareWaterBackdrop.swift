@@ -11,8 +11,8 @@ import UIKit
 /// shared from a Satoyama tank on `petal-raft` looked nothing like the pink
 /// water the user had been watching for a week. This draws the journey instead:
 /// the keyframe's own stops and hue shift, its light rays, and a still frame of
-/// its particle field (`StaticParticleField`, which exists precisely because the
-/// live field is Metal and renders blank through `ImageRenderer`).
+/// its particle field (`VisibleParticleField`, using the static renderer because
+/// the live field is Metal and renders blank through `ImageRenderer`).
 ///
 /// **It follows the ambient appearance, and that is the whole point** — the card
 /// has to look like the tank the user is standing in front of. `ThemeBackdrop`
@@ -41,13 +41,20 @@ public struct ShareWaterBackdrop: View {
     private let scene: JourneyScene?
     private let theme: SpeciesTheme
     private let hasHeader: Bool
+    private let particleExclusionRects: [CGRect]
 
     @Environment(\.colorScheme) private var colorScheme
 
-    public init(scene: JourneyScene?, theme: SpeciesTheme, hasHeader: Bool = true) {
+    public init(
+        scene: JourneyScene?,
+        theme: SpeciesTheme,
+        hasHeader: Bool = true,
+        particleExclusionRects: [CGRect] = []
+    ) {
         self.scene = scene
         self.theme = theme
         self.hasHeader = hasHeader
+        self.particleExclusionRects = particleExclusionRects
     }
 
     public var body: some View {
@@ -112,12 +119,10 @@ public struct ShareWaterBackdrop: View {
                 SurfaceShimmerView(depthFraction: depth)
             }
             if let particle = scene.keyframe.particleConfig {
-                StaticParticleField(
+                VisibleParticleField(
                     config: particle,
                     seed: StaticParticleField.seed(for: scene.journeyID),
-                    // Twice the live coverage, as every still frame carries -
-                    // the constant says why.
-                    densityScale: StaticParticleMetrics.stillFrameDensityScale
+                    exclusionRects: particleExclusionRects
                 )
             }
         }
@@ -173,6 +178,50 @@ public struct ShareWaterBackdrop: View {
 
     static func palette(_ ids: [String], theme: SpeciesTheme) -> [Color] {
         paletteIDs(ids, theme: theme).map { Color($0, bundle: .module) }
+    }
+}
+
+// MARK: - Measured particle clearance
+
+private struct ShareCardParticleExclusion {
+    let bounds: Anchor<CGRect>
+    let clearance: CGFloat
+}
+
+private struct ShareCardParticleExclusionKey: PreferenceKey {
+    static var defaultValue: [ShareCardParticleExclusion] { [] }
+
+    static func reduce(value: inout [ShareCardParticleExclusion], nextValue: () -> [ShareCardParticleExclusion]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+extension View {
+    /// Protect the rendered content, including a gap around it. For creature
+    /// artwork, attach before its flexible outer frame to measure the fitted art.
+    func shareCardParticleExclusion(clearance: CGFloat = 6) -> some View {
+        anchorPreference(key: ShareCardParticleExclusionKey.self, value: .bounds) {
+            [ShareCardParticleExclusion(bounds: $0, clearance: clearance)]
+        }
+    }
+
+    func shareWaterBackground(
+        scene: JourneyScene?,
+        theme: SpeciesTheme,
+        hasHeader: Bool = true
+    ) -> some View {
+        backgroundPreferenceValue(ShareCardParticleExclusionKey.self) { exclusions in
+            GeometryReader { proxy in
+                ShareWaterBackdrop(
+                    scene: scene,
+                    theme: theme,
+                    hasHeader: hasHeader,
+                    particleExclusionRects: exclusions.map {
+                        proxy[$0.bounds].insetBy(dx: -$0.clearance, dy: -$0.clearance)
+                    }
+                )
+            }
+        }
     }
 }
 
