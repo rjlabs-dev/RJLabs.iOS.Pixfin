@@ -27,7 +27,6 @@ struct TankWidgetView: View {
     @Environment(\.widgetContentMargins) private var contentMargins
     @Environment(\.showsWidgetContainerBackground) private var showsContainerBackground
     @Environment(\.widgetRenderingMode) private var renderingMode
-    @Environment(\.layoutDirection) private var layoutDirection
 
     let entry: TankWidgetEntry
 
@@ -68,32 +67,12 @@ struct TankWidgetView: View {
         }
         .backgroundPreferenceValue(WidgetParticleExclusionsKey.self) { exclusions in
             if showsParticles, let layer = particleLayer(for: family) {
-                GeometryReader { proxy in
-                    let leftInset = layoutDirection == .leftToRight
-                        ? particleInsets.leading : particleInsets.trailing
-                    VisibleParticleField(
-                        config: layer.config,
-                        seed: layer.seed,
-                        exclusionRects: exclusions.flatMap { exclusion in
-                            let frame = proxy[exclusion.bounds]
-                                .offsetBy(dx: leftInset, dy: particleInsets.top)
-                            return exclusion.unitRects.map { unit in
-                                CGRect(
-                                    x: frame.minX + unit.minX * frame.width,
-                                    y: frame.minY + unit.minY * frame.height,
-                                    width: unit.width * frame.width, height: unit.height * frame.height
-                                ).insetBy(dx: -exclusion.clearance, dy: -exclusion.clearance)
-                            }
-                        },
-                        minimumCount: GlanceWaterBackdrop.defaultMinimumMarks
-                    )
-                    // The particle canvas includes WidgetKit's content margins.
-                    // Anchors above are translated into that full-bleed canvas.
-                    .padding(EdgeInsets(
-                        top: -particleInsets.top, leading: -particleInsets.leading,
-                        bottom: -particleInsets.bottom, trailing: -particleInsets.trailing
-                    ))
-                }
+                WidgetParticleBackground(
+                    config: layer.config,
+                    seed: layer.seed,
+                    exclusions: exclusions,
+                    insets: particleInsets
+                )
             }
         }
     }
@@ -683,6 +662,41 @@ struct TankWidgetView: View {
             variantID: tank.variantID,
             walk: entry.snapshot.dailyWalk
         )
+    }
+}
+
+/// Measure the full particle canvas so anchor resolution accounts for margins
+/// and layout direction without reading an environment value.
+private struct WidgetParticleBackground: View {
+    let config: ParticleConfig
+    let seed: UInt64
+    let exclusions: [WidgetParticleExclusion]
+    let insets: EdgeInsets
+
+    var body: some View {
+        GeometryReader { proxy in
+            VisibleParticleField(
+                config: config,
+                seed: seed,
+                exclusionRects: exclusions.flatMap { exclusion in
+                    let frame = proxy[exclusion.bounds]
+                    return exclusion.unitRects.map { unit in
+                        CGRect(
+                            x: frame.minX + unit.minX * frame.width,
+                            y: frame.minY + unit.minY * frame.height,
+                            width: unit.width * frame.width, height: unit.height * frame.height
+                        ).insetBy(dx: -exclusion.clearance, dy: -exclusion.clearance)
+                    }
+                },
+                minimumCount: GlanceWaterBackdrop.defaultMinimumMarks
+            )
+        }
+        // Expand the geometry reader itself, keeping its anchor coordinates
+        // aligned with the particle canvas. Directional padding handles RTL.
+        .padding(EdgeInsets(
+            top: -insets.top, leading: -insets.leading,
+            bottom: -insets.bottom, trailing: -insets.trailing
+        ))
     }
 }
 
