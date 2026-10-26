@@ -62,6 +62,10 @@ struct OnboardingMeetScreen: View {
     /// memberwise initializer private too, out of reach of the shell that builds the page.
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
+    /// A visual preview only: automatic growth never changes the reducer's interaction state
+    /// or emits its drag and grown-up events. A real drag always takes precedence.
+    @State var demonstrationStage: Int? = nil
+
     var body: some View {
         GeometryReader { viewport in
             // The first of three pages that fits. The creature over the bar it grows on, which
@@ -108,7 +112,8 @@ struct OnboardingMeetScreen: View {
                 reduceMotion: reduceMotion,
                 onDragBegan: onGrowthDragBegan,
                 onSegmentReached: onGrowthSegmentReached,
-                onAdjusted: onGrowthAdjusted
+                onAdjusted: onGrowthAdjusted,
+                onDemonstrationStageChanged: { demonstrationStage = $0 }
             )
             // Above the creature's scene, which reaches down past the creature over the bar
             // (`motionRoom`): the bar takes a drag on it, and the scene only a touch on the
@@ -143,7 +148,8 @@ struct OnboardingMeetScreen: View {
     /// copy.
     private var creature: CreatureShowcaseView.Creature? {
         guard !dynamicTypeSize.isAccessibilitySize, let companion else { return nil }
-        return OnboardingShowcase.meetCreature(for: companion, atStage: growth.drawnStage)
+        let stage = growth.hasDragged ? growth.drawnStage : (demonstrationStage ?? growth.drawnStage)
+        return OnboardingShowcase.meetCreature(for: companion, atStage: stage)
     }
 
     /// The creature's size on a phone at the stage it is drawn at, before the page's room is
@@ -242,9 +248,9 @@ struct OnboardingMeetScreen: View {
 /// room is left for a creature worth drawing, it gives its room up and the copy keeps the
 /// page; where the copy alone outgrows the page, the page grows to hold it, and scrolls.
 ///
-/// **With the bar, the page is two halves rather than one block** (`barPlan`): the creature
-/// centred between the top of the page and the bar, which is as wide as Let's go under it, and
-/// the copy centred between the bar's line and Let's go.
+/// **With the bar, the creature and bar stay together** (`barPlan`): a fixed gap connects the
+/// creature to the control that grows it. The spare room sits above that group, between it and
+/// the copy, and under the copy. The bar stays as wide as Let's go under it.
 ///
 /// **With the bar, the creature never gives its room up here.** A bar with nothing above it
 /// to grow would be a control for nothing, and a layout cannot take away a view it places.
@@ -286,9 +292,8 @@ struct OnboardingMeetLayout: Layout {
         /// below it: a pitch page's spacing. The page with the bar shares its room out
         /// differently (`barPlan`).
         static let spacing: CGFloat = OnboardingPitchArt.Metrics.pageSpacing
-        /// The least room above the creature, between it and the bar, between the bar's line and
-        /// the headline, and under the copy, on the page with the bar, which shares its room out
-        /// in those four equal gaps: a pitch page's spacing.
+        /// The fixed gap between the creature and its bar, and the least room in the three
+        /// flexible gaps around the creature-and-bar group and the copy.
         static let barPageGap: CGFloat = OnboardingPitchArt.Metrics.pageSpacing
         /// The headline's clearance from the page's edges, and the creature's: the forward
         /// button's margin, as page one's words keep.
@@ -429,11 +434,9 @@ struct OnboardingMeetLayout: Layout {
         )
     }
 
-    /// The page with the bar: the creature centred between the top of the page and the bar, and
-    /// the copy centred between the bar's line and the bottom of the page, which is the top of
-    /// Let's go. Both hold at once where the page's room left over is shared out in four equal
-    /// gaps - above the creature, under it, under the bar, and under the copy - so the bar sits
-    /// wherever that puts it.
+    /// The page with the bar: the creature and its bar separated by a fixed, small gap. Spare
+    /// room is shared above them, between the bar and the copy, and below the copy, so a taller
+    /// phone does not push the control away from the creature it grows.
     ///
     /// **The creature takes what the rest leaves it**, up to its size on this page, grown on an
     /// iPad and narrowed to the page's margins, with each gap kept at `Metrics.barPageGap` or
@@ -460,14 +463,15 @@ struct OnboardingMeetLayout: Layout {
         let hasCreature = scale > 0
         // No creature, no bar to grow it: the copy alone, centred.
         let bar = hasCreature ? barHeight : 0
-        let gaps: CGFloat = hasCreature ? 4 : 2
-        let content = drawn.height + bar + copyHeight
+        let barGap = hasCreature ? least : 0
+        let gaps: CGFloat = hasCreature ? 3 : 2
+        let content = drawn.height + barGap + bar + copyHeight
         let needed = content + gaps * least
         let height = needed > pageHeight + Self.overflowTolerance ? needed : pageHeight
         let gap = (height - content) / gaps
         return Plan(
             creature: drawn,
-            barGap: hasCreature ? gap : 0,
+            barGap: barGap,
             barHeight: bar,
             barWidth: hasCreature ? Self.barWidth(forPageWidth: width) : 0,
             gap: hasCreature ? gap : 0,

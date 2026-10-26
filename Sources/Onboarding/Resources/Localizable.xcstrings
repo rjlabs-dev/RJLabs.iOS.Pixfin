@@ -8870,133 +8870,133 @@
       }
     },
     "Onboarding.Meet.Drag %@" : {
-      "comment" : "Onboarding, the meet page - the line under the steps bar under the reader's companion, before they first drag the bar: it invites them to drag it and watch the companion grow up, stage by stage. %@ is the name the reader gave it: their own text of up to 32 characters, or the species name they kept, used as a name. Use the word your platform uses for dragging something on screen (Apple's Chinese says 拖移 in both scripts, not 拖动), and the tour's word for growing up (Onboarding.Meet.Subtitle %@). The name has no grammatical gender, so nothing may agree with it: 'grow up' stays a verb. Once the reader drags, the line names the companion's growth stage instead. In Japanese and Chinese, keep a space on each side of the name. Onboarding.Meet.Drag.NoName is the same line with 'your companion' in the name's place.",
+      "comment" : "Onboarding, the meet page - the short instruction under the growth slider before the reader first uses it: slide the control to grow the companion. %@ is the name the reader gave it: their own text of up to 32 characters, or the species name they kept, used as a name. Keep the invitation concise and use the local word for sliding a control. The name has no grammatical gender, so nothing may agree with it. In Japanese and Chinese, keep a space on each side of the name. The view appends a right arrow after this text; do not include one here. Once the reader uses the slider, the line names the companion's growth stage instead. Onboarding.Meet.Drag.NoName is the same instruction with 'your companion' in the name's place.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zieh, um %@ wachsen zu sehen"
+            "value" : "Schiebe, damit %@ wächst"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag to see %@ grow up"
+            "value" : "Slide to grow %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrastra para ver crecer a %@"
+            "value" : "Desliza para hacer crecer a %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites glisser pour voir %@ grandir"
+            "value" : "Glissez pour faire grandir %@"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites glisser pour voir %@ grandir"
+            "value" : "Glissez pour faire grandir %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trascina per veder crescere %@"
+            "value" : "Fai scorrere per far crescere %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ドラッグして %@ の成長を見てみよう"
+            "value" : "スライドして %@ を育てよう"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arraste para ver %@ crescer"
+            "value" : "Deslize para fazer %@ crescer"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拖移一下，看看 %@ 长大"
+            "value" : "滑动让 %@ 长大"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拖移一下，看看 %@ 長大"
+            "value" : "滑動讓 %@ 長大"
           }
         }
       }
     },
     "Onboarding.Meet.Drag.NoName" : {
-      "comment" : "Onboarding, the meet page - the line under the steps bar when no name was kept, a fallback: Onboarding.Meet.Drag %@ with 'your companion' in the name's place. Keep the two the same apart from that, and use the tour's word for the companion (Onboarding.Naming.Title).",
+      "comment" : "Onboarding, the meet page - the short instruction under the growth slider when no name was kept: Onboarding.Meet.Drag %@ with 'your companion' in the name's place. Keep the two the same apart from that, and use the tour's word for the companion (Onboarding.Naming.Title). The view appends a right arrow after this text; do not include one here.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zieh, um deinen Begleiter wachsen zu sehen"
+            "value" : "Schiebe, damit dein Begleiter wächst"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag to see your companion grow up"
+            "value" : "Slide to grow your companion"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrastra para ver crecer a tu compañero"
+            "value" : "Desliza para hacer crecer a tu compañero"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites glisser pour voir votre compagnon grandir"
+            "value" : "Glissez pour faire grandir votre compagnon"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites glisser pour voir votre compagnon grandir"
+            "value" : "Glissez pour faire grandir votre compagnon"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trascina per veder crescere il tuo compagno"
+            "value" : "Fai scorrere per far crescere il tuo compagno"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ドラッグして相棒の成長を見てみよう"
+            "value" : "スライドして相棒を育てよう"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arraste para ver seu companheiro crescer"
+            "value" : "Deslize para fazer seu companheiro crescer"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拖移一下，看看你的伙伴长大"
+            "value" : "滑动让你的伙伴长大"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拖移一下，看看你的夥伴長大"
+            "value" : "滑動讓你的夥伴長大"
           }
         }
       }

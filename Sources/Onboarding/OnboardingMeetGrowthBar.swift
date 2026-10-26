@@ -11,6 +11,8 @@ import SwiftUI
 /// draws it, over a first tank's budget (`ProgressionBudgets.stepsBudget(forTankOrdinal: 1)`)
 /// with one segment per stage transition, the tank's `growthSegmentsPerBar`. It opens empty, and
 /// its count reads the steps at the fill ("20,000 / 40,000") as the fill follows the finger.
+/// Once on arrival, it demonstrates the first stage and returns to empty. That preview is
+/// view-local and never reports a user drag, segment crossing or grown-up creature.
 ///
 /// **The finger's position is the bar's own.** The fill is state here, and the reducer hears
 /// only when a drag begins and when the fill crosses a line - at most once a line, never once
@@ -43,6 +45,7 @@ struct OnboardingMeetGrowthBar: View {
     let onDragBegan: () -> Void
     let onSegmentReached: (Int) -> Void
     let onAdjusted: (OnboardingFeature.MeetGrowth.Adjustment) -> Void
+    let onDemonstrationStageChanged: (Int?) -> Void
 
     /// The steps at the fill, where the finger or VoiceOver's last swipe put it. Seeded from the
     /// reducer's target, which is the empty bar on arrival, so a bar built again mid-visit opens
@@ -50,6 +53,13 @@ struct OnboardingMeetGrowthBar: View {
     @State private var fillSteps: Double
     /// From a drag's first touch until it ends, so each drag says it began once.
     @State private var isDragging = false
+    @State private var hasDemonstrated = false
+    @State private var isDemonstrating = false
+    /// Set synchronously on touch-down, before the reducer's updated growth comes back.
+    @State private var hasInteracted = false
+
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     /// The same flag the headline's colour follows, so the bar's empty track goes dark over
     /// water that is bright in Light mode, as the headline does.
@@ -64,7 +74,8 @@ struct OnboardingMeetGrowthBar: View {
         reduceMotion: Bool,
         onDragBegan: @escaping () -> Void,
         onSegmentReached: @escaping (Int) -> Void,
-        onAdjusted: @escaping (OnboardingFeature.MeetGrowth.Adjustment) -> Void
+        onAdjusted: @escaping (OnboardingFeature.MeetGrowth.Adjustment) -> Void,
+        onDemonstrationStageChanged: @escaping (Int?) -> Void
     ) {
         self.species = species
         self.name = name
@@ -73,6 +84,7 @@ struct OnboardingMeetGrowthBar: View {
         self.onDragBegan = onDragBegan
         self.onSegmentReached = onSegmentReached
         self.onAdjusted = onAdjusted
+        self.onDemonstrationStageChanged = onDemonstrationStageChanged
         _fillSteps = State(initialValue: Ladder(species: species).steps(atLine: growth.targetStage))
     }
 
@@ -107,6 +119,17 @@ struct OnboardingMeetGrowthBar: View {
 
     private var ladder: Ladder { Ladder(species: species) }
 
+    private enum Demonstration {
+        static let delay: Duration = .seconds(1)
+        static let forwardSeconds: Double = 0.65
+        static let backSeconds: Double = 0.45
+    }
+
+    private var demonstrates: Bool {
+        scenePhase == .active && !reduceMotion && !voiceOverEnabled
+            && !hasInteracted && !growth.hasDragged && species.stageCount > 1
+    }
+
     var body: some View {
         VStack(spacing: Metrics.captionSpacing) {
             AnimatedStepsBarView(
@@ -135,10 +158,15 @@ struct OnboardingMeetGrowthBar: View {
         .onChange(of: growth.targetStage) { _, target in
             follow(target)
         }
+        .task(id: demonstrates) {
+            guard demonstrates, !hasDemonstrated else { return }
+            await demonstrateGrowth()
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(value)
         .accessibilityAdjustableAction { direction in
+            takeControl()
             switch direction {
             case .increment: onAdjusted(.increment)
             case .decrement: onAdjusted(.decrement)
@@ -146,6 +174,61 @@ struct OnboardingMeetGrowthBar: View {
             }
         }
         .accessibilityIdentifier(AccessibilityID.Onboarding.meetGrowthBar)
+    }
+
+    // MARK: The demonstration
+
+    /// A single first-stage preview, cancelled with its view or as soon as interaction,
+    /// accessibility settings or foreground state change. The reader's callbacks are never
+    /// used here, so automatic movement cannot inflate interaction analytics.
+    private func demonstrateGrowth() async {
+        hasDemonstrated = true
+        defer {
+            // A cancellation after touch-down must not overwrite the reader's new position.
+            if !hasInteracted { resetDemonstration() }
+        }
+        do {
+            try await Task.sleep(for: Demonstration.delay)
+            try Task.checkCancellation()
+            guard demonstrates else { return }
+            isDemonstrating = true
+            withAnimation(.easeInOut(duration: Demonstration.forwardSeconds)) {
+                fillSteps = ladder.steps(atLine: 1)
+            }
+            try await Task.sleep(for: .seconds(Demonstration.forwardSeconds))
+            try Task.checkCancellation()
+            guard demonstrates else { return }
+            onDemonstrationStageChanged(1)
+            // Let the creature's existing stage-up finish before returning to its first form.
+            try await Task.sleep(for: OnboardingFeature.MeetGrowth.stageUpHold)
+            try Task.checkCancellation()
+            guard demonstrates else { return }
+            onDemonstrationStageChanged(nil)
+            withAnimation(.easeInOut(duration: Demonstration.backSeconds)) {
+                fillSteps = 0
+            }
+            try await Task.sleep(for: .seconds(Demonstration.backSeconds))
+        } catch {
+            // Leaving the screen, backgrounding or touching the bar cancels the preview.
+        }
+    }
+
+    private func resetDemonstration() {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            isDemonstrating = false
+            fillSteps = ladder.steps(atLine: growth.targetStage)
+            onDemonstrationStageChanged(nil)
+        }
+    }
+
+    /// Restore the reducer's position before comparing a real drag's segment, so a touch at
+    /// the preview's first line still reports that crossing and grows the real interaction.
+    private func takeControl() {
+        guard !hasInteracted else { return }
+        hasInteracted = true
+        resetDemonstration()
     }
 
     // MARK: The drag
@@ -157,6 +240,7 @@ struct OnboardingMeetGrowthBar: View {
             .onChanged { value in
                 if !isDragging {
                     isDragging = true
+                    takeControl()
                     onDragBegan()
                 }
                 moveFill(to: ladder.steps(atThumbCentre: value.location.x, on: track))
@@ -204,7 +288,7 @@ struct OnboardingMeetGrowthBar: View {
     /// page's star glints, so the rest is a real stretch of the timeline.
     @ViewBuilder
     private var nudgingThumb: some View {
-        if reduceMotion || growth.hasDragged {
+        if reduceMotion || voiceOverEnabled || isDemonstrating || hasInteracted || growth.hasDragged {
             thumb
         } else {
             thumb.keyframeAnimator(initialValue: Nudge(), repeating: true) { content, nudge in
@@ -234,7 +318,7 @@ struct OnboardingMeetGrowthBar: View {
                 .font(.body)
                 .sceneOverlayForegroundStyle(secondary: true)
                 .overlay {
-                    if !reduceMotion && !growth.hasDragged {
+                    if !reduceMotion && !voiceOverEnabled && !isDemonstrating && !hasInteracted && !growth.hasDragged {
                         invitation
                             .font(.body)
                             .sceneOverlayForegroundStyle()
@@ -256,11 +340,16 @@ struct OnboardingMeetGrowthBar: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: growth.hasDragged)
     }
 
-    /// "Drag to see Pip grow up", or "your companion" with no name. The name is the reader's own
-    /// text, so it goes in as an argument, never as part of a key.
+    /// The localized invitation followed by a right arrow, kept with its last word. The name
+    /// is the reader's own text, so it goes in as an argument, never as part of a key.
     private var invitation: Text {
-        guard let name else { return Text("Onboarding.Meet.Drag.NoName", bundle: .module) }
-        return Text("Onboarding.Meet.Drag \(name)", bundle: .module)
+        let prompt: Text
+        if let name {
+            prompt = Text("Onboarding.Meet.Drag \(name)", bundle: .module)
+        } else {
+            prompt = Text("Onboarding.Meet.Drag.NoName", bundle: .module)
+        }
+        return prompt + Text(verbatim: "\u{00a0}→")
     }
 
     // MARK: VoiceOver
