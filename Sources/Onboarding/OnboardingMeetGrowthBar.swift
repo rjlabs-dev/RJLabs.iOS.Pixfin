@@ -349,7 +349,7 @@ struct OnboardingMeetGrowthBar: View {
         } else {
             prompt = Text("Onboarding.Meet.Drag.NoName", bundle: .module)
         }
-        return prompt + Text(verbatim: "\u{00a0}→")
+        return Text("\(prompt)\u{00a0}→")
     }
 
     // MARK: VoiceOver

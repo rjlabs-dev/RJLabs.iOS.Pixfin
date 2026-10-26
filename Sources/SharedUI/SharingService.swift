@@ -40,6 +40,20 @@ public enum ShareContent: Equatable, Sendable {
     case creatureRoster(creatures: [RosterShareCreature], total: Int)
     /// The reader's walking plan and how it is going, shared from the Progress tab.
     case progressSummary(ProgressShareData)
+    /// A named companion before walking starts, with no days, steps or achievements.
+    case companionIntroduction(CompanionIntroductionShareData)
+}
+
+public struct CompanionIntroductionShareData: Equatable, Sendable {
+    public let name: String
+    public let species: Species
+    public let scene: JourneyScene?
+
+    public init(name: String, species: Species, scene: JourneyScene? = nil) {
+        self.name = name
+        self.species = species
+        self.scene = scene
+    }
 }
 
 /// One entry on the roster share card. A flattened projection of a
@@ -358,6 +372,8 @@ public struct SharingServiceImpl: SharingService {
             // The plan, named by its goal. Formatted here rather than left to the format string,
             // whose integer specifier carries no digit grouping: "5,300", not "5300".
             return String(localized: "Share.Caption.Plan \(data.goal.formatted())", bundle: .module)
+        case let .companionIntroduction(data):
+            return String(localized: "Share.Caption.Introduction \(data.name)", bundle: .module)
         }
     }
 
@@ -393,6 +409,8 @@ public struct SharingServiceImpl: SharingService {
             ))
         case let .tankProgress(data):
             card = AnyView(TankProgressCard(data: data, format: format))
+        case let .companionIntroduction(data):
+            card = AnyView(CompanionIntroductionCard(data: data, format: format))
         case let .creatureRoster(creatures, total):
             card = AnyView(CreatureRosterCard(
                 creatures: creatures.map {

@@ -22,7 +22,7 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .reminders, .building, .plan, .rating, .commit]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .reminders, .building, .plan, .rating, .commit]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, and the plan. It asks no questions and never writes the profile, so the
@@ -55,6 +55,8 @@ enum OnboardingFlow {
     /// The pages this reader walks, in order. A returning subscriber is never a replay - the
     /// replay draws neither of the first page's links - so the two never meet.
     ///
+    /// `includesCompanionShare` is kept on departure from meet, after a drag or a VoiceOver
+    /// adjustment, so the introduction page joins ahead without moving progress mid-drag.
     /// `answers` are the ones the tour has kept (`OnboardingProfile`), which is what a page
     /// shown only after an answer waits for; none by default, which is a reader who has
     /// answered nothing yet. Neither the replay nor a returning subscriber asks a question, so
@@ -62,11 +64,12 @@ enum OnboardingFlow {
     static func path(
         isReplay: Bool,
         isReturningSubscriber: Bool = false,
-        answers: OnboardingProfile = OnboardingProfile()
+        answers: OnboardingProfile = OnboardingProfile(),
+        includesCompanionShare: Bool = false
     ) -> [Step] {
         if isReplay { return pages.filter(replayPages.contains) }
         if isReturningSubscriber { return pages.filter(returningPages.contains) }
-        return pages.filter { isOnPath($0, answers: answers) }
+        return pages.filter { isOnPath($0, answers: answers, includesCompanionShare: includesCompanionShare) }
     }
 
     /// Whether a page is on the path of a reader who has kept `answers`. True of every page
@@ -111,9 +114,14 @@ enum OnboardingFlow {
     /// ticked would lengthen the path under them, and the bar would empty a little on the page
     /// they are on.
     ///
+    /// The sharing page joins only when Let's go keeps an explored growth preview. It never
+    /// changes the path while the slider is being dragged, and neither shorter tour includes it.
+    ///
     /// A switch rather than a set, so a page added later has to say which it is.
-    static func isOnPath(_ step: Step, answers: OnboardingProfile) -> Bool {
+    static func isOnPath(_ step: Step, answers: OnboardingProfile, includesCompanionShare: Bool = false) -> Bool {
         switch step {
+        case .companionShare:
+            includesCompanionShare
         case .howItHelps:
             !(answers.obstacles ?? []).isEmpty
         case .otherAppsReason:
@@ -165,7 +173,7 @@ enum OnboardingFlow {
     static func showsTopChrome(on step: Step) -> Bool {
         switch step {
         case .concept, .building, .plan, .rating, .commit: false
-        case .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
+        case .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
              .source, .placement, .healthKit, .walkTime, .reminders:
             true
         }
@@ -189,7 +197,7 @@ enum OnboardingFlow {
         switch step {
         case .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .walkTime:
             true
-        case .concept, .companion, .naming, .meet, .howItHelps, .different, .placement, .healthKit, .reminders, .building,
+        case .concept, .companion, .naming, .meet, .companionShare, .howItHelps, .different, .placement, .healthKit, .reminders, .building,
              .plan, .rating, .commit:
             false
         }

@@ -120,6 +120,9 @@ public enum AnalyticsEventId: String, Sendable {
     /// being grown. Read against the meet page's arrivals, it says who tried the bar, as
     /// `onboarding_creature_grown { step: meet }` says who saw it through.
     case onboardingGrowthDragged           = "onboarding_growth_dragged"
+    /// Share tapped on the optional introduction page after exploring growth. Reports the
+    /// species only, never the companion's name, and does not claim a completed share.
+    case onboardingCompanionShareTapped    = "onboarding_companion_share_tapped"
     /// The Health page's Continue started Apple's Health request. A second tap that lands while
     /// the request is still out presents nothing, so it records nothing.
     case onboardingHealthKitPrompted       = "onboarding_health_kit_prompted"

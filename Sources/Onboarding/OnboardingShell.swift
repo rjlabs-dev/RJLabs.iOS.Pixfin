@@ -312,6 +312,11 @@ struct OnboardingScreenContent: View {
                 onGrowthAdjusted: { store.send(.meetGrowthAdjusted($0)) },
                 focusedStep: $focusedStep
             )
+        case .companionShare:
+            OnboardingCompanionShareScreen(
+                introduction: store.companionIntroduction,
+                focusedStep: $focusedStep
+            )
         case .goal:
             // "Pick all that apply." is the line every page taking several answers carries.
             OnboardingQuestionScreen(
@@ -1081,11 +1086,38 @@ struct OnboardingStepControls: View {
                 store.send(.continueTapped)
             }
         case .meet:
-            // "Let's go", into the questions: the page asks for nothing, so there is nothing
+            // "Let's go", into an optional introduction after a drag, or straight into the
+            // questions otherwise: the page asks for nothing, so there is nothing
             // to wait for. It plays the forward haptic, as every Continue does. The shell's own id, which every page built for the question tour
             // takes, whatever its button says.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Meet.LetsGo",
+                accessibilityID: AccessibilityID.Onboarding.continueButton
+            ) {
+                forwardTaps += 1
+                store.send(.nextTapped)
+            }
+        case .companionShare:
+            Button {
+                store.send(.shareCompanionTapped)
+            } label: {
+                Label {
+                    if let introduction = store.companionIntroduction {
+                        Text("Onboarding.CompanionShare.Action \(introduction.name)", bundle: .module)
+                    } else {
+                        Text("Onboarding.CompanionShare.Action.NoName", bundle: .module)
+                    }
+                } icon: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+            }
+            .glassButtonStyle()
+            .sceneOverlayForegroundStyle()
+            .disabled(store.companionIntroduction == nil)
+            .accessibilityIdentifier(AccessibilityID.Onboarding.companionShare)
+
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton
             ) {
                 forwardTaps += 1

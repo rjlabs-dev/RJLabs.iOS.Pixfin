@@ -59,6 +59,8 @@ public enum AccessibilityID {
         /// question tour takes it, whatever its button says; the pages the tour had before its
         /// questions keep their own ids below.
         public static let continueButton = "onboarding.continue"
+        public static let companionShare = "onboarding.companion-share.share"
+        public static let companionSharePreview = "onboarding.companion-share.preview"
         /// The shell's progress bar, which reads "Step 2 of 4".
         public static let progress = "onboarding.progress"
         /// The companion's disc at the end of the shell's top band, on the question pages once a

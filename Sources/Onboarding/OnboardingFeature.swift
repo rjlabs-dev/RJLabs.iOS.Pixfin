@@ -41,6 +41,9 @@ public struct OnboardingFeature {
     /// first to say it: the named creature at its first growth stage, over the tank's steps
     /// bar, which the reader drags to watch it grow up (`MeetGrowth`) - and the bridge into
     /// the questions.
+    /// `companionShare` joins between meet and the questions only after the reader explores
+    /// that bar. It introduces the named companion on a shareable postcard, with Continue
+    /// always available; readers who leave the bar untouched go straight to goal.
     ///
     /// `goal` follows `meet`: the first of the tour's questions, what the reader wants from
     /// walking, which the plan page hands back to them at the end. `activity` follows `goal`:
@@ -106,7 +109,7 @@ public struct OnboardingFeature {
     /// the price, from the same second reference app, whose own last page is a button held to
     /// the same end. Its Let's go finishes the tour, and neither shorter path meets it.
     public enum Step: Hashable, CaseIterable, Sendable {
-        case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
+        case concept, companion, naming, meet, companionShare, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
              source, placement, healthKit, walkTime, reminders, building, plan, rating, commit
     }
 
@@ -218,6 +221,9 @@ public struct OnboardingFeature {
         /// whether they have dragged yet. Fresh on every arrival at the page (`move(to:_:)`),
         /// as the bar's own fill is. See `MeetGrowth`.
         var meetGrowth = OnboardingFeature.MeetGrowth()
+        /// Prepared only when Let's go leaves an explored growth preview. Its presence puts
+        /// the optional introduction page on this run's path; it never stores walking progress.
+        var companionIntroduction: CompanionIntroductionShareData?
         var healthKitConnected: Bool
         /// True when Health access is already decided but steps still aren't readable (i.e. the
         /// Connect sheet won't show — denied, or the rare granted-but-no-data case). Drives the
@@ -520,6 +526,9 @@ public struct OnboardingFeature {
         /// next stage toward the fill, if the fill is still ahead of it. Sent by the walk's
         /// own clock.
         case meetGrowthStageUpFinished
+        /// The introduction page's optional Share action. It opens the system sheet without
+        /// advancing the tour; sharing and cancelling both leave Continue available.
+        case shareCompanionTapped
         /// The commit page's hold button went down: its tank's water starts rising. Counted
         /// (`CommitHold.presses`), and the first press on the page is reported
         /// (`onboarding_commit_started`).
@@ -668,6 +677,7 @@ public struct OnboardingFeature {
     @Dependency(\.subscriptionService)  var subscriptionService
     // Only to ask for Apple's rating dialog, a second after the rating page arrives.
     @Dependency(\.reviewPromptService)  var reviewPromptService
+    @Dependency(\.sharingService)       var sharingService
     // Only to ask whether an Apple Watch is paired, for the placement page's watch row.
     @Dependency(\.watchSyncService)     var watchSyncService
     @Dependency(\.openURL)              var openURL
@@ -829,6 +839,14 @@ public struct OnboardingFeature {
             case .pitchCreatureTouched:
                 return .none
 
+            case .shareCompanionTapped:
+                guard state.step == .companionShare, let introduction = state.companionIntroduction else {
+                    return .none
+                }
+                return .run { [sharingService] _ in
+                    await sharingService.share(.companionIntroduction(introduction))
+                }
+
             case .conceptCarouselStarted:
                 // Only page one draws the wheel. A start while one is already turning - the page's
                 // view back in the foreground - replaces it, so the wheel never turns twice a beat.
@@ -922,9 +940,23 @@ public struct OnboardingFeature {
                     // The companion's walk stops with the page. The growth itself is left as it
                     // was, so the page slides away looking as the reader left it; the next
                     // arrival starts it afresh (`move(to:_:)`).
+                    // Commit eligibility on departure, so exploring the slider cannot empty
+                    // the progress bar. A direct Let's go keeps the original path to goals.
+                    state.companionIntroduction = nil
+                    if state.meetGrowth.hasDragged,
+                       let species = state.keptCompanion,
+                       let name = state.keptCompanionName {
+                        let repository = BundledJourneyRepository()
+                        let journeyID = state.backdropJourneyID ?? repository.defaultJourney(for: species.theme).id
+                        state.companionIntroduction = CompanionIntroductionShareData(
+                            name: name,
+                            species: species,
+                            scene: repository.scene(journeyID: journeyID, theme: species.theme, progress: 0)
+                        )
+                    }
                     state.advance()
                     return .merge(.cancel(id: CancelID.meetGrowth), askWhetherAWatchIsPaired(&state))
-                case .howItHelps, .different:
+                case .companionShare, .howItHelps, .different:
                     state.advance()
                     return .none
                 case .rating:
@@ -1246,7 +1278,7 @@ public struct OnboardingFeature {
                             }))
                         }
                     }
-                case .concept, .meet, .howItHelps, .different:
+                case .concept, .meet, .companionShare, .howItHelps, .different:
                     return .none
                 case .rating:
                     // Its Continue is `nextTapped`, as on every page that asks for nothing.
@@ -1290,7 +1322,7 @@ public struct OnboardingFeature {
                     // Leads on as the page's Continue does: to the rating page for a new reader,
                     // out of the Settings replay, whose last page the plan is.
                     return finishOrMoveOn(&state)
-                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
+                case .concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps,
                      .otherAppsReason, .different, .source, .placement, .walkTime, .building, .rating, .commit:
                     return .none
                 }
@@ -1688,7 +1720,7 @@ public struct OnboardingFeature {
                     case .notDetermined, nil:   return [Self.event(.onboardingRemindersPrompted, state: state)]
                     case .denied:               return []
                     }
-                case .concept, .companion, .meet, .howItHelps, .different, .building, .rating, .commit: return []
+                case .concept, .companion, .meet, .companionShare, .howItHelps, .different, .building, .rating, .commit: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -1782,7 +1814,7 @@ public struct OnboardingFeature {
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
                      .walkTime, .reminders, .building:
                     return []
-                case .meet, .howItHelps, .different, .healthKit, .plan:
+                case .meet, .companionShare, .howItHelps, .different, .healthKit, .plan:
                     break
                 }
                 var properties: [AnalyticsParameterId: AnalyticsValue] = [
@@ -1875,7 +1907,7 @@ public struct OnboardingFeature {
                 case .reminders:
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return [] }
                     return [Self.event(.onboardingRemindersSkipped, state: state)]
-                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
+                case .concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps,
                      .otherAppsReason, .different, .source, .placement, .walkTime, .building, .rating, .commit:
                     return []
                 }
@@ -1919,6 +1951,12 @@ public struct OnboardingFeature {
                 // appeared, and a rating given in it is not the app's to see. The number the ask
                 // exists to move is the ratings count in App Store Connect.
                 return [Self.event(.onboardingReviewRequested, state: state)]
+
+            case .shareCompanionTapped:
+                guard state.step == .companionShare, let introduction = state.companionIntroduction else { return [] }
+                return [Self.event(.onboardingCompanionShareTapped, state: state, [
+                    .speciesId: .string(introduction.species.id),
+                ])]
 
             case .commitHoldBegan:
                 // The first press on the hold button, guarded like the reducer and read pre-base,
@@ -2321,6 +2359,7 @@ extension OnboardingFeature.Step {
         case .companion:       "companion"
         case .naming:          "naming"
         case .meet:            "meet"
+        case .companionShare:  "companion_share"
         case .goal:            "goal"
         case .activity:        "activity"
         case .obstacles:       "obstacles"
@@ -2582,7 +2621,8 @@ extension OnboardingFeature.State {
         OnboardingFlow.path(
             isReplay: showsCloseButton,
             isReturningSubscriber: isReturningSubscriber,
-            answers: profile
+            answers: profile,
+            includesCompanionShare: companionIntroduction != nil
         )
     }
 

@@ -19893,6 +19893,72 @@
         }
       }
     },
+    "Share.Caption.Introduction %@": {
+      "comment": "Caption for the onboarding companion introduction share card. %@ is the user-given name. It introduces a new companion without claiming any earned growth or walking achievement.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist %@, mein neuer Begleiter für Spaziergänge. #Pixfin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meet %@, my new walking companion. #Pixfin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te presento a %@, mi nuevo compañero de paseos. #Pixfin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voici %@, mon nouveau compagnon de marche. #Pixfin"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voici %@, mon nouveau compagnon de marche. #Pixfin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti presento %@, il mio nuovo compagno di passeggiate. #Pixfin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいお散歩の仲間、%@ です。#Pixfin"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conheça %@, meu novo companheiro de caminhada. #Pixfin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "认识一下 %@，我的新散步伙伴。#Pixfin"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認識一下 %@，我的新散步夥伴。#Pixfin"
+          }
+        }
+      }
+    },
     "Share.Caption.Plan %@": {
       "comment": "Pre-filled share-sheet caption for the Progress tab's share card, which the reader posts in their own voice: their walking plan, named by its daily step goal. %@ is the goal, already formatted with the language's digit grouping (5,300). Say the goal the way WalkPlan.DailyGoal does. Keep the fish and the hashtag as they are.",
       "extractionState": "manual",
@@ -20291,6 +20357,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Pixfin 養育了 %lld 隻夥伴 🐠 #Pixfin"
+          }
+        }
+      }
+    },
+    "Share.Introduction.Companion": {
+      "comment": "Line under the companion name on the onboarding introduction postcard, in the app and in its exported image.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein neuer Begleiter für Spaziergänge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My new walking companion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi nuevo compañero de paseos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon nouveau compagnon de marche"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon nouveau compagnon de marche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il mio nuovo compagno di passeggiate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいお散歩の仲間"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meu novo companheiro de caminhada"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的新散步伙伴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的新散步夥伴"
           }
         }
       }
