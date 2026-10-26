@@ -1075,24 +1075,21 @@ struct OnboardingStepControls: View {
             Button {
                 store.send(.shareCompanionTapped)
             } label: {
-                ChosenCreatureLabel(
-                    species: store.companion,
-                    title: Label {
-                        if let introduction = store.companionIntroduction {
-                            Text("Onboarding.CompanionShare.Action \(introduction.name)", bundle: .module)
-                        } else {
-                            Text("Onboarding.CompanionShare.Action.NoName", bundle: .module)
-                        }
-                    } icon: {
-                        Image(systemName: "square.and.arrow.up")
-                    },
-                    reduceMotion: reduceMotion
-                )
+                Label {
+                    if let introduction = store.companionIntroduction {
+                        Text("Onboarding.CompanionShare.Action \(introduction.name)", bundle: .module)
+                    } else {
+                        Text("Onboarding.CompanionShare.Action.NoName", bundle: .module)
+                    }
+                } icon: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             }
             .glassButtonStyle()
             .sceneOverlayForegroundStyle()
             .disabled(store.companionIntroduction == nil)
-            .accessibilityValue(store.companion?.displayNameText ?? Text(verbatim: ""))
             .accessibilityIdentifier(AccessibilityID.Onboarding.companionShare)
 
             OnboardingForwardButton(
