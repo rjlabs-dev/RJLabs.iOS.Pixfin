@@ -50,12 +50,14 @@ export const HEADER_SAFE_AREA = { x: 920, y: 443, width: 2000, height: 760 } as 
 
 /**
  * How the line and the creatures sit in it: the line across the top, the creatures in a row under
- * it, the whole centred down. Every size is a share of the area's height, the gaps between the
- * creatures a share of its width.
+ * it, the whole centred down before lifting the line to give the creatures more room. Every size
+ * is a share of the area's height, the gaps between the creatures a share of its width.
  */
 export const HEADER_LAYOUT = {
   /** The line's type size before fitting. */
   fontSize: 0.17,
+  /** Lift the line without moving the creature row. */
+  headlineLift: 0.25,
   /** Between the line and the row. */
   gap: 0.03,
   /** The row's height: the tallest creature's. */

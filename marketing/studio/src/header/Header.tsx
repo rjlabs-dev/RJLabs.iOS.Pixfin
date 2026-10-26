@@ -29,11 +29,12 @@ export function headerGeometry(creatures: readonly HeaderCreature[]) {
     creatureGap: creatureGap * fit,
     gap: area.height * HEADER_LAYOUT.gap,
     fontSize: area.height * HEADER_LAYOUT.fontSize,
+    headlineLift: area.height * HEADER_LAYOUT.headlineLift,
   };
 }
 
 export const Header: React.FC<HeaderProps> = ({ locale, backdrop, creatures, headline }) => {
-  const { sizes, creatureGap, gap, fontSize } = headerGeometry(creatures);
+  const { sizes, creatureGap, gap, fontSize, headlineLift } = headerGeometry(creatures);
   const area = HEADER_SAFE_AREA;
   return (
     <AbsoluteFill lang={locale} style={{ fontFamily: FONT_STACK, background: "#000" }}>
@@ -52,7 +53,7 @@ export const Header: React.FC<HeaderProps> = ({ locale, backdrop, creatures, hea
           gap,
         }}
       >
-        <div style={{ position: "relative", flexShrink: 0 }}>
+        <div style={{ position: "relative", flexShrink: 0, transform: `translateY(-${headlineLift}px)` }}>
           <Headline lines={headline} style={{ ...HEADLINE_COLORS, fontSize, maxWidth: area.width }} />
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: creatureGap, flexShrink: 0 }}>
