@@ -1492,10 +1492,8 @@ public struct PaywallFeature {
             // subscriber reads, per surface, as an impression followed by a dismissal, which
             // is indistinguishable from an abandonment.
             //
-            // Note this family is the paywall's alone: the tour's first page reports its
-            // restore as `onboarding_restore_*` (and Settings' Restore Purchases row, while
-            // it existed, as `settings_restore_*`), so these rows never mix two surfaces and
-            // the entry point is separating paywall presentations from each other.
+            // This family is the paywall's alone; onboarding and Settings no longer offer
+            // Restore. The entry point separates paywall presentations from each other.
             case .restoreTapped:
                 guard !state.isLoading, !state.isRestoring else { return [] }
                 return [.track(.init(

@@ -884,26 +884,21 @@ extension OnboardingForwardButton where Label == Text {
 /// A quiet control in the pinned bar: the way past beside Open Health, and page one's link
 /// for somebody who already pays. Small type, never hidden, and a full-height target despite
 /// it, so it is as easy to hit as to read.
-///
-/// **Busy keeps its label**, hidden under the spinner, the forward button's rule: VoiceOver
-/// and XCUITest still find a named button while it waits, and the bar does not change height.
 struct OnboardingQuietButton: View {
 
     let label: Text
     let accessibilityID: String
-    let isBusy: Bool
     let action: () -> Void
 
-    init(titleKey: LocalizedStringKey, accessibilityID: String, isBusy: Bool = false, action: @escaping () -> Void) {
-        self.init(label: Text(titleKey, bundle: .module), accessibilityID: accessibilityID, isBusy: isBusy, action: action)
+    init(titleKey: LocalizedStringKey, accessibilityID: String, action: @escaping () -> Void) {
+        self.init(label: Text(titleKey, bundle: .module), accessibilityID: accessibilityID, action: action)
     }
 
-    /// For a label built from more than one string, such as page one's links, whose action
+    /// For a label built from more than one string, such as page one's link, whose action
     /// word is set apart from the question in front of it.
-    init(label: Text, accessibilityID: String, isBusy: Bool = false, action: @escaping () -> Void) {
+    init(label: Text, accessibilityID: String, action: @escaping () -> Void) {
         self.label = label
         self.accessibilityID = accessibilityID
-        self.isBusy = isBusy
         self.action = action
     }
 
@@ -912,23 +907,16 @@ struct OnboardingQuietButton: View {
             label
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
-                .opacity(isBusy ? 0 : 1)
-                .overlay {
-                    if isBusy { ProgressView().controlSize(.small) }
-                }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(isBusy)
         .sceneOverlayForegroundStyle(secondary: true)
         .accessibilityIdentifier(accessibilityID)
     }
 }
 
-/// Page one's controls: Get started, and under it the way out of the tour for somebody who
-/// already pays (`OnboardingFeature.ConceptLink`) - with the restore's answer under that
-/// link when it found nothing or failed.
+/// Page one's controls: Get started, and Skip ahead for a recognized subscriber.
 ///
 /// **On the page's ground rather than the water.** Page one's ground runs on under the pinned
 /// bar (`OnboardingConceptGround`), white in Light mode, so the controls take the ink every
@@ -936,16 +924,12 @@ struct OnboardingQuietButton: View {
 /// the controls alone, since the water behind the rest of the tour keeps its own.
 ///
 /// **Values rather than the store**, so the concept tests can measure page one inside the
-/// shell's column with the bar it really draws: the link is the most room the bar takes from
-/// the phone above it.
+/// shell's column with the bar it really draws.
 struct OnboardingConceptControls: View {
 
-    /// The line under Get started. `nil` draws none, as in the Settings replay.
-    var link: OnboardingFeature.ConceptLink? = .restore
-    var isRestoring = false
-    var restoreMessage: OnboardingFeature.RestoreMessage?
+    /// Whether to show Skip ahead under Get started.
+    var canSkipAhead = false
     var onGetStarted: () -> Void = {}
-    var onRestore: () -> Void = {}
     var onSkipAhead: () -> Void = {}
 
     var body: some View {
@@ -963,40 +947,15 @@ struct OnboardingConceptControls: View {
         OnboardingForwardButton(
             titleKey: "Onboarding.Concept.GetStarted",
             accessibilityID: AccessibilityID.Onboarding.conceptNext,
-            // A restore's answer decides where this reader goes, so they wait for it here.
-            isEnabled: !isRestoring,
             action: onGetStarted
         )
 
-        switch link {
-        case .restore:
-            // One block, so the answer sits right under the link it answers rather than a
-            // bar's gap below it. The answer is drawn only under this link: once the link has
-            // become Skip ahead, a line saying the restore found nothing would contradict it.
-            VStack(spacing: 0) {
-                OnboardingQuietButton(
-                    label: Text("Onboarding.Concept.Restore \(Self.action("Onboarding.Concept.Restore.Action"))", bundle: .module),
-                    accessibilityID: AccessibilityID.Onboarding.conceptRestore,
-                    isBusy: isRestoring,
-                    action: onRestore
-                )
-                if let restoreMessage {
-                    Text(restoreMessage.textKey, bundle: .module)
-                        .font(.footnote)
-                        .sceneOverlayForegroundStyle(secondary: true)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier(AccessibilityID.Onboarding.conceptRestoreMessage)
-                }
-            }
-        case .skipAhead:
+        if canSkipAhead {
             OnboardingQuietButton(
                 label: Text("Onboarding.Concept.SkipAhead \(Self.action("Onboarding.Concept.SkipAhead.Action"))", bundle: .module),
                 accessibilityID: AccessibilityID.Onboarding.conceptSkipAhead,
                 action: onSkipAhead
             )
-        case nil:
-            EmptyView()
         }
     }
 
@@ -1060,14 +1019,11 @@ struct OnboardingStepControls: View {
         switch store.step {
         case .concept:
             OnboardingConceptControls(
-                link: store.conceptLink,
-                isRestoring: store.isRestoring,
-                restoreMessage: store.restoreMessage,
+                canSkipAhead: store.canSkipAhead,
                 onGetStarted: {
                     forwardTaps += 1
                     store.send(.nextTapped)
                 },
-                onRestore: { store.send(.restoreTapped) },
                 onSkipAhead: { store.send(.skipAheadTapped) }
             )
         case .companion:

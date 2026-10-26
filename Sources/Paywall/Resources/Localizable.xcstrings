@@ -1892,7 +1892,7 @@
       }
     },
     "Paywall.Plans.Restore": {
-      "comment": "The paywall's prices page, a button in the navigation bar's trailing corner: restores the reader's earlier purchases from the App Store. A restore that finds a subscription closes the paywall as a purchase does. A bar button, so keep it to a word or two, as the onboarding tour's Onboarding.Concept.Restore.Action.",
+      "comment": "The paywall's prices page, a button in the navigation bar's trailing corner: restores the reader's earlier purchases from the App Store. A restore that finds a subscription closes the paywall as a purchase does. A bar button, so keep it to a word or two.",
       "extractionState": "manual",
       "localizations": {
         "de": {

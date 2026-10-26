@@ -118,13 +118,9 @@ public enum AccessibilityID {
         /// the placement page replaced, and neither is reused.
         public static let conceptNext = "onboarding.concept.next"
 
-        /// The line under the first page's Get started, for somebody who already pays:
-        /// "Already subscribed? Restore", swapped for "Welcome back. Skip ahead" once StoreKit
-        /// has said they do. Neither is drawn in the Settings replay. `conceptRestoreMessage`
-        /// is the restore's answer under the link, when it found nothing or failed.
-        public static let conceptRestore = "onboarding.concept.restore"
+        /// "Welcome back. Skip ahead" under Get started once StoreKit confirms premium.
+        /// Omitted from the Settings replay.
         public static let conceptSkipAhead = "onboarding.concept.skip-ahead"
-        public static let conceptRestoreMessage = "onboarding.concept.restore-message"
         /// The first page's words under its phone: the slide's label and headline, one element
         /// that VoiceOver adjusts to turn the phone a slide either way.
         public static let conceptSlides = "onboarding.concept.slides"

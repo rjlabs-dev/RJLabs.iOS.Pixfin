@@ -175,7 +175,7 @@ struct OnboardingFlowTests {
         }
     }
 
-    /// Somebody who already pays gets out in three taps: page one's restore or skip-ahead
+    /// Somebody who already pays gets out in three taps: page one's Skip ahead
     /// link, Health's Continue and Apple's sheet. Health is the last page of their path, so
     /// leaving it finishes the tour, and the progress bar reads it as the last step.
     @Test("a returning subscriber walks page one and Health, and Health is their last page")
@@ -190,11 +190,11 @@ struct OnboardingFlowTests {
         #expect(health.position == 2)
         #expect(health.count == 2)
 
-        // The replay draws neither of page one's links, so it is never a returning path.
+        // The replay omits page one's Skip ahead link, so it is never a returning path.
         #expect(OnboardingFlow.path(isReplay: true, isReturningSubscriber: true) == OnboardingFlow.path(isReplay: true))
 
         // And a subscriber is asked nothing, so answers kept before they took the path - a
-        // reinstall that walked the questions, then restored - put nothing back on it.
+        // reinstall that walked the questions, then skipped ahead - put nothing back on it.
         #expect(OnboardingFlow.path(isReplay: false, isReturningSubscriber: true, answers: Self.yesKept) == returning)
         #expect(OnboardingFlow.path(isReplay: false, isReturningSubscriber: true, answers: Self.timeKept) == returning)
     }

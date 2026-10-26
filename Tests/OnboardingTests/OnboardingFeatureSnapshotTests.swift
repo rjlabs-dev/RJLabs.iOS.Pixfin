@@ -131,13 +131,8 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
-    /// Page one's other states. The step-by-step test above draws the one most readers meet -
-    /// the tank on the phone, "Already subscribed? Restore" under Get started - so these are
-    /// the rest: the phone's other two slides, the plan and the Gallery, which the wheel turns
-    /// to by itself; Skip ahead once StoreKit has said the reader pays; and a restore's answer
-    /// under the link when it found nothing or failed. The failure is the longest line the bar
-    /// draws, which is the one to watch on the smallest phone: it takes its room from the phone
-    /// above. The suite's Reduce Motion draws the phone upright, as a reader with it on sees it.
+    /// Page one's other states: the phone's other two slides and Skip ahead for a recognized
+    /// subscriber. Reduce Motion draws the phone upright, as a reader with it on sees it.
     /// The phone's screens are dated from `PlanVariant.today`, as the step-by-step test's are,
     /// so the plan's dates and the companion's do not change with the day a baseline is recorded.
     /// The iPad capture pins the device to an iPad, so its slides are the drawn iPad's: the tab bar
@@ -152,7 +147,6 @@ struct OnboardingFeatureSnapshotTests {
 
                     let store = withDependencies {
                         $0.healthKitService = InertHealthKitService()
-                        $0.subscriptionService = InertSubscriptionService()
                         $0.analyticsService = InertAnalyticsService()
                         // Never advanced, so the wheel stays on the slide the variant seats.
                         $0.continuousClock = TestClock()
@@ -2219,13 +2213,8 @@ private enum ConceptVariant: CaseIterable, Sendable {
     case planSlide
     /// The wheel's third slide: the Gallery on the phone, "Collect them all" under it.
     case collectionSlide
-    /// StoreKit has said the reader pays: "Welcome back. Skip ahead" in the restore link's
-    /// place.
+    /// StoreKit has said the reader pays: "Welcome back. Skip ahead".
     case skipAhead
-    /// A restore that found no purchase, said under the link.
-    case nothingToRestore
-    /// A restore that failed, said under the link.
-    case restoreFailed
 
     /// The entitlement is pinned in every variant rather than read off the slice the suite's
     /// other tests share, so only the variant that means to draw Skip ahead ever does.
@@ -2241,12 +2230,6 @@ private enum ConceptVariant: CaseIterable, Sendable {
             state.conceptSlidesSeen = [.tank, .plan, .collection]
         case .skipAhead:
             state.$entitlement = Shared(value: .lifetime)
-        case .nothingToRestore:
-            state.$entitlement = Shared(value: .notSubscribed)
-            state.restoreMessage = .nothingToRestore
-        case .restoreFailed:
-            state.$entitlement = Shared(value: .notSubscribed)
-            state.restoreMessage = .failed
         }
     }
 
@@ -2255,8 +2238,6 @@ private enum ConceptVariant: CaseIterable, Sendable {
         case .planSlide:        return "concept-plan-slide"
         case .collectionSlide:  return "concept-collection-slide"
         case .skipAhead:        return "concept-skip-ahead"
-        case .nothingToRestore: return "concept-nothing-to-restore"
-        case .restoreFailed:    return "concept-restore-failed"
         }
     }
 }

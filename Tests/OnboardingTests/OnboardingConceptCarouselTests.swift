@@ -872,8 +872,8 @@ struct OnboardingConceptCarouselTests {
     }
 
     /// The page page one gets inside the shell's column on a screen `column` big, in `language`:
-    /// its top band, which page one draws nothing in, and its pinned bar holding Get started with
-    /// the restore link under it, which is what a new reader's first launch draws.
+    /// its top band, which page one draws nothing in, and its pinned bar holding Get started,
+    /// which is what a new reader's first launch draws.
     private static func pageSize(column: CGSize, language: SnapshotLanguage) -> CGSize? {
         let recorder = SizeRecorder()
         let renderer = ImageRenderer(
@@ -881,7 +881,7 @@ struct OnboardingConceptCarouselTests {
                 topBar: OnboardingTopBar.Model(showsChrome: false, position: 1, count: 4, isBackEnabled: true),
                 onBack: {},
                 page: { PageSizeProbe(recorder: recorder) { Color.clear } },
-                bar: { OnboardingConceptControls(link: .restore) }
+                bar: { OnboardingConceptControls() }
             )
             .frame(width: column.width, height: column.height)
             .snapshotLanguage(language)

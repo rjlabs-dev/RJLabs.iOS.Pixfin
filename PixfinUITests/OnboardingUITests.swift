@@ -1194,35 +1194,6 @@ final class OnboardingUITests: PixfinUITestCase {
 
     // MARK: - Page one's way out for somebody who already pays
 
-    /// A reinstalling subscriber runs the tour like anyone else, and page one's restore is
-    /// their way out of it: past Apple's Health sheet and into the app, with no pitch, no
-    /// questions and no paywall. `restorePremium` starts the reader free, with a restore that
-    /// finds a lifetime purchase; the unseeded HealthKit mock has no steps, so Health is still
-    /// asked - and it is the last page of this path.
-    func testRestoreTakesASubscriberThroughHealthIntoTheApp() {
-        launch(onboardingSeen: false, restorePremium: true)
-        let restore = app.buttons[AccessibilityID.Onboarding.conceptRestore]
-        XCTAssertTrue(restore.waitForExistence(timeout: 5),
-                      "Page one should offer a restore to a reader StoreKit has not said pays")
-        restore.tap()
-
-        // Ten seconds: the mock restore takes one, and the page waits for it.
-        XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 10),
-                      "A restore that found a purchase should lead straight to Health")
-        XCTAssertFalse(placementPage.exists,
-                       "A returning subscriber must not be asked where the companion should live")
-        XCTAssertFalse(companionCarousel.exists,
-                       "A returning subscriber must not be asked to choose a companion")
-        XCTAssertFalse(meetPage.exists, "A returning subscriber has no companion to meet")
-        XCTAssertFalse(goalPage.exists, "A returning subscriber must not be asked the tour's questions")
-        healthKitConnect.tap()
-
-        assertOnboardingDismissed()
-        assertAppReachable()
-        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
-                       "A subscriber who restored must not meet the gate")
-    }
-
     /// Once StoreKit has said the reader pays, page one offers the way out without asking it
     /// again. `premium` seeds a lifetime entitlement at launch, which is what the launch
     /// reconcile leaves behind for a subscriber whose purchases have synced.
@@ -1231,8 +1202,6 @@ final class OnboardingUITests: PixfinUITestCase {
         let skipAhead = app.buttons[AccessibilityID.Onboarding.conceptSkipAhead]
         XCTAssertTrue(skipAhead.waitForExistence(timeout: 5),
                       "Page one should offer Skip ahead to a reader StoreKit already says pays")
-        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.conceptRestore].exists,
-                       "Skip ahead takes the restore link's place")
         skipAhead.tap()
 
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "Skip ahead should lead straight to Health")
@@ -1242,22 +1211,6 @@ final class OnboardingUITests: PixfinUITestCase {
         assertAppReachable()
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "A subscriber who skipped ahead must not meet the gate")
-    }
-
-    /// A restore that finds nothing says so under the link and leaves the whole tour ahead:
-    /// Get started still leads to the companion page, as for any new reader. With no
-    /// subscription flag the free-tier mock answers, and it owns nothing.
-    func testRestoreWithNothingToRestoreKeepsTheTour() {
-        launch(onboardingSeen: false, premium: false)
-        tapButton(AccessibilityID.Onboarding.conceptRestore)
-
-        XCTAssertTrue(element(AccessibilityID.Onboarding.conceptRestoreMessage).waitForExistence(timeout: 5),
-                      "A restore that found nothing should say so under the link")
-        XCTAssertTrue(conceptNext.exists, "A restore that found nothing should leave the reader on page one")
-        conceptNext.tap()
-
-        XCTAssertTrue(companionCarousel.waitForExistence(timeout: 5),
-                      "Get started should still lead on to the companion page")
     }
 
     // MARK: - Element shortcuts

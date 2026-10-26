@@ -55,19 +55,10 @@ public enum AnalyticsEventId: String, Sendable {
     /// while it is a new reader's last. Rows from before the rating page have no `step: plan`,
     /// because the plan's Continue could only finish then.
     case onboardingNextTapped              = "onboarding_next_tapped"
-    /// "Already subscribed? Restore", under Get started on the tour's first page - the
-    /// reference app's "Already have an account? Sign in". A reinstalling subscriber runs the
-    /// tour like anyone else, and this is their way out of it.
-    case onboardingRestoreTapped           = "onboarding_restore_tapped"
-    /// What that restore answered: `restored` whether it found a purchase, and `error_code`
-    /// on a restore that threw - `cancelled` for a dismissed App Store sign-in sheet - so a
-    /// restore that found nothing and one that failed are never one number. A `restored:
-    /// true` session is a returning subscriber's, and leaves the tour's funnel after the
-    /// Health page on purpose.
-    case onboardingRestoreResolved         = "onboarding_restore_resolved"
-    /// "Welcome back. Skip ahead", which replaces the restore link once StoreKit has said
-    /// the reader already pays. Like a restore that found a purchase, it takes the reader
-    /// past Health and out of the tour, so the funnel's later pages never see them.
+    // Retired with page one's Restore link; never reuse these event ids:
+    // onboarding_restore_tapped, onboarding_restore_resolved.
+    /// "Welcome back. Skip ahead", shown once StoreKit confirms the reader already pays.
+    /// It takes the reader past Health and out of the tour.
     case onboardingSkipAheadTapped         = "onboarding_skip_ahead_tapped"
     /// A creature was chosen on the tour's companion page, by tapping its tank in the
     /// carousel (or activating it under VoiceOver) - the shape of `paywall_creature_chosen`.
@@ -1023,9 +1014,7 @@ public enum AnalyticsParameterId: String, Sendable {
     /// `onboarding_next_tapped { step: concept }`. Whether anybody watches the phone turn before
     /// moving on.
     case slidesSeen            = "slides_seen"
-    /// Whether the onboarding tour's restore found a purchase, on
-    /// `onboarding_restore_resolved`.
-    case restored              = "restored"
+    // `restored` is retired with onboarding_restore_resolved and must not be reused.
     // `renamed` is retired and never to be reused - PostHog properties are global, and older
     // `onboarding_companion_named` rows keep it. It said whether the name kept on the tour's
     // naming page differed from the species' own, which the field opened filled in with. The

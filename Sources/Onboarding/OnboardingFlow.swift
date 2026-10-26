@@ -44,7 +44,7 @@ enum OnboardingFlow {
     /// The returning subscriber's pages: the first, and Apple's Health sheet for someone whose
     /// steps it cannot read yet. A reinstalling subscriber runs the tour like anyone else, and
     /// all of it is for somebody deciding whether to pay, so they get out in three taps - the
-    /// first page's restore or skip-ahead link, Health's Continue and Apple's sheet - with no
+    /// first page's Skip ahead link, Health's Continue and Apple's sheet - with no
     /// questions, no companion and no plan. No paywall follows either: premium passes the gate.
     ///
     /// **Health is its last page**, so leaving it by any route finishes the tour
@@ -53,7 +53,7 @@ enum OnboardingFlow {
     static let returningPages: Set<Step> = [.concept, .healthKit]
 
     /// The pages this reader walks, in order. A returning subscriber is never a replay - the
-    /// replay draws neither of the first page's links - so the two never meet.
+    /// replay omits the first page's Skip ahead link - so the two never meet.
     ///
     /// `includesCompanionShare` is kept on departure from meet, after a drag or a VoiceOver
     /// adjustment, so the introduction page joins ahead without moving progress mid-drag.
