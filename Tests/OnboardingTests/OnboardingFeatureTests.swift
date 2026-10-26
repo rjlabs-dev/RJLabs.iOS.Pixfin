@@ -4346,6 +4346,7 @@ struct OnboardingFeatureTests {
         #expect(obstacles.map(\.helpCardAccessibilityID) == [
             "onboarding.how-it-helps.card.forget",
             "onboarding.how-it-helps.card.busy",
+            "onboarding.how-it-helps.card.scrolling",
             "onboarding.how-it-helps.card.weather",
             "onboarding.how-it-helps.card.boring",
             "onboarding.how-it-helps.card.motivation",

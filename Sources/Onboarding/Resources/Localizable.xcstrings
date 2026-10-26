@@ -8476,6 +8476,204 @@
         }
       }
     },
+    "Onboarding.HowItHelps.Scrolling.Line" : {
+      "comment" : "Onboarding, the how-it-helps page - the card answering 'I get caught up scrolling' (Onboarding.Obstacles.Option.Scrolling), shown only when the reader ticked that obstacle. It offers a reason to trade a little scrolling time for a short walk: steps make the companion grow. Pixfin does not block apps, track screen time, or detect scrolling, so promise none of those. Keep the tone warm and nonjudgmental, with no adjective or participle agreeing with the reader's gender. The bold heading: a reason to step away from the phone. A few words, at most two lines on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Grund für eine Pause"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reason to step away"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una razón para dar unos pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une raison de faire une pause"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une raison de faire une pause"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un motivo per fare una pausa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩き出すきっかけに"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um motivo para dar uns passos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个起身走走的理由"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一個起身走走的理由"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Scrolling.Sentence %@" : {
+      "comment" : "Onboarding, the how-it-helps page - the card answering 'I get caught up scrolling' (Onboarding.Obstacles.Option.Scrolling), shown only when the reader ticked that obstacle. It offers a reason to trade a little scrolling time for a short walk: steps make the companion grow. Pixfin does not block apps, track screen time, or detect scrolling, so promise none of those. Keep the tone warm and nonjudgmental, with no adjective or participle agreeing with the reader's gender. The sentence under Onboarding.HowItHelps.Scrolling.Line. %@ is the reader's companion's name and has no grammatical gender: nothing may agree with it. In Japanese and Chinese, keep a space beside the name, as in the other named lines. Onboarding.HowItHelps.Scrolling.Sentence.NoName is the same sentence with 'your companion' in its place. Two short sentences, at most four lines on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Schritt hilft %@ beim Wachsen. Tausche ein paar Minuten Scrollen gegen einen kurzen Spaziergang."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every step helps %@ grow. Swap a few minutes of scrolling for a short walk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada paso ayuda a %@ a crecer. Cambia unos minutos de scroll por un paseo corto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pas aide %@ à grandir. Remplacez quelques minutes à faire défiler l’écran par une petite marche."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pas aide %@ à grandir. Remplacez quelques minutes à faire défiler l’écran par une petite marche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni passo aiuta %@ a crescere. Sostituisci qualche minuto al telefono con una breve passeggiata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一歩ごとに %@ が育ちます。スクロールする時間を少しだけ、短い散歩に変えてみましょう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada passo ajuda %@ a crescer. Troque alguns minutos rolando a tela por uma caminhada curta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都能帮助 %@ 长大。少刷几分钟手机，去走一小段路吧。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都能幫助 %@ 長大。少滑幾分鐘手機，去走一小段路吧。"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Scrolling.Sentence.NoName" : {
+      "comment" : "Onboarding, the how-it-helps page - the card answering 'I get caught up scrolling' (Onboarding.Obstacles.Option.Scrolling), shown only when the reader ticked that obstacle. It offers a reason to trade a little scrolling time for a short walk: steps make the companion grow. Pixfin does not block apps, track screen time, or detect scrolling, so promise none of those. Keep the tone warm and nonjudgmental, with no adjective or participle agreeing with the reader's gender. Onboarding.HowItHelps.Scrolling.Sentence %@ with 'your companion' in the name's place, for a tour that kept no name. Keep the two the same apart from that, using the companion word the rest of the tour uses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Schritt hilft deinem Begleiter beim Wachsen. Tausche ein paar Minuten Scrollen gegen einen kurzen Spaziergang."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every step helps your companion grow. Swap a few minutes of scrolling for a short walk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada paso ayuda a tu compañero a crecer. Cambia unos minutos de scroll por un paseo corto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pas aide votre compagnon à grandir. Remplacez quelques minutes à faire défiler l’écran par une petite marche."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pas aide votre compagnon à grandir. Remplacez quelques minutes à faire défiler l’écran par une petite marche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni passo aiuta il tuo compagno a crescere. Sostituisci qualche minuto al telefono con una breve passeggiata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一歩ごとに相棒が育ちます。スクロールする時間を少しだけ、短い散歩に変えてみましょう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada passo ajuda seu companheiro a crescer. Troque alguns minutos rolando a tela por uma caminhada curta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都能帮助你的伙伴长大。少刷几分钟手机，去走一小段路吧。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都能幫助你的夥伴長大。少滑幾分鐘手機，去走一小段路吧。"
+          }
+        }
+      }
+    },
     "Onboarding.HowItHelps.Start.Line" : {
       "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'I don't know where to start' (Onboarding.Obstacles.Option.Start): the plan is set from what the reader already walks, so it starts at their level. Use the tour's word for the plan (Onboarding.Plan.Title %@), and the wording the activity page uses for starting in the right place (Onboarding.Activity.Subtitle) where it fits. A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
       "extractionState" : "manual",
@@ -10060,6 +10258,72 @@
         }
       }
     },
+    "Onboarding.Obstacles.Option.Scrolling" : {
+      "comment" : "Onboarding, the obstacles page - one of the answers to 'What gets in the way of walking more?' (Onboarding.Obstacles.Title), in the row after 'I'm too busy'. The reader can tick several answers. This one means getting absorbed in scrolling on the phone, such as social media, and losing time that could have gone to a walk. The reader says it: keep it conversational and nonjudgmental, with no adjective or participle agreeing with their gender. A short row label beside a phone icon, at most two lines on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bleibe beim Scrollen hängen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I get caught up scrolling"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se me va el tiempo haciendo scroll"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je scrolle et j’en oublie l’heure"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je scrolle et j’en oublie l’heure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi perdo a scorrere sul telefono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ついスクロールし続けてしまう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fico rolando a tela sem perceber"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一刷手机就停不下来"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一滑手機就停不下來"
+          }
+        }
+      }
+    },
     "Onboarding.Obstacles.Option.Start" : {
       "comment" : "Onboarding, the obstacles page - one of the answers to 'What gets in the way of walking more?' (Onboarding.Obstacles.Title), on a row the reader can tick along with any of the others. The reader says it, in the first person where the English does, so ticking the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'busy' or 'bored' would agree, say it with a verb or a noun instead ('I have no time'). It is a row label beside an icon: keep it short, at most two lines on a small iPhone. This one: not knowing how much to walk, or how to begin.",
       "extractionState" : "manual",
@@ -10193,7 +10457,7 @@
       }
     },
     "Onboarding.Obstacles.Title" : {
-      "comment" : "Onboarding, the obstacles page - the tour's third question, straight after the reader says how active their days are. The reader ticks everything that gets in the way of them walking more (forgetting, being too busy, the weather, getting bored, losing motivation, not knowing where to start), and the page after it answers each one with what Pixfin does about it. A direct, friendly question to the reader in the register the tour uses, about what gets in their way rather than a failing of theirs: it must not read as blaming them. It must not use an adjective or participle that agrees with the reader's gender. It is a large title: keep it to two lines on a small iPhone. In Japanese and Chinese keep it to nine characters or fewer, so it stays on one line there rather than splitting a word across two.",
+      "comment" : "Onboarding, the obstacles page - the tour's third question, straight after the reader says how active their days are. The reader ticks everything that gets in the way of them walking more (forgetting, being too busy, getting caught up scrolling, the weather, getting bored, losing motivation, not knowing where to start), and the page after it answers each one with what Pixfin does about it. A direct, friendly question to the reader in the register the tour uses, about what gets in their way rather than a failing of theirs: it must not read as blaming them. It must not use an adjective or participle that agrees with the reader's gender. It is a large title: keep it to two lines on a small iPhone. In Japanese and Chinese keep it to nine characters or fewer, so it stays on one line there rather than splitting a word across two.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

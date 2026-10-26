@@ -23,6 +23,7 @@ extension OnboardingProfile.Obstacle: OnboardingQuestion {
         switch self {
         case .forget:     "bell.slash.fill"
         case .busy:       "calendar"
+        case .scrolling:  "iphone"
         case .weather:    "cloud.rain.fill"
         case .boring:     "zzz"
         case .motivation: "battery.25percent"
@@ -34,6 +35,7 @@ extension OnboardingProfile.Obstacle: OnboardingQuestion {
         switch self {
         case .forget:     Text("Onboarding.Obstacles.Option.Forget", bundle: .module)
         case .busy:       Text("Onboarding.Obstacles.Option.Busy", bundle: .module)
+        case .scrolling:  Text("Onboarding.Obstacles.Option.Scrolling", bundle: .module)
         case .weather:    Text("Onboarding.Obstacles.Option.Weather", bundle: .module)
         case .boring:     Text("Onboarding.Obstacles.Option.Boring", bundle: .module)
         case .motivation: Text("Onboarding.Obstacles.Option.Motivation", bundle: .module)

@@ -149,6 +149,7 @@ extension OnboardingProfile {
     public enum Obstacle: String, Codable, CaseIterable, Hashable, Sendable {
         case forget
         case busy
+        case scrolling
         case weather
         case boring
         case motivation

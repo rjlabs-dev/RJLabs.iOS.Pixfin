@@ -12,8 +12,9 @@ import SwiftUI
 /// minutes longer than the reader's usual walk, which is the daily goal's 500 steps at 100 a
 /// minute; steps counted wherever they are taken; a new growth stage, and the journey's
 /// scenery shifting as the steps come in; no streak, since a day missed loses nothing; and a
-/// plan set from the reader's own week that moves with it. A card for something the app does
-/// not do does not belong here.
+/// plan set from the reader's own week that moves with it; and a companion that grows with
+/// steps, giving the reader a reason to trade scrolling for a short walk. A card for something
+/// the app does not do does not belong here.
 ///
 /// **In the obstacle page's order**, whatever order the obstacles were ticked in, read back
 /// from the answers (`OnboardingFeature.State.keptObstacles`). The page is on the reader's
@@ -21,7 +22,7 @@ import SwiftUI
 ///
 /// **Laid out like a question page, with the cards where the options go**: the title at the
 /// top leading edge (`OnboardingPageHeader`), then the cards centred in the room left, and
-/// scrolling when there is none - six cards under a long name outgrow most phones. The cards
+/// scrolling when there is none - seven cards under a long name outgrow most phones. The cards
 /// are the question rows' glass over the water without the rows' marks, since they are not
 /// choices.
 ///
@@ -60,7 +61,7 @@ struct OnboardingHowItHelpsScreen: View {
                 .frame(minHeight: viewport.size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
-            // Every obstacle ticked puts six cards under the title, which by estimate outgrows
+            // Every obstacle ticked puts seven cards under the title, which by estimate outgrows
             // every phone, the largest barely. A card wholly below the pinned bar shows nothing
             // of itself, so this is what says it is there. A page that fits - one to four
             // cards, on most phones - has no indicator to flash.
@@ -156,6 +157,7 @@ extension OnboardingProfile.Obstacle {
         switch self {
         case .forget:     "bell.fill"
         case .busy:       "timer"
+        case .scrolling:  "figure.walk"
         case .weather:    "house.fill"
         case .boring:     "sparkles"
         case .motivation: "heart.fill"
@@ -168,6 +170,7 @@ extension OnboardingProfile.Obstacle {
         switch self {
         case .forget:     Text("Onboarding.HowItHelps.Forget.Line", bundle: .module)
         case .busy:       Text("Onboarding.HowItHelps.Busy.Line", bundle: .module)
+        case .scrolling:  Text("Onboarding.HowItHelps.Scrolling.Line", bundle: .module)
         case .weather:    Text("Onboarding.HowItHelps.Weather.Line", bundle: .module)
         case .boring:     Text("Onboarding.HowItHelps.Boring.Line", bundle: .module)
         case .motivation: Text("Onboarding.HowItHelps.Motivation.Line", bundle: .module)
@@ -175,7 +178,7 @@ extension OnboardingProfile.Obstacle {
         }
     }
 
-    /// The card's sentence. Four of them say the companion's name, and "your companion" in its
+    /// The card's sentence. Five of them say the companion's name, and "your companion" in its
     /// place with no name kept (`nil`); the two about the plan never say it.
     @MainActor func helpSentence(name: String?) -> Text {
         switch self {
@@ -184,6 +187,9 @@ extension OnboardingProfile.Obstacle {
             return Text("Onboarding.HowItHelps.Forget.Sentence \(name)", bundle: .module)
         case .busy:
             return Text("Onboarding.HowItHelps.Busy.Sentence", bundle: .module)
+        case .scrolling:
+            guard let name else { return Text("Onboarding.HowItHelps.Scrolling.Sentence.NoName", bundle: .module) }
+            return Text("Onboarding.HowItHelps.Scrolling.Sentence \(name)", bundle: .module)
         case .weather:
             guard let name else { return Text("Onboarding.HowItHelps.Weather.Sentence.NoName", bundle: .module) }
             return Text("Onboarding.HowItHelps.Weather.Sentence \(name)", bundle: .module)

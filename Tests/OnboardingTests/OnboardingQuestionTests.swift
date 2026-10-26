@@ -328,13 +328,14 @@ struct OnboardingQuestionTests {
         #expect(Obstacle.allCases.map(\.accessibilityID) == [
             "onboarding.obstacles.option.forget",
             "onboarding.obstacles.option.busy",
+            "onboarding.obstacles.option.scrolling",
             "onboarding.obstacles.option.weather",
             "onboarding.obstacles.option.boring",
             "onboarding.obstacles.option.motivation",
             "onboarding.obstacles.option.start",
         ])
         #expect(Obstacle.allCases.map(\.symbol) == [
-            "bell.slash.fill", "calendar", "cloud.rain.fill", "zzz", "battery.25percent", "questionmark.circle.fill",
+            "bell.slash.fill", "calendar", "iphone", "cloud.rain.fill", "zzz", "battery.25percent", "questionmark.circle.fill",
         ])
     }
 

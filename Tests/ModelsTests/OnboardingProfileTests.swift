@@ -109,7 +109,7 @@ struct OnboardingProfileTests {
         #expect(OnboardingProfile.Activity.allCases.map(\.rawValue)
             == ["sitting", "some", "on_feet", "very"])
         #expect(OnboardingProfile.Obstacle.allCases.map(\.rawValue)
-            == ["forget", "busy", "weather", "boring", "motivation", "start"])
+            == ["forget", "busy", "scrolling", "weather", "boring", "motivation", "start"])
         #expect(OnboardingProfile.OtherApps.allCases.map(\.rawValue)
             == ["yes", "no"])
         #expect(OnboardingProfile.OtherAppsReason.allCases.map(\.rawValue)
