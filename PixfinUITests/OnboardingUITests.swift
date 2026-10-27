@@ -147,8 +147,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The bar under the companion grows it as it is dragged: pressed at its start and drawn to
     /// its end, it reads a first tank's whole budget - the steps at which the companion takes its
-    /// last stage, which the bar's value names - and Let's go still leads on into the questions,
-    /// whether or not the companion has finished its stage-ups by then.
+    /// last stage, which the bar's value names - and Let's go opens the sharing page after that
+    /// interaction, whether or not the companion has finished its stage-ups by then. Sharing is
+    /// optional: Continue leads on into the questions without opening the share sheet.
     ///
     /// **Read through the bar's value, in numbers only**, so it holds in every language and for
     /// whichever creature the carousel gave: the bar, its thumb and the line under it are one
@@ -180,9 +181,20 @@ final class OnboardingUITests: PixfinUITestCase {
                       "Dragged to its end, the bar should read its whole budget, where the companion takes its last stage")
 
         // Let's go is enabled throughout, the companion's stage-ups still playing or not.
+        meetCompanion()
+        XCTAssertTrue(companionSharePage.waitForExistence(timeout: 5),
+                      "Let's go should open the sharing page after exploring the growth bar")
+        // The two pages share Continue's id, so wait for the outgoing button to leave.
+        XCTAssertTrue(meetPage.waitForNonExistence(timeout: 5), "The meet page did not leave")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.companionSharePreview).waitForExistence(timeout: 5),
+                      "The sharing page should preview the companion's introduction")
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.companionShare].isEnabled,
+                      "The companion's introduction should be available to share")
+        XCTAssertTrue(continueButton.isEnabled, "Continue should allow moving on without sharing")
         continueButton.tap()
         XCTAssertTrue(goalPage.waitForExistence(timeout: 5),
-                      "Let's go should still lead on to the questions, which open on the goal page")
+                      "Continue should lead on to the questions without requiring a share")
+        XCTAssertTrue(companionSharePage.waitForNonExistence(timeout: 5), "The sharing page did not leave")
     }
 
     /// The companion the reader named keeps them company on the questions: its disc sits at the
@@ -1231,6 +1243,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The meet page's bar. Type-agnostic: it is one adjustable element, its thumb and the line
     /// under it part of it.
     private var meetGrowthBar: XCUIElement { element(AccessibilityID.Onboarding.meetGrowthBar) }
+    /// The optional sharing page after the reader interacts with the meet page's growth bar.
+    private var companionSharePage: XCUIElement { element(AccessibilityID.Onboarding.page("companion-share")) }
     /// The goal page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var goalPage: XCUIElement { element(AccessibilityID.Onboarding.page("goal")) }
     /// The companion's disc at the end of the top band, on the question pages. Type-agnostic: it
