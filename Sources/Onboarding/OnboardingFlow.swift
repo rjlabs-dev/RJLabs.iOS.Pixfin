@@ -22,16 +22,17 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .reminders, .building, .plan, .rating, .commit]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .weather, .reminders, .building, .plan, .rating, .commit]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
-    /// saw it, and the plan. It asks no questions and never writes the profile, so the
+    /// saw it, the weather page's location prompt for the same reason - the replay is the only
+    /// way back to either prompt inside the app - and the plan. It asks no questions and never writes the profile, so the
     /// companion, naming and meet pages are not among them, nor any question page or the
     /// pages that hand the answers back - the placement page among them, since the replay is
     /// there to reach Health and re-read the plan, not to ask somebody already using the app
     /// where it should live, and the walk-time and reminders pages too, since their reminders
     /// are set in the app's own reminders sheet. Nor is the loader, which builds a plan out of
-    /// the answers the replay does not ask for. So the plan follows Health directly here, and
+    /// the answers the replay does not ask for. So the plan follows the weather page here, and
     /// the week is read on the way to it.
     ///
     /// **Nor is the rating page**, which asks somebody who has enjoyed the tour for a rating
@@ -39,7 +40,7 @@ enum OnboardingFlow {
     /// tank's own ask for one. **Nor the commit page after it**, whose tank is the one the
     /// paywall opens on, and a reader in the replay meets no paywall. So the plan is the
     /// replay's last page, and its Continue closes it.
-    static let replayPages: Set<Step> = [.concept, .healthKit, .plan]
+    static let replayPages: Set<Step> = [.concept, .healthKit, .weather, .plan]
 
     /// The returning subscriber's pages: the first, and Apple's Health sheet for someone whose
     /// steps it cannot read yet. A reinstalling subscriber runs the tour like anyone else, and
@@ -96,11 +97,15 @@ enum OnboardingFlow {
     /// the walk-time page**, which asks every new reader when they can walk, whatever Health
     /// answered on the page before it.
     ///
+    /// **The weather page waits for nothing**: it asks every new reader for location, after a time
+    /// and after "It changes day to day" alike, since the forecast is worth having either way.
+    ///
     /// **The reminders page waits for a time.** It asks for notifications so the walk reminder
     /// set on the walk-time page can reach the reader, so it is on the path once that page's
     /// Continue has kept a time of day, and "It changes day to day", which sets none, leaves it
-    /// off: "Step 15 of 19" while the reader chooses, then "Step 16 of 20" on the reminders page
-    /// after a time, and the loader straight after "It changes day to day".
+    /// off: "Step 15 of 20" while the reader chooses, then "Step 16 of 21" on the weather page
+    /// and "Step 17 of 21" on the reminders page after a time, and the loader straight after the
+    /// weather page after "It changes day to day".
     ///
     /// **The loader waits for nothing**: every new reader's plan is built, whatever they
     /// answered, from their week or from what they told the tour. **Nor does the plan page**,
@@ -129,7 +134,7 @@ enum OnboardingFlow {
         case .reminders:
             answers.walkTime?.timeOfDay != nil
         case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .source, .placement,
-             .healthKit, .walkTime, .building, .plan, .rating, .commit:
+             .healthKit, .walkTime, .weather, .building, .plan, .rating, .commit:
             true
         }
     }
@@ -174,7 +179,7 @@ enum OnboardingFlow {
         switch step {
         case .concept, .building, .plan, .rating, .commit: false
         case .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
-             .source, .placement, .healthKit, .walkTime, .reminders:
+             .source, .placement, .healthKit, .walkTime, .weather, .reminders:
             true
         }
     }
@@ -188,7 +193,7 @@ enum OnboardingFlow {
     /// **The questions only**: the goal, activity, obstacles, other-apps, other-apps-reason,
     /// source and walk-time pages. **Not the placement page**, whose picture already is the
     /// companion, on the widget and the watch; nor any page that shows something rather than
-    /// asking for it, the Health and reminders pages' permissions, the loader, or the pages
+    /// asking for it, the Health, weather and reminders pages' permissions, the loader, or the pages
     /// before the questions, where the companion is chosen, named and met at full size. Every
     /// page that draws it draws the top chrome too, which `OnboardingFlowTests` holds.
     ///
@@ -197,7 +202,7 @@ enum OnboardingFlow {
         switch step {
         case .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .walkTime:
             true
-        case .concept, .companion, .naming, .meet, .companionShare, .howItHelps, .different, .placement, .healthKit, .reminders, .building,
+        case .concept, .companion, .naming, .meet, .companionShare, .howItHelps, .different, .placement, .healthKit, .weather, .reminders, .building,
              .plan, .rating, .commit:
             false
         }

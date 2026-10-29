@@ -819,7 +819,8 @@ extension OnboardingFeature.State {
 
     /// The creature the plan page names: the one the tour kept, and in the Settings replay the
     /// running tank's, whose name the page says there (`readersCompanionName`). `nil` in a replay
-    /// with no tank running, which takes the page's no-name copy.
+    /// with no tank running, which takes the page's no-name copy. The weather page draws its tank
+    /// from it too, so the picture and the name agree.
     var readersCompanion: Species? {
         guard showsCloseButton else { return keptCompanion }
         guard let tank = currentTank, !tank.isCompleted else { return nil }

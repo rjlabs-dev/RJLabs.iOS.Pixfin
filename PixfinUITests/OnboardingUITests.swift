@@ -448,9 +448,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
         answerOtherApps(.yes)
         waitForOtherAppsReasonPage()
-        // "Step 10 of 19": the page joins the count with the yes. The numbers are read rather
+        // "Step 10 of 20": the page joins the count with the yes. The numbers are read rather
         // than the words, which follow the simulator's language.
-        assertLabel(progress, contains: "19")
+        assertLabel(progress, contains: "20")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let streak = otherAppsReasonRow(.streak)
@@ -483,12 +483,12 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(otherAppsReasonPage.waitForNonExistence(timeout: 5), "The reason page did not leave")
 
         // A no takes the page off the reader's path: Continue leads straight on to the different
-        // page, and the bar's count loses the page - "Step 10 of 18".
+        // page, and the bar's count loses the page - "Step 10 of 19".
         answerOtherApps(.no)
         XCTAssertTrue(differentPage.waitForExistence(timeout: 5), "A no should lead straight on to the different page")
         XCTAssertFalse(otherAppsReasonPage.exists, "A no must not ask what made the reader stop")
-        assertLabel(progress, contains: "18")
-        XCTAssertFalse(progress.label.contains("19"), "The bar should no longer count the page asked after a yes")
+        assertLabel(progress, contains: "19")
+        XCTAssertFalse(progress.label.contains("20"), "The bar should no longer count the page asked after a yes")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5),
@@ -522,8 +522,8 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 11 of 19": after a yes, the reason page counts as well.
-        assertLabel(progress, contains: "19")
+        // "Step 11 of 20": after a yes, the reason page counts as well.
+        assertLabel(progress, contains: "20")
         XCTAssertTrue(continueButton.isEnabled, "The page asks for nothing, so its Continue never waits")
 
         continueButton.tap()
@@ -552,9 +552,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 12 of 19": after a yes and a reason, every page before it counts.
+        // "Step 12 of 20": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "12")
-        assertLabel(progress, contains: "19")
+        assertLabel(progress, contains: "20")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let tiktok = sourceRow(.tiktok)
@@ -598,9 +598,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 13 of 19": after a yes and a reason, every page before it counts.
+        // "Step 13 of 20": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "13")
-        assertLabel(progress, contains: "19")
+        assertLabel(progress, contains: "20")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is ticked for the reader, so Continue must wait")
 
         let home = placementRow(.homeScreen)
@@ -655,9 +655,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The Health page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The Health page should draw the progress bar")
-        // "Step 14 of 19": after a yes and a reason, every page before it counts.
+        // "Step 14 of 20": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "14")
-        assertLabel(progress, contains: "19")
+        assertLabel(progress, contains: "20")
 
         healthKitConnect.tap()
         XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5),
@@ -672,7 +672,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// another row tapped replaces the answer. The line under the title says the companion's name
     /// - the reader's own text, so the same in any language. The arrow back finds the Health page
     /// answered, and its way on returns to the page with the answer still chosen; Continue after a
-    /// time leads on to the reminders page, for a reminder at that time. Rows below the second are
+    /// time leads on to the weather page, and only past it to the reminders page. Rows below the second are
     /// scrolled into view first, for the smaller phones.
     func testWalkTimePageTakesOneAnswerThenMovesOn() {
         launch(onboardingSeen: false)
@@ -681,9 +681,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 15 of 19": after a yes and a reason, every page before it counts.
+        // "Step 15 of 20": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "15")
-        assertLabel(progress, contains: "19")
+        assertLabel(progress, contains: "20")
         let subtitle = walkTimePage.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
         XCTAssertTrue(subtitle.waitForExistence(timeout: 5), "The page should say the companion's name")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
@@ -719,16 +719,64 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilSelected(walkTimeRow(.evening), timeout: 5), "The row chosen should still be chosen")
 
         continueButton.tap()
-        XCTAssertTrue(remindersPage.waitForExistence(timeout: 5),
-                      "Continue after a time should keep the answer and move on to the reminders page")
+        waitForWeatherPage()
+        XCTAssertFalse(remindersPage.exists, "The weather page comes between the walk-time and reminders pages")
+    }
+
+    /// The page after the walk-time page: "Pip will know when it's dry" - the name the reader's
+    /// own text, so the same in any language - over the companion's tank with a sky above it.
+    /// Never asked, its one control is Continue, which presents the system location prompt (mocked
+    /// in DEBUG, which grants without a dialog) with nothing in front of it, and the tour leads on
+    /// to the reminders page. It counts as "Step 16 of 21", with the back arrow drawn.
+    func testWeatherPageAsksThenLeadsOn() {
+        launch(onboardingSeen: false)
+        walkToWalkTimePage(name: "Pip")
+        answerWalkTime(passingWeather: false)
+        waitForWeatherPage()
+
+        let title = weatherPage.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5), "The page should say the companion's name")
+        XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
+        let progress = element(AccessibilityID.Onboarding.progress)
+        XCTAssertTrue(progress.exists, "The page should draw the progress bar")
+        assertLabel(progress, contains: "16")
+        assertLabel(progress, contains: "21")
+        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.weatherNotNow].exists,
+                       "Nothing may stand in front of the location prompt, Not now included")
+        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.weatherOpenSettings].exists,
+                       "Open Settings is for a declined permission, not one that can still be asked")
+
+        continueButton.tap()
+        waitForRemindersPage()
+    }
+
+    /// Location declined, and iOS will not show its prompt a second time, so the page offers
+    /// Pixfin's page in Settings in place of Continue, with Not now beside it, which leads on.
+    /// (Open Settings isn't tapped: it would background the app to Settings.) `denyPermissions`
+    /// makes the mocks report location declined, and Health and notifications too.
+    func testWeatherDeclinedOffersSettingsWithAWayPast() {
+        launch(onboardingSeen: false, denyPermissions: true)
+        walkPitchScreens()
+        tapButton(AccessibilityID.Onboarding.healthKitSkip)
+        answerWalkTime(passingWeather: false)
+        waitForWeatherPage()
+
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.weatherOpenSettings].waitForExistence(timeout: 5),
+                      "Declined location should be offered Pixfin's page in Settings")
+        XCTAssertFalse(continueButton.exists,
+                       "A Continue would ask iOS for a prompt it will not show again")
+
+        tapButton(AccessibilityID.Onboarding.weatherNotNow)
+        waitForRemindersPage()
+        XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists, "Not now on the weather page must not end the tour")
     }
 
     /// The page after a time: "Pip will remind you at 12:30 PM" - the name the reader's own text,
     /// so the same in any language - over the reminder as it lands on the Lock Screen. Never asked,
     /// its one control is Continue, which presents Apple's prompt (mocked in DEBUG, which grants
     /// without a dialog) with nothing in front of it, and the tour leads on through the loader to
-    /// the plan page. The time kept puts the page on the path, so it counts as "Step 16 of 20",
-    /// with the back arrow drawn: back is the walk-time page, still answered, whose Continue
+    /// the plan page. The time kept puts the page on the path, so it counts as "Step 17 of 21",
+    /// with the back arrow drawn: back is the weather page, location allowed, whose Continue
     /// returns.
     func testRemindersPageAsksThenLeadsOn() {
         launch(onboardingSeen: false, notificationsNotDetermined: true)
@@ -741,16 +789,15 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        assertLabel(progress, contains: "16")
-        assertLabel(progress, contains: "20")
+        assertLabel(progress, contains: "17")
+        assertLabel(progress, contains: "21")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.remindersNotNow].exists,
                        "Nothing may stand in front of Apple's prompt, Not now included")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.remindersOpenSettings].exists,
                        "Open Settings is for a declined permission, not one that can still be asked")
 
         backArrow.tap()
-        waitForWalkTimePage(after: remindersPage)
-        XCTAssertTrue(waitUntilSelected(walkTimeRow(.lunch), timeout: 5), "The row chosen should still be chosen")
+        waitForWeatherPage(after: remindersPage)
         continueButton.tap()
         waitForRemindersPage()
 
@@ -1330,6 +1377,7 @@ final class OnboardingUITests: PixfinUITestCase {
     private var walkTimePage: XCUIElement { element(AccessibilityID.Onboarding.page("walk-time")) }
 
     /// The reminders page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var weatherPage: XCUIElement { element(AccessibilityID.Onboarding.page("weather")) }
     private var remindersPage: XCUIElement { element(AccessibilityID.Onboarding.page("reminders")) }
 
     /// The loader's root, which the shell puts on it. Type-agnostic: it is a container.
@@ -1666,14 +1714,44 @@ final class OnboardingUITests: PixfinUITestCase {
                       file: file, line: line)
     }
 
-    /// Waits for the reminders page, and for the walk-time page to have gone - for
+    /// Waits for the reminders page, and for the weather page before it to have gone - for
     /// `waitForGoalPage`'s reason: the two pages' Continues take the same id, and cross-fade in
     /// the pinned bar while the pages slide.
     private func waitForRemindersPage(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(remindersPage.waitForExistence(timeout: 5), "The reminders page did not appear",
                       file: file, line: line)
-        XCTAssertTrue(walkTimePage.waitForNonExistence(timeout: 5), "The walk-time page did not leave",
+        XCTAssertTrue(weatherPage.waitForNonExistence(timeout: 5), "The weather page did not leave",
                       file: file, line: line)
+    }
+
+    /// Waits for the weather page, and for the walk-time page - or, in the Settings replay, the
+    /// Health page - to have gone, for the same reason.
+    private func waitForWeatherPage(
+        after previous: XCUIElement? = nil,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertTrue(weatherPage.waitForExistence(timeout: 5), "The weather page did not appear",
+                      file: file, line: line)
+        XCTAssertTrue((previous ?? walkTimePage).waitForNonExistence(timeout: 5), "The page before did not leave",
+                      file: file, line: line)
+    }
+
+    /// Passes the weather page by whichever control it draws: its Continue, which presents the
+    /// location prompt - the DEBUG location mock grants it with no dialog - or, with location
+    /// declined (`denyPermissions`), Not now beside Open Settings.
+    private func passWeather(
+        after previous: XCUIElement? = nil,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        waitForWeatherPage(after: previous, file: file, line: line)
+        let notNow = app.buttons[AccessibilityID.Onboarding.weatherNotNow]
+        if notNow.waitForExistence(timeout: 1) {
+            notNow.tap()
+        } else {
+            continueButton.tap()
+        }
     }
 
     /// Passes the reminders page with its Continue. The DEBUG notifications mock reports
@@ -1695,10 +1773,12 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// Passes the walk-time page with `option` chosen, at the time its row suggests: the lunch
-    /// row by default, which every phone shows above the pinned bar. A time leads on to the
-    /// reminders page, and "It changes day to day" to the loader.
+    /// row by default, which every phone shows above the pinned bar - and then the weather page
+    /// after it, unless `passingWeather` is false. A time leads on from there to the reminders
+    /// page, and "It changes day to day" to the loader.
     private func answerWalkTime(
         _ option: OnboardingProfile.WalkTime.Option = .lunch,
+        passingWeather: Bool = true,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
@@ -1709,6 +1789,7 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A row chosen should enable Continue",
                       file: file, line: line)
         continueButton.tap()
+        if passingWeather { passWeather(file: file, line: line) }
     }
 
     /// Passes the meet page with its Let's go.
@@ -1874,8 +1955,10 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(meetPage.exists, "The replay has no companion to meet")
         XCTAssertFalse(goalPage.exists, "The replay asks no questions")
         healthKitConnect.tap()
+        // The weather page follows Health in the replay too: the only way back to its prompt.
+        passWeather(after: healthKitPage)
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.planNotNow].waitForExistence(timeout: 5),
-                      "The replay's plan should follow the Health page directly")
+                      "The replay's plan should follow the weather page")
         XCTAssertFalse(walkTimePage.exists, "The replay should not ask when the reader can walk")
         XCTAssertFalse(remindersPage.exists, "The replay should not set a reminder")
         XCTAssertFalse(buildingPage.exists, "The replay's plan should not be built again")

@@ -162,6 +162,14 @@ public enum AccessibilityID {
         /// Continue is the shell's (`continueButton`).
         public static let walkTimePicker = "onboarding.walk-time.picker"
 
+        /// The weather page's pair once iOS has declined location - before the page, or in its
+        /// prompt - and will not show its prompt again: Open Settings, to Pixfin's page in iOS
+        /// Settings, and Not now beside it, which leads on. Otherwise the page's one control is
+        /// the shell's Continue (`continueButton`), which presents the system location prompt,
+        /// or moves on when location is already allowed.
+        public static let weatherOpenSettings = "onboarding.weather.open-settings"
+        public static let weatherNotNow = "onboarding.weather.not-now"
+
         /// The reminders page's pair when notifications were declined before it, and iOS will
         /// not show its prompt again: Open Settings, to Pixfin's notification settings, and Not
         /// now beside it. Both lead on. Otherwise the page's one control is the shell's Continue

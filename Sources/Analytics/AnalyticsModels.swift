@@ -171,6 +171,22 @@ public enum AnalyticsEventId: String, Sendable {
     /// reader's return leads on, with the reminder set if notifications are on by then - which
     /// `onboarding_completed`'s `reminders_granted` says.
     case onboardingRemindersSettingsOpened = "onboarding_reminders_settings_opened"
+    /// Continue on the onboarding weather page, which presented the system When In Use
+    /// location prompt. Never carries a location: Pixfin only asks, it reads none here.
+    case onboardingLocationPrompted        = "onboarding_location_prompted"
+    /// What the location prompt answered: `granted`, and `error_code` on a request that could
+    /// not be made at all (Location Services off for the whole device), so a failure is never
+    /// read as a reader who declined - the reminders page's shape.
+    case onboardingLocationResolved        = "onboarding_location_resolved"
+    /// Continue on the weather page with location already allowed, so no prompt was shown:
+    /// the way forward the Health and reminders pages call `continued`.
+    case onboardingLocationContinued       = "onboarding_location_continued"
+    /// "Not now" on the weather page, beside Open Settings: drawn only once iOS has declined
+    /// location, before the page or in its prompt. Leads on with location off.
+    case onboardingLocationSkipped         = "onboarding_location_skipped"
+    /// "Open Settings" on the same page, which opens Pixfin's page in iOS Settings. A return
+    /// with location allowed leads on, which `onboarding_completed`'s `location_granted` says.
+    case onboardingLocationSettingsOpened  = "onboarding_location_settings_opened"
     /// Apple's rating dialog was asked for, a second after the tour's rating page arrived -
     /// the page after the plan, before any price. At most once per run of the tour, and never
     /// when the reader left the page inside that second. Carries `is_replay` alone, which is
@@ -1039,6 +1055,11 @@ public enum AnalyticsParameterId: String, Sendable {
     /// returning subscriber - since the tour did not touch the permission then, the reason
     /// `notifications_granted` was retired.
     case remindersGranted      = "reminders_granted"
+    /// Whether the onboarding tour's weather page left location allowed (When In Use), on
+    /// `onboarding_completed`. Absent when that run of the tour did not leave the page - a
+    /// returning subscriber, or a tour closed before it. Never a location, a city or anything
+    /// read from the weather.
+    case locationGranted       = "location_granted"
     /// A tank theme, kebab-case (`SpeciesTheme.analyticsName`). On `tank_created` /
     /// `tank_archived_to_gallery` it is the biome the tank IS, and on the new-tank flow's
     /// and the Gallery's taps the biome tapped. Rows recorded before the hard paywall

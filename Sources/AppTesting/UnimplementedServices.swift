@@ -72,6 +72,20 @@ public struct UnimplementedCloudSyncService: CloudSyncService {
     }
 }
 
+public struct UnimplementedLocationService: LocationService {
+    public init() {}
+    /// Answers `.denied`, the answer whose caller does least afterwards: a stub that has
+    /// been called has already failed the test.
+    public func authorizationStatus() async -> LocationAuthorization {
+        Issue.record("LocationService.authorizationStatus should not be called in this test")
+        return .denied
+    }
+    public func requestWhenInUseAuthorization() async throws -> LocationAuthorization {
+        Issue.record("LocationService.requestWhenInUseAuthorization should not be called in this test")
+        return .denied
+    }
+}
+
 public struct UnimplementedNotificationsService: NotificationsService {
     public init() {}
     public func requestAuthorization() async throws -> Bool {

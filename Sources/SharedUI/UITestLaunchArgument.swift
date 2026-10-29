@@ -139,7 +139,8 @@ public enum UITestLaunchArgument: String {
     /// Make the DEBUG permission mocks report permissions as denied, surfacing the
     /// denied-permission UI: the Progress tab's "Connect Apple Health" prompt, Settings' "Not connected" /
     /// "Disabled" rows, the walk-reminders card's "Open Settings" route, and onboarding's
-    /// blocked Health page and its reminders page's Open Settings and Not now. The mocks read this
+    /// blocked Health page, its weather page's and its reminders page's Open Settings and Not
+    /// now (location reads declined from the start). The mocks read this
     /// flag's raw key from `UserDefaults.standard` (the launch arg's NSArgumentDomain) since
     /// `AppDependencies` can't import this enum - keep the key in sync.
     case denyPermissions = "uitest-deny-permissions"

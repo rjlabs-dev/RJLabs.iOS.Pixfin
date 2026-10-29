@@ -42,6 +42,11 @@ INFOPLIST_FILE = App/Info.plist
 INFOPLIST_KEY_NSHealthShareUsageDescription = Pixfin reads your daily step count to set your step plan and grow your creature.
 INFOPLIST_KEY_NSHealthUpdateUsageDescription = Pixfin only reads your steps from Apple Health and doesn't save anything to it.
 
+// When In Use location, asked for on the onboarding weather page, for the forecast at the
+// reader's walk time. Never Always, and no background location, so this is the only location
+// purpose string the app carries.
+INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = Pixfin uses your location to check the forecast for the time you walk. It stays on your device and is shared only with Apple to get the forecast.
+
 // MARK: Platform
 
 IPHONEOS_DEPLOYMENT_TARGET = 26.0

@@ -81,7 +81,8 @@ struct OnboardingScreenContent: View {
     /// Re-probe permission status when the app returns to the foreground, so a reader who
     /// allowed access in the Health app (from the blocked Health page, or the plan page)
     /// sees the page update - on the plan page, into the plan their week sets - and a reader
-    /// back from the notification settings the reminders page sent them to is led on.
+    /// back from the notification settings the reminders page sent them to is led on, as is a
+    /// reader back from Settings with location turned on for the weather page.
     @Environment(\.scenePhase) private var scenePhase
 
     /// How long a move between pages takes: the push, or the cross-fade under Reduce Motion.
@@ -439,6 +440,21 @@ struct OnboardingScreenContent: View {
                     }
                 },
                 onTap: { store.send(.walkTimeTapped($0)) }
+            )
+        case .weather:
+            // The name and the walk time as the tour kept them - in the Settings replay the
+            // running tank's creature's name, and no time, since the replay asks no questions -
+            // over the companion's tank, and the line under the title led by the weather when the
+            // reader named it on the obstacles page.
+            OnboardingWeatherScreen(
+                name: store.readersCompanionName,
+                companion: store.readersCompanion,
+                walkTime: store.showsCloseButton ? nil : store.keptWalkTimeOfDay,
+                // Not in the replay, which asks nothing, so an answer from the install's first
+                // tour would be quoted back months later.
+                saidWeather: !store.showsCloseButton && store.keptObstacles.contains(.weather),
+                reduceMotion: reduceMotion,
+                focusedStep: $focusedStep
             )
         case .reminders:
             // The name and the time as the tour kept them. The page is on the path only once a
@@ -1203,9 +1219,8 @@ struct OnboardingStepControls: View {
             healthKitControls
         case .walkTime:
             // Disabled until a time of day is chosen: nothing is chosen for the reader. Busy while
-            // the reminders page after a time reads what it needs before it arrives: whether
-            // notifications are allowed. After "It changes day to day" the loader follows at
-            // once, and reads the reader's week itself.
+            // the weather page after it reads what it needs before it arrives: whether location
+            // is allowed.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
@@ -1217,6 +1232,8 @@ struct OnboardingStepControls: View {
                 forwardTaps += 1
                 store.send(.continueTapped)
             }
+        case .weather:
+            weatherControls
         case .reminders:
             remindersControls
         case .building:
@@ -1253,6 +1270,56 @@ struct OnboardingStepControls: View {
                 onFilled: { store.send(.commitFilled) },
                 onLetsGo: { store.send(.nextTapped) }
             )
+        }
+    }
+
+    /// The weather page's controls: Continue, which presents the system location prompt or, with
+    /// location already allowed, moves on - or, once iOS has declined location, before the page or
+    /// in its prompt, Open Settings with Not now beside it, since iOS will not show its prompt a
+    /// second time.
+    @ViewBuilder
+    private var weatherControls: some View {
+        if store.locationAuthorization?.isDeclined == true {
+            // A post-request state, so a Not now here is not the pre-request skip Guideline
+            // 5.1.1(iv) forbids.
+            Text("Onboarding.Weather.Disabled", bundle: .module)
+                .font(.subheadline)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            // Tinted, as the Health page's Open Health is: the forecast cannot reach the reader
+            // without it, and Not now stays beside it, so this is emphasis rather than a lock. A
+            // return with location on leads on by itself.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Weather.OpenSettings",
+                accessibilityID: AccessibilityID.Onboarding.weatherOpenSettings,
+                species: store.companion,
+                reduceMotion: reduceMotion
+            ) {
+                store.send(.openLocationSettingsTapped)
+            }
+
+            OnboardingQuietButton(
+                titleKey: "Onboarding.Common.NotNow",
+                accessibilityID: AccessibilityID.Onboarding.weatherNotNow
+            ) {
+                store.send(.skipTapped)
+            }
+        } else {
+            // One neutral Continue that always leads to the system prompt, with nothing beside
+            // it - the Health page's rule, and App Store Guideline 5.1.1(iv)'s. Do NOT add a Not
+            // now here. Busy while the prompt is up or a read is out.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                species: store.companion,
+                reduceMotion: reduceMotion,
+                isBusy: store.isBusy
+            ) {
+                forwardTaps += 1
+                store.send(.continueTapped)
+            }
         }
     }
 

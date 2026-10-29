@@ -786,6 +786,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .placement { PlacementVariant.opening.apply(to: &state) }
         if step == .healthKit { HealthKitVariant.opening.apply(to: &state) }
         if step == .walkTime { WalkTimeVariant.opening.apply(to: &state) }
+        if step == .weather { WeatherVariant.opening.apply(to: &state) }
         if step == .reminders { RemindersVariant.opening.apply(to: &state) }
         if step == .building { BuildingVariant.opening.apply(to: &state) }
         if step == .plan { PlanVariant.opening.apply(to: &state) }
@@ -812,6 +813,52 @@ struct OnboardingFeatureSnapshotTests {
 
                     let store = withDependencies {
                         $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
+    /// The weather page's other states: location declined, under a name at the 32-character cap -
+    /// the longest title the page can have - so the declined words with Open Settings and Not now
+    /// stand in for Continue, and the line under the title without the weather obstacle, over the
+    /// octopus's Moonlit Reef; and no name kept after "It changes day to day", so the title says
+    /// "Know when it's dry" and the sky carries no time, over the seahorse's Tropical Reef Swim,
+    /// bright in Light. The step-by-step test draws the page as it opens, never asked, under "Pip"
+    /// in the jellyfish's water, the line led by the weather obstacle and 12:30 PM in the sky.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotWeatherStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in WeatherVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .weather)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.locationService = InertLocationService()
                         $0.analyticsService = InertAnalyticsService()
                     } operation: {
                         Store(initialState: state, reducer: { OnboardingFeature() })
@@ -1991,6 +2038,89 @@ private enum WalkTimeVariant: CaseIterable, Sendable {
     }
 }
 
+private enum WeatherVariant: CaseIterable, Sendable {
+
+    /// As the page opens after a time kept, never asked: "Pip will know when it's dry", the line
+    /// led by the weather obstacle, 12:30 PM in the sky over the jellyfish's tank, and a Continue
+    /// that asks for location. Drawn by the step-by-step test rather than here.
+    case opening
+    /// Declined, under a name at the 32-character cap, with no weather obstacle kept: the declined
+    /// words, with Open Settings and Not now. Over the octopus's Moonlit Reef.
+    case declinedLongName
+    /// No name kept, and "It changes day to day", so no time in the sky. Over the seahorse's
+    /// Tropical Reef Swim.
+    case noName
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let octopus = CreatureCarouselRoster.species(id: "octopus")!
+    static let seahorse = CreatureCarouselRoster.species(id: "seahorse")!
+
+    var companion: Species {
+        switch self {
+        case .opening:          Self.jellyfish
+        case .declinedLongName: Self.octopus
+        case .noName:           Self.seahorse
+        }
+    }
+
+    var name: String? {
+        switch self {
+        case .opening:          "Pip"
+        case .declinedLongName: "Sir Reginald Bubblesworth Junior"
+        case .noName:           nil
+        }
+    }
+
+    var walkTime: OnboardingProfile.WalkTime {
+        switch self {
+        case .opening:          OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 30)
+        case .declinedLongName: OnboardingProfile.WalkTime(option: .morning, hour: 8, minute: 0)
+        case .noName:           OnboardingProfile.WalkTime(option: .varies)
+        }
+    }
+
+    var obstacles: Set<OnboardingProfile.Obstacle> {
+        self == .declinedLongName ? [.forget] : [.forget, .weather]
+    }
+
+    var authorization: LocationAuthorization {
+        self == .declinedLongName ? .denied : .notDetermined
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the walk-time page's Continue would have left it: the cases of a
+        // parameterized test share one store for a persisted key, and the water, the name and
+        // the answers written here must not reach the pages drawn beside it.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: name,
+            goals: [.energy],
+            activity: .someWalking,
+            obstacles: obstacles,
+            triedOtherApps: .yes,
+            otherAppsReasons: [.streak],
+            source: .tiktok,
+            placements: [.homeScreen],
+            walkTime: walkTime
+        ))
+        state.companion = companion
+        state.companionName = name ?? ""
+        state.watchPairing = .notPaired
+        state.healthKitConnected = true
+        state.walkTime = walkTime
+        state.locationAuthorization = authorization
+    }
+
+    var label: String {
+        switch self {
+        case .opening:          return "weather"
+        case .declinedLongName: return "weather-declined-long-name"
+        case .noName:           return "weather-no-name"
+        }
+    }
+}
+
 private enum RemindersVariant: CaseIterable, Sendable {
 
     /// The day the reminder's picture counts its next stage from: Saturday, 26 September 2026, at
@@ -2045,7 +2175,7 @@ private enum RemindersVariant: CaseIterable, Sendable {
         // streak, a source, a place, Health's yes and a time: the cases of a parameterized test
         // share one store for a persisted key, and the water, the name and the answers written
         // here must not reach the pages drawn beside it. The time kept puts this page on the
-        // path, which is what the progress bar counts: "Step 16 of 18".
+        // path, which is what the progress bar counts: "Step 17 of 21".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -2451,6 +2581,7 @@ extension OnboardingFeature.Step {
         case .placement:       return "placement"
         case .healthKit:       return "healthKit"
         case .walkTime:        return "walkTime"
+        case .weather:         return "weather"
         case .reminders:       return "reminders"
         case .building:        return "building"
         case .plan:            return "plan"

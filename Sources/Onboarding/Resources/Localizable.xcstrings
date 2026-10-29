@@ -14998,6 +14998,402 @@
         }
       }
     },
+    "Onboarding.Weather.Disabled" : {
+      "comment" : "Onboarding, the weather page - shown above 'Open Settings' (Onboarding.Weather.OpenSettings) and 'Not now' once location was turned off for Pixfin, before the page or in the system prompt: iOS will not ask a second time, so the reader has to turn it on in the iOS Settings app. 'Settings' is the iOS app, and 'location' the iOS setting, named as Apple names them in each language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Standort ist für Pixfin ausgeschaltet. Schalte ihn in den Einstellungen ein, um die Vorhersage für deine Spaziergänge zu bekommen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location is turned off for Pixfin. Turn it on in Settings to get the forecast for your walks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada para Pixfin. Actívala en Ajustes para recibir el pronóstico de tus paseos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La localisation est désactivée pour Pixfin. Activez-la dans les Réglages pour recevoir la météo de vos marches."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La localisation est désactivée pour Pixfin. Activez-la dans les Réglages pour recevoir la météo de vos marches."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La localizzazione è disattivata per Pixfin. Attivala in Impostazioni per ricevere le previsioni per le tue camminate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin の位置情報がオフになっています。設定でオンにすると、散歩の時間の天気予報が届きます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A localização está desativada para o Pixfin. Ative-a nos Ajustes para receber a previsão das suas caminhadas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 的定位服务已关闭。在「设置」中打开，就能收到散步时间的天气预报。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 的定位服務已關閉。在「設定」中開啟，就能收到散步時間的天氣預報。"
+          }
+        }
+      }
+    },
+    "Onboarding.Weather.OpenSettings" : {
+      "comment" : "Onboarding, the weather page - opens Pixfin's page in the iOS Settings app, where its Location row is, shown once location was turned off for Pixfin, with 'Not now' beside it. The reminders page's button for the same state (Onboarding.Reminders.OpenSettings); 'Settings' is the iOS app, named as Apple names it in each language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を開く"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开「设置」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「設定」"
+          }
+        }
+      }
+    },
+    "Onboarding.Weather.Subtitle" : {
+      "comment" : "Onboarding, the weather page - the line under the title (Onboarding.Weather.Title %@): what allowing location gets the reader. Pixfin checks the weather forecast for the time the reader said they usually walk, on the page before, and tells them the best time to go out. Promise nothing more: no temperatures, no exact times. Onboarding.Weather.Subtitle.SaidWeather is the same line led by the reader's own answer, when they said the weather gets in the way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin prüft die Wettervorhersage für die Zeit, zu der du meist gehst, und sagt dir, wann du am besten losgehst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin checks the forecast for the time you usually walk and tells you the best time to go."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin consulta el pronóstico para la hora a la que sueles caminar y te dice cuál es el mejor momento para salir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin consulte la météo à l’heure où vous marchez d’habitude et vous indique le meilleur moment pour sortir."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin consulte la météo à l’heure où vous marchez d’habitude et vous indique le meilleur moment pour sortir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin controlla le previsioni per l’ora in cui di solito cammini e ti dice qual è il momento migliore per uscire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin がいつも歩く時間の天気予報をチェックして、出かけるのにいちばんいい時間をお知らせします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin confere a previsão do tempo para o horário em que você costuma caminhar e diz qual é a melhor hora para sair."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 会查看你平时散步时间的天气预报，告诉你什么时候出门最合适。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 會查看你平時散步時間的天氣預報，告訴你什麼時候出門最合適。"
+          }
+        }
+      }
+    },
+    "Onboarding.Weather.Subtitle.SaidWeather" : {
+      "comment" : "Onboarding, the weather page - the line under the title when the reader ticked 'The weather' (Onboarding.Obstacles.Option.Weather) as something that gets in the way of walking more. Hands that answer back first, in the obstacle's own words, then says what allowing location gets them, as Onboarding.Weather.Subtitle does. Addresses the reader, whose gender is unknown, so no adjective or participle may describe them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast gesagt, dass dir das Wetter dazwischenkommt. Pixfin prüft die Wettervorhersage für die Zeit, zu der du meist gehst, und sagt dir, wann du am besten losgehst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You said weather gets in the way. Pixfin checks the forecast for the time you usually walk and tells you the best time to go."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dijiste que el clima te frena. Pixfin consulta el pronóstico para la hora a la que sueles caminar y te dice cuál es el mejor momento para salir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez dit que la météo vous freine. Pixfin consulte la météo à l’heure où vous marchez d’habitude et vous indique le meilleur moment pour sortir."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez dit que la météo vous freine. Pixfin consulte la météo à l’heure où vous marchez d’habitude et vous indique le meilleur moment pour sortir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai detto che il maltempo ti frena. Pixfin controlla le previsioni per l’ora in cui di solito cammini e ti dice qual è il momento migliore per uscire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天気に左右されると答えてくれましたね。Pixfin がいつも歩く時間の天気予報をチェックして、出かけるのにいちばんいい時間をお知らせします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você disse que o clima atrapalha. O Pixfin confere a previsão do tempo para o horário em que você costuma caminhar e diz qual é a melhor hora para sair."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你说过天气不好会让你少走路。Pixfin 会查看你平时散步时间的天气预报，告诉你什么时候出门最合适。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你說過天氣不好會讓你少走路。Pixfin 會查看你平時散步時間的天氣預報，告訴你什麼時候出門最合適。"
+          }
+        }
+      }
+    },
+    "Onboarding.Weather.Title %@" : {
+      "comment" : "Onboarding, the weather page, after the walk-time page - its title, above a picture of a sky over the companion's tank and the line saying what the reader gets (Onboarding.Weather.Subtitle). The page's Continue opens the system prompt asking to use the reader's location, which Pixfin will use to check the weather forecast for the time they walk. %@ is the name the reader gave their companion: their own text of up to 32 characters, used as a name. Names the payoff rather than the permission: the companion will know when it is dry, meaning not raining, for a walk. 'Dry' is about the weather, never about the companion. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing it, and no pronoun standing for it. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do. Onboarding.Weather.Title.NoName is the title without a name. A large title: keep it to two lines on a small iPhone with a short name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ weiß, wann es trocken ist"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will know when it’s dry"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sabrá cuándo no llueve"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saura quand il fera sec"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saura quand il fera sec"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saprà quando non piove"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が雨の降らない時間を教えてくれる"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vai saber quando não chove"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 会知道什么时候不下雨"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會知道什麼時候不下雨"
+          }
+        }
+      }
+    },
+    "Onboarding.Weather.Title.NoName" : {
+      "comment" : "Onboarding, the weather page - its title when the tour has no companion name to say (Onboarding.Weather.Title %@ is the version with one). Names the payoff, knowing when it is dry, meaning not raining, for a walk. Addresses the reader, whose gender is unknown, so no adjective or participle may describe them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wissen, wann es trocken ist"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Know when it’s dry"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabrás cuándo no llueve"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sachez quand il fera sec"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sachez quand il fera sec"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saprai quando non piove"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雨の降らない時間がわかる"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saiba quando não vai chover"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知道什么时候不下雨"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知道什麼時候不下雨"
+          }
+        }
+      }
+    },
     "Plan" : {
 
     },

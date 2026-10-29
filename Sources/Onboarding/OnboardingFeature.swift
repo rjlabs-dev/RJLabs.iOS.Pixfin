@@ -79,7 +79,13 @@ public struct OnboardingFeature {
     /// the returning subscriber's path, which Health ends, and in the Settings replay, which asks
     /// nothing.
     ///
-    /// `reminders` follows `walkTime` once a time is kept there: "Pip will remind you at 12:30",
+    /// `weather` follows `walkTime`: "Pip will know when it's dry", and the ask for location -
+    /// When In Use, approximate is enough - so Pixfin can later tell the reader when the weather
+    /// is right for a walk. Every new reader walks it, whatever they answered on the walk-time
+    /// page, and the Settings replay walks it after Health, since the replay is the only way back
+    /// to the prompt inside the app. Nothing is fetched yet: the page only asks.
+    ///
+    /// `reminders` follows `weather` once a time is kept on the walk-time page: "Pip will remind you at 12:30",
     /// and the ask for notifications that lets the reminder reach the reader. It is on the
     /// reader's path only after a time (`OnboardingFlow.isOnPath`), so "It changes day to day"
     /// leads straight on to the loader.
@@ -110,7 +116,7 @@ public struct OnboardingFeature {
     /// the same end. Its Let's go finishes the tour, and neither shorter path meets it.
     public enum Step: Hashable, CaseIterable, Sendable {
         case concept, companion, naming, meet, companionShare, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
-             source, placement, healthKit, walkTime, reminders, building, plan, rating, commit
+             source, placement, healthKit, walkTime, weather, reminders, building, plan, rating, commit
     }
 
     /// The effects that can be cut short.
@@ -156,10 +162,15 @@ public struct OnboardingFeature {
         /// day to day" chosen, the Settings replay, a returning subscriber - since it did not
         /// touch the permission then.
         public let remindersGranted: Bool?
+        /// Whether the weather page left location allowed, When In Use. `nil` when this run of
+        /// the tour did not leave that page - a returning subscriber, whose path skips it - since
+        /// it did not touch the permission then.
+        public let locationGranted: Bool?
 
-        public init(healthKitGranted: Bool, remindersGranted: Bool? = nil) {
+        public init(healthKitGranted: Bool, remindersGranted: Bool? = nil, locationGranted: Bool? = nil) {
             self.healthKitGranted = healthKitGranted
             self.remindersGranted = remindersGranted
+            self.locationGranted = locationGranted
         }
     }
 
@@ -257,6 +268,27 @@ public struct OnboardingFeature {
         /// which is also what a reader who never reaches it keeps. The completion reports it
         /// (`OnboardingResult.remindersGranted`).
         var remindersGranted: Bool?
+        /// What iOS said about location as the reader reached the weather page, read on the way
+        /// to it (`weatherLoaded`): never asked, which the page's Continue asks; already allowed,
+        /// which Continue moves past without a prompt; or declined - denied or restricted - which
+        /// iOS will not ask again, so the page offers Pixfin's Settings page and Not now instead.
+        /// `nil` until read.
+        ///
+        /// **Unlike the reminders page's answer, the prompt changes it**: a decline in the prompt
+        /// keeps the reader on the page, which then offers Settings and Not now, and a return to
+        /// the foreground re-reads it (`locationStatusRefreshed`). Allowed in the prompt, or on
+        /// that return, the tour leads on.
+        var locationAuthorization: LocationAuthorization?
+        /// True while that answer is read on the way to the page, which waits for it rather than
+        /// arrive offering something it cannot do.
+        var isLoadingLocation: Bool = false
+        /// True while the system location prompt is up, from the weather page's Continue.
+        var isRequestingLocation: Bool = false
+        /// Whether the weather page left location allowed - allowed in the prompt, before the
+        /// page, or in Settings - or not: Not now, or a request that could not be made. `nil`
+        /// until the page is left in this run of the tour. The completion reports it
+        /// (`OnboardingResult.locationGranted`). Never a location: none is read.
+        var locationGranted: Bool?
         /// Set once the rating page has asked for Apple's rating dialog in this run of the tour
         /// (`reviewPromptRequested`), so a second move onto the page asks nothing. What it records
         /// is that the dialog was *asked for*, never that it showed: Apple says nothing either
@@ -612,6 +644,22 @@ public struct OnboardingFeature {
         /// Whether notifications are allowed, read on the reader's return from the Settings the
         /// reminders page sent them to. Leads on, with the reminder set if they are.
         case notificationSettingsReturned(NotificationAuthorization)
+        /// Whether location is allowed has been read, on the way to the weather page. The tour
+        /// moves when it lands, so the page arrives offering what it can do. `stepsReadable` is
+        /// Health's answer when the read started from the Health page - the Settings replay - and
+        /// is noted in the same update that moves the tour, so the Health page never swaps its
+        /// buttons in front of the reader before it slides away.
+        case weatherLoaded(LocationAuthorization, stepsReadable: Bool? = nil)
+        /// What the system location prompt answered, from the weather page's Continue. Allowed
+        /// leads on; declined keeps the reader on the page, now offering Settings and Not now; a
+        /// request that could not be made leads on with location off.
+        case locationAuthResponse(Result<LocationAuthorization, Error>)
+        /// Open Settings on the weather page, drawn once iOS has declined location: opens
+        /// Pixfin's page in iOS Settings, where its Location row is.
+        case openLocationSettingsTapped
+        /// Whether location is allowed, re-read on a return to the foreground while the weather
+        /// page offers Settings. Allowed by then, the tour leads on.
+        case locationStatusRefreshed(LocationAuthorization)
         /// Apple's rating dialog has been asked for, a second after the rating page arrived.
         /// Sent once `requestReview()` returns, which says nothing about whether the dialog
         /// showed: the system shows it at most three times a year, and never in TestFlight.
@@ -631,6 +679,8 @@ public struct OnboardingFeature {
     @Dependency(\.healthKitService)     var healthKitService
     // The reminders page's ask, and the reminder it sets.
     @Dependency(\.notificationsService) var notificationsService
+    // The weather page's ask for location. Nothing reads a location yet.
+    @Dependency(\.locationService)      var locationService
     // Only to ask for Apple's rating dialog, a second after the rating page arrives.
     @Dependency(\.reviewPromptService)  var reviewPromptService
     @Dependency(\.sharingService)       var sharingService
@@ -755,6 +805,20 @@ public struct OnboardingFeature {
                     return .merge(probe, loadPace(readable: true))
                 }
                 #endif
+                // Back in the foreground while the weather page offers Settings: read whether
+                // location is allowed now, and lead on if it is - the reader went to Settings and
+                // turned it on, or switched it on some other way. Never while the prompt is up,
+                // whose own answer leads on: it takes the app inactive and back too.
+                if case .refreshPermissionStatus = action,
+                   state.step == .weather,
+                   state.locationAuthorization?.isDeclined == true,
+                   !state.isBusy {
+                    // After Health's probe rather than beside it, as the reminders page's return is,
+                    // so the page the return leads to reads from Health's freshest answer.
+                    return .concatenate(probe, .run { [locationService] send in
+                        await send(.locationStatusRefreshed(await locationService.authorizationStatus()))
+                    })
+                }
                 guard
                     case .refreshPermissionStatus = action,
                     state.step == .reminders,
@@ -921,7 +985,7 @@ public struct OnboardingFeature {
                     guard state.commitHold.isFull else { return .none }
                     return finishOrMoveOn(&state)
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
-                     .healthKit, .walkTime, .reminders, .building, .plan:
+                     .healthKit, .walkTime, .weather, .reminders, .building, .plan:
                     return .none
                 }
 
@@ -1166,9 +1230,32 @@ public struct OnboardingFeature {
                     //
                     // Kept first, since the reminders page joins the reader's path only once a
                     // time is kept (`OnboardingFlow.isOnPath`), and "It changes day to day" takes
-                    // it off again, so `moveOn` reads what the page it leads to needs.
+                    // it off again. The weather page follows either way, and `moveOn` reads what
+                    // it needs - whether location is allowed - before it arrives.
                     state.$profile.withLock { $0.walkTime = walkTime }
                     return moveOn(&state)
+                case .weather:
+                    // Not while the prompt is up or a read is out, the reminders page's rule.
+                    guard !state.isBusy else { return .none }
+                    switch state.locationAuthorization {
+                    case .allowed:
+                        // Allowed before the page - a Settings replay, or a reinstall that kept
+                        // the grant - so there is nothing to ask: the tour leads on.
+                        return leaveWeatherPage(&state, granted: true)
+                    case .denied, .restricted:
+                        // iOS will not show its prompt again, so the page draws Open Settings
+                        // and Not now in place of a Continue, and a stray one does nothing.
+                        return .none
+                    case .notDetermined, nil:
+                        // The system prompt, with nothing in front of it: the page's one control
+                        // is this Continue, the rule Guideline 5.1.1(iv) sets.
+                        state.isRequestingLocation = true
+                        return .run { [locationService] send in
+                            await send(.locationAuthResponse(Result {
+                                try await locationService.requestWhenInUseAuthorization()
+                            }))
+                        }
+                    }
                 case .reminders:
                     // Not while the prompt is up or a read is out: each leads on by itself, and a
                     // second tap would ask twice or read twice.
@@ -1227,6 +1314,12 @@ public struct OnboardingFeature {
                     // would start a second read.
                     guard !state.isBusy else { return .none }
                     return leaveHealthKitPage(&state, readable: state.healthKitConnected)
+                case .weather:
+                    // Leads on with location off. Only beside Open Settings, drawn once iOS has
+                    // declined for the reader, never in front of the system prompt, and not while
+                    // a read or the prompt is out.
+                    guard state.locationAuthorization?.isDeclined == true, !state.isBusy else { return .none }
+                    return leaveWeatherPage(&state, granted: false)
                 case .reminders:
                     // Leads on with nothing set, which is where declining leaves a reader too:
                     // the reminders sheet on the tank asks again whenever they want reminders.
@@ -1265,8 +1358,9 @@ public struct OnboardingFeature {
 
             case .healthAuthResponse(.success(let granted)):
                 // Apple's sheet resolving - granted or declined - moves the tour on: to the
-                // walk-time page for a new reader, and in the Settings replay to the plan page,
-                // which shows the plan the reader's week sets, or asks for Steps with a way past.
+                // walk-time page for a new reader, and in the Settings replay to the weather page
+                // and then the plan page, which shows the plan the reader's week sets, or asks for
+                // Steps with a way past.
                 // Declining is still a valid choice and is never punished: the plan page's "Not
                 // now" leads on as its Continue does, and the tank says the same thing under its
                 // bar later.
@@ -1413,7 +1507,7 @@ public struct OnboardingFeature {
                 state.notificationAuthorization = authorization
                 state.todaySteps = todaySteps
                 // Only moves the tour if the reader is still on the page the read started from:
-                // the page before the reminders page on their path, the walk-time page. Nothing
+                // the page before the reminders page on their path, the weather page. Nothing
                 // moves them off it while the read is out, but a read landing anywhere else must
                 // leave them where they are.
                 if OnboardingFlow.page(after: state.step, on: state.path) == .reminders {
@@ -1459,6 +1553,78 @@ public struct OnboardingFeature {
                 // them would only ask it again.
                 guard state.step == .reminders else { return .none }
                 return leaveRemindersPage(&state, granted: authorization == .authorized)
+
+            case let .weatherLoaded(authorization, stepsReadable):
+                state.isLoadingLocation = false
+                state.locationAuthorization = authorization
+                // Health's answer, when the read started from the Health page, noted in the same
+                // update that moves the tour off it.
+                if let stepsReadable {
+                    state.isRequestingPermission = false
+                    state.noteHealthAnswer(stepsReadable: stepsReadable)
+                }
+                // Only moves the tour if the reader is still on the page the read started from:
+                // the page before the weather page on their path. Nothing moves them off it while
+                // the read is out, but a read landing anywhere else leaves them where they are.
+                if OnboardingFlow.page(after: state.step, on: state.path) == .weather {
+                    state.move(to: .weather, .forward)
+                }
+                return .none
+
+            case let .locationAuthResponse(.success(authorization)):
+                state.isRequestingLocation = false
+                // Only on the page that asked. Nothing moves the reader off it while the prompt
+                // is up, but an answer landing anywhere else must not move them from there.
+                guard state.step == .weather else { return .none }
+                switch authorization {
+                case .allowed:
+                    return leaveWeatherPage(&state, granted: true)
+                case .denied, .restricted:
+                    // The reader stays, and the page offers Pixfin's Settings page and Not now:
+                    // iOS will not ask again, and Not now is the way past.
+                    state.locationAuthorization = authorization
+                    return .none
+                case .notDetermined:
+                    // The prompt went without an answer, which iOS should never do. Nothing here
+                    // is the reader's to fix, so it leads on with location off rather than
+                    // leaving a Continue that would ask again into the same silence.
+                    return leaveWeatherPage(&state, granted: false)
+                }
+
+            case .locationAuthResponse(.failure):
+                // A request that could not be made at all - Location Services off for the whole
+                // device, where iOS shows its own alert and reports nothing. It never blocks the
+                // tour: it leads on with location off, and the event says it threw.
+                state.isRequestingLocation = false
+                guard state.step == .weather else { return .none }
+                return leaveWeatherPage(&state, granted: false)
+
+            case .openLocationSettingsTapped:
+                // Only where the page draws it, once iOS has declined, and not while a read is
+                // out. A return with location on leads on (`locationStatusRefreshed`).
+                guard
+                    state.step == .weather,
+                    state.locationAuthorization?.isDeclined == true,
+                    !state.isBusy
+                else { return .none }
+                return .run { [openURL] _ in
+                    guard let url = await HealthAccessGuideSheet.settingsURL else { return }
+                    _ = await openURL(url)
+                }
+
+            case let .locationStatusRefreshed(authorization):
+                // Only on the page that offered Settings, and only while it still does: a re-read
+                // landing after the reader moved on, or while the prompt is up, is stale.
+                guard
+                    state.step == .weather,
+                    state.locationAuthorization?.isDeclined == true,
+                    !state.isBusy
+                else { return .none }
+                guard authorization == .allowed else {
+                    state.locationAuthorization = authorization
+                    return .none
+                }
+                return leaveWeatherPage(&state, granted: true)
 
             case .reviewPromptRequested:
                 // Once per run: a later move onto the rating page asks nothing.
@@ -1588,6 +1754,10 @@ public struct OnboardingFeature {
                 // reducer, so a tap while a read is out, or one on a page offering Open Settings
                 // instead, records nothing.
                 //
+                // Continue on the weather page reports what it does, the reminders page's shape:
+                // the system prompt shown, or with location already allowed `continued`. The
+                // prompt's answer reports itself. Never a location: the page reads none.
+                //
                 // The loader draws no Continue, so nothing arriving from it is a step: its
                 // arrival is all it reports. Nor does the rating page: its Continue is
                 // `nextTapped`. Nor the commit page, whose hold reports itself and whose Let's go
@@ -1629,6 +1799,13 @@ public struct OnboardingFeature {
                 case .walkTime:
                     guard !state.isBusy, state.walkTime != nil else { return [] }
                     return [Self.questionAnswered(state.walkTimeSelection, state: state)]
+                case .weather:
+                    guard !state.isBusy else { return [] }
+                    switch state.locationAuthorization {
+                    case .allowed:              return [Self.event(.onboardingLocationContinued, state: state)]
+                    case .notDetermined, nil:   return [Self.event(.onboardingLocationPrompted, state: state)]
+                    case .denied, .restricted:  return []
+                    }
                 case .reminders:
                     guard !state.isBusy else { return [] }
                     switch state.notificationAuthorization {
@@ -1726,7 +1903,7 @@ public struct OnboardingFeature {
                         return []
                     }
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
-                     .walkTime, .reminders, .building:
+                     .walkTime, .weather, .reminders, .building:
                     return []
                 case .concept, .meet, .companionShare, .howItHelps, .different, .healthKit, .plan:
                     break
@@ -1795,6 +1972,9 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
+                case .weather:
+                    guard state.locationAuthorization?.isDeclined == true, !state.isBusy else { return [] }
+                    return [Self.event(.onboardingLocationSkipped, state: state)]
                 case .reminders:
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return [] }
                     return [Self.event(.onboardingRemindersSkipped, state: state)]
@@ -1835,6 +2015,32 @@ public struct OnboardingFeature {
                     !state.isBusy
                 else { return [] }
                 return [Self.event(.onboardingRemindersSettingsOpened, state: state)]
+
+            // Guarded like the reducer: an answer landing off the page moved nobody.
+            case let .locationAuthResponse(.success(authorization)):
+                guard state.step == .weather else { return [] }
+                return [Self.event(.onboardingLocationResolved, state: state, [
+                    .granted: .bool(authorization == .allowed),
+                ])]
+
+            case let .locationAuthResponse(.failure(error)):
+                // A throw, not a decline - a decline answers `granted: false` above - so it
+                // carries the error's code, and a failure never reads as a reader who said no.
+                guard state.step == .weather else { return [] }
+                return [Self.event(.onboardingLocationResolved, state: state, [
+                    .granted: .bool(false),
+                    .errorCode: .string(Self.locationFailureCode(for: error)),
+                ])]
+
+            case .openLocationSettingsTapped:
+                // Guarded like the reducer. What the reader did there shows on their return, as
+                // `onboarding_completed`'s `location_granted`.
+                guard
+                    state.step == .weather,
+                    state.locationAuthorization?.isDeclined == true,
+                    !state.isBusy
+                else { return [] }
+                return [Self.event(.onboardingLocationSettingsOpened, state: state)]
 
             case .reviewPromptRequested:
                 // "Requested", never "shown": Apple says nothing about whether its dialog
@@ -1894,6 +2100,12 @@ public struct OnboardingFeature {
                 ]
                 if let remindersGranted = result.remindersGranted {
                     properties[.remindersGranted] = .bool(remindersGranted)
+                }
+                // `location_granted` is the weather page's answer, only where this run of the
+                // tour left that page, on `reminders_granted`'s rule. A location, a city or
+                // anything read from the weather never rides it: none is read.
+                if let locationGranted = result.locationGranted {
+                    properties[.locationGranted] = .bool(locationGranted)
                 }
                 if let source = state.profile.source {
                     properties[.acquisitionSource] = .string(source.rawValue)
@@ -1979,6 +2191,10 @@ public struct OnboardingFeature {
     /// read**, so the week is read first (`openPlanPage`), and what Health said is noted in
     /// the update that moves the tour, when the read lands (`paceLoaded`).
     ///
+    /// **In the Settings replay the weather page is next**, which reads whether location is
+    /// allowed before it arrives (`openWeatherPage`), and what Health said is noted when that read
+    /// lands (`weatherLoaded`), for the same reason.
+    ///
     /// **For a new reader the walk-time page is next**, which needs nothing read, so the tour
     /// moves at once, and what Health said is noted in the same update: this page never swaps
     /// its buttons in front of the reader before it slides away, and a step back to it finds it
@@ -1989,17 +2205,24 @@ public struct OnboardingFeature {
             state.healthKitConnected = state.healthKitConnected || readable
             return .send(.delegate(.completed(state.makeResult())))
         }
-        guard OnboardingFlow.page(after: .healthKit, on: state.path) != .plan else {
+        switch OnboardingFlow.page(after: .healthKit, on: state.path) {
+        case .plan:
             return openPlanPage(&state, readable: readable)
+        case .weather:
+            return openWeatherPage(&state, healthAnswer: readable)
+        default:
+            state.isRequestingPermission = false
+            state.noteHealthAnswer(stepsReadable: readable)
+            state.advance()
+            return .none
         }
-        state.isRequestingPermission = false
-        state.noteHealthAnswer(stepsReadable: readable)
-        state.advance()
-        return .none
     }
 
-    /// Forward from a page the reminders page or the loader may follow: the walk-time page's
-    /// Continue, and every way off the reminders page.
+    /// Forward from a page the weather page, the reminders page, the loader or the plan may
+    /// follow: the walk-time page's Continue, and every way off the weather and reminders pages.
+    ///
+    /// **The weather page never arrives without knowing what it can offer either**, so the tour
+    /// moves there when whether location is allowed has been read (`weatherLoaded`).
     ///
     /// **The reminders page never arrives without knowing what it can offer**, so the tour moves
     /// there when whether notifications are allowed has been read (`remindersLoaded`), holding
@@ -2011,6 +2234,8 @@ public struct OnboardingFeature {
     /// page among them: its tank starts empty, and nothing is read on the way.
     private func moveOn(_ state: inout State) -> Effect<Action> {
         switch OnboardingFlow.page(after: state.step, on: state.path) {
+        case .weather:
+            return openWeatherPage(&state)
         case .reminders:
             return openRemindersPage(&state)
         case .building:
@@ -2117,6 +2342,28 @@ public struct OnboardingFeature {
             try await clock.sleep(for: PlanLoader.finishHold)
             await send(.planLoaderFinished)
         }
+    }
+
+    /// Reads whether location is allowed, for the weather page. The tour moves onto the page when
+    /// the answer comes back (`weatherLoaded`), so it arrives offering what it can do: the system
+    /// prompt, a Continue past an answer already given, or Pixfin's Settings page - never a
+    /// Continue that would ask iOS for a prompt it will not show again.
+    ///
+    /// `healthAnswer` is what Health said, when the move starts from the Health page in the
+    /// Settings replay, carried to the update that lands the move.
+    private func openWeatherPage(_ state: inout State, healthAnswer: Bool? = nil) -> Effect<Action> {
+        state.isLoadingLocation = true
+        return .run { [locationService] send in
+            await send(.weatherLoaded(await locationService.authorizationStatus(), stepsReadable: healthAnswer))
+        }
+    }
+
+    /// Leaves the weather page forward, which is where every way off it leads but a decline in
+    /// the prompt: allowed in the prompt, before the page or in Settings, Not now, and a request
+    /// that could not be made. `granted` is whether location is allowed now.
+    private func leaveWeatherPage(_ state: inout State, granted: Bool) -> Effect<Action> {
+        state.locationGranted = granted
+        return moveOn(&state)
     }
 
     /// Reads whether notifications are allowed, for the reminders page. The tour moves onto the
@@ -2261,6 +2508,7 @@ extension OnboardingFeature.Step {
         case .placement:       "placement"
         case .healthKit:       "health_kit"
         case .walkTime:        "walk_time"
+        case .weather:         "weather"
         case .reminders:       "reminders"
         case .building:        "building"
         case .plan:            "plan"
@@ -2324,6 +2572,14 @@ extension OnboardingFeature {
     static func notificationFailureCode(for error: any Error) -> String {
         let error = error as NSError
         return HealthAuthorizationFailure.unknown(domain: error.domain, code: error.code).analyticsCode
+    }
+
+    /// Why a location request threw, for `onboarding_location_resolved`: `services_disabled` when
+    /// Location Services are off for the whole device, and otherwise the error's domain and
+    /// number, the reminders page's shape. Never the error's text.
+    static func locationFailureCode(for error: any Error) -> String {
+        if let error = error as? LocationServiceError, error == .servicesDisabled { return "services_disabled" }
+        return notificationFailureCode(for: error)
     }
 
     /// What the reducer learns of the commit page's tank: the hold button going down and coming
@@ -2528,14 +2784,16 @@ extension OnboardingFeature.State {
         !showsCloseButton && entitlement.isPremium
     }
 
-    /// While one of Apple's sheets is up - Health's, or the notification prompt - or a read that
-    /// leads on is out: whether notifications are allowed, or the reader's week. Each leads on by
+    /// While one of Apple's sheets is up - Health's, the location prompt or the notification
+    /// prompt - or a read that leads on is out: whether location or notifications are allowed, or
+    /// the reader's week. Each leads on by
     /// itself - a sheet off its page, a read onto the page it is for, the week's read on the
     /// loader through its last row - so the back arrow waits them out, and the button that
     /// started one shows a spinner: the Health page's, or the walk-time or reminders page's
     /// Continue.
     var isBusy: Bool {
         isRequestingPermission || isLoadingPace || isLoadingNotifications || isRequestingNotifications
+            || isLoadingLocation || isRequestingLocation
     }
 
     /// The rows the building page's loader ticks for this reader
@@ -2779,7 +3037,20 @@ extension OnboardingFeature.State {
     }
 
     func makeResult() -> OnboardingFeature.OnboardingResult {
-        OnboardingFeature.OnboardingResult(healthKitGranted: healthKitConnected, remindersGranted: remindersGranted)
+        OnboardingFeature.OnboardingResult(
+            healthKitGranted: healthKitConnected,
+            remindersGranted: remindersGranted,
+            locationGranted: locationGranted
+        )
+    }
+}
+
+extension LocationAuthorization {
+
+    /// Denied or restricted: answers iOS will not ask about again, where the weather page offers
+    /// Pixfin's Settings page and Not now in place of its Continue.
+    var isDeclined: Bool {
+        self == .denied || self == .restricted
     }
 }
 

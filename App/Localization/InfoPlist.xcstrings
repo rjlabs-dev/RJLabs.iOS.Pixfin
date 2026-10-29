@@ -240,6 +240,66 @@
           }
         }
       }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Permission prompt shown when Pixfin asks to use the reader's location while the app is open (When In Use), from the onboarding weather page. Says what it is for: checking the weather forecast for the time the reader walks. Says the location stays on the device and goes only to Apple, to get the forecast. No adjective or participle describing the reader, whose gender is unknown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin nutzt deinen Standort, um die Wettervorhersage für die Zeit zu prüfen, zu der du gehst. Er bleibt auf deinem Gerät und wird nur mit Apple geteilt, um die Vorhersage abzurufen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin uses your location to check the forecast for the time you walk. It stays on your device and is shared only with Apple to get the forecast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin usa tu ubicación para consultar el pronóstico a la hora en que caminas. Se queda en tu dispositivo y solo se comparte con Apple para obtener el pronóstico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin utilise votre position pour consulter la météo à l’heure où vous marchez. Elle reste sur votre appareil et n’est partagée qu’avec Apple pour obtenir les prévisions."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin usa la tua posizione per controllare le previsioni per l’ora in cui cammini. Resta sul tuo dispositivo e viene condivisa solo con Apple per ottenere le previsioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつも歩く時間の天気予報を確認するために、Pixfin は位置情報を使います。位置情報はデバイスに残り、天気予報を取得するときだけ Apple に送られます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin usa sua localização para verificar a previsão do tempo no horário em que você caminha. Ela fica no seu dispositivo e só é compartilhada com a Apple para obter a previsão."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 会使用你的位置，查看你散步时间的天气预报。位置信息保留在你的设备上，只会在获取天气预报时发送给 Apple。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 會使用你的位置，查看你散步時間的天氣預報。位置資訊保留在你的裝置上，只會在取得天氣預報時傳送給 Apple。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

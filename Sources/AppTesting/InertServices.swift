@@ -37,6 +37,16 @@ public struct InertHealthKitService: HealthKitService {
     }
 }
 
+public struct InertLocationService: LocationService {
+    public init() {}
+    public func authorizationStatus() async -> LocationAuthorization {
+        await withCheckedContinuation { (_: CheckedContinuation<LocationAuthorization, Never>) in }
+    }
+    public func requestWhenInUseAuthorization() async throws -> LocationAuthorization {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<LocationAuthorization, Error>) in }
+    }
+}
+
 public struct InertCloudSyncService: CloudSyncService {
     public init() {}
     public func accountStatus() async -> CloudAccountStatus {

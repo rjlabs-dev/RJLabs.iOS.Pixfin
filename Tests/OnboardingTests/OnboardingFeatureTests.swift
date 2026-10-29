@@ -599,6 +599,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.varies))) {
             OnboardingFeature()
         } withDependencies: {
+            $0.locationService = StubLocationService()
             $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 5_000)
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
@@ -607,6 +608,16 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
+            $0.isLoadingLocation = true
+        }
+        // Location is already allowed, so the weather page's Continue moves on with no prompt.
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .allowed
+            $0.step = .weather
+        }
+        await store.send(.continueTapped) {
+            $0.locationGranted = true
             $0.planLoader = OnboardingFeature.PlanLoader(rows: [.health, .pace, .goal, .tank])
             $0.isLoadingPace = true
             $0.step = .building
@@ -628,6 +639,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
         ])
     }
 
@@ -652,6 +664,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
+            $0.locationService = StubLocationService()
             $0.healthKitService = history
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
@@ -673,6 +686,16 @@ struct OnboardingFeatureTests {
         }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
+            $0.isLoadingLocation = true
+        }
+        // Location is already allowed, so the weather page's Continue moves on with no prompt.
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .allowed
+            $0.step = .weather
+        }
+        await store.send(.continueTapped) {
+            $0.locationGranted = true
             $0.planLoader = OnboardingFeature.PlanLoader(rows: [.health, .pace, .goal, .tank])
             $0.isLoadingPace = true
             $0.step = .building
@@ -703,6 +726,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
         ])
     }
 
@@ -731,6 +755,7 @@ struct OnboardingFeatureTests {
                 OnboardingFeature()
             } withDependencies: {
                 $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
+                $0.locationService = StubLocationService()
                 $0.date.now = Self.fixedNow
                 // The loader the Continue opens waits on the clock; an immediate one lets it
                 // run straight through to the plan.
@@ -741,6 +766,9 @@ struct OnboardingFeatureTests {
             }
             store.exhaustivity = .off(showSkippedAssertions: false)
 
+            await store.send(.continueTapped)
+            // The weather page, location already allowed, whose Continue opens the loader.
+            await store.receive(\.weatherLoaded)
             await store.send(.continueTapped)
             await store.receive(\.paceLoaded)
             #expect(store.state.stepPace == StepPace(dailyAverage: 4_300, daysToGrowUp: days))
@@ -768,6 +796,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
+            $0.locationService = StubLocationService()
             $0.healthKitService = history
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
@@ -790,6 +819,16 @@ struct OnboardingFeatureTests {
         }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
+            $0.isLoadingLocation = true
+        }
+        // Location is already allowed, so the weather page's Continue moves on with no prompt.
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .allowed
+            $0.step = .weather
+        }
+        await store.send(.continueTapped) {
+            $0.locationGranted = true
             $0.planLoader = OnboardingFeature.PlanLoader(rows: [.pace, .goal, .tank])
             $0.isLoadingPace = true
             $0.step = .building
@@ -813,6 +852,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
         ])
     }
 
@@ -896,6 +936,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
+            $0.locationService = StubLocationService()
             $0.healthKitService = StubHealthKitService(authorizationError: ViewServiceHostSessionError())
             $0.reviewPromptService = RecordingReviewPromptService()
             $0.hapticsService = RecordingHapticsService()
@@ -941,6 +982,16 @@ struct OnboardingFeatureTests {
         }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
+            $0.isLoadingLocation = true
+        }
+        // Location is already allowed, so the weather page's Continue moves on with no prompt.
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .allowed
+            $0.step = .weather
+        }
+        await store.send(.continueTapped) {
+            $0.locationGranted = true
             $0.planLoader = OnboardingFeature.PlanLoader(rows: [.pace, .goal, .tank])
             $0.isLoadingPace = true
             $0.step = .building
@@ -956,7 +1007,7 @@ struct OnboardingFeatureTests {
         // restricted and Open Health cannot help. It leads on to the rating page, whose
         // Continue asks for nothing either, and the commit page, whose hold neither.
         await Self.leaveThePlanThroughTheLastPages(store, on: clock, by: .skipTapped)
-        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
+        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false, locationGranted: true))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -974,6 +1025,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitSkipped, properties: [
                 .step: .string("plan"), .isReplay: .bool(false),
             ])),
@@ -982,7 +1034,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [
-                .healthKitGranted: .bool(false), .isReplay: .bool(false),
+                .healthKitGranted: .bool(false), .locationGranted: .bool(true), .isReplay: .bool(false),
             ])),
         ])
     }
@@ -1253,12 +1305,15 @@ struct OnboardingFeatureTests {
 
         replay.$currentTank = Shared<Tank?>(value: Self.tank(named: "Sunny"))
         #expect(replay.readersCompanionName == "Sunny")
+        // The weather page draws the same creature's tank, never the tour's jellyfish.
+        #expect(replay.readersCompanion?.id == Self.betta.id)
 
         replay.$currentTank = Shared<Tank?>(value: Self.tank(named: "  Sunny  "))
         #expect(replay.readersCompanionName == "Sunny")
 
         replay.$currentTank = Shared<Tank?>(value: Self.tank(named: "Sunny", completed: true))
         #expect(replay.readersCompanionName == nil)
+        #expect(replay.readersCompanion == nil)
 
         replay.$currentTank = Shared<Tank?>(value: Self.tank(named: " "))
         #expect(replay.readersCompanionName == nil)
@@ -1951,9 +2006,12 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// The Settings replay asks no questions, so the plan follows Health directly: Continue on a
-    /// page already connected reads the reader's week and opens the plan page when the read lands.
-    @Test("in the Settings replay, continueTapped on healthKit (already connected) opens the plan page with the reader's week")
+    /// The Settings replay asks no questions, so Health leads to the weather page - the replay is
+    /// the only way back to its prompt inside the app - and that page to the plan: Continue on a
+    /// Health page already connected reads whether location is allowed and opens the weather page;
+    /// its Continue, location already allowed, reads the reader's week and opens the plan page
+    /// when the read lands.
+    @Test("in the Settings replay, continueTapped on healthKit (already connected) opens the weather page, whose Continue opens the plan page with the reader's week")
     func replayContinueFromHealthKitOpensThePlanPage() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(showsCloseButton: true)
@@ -1963,11 +2021,21 @@ struct OnboardingFeatureTests {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
+            $0.locationService = StubLocationService()
             $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.continueTapped) {
+            $0.isLoadingLocation = true
+        }
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .allowed
+            $0.step = .weather
+        }
+        await store.send(.continueTapped) {
+            $0.locationGranted = true
             $0.isLoadingPace = true
         }
         await store.receive(\.paceLoaded) {
@@ -1979,6 +2047,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingHealthKitContinued, properties: [.isReplay: .bool(true)])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(true)])),
         ])
     }
 
@@ -2312,7 +2381,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 20 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, Health granted, a time to walk chosen and moved, notifications allowed with the reminder set, the plan built, the week's plan on the plan page, Apple's rating dialog asked for on the rating page, and the tank filled on the commit page, whose Let's go ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 21 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, Health granted, a time to walk chosen and moved, location allowed in its prompt, notifications allowed with the reminder set, the plan built, the week's plan on the plan page, Apple's rating dialog asked for on the rating page, and the tank filled on the commit page, whose Let's go ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let notifications = StubNotificationsService()
@@ -2328,6 +2397,8 @@ struct OnboardingFeatureTests {
                 dailyStepsValue: Self.ordinaryWeek
             )
             $0.notificationsService = notifications
+            // Never asked: the weather page's Continue presents the prompt, and it is allowed.
+            $0.locationService = StubLocationService(status: .notDetermined, answer: .allowed)
             $0.reviewPromptService = reviewPrompt
             $0.hapticsService = haptics
             $0.date.now = Self.fixedNow
@@ -2335,7 +2406,11 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        let expectedResult = OnboardingFeature.OnboardingResult(healthKitGranted: true, remindersGranted: true)
+        let expectedResult = OnboardingFeature.OnboardingResult(
+            healthKitGranted: true,
+            remindersGranted: true,
+            locationGranted: true
+        )
 
         await store.send(.nextTapped) { $0.step = .companion }
         await store.send(.companionChosen(Self.jellyfish)) { $0.companion = Self.jellyfish }
@@ -2447,6 +2522,22 @@ struct OnboardingFeatureTests {
         }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0) }
+            $0.isLoadingLocation = true
+        }
+        // Never asked, so the weather page arrives offering the system prompt.
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .notDetermined
+            $0.step = .weather
+        }
+        // "Pip will know when it's dry", over the sky with the reader's 1:00 PM in it.
+        #expect(store.state.readersCompanionName == "Pip")
+        await store.send(.continueTapped) {
+            $0.isRequestingLocation = true
+        }
+        await store.receive(\.locationAuthResponse.success) {
+            $0.isRequestingLocation = false
+            $0.locationGranted = true
             $0.isLoadingNotifications = true
         }
         // Never asked, so the reminders page arrives offering Apple's prompt. Steps are readable,
@@ -2534,6 +2625,8 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string("lunch"), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingLocationPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingLocationResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingRemindersPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingRemindersResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
             // The plan's Continue, moving on to the rating page, and the rating page's, moving on to
@@ -2550,6 +2643,7 @@ struct OnboardingFeatureTests {
                     .isReplay: .bool(false),
                     .healthKitGranted: .bool(true),
                     .remindersGranted: .bool(true),
+                    .locationGranted: .bool(true),
                     .acquisitionSource: .string("tiktok"),
                 ]
             )),
@@ -4741,7 +4835,7 @@ struct OnboardingFeatureTests {
         }
         let onThePage = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
         #expect(onThePage.position == 10)
-        #expect(onThePage.count == 19)
+        #expect(onThePage.count == 20)
 
         await store.send(.backTapped) {
             $0.step = .otherApps
@@ -4759,7 +4853,7 @@ struct OnboardingFeatureTests {
         #expect(!store.state.path.contains(.otherAppsReason))
         let pastIt = try #require(OnboardingFlow.progress(of: .different, on: store.state.path))
         #expect(pastIt.position == 10)
-        #expect(pastIt.count == 18)
+        #expect(pastIt.count == 19)
         #expect(store.state.profile.otherAppsReasons == [.meaning])
         // The reason kept before the no does not lead the page after it.
         #expect(store.state.keptOtherAppsReasons == [])
@@ -4781,7 +4875,7 @@ struct OnboardingFeatureTests {
         #expect(store.state.otherAppsReason.chosen == [.meaning])
         let backOnIt = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
         #expect(backOnIt.position == 10)
-        #expect(backOnIt.count == 19)
+        #expect(backOnIt.count == 20)
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -4941,17 +5035,17 @@ struct OnboardingFeatureTests {
         #expect(Self.differentPage(name: nil).keptCompanionName == nil)
     }
 
-    /// Every new reader walks the page, and the bar counts it: "Step 11 of 19" after a yes and a
-    /// reason, "Step 10 of 18" after a no.
+    /// Every new reader walks the page, and the bar counts it: "Step 11 of 20" after a yes and a
+    /// reason, "Step 10 of 19" after a no.
     @Test("the different page is on the path after a yes and after a no, and the bar counts it")
     func differentIsOnEveryPath() throws {
         let afterAYes = try #require(OnboardingFlow.progress(of: .different, on: Self.differentPage().path))
         #expect(afterAYes.position == 11)
-        #expect(afterAYes.count == 19)
+        #expect(afterAYes.count == 20)
 
         let afterANo = try #require(OnboardingFlow.progress(of: .different, on: Self.differentPageAfterANo().path))
         #expect(afterANo.position == 10)
-        #expect(afterANo.count == 18)
+        #expect(afterANo.count == 19)
     }
 
     /// The page draws the back arrow, which leads to the question before it on the reader's own
@@ -5144,8 +5238,8 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// Every new reader is asked, and the bar counts the page: "Step 12 of 19" after a yes and a
-    /// reason, "Step 11 of 18" after a no. The Settings replay and a returning subscriber are asked
+    /// Every new reader is asked, and the bar counts the page: "Step 12 of 20" after a yes and a
+    /// reason, "Step 11 of 19" after a no. The Settings replay and a returning subscriber are asked
     /// nothing, so it is on neither of their paths.
     @Test("the source page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func sourceIsOnEveryNewReadersPath() throws {
@@ -5153,13 +5247,13 @@ struct OnboardingFeatureTests {
         afterAYes.step = .source
         let yes = try #require(OnboardingFlow.progress(of: .source, on: afterAYes.path))
         #expect(yes.position == 12)
-        #expect(yes.count == 19)
+        #expect(yes.count == 20)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .source
         let no = try #require(OnboardingFlow.progress(of: .source, on: afterANo.path))
         #expect(no.position == 11)
-        #expect(no.count == 18)
+        #expect(no.count == 19)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.source))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.source))
@@ -5563,21 +5657,21 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// Every new reader is asked, and the bar counts the page: "Step 13 of 19" after a yes and a
-    /// reason, "Step 12 of 18" after a no. The Settings replay and a returning subscriber are asked
+    /// Every new reader is asked, and the bar counts the page: "Step 13 of 20" after a yes and a
+    /// reason, "Step 12 of 19" after a no. The Settings replay and a returning subscriber are asked
     /// nothing, so it is on neither of their paths.
     @Test("the placement page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func placementIsOnEveryNewReadersPath() throws {
         let afterAYes = Self.placementPage()
         let yes = try #require(OnboardingFlow.progress(of: .placement, on: afterAYes.path))
         #expect(yes.position == 13)
-        #expect(yes.count == 19)
+        #expect(yes.count == 20)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .placement
         let no = try #require(OnboardingFlow.progress(of: .placement, on: afterANo.path))
         #expect(no.position == 12)
-        #expect(no.count == 18)
+        #expect(no.count == 19)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.placement))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.placement))
@@ -5768,11 +5862,14 @@ struct OnboardingFeatureTests {
             // Any Health call fails the test.
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = StubNotificationsService(status: .notDetermined)
+            $0.locationService = StubLocationService()
             $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
+        await store.send(.continueTapped)
+        await store.receive(\.weatherLoaded)
         await store.send(.continueTapped)
         await store.receive(\.remindersLoaded)
         await store.finish()
@@ -5796,6 +5893,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: Self.walkTimePage(chosen: walkTime)) {
             OnboardingFeature()
         } withDependencies: {
+            $0.locationService = StubLocationService()
             // Today's steps are read on the way to the reminders page, for its picture; the week is
             // read later, on the way off it (`requestedWindows` stays empty).
             $0.healthKitService = health
@@ -5806,6 +5904,16 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = walkTime }
+            $0.isLoadingLocation = true
+        }
+        // Location is already allowed, so the weather page's Continue moves on with no prompt.
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .allowed
+            $0.step = .weather
+        }
+        await store.send(.continueTapped) {
+            $0.locationGranted = true
             $0.isLoadingNotifications = true
         }
         await store.receive(\.remindersLoaded) {
@@ -5824,6 +5932,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string(option.rawValue), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
         ])
     }
 
@@ -5838,6 +5947,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.varies))) {
             OnboardingFeature()
         } withDependencies: {
+            $0.locationService = StubLocationService()
             $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
             // No reminder to set, so nothing is asked about notifications: any call fails the test.
             $0.notificationsService = UnimplementedNotificationsService()
@@ -5848,6 +5958,16 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
+            $0.isLoadingLocation = true
+        }
+        // Location is already allowed, so the weather page's Continue moves on with no prompt.
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .allowed
+            $0.step = .weather
+        }
+        await store.send(.continueTapped) {
+            $0.locationGranted = true
             $0.planLoader = OnboardingFeature.PlanLoader(rows: [.health, .pace, .goal, .tank])
             $0.isLoadingPace = true
             $0.step = .building
@@ -5865,6 +5985,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
         ])
     }
 
@@ -5880,6 +6001,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.varies), connected: false)) {
             OnboardingFeature()
         } withDependencies: {
+            $0.locationService = StubLocationService()
             // Nothing is readable, so nothing is asked of Health: any call fails the test.
             $0.healthKitService = UnimplementedHealthKitService()
             $0.date.now = Self.fixedNow
@@ -5889,6 +6011,16 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
+            $0.isLoadingLocation = true
+        }
+        // Location is already allowed, so the weather page's Continue moves on with no prompt.
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .allowed
+            $0.step = .weather
+        }
+        await store.send(.continueTapped) {
+            $0.locationGranted = true
             $0.planLoader = OnboardingFeature.PlanLoader(rows: [.pace, .goal, .tank])
             $0.isLoadingPace = true
             $0.step = .building
@@ -5904,26 +6036,27 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
         ])
     }
 
-    /// The read after Continue - whether notifications are allowed, after a time - moves the tour
-    /// by itself when it lands, with the answer already kept. So until then the page holds still:
+    /// The read after Continue - whether location is allowed, for the weather page - moves the
+    /// tour by itself when it lands, with the answer already kept. So until then the page holds still:
     /// its Continue cannot start a second read, its rows and picker cannot change an answer the
     /// page is leaving with, and its back arrow cannot take the reader away from under the read.
-    /// None of it is reported. After "It changes day to day" there is no read to wait for: the
-    /// loader opens at once, and reads the week itself.
+    /// None of it is reported.
     @Test("while the page's read is out, its Continue, rows, picker and back arrow change nothing and report nothing")
     func walkTimeHoldsStillWhileReading() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = Self.walkTimePage(chosen: .suggested(.lunch))
         reseat(&initial.$profile) { $0.walkTime = .suggested(.lunch) }
-        initial.isLoadingNotifications = true
+        initial.isLoadingLocation = true
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
+            $0.locationService = UnimplementedLocationService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -5981,7 +6114,7 @@ struct OnboardingFeatureTests {
     /// the page it slides in over, and the reminders page and the loader the ones it slides away
     /// to; the plan page is where the tour goes after that.
     @Test("a row or a time arriving off the walk-time page changes nothing; not tracked",
-          arguments: [OnboardingFeature.Step.healthKit, .reminders, .building, .plan])
+          arguments: [OnboardingFeature.Step.healthKit, .weather, .reminders, .building, .plan])
     func walkTimeOffThePageIsIgnored(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = Self.walkTimePage(chosen: .suggested(.lunch))
@@ -6037,7 +6170,7 @@ struct OnboardingFeatureTests {
     }
 
     /// Every new reader is asked, whatever Health answered, and the bar counts the page: "Step 15
-    /// of 19" after a yes and a reason, "Step 14 of 18" after a no - one more on each once a time
+    /// of 20" after a yes and a reason, "Step 14 of 19" after a no - one more on each once a time
     /// is kept, for the reminders page it puts on the path (`remindersIsOnThePathAfterATime`).
     /// The Settings replay and a returning subscriber are asked nothing, so it is on neither of
     /// their paths: the replay's plan follows Health directly, and Health is a subscriber's last
@@ -6047,16 +6180,481 @@ struct OnboardingFeatureTests {
         let afterAYes = Self.walkTimePage()
         let yes = try #require(OnboardingFlow.progress(of: .walkTime, on: afterAYes.path))
         #expect(yes.position == 15)
-        #expect(yes.count == 19)
+        #expect(yes.count == 20)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .walkTime
         let no = try #require(OnboardingFlow.progress(of: .walkTime, on: afterANo.path))
         #expect(no.position == 14)
-        #expect(no.count == 18)
+        #expect(no.count == 19)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.walkTime))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.walkTime))
+    }
+
+    // MARK: - The weather page
+
+    /// The weather page as the walk-time page's Continue leaves it: every answer before it kept,
+    /// Health answered, a time kept - lunch moved to 13:00, which puts the reminders page after
+    /// it - and whether location is allowed read. Value-backed, answers and schedule both, so
+    /// what these tests write reaches no other test.
+    fileprivate static func weatherPage(
+        _ authorization: LocationAuthorization? = .notDetermined,
+        connected: Bool = true
+    ) -> OnboardingFeature.State {
+        let walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0)
+        var state = Self.walkTimePage(chosen: walkTime, connected: connected)
+        reseat(&state.$profile) { $0.walkTime = walkTime }
+        state.$reminderSchedule = Shared(value: [])
+        state.locationAuthorization = authorization
+        state.step = .weather
+        return state
+    }
+
+    /// The reminders page arriving after the weather page, with notifications never asked and
+    /// today's 2,340 steps read for its picture.
+    fileprivate static func arriveOnTheRemindersPage(_ store: TestStoreOf<OnboardingFeature>) async {
+        await store.receive(\.remindersLoaded) {
+            $0.isLoadingNotifications = false
+            $0.notificationAuthorization = .notDetermined
+            $0.todaySteps = 2_340
+            $0.step = .reminders
+        }
+    }
+
+    /// Never asked: Continue is the page's one control, and it presents the system prompt with
+    /// nothing in front of it. Allowed, the tour leads on - here to the reminders page, a time
+    /// being kept - and nothing about the location itself is reported, only that it was allowed.
+    @Test("never asked: Continue presents the location prompt, and allowed leads on to the reminders page; tracks prompted, resolved(true)")
+    func weatherPromptAllowedLeadsOn() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = StubLocationService(status: .notDetermined, answer: .allowed)
+        let store = TestStore(initialState: Self.weatherPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.notificationsService = StubNotificationsService(status: .notDetermined)
+            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.isRequestingLocation = true
+        }
+        await store.receive(\.locationAuthResponse.success) {
+            $0.isRequestingLocation = false
+            $0.locationGranted = true
+            $0.isLoadingNotifications = true
+        }
+        await Self.arriveOnTheRemindersPage(store)
+
+        await store.finish()
+        #expect(location.requests.value == 1)
+        #expect(store.state.makeResult().locationGranted == true)
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingLocationPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingLocationResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// Declined in the prompt - or restricted, which the reader may not be able to change - the
+    /// reader stays: the page now offers Pixfin's Settings page and Not now, since iOS will not
+    /// ask again. Nothing is decided yet, so the completion would carry no answer.
+    @Test("declined or restricted in the prompt: the reader stays on the page, now offering Settings and Not now; tracks prompted, resolved(false)",
+          arguments: [LocationAuthorization.denied, .restricted])
+    func weatherPromptDeclinedStays(answer: LocationAuthorization) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.weatherPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = StubLocationService(status: .notDetermined, answer: answer)
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.isRequestingLocation = true
+        }
+        await store.receive(\.locationAuthResponse.success) {
+            $0.isRequestingLocation = false
+            $0.locationAuthorization = answer
+        }
+
+        await store.finish()
+        #expect(store.state.step == .weather)
+        #expect(store.state.locationGranted == nil)
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingLocationPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingLocationResolved, properties: [.granted: .bool(false), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// Allowed before the page - a reinstall that kept the grant, or the Settings replay - so
+    /// there is nothing to ask: Continue presents nothing and leads on.
+    @Test("allowed before the page: Continue presents nothing and leads on; tracks continued")
+    func weatherAlreadyAllowedLeadsOn() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.weatherPage(.allowed)) {
+            OnboardingFeature()
+        } withDependencies: {
+            // Nothing is asked: any call fails the test.
+            $0.locationService = UnimplementedLocationService()
+            $0.notificationsService = StubNotificationsService(status: .notDetermined)
+            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.locationGranted = true
+            $0.isLoadingNotifications = true
+        }
+        await Self.arriveOnTheRemindersPage(store)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
+        ])
+    }
+
+    /// The page never arrives without knowing what it can offer: the walk-time page's Continue
+    /// reads whether location is allowed, and the tour moves when the read lands. Declined before
+    /// the page, it arrives offering Settings and Not now, and a stray Continue asks iOS for a
+    /// prompt it will not show again - so it asks nothing, moves nobody and reports nothing.
+    @Test("declined before the page: it arrives offering Settings, and a stray Continue asks nothing and reports nothing",
+          arguments: [LocationAuthorization.denied, .restricted])
+    func weatherDeclinedBeforeThePage(standing: LocationAuthorization) async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = StubLocationService(status: standing)
+        let walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0)
+        let store = TestStore(initialState: Self.walkTimePage(chosen: walkTime)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.walkTime = walkTime }
+            $0.isLoadingLocation = true
+        }
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = standing
+            $0.step = .weather
+        }
+        await store.send(.continueTapped)
+
+        await store.finish()
+        #expect(location.requests.value == 0)
+        #expect(store.state.step == .weather)
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("walk_time"), .answer: .string("lunch"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// A request that cannot be made at all - Location Services off for the whole device, where
+    /// iOS shows its own alert and reports nothing - never blocks the tour: it leads on with
+    /// location off, and the event carries a code so a failure never reads as a reader who said no.
+    @Test("a request that throws leads on with location off; tracks resolved(false) with the error's code",
+          arguments: [true, false])
+    func weatherRequestThrowsLeadsOn(servicesDisabled: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let error: any Error & Sendable = servicesDisabled
+            ? LocationServiceError.servicesDisabled as any Error & Sendable
+            : StubError.boom as any Error & Sendable
+        let store = TestStore(initialState: Self.weatherPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = StubLocationService(status: .notDetermined, requestError: error)
+            $0.notificationsService = StubNotificationsService(status: .notDetermined)
+            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.isRequestingLocation = true
+        }
+        await store.receive(\.locationAuthResponse.failure) {
+            $0.isRequestingLocation = false
+            $0.locationGranted = false
+            $0.isLoadingNotifications = true
+        }
+        await Self.arriveOnTheRemindersPage(store)
+
+        await store.finish()
+        let code = OnboardingFeature.locationFailureCode(for: error)
+        if servicesDisabled { #expect(code == "services_disabled") }
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingLocationPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingLocationResolved, properties: [
+                .granted: .bool(false), .errorCode: .string(code), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Open Settings, drawn once iOS has declined, opens Pixfin's page in iOS Settings and moves
+    /// nobody: the reader's return is what decides, re-read on the way back.
+    @Test("Open Settings opens Pixfin's page in iOS Settings and moves nobody; tracks settings_opened",
+          arguments: [LocationAuthorization.denied, .restricted])
+    func weatherOpenSettings(standing: LocationAuthorization) async {
+        let recorder = RecordingAnalyticsProvider()
+        let opened = LockIsolated<[URL]>([])
+        let store = TestStore(initialState: Self.weatherPage(standing)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = UnimplementedLocationService()
+            $0.openURL = OpenURLEffect { url in
+                opened.withValue { $0.append(url) }
+                return true
+            }
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.openLocationSettingsTapped)
+
+        await store.finish()
+        #expect(opened.value.count == 1)
+        #expect(store.state.step == .weather)
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingLocationSettingsOpened, properties: [.isReplay: .bool(false)])),
+        ])
+    }
+
+    /// Not now beside Open Settings is the way past, which keeps the page from being a lock: it
+    /// leads on with location off, and the completion says so.
+    @Test("Not now on the declined page leads on with location off; tracks skipped",
+          arguments: [LocationAuthorization.denied, .restricted])
+    func weatherNotNowLeadsOn(standing: LocationAuthorization) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.weatherPage(standing)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = UnimplementedLocationService()
+            $0.notificationsService = StubNotificationsService(status: .notDetermined)
+            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.skipTapped) {
+            $0.locationGranted = false
+            $0.isLoadingNotifications = true
+        }
+        await Self.arriveOnTheRemindersPage(store)
+
+        await store.finish()
+        #expect(store.state.makeResult().locationGranted == false)
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingLocationSkipped, properties: [.isReplay: .bool(false)])),
+        ])
+    }
+
+    /// Back in the foreground while the page offers Settings: whether location is allowed is read
+    /// again, after Health's probe. Turned on, the tour leads on; still off, the reader stays,
+    /// and Not now is still the way past. Neither is reported: the completion says what the
+    /// reader decided.
+    @Test("a return to the foreground re-reads location: turned on leads on, still off stays; not tracked",
+          arguments: [true, false])
+    func weatherForegroundReRead(turnedOn: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = StubLocationService(status: .denied)
+        let store = TestStore(initialState: Self.weatherPage(.denied)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.notificationsService = StubNotificationsService(status: .notDetermined)
+            // Readable, as the page found it: the probe changes nothing.
+            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        if turnedOn { location.status.setValue(.allowed) }
+        await store.send(.refreshPermissionStatus)
+        await store.receive(\.permissionStatusResolved)
+        if turnedOn {
+            await store.receive(\.locationStatusRefreshed) {
+                $0.locationGranted = true
+                $0.isLoadingNotifications = true
+            }
+            await Self.arriveOnTheRemindersPage(store)
+        } else {
+            await store.receive(\.locationStatusRefreshed)
+            #expect(store.state.step == .weather)
+        }
+
+        await store.finish()
+        #expect(location.requests.value == 0)
+        #expect(await recorder.commands == [])
+    }
+
+    /// The re-read is for a page offering Settings and nothing else: a return to the foreground
+    /// with the prompt still to show, or with the prompt up - which takes the app inactive and
+    /// back by itself - reads Health as every return does, and asks nothing about location.
+    @Test("a return to the foreground with the prompt still to show, or up, asks nothing about location",
+          arguments: [false, true])
+    func weatherForegroundIgnoredWhenNotDeclined(promptUp: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.weatherPage(promptUp ? .denied : .notDetermined)
+        initial.isRequestingLocation = promptUp
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = UnimplementedLocationService()
+            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshPermissionStatus)
+        await store.receive(\.permissionStatusResolved)
+
+        await store.finish()
+        #expect(store.state.step == .weather)
+        #expect(await recorder.commands == [])
+    }
+
+    /// In the Settings replay the weather page follows Health, and Health's answer is noted in
+    /// the update that lands on the weather page, so the Health page does not swap its buttons in
+    /// front of the reader before it slides away.
+    @Test("in the Settings replay, Health's answer leads on to the weather page, noted only as it arrives; tracks prompted, resolved")
+    func replayHealthAnswerLeadsToTheWeatherPage() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(showsCloseButton: true)
+        initial.step = .healthKit
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(result: .success(false))
+            $0.locationService = StubLocationService(status: .notDetermined)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.healthAuthResponse.success) {
+            $0.isLoadingLocation = true
+        }
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .notDetermined
+            $0.isRequestingPermission = false
+            $0.healthKitAccessBlocked = true
+            $0.step = .weather
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(true)])),
+            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(false), .isReplay: .bool(true)])),
+        ])
+    }
+
+    /// While the prompt is up, or the read onto the page is out, each leads on by itself: the
+    /// page's Continue cannot ask twice, and its back arrow cannot take the reader from under it.
+    @Test("while the prompt is up, Continue and the back arrow change nothing and report nothing")
+    func weatherHoldsStillWhileAsking() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.weatherPage()
+        initial.isRequestingLocation = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = UnimplementedLocationService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+        await store.send(.backTapped)
+
+        await store.finish()
+        #expect(store.state.step == .weather)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Only the declined state draws Open Settings and Not now, and the page has no Next, so each
+    /// arriving where the page does not draw it is stale: it asks nothing and moves nobody.
+    @Test("a Next, or a Not now or Open Settings the page does not draw, moves nothing and reports nothing",
+          arguments: [LocationAuthorization.notDetermined, .allowed])
+    func weatherIgnoresOtherControls(authorization: LocationAuthorization) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.weatherPage(authorization)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = UnimplementedLocationService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped)
+        await store.send(.skipTapped)
+        await store.send(.openLocationSettingsTapped)
+
+        await store.finish()
+        #expect(store.state.step == .weather)
+        #expect(store.state.locationGranted == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Each of the page's answers lands where it was asked, so one landing anywhere else is stale:
+    /// it moves nobody, decides nothing and reports nothing, and Open Settings opens nothing.
+    @Test("an answer or a control of the weather page arriving on another page moves nobody; not tracked",
+          arguments: [OnboardingFeature.Step.reminders, .building, .plan])
+    func weatherOffThePageIsIgnored(step: OnboardingFeature.Step) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.weatherPage(.denied)
+        initial.step = step
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.locationService = UnimplementedLocationService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.openLocationSettingsTapped)
+        await store.send(.locationAuthResponse(.success(.allowed)))
+        await store.send(.locationAuthResponse(.failure(StubError.boom)))
+        await store.send(.locationStatusRefreshed(.allowed))
+        await store.send(.weatherLoaded(.allowed)) {
+            $0.locationAuthorization = .allowed
+        }
+
+        await store.finish()
+        #expect(store.state.step == step)
+        #expect(store.state.locationGranted == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// The completion carries the weather page's answer, a Not now included, and never anything
+    /// read from a location: none is read.
+    @Test("the completion carries location_granted where the weather page was left")
+    func completionCarriesTheLocationAnswer() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .commit)
+        initial.$profile = Shared(value: OnboardingProfile())
+        initial.commitHold.isFull = true
+        initial.locationGranted = false
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped)
+        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false, locationGranted: false))
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(false), .locationGranted: .bool(false), .isReplay: .bool(false),
+            ])),
+        ])
     }
 
     // MARK: - The reminders page
@@ -6584,33 +7182,36 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// Back from the page is the walk-time page, with the time still chosen. Its Continue reads
-    /// notifications afresh - they can have changed meanwhile - and returns to the page, forgetting
-    /// a Settings visit the page sent the reader on earlier, since only a return to the page that
-    /// sent them may lead on.
-    @Test("back from the reminders page is the walk-time page, still answered, and its Continue reads notifications afresh and returns")
+    /// Back from the page is the weather page, location still allowed. Its Continue moves on with
+    /// no prompt and reads notifications afresh - they can have changed meanwhile - returning to
+    /// the page and forgetting a Settings visit the page sent the reader on earlier, since only a
+    /// return to the page that sent them may lead on.
+    @Test("back from the reminders page is the weather page, and its Continue reads notifications afresh and returns; tracks the weather page's continued")
     func remindersBackAndOnAgain() async {
         let recorder = RecordingAnalyticsProvider()
         let notifications = StubNotificationsService(status: .denied)
         var initial = Self.remindersPage(.denied)
         initial.awaitsNotificationSettings = true
+        initial.locationAuthorization = .allowed
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = notifications
+            // Allowed when the weather page was first reached, so nothing is asked again.
+            $0.locationService = UnimplementedLocationService()
             $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
             $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.backTapped) {
-            $0.step = .walkTime
+            $0.step = .weather
             $0.moveDirection = .back
         }
-        #expect(store.state.walkTime == OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0))
         // Turned on in Settings since the page read it.
         notifications.status.setValue(.authorized)
         await store.send(.continueTapped) {
+            $0.locationGranted = true
             $0.isLoadingNotifications = true
             $0.awaitsNotificationSettings = false
         }
@@ -6621,14 +7222,13 @@ struct OnboardingFeatureTests {
             $0.step = .reminders
             $0.moveDirection = .forward
         }
+        #expect(store.state.walkTime == OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0))
 
         await store.finish()
-        // The walk-time page's Continue reports its answer again, as it does every time it is
-        // tapped; the back arrow and the arrival report nothing of their own.
+        // The weather page's Continue reports itself; the back arrow and the arrival report
+        // nothing of their own.
         #expect(await recorder.commands == [
-            .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("walk_time"), .answer: .string("lunch"), .isReplay: .bool(false),
-            ])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
         ])
     }
 
@@ -6706,23 +7306,23 @@ struct OnboardingFeatureTests {
     }
 
     /// A reminder needs a time to be at, so the page joins the reader's path once the walk-time
-    /// page has kept one, and the bar counts it: "Step 16 of 20" after a yes and a reason, "Step 15
-    /// of 19" after a no. "It changes day to day" keeps none and takes the page off again; the
+    /// page has kept one, and the bar counts it: "Step 17 of 21" after a yes and a reason, "Step 16
+    /// of 20" after a no. "It changes day to day" keeps none and takes the page off again; the
     /// Settings replay and a returning subscriber are asked nothing, so it is on neither of their
     /// paths.
     @Test("the reminders page is on the path once a time is kept, after a yes and after a no, and the bar counts it; not after \"It changes day to day\", nor on the replay's or a subscriber's")
     func remindersIsOnThePathAfterATime() throws {
         let afterAYes = Self.remindersPage()
         let yes = try #require(OnboardingFlow.progress(of: .reminders, on: afterAYes.path))
-        #expect(yes.position == 16)
-        #expect(yes.count == 20)
+        #expect(yes.position == 17)
+        #expect(yes.count == 21)
 
         var afterANo = Self.differentPageAfterANo()
         reseat(&afterANo.$profile) { $0.walkTime = OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 30) }
         afterANo.step = .reminders
         let no = try #require(OnboardingFlow.progress(of: .reminders, on: afterANo.path))
-        #expect(no.position == 15)
-        #expect(no.count == 19)
+        #expect(no.position == 16)
+        #expect(no.count == 20)
 
         let varies = Self.remindersPage()
         reseat(&varies.$profile) { $0.walkTime = .suggested(.varies) }
@@ -6811,6 +7411,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.varies))) {
             OnboardingFeature()
         } withDependencies: {
+            $0.locationService = StubLocationService()
             $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
@@ -6822,6 +7423,16 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
+            $0.isLoadingLocation = true
+        }
+        // Location is already allowed, so the weather page's Continue moves on with no prompt.
+        await store.receive(\.weatherLoaded) {
+            $0.isLoadingLocation = false
+            $0.locationAuthorization = .allowed
+            $0.step = .weather
+        }
+        await store.send(.continueTapped) {
+            $0.locationGranted = true
             $0.planLoader = OnboardingFeature.PlanLoader(rows: rows)
             $0.isLoadingPace = true
             $0.step = .building
@@ -6877,6 +7488,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
         ])
     }
 
@@ -7144,24 +7756,25 @@ struct OnboardingFeatureTests {
     }
 
     /// Every new reader's plan is built, whatever they answered, so the loader is on every new
-    /// reader's path, between the last question and the plan, and the bar counts it - "Step 17 of
-    /// 20" after a time and a reminders page, "Step 16 of 19" after "It changes day to day". The
+    /// reader's path, between the last question and the plan, and the bar counts it - "Step 18 of
+    /// 21" after a time and a reminders page, "Step 17 of 20" after "It changes day to day". The
     /// Settings replay asks for nothing the loader builds from, and a returning subscriber gets no
     /// plan, so it is on neither of their paths.
     @Test("the loader is on every new reader's path, just before the plan, and the bar counts it; not on the replay's or a subscriber's")
     func buildingIsOnEveryNewReadersPath() throws {
         let afterATime = Self.remindersPage()
         let withReminders = try #require(OnboardingFlow.progress(of: .building, on: afterATime.path))
-        #expect(withReminders.position == 17)
-        #expect(withReminders.count == 20)
+        #expect(withReminders.position == 18)
+        #expect(withReminders.count == 21)
         #expect(OnboardingFlow.page(after: .reminders, on: afterATime.path) == .building)
         #expect(OnboardingFlow.page(after: .building, on: afterATime.path) == .plan)
 
         let afterVaries = Self.buildingPage()
         let withoutReminders = try #require(OnboardingFlow.progress(of: .building, on: afterVaries.path))
-        #expect(withoutReminders.position == 16)
-        #expect(withoutReminders.count == 19)
-        #expect(OnboardingFlow.page(after: .walkTime, on: afterVaries.path) == .building)
+        #expect(withoutReminders.position == 17)
+        #expect(withoutReminders.count == 20)
+        #expect(OnboardingFlow.page(after: .walkTime, on: afterVaries.path) == .weather)
+        #expect(OnboardingFlow.page(after: .weather, on: afterVaries.path) == .building)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.building))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.building))
@@ -7858,4 +8471,37 @@ private func reseat<Value>(_ shared: inout Shared<Value>, _ change: (inout Value
     var value = shared.wrappedValue
     change(&value)
     shared = Shared(value: value)
+}
+
+/// Location authorization for the weather page: what iOS says now (`status`, which a test can
+/// change between reads to stand for a trip to Settings), and what the system prompt answers -
+/// an answer, or a throw. Allowed by default, which moves a reader past the page with no prompt.
+private struct StubLocationService: LocationService {
+
+    let status: LockIsolated<LocationAuthorization>
+    /// What the system prompt answers.
+    let answer: LocationAuthorization
+    /// Takes precedence over `answer` when set, so a test can make the request throw - the
+    /// second channel the notifications stub has, for the same reason.
+    let requestError: (any Error & Sendable)?
+    let requests = LockIsolated(0)
+
+    init(
+        status: LocationAuthorization = .allowed,
+        answer: LocationAuthorization = .allowed,
+        requestError: (any Error & Sendable)? = nil
+    ) {
+        self.status = LockIsolated(status)
+        self.answer = answer
+        self.requestError = requestError
+    }
+
+    func authorizationStatus() async -> LocationAuthorization { status.value }
+
+    func requestWhenInUseAuthorization() async throws -> LocationAuthorization {
+        requests.withValue { $0 += 1 }
+        if let requestError { throw requestError }
+        status.setValue(answer)
+        return answer
+    }
 }
