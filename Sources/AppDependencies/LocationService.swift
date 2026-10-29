@@ -29,14 +29,26 @@ public enum LocationServiceError: Error, Equatable, Sendable {
     /// Location Services are off for the whole device, so iOS shows its own "turn on
     /// Location Services" alert in place of Pixfin's prompt and never reports an answer.
     case servicesDisabled
+    case notAuthorized
+    case unavailable
 }
 
-/// Asks for, and reads, When In Use location authorization. Nothing else: no location is
-/// read here, no background location, never Always. The forecast that will use the
-/// location is a later feature; today the onboarding weather page is the only caller.
+/// Authorization and a single approximate fix for the phone's forecast. Never background
+/// location, continuous updates or an Always request.
+public struct ApproximateLocation: Equatable, Sendable {
+    public var latitude: Double
+    public var longitude: Double
+    public init(latitude: Double, longitude: Double) {
+        self.latitude = latitude
+        self.longitude = longitude
+    }
+}
+
 public protocol LocationService: Sendable {
     /// What iOS says now. Never presents anything.
     func authorizationStatus() async -> LocationAuthorization
+    /// Reads once, only after authorization. Never presents a permission prompt.
+    func approximateLocation() async throws -> ApproximateLocation
     /// Presents the system When In Use prompt when the answer is still `.notDetermined`, and
     /// returns what the reader chose. Already decided, it presents nothing and returns the
     /// standing answer. Throws when the prompt cannot be shown at all.
@@ -51,7 +63,21 @@ public struct LocationServiceImpl: LocationService {
 
     @MainActor
     public func authorizationStatus() async -> LocationAuthorization {
-        LocationAuthorization(CLLocationManager().authorizationStatus)
+        guard CLLocationManager.locationServicesEnabled() else { return .denied }
+        return LocationAuthorization(CLLocationManager().authorizationStatus)
+    }
+
+    @MainActor
+    public func approximateLocation() async throws -> ApproximateLocation {
+        guard CLLocationManager.locationServicesEnabled() else { throw LocationServiceError.servicesDisabled }
+        guard await authorizationStatus() == .allowed else { throw LocationServiceError.notAuthorized }
+        let request = ApproximateLocationRequest()
+        return try await withTaskCancellationHandler {
+            try Task.checkCancellation()
+            return try await withCheckedThrowingContinuation { request.start($0) }
+        } onCancel: {
+            Task { @MainActor in request.cancel() }
+        }
     }
 
     @MainActor
@@ -119,6 +145,66 @@ private final class LocationAuthorizationRequest: NSObject, CLLocationManagerDel
     }
 }
 
+@MainActor
+private final class ApproximateLocationRequest: NSObject, @preconcurrency CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private var continuation: CheckedContinuation<ApproximateLocation, Error>?
+    private var timeout: Task<Void, Never>?
+    private var selfRetain: ApproximateLocationRequest?
+    private var cancelled = false
+
+    func start(_ continuation: CheckedContinuation<ApproximateLocation, Error>) {
+        guard !cancelled else { continuation.resume(throwing: CancellationError()); return }
+        guard CLLocationManager.locationServicesEnabled(),
+              LocationAuthorization(manager.authorizationStatus) == .allowed else {
+            continuation.resume(throwing: LocationServiceError.notAuthorized)
+            return
+        }
+        self.continuation = continuation
+        selfRetain = self
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyKilometer
+        timeout = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(15)) } catch { return }
+            self?.finish(.failure(LocationServiceError.unavailable))
+        }
+        manager.requestLocation()
+    }
+
+    func cancel() {
+        cancelled = true
+        finish(.failure(CancellationError()))
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let fix = locations.last(where: { $0.horizontalAccuracy >= 0 && abs($0.timestamp.timeIntervalSinceNow) < 300 }) else {
+            finish(.failure(LocationServiceError.unavailable))
+            return
+        }
+        finish(.success(.init(latitude: fix.coordinate.latitude, longitude: fix.coordinate.longitude)))
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        finish(.failure(error))
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if LocationAuthorization(manager.authorizationStatus) != .allowed {
+            finish(.failure(LocationServiceError.notAuthorized))
+        }
+    }
+
+    private func finish(_ result: Result<ApproximateLocation, Error>) {
+        guard let continuation else { return }
+        self.continuation = nil
+        timeout?.cancel()
+        timeout = nil
+        manager.delegate = nil
+        continuation.resume(with: result)
+        selfRetain = nil
+    }
+}
+
 // MARK: - Mock
 
 #if DEBUG
@@ -140,7 +226,13 @@ public final class MockLocationService: LocationService, @unchecked Sendable {
 
     public func authorizationStatus() async -> LocationAuthorization {
         if denies { return .denied }
+        if UserDefaults.standard.string(forKey: "uitest-weather-condition") != nil { return .allowed }
         return lock.withLock { granted } ? .allowed : .notDetermined
+    }
+
+    public func approximateLocation() async throws -> ApproximateLocation {
+        guard await authorizationStatus() == .allowed else { throw LocationServiceError.notAuthorized }
+        return .init(latitude: 54.69, longitude: 25.28)
     }
 
     public func requestWhenInUseAuthorization() async throws -> LocationAuthorization {

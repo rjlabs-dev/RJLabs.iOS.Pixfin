@@ -224,9 +224,21 @@ public struct TankFeature {
         /// status change; the tank only reads it.
         @Shared public var subscriptionEnding: SubscriptionEnding?
 
-        /// Latest reduce-motion env value observed by the view. Pushed down
-        /// into the simulation reducer's swim-param math so the SpriteKit
-        /// scene clamps to ambient drift when the user has Reduce Motion on.
+        /// Device-local weather and chrome, never stored or mirrored.
+        public var locationAuthorization: LocationAuthorization = .notDetermined
+        public var forecast: TankForecast?
+        public var weatherRequestID: Int?
+        public var weatherRequestSequence = 0
+        public var showsForecast = false
+        public var isSharingForecastTank = false
+        public var externallyCovered = false
+
+        /// One layout rule for the view, analytics and tests. Completed tanks keep their layout.
+        public var showsSky: Bool {
+            phase == .active && locationAuthorization == .allowed && forecast != nil
+        }
+
+        /// The accessibility environment, also forwarded to the creature simulation.
         public var reduceMotion: Bool
 
         /// Whether Pixfin can read steps from Health, pushed down from
@@ -752,7 +764,7 @@ public struct TankFeature {
         /// presents, nor the creature's detail sheet. The cheer waits for this: a loop
         /// played behind a sheet is a loop nobody saw.
         var isTankUncovered: Bool {
-            walkReminders == nil
+            !externallyCovered && !showsForecast && !isSharingForecastTank && walkReminders == nil
                 && paywall == nil
                 && resubscribeOffer == nil
                 && morphOffer == nil
@@ -800,6 +812,13 @@ public struct TankFeature {
 
         // Lifecycle
         case onLoad
+        case refreshWeather
+        case weatherAuthorizationResolved(LocationAuthorization, requestID: Int)
+        case forecastLoaded(Result<TankForecast, Error>, requestID: Int)
+        case forecastTapped
+        case forecastClosed
+        case forecastTankShareFinished
+        case externalPresentationChanged(Bool)
         /// The completed-tank scene became visible (initial completion, tab
         /// return, pop-back from the celebration screen, or relaunch onto a
         /// completed tank). Replays the in-scene bloom so the moment lands
@@ -982,6 +1001,8 @@ public struct TankFeature {
 
     // MARK: Dependencies
 
+    @Dependency(\.locationService)       var locationService
+    @Dependency(\.weatherService)        var weatherService
     @Dependency(\.healthKitService)      var healthKitService
     @Dependency(\.reviewPromptService)   var reviewPromptService
     @Dependency(\.hapticsService)        var hapticsService
@@ -1142,7 +1163,13 @@ public struct TankFeature {
 extension TankFeature {
 
     private func core(state: inout State, action: Action) -> Effect<Action> {
+        if let effect = weatherAction(state: &state, action: action) { return effect }
         switch action {
+
+        case .refreshWeather, .weatherAuthorizationResolved, .forecastLoaded,
+             .forecastTapped, .forecastClosed, .forecastTankShareFinished,
+             .externalPresentationChanged:
+            return .none
 
         case .binding:
             return .none
@@ -1163,7 +1190,8 @@ extension TankFeature {
                 // answer's own arrival does the reading.
                 return .merge(
                     .send(.progression(.start)),
-                    readDailyWalk(state: state)
+                    readDailyWalk(state: state),
+                    refreshWeather(state: &state)
                 )
             }
             return .none
@@ -1308,8 +1336,11 @@ extension TankFeature {
             state.tankReportAlreadyMade = true
             return .none
 
-        case .screenReappeared, .tabReappeared:
+        case .screenReappeared:
             return .none
+
+        case .tabReappeared:
+            return refreshWeather(state: &state)
 
         // MARK: WalkReminders sheet
 
@@ -1406,7 +1437,7 @@ extension TankFeature {
             state.chromeNow = now
             // A new day is a new walk: today's steps start again from nothing, and the goal
             // is read again from the week that now ends yesterday.
-            return .merge(dayTick(state: state), readDailyWalk(state: state))
+            return .merge(dayTick(state: state), readDailyWalk(state: state), refreshWeather(state: &state))
 
         case .ambientAudioReevaluate:
             return updateAmbientAudio(state: &state)
@@ -1493,7 +1524,7 @@ extension TankFeature {
             // looking at - except for the seconds a catch-up is still carrying
             // the bar there, where the card reports the walk the bar is on its
             // way to rather than the frame it has reached.
-            guard let tank = state.currentTank, !tank.isCompleted else { return .none }
+            guard let tank = state.currentTank, !tank.isCompleted, !state.isSharingForecastTank else { return .none }
             // Credited, because the card reports the bar and the bar cannot read
             // past full. A raw delta here would post a number the user cannot
             // find on their own screen.
@@ -1510,7 +1541,9 @@ extension TankFeature {
                 theme: tank.companionSpecies.theme,
                 progress: stepBudget > 0 ? Double(stepDelta) / Double(stepBudget) : 0
             )
-            return .run { [healthKitService, sharingService, now, scene] _ in
+            let tracksPresentation = state.showsSky
+            state.isSharingForecastTank = tracksPresentation
+            return .run { [healthKitService, sharingService, now, scene] send in
                 // Today's steps is the one value the reducer doesn't already
                 // hold (the tank tracks steps since it started, not since
                 // midnight). A denied or failing read yields nil, and the card
@@ -1533,6 +1566,7 @@ extension TankFeature {
                     scene: scene,
                     variantID: tank.variantID
                 )))
+                if tracksPresentation { await send(.forecastTankShareFinished) }
             }
 
         // MARK: Morph offer
@@ -2455,6 +2489,7 @@ extension TankFeature {
     /// two can never describe the same screen differently.
     static func tankViewedProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
         var properties = state.creatureContext
+        properties[.hasSky] = .bool(state.showsSky)
         properties[.soundEnabled] = .bool(state.soundEnabled)
         properties[.isPremium] = .bool(state.entitlement.isPremium)
         if state.phase == .active {
@@ -2526,6 +2561,12 @@ extension TankFeature {
 
     static func mapAnalytics(state: State, action: Action) -> [AnalyticsCommand] {
         switch action {
+        case .forecastTapped:
+            guard state.showsSky, !state.showsForecast else { return [] }
+            return [.track(.init(id: .tankForecastOpened, properties: state.creatureContext))]
+
+        case .remindersPillTapped, .soundToggled, .shareProgressTapped:
+            return Self.pillAnalytics(state: state, action: action)
 
         // Counted per appearance of the banner, from the view: a tab switch back, a relaunch,
         // the banner arriving on a screen already open. A background relaunch builds the view
@@ -2789,23 +2830,6 @@ extension TankFeature {
             guard let paywall = state.paywall else { return [] }
             return [PaywallFeature.dismissedCommand(state: paywall)]
 
-        case .remindersPillTapped:
-            // The count the pill was showing when it was tapped. Without it the event
-            // says the door was opened and nothing about who opened it, and the whole
-            // question behind this pill is whether it reaches the users who have NO
-            // reminders set - the ones the buried entry never converted. `enabled_count`
-            // rather than the total, because that is the number on the pill.
-            return [.track(.init(
-                id: .tankPillRemindersTapped,
-                properties: [.enabledCount: .int(state.enabledReminderCount)]
-            ))]
-
-        // The reminders sheet's outcome on the gesture path, for the same reason and by
-        // the same route as the paywall above: the child's `.closeTapped` covers its close
-        // button, but a swipe-down is absorbed by the `.ifLet` in this body and never
-        // reaches that reducer, so this is the only place that route is counted.
-        // `.analytics` is the outermost element here, so the sheet is still seated in
-        // pre-base state and the schedule reads as the one the user left on.
         case .walkReminders(.dismiss):
             guard let reminders = state.walkReminders else { return [] }
             return [WalkRemindersFeature.dismissedCommand(state: reminders)]
@@ -2961,30 +2985,6 @@ extension TankFeature {
                 )
             ))]
 
-        case .soundToggled:
-            // `enabled` is the state the tap RESULTS in, so it's the negation of
-            // what's read here: this closure runs ahead of the reducer that
-            // flips the flag, so `state.soundEnabled` is still the old value.
-            return [.track(.init(
-                id: .tankSoundToggled,
-                properties: [.enabled: .bool(!state.soundEnabled)]
-            ))]
-
-        // Tracked on the delegate rather than on `.newTankConfirmed`, which is
-        // where it used to live. This closure runs BEFORE the reducer, so on
-        // `.newTankConfirmed` the tank does not exist yet — and the id can't be
-        // borrowed from the `uuid` dependency either, because drawing one here
-        // would consume the very value `beginNewTank` is about to take. The
-        // delegate is emitted immediately after creation and re-enters the
-        // reducer chain, so by the time it is observed the tank is real and
-        // every property reads off it.
-        //
-        // The same delegate carries the view event, for the same reason and to the same
-        // schedule: the new-tank flow collapses onto the tank, so `$screen` announces
-        // `tank` - which the navigation stack does on the confirm, since a screen event
-        // has no payload and cannot read the wrong tank. The `tank_viewed` that pairs with
-        // it can't be emitted there, because at that moment the new tank does not exist
-        // and it would describe the previous creature or none at all.
         case .delegate(.tankStarted):
             guard let tank = state.currentTank else { return [] }
             var createdProperties: [AnalyticsParameterId: AnalyticsValue] = [
@@ -3088,30 +3088,38 @@ extension TankFeature {
                 ]
             ))]
 
+        default:
+            return []
+        }
+    }
+
+    private static func pillAnalytics(state: State, action: Action) -> [AnalyticsCommand] {
+        switch action {
+        case .remindersPillTapped:
+            return [.track(.init(
+                id: .tankPillRemindersTapped,
+                properties: [.enabledCount: .int(state.enabledReminderCount)]
+            ))]
+
+        case .soundToggled:
+            return [.track(.init(
+                id: .tankSoundToggled,
+                properties: [.enabled: .bool(!state.soundEnabled)]
+            ))]
+
         case .shareProgressTapped:
             guard let tank = state.currentTank, !tank.isCompleted else { return [] }
-            // `mapAnalytics` is static, so it can't see the reducer's instance
-            // `@Dependency(\.date.now)`. Resolving it locally reads the same
-            // overridden clock a test installs via `withDependencies`, so the
-            // day number stays deterministic.
             @Dependency(\.date.now) var now
-            // Day number rides along so the share loop can be read as a curve:
-            // which day of a tank people actually post from.
-            //
-            // The rest is `creatureContext` - the same creature, stage and
-            // scene the card DRAWS, reported the same way the tank view event
-            // reports them, so "what gets posted" and "what gets looked at" are
-            // comparable rather than two differently-shaped payloads.
             var properties = state.creatureContext
             properties[.theme] = .string(tank.companionSpecies.theme.analyticsName)
             properties[.tankOrdinal] = .int(tank.tankOrdinal)
             properties[.dayNumber] = .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now))
             return [.track(.init(id: .tankProgressShareTapped, properties: properties))]
 
-        default:
-            return []
+        default: return []
         }
     }
+
 
     /// Sleeps to the next local midnight and reports it, or cancels when there is
     /// nothing on screen to report it to.
@@ -3164,7 +3172,9 @@ extension TankFeature {
         return calendar.startOfDay(for: tomorrow).addingTimeInterval(1)
     }
 
-    private enum CancelID: Hashable {
+    enum CancelID: Hashable {
+        case weather
+
         /// The long-running thunder scheduler. Cancelled the moment
         /// `State.isThunderAudible` goes false - backgrounding, a tab switch,
         /// the sound toggle, Reduce Motion, or the tank completing - so a
@@ -3436,6 +3446,7 @@ public struct TankView: View {
     /// down to the simulation reducer via `.reduceMotionChanged(...)`. The
     /// simulation's swim-param math reads it through Tank's pushSimulationInputs.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.pixfinTankExternallyCovered) private var externallyCovered
 
     /// Foreground/background observed at the Tank level so the ambient loops
     /// stop when the app backgrounds and resume when it returns.
@@ -3516,6 +3527,11 @@ public struct TankView: View {
         // tab shows the flow's theme step instead, and that draws its own water.
         .background(.background)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $store.showsForecast, onDismiss: { store.send(.forecastClosed) }) {
+            if let forecast = store.forecast {
+                TankForecastSheet(forecast: forecast) { store.send(.forecastClosed) }
+            }
+        }
         .sheet(item: $store.scope(\.walkReminders, action: \.walkReminders)) { childStore in
             WalkRemindersView(store: childStore)
         }
@@ -3545,6 +3561,9 @@ public struct TankView: View {
                     openURL(url)
                 }
             }
+        }
+        .onChange(of: externallyCovered, initial: true) { _, value in
+            store.send(.externalPresentationChanged(value))
         }
         .onChange(of: reduceMotion, initial: true) { _, new in
             store.send(.reduceMotionChanged(new))
@@ -3591,25 +3610,52 @@ private struct TankSceneLayer: View {
     let store: StoreOf<TankFeature>
 
     var body: some View {
-        ZStack {
-            // No progress: the keyframe already carries the journey's point, and
-            // the particles are the same standard at every step of it.
-            TankBackgroundView(
-                keyframe: store.simulation.activeKeyframe,
-                reduceMotion: store.simulation.reduceMotion
-            )
-            CreatureSimulationView(
-                store: store.scope(\.simulation, action: \.simulation)
-            )
+        GeometryReader { geometry in
+            let inset: CGFloat = store.showsSky ? WeatherSkyView.height - 6 : 0
+            ZStack(alignment: .top) {
+                if store.showsSky, let forecast = store.forecast {
+                    WeatherSkyView(forecast: forecast, reduceMotion: store.reduceMotion,
+                                   isActive: store.canAnimateScene)
+                        .frame(height: WeatherSkyView.height + 4)
+                }
+                ZStack {
+                    TankBackgroundView(
+                        keyframe: store.simulation.activeKeyframe,
+                        reduceMotion: store.simulation.reduceMotion
+                    )
+                    if store.showsSky, let forecast = store.forecast,
+                       forecast.condition == .clear || forecast.condition == .partlyCloudy {
+                        WeatherSunRays()
+                    }
+                    CreatureSimulationView(
+                        store: store.scope(\.simulation, action: \.simulation)
+                    )
+                }
+                .frame(width: geometry.size.width, height: max(0, geometry.size.height - inset))
+                .clipShape(WeatherWaterline(enabled: store.showsSky))
+                .overlay(alignment: .top) {
+                    if store.showsSky {
+                        Canvas { context, size in
+                            var edge = Path()
+                            for step in 0...100 {
+                                let fraction = CGFloat(step) / 100
+                                let point = CGPoint(x: fraction * size.width, y: 5 + sin(fraction * .pi * 8) * 3)
+                                if step == 0 { edge.move(to: point) } else { edge.addLine(to: point) }
+                            }
+                            context.stroke(edge, with: .color(.white.opacity(0.65)), lineWidth: 2)
+                        }
+                        .frame(height: 10)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                    }
+                }
+                .offset(y: inset)
+            }
         }
-        // Greedy and full-bleed so this layer occupies exactly the rect the
-        // scene slot occupies inside the phase content. That slot is what the
-        // active screen measures for its band offset, and the offset decides
-        // where the creature rests, so the two rects have to agree - state it
-        // explicitly rather than relying on the children happening to be greedy.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
     }
+
 }
 
 /// Stands in for the tank scene inside the phase content, now that the real
@@ -3755,7 +3801,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // static placeholder.
             scene
                 .ignoresSafeArea()
-            floatingChrome
+            if store.showsSky {
+                skyChrome
+            } else {
+                floatingChrome
+            }
         }
         .modifier(CanvasFill(fixedHeight: minContentHeight))
     }
@@ -3796,13 +3846,64 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// re-fires and corrects as each edge settles.
     private func pushCreatureBand() {
         guard pillsBottomY > 0, barsTopY > pillsBottomY else { return }
-        store.send(.simulation(.bandCenterChanged((pillsBottomY + barsTopY) / 2)))
+        if store.showsSky {
+            store.send(.simulation(.waterBandChanged(top: pillsBottomY + 12, bottom: barsTopY - 12)))
+        } else {
+            store.send(.simulation(.bandCenterChanged((pillsBottomY + barsTopY) / 2)))
+        }
     }
 
     /// The floating chrome respects the safe area so nothing collides with the
     /// status bar or the tab bar; the scene behind it does not. A greedy
     /// `Spacer` pins the top row to the top and the control cluster to the
     /// bottom, leaving the water visible between them.
+    private var skyChrome: some View {
+        GeometryReader { geometry in
+            VStack(spacing: 12) {
+                if let forecast = store.forecast {
+                    WeatherReadout(forecast: forecast) { store.send(.forecastTapped) }
+                        .padding(.leading, 100)
+                        .padding(.bottom, 12)
+                        .frame(height: max(0, WeatherSkyView.height - geometry.safeAreaInsets.top - 8), alignment: .bottomTrailing)
+                        .offset(y: -8)
+                }
+                VStack(spacing: 12) {
+                    HStack {
+                        Spacer(minLength: 0)
+                        ViewThatFits(in: .horizontal) {
+                            quickStatPills(.singleRow)
+                            quickStatPills(.twoRows)
+                        }
+                        .sceneOverlayBackdrop(journeyID: tank.journeyID)
+                    }
+                    resubscribeBanner
+                }
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.frame(in: .global).maxY
+                } action: { pillsBottomY = $0; pushCreatureBand() }
+                Spacer(minLength: 8)
+                VStack(spacing: 24) {
+                    HStack(alignment: .center, spacing: 16) {
+                        textColumn
+                        if store.showsMorphButton {
+                            MorphButton(species: tank.companionSpecies, variantID: tank.variantID) {
+                                store.send(.morphButtonTapped)
+                            }
+                        }
+                    }
+                    .sceneOverlayBackdrop(journeyID: tank.journeyID)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.frame(in: .global).minY
+                    } action: { barsTopY = $0; pushCreatureBand() }
+                    bars
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 30)
+        }
+    }
+
     private var floatingChrome: some View {
         VStack(spacing: 12) {
             VStack(spacing: 12) {

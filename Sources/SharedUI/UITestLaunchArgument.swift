@@ -297,6 +297,11 @@ public enum UITestLaunchArgument: String {
 /// The screenshot captures use it where a flag can't say enough: which watch page the watch deck
 /// mounts, which screenshot's water to draw, which onboarding page to open on.
 public enum UITestLaunchValue: String {
+    /// clear, partlyCloudy, cloudy, rain, snow, thunderstorm, fog, or failed.
+    case weatherCondition = "uitest-weather-condition"
+    /// day, dusk or night, held still for weather captures.
+    case weatherTime = "uitest-weather-time"
+
 
     /// Ordinal for `seedNearCompleteTank`, so completion tests can exercise the
     /// first and every-third paywall cadence with the real progression budgets.

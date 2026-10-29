@@ -410,6 +410,14 @@ final class TankScene: SKScene {
             reduceMotion: state.reduceMotion
         )
         applyCreature(state, owner: owner, delta: delta)
+        if let band = state.waterBand {
+            let halfHeight = creatureNode.frame.height / 2
+            let lower = state.sceneMidY - band.upperBound + halfHeight
+            let upper = state.sceneMidY - band.lowerBound - halfHeight
+            creatureNode.position.y = lower <= upper
+                ? min(upper, max(lower, creatureNode.position.y))
+                : state.sceneMidY - (band.lowerBound + band.upperBound) / 2
+        }
         #if DEBUG
         reportPosedCreatureFrame()
         #endif

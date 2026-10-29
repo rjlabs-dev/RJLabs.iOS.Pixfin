@@ -74,6 +74,11 @@ public struct UnimplementedCloudSyncService: CloudSyncService {
 
 public struct UnimplementedLocationService: LocationService {
     public init() {}
+    public func approximateLocation() async throws -> ApproximateLocation {
+        Issue.record("LocationService.approximateLocation should not be called in this test")
+        throw LocationServiceError.unavailable
+    }
+
     /// Answers `.denied`, the answer whose caller does least afterwards: a stub that has
     /// been called has already failed the test.
     public func authorizationStatus() async -> LocationAuthorization {

@@ -76,7 +76,8 @@ class PixfinUITestCase: XCTestCase {
                 denyPermissions: Bool = false,
                 notificationsNotDetermined: Bool = false,
                 healthRequestFails: Bool = false,
-                screenshotProgress: Bool = false) -> XCUIApplication {
+                screenshotProgress: Bool = false,
+                weatherCondition: String? = nil, weatherTime: String = "day") -> XCUIApplication {
         // Always on: marks the run so the app resets every persisted @Shared slice to its default
         // before applying the seeds below — no e2e test depends on a prior run's state.
         var arguments: [String] = UITestLaunchArgument.uiTestRun.launchArguments
@@ -84,6 +85,10 @@ class PixfinUITestCase: XCTestCase {
         // onboarding via the wiped UITest appStorage suite (which defaults `hasSeenOnboarding` to
         // `false`) plus the launch reset. The old `-hasSeenOnboarding NO` argument-domain override
         // is gone — appStorage is now an isolated suite, not `.standard`, so it wouldn't reach it.
+        if let weatherCondition {
+            arguments += UITestLaunchValue.weatherCondition.launchArguments(weatherCondition)
+            arguments += UITestLaunchValue.weatherTime.launchArguments(weatherTime)
+        }
         if onboardingSeen == true {
             arguments += UITestLaunchArgument.completeOnboarding.launchArguments
         }

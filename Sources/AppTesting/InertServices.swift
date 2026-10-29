@@ -39,6 +39,10 @@ public struct InertHealthKitService: HealthKitService {
 
 public struct InertLocationService: LocationService {
     public init() {}
+    public func approximateLocation() async throws -> ApproximateLocation {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<ApproximateLocation, Error>) in }
+    }
+
     public func authorizationStatus() async -> LocationAuthorization {
         await withCheckedContinuation { (_: CheckedContinuation<LocationAuthorization, Never>) in }
     }

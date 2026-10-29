@@ -414,6 +414,11 @@ public enum AccessibilityID {
     /// With no tank the tab shows the new-tank flow's theme step instead, which
     /// is `CreateTank.themeRoot`; these cover the tank itself.
     public enum Tank {
+        public static let weatherReadout = "tank.weather.readout"
+        public static let forecastSheet = "tank.weather.forecast"
+        public static let forecastClose = "tank.weather.close"
+        public static let weatherAttribution = "tank.weather.attribution"
+
         /// The active tank's day line ("Day 4 · Sub-adult"), which doubles as its root anchor:
         /// assert it visible to confirm a tank is shown.
         public static let root = "tank.active"
@@ -713,6 +718,8 @@ public enum AccessibilityID {
     /// `SettingsFeature` — the Settings tab. Each row is a `Button`; sheets/pushes fan out from
     /// them. Rows are tagged so a suite can drive each without matching localized titles.
     public enum Settings {
+        public static let locationRow = "settings.location-row"
+
         /// Root anchor (on the list `ScrollView`); assert visible to confirm the Settings tab.
         public static let root = "settings"
         /// The Widgets section at the top of the screen: "How to add" beside its header, and

@@ -770,6 +770,7 @@ struct TankFeatureTests {
                     .journeyId:          .string(BundledJourneyRepository.JourneyID.freshwaterDrift),
                     .creatureStage:      .string("juvenile"),
                     .creatureStageIndex: .int(2),
+                    .hasSky:             .bool(false),
                     .soundEnabled:       .bool(false),
                     .isPremium:          .bool(false),
                     .stepsSegment:       .int(2),
@@ -885,6 +886,7 @@ struct TankFeatureTests {
             .track(.init(
                 id: .tankViewed,
                 properties: [
+                    .hasSky:             .bool(false),
                     .soundEnabled: .bool(false),
                     // Carried with no tank at all, exactly like sound and unlike
                     // the bar segments: an entitlement always has a value, and it
@@ -1004,6 +1006,7 @@ struct TankFeatureTests {
                     .journeyId:          .string(""),
                     .creatureStage:      .string("hatchling"),
                     .creatureStageIndex: .int(0),
+                    .hasSky:             .bool(false),
                     .soundEnabled:       .bool(false),
                     .isPremium:          .bool(false),
                     .stepsSegment:       .int(0),
@@ -4634,6 +4637,8 @@ extension TankFeatureTests {
         } withDependencies: {
             if let date { $0.date = date } else { $0.date.now = now }
             $0.uuid = uuid
+            $0.locationService      = DeniedLocationService()
+            $0.weatherService       = UnimplementedWeatherService()
             $0.healthKitService     = healthKitService
             $0.notificationsService = notificationsService
             $0.reviewPromptService  = reviewPromptService

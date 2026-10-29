@@ -9,6 +9,7 @@ import Progression
 import SnapshotTesting
 import Sharing
 import SwiftUI
+import TankBackground
 import Testing
 import UIKit
 
@@ -17,6 +18,59 @@ import UIKit
 @MainActor
 @Suite(.serialized, .snapshots(record: .missing))
 struct TankFeatureSnapshotTests {
+
+    @Test(arguments: SkyCondition.allCases, TankForecast.Daylight.allCases)
+    func snapshotWeatherSky(condition: SkyCondition, daylight: TankForecast.Daylight) {
+        for theme in Theme.allCases {
+            for device in DeviceConfig.allCases {
+                let height: CGFloat = device == .iPad ? 1366 : 844
+                let tank = Self.activeTank()
+                let forecast = MockWeatherService.forecast(condition: condition, daylight: daylight, now: Self.fixedNow)
+                let store = Self.store(currentTank: tank, reduceMotion: true,
+                                       morphOffers: Self.goldfishMorphs, forecast: forecast)
+                let view = ActiveTankScreenContent(store: store, tank: tank, now: Self.fixedNow,
+                                                  minContentHeight: height) {
+                    GeometryReader { geometry in
+                        ZStack(alignment: .top) {
+                            WeatherSkyView(forecast: forecast, reduceMotion: true, isActive: false)
+                                .frame(height: WeatherSkyView.height + 4)
+                            TankBackgroundView(journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
+                                               reduceMotion: true)
+                                .overlay {
+                                    if condition == .clear || condition == .partlyCloudy { WeatherSunRays() }
+                                }
+                                .frame(height: geometry.size.height - WeatherSkyView.height + 6)
+                                .clipShape(WeatherWaterline())
+                                .offset(y: WeatherSkyView.height - 6)
+                        }
+                    }
+                }
+                .frame(width: device.width)
+                .preferredColorScheme(theme.colorScheme)
+                .environment(\.colorScheme, theme.colorScheme)
+                .snapshotGlassDisabled()
+                .snapshotTankParticlesDisabled()
+                assertSnapshot(of: view,
+                    as: .image(layout: .fixed(width: device.width, height: height),
+                               traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)),
+                    named: "sky-\(condition.rawValue)-\(daylight.rawValue)-\(theme.label)-\(device.label)")
+            }
+        }
+    }
+
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotForecast(language: SnapshotLanguage) {
+        let forecast = MockWeatherService.forecast(condition: .rain, daylight: .day, now: Self.fixedNow)
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let host = UIHostingController(rootView: TankForecastSheet(forecast: forecast, onClose: {})
+                    .snapshotLanguage(language).preferredColorScheme(theme.colorScheme).snapshotGlassDisabled())
+                assertSnapshot(of: host, as: .image(on: device.config,
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)),
+                    named: "forecast-\(theme.label)-\(device.label)", language: language)
+            }
+        }
+    }
 
     // The empty state had a baseline here (`snapshotEmptyState`, named
     // `empty-<theme>-<device>`). Both it and `EmptyStateView` are gone: the Home
@@ -413,7 +467,8 @@ extension TankFeatureSnapshotTests {
         lifetimeSteps: Int = 40_000,
         /// Today's walk under the bar. `nil` by default, so every pre-existing baseline keeps
         /// the bars panel it was recorded with - the line has its own variant.
-        dailyWalk: DailyWalk? = nil
+        dailyWalk: DailyWalk? = nil,
+        forecast: TankForecast? = nil
     ) -> StoreOf<TankFeature> {
         var state = TankFeature.State(
             currentTank: Shared(value: currentTank),
@@ -440,11 +495,15 @@ extension TankFeatureSnapshotTests {
             // case of a parameterized test would otherwise share one reference to it.
             dailyWalk: Shared(value: dailyWalk)
         )
+        state.forecast = forecast
+        state.locationAuthorization = forecast == nil ? .notDetermined : .allowed
         state.reduceMotion = reduceMotion
         // The returned effect is the prompt's impression; a snapshot has no store to run it.
         _ = state.reduce(canReadSteps: canReadSteps)
         state.morphOffers = morphOffers
         return withDependencies {
+            $0.locationService = InertLocationService()
+            $0.weatherService = InertWeatherService()
             $0.date.now = fixedNow
             $0.continuousClock = ImmediateClock()
             $0.notificationsService = InertNotificationsService()

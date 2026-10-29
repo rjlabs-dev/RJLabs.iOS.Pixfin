@@ -42,6 +42,7 @@ public struct SettingsFeature {
         /// `nil` is what a locked device leaves behind, not a loading state anyone
         /// normally sees.
         var stepsAccessible: Bool?
+        var locationAllowed = false
         var notificationsAuthorized: Bool
         /// Whether the ambient soundscape plays. Mirrors the in-scene tank
         /// speaker toggle through the shared `.soundEnabled` key — flipping it
@@ -166,7 +167,8 @@ public struct SettingsFeature {
         /// can grant both permissions without the app ever leaving the foreground -
         /// see `Delegate.onboardingReplayClosed`. Untracked - nothing new is on screen.
         case refreshStatus
-        case statusResolved(stepsAccess: StepsReadAccess, notifications: Bool)
+        case locationRowTapped
+        case statusResolved(stepsAccess: StepsReadAccess, notifications: Bool, location: LocationAuthorization = .denied)
         /// The hard gate shut while this tab was the one on screen. Sent by the parent, which
         /// brings the Tank tab forward because the paywall's cover goes up only over that tab.
         ///
@@ -266,6 +268,7 @@ public struct SettingsFeature {
         #endif
     }
 
+    @Dependency(\.locationService)      var locationService
     @Dependency(\.healthKitService)     var healthKitService
     @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.openURL)              var openURL
@@ -293,13 +296,21 @@ public struct SettingsFeature {
                 return .none
 
             case .onLoad, .refreshStatus:
-                return .run { [healthKitService, notificationsService] send in
+                return .run { [healthKitService, notificationsService, locationService] send in
                     async let steps = healthKitService.stepsReadAccess()
                     async let notifications = notificationsService.isAuthorized()
-                    await send(.statusResolved(stepsAccess: steps, notifications: notifications))
+                    async let location = locationService.authorizationStatus()
+                    await send(.statusResolved(stepsAccess: steps, notifications: notifications, location: location))
                 }
 
-            case let .statusResolved(stepsAccess, notifications):
+            case .locationRowTapped:
+                return .run { [openURL] _ in
+                    guard let url = URL(string: Self.systemSettingsURLString) else { return }
+                    _ = await openURL(url)
+                }
+
+            case let .statusResolved(stepsAccess, notifications, location):
+                state.locationAllowed = location == .allowed
                 switch stepsAccess {
                 case .readable:    state.stepsAccessible = true
                 case .notReadable: state.stepsAccessible = false
@@ -521,6 +532,9 @@ public struct SettingsFeature {
 
             case .healthAccessGuideGoToSettingsTapped:
                 return [.track(.init(id: .settingsHealthGuideSettingsTapped))]
+
+            case .locationRowTapped:
+                return [.track(.init(id: .settingsLocationTapped, properties: [.granted: .bool(state.locationAllowed)]))]
 
             case .notificationsRowTapped:
                 return [.track(.init(
@@ -887,6 +901,17 @@ struct SettingsScreenContent: View {
                 .foregroundStyle(store.notificationsAuthorized ? .green : .secondary)
             }
             .accessibilityIdentifier(AccessibilityID.Settings.notificationsRow)
+
+            SettingsRow(
+                icon: "location.fill",
+                titleKey: "Settings.Permissions.Location.Title",
+                onTap: { store.send(.locationRowTapped) }
+            ) {
+                Text(store.locationAllowed ? "Settings.Permissions.Location.Allowed" : "Settings.Permissions.Location.NotAllowed", bundle: .module)
+                    .font(.subheadline)
+                    .foregroundStyle(store.locationAllowed ? .green : .secondary)
+            }
+            .accessibilityIdentifier(AccessibilityID.Settings.locationRow)
         }
     }
 

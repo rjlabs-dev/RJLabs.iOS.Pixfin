@@ -315,7 +315,7 @@ public struct SharingServiceImpl: SharingService {
     public func share(_ content: ShareContent) async {
         #if os(iOS)
         guard let image = Self.renderImage(for: content) else { return }
-        present(Self.activityItems(image: image, caption: Self.caption(for: content)))
+        await present(Self.activityItems(image: image, caption: Self.caption(for: content)))
         #endif
         // watchOS has no share-sheet surface — no-op. Sharing is iOS-only; the
         // watch never renders or presents share cards.
@@ -327,7 +327,7 @@ public struct SharingServiceImpl: SharingService {
         // The URL alone, with no companion caption. A `String` beside it would
         // become the item several targets prefer, and the point of this share is
         // the link the receiver unfurls.
-        present([url])
+        await present([url])
         #endif
     }
 
@@ -474,7 +474,7 @@ public struct SharingServiceImpl: SharingService {
 
     #if os(iOS)
     @MainActor
-    private func present(_ items: [Any]) {
+    private func present(_ items: [Any]) async {
         guard
             let scene = UIApplication.shared.connectedScenes
                 .compactMap({ $0 as? UIWindowScene })
@@ -493,7 +493,12 @@ public struct SharingServiceImpl: SharingService {
             popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
             popover.permittedArrowDirections = []
         }
-        top.present(activity, animated: true)
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            activity.completionWithItemsHandler = { _, _, _, _ in
+                continuation.resume()
+            }
+            top.present(activity, animated: true)
+        }
     }
     #endif
 }

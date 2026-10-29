@@ -424,6 +424,7 @@ public enum AnalyticsEventId: String, Sendable {
     // subscriber opening Apple's manage sheet from the card. Nothing replaces it, since
     // nothing in the app can see that sheet opened from iOS Settings.
 
+    case settingsLocationTapped            = "settings_location_tapped"
     case settingsHealthKitTapped           = "settings_health_kit_tapped"
     /// Go to Settings in the Health access guide the Apple Health row puts up while steps
     /// cannot be read. Read over `settings_health_kit_tapped` with `granted: false`.
@@ -610,6 +611,8 @@ public enum AnalyticsEventId: String, Sendable {
     case morphReverted                     = "morph_reverted"
 
     // MARK: Tank
+    case tankForecastOpened = "tank_forecast_opened"
+    // `tank_controls_revealed` is retired: the quick pills stay visible. Never reuse it.
     case tankViewed                        = "tank_viewed"
     /// The completed tank's "Start a new tank" - the one remaining door into the new-tank
     /// flow, carrying `is_premium` like every step of the flow behind it: its denominator is
@@ -1042,6 +1045,8 @@ public enum AnalyticsParameterId: String, Sendable {
     case granted               = "granted"
     // `authorized` is retired with trial reminders; historical analytics retain its meaning.
     case enabled               = "enabled"
+    /// Whether the tank impression actually displays the weather sky.
+    case hasSky                = "has_sky"
     /// The standing state of the ambient-soundscape preference, as reported by
     /// a view event. Deliberately not the `enabled` above: that one is the state
     /// a *toggle tap* lands on, and PostHog properties are global across events,

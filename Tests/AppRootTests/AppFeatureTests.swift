@@ -945,6 +945,7 @@ struct AppFeatureTests {
         }
         await store.receive(\.healthSync.refreshAccess)
         await store.receive(\.settings.refreshStatus)
+        await store.receive(\.tank.tank.refreshWeather)
         // Whichever tab is showing: the tab's own prompt sends the reader to the Health app too.
         await store.receive(\.progress.refreshStepsAccess)
         await store.finish()

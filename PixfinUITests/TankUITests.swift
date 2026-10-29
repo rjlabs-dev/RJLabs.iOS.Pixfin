@@ -12,6 +12,37 @@ import XCTest
 /// and a step delivery that moves them is driven end to end in `TankCompletionUITests`.
 final class TankUITests: PixfinUITestCase {
 
+    func testWeatherReadoutOpensForecast() {
+        launch(onboardingSeen: true, seedActiveTank: true, weatherCondition: "rain")
+        tapButton(AccessibilityID.Tank.weatherReadout)
+        XCTAssertTrue(element(AccessibilityID.Tank.forecastSheet).waitForExistence(timeout: 5))
+        XCTAssertTrue(element(AccessibilityID.Tank.weatherAttribution).exists)
+        tapButton(AccessibilityID.Tank.forecastClose)
+        XCTAssertTrue(element(AccessibilityID.Tank.forecastSheet).waitForNonExistence(timeout: 5))
+        XCTAssertTrue(element(AccessibilityID.Tank.soundToggle).isHittable)
+    }
+
+    func testWeatherSkyKeepsAllQuickPillsVisible() {
+        launch(onboardingSeen: true, seedActiveTank: true, weatherCondition: "clear")
+        XCTAssertTrue(element(AccessibilityID.Tank.weatherReadout).waitForExistence(timeout: 5))
+        // Past the former four-second fade, all three controls are still on screen.
+        Thread.sleep(forTimeInterval: 6)
+        for id in [AccessibilityID.Tank.remindersPill, AccessibilityID.Tank.soundToggle,
+                   AccessibilityID.Tank.shareProgress] {
+            XCTAssertTrue(element(id).exists)
+            XCTAssertTrue(element(id).isHittable)
+        }
+    }
+
+    func testLocationDeniedKeepsOriginalLayout() {
+        launch(onboardingSeen: true, seedActiveTank: true, denyPermissions: true, weatherCondition: "clear")
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5))
+        XCTAssertFalse(element(AccessibilityID.Tank.weatherReadout).exists)
+        XCTAssertTrue(element(AccessibilityID.Tank.creatureName).exists)
+        XCTAssertTrue(element(AccessibilityID.Tank.soundToggle).isHittable)
+    }
+
+
     /// The seeded active tank shows its scene and its steps bar - and not the new-tank flow,
     /// which is what the tab is rooted on while no tank exists.
     func testActiveTankShowsSceneAndStepsBar() {

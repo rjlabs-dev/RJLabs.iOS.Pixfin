@@ -8477,6 +8477,8 @@ private func reseat<Value>(_ shared: inout Shared<Value>, _ change: (inout Value
 /// change between reads to stand for a trip to Settings), and what the system prompt answers -
 /// an answer, or a throw. Allowed by default, which moves a reader past the page with no prompt.
 private struct StubLocationService: LocationService {
+    func approximateLocation() async throws -> ApproximateLocation { throw LocationServiceError.unavailable }
+
 
     let status: LockIsolated<LocationAuthorization>
     /// What the system prompt answers.

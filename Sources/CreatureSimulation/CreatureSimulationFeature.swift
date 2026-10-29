@@ -90,6 +90,8 @@ public struct CreatureSimulationFeature {
         /// user could see. The Tank screen's `pushCreatureBand()` carries the full
         /// argument and what the reversal accepts.
         public var bandCenterY: CGFloat?
+        /// The sky layout's measured water limits, in global points. Nil in the original layout.
+        public var waterBand: ClosedRange<CGFloat>?
 
         // MARK: Derived targets (recomputed in `recomputeTargets()`)
 
@@ -400,6 +402,7 @@ public struct CreatureSimulationFeature {
         /// the arithmetic - so neither view has to know anything about the other's
         /// geometry, and the one that used to guess is out of the loop.
         case bandCenterChanged(CGFloat?)
+        case waterBandChanged(top: CGFloat, bottom: CGFloat)
 
         /// Sheet plumbing for the creature detail (long-press or name tap).
         case creatureDetail(PresentationAction<CreatureDetailFeature.Action>)
@@ -613,7 +616,15 @@ public struct CreatureSimulationFeature {
                 state.recomputeCreatureVerticalOffset()
                 return .none
 
+            case let .waterBandChanged(top, bottom):
+                guard bottom > top else { return .none }
+                state.waterBand = top...bottom
+                state.bandCenterY = (top + bottom) / 2
+                state.recomputeCreatureVerticalOffset()
+                return .none
+
             case let .bandCenterChanged(centerY):
+                state.waterBand = nil
                 state.bandCenterY = centerY
                 state.recomputeCreatureVerticalOffset()
                 return .none

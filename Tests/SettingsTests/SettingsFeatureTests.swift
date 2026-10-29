@@ -31,6 +31,7 @@ struct SettingsFeatureTests {
             // onLoad must NOT read the subscription service: Settings shows no
             // entitlement at all, and reads the @Shared slice for analytics only.
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = StubHealthKitService()
             $0.notificationsService = StubNotificationsService(authorized: false)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -62,6 +63,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = StubHealthKitService(lifetimeSteps: 10_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -97,6 +99,7 @@ struct SettingsFeatureTests {
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
             // Steps readable (granted + has data), notifications denied.
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000)
             $0.notificationsService = StubNotificationsService(authorized: false)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -129,6 +132,7 @@ struct SettingsFeatureTests {
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
             // Both granted during the trip; the rows start unknown and off.
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -161,6 +165,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000, healthLocked: true)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -185,6 +190,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000, healthLocked: true)
             $0.notificationsService = StubNotificationsService(authorized: false)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -225,6 +231,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -263,6 +270,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -303,6 +311,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -364,6 +373,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -416,6 +426,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -447,6 +458,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -477,6 +489,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -506,6 +519,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -535,6 +549,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -567,6 +582,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -597,6 +613,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -623,6 +640,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -649,6 +667,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -673,6 +692,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
@@ -695,6 +715,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
@@ -726,6 +747,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
@@ -755,6 +777,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
@@ -776,6 +799,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -799,6 +823,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
@@ -823,6 +848,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -850,6 +876,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -878,6 +905,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -919,7 +947,8 @@ struct SettingsFeatureTests {
             } withDependencies: {
                 $0.defaultAppStorage = defaults
                 $0.subscriptionService = UnimplementedSubscriptionService()
-                $0.healthKitService = UnimplementedHealthKitService()
+                $0.locationService = DeniedLocationService()
+            $0.healthKitService = UnimplementedHealthKitService()
                 $0.notificationsService = UnimplementedNotificationsService()
                 $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             }
@@ -954,7 +983,8 @@ struct SettingsFeatureTests {
             } withDependencies: {
                 $0.defaultAppStorage = defaults
                 $0.subscriptionService = UnimplementedSubscriptionService()
-                $0.healthKitService = UnimplementedHealthKitService()
+                $0.locationService = DeniedLocationService()
+            $0.healthKitService = UnimplementedHealthKitService()
                 $0.notificationsService = UnimplementedNotificationsService()
                 $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
             }
@@ -1000,6 +1030,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -1025,6 +1056,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -1051,6 +1083,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -1077,6 +1110,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -1138,6 +1172,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -1344,5 +1379,73 @@ enum SettingsSheetDismissal: CaseIterable, Sendable {
         case .feedbackCloseButton, .feedbackSwipeDown:
             return false
         }
+    }
+}
+
+extension SettingsFeatureTests {
+    @Test(arguments: [LocationAuthorization.notDetermined, .denied, .restricted, .allowed])
+    func locationRowFollowsAuthorization(authorization: LocationAuthorization) async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = SettingsFeature.State()
+        state.locationAllowed = authorization != .allowed
+        let store = TestStore(initialState: state) { SettingsFeature() } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await store.send(.statusResolved(stepsAccess: .unknown, notifications: false, location: authorization)) {
+            $0.locationAllowed = authorization == .allowed
+        }
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("Returning from Settings re-reads location independently of Health and notifications")
+    func refreshLocationAfterSettings() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = SettingsLocationStub()
+        let store = TestStore(initialState: SettingsFeature.State()) { SettingsFeature() } withDependencies: {
+            $0.locationService = location
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 0)
+            $0.notificationsService = StubNotificationsService(authorized: false)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await store.send(.refreshStatus)
+        await store.receive(\.statusResolved) { $0.stepsAccessible = false }
+        location.status.setValue(.allowed)
+        await store.send(.refreshStatus)
+        await store.receive(\.statusResolved) { $0.locationAllowed = true }
+        location.status.setValue(.denied)
+        await store.send(.refreshStatus)
+        await store.receive(\.statusResolved) { $0.locationAllowed = false }
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test(arguments: [false, true])
+    func locationRowOpensSettingsAndTracks(allowed: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let opened = LockIsolated<[URL]>([])
+        var state = SettingsFeature.State(); state.locationAllowed = allowed
+        let store = TestStore(initialState: state) { SettingsFeature() } withDependencies: {
+            $0.locationService = UnimplementedLocationService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in opened.withValue { $0.append(url) }; return true }
+        }
+        await store.send(.locationRowTapped)
+        await store.finish()
+        #expect(opened.value.map(\.absoluteString) == [SettingsFeature.systemSettingsURLString])
+        #expect(await recorder.commands == [.track(.init(id: .settingsLocationTapped, properties: [.granted: .bool(allowed)]))])
+    }
+}
+
+private struct SettingsLocationStub: LocationService {
+    let status = LockIsolated<LocationAuthorization>(.denied)
+    func authorizationStatus() async -> LocationAuthorization { status.value }
+    func approximateLocation() async throws -> ApproximateLocation {
+        Issue.record("Settings must never read a location")
+        throw LocationServiceError.unavailable
+    }
+    func requestWhenInUseAuthorization() async throws -> LocationAuthorization {
+        Issue.record("Settings must never prompt for location")
+        return status.value
     }
 }

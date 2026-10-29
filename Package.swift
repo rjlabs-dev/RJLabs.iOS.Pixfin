@@ -957,6 +957,7 @@ let package = Package(
             name: "TankTests",
             dependencies: [
                 "Tank",
+                "TankBackground",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

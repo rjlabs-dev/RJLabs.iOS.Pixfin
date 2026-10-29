@@ -1,0 +1,149 @@
+import Foundation
+import Models
+import SharedUI
+import SwiftUI
+
+/// The sky is independent of journey, appearance and control visibility.
+struct WeatherSkyView: View {
+    static let height: CGFloat = 150
+    let forecast: TankForecast
+    let reduceMotion: Bool
+    let isActive: Bool
+    @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: StormFlashView.tickInterval,
+                                paused: reduceMotion || !isActive || !particlesEnabled)) { context in
+            let moving = !reduceMotion && isActive && particlesEnabled
+            let time = moving ? WeatherClock.elapsed(at: context.date) : 0
+            let daylight = forecast.daylight(at: forecast.previewDate ?? context.date)
+            ZStack {
+                LinearGradient(colors: colors(daylight), startPoint: .top, endPoint: .bottom)
+                Canvas { context, size in
+                    let night = daylight == .night
+                    let orb = CGRect(x: 40, y: max(42, size.height * 0.43), width: 46, height: 46)
+                    do {
+                        context.fill(Path(ellipseIn: orb.insetBy(dx: -16, dy: -16)), with: .color((night ? Color.white : color("Sun")).opacity(0.18)))
+                        context.fill(Path(ellipseIn: orb), with: .color(night ? .white.opacity(0.92) : color("Sun")))
+                        if night {
+                            context.fill(Path(ellipseIn: orb.offsetBy(dx: 14, dy: -9)), with: .color(color("NightTop")))
+                        }
+                    }
+                    if night {
+                        for index in 0..<18 {
+                            let x = CGFloat((index * 71 + 14) % 307) / 307 * size.width
+                            let y = CGFloat((index * 43 + 9) % 101) / 101 * size.height
+                            context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 1.6, height: 1.6)), with: .color(.white.opacity(0.55)))
+                        }
+                    }
+                    if forecast.condition != .clear {
+                        let count = forecast.condition == .partlyCloudy ? 3 : 6
+                        for index in 0..<count {
+                            let drift = sin(time / 32 + Double(index)) * 12
+                            let x = CGFloat(index) / CGFloat(count) * size.width + CGFloat(drift) - 24
+                            let y = CGFloat(46 + (index * 23) % 65)
+                            var cloud = Path()
+                            cloud.addEllipse(in: CGRect(x: x, y: y, width: 80, height: 24))
+                            cloud.addEllipse(in: CGRect(x: x + 24, y: y - 12, width: 42, height: 36))
+                            context.fill(cloud, with: .color(color("Cloud").opacity(night ? 0.22 : 0.68)))
+                        }
+                    }
+                    if [.rain, .thunderstorm, .snow].contains(forecast.condition) {
+                        let snow = forecast.condition == .snow
+                        for index in 0..<42 {
+                            let x = CGFloat((index * 79 + 11) % 397) / 397 * size.width
+                            let travel = (Double(index * 37) + time * (snow ? 14 : 105)).truncatingRemainder(dividingBy: Double(size.height + 20))
+                            let point = CGPoint(x: x + (snow ? sin(time / 3 + Double(index)) * 5 : 0), y: CGFloat(travel) - 10)
+                            if snow {
+                                context.fill(Path(ellipseIn: CGRect(x: point.x, y: point.y, width: 3, height: 3)), with: .color(.white.opacity(0.85)))
+                            } else {
+                                var drop = Path()
+                                drop.move(to: point)
+                                drop.addLine(to: CGPoint(x: point.x - 3, y: point.y + 11))
+                                context.stroke(drop, with: .color(.white.opacity(0.5)), lineWidth: 1)
+                            }
+                        }
+                    }
+                    if forecast.condition == .fog {
+                        for index in 0..<4 {
+                            let y = CGFloat(index) * 30 + 35
+                            context.fill(Path(roundedRect: CGRect(x: -20, y: y, width: size.width + 40, height: 18), cornerRadius: 9), with: .color(.white.opacity(0.17)))
+                        }
+                    }
+                }
+                if forecast.condition == .thunderstorm {
+                    // The shared flash owns its cadence, envelope and brightness limits.
+                    StormFlashView(time: time)
+                }
+            }
+        }
+        .clipped()
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private func color(_ name: String) -> Color { Color("Weather.Sky.\(name)", bundle: .module) }
+    private func colors(_ daylight: TankForecast.Daylight) -> [Color] {
+        let prefix = daylight == .night ? "Night" : forecast.condition == .thunderstorm ? "Storm" : daylight == .dusk ? "Dusk" : "Day"
+        return [color("\(prefix)Top"), color("\(prefix)Bottom")]
+    }
+}
+
+/// The waterline cuts only the top of the existing journey water.
+struct WeatherWaterline: Shape {
+    var enabled = true
+    func path(in rect: CGRect) -> Path {
+        guard enabled else { return Path(rect) }
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY + 5))
+        for step in 0...100 {
+            let fraction = CGFloat(step) / 100
+            path.addLine(to: CGPoint(x: rect.minX + fraction * rect.width,
+                                    y: rect.minY + 5 + sin(fraction * .pi * 8) * 3))
+        }
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+struct WeatherSunRays: View {
+    private let rays: [(start: CGFloat, width: CGFloat, end: CGFloat, reach: CGFloat, opacity: Double)] = [
+        (0.025, 0.025, 0.26, 0.56, 0.11),
+        (0.085, 0.068, 0.43, 0.84, 0.29),
+        (0.177, 0.018, 0.46, 0.64, 0.13),
+        (0.260, 0.052, 0.66, 0.88, 0.28),
+        (0.338, 0.021, 0.72, 0.70, 0.10),
+    ]
+
+    var body: some View {
+        Canvas { context, size in
+            let tint = Color("Weather.Sky.Rays", bundle: .module)
+            // Two stronger shafts and three lighter rays sit at uneven intervals.
+            // Their surface origins stay left of the pills, fanning right below them.
+            for ray in rays {
+                let depth = size.height * ray.reach
+                let lowerWidth = ray.width * 1.4
+                var shaft = Path()
+                shaft.move(to: CGPoint(x: size.width * ray.start, y: 0))
+                shaft.addLine(to: CGPoint(x: size.width * (ray.start + ray.width), y: 0))
+                shaft.addLine(to: CGPoint(x: size.width * ray.end, y: depth))
+                shaft.addLine(to: CGPoint(x: size.width * (ray.end - lowerWidth), y: depth))
+                shaft.closeSubpath()
+                context.fill(shaft, with: .linearGradient(
+                    Gradient(stops: [
+                        .init(color: tint.opacity(ray.opacity), location: 0),
+                        .init(color: tint.opacity(ray.opacity * 0.78), location: 0.35),
+                        .init(color: tint.opacity(ray.opacity * 0.20), location: 0.75),
+                        .init(color: .clear, location: 1),
+                    ]),
+                    startPoint: CGPoint(x: size.width * (ray.start + ray.width / 2), y: 0),
+                    endPoint: CGPoint(x: size.width * (ray.end - lowerWidth / 2), y: depth)))
+            }
+        }
+        .blur(radius: 3)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+}

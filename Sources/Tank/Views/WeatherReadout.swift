@@ -1,0 +1,171 @@
+import Foundation
+import Models
+import SharedUI
+import SwiftUI
+import UIKit
+
+/// Localized only at the rendering boundary, in the Tank catalog.
+enum WeatherCopy {
+    static func condition(_ condition: SkyCondition, night: Bool = false) -> String {
+        let suffix = condition == .clear && night ? "clearNight" : condition.rawValue
+        let key = "Tank.Weather.Condition.\(suffix)"
+        return String(localized: String.LocalizationValue(key), bundle: .module)
+    }
+
+    static func outlook(_ outlook: TankForecast.DryOutlook?, calendar: Calendar = .current) -> String? {
+        switch outlook {
+        case let .until(date):
+            if calendar.startOfDay(for: date) == date {
+                return String(localized: "Tank.Weather.DryUntilMidnight", bundle: .module)
+            }
+            return String(localized: "Tank.Weather.DryUntil \(date.formatted(date: .omitted, time: .shortened))", bundle: .module)
+        case let .from(date):
+            return String(localized: "Tank.Weather.DryFrom \(date.formatted(date: .omitted, time: .shortened))", bundle: .module)
+        case nil: return nil
+        }
+    }
+
+    static func summary(_ forecast: TankForecast, now: Date, spoken: Bool = false) -> String {
+        let condition = condition(forecast.condition, night: forecast.daylight(at: forecast.previewDate ?? now) == .night)
+        guard let outlook = outlook(forecast.dryOutlook(at: now)) else { return condition }
+        if spoken { return String(localized: "Tank.Weather.SpokenSummary \(condition) \(outlook)", bundle: .module) }
+        return String(localized: "Tank.Weather.Summary \(condition) \(outlook)", bundle: .module)
+    }
+
+    static func temperature(_ temperature: Measurement<UnitTemperature>, spoken: Bool = false) -> String {
+        temperature.formatted(.measurement(width: spoken ? .wide : .narrow, usage: .weather,
+                                           hidesScaleName: !spoken,
+                                           numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+}
+
+struct WeatherReadout: View {
+    let forecast: TankForecast
+    let onTap: () -> Void
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            let bright = forecast.daylight(at: forecast.previewDate ?? context.date) != .night && forecast.condition != .thunderstorm
+            VStack(alignment: .trailing, spacing: 2) {
+                Button(action: onTap) {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(verbatim: WeatherCopy.temperature(forecast.temperature))
+                            .font(.system(size: 34, weight: .medium, design: .rounded))
+                            .monospacedDigit()
+                        Text(verbatim: WeatherCopy.summary(forecast, now: context.date))
+                            .font(.caption.weight(.medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: String(
+                    localized: "Tank.Weather.Accessibility \(WeatherCopy.temperature(forecast.temperature, spoken: true)) \(WeatherCopy.summary(forecast, now: context.date, spoken: true))", bundle: .module)))
+                .accessibilityHint(Text("Tank.Weather.ForecastHint", bundle: .module))
+                .accessibilityIdentifier(AccessibilityID.Tank.weatherReadout)
+                WeatherAttributionView(attribution: forecast.attribution, bright: bright, compact: true)
+            }
+            .foregroundStyle(bright ? Color("Weather.Sky.Ink", bundle: .module) : .white)
+        }
+    }
+}
+
+struct WeatherAttributionView: View {
+    let attribution: TankForecast.Attribution
+    let bright: Bool
+    var compact = false
+
+    var body: some View {
+        Link(destination: attribution.legalURL) {
+            if let data = bright ? attribution.darkMark : attribution.lightMark,
+               let mark = UIImage(data: data) {
+                Image(uiImage: mark)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: compact ? 62 : 98, height: compact ? 12 : 20)
+            } else {
+                // DEBUG fixture: live forecasts always carry the marks supplied by Apple.
+                HStack(spacing: 2) {
+                    Image(systemName: "apple.logo")
+                    Text(verbatim: "Weather")
+                }
+                .font(compact ? .system(size: 10) : .footnote)
+            }
+        }
+        .accessibilityLabel(Text("Tank.Weather.Attribution", bundle: .module))
+        .accessibilityIdentifier(AccessibilityID.Tank.weatherAttribution)
+    }
+}
+
+struct TankForecastSheet: View {
+    let forecast: TankForecast
+    let onClose: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                let now = forecast.previewDate ?? context.date
+                List {
+                    Section {
+                        if let window = forecast.bestWalkingWindow(at: now) {
+                            Label {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Tank.Weather.WalkingWindow", bundle: .module)
+                                        .font(.headline)
+                                    Text(verbatim: String(localized: "Tank.Weather.Window \(window.start.formatted(date: .omitted, time: .shortened)) \(window.end.formatted(date: .omitted, time: .shortened))", bundle: .module))
+                                }
+                            } icon: {
+                                Image(systemName: "figure.walk").accessibilityHidden(true)
+                            }
+                        } else {
+                            Text("Tank.Weather.NoDryWindow", bundle: .module)
+                        }
+                    }
+                    Section {
+                        ForEach(forecast.hours.filter { $0.date.addingTimeInterval(3600) > now }) { hour in
+                            HStack(spacing: 12) {
+                                Text(hour.date, format: .dateTime.hour())
+                                    .frame(minWidth: 44, alignment: .leading)
+                                Image(systemName: hour.condition == .clear && forecast.daylight(at: hour.date) == .night ? "moon.fill" : hour.condition.symbol)
+                                    .symbolRenderingMode(.multicolor)
+                                    .accessibilityHidden(true)
+                                Text(verbatim: WeatherCopy.condition(hour.condition, night: forecast.daylight(at: hour.date) == .night))
+                                Spacer()
+                                Text(verbatim: WeatherCopy.temperature(hour.temperature))
+                            }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(verbatim: String(localized: "Tank.Weather.HourAccessibility \(hour.date.formatted(date: .omitted, time: .shortened)) \(WeatherCopy.condition(hour.condition, night: forecast.daylight(at: hour.date) == .night)) \(WeatherCopy.temperature(hour.temperature, spoken: true))", bundle: .module)))
+                        }
+                    } header: {
+                        Text("Tank.Weather.NextHours", bundle: .module)
+                    }
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                WeatherAttributionView(attribution: forecast.attribution, bright: colorScheme == .light)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity)
+                    .background(.background)
+            }
+            .navigationTitle(Text("Tank.Weather.ForecastTitle", bundle: .module))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        onClose()
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel(Text("Tank.Weather.Close", bundle: .module))
+                    .accessibilityIdentifier(AccessibilityID.Tank.forecastClose)
+                }
+            }
+        }
+        .accessibilityIdentifier(AccessibilityID.Tank.forecastSheet)
+    }
+}

@@ -442,6 +442,7 @@ public struct AppFeature {
         .merge(
             .send(.healthSync(.refreshAccess)),
             .send(.settings(.refreshStatus)),
+            .send(.tank(.tank(.refreshWeather))),
             .send(.progress(.refreshStepsAccess))
         )
     }
@@ -1124,6 +1125,7 @@ public struct AppView: View {
         }
         // Over the tabs rather than inside one: it is not about any one of them,
         // and it has to be able to open whichever tab the user was last on.
+        .environment(\.pixfinTankExternallyCovered, store.whatsNewPresented)
         .sheet(isPresented: $store.whatsNewPresented) {
             NavigationStack {
                 WhatsNewView(seenUpTo: store.whatsNewSeenUpTo)
