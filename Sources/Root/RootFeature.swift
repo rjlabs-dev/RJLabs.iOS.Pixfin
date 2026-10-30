@@ -215,6 +215,7 @@ extension RootFeature.Screen.State: Equatable {}
 public struct RootView: View {
 
     @Bindable var store: StoreOf<RootFeature>
+    @State private var tankAtNight = false
 
     public init(store: StoreOf<RootFeature>) {
         self.store = store
@@ -250,9 +251,11 @@ public struct RootView: View {
             #endif
         }
         .onOpenURL { store.send(.openURL($0)) }
-        // Only the user's preference changes the window's appearance. Screen-specific
-        // weather styling stays inside the tank so tab switches keep this container stable.
-        .preferredColorScheme(preferredColorScheme)
+        .onPreferenceChange(TankNightPreferenceKey.self) { tankAtNight = $0 }
+        // The user's preference sets the window's appearance, except that a tank on
+        // screen under a night sky asks for dark: the status bar follows nothing else,
+        // and dark text on the night sky is unreadable. Leaving the tab gives it back.
+        .preferredColorScheme(tankAtNight ? .dark : preferredColorScheme)
     }
 
     #if DEBUG

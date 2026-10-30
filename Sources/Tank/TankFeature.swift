@@ -3683,13 +3683,15 @@ public struct TankView: View {
         .onAppear { store.send(.sceneVisibilityChanged(true)) }
         .onDisappear { store.send(.sceneVisibilityChanged(false)) }
         .onLoad { store.send(.onLoad) }
-        .modifier(TankWeatherAppearance(forecast: store.showsSky ? store.forecast : nil))
+        .modifier(TankWeatherAppearance(forecast: store.showsSky ? store.forecast : nil,
+                                           isVisible: store.isSceneVisible))
     }
 }
 
 /// Night styling belongs to this screen, not the window that hosts the tabs.
 private struct TankWeatherAppearance: ViewModifier {
     let forecast: TankForecast?
+    let isVisible: Bool
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
@@ -3705,6 +3707,9 @@ private struct TankWeatherAppearance: ViewModifier {
                 .toolbarColorScheme(isNight ? .dark : nil, for: .navigationBar, .tabBar)
                 .toolbarBackground(.clear, for: .navigationBar)
                 .toolbarBackground(isNight ? .visible : .automatic, for: .navigationBar)
+                // The bar settings above never reach the status bar on this root
+                // screen; the window's preference does, so the root takes it from here.
+                .preference(key: TankNightPreferenceKey.self, value: isNight && isVisible)
         }
     }
 }
