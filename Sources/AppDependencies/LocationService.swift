@@ -63,14 +63,13 @@ public struct LocationServiceImpl: LocationService {
 
     @MainActor
     public func authorizationStatus() async -> LocationAuthorization {
-        guard CLLocationManager.locationServicesEnabled() else { return .denied }
+        guard await Self.locationServicesEnabled() else { return .denied }
         return LocationAuthorization(CLLocationManager().authorizationStatus)
     }
 
     @MainActor
     public func approximateLocation() async throws -> ApproximateLocation {
-        guard CLLocationManager.locationServicesEnabled() else { throw LocationServiceError.servicesDisabled }
-        guard await authorizationStatus() == .allowed else { throw LocationServiceError.notAuthorized }
+        guard await Self.locationServicesEnabled() else { throw LocationServiceError.servicesDisabled }
         let request = ApproximateLocationRequest()
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
@@ -82,7 +81,7 @@ public struct LocationServiceImpl: LocationService {
 
     @MainActor
     public func requestWhenInUseAuthorization() async throws -> LocationAuthorization {
-        guard CLLocationManager.locationServicesEnabled() else {
+        guard await Self.locationServicesEnabled() else {
             throw LocationServiceError.servicesDisabled
         }
         let manager = CLLocationManager()
@@ -91,6 +90,14 @@ public struct LocationServiceImpl: LocationService {
         return await withCheckedContinuation { continuation in
             LocationAuthorizationRequest(manager: manager, continuation: continuation).start()
         }
+    }
+
+    private static func locationServicesEnabled() async -> Bool {
+        // This synchronous query can block. A detached task keeps it off the main
+        // actor while managers and their delegate callbacks stay on the main thread.
+        await Task.detached {
+            CLLocationManager.locationServicesEnabled()
+        }.value
     }
 }
 
@@ -155,8 +162,7 @@ private final class ApproximateLocationRequest: NSObject, @preconcurrency CLLoca
 
     func start(_ continuation: CheckedContinuation<ApproximateLocation, Error>) {
         guard !cancelled else { continuation.resume(throwing: CancellationError()); return }
-        guard CLLocationManager.locationServicesEnabled(),
-              LocationAuthorization(manager.authorizationStatus) == .allowed else {
+        guard LocationAuthorization(manager.authorizationStatus) == .allowed else {
             continuation.resume(throwing: LocationServiceError.notAuthorized)
             return
         }
