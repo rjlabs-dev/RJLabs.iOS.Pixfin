@@ -115,6 +115,10 @@ public struct TankFeature {
         /// alongside scene visibility + foreground.
         @Shared public var soundEnabled: Bool
 
+        /// Whether the weather sky may be drawn at all, the reader's choice in Settings. On
+        /// by default; off, `showsSky` is false and no location is read.
+        @Shared public var weatherEnabled: Bool
+
         public var progression: ProgressionFeature.State
         public var simulation: CreatureSimulationFeature.State
 
@@ -235,7 +239,7 @@ public struct TankFeature {
 
         /// One layout rule for the view, analytics and tests. Completed tanks keep their layout.
         public var showsSky: Bool {
-            phase == .active && locationAuthorization == .allowed && forecast != nil
+            weatherEnabled && phase == .active && locationAuthorization == .allowed && forecast != nil
         }
 
         /// The accessibility environment, also forwarded to the creature simulation.
@@ -528,6 +532,7 @@ public struct TankFeature {
                 .fileStorage(URL.walkReminders)
             ),
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
+            weatherEnabled: Shared<Bool> = Shared(wrappedValue: true, .weatherEnabled),
             entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements),
             subscriptionEnding: Shared<SubscriptionEnding?> = Shared(wrappedValue: nil, .subscriptionEnding),
             dailyWalk: Shared<DailyWalk?> = Shared(wrappedValue: nil, .dailyWalk),
@@ -545,6 +550,7 @@ public struct TankFeature {
             self._daysActive = daysActive
             self._reminderSchedule = reminderSchedule
             self._soundEnabled = soundEnabled
+            self._weatherEnabled = weatherEnabled
             self._dailyWalk = dailyWalk
             self.hasStepsAccessAnswer = false
             self._dailyWalkGoal = dailyWalkGoal
@@ -647,21 +653,22 @@ public struct TankFeature {
         /// (`hidesStepsConnectPromptInDevelopment`), and since every reader of the
         /// prompt reads it here, its impression is never counted there either.
         public var showsStepsConnectPrompt: Bool {
-            #if DEBUG
+            #if DEBUG && targetEnvironment(simulator)
             if Self.hidesStepsConnectPromptInDevelopment { return false }
             #endif
             return phase == .active && !canReadSteps
         }
 
-        #if DEBUG
-        /// Whether this is the running app of a development build, which never shows the
-        /// connect prompt.
+        #if DEBUG && targetEnvironment(simulator)
+        /// Whether this is the running app of a development build on the simulator, which
+        /// never shows the connect prompt.
         ///
-        /// A DEBUG build reads Health from `MockHealthKitService`, and the mock's only answer
+        /// There a DEBUG build reads Health from `MockHealthKitService`, and the mock's only answer
         /// to "can steps be read" is whether it holds any. Every process starts it with none,
         /// so a fresh tank and every relaunch read as no access, and the prompt would sit
         /// under every tank saying something that is not true of anybody. Steps reach a tank
-        /// there through the DEBUG section at the foot of Settings instead.
+        /// there through the DEBUG section at the foot of Settings instead. A device build
+        /// reads real Health, so its prompt tells the truth and stays.
         ///
         /// Keyed on the dependency context rather than on the build alone, because every test
         /// builds in DEBUG too: `.test` keeps the prompt where the reducer and snapshot suites

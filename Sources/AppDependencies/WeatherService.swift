@@ -72,7 +72,7 @@ public struct MockWeatherService: WeatherService {
 
     public func forecast(at location: ApproximateLocation) async throws -> TankForecast {
         let settings = DebugWeatherSettings.load()
-        if settings.isEnabled == false || DebugWeatherSettings.simulatesFailure {
+        if DebugWeatherSettings.simulatesFailure {
             throw WeatherServiceError.unavailable
         }
         return Self.forecast(condition: settings.condition, daylight: settings.daylight)

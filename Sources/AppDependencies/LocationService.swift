@@ -208,8 +208,8 @@ private final class ApproximateLocationRequest: NSObject, @preconcurrency CLLoca
 // MARK: - Mock
 
 #if DEBUG
-/// Location without Core Location: grants at once with no system dialog, so a dev build
-/// and the UI tests walk the onboarding weather page deterministically, as the HealthKit
+/// Location without Core Location, the live value on the simulator only: grants at once
+/// with no system dialog, so a simulator build and the UI tests walk the onboarding weather page deterministically, as the HealthKit
 /// and notification mocks do. With `uitest-deny-permissions` it answers `.denied` from the
 /// start, which is the page's declined state. The raw key mirrors `UITestLaunchArgument`,
 /// which this target can't import, so keep the strings in sync.
@@ -255,7 +255,10 @@ extension DependencyValues {
     }
 
     public enum LocationServiceKey: DependencyKey {
-        #if DEBUG
+        // The mock only on the simulator, which has no real location to give a dev
+        // build or the UI tests. A development build on a device asks Core Location,
+        // so the weather sky there shows the reader's real permission and place.
+        #if DEBUG && targetEnvironment(simulator)
         public static let liveValue: any LocationService & Sendable = MockLocationService()
         #else
         public static let liveValue: any LocationService & Sendable = LocationServiceImpl()

@@ -938,7 +938,9 @@ extension DependencyValues {
     }
 
     public enum HealthKitServiceKey: DependencyKey {
-        #if DEBUG
+        // The mock only on the simulator, whose Health store holds nothing a dev build or the
+        // UI tests could use. A development build on a device reads the reader's own steps.
+        #if DEBUG && targetEnvironment(simulator)
         public static let liveValue: any HealthKitService & Sendable = MockHealthKitService()
         #else
         public static let liveValue: any HealthKitService & Sendable = HealthKitServiceImpl()

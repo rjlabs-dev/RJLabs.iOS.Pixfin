@@ -1229,6 +1229,30 @@ struct SettingsFeatureTests {
         ])
     }
 
+    @Test("weatherToggled flips the shared weatherEnabled flag both directions and tracks the state each tap lands on")
+    func weatherToggleFlips() async {
+        let recorder = RecordingAnalyticsProvider()
+        let weather = Shared(value: true)
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: weather)) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off
+
+        await store.send(.weatherToggled)
+        #expect(weather.wrappedValue == false)
+
+        await store.send(.weatherToggled)
+        #expect(weather.wrappedValue == true)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsWeatherToggled, properties: [.enabled: .bool(false)])),
+            .track(.init(id: .settingsWeatherToggled, properties: [.enabled: .bool(true)])),
+        ])
+    }
+
     @Test("appearanceModeSelected writes the shared appearance mode and tracks each change")
     func appearanceModeSelectionPersistsAndTracks() async {
         let recorder = RecordingAnalyticsProvider()

@@ -239,6 +239,19 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
 }
 #endif
 
+// Identical in both configs (no DEBUG/#else split): a device-local preference,
+// like `appearanceMode` below, never CloudKit-mirrored.
+extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
+
+    /// Whether the active tank draws the weather sky, chosen in Settings. **On by
+    /// default**: the sky still needs location allowed and a loaded forecast, so this
+    /// only lets a reader turn it off. Off, the tank keeps its original layout and reads
+    /// no location at all.
+    public static var weatherEnabled: Self {
+        Self[.appStorage("weatherEnabled"), default: true]
+    }
+}
+
 // Identical in both configs (no DEBUG/#else split): appearance is a
 // device-local UI preference, not user progress, so it's plain AppStorage and
 // never CloudKit-mirrored (it shouldn't cross the device boundary, and it

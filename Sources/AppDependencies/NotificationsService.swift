@@ -186,10 +186,11 @@ public struct NotificationsServiceImpl: NotificationsService {
 /// In-memory `NotificationsService` for development and UI tests. Never touches
 /// `UNUserNotificationCenter`, so `requestAuthorization()` returns `true`
 /// immediately with no system permission dialog, and scheduling is a no-op.
-/// Used as the DEBUG `liveValue` (mirroring `MockHealthKitService`) so the
-/// walk-reminders permission flow is deterministic in dev + UI tests - the real
-/// dialog's outcome otherwise depends on system TCC state that `clearState`
-/// can't reset. Release compiles the real `UNUserNotificationCenter`-backed impl.
+/// Used as the `liveValue` of a DEBUG build on the simulator (mirroring
+/// `MockHealthKitService`) so the walk-reminders permission flow is deterministic in
+/// dev + UI tests - the real dialog's outcome otherwise depends on system TCC state
+/// that `clearState` can't reset. Every device build, DEBUG included, uses the real
+/// `UNUserNotificationCenter`-backed impl.
 public struct MockNotificationsService: NotificationsService {
 
     public init() {}
@@ -228,10 +229,10 @@ extension DependencyValues {
     }
 
     public enum NotificationsServiceKey: DependencyKey {
-        #if DEBUG
-        // Dev: fully in-memory, no UNUserNotificationCenter, no system permission
-        // dialog. Mirrors the HealthKit mock so the walk-reminders permission flow is
-        // deterministic in dev + UI tests. Release builds compile the real impl.
+        // The mock only on the simulator: fully in-memory, no UNUserNotificationCenter, no
+        // system permission dialog, so the walk-reminders permission flow is deterministic in
+        // dev + UI tests. A development build on a device asks for and sends real reminders.
+        #if DEBUG && targetEnvironment(simulator)
         public static let liveValue: any NotificationsService & Sendable = MockNotificationsService()
         #else
         public static let liveValue: any NotificationsService & Sendable = NotificationsServiceImpl()

@@ -678,6 +678,7 @@ public enum AppLaunch {
         // exactly as it does on a fresh install.
         Shared<DayKey?>(wrappedValue: nil, .planStartedOn).withLock { $0 = nil }
         Shared(wrappedValue: false, .soundEnabled).withLock { $0 = false }
+        Shared(wrappedValue: true, .weatherEnabled).withLock { $0 = true }
         Shared(wrappedValue: .system, .appearanceMode).withLock { $0 = .system }
         Shared(wrappedValue: "", .lastSeenChangelogVersion).withLock { $0 = "" }
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }

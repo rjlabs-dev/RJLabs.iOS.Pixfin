@@ -35,6 +35,31 @@ struct TankWeatherTests {
         #expect(!state.showsSky)
     }
 
+    @Test("Weather turned off in Settings hides a loaded sky and keeps the original layout")
+    func weatherOffHidesTheSky() {
+        var state = Self.skyState()
+        #expect(state.showsSky)
+        state.$weatherEnabled.withLock { $0 = false }
+        #expect(!state.showsSky)
+        #expect(TankFeature.tankViewedProperties(state: state)[.hasSky] == .bool(false))
+        state.$weatherEnabled.withLock { $0 = true }
+        #expect(state.showsSky)
+    }
+
+    @Test("Weather turned off: a refresh reads no permission, no location and no forecast")
+    func weatherOffNeverRefreshes() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = WeatherLocationStub(.allowed)
+        var state = Self.state()
+        state.$weatherEnabled.withLock { $0 = false }
+        let store = Self.store(state: state, location: location, recorder: recorder)
+        await store.send(.refreshWeather)
+        await store.finish()
+        #expect(store.state.weatherRequestID == nil)
+        #expect(location.reads.value == 0)
+        #expect(await recorder.commands == [])
+    }
+
     @Test(arguments: [LocationAuthorization.notDetermined, .denied, .restricted])
     func noPermissionNeverReadsLocation(authorization: LocationAuthorization) async {
         let recorder = RecordingAnalyticsProvider()
@@ -258,7 +283,7 @@ struct TankWeatherTests {
                         stepsSegmentsPerBar: journey.segmentsPerBar, companionName: "Goldie")
         var state = TankFeature.State(currentTank: Shared(value: tank), lifetimeSteps: Shared(value: 0),
             lifetimeTanksStarted: Shared(value: 1), galleryRecords: Shared(value: []), daysActive: Shared(value: []),
-            reminderSchedule: Shared(value: []), soundEnabled: Shared(value: false), entitlement: Shared(value: .lifetime),
+            reminderSchedule: Shared(value: []), soundEnabled: Shared(value: false), weatherEnabled: Shared(value: true), entitlement: Shared(value: .lifetime),
             subscriptionEnding: Shared(value: nil), dailyWalk: Shared(value: nil), dailyWalkGoal: Shared(value: 0),
             dailyWalkCheeredDay: Shared(value: 0), onboardingProfile: Shared(value: OnboardingProfile()))
         state.simulation.reduce(tank: tank, growthSegment: state.displayedGrowthSegment,

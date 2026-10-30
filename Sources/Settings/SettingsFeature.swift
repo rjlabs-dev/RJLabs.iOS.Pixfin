@@ -53,6 +53,9 @@ public struct SettingsFeature {
         /// speaker toggle through the shared `.soundEnabled` key — flipping it
         /// here updates the tank's toggle and vice versa.
         @Shared var soundEnabled: Bool
+        /// Whether the active tank draws the weather sky. Shared with the tank through the
+        /// `.weatherEnabled` key, which gates its `showsSky` and stops it reading location.
+        @Shared var weatherEnabled: Bool
         /// The app-wide Light/Dark override. `.system` (the default) follows the
         /// device Appearance; `.light` / `.dark` force a scheme. Shared through
         /// the `.appearanceMode` key so the write here reaches `RootFeature`,
@@ -119,9 +122,11 @@ public struct SettingsFeature {
 
         public init(
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
+            weatherEnabled: Shared<Bool> = Shared(wrappedValue: true, .weatherEnabled),
             appearanceMode: Shared<AppearanceMode> = Shared(wrappedValue: .system, .appearanceMode)
         ) {
             self._soundEnabled = soundEnabled
+            self._weatherEnabled = weatherEnabled
             self._appearanceMode = appearanceMode
             self.stepsAccessible = nil
             self.notificationsAuthorized = false
@@ -217,6 +222,7 @@ public struct SettingsFeature {
         case writeReviewRowTapped
 
         case soundToggled
+        case weatherToggled
         case appearanceModeSelected(AppearanceMode)
         case languageRowTapped
 
@@ -450,6 +456,12 @@ public struct SettingsFeature {
                 state.$soundEnabled.withLock { $0.toggle() }
                 return .none
 
+            case .weatherToggled:
+                // The shared key is the whole effect: the tank's sky goes the moment it is
+                // off, and comes back on the next return to the tank tab, which refreshes.
+                state.$weatherEnabled.withLock { $0.toggle() }
+                return .none
+
             case let .appearanceModeSelected(mode):
                 // Writing the shared slice is the whole effect — `RootFeature`
                 // reads the same `.appearanceMode` key and re-applies
@@ -642,6 +654,13 @@ public struct SettingsFeature {
                 return [.track(.init(
                     id: .settingsSoundToggled,
                     properties: [.enabled: .bool(!state.soundEnabled)]
+                ))]
+
+            case .weatherToggled:
+                // The state the tap lands on, as with sound: pre-base, so negated.
+                return [.track(.init(
+                    id: .settingsWeatherToggled,
+                    properties: [.enabled: .bool(!state.weatherEnabled)]
                 ))]
 
             case .replayOnboardingRowTapped:
@@ -980,6 +999,14 @@ struct SettingsScreenContent: View {
                 onSelect: { store.send(.appearanceModeSelected(.dark)) }
             )
             .accessibilityIdentifier(AccessibilityID.Settings.appearanceDark)
+
+            SettingsToggleRow(
+                icon: "cloud.sun.fill",
+                titleKey: "Settings.Weather.Row.Title",
+                isOn: store.weatherEnabled,
+                onToggle: { store.send(.weatherToggled) }
+            )
+            .accessibilityIdentifier(AccessibilityID.Settings.weatherToggle)
 
             SettingsRow(
                 icon: "globe",

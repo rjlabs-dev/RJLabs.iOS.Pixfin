@@ -4,8 +4,9 @@ import Foundation
 import Models
 import Sharing
 
-/// Device-local weather preview choices. Until the toggle is used, authorization
-/// follows the usual location mock; launch arguments remain the fixture defaults.
+/// Device-local weather preview choices. `isEnabled` is the simulator's simulated
+/// location access, read only by `MockLocationService`; until it is set, authorization
+/// follows the usual location mock. Launch arguments remain the fixture defaults.
 public struct DebugWeatherSettings: Equatable, Sendable {
     public var isEnabled: Bool?
     public var daylight: TankForecast.Daylight

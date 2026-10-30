@@ -5,7 +5,9 @@ import Models
 
 extension TankFeature {
     func refreshWeather(state: inout State) -> Effect<Action> {
-        guard state.phase == .active, state.weatherRequestID == nil else { return .none }
+        // Turned off in Settings: no location read and no forecast. Turning it back on is
+        // seen on the next return to the tab, which refreshes.
+        guard state.weatherEnabled, state.phase == .active, state.weatherRequestID == nil else { return .none }
         state.weatherRequestSequence += 1
         let id = state.weatherRequestSequence
         state.weatherRequestID = id

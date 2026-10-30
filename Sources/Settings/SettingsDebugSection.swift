@@ -7,8 +7,9 @@ import SwiftUI
 
 /// Development-only controls for tank progress and the weather preview.
 ///
-/// A DEBUG build reads Health from an in-memory mock that holds no steps until something puts
-/// them there, so a tank in one never moves on its own. Each row hands its request to the app
+/// A DEBUG build on the simulator reads Health from an in-memory mock that holds no steps until
+/// something puts them there, so a tank in one never moves on its own. On a device it reads real
+/// Health, where steps delivered here last only until the next real read. Each row hands its request to the app
 /// root (`SettingsFeature.Delegate`), which owns the tank and the HealthKit coordinator. The
 /// steps go through that coordinator the way an observer delivery does, so the tank takes them
 /// exactly as it takes a real walk: off screen it holds, and the bar travels, stage-ups and all,
@@ -100,6 +101,10 @@ struct SettingsDebugSection: View {
                 .accessibilityIdentifier(AccessibilityID.Settings.debugTankTheme)
             }
 
+            // The location mock is the simulator's only (a device asks Core Location even in
+            // a development build), so its switch is shown there alone. Weather itself is the
+            // reader's toggle in Appearance.
+            #if targetEnvironment(simulator)
             Toggle(isOn: Binding(
                 get: { store.debugWeatherEnabled },
                 set: { store.send(.debugWeatherEnabledChanged($0)) }
@@ -110,13 +115,14 @@ struct SettingsDebugSection: View {
                         .foregroundStyle(.tint)
                         .frame(width: 28)
                         .accessibilityHidden(true)
-                    Text(verbatim: "Weather on tank")
+                    Text(verbatim: "Simulated location")
                         .font(.body)
                 }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .accessibilityIdentifier(AccessibilityID.Settings.debugWeatherEnabled)
+            #endif
 
             DebugPickerRow(
                 icon: "clock",
@@ -128,7 +134,7 @@ struct SettingsDebugSection: View {
                 options: TankForecast.Daylight.allCases,
                 name: { Text(verbatim: $0.debugName) }
             )
-            .debugRowEnabled(store.debugWeatherEnabled)
+            .debugRowEnabled(weatherPickersEnabled)
             .accessibilityIdentifier(AccessibilityID.Settings.debugWeatherTime)
 
             DebugPickerRow(
@@ -141,7 +147,7 @@ struct SettingsDebugSection: View {
                 options: SkyCondition.allCases,
                 name: { Text(verbatim: $0.debugName) }
             )
-            .debugRowEnabled(store.debugWeatherEnabled)
+            .debugRowEnabled(weatherPickersEnabled)
             .accessibilityIdentifier(AccessibilityID.Settings.debugWeatherCondition)
 
             Text(verbatim: "Development builds only. Changing creatures resets progress. Themes from another biome select its first creature. Weather choices are saved on this device.")
@@ -152,6 +158,16 @@ struct SettingsDebugSection: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)
         }
+    }
+
+    /// The weather pickers do something only while the sky can show: weather on, and on the
+    /// simulator the mock's location allowed too.
+    private var weatherPickersEnabled: Bool {
+        #if targetEnvironment(simulator)
+        store.weatherEnabled && store.debugWeatherEnabled
+        #else
+        store.weatherEnabled
+        #endif
     }
 
     /// Progress and theme controls require a running tank. Reset and creature selection
