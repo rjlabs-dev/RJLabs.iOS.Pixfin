@@ -266,6 +266,71 @@ struct TankWeatherTests {
         return state
     }
 
+    @Test(arguments: SkyCondition.allCases, [false, true])
+    func rainAudioFollowsTheSky(condition: SkyCondition, soundOn: Bool) {
+        var state = Self.skyState()
+        state.forecast = MockWeatherService.forecast(condition: condition, daylight: .day, now: Self.now)
+        state.$soundEnabled.withLock { $0 = soundOn }
+        let rains = condition == .rain || condition == .thunderstorm
+        #expect(state.wantsRainAudio == (soundOn && rains))
+
+        // Nobody looking, or no sky drawn, means no rain however wet the forecast.
+        var hidden = state
+        hidden.isSceneVisible = false
+        #expect(!hidden.wantsRainAudio)
+        var away = state
+        away.isForeground = false
+        #expect(!away.wantsRainAudio)
+        var noSky = state
+        noSky.locationAuthorization = .denied
+        #expect(!noSky.wantsRainAudio)
+    }
+
+    @Test
+    func rainAudioSkipsTheRiverStormJourney() {
+        var state = Self.skyState()
+        state.forecast = MockWeatherService.forecast(condition: .rain, daylight: .day, now: Self.now)
+        state.$soundEnabled.withLock { $0 = true }
+        #expect(state.wantsRainAudio)
+        let species = BundledSpeciesRepository().species(id: "goldfish")!
+        let storm = Tank(id: UUID(), startedAt: Self.now, tankStartStepsSnapshot: 0, tankOrdinal: 1,
+                         companionSpecies: species, journeyID: BundledJourneyRepository.JourneyID.riverStorm,
+                         growthSegmentsPerBar: max(1, species.stageCount - 1), stepsSegmentsPerBar: 5,
+                         companionName: "Goldie")
+        state.$currentTank.withLock { $0 = storm }
+        // That journey's own loop is already rain; a second layer would double it.
+        #expect(!state.wantsRainAudio)
+    }
+
+    @Test
+    func rainAudioStartsWithARainyForecastAndStopsWhenTheTankIsLeft() async {
+        let recorder = RecordingAnalyticsProvider()
+        let audio = RecordingAmbientAudioService()
+        var initial = Self.state()
+        initial.locationAuthorization = .allowed
+        initial.isSceneVisible = true
+        initial.chromeNow = Self.now
+        initial.weatherRequestID = 1
+        initial.$soundEnabled.withLock { $0 = true }
+        let rain = MockWeatherService.forecast(condition: .rain, daylight: .day, now: Self.now)
+        let store = Self.store(state: initial, recorder: recorder, audio: audio)
+
+        await store.send(.forecastLoaded(.success(rain), requestID: 1)) {
+            $0.weatherRequestID = nil
+            $0.forecast = rain
+            $0.rainAudioPlaying = true
+            $0.rainAudioSequence = 1
+        }
+        await store.send(.sceneVisibilityChanged(false)) {
+            $0.isSceneVisible = false
+            $0.rainAudioPlaying = false
+            $0.rainAudioSequence = 2
+        }
+        await store.finish()
+        #expect(await audio.calls == [.rain(true), .rain(false)])
+        #expect(await recorder.commands == [])
+    }
+
     static func skyState() -> TankFeature.State {
         var state = state()
         state.locationAuthorization = .allowed; state.forecast = forecast
@@ -277,7 +342,8 @@ struct TankWeatherTests {
                       location: any LocationService = WeatherLocationStub(.denied),
                       weather: any AppDependencies.WeatherService = UnimplementedWeatherService(),
                       clock: any Clock<Duration> = ImmediateClock(),
-                      recorder: RecordingAnalyticsProvider = RecordingAnalyticsProvider()) -> TestStoreOf<TankFeature> {
+                      recorder: RecordingAnalyticsProvider = RecordingAnalyticsProvider(),
+                      audio: RecordingAmbientAudioService = RecordingAmbientAudioService()) -> TestStoreOf<TankFeature> {
         TestStore(initialState: state ?? Self.state()) { TankFeature() } withDependencies: {
             $0.locationService = location; $0.weatherService = weather
             $0.continuousClock = clock; $0.date.now = now
@@ -287,7 +353,7 @@ struct TankWeatherTests {
             $0.variantRepository = BundledVariantRepository()
             $0.hapticsService = RecordingHapticsService()
             $0.soundEffectService = RecordingSoundEffectService()
-            $0.ambientAudioService = RecordingAmbientAudioService()
+            $0.ambientAudioService = audio
         }
     }
 }

@@ -396,6 +396,27 @@ public struct TankFeature {
         /// that changes nothing does not burn a number.
         public var ambientAudioSequence: Int
 
+        /// Whether the weather rain layer was last asked to play, and how many rain
+        /// decisions have been made. The same optimistic bookkeeping and stamp as the
+        /// journey loop's above, counted separately because the two layers are
+        /// independent: either can change without the other.
+        public var rainAudioPlaying: Bool
+        public var rainAudioSequence: Int
+
+        /// Whether the rain layer should sound: sound on, the tank on screen and in
+        /// front, and its sky showing rain or a thunderstorm. Not over the river-storm
+        /// journey, whose own loop is already rain, and never in UI-test runs, which
+        /// stay silent as the journey loop does.
+        var wantsRainAudio: Bool {
+            #if DEBUG
+            if UITestLaunchArgument.uiTestRun.isEnabled { return false }
+            #endif
+            guard soundEnabled, isSceneVisible, isForeground, showsSky,
+                  let forecast, forecast.condition == .rain || forecast.condition == .thunderstorm
+            else { return false }
+            return currentTank?.journeyID != BundledJourneyRepository.JourneyID.riverStorm
+        }
+
         /// The walk-reminders schedule, presented straight from the tank's
         /// Reminders pill - the schedule's only entry point.
         @Presents public var walkReminders: WalkRemindersFeature.State?
@@ -547,6 +568,8 @@ public struct TankFeature {
             self.launchReportOwed = false
             self.audioJourneyID = nil
             self.ambientAudioSequence = 0
+            self.rainAudioPlaying = false
+            self.rainAudioSequence = 0
             self.morphOffers = []
         }
 
@@ -1086,7 +1109,10 @@ public struct TankFeature {
             let cheer = self.cheerDailyWalkIfDue(state: &state)
             // An owed widget how-to waits for the same moment, asked the same way.
             let widgetGuide = self.scheduleWidgetGuideIfDue(state: &state)
-            return .merge(effect, cheer, widgetGuide)
+            // The rain layer follows the sky, the sound switch and whether anybody is
+            // looking, all of which several actions move; asked here, it needs none of them.
+            let rain = self.updateRainAudio(state: &state)
+            return .merge(effect, cheer, widgetGuide, rain)
         }
         .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
@@ -2336,6 +2362,19 @@ extension TankFeature {
             } else {
                 await ambientAudioService.stop(sequence: sequence)
             }
+        }
+    }
+
+    /// Starts or stops the weather rain layer when `wantsRainAudio` changes, and only
+    /// then, stamping each command so a superseded one is dropped by the service.
+    fileprivate func updateRainAudio(state: inout State) -> Effect<Action> {
+        let desired = state.wantsRainAudio
+        guard desired != state.rainAudioPlaying else { return .none }
+        state.rainAudioPlaying = desired
+        state.rainAudioSequence += 1
+        let sequence = state.rainAudioSequence
+        return .run { [ambientAudioService] _ in
+            await ambientAudioService.setRain(desired, sequence: sequence)
         }
     }
 
