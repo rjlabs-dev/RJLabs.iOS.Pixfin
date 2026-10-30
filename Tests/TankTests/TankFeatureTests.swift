@@ -4793,8 +4793,8 @@ private actor QueuedAmbientAudioService: AmbientAudioService {
 
     func stop(sequence: Int) async { enqueue(nil, sequence) }
 
-    /// The rain layer is a separate axis with its own sequence, and nothing here exercises it.
-    func setRain(_ playing: Bool, sequence: Int) async {}
+    /// The weather layer is a separate axis with its own sequence, and nothing here exercises it.
+    func setWeather(_ loop: String?, sequence: Int) async {}
 
     private func enqueue(_ loop: String?, _ sequence: Int) {
         commands.append(loop)

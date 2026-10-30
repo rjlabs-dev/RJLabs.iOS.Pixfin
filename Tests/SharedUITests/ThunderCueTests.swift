@@ -35,6 +35,22 @@ struct ThunderCueTests {
         }
     }
 
+    /// The weather sky draws its bolt from `currentStrike`, so the bolt has to
+    /// name the same strike the thunder is scheduled for.
+    @Test("currentStrike is the strike nextStrike scheduled, from its first instant")
+    func currentStrikeMatchesTheScheduledStrike() {
+        var cursor = 0.0
+        for _ in 0 ..< 60 {
+            let strike = StormFlashView.nextStrike(after: cursor)
+            #expect(StormFlashView.currentStrike(at: strike.time - 0.01) == nil)
+            let lit = StormFlashView.currentStrike(at: strike.time + 0.05)
+            #expect(lit.map { abs($0.elapsed - 0.05) < 0.000_1 } == true)
+            #expect(lit.map { StormFlashView.nextStrike(after: $0.slot * StormFlashView.strikeInterval).time }
+                == strike.time)
+            cursor = strike.time
+        }
+    }
+
     @Test("walking the schedule reproduces it in order, with no strike skipped")
     func nextStrikeVisitsEveryStrikeInOrder() {
         // Independently enumerate the schedule from the slot maths, then check

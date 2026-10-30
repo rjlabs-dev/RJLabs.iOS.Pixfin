@@ -4,8 +4,8 @@ import Foundation
 
 /// Plays a journey's ambient soundscape — one seamless, gapless loop, with any
 /// layers it has merged and balanced at authoring time, so the app plays a
-/// single track — and, on top of it, the weather rain layer while the tank's
-/// sky shows rain. Kept as a `@Dependency` so the Tank reducer
+/// single track — and, on top of it, the weather layer while the tank's
+/// sky shows rain or a thunderstorm. Kept as a `@Dependency` so the Tank reducer
 /// starts/stops it through an effect (never inline) and tests can suppress it
 /// (Inert), assert it must not fire (Unimplemented), or record the calls
 /// (Recording — both in AppTesting).
@@ -49,13 +49,13 @@ public protocol AmbientAudioService: Sendable {
     /// already applied.
     func stop(sequence: Int) async
 
-    /// Start or stop the weather rain layer, a quieter loop played on top of
-    /// whatever journey loop is sounding (or on its own). Independent of
-    /// `play`/`stop`, so it carries its own `sequence`, counted by the caller
-    /// separately from the journey loop's: a no-op when that is older than the
-    /// newest rain command already applied, or when the layer is already in the
-    /// requested state.
-    func setRain(_ playing: Bool, sequence: Int) async
+    /// Start, switch or stop (`nil`) the weather layer, a quieter loop played on
+    /// top of whatever journey loop is sounding (or on its own): one of the
+    /// `AmbientAudioID` weather loops. Independent of `play`/`stop`, so it
+    /// carries its own `sequence`, counted by the caller separately from the
+    /// journey loop's: a no-op when that is older than the newest weather
+    /// command already applied, or when that loop is already sounding.
+    func setWeather(_ loop: String?, sequence: Int) async
 }
 
 /// Bundled ambient-loop ids that are NOT journeys. The service plays any
@@ -68,8 +68,13 @@ public enum AmbientAudioID {
     public static let tankComplete = "tank-complete"
 
     /// Rain on water, with no thunder or music (`weather-rain.m4a`): the layer
-    /// `setRain` plays while the tank's sky shows rain. Not a journey id.
+    /// `setWeather` plays while the tank's sky shows rain. Not a journey id.
     public static let weatherRain = "weather-rain"
+
+    /// A storm's rain bed, with no thunder in it (`thunderstorm.m4a`; the
+    /// thunder is the strike-synced one-shots): the layer `setWeather` plays
+    /// while the tank's sky shows a thunderstorm. Not a journey id.
+    public static let thunderstorm = "thunderstorm"
 }
 
 public actor AmbientAudioServiceImpl: AmbientAudioService {
@@ -81,16 +86,16 @@ public actor AmbientAudioServiceImpl: AmbientAudioService {
     /// of baking a different level into each file.
     private static let ambientVolume: Float = 0.5
 
-    /// The rain layer's level. Its loop is mastered to the same loudness as the
+    /// The weather layer's level. Its loop is mastered to the same loudness as the
     /// journey loops, so at `ambientVolume` it would sit level with the music
     /// rather than under it; this puts it about 7 dB below.
     private static let rainVolume: Float = 0.22
 
     private let engine = AVAudioEngine()
     private let node = AVAudioPlayerNode()
-    private let rainNode = AVAudioPlayerNode()
+    private let weatherNode = AVAudioPlayerNode()
     private var currentJourneyID: String?
-    private var isRainPlaying = false
+    private var currentWeatherLoop: String?
     private var sessionConfigured = false
 
     /// The newest command applied, so an older one arriving later can be
@@ -99,12 +104,12 @@ public actor AmbientAudioServiceImpl: AmbientAudioService {
     /// sequence only has to increase, never start anywhere in particular.
     private var lastAppliedSequence = Int.min
 
-    /// The same guard for the rain layer, on its own count.
-    private var lastAppliedRainSequence = Int.min
+    /// The same guard for the weather layer, on its own count.
+    private var lastAppliedWeatherSequence = Int.min
 
     public init() {
         engine.attach(node)
-        engine.attach(rainNode)
+        engine.attach(weatherNode)
     }
 
     public func play(journeyID: String, sequence: Int) async {
@@ -124,17 +129,16 @@ public actor AmbientAudioServiceImpl: AmbientAudioService {
         }
     }
 
-    public func setRain(_ playing: Bool, sequence: Int) async {
-        guard sequence > lastAppliedRainSequence else { return }
-        lastAppliedRainSequence = sequence
-        guard playing != isRainPlaying else { return }
-        guard playing else {
-            stopRain()
-            return
-        }
-        guard let buffer = Self.loop(journeyID: AmbientAudioID.weatherRain) else { return }
+    public func setWeather(_ loop: String?, sequence: Int) async {
+        guard sequence > lastAppliedWeatherSequence else { return }
+        lastAppliedWeatherSequence = sequence
+        guard loop != currentWeatherLoop else { return }
+        stopWeather()
+        guard let loop, let buffer = Self.loop(journeyID: loop) else { return }
         configureSession()
-        isRainPlaying = startLooping(buffer, on: rainNode, volume: Self.rainVolume)
+        if startLooping(buffer, on: weatherNode, volume: Self.rainVolume) {
+            currentWeatherLoop = loop
+        }
     }
 
     /// Connects the node, schedules the looping buffer, and starts the engine.
@@ -179,7 +183,7 @@ public actor AmbientAudioServiceImpl: AmbientAudioService {
     }
 
     /// Stops the journey player and clears its marker, and stops the engine
-    /// unless the rain layer is still sounding. The node stays attached for
+    /// unless the weather layer is still sounding. The node stays attached for
     /// reuse on the next `play`.
     private func teardown() {
         node.stop()
@@ -187,15 +191,15 @@ public actor AmbientAudioServiceImpl: AmbientAudioService {
         stopEngineIfIdle()
     }
 
-    private func stopRain() {
-        rainNode.stop()
-        isRainPlaying = false
+    private func stopWeather() {
+        weatherNode.stop()
+        currentWeatherLoop = nil
         stopEngineIfIdle()
     }
 
     /// The engine runs while either layer is sounding, and only then.
     private func stopEngineIfIdle() {
-        guard currentJourneyID == nil, !isRainPlaying else { return }
+        guard currentJourneyID == nil, currentWeatherLoop == nil else { return }
         engine.stop()
     }
 
@@ -249,5 +253,5 @@ extension DependencyValues {
 private struct NoopAmbientAudioService: AmbientAudioService {
     func play(journeyID: String, sequence: Int) async {}
     func stop(sequence: Int) async {}
-    func setRain(_ playing: Bool, sequence: Int) async {}
+    func setWeather(_ loop: String?, sequence: Int) async {}
 }

@@ -267,43 +267,66 @@ struct TankWeatherTests {
     }
 
     @Test(arguments: SkyCondition.allCases, [false, true])
-    func rainAudioFollowsTheSky(condition: SkyCondition, soundOn: Bool) {
+    func weatherAudioFollowsTheSky(condition: SkyCondition, soundOn: Bool) {
         var state = Self.skyState()
         state.forecast = MockWeatherService.forecast(condition: condition, daylight: .day, now: Self.now)
         state.$soundEnabled.withLock { $0 = soundOn }
-        let rains = condition == .rain || condition == .thunderstorm
-        #expect(state.wantsRainAudio == (soundOn && rains))
+        let expected: String? = switch condition {
+        case .thunderstorm: AmbientAudioID.thunderstorm
+        case .rain: AmbientAudioID.weatherRain
+        default: nil
+        }
+        #expect(state.desiredWeatherLoop == (soundOn ? expected : nil))
 
-        // Nobody looking, or no sky drawn, means no rain however wet the forecast.
+        // Nobody looking, or no sky drawn, means no weather however wet the forecast.
         var hidden = state
         hidden.isSceneVisible = false
-        #expect(!hidden.wantsRainAudio)
+        #expect(hidden.desiredWeatherLoop == nil)
         var away = state
         away.isForeground = false
-        #expect(!away.wantsRainAudio)
+        #expect(away.desiredWeatherLoop == nil)
         var noSky = state
         noSky.locationAuthorization = .denied
-        #expect(!noSky.wantsRainAudio)
+        #expect(noSky.desiredWeatherLoop == nil)
     }
 
-    @Test
-    func rainAudioSkipsTheRiverStormJourney() {
+    @Test(arguments: SkyCondition.allCases)
+    func thunderSoundsUnderAThunderstormSky(condition: SkyCondition) {
         var state = Self.skyState()
-        state.forecast = MockWeatherService.forecast(condition: .rain, daylight: .day, now: Self.now)
+        state.forecast = MockWeatherService.forecast(condition: condition, daylight: .day, now: Self.now)
         state.$soundEnabled.withLock { $0 = true }
-        #expect(state.wantsRainAudio)
-        let species = BundledSpeciesRepository().species(id: "goldfish")!
-        let storm = Tank(id: UUID(), startedAt: Self.now, tankStartStepsSnapshot: 0, tankOrdinal: 1,
-                         companionSpecies: species, journeyID: BundledJourneyRepository.JourneyID.riverStorm,
-                         growthSegmentsPerBar: max(1, species.stageCount - 1), stepsSegmentsPerBar: 5,
-                         companionName: "Goldie")
-        state.$currentTank.withLock { $0 = storm }
-        // That journey's own loop is already rain; a second layer would double it.
-        #expect(!state.wantsRainAudio)
+        let storm = condition == .thunderstorm
+        #expect(state.showsWeatherLightning == storm)
+        #expect(state.isThunderAudible == storm)
+
+        // Off whenever the sky's lightning is not being drawn, or sound is off.
+        var muted = state
+        muted.$soundEnabled.withLock { $0 = false }
+        #expect(!muted.isThunderAudible)
+        var still = state
+        still.reduceMotion = true
+        #expect(!still.isThunderAudible)
+        var away = state
+        away.isForeground = false
+        #expect(!away.isThunderAudible)
+        var noSky = state
+        noSky.locationAuthorization = .denied
+        #expect(!noSky.isThunderAudible)
     }
 
     @Test
-    func rainAudioStartsWithARainyForecastAndStopsWhenTheTankIsLeft() async {
+    func boltStaysInsideTheSky() {
+        let size = CGSize(width: 402, height: WeatherSkyView.height)
+        for slot in 0..<200 {
+            let bounds = WeatherSkyLightning.bolt(slot: Double(slot), in: size).boundingRect
+            #expect(bounds.minY >= 0)
+            #expect(bounds.maxY <= size.height)
+            #expect(bounds.minX > -40 && bounds.maxX < size.width + 40)
+        }
+    }
+
+    @Test
+    func weatherAudioStartsWithARainyForecastAndStopsWhenTheTankIsLeft() async {
         let recorder = RecordingAnalyticsProvider()
         let audio = RecordingAmbientAudioService()
         var initial = Self.state()
@@ -318,16 +341,16 @@ struct TankWeatherTests {
         await store.send(.forecastLoaded(.success(rain), requestID: 1)) {
             $0.weatherRequestID = nil
             $0.forecast = rain
-            $0.rainAudioPlaying = true
-            $0.rainAudioSequence = 1
+            $0.weatherAudioLoop = AmbientAudioID.weatherRain
+            $0.weatherAudioSequence = 1
         }
         await store.send(.sceneVisibilityChanged(false)) {
             $0.isSceneVisible = false
-            $0.rainAudioPlaying = false
-            $0.rainAudioSequence = 2
+            $0.weatherAudioLoop = nil
+            $0.weatherAudioSequence = 2
         }
         await store.finish()
-        #expect(await audio.calls == [.rain(true), .rain(false)])
+        #expect(await audio.calls == [.weather(AmbientAudioID.weatherRain), .weather(nil)])
         #expect(await recorder.commands == [])
     }
 

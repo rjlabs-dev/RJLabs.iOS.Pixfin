@@ -99,8 +99,8 @@ struct WeatherSkyView: View {
                     }
                 }
                 if forecast.condition == .thunderstorm {
-                    // The shared flash owns its cadence, envelope and brightness limits.
-                    StormFlashView(time: time)
+                    // On the shared strike schedule, so each flash lands with its thunder.
+                    WeatherSkyLightning(time: time)
                 }
             }
         }
@@ -149,6 +149,92 @@ enum WeatherPrecipitation {
         let past = travel(index, time: time, snow: snow, skyHeight: WeatherSkyBand.height) - entry
         let wrapped = (past.truncatingRemainder(dividingBy: cycle) + cycle).truncatingRemainder(dividingBy: cycle)
         return wrapped / (snow ? snowSpeed : rainSpeed)
+    }
+}
+
+/// A thunderstorm's lightning in the sky, on `StormFlashView`'s strike schedule so
+/// it lands with the thunder `TankFeature` plays for the same strike.
+///
+/// The shared flash alone is a swell tuned for light reaching through water; in a
+/// 150pt sky it barely registered. So the sky lights up fully, and a bolt is
+/// drawn for the strike's first half second. Still one flash per strike, about
+/// every eight seconds: far under the 3 Hz flash threshold. Frozen time (Reduce
+/// Motion, snapshots) is between strikes and draws nothing.
+struct WeatherSkyLightning: View {
+    let time: Double
+
+    private static let washOpacity = 0.55
+    private static let boltFade = 0.4
+
+    var body: some View {
+        Canvas { context, size in
+            guard let strike = StormFlashView.currentStrike(at: time),
+                  size.width > 0, size.height > 0 else { return }
+            let level = StormFlashView.envelope(strike.elapsed)
+            context.fill(Path(CGRect(origin: .zero, size: size)),
+                         with: .color(StormFlashView.tint.opacity(Self.washOpacity * level)))
+
+            let rise = StormFlashView.riseSeconds
+            let bolt = strike.elapsed < rise
+                ? level
+                : max(0, 1 - (strike.elapsed - rise) / Self.boltFade)
+            guard bolt > 0.01 else { return }
+            let path = Self.bolt(slot: strike.slot, in: size)
+            context.stroke(path, with: .color(StormFlashView.tint.opacity(0.35 * bolt)),
+                           style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+            context.stroke(path, with: .color(.white.opacity(bolt)),
+                           style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+        }
+        .blendMode(.plusLighter)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    /// A jagged bolt from the top of the sky to just above the water, with one
+    /// fork, its shape and place seeded by the strike's slot.
+    static func bolt(slot: Double, in size: CGSize) -> Path {
+        let seed = UInt64(max(0, slot)) &* 31
+        func draw(_ k: UInt64) -> CGFloat { CGFloat(StormFlashView.hash(seed &+ k)) }
+        let segments = 7
+        let bottom = size.height - 14
+        var point = CGPoint(x: size.width * (0.3 + 0.55 * draw(1)), y: 0)
+        var path = Path()
+        path.move(to: point)
+        var fork: CGPoint?
+        for index in 1...segments {
+            let jitter = (draw(UInt64(10 + index)) - 0.5) * 30
+            point = CGPoint(x: point.x + jitter, y: bottom * CGFloat(index) / CGFloat(segments))
+            path.addLine(to: point)
+            if index == 3 { fork = point }
+        }
+        if let fork {
+            let side: CGFloat = draw(2) < 0.5 ? -1 : 1
+            var branch = fork
+            path.move(to: branch)
+            for index in 1...3 {
+                branch = CGPoint(x: branch.x + side * (10 + draw(UInt64(20 + index)) * 12),
+                                 y: branch.y + bottom / CGFloat(segments) * 0.8)
+                path.addLine(to: branch)
+            }
+        }
+        return path
+    }
+}
+
+/// The weather storm's strikes reaching the water below the sky: the shared
+/// underwater flash, on the same clock as the sky's bolt and the thunder.
+struct WeatherWaterLightning: View {
+    let reduceMotion: Bool
+    let isActive: Bool
+    @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
+
+    var body: some View {
+        let moving = !reduceMotion && isActive && particlesEnabled
+        TimelineView(.animation(minimumInterval: StormFlashView.tickInterval, paused: !moving)) { context in
+            StormFlashView(time: moving ? WeatherClock.elapsed(at: context.date) : 0)
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }
 

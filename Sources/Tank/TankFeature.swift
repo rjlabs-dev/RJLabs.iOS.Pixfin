@@ -358,15 +358,30 @@ public struct TankFeature {
         ///   thunder cracking over *"Tank complete!"* would trample the payoff.
         ///   Thunder belongs to the journey's soundscape, and on that screen the
         ///   soundscape has moved on.
+        ///
+        /// The scene is a storm either way it can be: the `river-storm` journey,
+        /// or a thunderstorm in the weather sky (`showsWeatherLightning`), whose
+        /// lightning reads the same `StormFlashView` schedule, so one scheduler
+        /// serves both and a storm under a stormy sky still thunders once.
         public var isThunderAudible: Bool {
-            soundEnabled
-                && isSceneVisible
-                && isForeground
-                && !reduceMotion
-                && currentTank?.isCompleted == false
-                && SurfaceShimmerView.depthFraction(
-                    for: simulation.activeKeyframe?.particleConfig
-                ) != nil
+            guard soundEnabled, isSceneVisible, isForeground, !reduceMotion,
+                  currentTank?.isCompleted == false
+            else { return false }
+            return isStormJourney || showsWeatherLightning
+        }
+
+        /// Whether the journey itself is the storm, so its backdrop already
+        /// draws the lightning over the water.
+        var isStormJourney: Bool {
+            SurfaceShimmerView.depthFraction(
+                for: simulation.activeKeyframe?.particleConfig
+            ) != nil
+        }
+
+        /// Whether the weather sky is showing a thunderstorm, whose strikes
+        /// light the sky and the water below it.
+        public var showsWeatherLightning: Bool {
+            showsSky && forecast?.condition == .thunderstorm
         }
 
         /// Loop id the ambient audio is currently playing — a journey id, or
@@ -396,25 +411,27 @@ public struct TankFeature {
         /// that changes nothing does not burn a number.
         public var ambientAudioSequence: Int
 
-        /// Whether the weather rain layer was last asked to play, and how many rain
-        /// decisions have been made. The same optimistic bookkeeping and stamp as the
+        /// Which weather loop was last asked for (`nil` for none), and how many
+        /// weather decisions have been made. The same optimistic bookkeeping and stamp as the
         /// journey loop's above, counted separately because the two layers are
         /// independent: either can change without the other.
-        public var rainAudioPlaying: Bool
-        public var rainAudioSequence: Int
+        public var weatherAudioLoop: String?
+        public var weatherAudioSequence: Int
 
-        /// Whether the rain layer should sound: sound on, the tank on screen and in
-        /// front, and its sky showing rain or a thunderstorm. Not over the river-storm
-        /// journey, whose own loop is already rain, and never in UI-test runs, which
-        /// stay silent as the journey loop does.
-        var wantsRainAudio: Bool {
+        /// The weather loop that should sound: the storm bed under a thunderstorm
+        /// sky, rain under a rainy one, and nothing otherwise. Only with sound on and
+        /// the tank on screen and in front, and never in UI-test runs, which stay
+        /// silent as the journey loop does.
+        var desiredWeatherLoop: String? {
             #if DEBUG
-            if UITestLaunchArgument.uiTestRun.isEnabled { return false }
+            if UITestLaunchArgument.uiTestRun.isEnabled { return nil }
             #endif
-            guard soundEnabled, isSceneVisible, isForeground, showsSky,
-                  let forecast, forecast.condition == .rain || forecast.condition == .thunderstorm
-            else { return false }
-            return currentTank?.journeyID != BundledJourneyRepository.JourneyID.riverStorm
+            guard soundEnabled, isSceneVisible, isForeground, showsSky, let forecast else { return nil }
+            switch forecast.condition {
+            case .thunderstorm: return AmbientAudioID.thunderstorm
+            case .rain: return AmbientAudioID.weatherRain
+            default: return nil
+            }
         }
 
         /// The walk-reminders schedule, presented straight from the tank's
@@ -568,8 +585,8 @@ public struct TankFeature {
             self.launchReportOwed = false
             self.audioJourneyID = nil
             self.ambientAudioSequence = 0
-            self.rainAudioPlaying = false
-            self.rainAudioSequence = 0
+            self.weatherAudioLoop = nil
+            self.weatherAudioSequence = 0
             self.morphOffers = []
         }
 
@@ -1109,10 +1126,10 @@ public struct TankFeature {
             let cheer = self.cheerDailyWalkIfDue(state: &state)
             // An owed widget how-to waits for the same moment, asked the same way.
             let widgetGuide = self.scheduleWidgetGuideIfDue(state: &state)
-            // The rain layer follows the sky, the sound switch and whether anybody is
+            // The weather layer follows the sky, the sound switch and whether anybody is
             // looking, all of which several actions move; asked here, it needs none of them.
-            let rain = self.updateRainAudio(state: &state)
-            return .merge(effect, cheer, widgetGuide, rain)
+            let weather = self.updateWeatherAudio(state: &state)
+            return .merge(effect, cheer, widgetGuide, weather)
         }
         .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
@@ -2365,16 +2382,16 @@ extension TankFeature {
         }
     }
 
-    /// Starts or stops the weather rain layer when `wantsRainAudio` changes, and only
-    /// then, stamping each command so a superseded one is dropped by the service.
-    fileprivate func updateRainAudio(state: inout State) -> Effect<Action> {
-        let desired = state.wantsRainAudio
-        guard desired != state.rainAudioPlaying else { return .none }
-        state.rainAudioPlaying = desired
-        state.rainAudioSequence += 1
-        let sequence = state.rainAudioSequence
+    /// Starts, switches or stops the weather layer when `desiredWeatherLoop` changes,
+    /// and only then, stamping each command so a superseded one is dropped by the service.
+    fileprivate func updateWeatherAudio(state: inout State) -> Effect<Action> {
+        let desired = state.desiredWeatherLoop
+        guard desired != state.weatherAudioLoop else { return .none }
+        state.weatherAudioLoop = desired
+        state.weatherAudioSequence += 1
+        let sequence = state.weatherAudioSequence
         return .run { [ambientAudioService] _ in
-            await ambientAudioService.setRain(desired, sequence: sequence)
+            await ambientAudioService.setWeather(desired, sequence: sequence)
         }
     }
 
@@ -3778,6 +3795,12 @@ private struct TankSceneLayer: View {
                         WeatherWaterPrecipitation(condition: forecast.condition,
                                                   reduceMotion: store.reduceMotion,
                                                   isActive: store.canAnimateScene)
+                    }
+                    // The weather storm's strikes light the water too. The storm
+                    // journey's backdrop already draws them, so not twice there.
+                    if store.showsWeatherLightning, !store.isStormJourney {
+                        WeatherWaterLightning(reduceMotion: store.reduceMotion,
+                                              isActive: store.canAnimateScene)
                     }
                     CreatureSimulationView(
                         store: store.scope(\.simulation, action: \.simulation)

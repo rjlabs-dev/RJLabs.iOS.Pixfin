@@ -27,7 +27,7 @@ public actor RecordingAmbientAudioService: AmbientAudioService {
     public enum Call: Equatable, Sendable {
         case play(journeyID: String)
         case stop
-        case rain(Bool)
+        case weather(String?)
     }
 
     public private(set) var calls: [Call] = []
@@ -49,7 +49,7 @@ public actor RecordingAmbientAudioService: AmbientAudioService {
         calls.append(.stop)
     }
 
-    public func setRain(_ playing: Bool, sequence: Int) async {
-        calls.append(.rain(playing))
+    public func setWeather(_ loop: String?, sequence: Int) async {
+        calls.append(.weather(loop))
     }
 }

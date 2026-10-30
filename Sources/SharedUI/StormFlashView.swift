@@ -79,7 +79,7 @@ public struct StormFlashView: View {
     /// eight times the rise: the light arrives quickly and then hangs and fades,
     /// which is both what a strike looks like through water and what stops the
     /// event reading as a blink.
-    nonisolated static let riseSeconds = 0.15
+    nonisolated public static let riseSeconds = 0.15
     nonisolated static let decaySeconds = 1.25
 
     /// How often the backdrop redraws this layer.
@@ -115,7 +115,7 @@ public struct StormFlashView: View {
     /// Cool white. Matches `SurfaceShimmerView.tint`, restated rather than
     /// shared because the two are the same colour by coincidence of subject
     /// (both are light on water) and neither should move because the other did.
-    static let tint = Color(red: 0.90, green: 0.96, blue: 1.0)
+    public static let tint = Color(red: 0.90, green: 0.96, blue: 1.0)
 
     public var body: some View {
         Canvas { context, size in
@@ -169,25 +169,32 @@ public struct StormFlashView: View {
 
     /// How lit the water is at `time`, from 0 (between strikes) to 1 (peak).
     ///
-    /// Two slots are checked rather than one. A strike cannot currently spill
+    /// `currentStrike(at:)` checks two slots rather than one. A strike cannot currently spill
     /// past its own slot — `offsetSpan` guarantees it — but that is a property
     /// of four constants agreeing, and looking back one slot costs a branch and
     /// removes the whole class of "someone widened the span" bug.
     nonisolated static func intensity(at time: Double) -> Double {
-        guard time >= 0 else { return 0 }
+        currentStrike(at: time).map { envelope($0.elapsed) } ?? 0
+    }
+
+    /// The strike lighting the scene at `time`, if any: its slot, which seeds
+    /// anything drawn per strike (the weather sky's bolt), and how long ago it
+    /// began. `intensity(at:)` reads it, so the two always agree.
+    nonisolated public static func currentStrike(at time: Double) -> (slot: Double, elapsed: Double)? {
+        guard time >= 0 else { return nil }
         let slot = (time / strikeInterval).rounded(.down)
         for n in [slot - 1, slot] where n >= 0 {
             let elapsed = time - (n * strikeInterval + strikeOffset(inSlot: n))
             if elapsed >= 0, elapsed < riseSeconds + decaySeconds {
-                return envelope(elapsed)
+                return (n, elapsed)
             }
         }
-        return 0
+        return nil
     }
 
     /// The strike's shape: a smoothstep in, then a decay that falls fast and
     /// trails, which is what a strike's afterglow does.
-    nonisolated static func envelope(_ elapsed: Double) -> Double {
+    nonisolated public static func envelope(_ elapsed: Double) -> Double {
         guard elapsed >= 0, elapsed < riseSeconds + decaySeconds else { return 0 }
         if elapsed < riseSeconds {
             let u = elapsed / riseSeconds
@@ -240,7 +247,7 @@ public struct StormFlashView: View {
     }
 
     /// SplitMix64's finalizer, mapped to `0..<1`.
-    nonisolated static func hash(_ value: UInt64) -> Double {
+    nonisolated public static func hash(_ value: UInt64) -> Double {
         var z = value &* 0x9E37_79B9_7F4A_7C15
         z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
         z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB

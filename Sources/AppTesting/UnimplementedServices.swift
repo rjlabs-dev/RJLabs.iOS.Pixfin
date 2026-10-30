@@ -287,8 +287,8 @@ public struct UnimplementedAmbientAudioService: AmbientAudioService {
     public func stop(sequence: Int) async {
         Issue.record("AmbientAudioService.stop should not be called in this test")
     }
-    public func setRain(_ playing: Bool, sequence: Int) async {
-        Issue.record("AmbientAudioService.setRain should not be called in this test (playing: \(playing))")
+    public func setWeather(_ loop: String?, sequence: Int) async {
+        Issue.record("AmbientAudioService.setWeather should not be called in this test (loop: \(String(describing: loop)))")
     }
 }
 
