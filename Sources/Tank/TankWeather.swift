@@ -38,7 +38,10 @@ extension TankFeature {
         case let .weatherAuthorizationResolved(authorization, id):
             guard state.weatherRequestID == id else { return .none }
             state.locationAuthorization = authorization
-            guard authorization == .allowed, state.phase == .active else {
+            if authorization != .allowed {
+                state.$weatherEnabled.withLock { $0 = false }
+            }
+            guard authorization == .allowed, state.weatherEnabled, state.phase == .active else {
                 state.forecast = nil
                 state.showsForecast = false
                 state.weatherRequestID = nil
@@ -69,7 +72,7 @@ extension TankFeature {
         case let .forecastLoaded(result, id):
             guard state.weatherRequestID == id else { return .none }
             state.weatherRequestID = nil
-            guard state.locationAuthorization == .allowed, state.phase == .active else { return .none }
+            guard state.weatherEnabled, state.locationAuthorization == .allowed, state.phase == .active else { return .none }
             switch result {
             case let .success(forecast): state.forecast = forecast
             case .failure:

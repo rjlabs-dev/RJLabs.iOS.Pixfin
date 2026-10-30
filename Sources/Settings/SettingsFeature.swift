@@ -56,6 +56,8 @@ public struct SettingsFeature {
         /// Whether the active tank draws the weather sky. Shared with the tank through the
         /// `.weatherEnabled` key, which gates its `showsSky` and stops it reading location.
         @Shared var weatherEnabled: Bool
+        var isCheckingWeatherAuthorization = false
+        @Presents var weatherLocationAlert: AlertState<Action.WeatherLocationAlert>?
         /// The app-wide Light/Dark override. `.system` (the default) follows the
         /// device Appearance; `.light` / `.dark` force a scheme. Shared through
         /// the `.appearanceMode` key so the write here reaches `RootFeature`,
@@ -169,7 +171,7 @@ public struct SettingsFeature {
         /// launches, because `.onLoad` is `@State`-backed and a tab view is never destroyed.
         /// Two denominators for one tab is a trap; this makes them the same number.
         case tabReappeared
-        /// Re-read the two permission rows. Sent by the parent on every return to
+        /// Re-read the permission rows. Sent by the parent on every return to
         /// the foreground: the Health row sends the user to the Health app and the
         /// Notifications row to iOS Settings, and both bring them straight back to
         /// rows whose `.onLoad` fired long before the trip and would otherwise keep
@@ -223,8 +225,16 @@ public struct SettingsFeature {
 
         case soundToggled
         case weatherToggled
+        case weatherEnableAuthorizationResolved(LocationAuthorization)
+        case weatherLocationAlert(PresentationAction<WeatherLocationAlert>)
         case appearanceModeSelected(AppearanceMode)
         case languageRowTapped
+
+        @CasePathable
+        public enum WeatherLocationAlert: Equatable, Sendable {
+            case openSettings
+            case cancel
+        }
 
         case onboarding(PresentationAction<OnboardingFeature.Action>)
         case feedback(PresentationAction<FeedbackFeature.Action>)
@@ -328,7 +338,8 @@ public struct SettingsFeature {
                     await send(.statusResolved(stepsAccess: steps, notifications: notifications, location: location))
                 }
 
-            case .locationRowTapped:
+            case .locationRowTapped, .weatherLocationAlert(.presented(.openSettings)):
+                state.weatherLocationAlert = nil
                 return .run { [openURL] _ in
                     guard let url = URL(string: Self.systemSettingsURLString) else { return }
                     _ = await openURL(url)
@@ -336,6 +347,9 @@ public struct SettingsFeature {
 
             case let .statusResolved(stepsAccess, notifications, location):
                 state.locationAllowed = location == .allowed
+                if !state.locationAllowed {
+                    state.$weatherEnabled.withLock { $0 = false }
+                }
                 switch stepsAccess {
                 case .readable:    state.stepsAccessible = true
                 case .notReadable: state.stepsAccessible = false
@@ -457,9 +471,39 @@ public struct SettingsFeature {
                 return .none
 
             case .weatherToggled:
-                // The shared key is the whole effect: the tank's sky goes the moment it is
-                // off, and comes back on the next return to the tank tab, which refreshes.
-                state.$weatherEnabled.withLock { $0.toggle() }
+                if state.weatherEnabled {
+                    state.$weatherEnabled.withLock { $0 = false }
+                    return .none
+                }
+                guard !state.isCheckingWeatherAuthorization else { return .none }
+                state.isCheckingWeatherAuthorization = true
+                return .run { [locationService] send in
+                    await send(.weatherEnableAuthorizationResolved(await locationService.authorizationStatus()))
+                }
+
+            case let .weatherEnableAuthorizationResolved(authorization):
+                guard state.isCheckingWeatherAuthorization else { return .none }
+                state.isCheckingWeatherAuthorization = false
+                let allowed = authorization == .allowed
+                state.locationAllowed = allowed
+                state.$weatherEnabled.withLock { $0 = allowed }
+                guard !state.locationAllowed else { return .none }
+                state.weatherLocationAlert = AlertState {
+                    TextState("Settings.Weather.LocationAlert.Title", bundle: .module)
+                } actions: {
+                    ButtonState(role: .cancel, action: .cancel) {
+                        TextState("Settings.Weather.LocationAlert.Cancel", bundle: .module)
+                    }
+                    ButtonState(action: .openSettings) {
+                        TextState("Settings.Weather.LocationAlert.Settings", bundle: .module)
+                    }
+                } message: {
+                    TextState("Settings.Weather.LocationAlert.Message", bundle: .module)
+                }
+                return .none
+
+            case .weatherLocationAlert:
+                state.weatherLocationAlert = nil
                 return .none
 
             case let .appearanceModeSelected(mode):
@@ -489,6 +533,8 @@ public struct SettingsFeature {
                 state.feedback = nil
                 state.widgetGuidePresented = false
                 state.healthAccessGuidePresented = false
+                state.weatherLocationAlert = nil
+                state.isCheckingWeatherAuthorization = false
                 return closesReplay ? .send(.delegate(.onboardingReplayClosed)) : .none
 
             case .screenReappeared, .tabReappeared:
@@ -549,6 +595,7 @@ public struct SettingsFeature {
         }
         .ifLet(\.$onboarding, action: \.onboarding) { OnboardingFeature() }
         .ifLet(\.$feedback, action: \.feedback) { FeedbackFeature() }
+        .ifLet(\.$weatherLocationAlert, action: \.weatherLocationAlert)
         .analytics { state, action in
             switch action {
             case .onLoad:
@@ -657,10 +704,18 @@ public struct SettingsFeature {
                 ))]
 
             case .weatherToggled:
-                // The state the tap lands on, as with sound: pre-base, so negated.
+                // Turning on is reported only after the permission check succeeds.
+                guard state.weatherEnabled else { return [] }
                 return [.track(.init(
                     id: .settingsWeatherToggled,
-                    properties: [.enabled: .bool(!state.weatherEnabled)]
+                    properties: [.enabled: .bool(false)]
+                ))]
+
+            case .weatherEnableAuthorizationResolved(.allowed):
+                guard state.isCheckingWeatherAuthorization else { return [] }
+                return [.track(.init(
+                    id: .settingsWeatherToggled,
+                    properties: [.enabled: .bool(true)]
                 ))]
 
             case .replayOnboardingRowTapped:
@@ -846,6 +901,7 @@ public struct SettingsView: View {
             }
         }
         .onLoad { store.send(.onLoad) }
+        .alert($store.scope(\.weatherLocationAlert, action: \.weatherLocationAlert))
         .sheet(item: $store.scope(\.onboarding, action: \.onboarding)) { childStore in
             OnboardingView(store: childStore)
         }
@@ -1007,6 +1063,7 @@ struct SettingsScreenContent: View {
                 onToggle: { store.send(.weatherToggled) }
             )
             .accessibilityIdentifier(AccessibilityID.Settings.weatherToggle)
+            .disabled(store.isCheckingWeatherAuthorization)
 
             SettingsRow(
                 icon: "globe",
