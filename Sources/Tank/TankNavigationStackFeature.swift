@@ -550,6 +550,15 @@ public struct TankNavigationStackFeature {
             pendingPreferredSpecies = nil
             return .send(.debugResetTank)
         }
+
+        /// Replacing a creature also dismisses any new-tank flow left over a completed tank.
+        public mutating func debugSelectCreature(id: String, journeyID: String? = nil) -> Effect<TankFeature.Action> {
+            guard let current = tank.currentTank,
+                  current.companionSpecies.id != id else { return .none }
+            path = StackState()
+            pendingPreferredSpecies = nil
+            return .send(.debugCreatureSelected(id, journeyID: journeyID))
+        }
         #endif
     }
 

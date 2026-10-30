@@ -792,6 +792,7 @@ public enum AccessibilityID {
         public static let debugAddSteps = "settings.debug.add-steps"
         public static let debugFinishTank = "settings.debug.finish-tank"
         public static let debugTankTheme = "settings.debug.tank-theme"
+        public static let debugCreature = "settings.debug.creature"
         public static let debugWeatherEnabled = "settings.debug.weather-enabled"
         public static let debugWeatherTime = "settings.debug.weather-time"
         public static let debugWeatherCondition = "settings.debug.weather-condition"

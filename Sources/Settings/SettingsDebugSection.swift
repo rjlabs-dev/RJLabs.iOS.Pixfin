@@ -20,6 +20,7 @@ struct SettingsDebugSection: View {
 
     let store: StoreOf<SettingsFeature>
     @Dependency(\.journeyRepository) private var journeyRepository
+    @Dependency(\.speciesRepository) private var speciesRepository
 
     /// The tank and its steps, which the state reads for the widgets at the top of the screen.
     /// Here they only decide which rows can act and show the count the add-steps row moves.
@@ -60,7 +61,23 @@ struct SettingsDebugSection: View {
             .accessibilityIdentifier(AccessibilityID.Settings.debugFinishTank)
 
             if let tank {
-                let journeys = journeyRepository.journeys(in: tank.companionSpecies.theme)
+                let creatures = speciesRepository.allSpecies()
+                DebugPickerRow(
+                    icon: "fish",
+                    title: "Creature",
+                    selection: Binding(
+                        get: { tank.companionSpecies.id },
+                        set: { store.send(.debugCreatureSelected($0)) }
+                    ),
+                    options: creatures.map(\.id),
+                    name: { id in
+                        creatures.first { $0.id == id }?.displayNameText ?? Text(verbatim: id)
+                    }
+                )
+                .accessibilityHint(Text(verbatim: "Changing creature resets progress and selects its first tank theme."))
+                .accessibilityIdentifier(AccessibilityID.Settings.debugCreature)
+
+                let journeys = journeyRepository.allJourneys()
                 DebugPickerRow(
                     icon: "paintpalette",
                     title: "Tank theme",
@@ -79,6 +96,7 @@ struct SettingsDebugSection: View {
                     }
                 )
                 .debugRowEnabled(isRunning)
+                .accessibilityHint(Text(verbatim: "Themes from another biome select its first creature and reset progress."))
                 .accessibilityIdentifier(AccessibilityID.Settings.debugTankTheme)
             }
 
@@ -126,7 +144,7 @@ struct SettingsDebugSection: View {
             .debugRowEnabled(store.debugWeatherEnabled)
             .accessibilityIdentifier(AccessibilityID.Settings.debugWeatherCondition)
 
-            Text(verbatim: "Development builds only. Weather choices are saved on this device. Return to an active tank to see changes.")
+            Text(verbatim: "Development builds only. Changing creatures resets progress. Themes from another biome select its first creature. Weather choices are saved on this device.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -136,8 +154,8 @@ struct SettingsDebugSection: View {
         }
     }
 
-    /// A tank that can still take steps. A finished one has nothing left to walk toward, so only
-    /// the reset row acts on it.
+    /// Progress and theme controls require a running tank. Reset and creature selection
+    /// can also replace a completed tank.
     private var isRunning: Bool {
         tank.map { !$0.isCompleted } ?? false
     }

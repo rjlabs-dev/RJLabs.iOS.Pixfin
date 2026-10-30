@@ -256,6 +256,8 @@ public struct AppFeature {
     // Only for Settings' DEBUG section, which keeps the development build's HealthKit mock
     // holding the steps it hands the tank.
     @Dependency(\.healthKitService)    var healthKitService
+    @Dependency(\.journeyRepository)   var journeyRepository
+    @Dependency(\.speciesRepository)   var speciesRepository
     #endif
 
     private enum CancelID: Hashable {
@@ -926,7 +928,21 @@ public struct AppFeature {
                 )
 
             case let .settings(.delegate(.debugJourneyRequested(id))):
-                return .send(.tank(.tank(.debugJourneySelected(id))))
+                guard let tank = state.tank.tank.currentTank, !tank.isCompleted,
+                      let journey = journeyRepository.journey(id: id) else { return .none }
+                if journey.theme == tank.companionSpecies.theme {
+                    return .send(.tank(.tank(.debugJourneySelected(id))))
+                }
+                guard let species = speciesRepository.species(in: journey.theme).first else { return .none }
+                let reset = state.tank.debugSelectCreature(id: species.id, journeyID: journey.id)
+                    .map { Action.tank(.tank($0)) }
+                return .concatenate(reset, .send(.healthSync(.reanchor)))
+
+            case let .settings(.delegate(.debugCreatureRequested(id))):
+                guard let tank = state.tank.tank.currentTank,
+                      tank.companionSpecies.id != id else { return .none }
+                let reset = state.tank.debugSelectCreature(id: id).map { Action.tank(.tank($0)) }
+                return .concatenate(reset, .send(.healthSync(.reanchor)))
 
             // Back to the tank's first day. Nothing is taken off the mock: it counts only what
             // was walked after a tank started, and the reset tank starts now, so the observer

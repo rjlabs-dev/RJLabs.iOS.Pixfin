@@ -231,6 +231,7 @@ public struct SettingsFeature {
         case debugAddStepsTapped
         case debugFinishTankTapped
         case debugJourneySelected(String)
+        case debugCreatureSelected(String)
         case debugWeatherEnabledChanged(Bool)
         case debugWeatherTimeSelected(TankForecast.Daylight)
         case debugWeatherConditionSelected(SkyCondition)
@@ -274,8 +275,10 @@ public struct SettingsFeature {
         /// Development builds only: walk the running tank to the end of its step budget,
         /// which completes it.
         case debugFinishTankRequested
-        /// Switch the active creature to another journey in its biome.
+        /// Select any journey, replacing the creature when its biome changes.
         case debugJourneyRequested(String)
+        /// Replace the creature and reset the tank to its first day and stage.
+        case debugCreatureRequested(String)
         /// Refresh the active tank after changing a local weather preview choice.
         case debugWeatherChanged
         #endif
@@ -508,6 +511,9 @@ public struct SettingsFeature {
 
             case let .debugJourneySelected(id):
                 return .send(.delegate(.debugJourneyRequested(id)))
+
+            case let .debugCreatureSelected(id):
+                return .send(.delegate(.debugCreatureRequested(id)))
 
             case let .debugWeatherEnabledChanged(enabled):
                 state.debugWeather.isEnabled = enabled

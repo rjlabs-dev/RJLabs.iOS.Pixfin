@@ -972,6 +972,7 @@ public struct TankFeature {
         /// `TankNavigationStackFeature.State.debugResetTank()`.
         case debugResetTank
         case debugJourneySelected(String)
+        case debugCreatureSelected(String, journeyID: String? = nil)
         #endif
 
         // Child reducers / presentations
@@ -1015,6 +1016,9 @@ public struct TankFeature {
     @Dependency(\.sharingService)        var sharingService
     @Dependency(\.variantRepository)     var variantRepository
     @Dependency(\.journeyRepository)     var journeyRepository
+    #if DEBUG
+    @Dependency(\.speciesRepository)     var speciesRepository
+    #endif
     @Dependency(\.ambientAudioService)   var ambientAudioService
     @Dependency(\.soundEffectService)    var soundEffectService
     @Dependency(\.date.now)              var now
@@ -1317,10 +1321,29 @@ extension TankFeature {
             state.$currentTank.withLock { $0 = updated }
             return updateAmbientAudio(state: &state)
 
-        case .debugResetTank:
+        case .debugResetTank, .debugCreatureSelected:
             guard let tank = state.currentTank else { return .none }
-            // A new tank carrying the old one's creature, rather than the old one edited in
-            // place, so everything that keys on the tank boundary treats it as a fresh start:
+            let selectedSpecies: Species?
+            let selectedJourney: Journey?
+            if case let .debugCreatureSelected(id, journeyID) = action {
+                guard let species = speciesRepository.species(id: id),
+                      species.id != tank.companionSpecies.id else { return .none }
+                selectedSpecies = species
+                if let journeyID {
+                    guard let journey = journeyRepository.journey(id: journeyID),
+                          journey.theme == species.theme else { return .none }
+                    selectedJourney = journey
+                } else {
+                    selectedJourney = journeyRepository.journeys(in: species.theme).first
+                        ?? journeyRepository.defaultJourney(for: species.theme)
+                }
+            } else {
+                selectedSpecies = nil
+                selectedJourney = nil
+            }
+            let species = selectedSpecies ?? tank.companionSpecies
+            // A new tank identity, keeping the old creature unless another was selected,
+            // so everything that keys on the tank boundary treats it as a fresh start:
             // the drawn bar snaps to empty instead of travelling backwards, the scene is rebuilt
             // around the first stage, progression's crossing memory starts over so every
             // stage-up plays again, and HealthSync re-anchors at the new start (the app root
@@ -1334,15 +1357,17 @@ extension TankFeature {
                 startedAt: now,
                 tankStartStepsSnapshot: 0,
                 tankOrdinal: tank.tankOrdinal,
-                companionSpecies: tank.companionSpecies,
-                journeyID: tank.journeyID,
-                growthSegmentsPerBar: tank.growthSegmentsPerBar,
-                stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
+                companionSpecies: species,
+                journeyID: selectedJourney?.id ?? tank.journeyID,
+                growthSegmentsPerBar: selectedSpecies == nil ? tank.growthSegmentsPerBar : max(1, species.stageCount - 1),
+                stepsSegmentsPerBar: selectedJourney?.segmentsPerBar ?? tank.stepsSegmentsPerBar,
                 companionName: tank.companionName,
-                variantID: tank.variantID
+                variantID: selectedSpecies == nil ? tank.variantID : nil
             )
             state.$currentTank.withLock { $0 = reset }
             state.$lifetimeSteps.withLock { $0 = 0 }
+            state.morphOffer = nil
+            state.resolveMorphOffers(using: variantRepository)
             return .merge(
                 .send(.progression(.tankStarted(reset))),
                 // Ends any transformation still owed to the tank being replaced. A tank
@@ -1350,6 +1375,7 @@ extension TankFeature {
                 // waiting for the tank to be on screen, and it would otherwise play over the
                 // first stage of this one.
                 .send(.simulation(.stageTransitionFinished)),
+                .send(.simulation(.reactionFinished)),
                 readDailyWalk(state: state)
             )
         #endif
