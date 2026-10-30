@@ -3729,6 +3729,12 @@ private struct TankSceneLayer: View {
                             }
                         }
                     }
+                    if store.showsSky, let forecast = store.forecast,
+                       WeatherPrecipitation.falls(forecast.condition) {
+                        WeatherWaterPrecipitation(condition: forecast.condition,
+                                                  reduceMotion: store.reduceMotion,
+                                                  isActive: store.canAnimateScene)
+                    }
                     CreatureSimulationView(
                         store: store.scope(\.simulation, action: \.simulation)
                     )

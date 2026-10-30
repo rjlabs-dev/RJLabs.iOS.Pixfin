@@ -36,6 +36,9 @@ struct TankFeatureSnapshotTests {
                                                reduceMotion: true)
                                 .overlay {
                                     if condition == .clear || condition == .partlyCloudy { WeatherSunRays() }
+                                    if WeatherPrecipitation.falls(condition) {
+                                        WeatherWaterPrecipitation(condition: condition, reduceMotion: true, isActive: false)
+                                    }
                                 }
                                 .frame(height: geometry.size.height - WeatherSkyBand.waterTop)
                                 .clipped()

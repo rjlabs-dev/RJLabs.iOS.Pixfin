@@ -27,32 +27,34 @@ struct WeatherSkyView: View {
                 LinearGradient(colors: colors(daylight), startPoint: .top, endPoint: .bottom)
                 Canvas { context, size in
                     let night = daylight == .night
-                    let orb = Self.orbFrame(in: size)
-                    if night {
-                        let center = CGPoint(x: orb.midX, y: orb.midY)
-                        context.fill(
-                            Path(ellipseIn: orb.insetBy(dx: -22, dy: -22)),
-                            with: .radialGradient(
-                                Gradient(stops: [
-                                    .init(color: .white.opacity(0.12), location: 0),
-                                    .init(color: .white.opacity(0.04), location: 0.55),
-                                    .init(color: .clear, location: 1),
-                                ]),
-                                center: center, startRadius: 0, endRadius: 45
+                    if forecast.condition == .clear || forecast.condition == .partlyCloudy {
+                        let orb = Self.orbFrame(in: size)
+                        if night {
+                            let center = CGPoint(x: orb.midX, y: orb.midY)
+                            context.fill(
+                                Path(ellipseIn: orb.insetBy(dx: -22, dy: -22)),
+                                with: .radialGradient(
+                                    Gradient(stops: [
+                                        .init(color: .white.opacity(0.12), location: 0),
+                                        .init(color: .white.opacity(0.04), location: 0.55),
+                                        .init(color: .clear, location: 1),
+                                    ]),
+                                    center: center, startRadius: 0, endRadius: 45
+                                )
                             )
-                        )
-                        // Cut the crescent out transparently so the sky's actual
-                        // gradient shows through, without a painted dark disc.
-                        context.drawLayer { moon in
-                            moon.clip(to: Path(ellipseIn: orb))
-                            var crescent = Path(ellipseIn: orb)
-                            crescent.addEllipse(in: orb.offsetBy(dx: 14, dy: -9))
-                            moon.fill(crescent, with: .color(.white.opacity(0.92)),
-                                      style: FillStyle(eoFill: true))
+                            // Cut the crescent out transparently so the sky's actual
+                            // gradient shows through, without a painted dark disc.
+                            context.drawLayer { moon in
+                                moon.clip(to: Path(ellipseIn: orb))
+                                var crescent = Path(ellipseIn: orb)
+                                crescent.addEllipse(in: orb.offsetBy(dx: 14, dy: -9))
+                                moon.fill(crescent, with: .color(.white.opacity(0.92)),
+                                          style: FillStyle(eoFill: true))
+                            }
+                        } else {
+                            context.fill(Path(ellipseIn: orb.insetBy(dx: -16, dy: -16)), with: .color(color("Sun").opacity(0.18)))
+                            context.fill(Path(ellipseIn: orb), with: .color(color("Sun")))
                         }
-                    } else {
-                        context.fill(Path(ellipseIn: orb.insetBy(dx: -16, dy: -16)), with: .color(color("Sun").opacity(0.18)))
-                        context.fill(Path(ellipseIn: orb), with: .color(color("Sun")))
                     }
                     if night {
                         for index in 0..<18 {
@@ -73,12 +75,12 @@ struct WeatherSkyView: View {
                             context.fill(cloud, with: .color(color("Cloud").opacity(night ? 0.22 : 0.68)))
                         }
                     }
-                    if [.rain, .thunderstorm, .snow].contains(forecast.condition) {
+                    if WeatherPrecipitation.falls(forecast.condition) {
                         let snow = forecast.condition == .snow
-                        for index in 0..<42 {
-                            let x = CGFloat((index * 79 + 11) % 397) / 397 * size.width
-                            let travel = (Double(index * 37) + time * (snow ? 14 : 105)).truncatingRemainder(dividingBy: Double(size.height + 20))
-                            let point = CGPoint(x: x + (snow ? sin(time / 3 + Double(index)) * 5 : 0), y: CGFloat(travel) - 10)
+                        for index in 0..<WeatherPrecipitation.count {
+                            let x = WeatherPrecipitation.x(index, width: size.width)
+                            let travel = WeatherPrecipitation.travel(index, time: time, snow: snow, skyHeight: size.height)
+                            let point = CGPoint(x: x + WeatherPrecipitation.sway(index, time: time, snow: snow), y: CGFloat(travel) - 10)
                             if snow {
                                 context.fill(Path(ellipseIn: CGRect(x: point.x, y: point.y, width: 3, height: 3)), with: .color(.white.opacity(0.85)))
                             } else {
@@ -111,6 +113,109 @@ struct WeatherSkyView: View {
     private func colors(_ daylight: TankForecast.Daylight) -> [Color] {
         let prefix = daylight == .night ? "Night" : forecast.condition == .thunderstorm ? "Storm" : daylight == .dusk ? "Dusk" : "Day"
         return [color("\(prefix)Top"), color("\(prefix)Bottom")]
+    }
+}
+
+/// The one schedule the sky's drops and their continuation in the water share,
+/// so a drop leaving the sky is the drop that enters the water below it.
+enum WeatherPrecipitation {
+    static let count = 42
+    static let rainSpeed: Double = 105
+    static let snowSpeed: Double = 14
+
+    static func falls(_ condition: SkyCondition) -> Bool {
+        [.rain, .thunderstorm, .snow].contains(condition)
+    }
+
+    static func x(_ index: Int, width: CGFloat) -> CGFloat {
+        CGFloat((index * 79 + 11) % 397) / 397 * width
+    }
+
+    static func sway(_ index: Int, time: Double, snow: Bool) -> CGFloat {
+        snow ? CGFloat(sin(time / 3 + Double(index))) * 5 : 0
+    }
+
+    /// The drop's head in sky coordinates, before its 10pt lead-in.
+    static func travel(_ index: Int, time: Double, snow: Bool, skyHeight: CGFloat) -> Double {
+        (Double(index * 37) + time * (snow ? snowSpeed : rainSpeed))
+            .truncatingRemainder(dividingBy: Double(skyHeight + 20))
+    }
+
+    /// Seconds since the drop crossed the surface line, on the sky's own cycle.
+    static func ageInWater(_ index: Int, time: Double, snow: Bool) -> Double {
+        let cycle = Double(WeatherSkyBand.height + 20)
+        // The surface sits midway down the waterline at the foot of the band.
+        let entry = Double(WeatherSkyBand.height - WeatherWaterline.height / 2) + 10
+        let past = travel(index, time: time, snow: snow, skyHeight: WeatherSkyBand.height) - entry
+        let wrapped = (past.truncatingRemainder(dividingBy: cycle) + cycle).truncatingRemainder(dividingBy: cycle)
+        return wrapped / (snow ? snowSpeed : rainSpeed)
+    }
+}
+
+/// Rain and snow carried on below the surface: each drop rings a small ripple
+/// where it lands and brakes to a stop a short way down, fading as it goes.
+/// Drawn in water coordinates, its origin at the band's water top.
+struct WeatherWaterPrecipitation: View {
+    let condition: SkyCondition
+    let reduceMotion: Bool
+    let isActive: Bool
+    @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
+
+    private static let rainLife = 0.9
+    private static let rainDepth: CGFloat = 70
+    private static let rippleLife = 0.5
+    private static let snowLife = 5.0
+    private static let snowDepth: CGFloat = 46
+
+    var body: some View {
+        let moving = !reduceMotion && isActive && particlesEnabled
+        TimelineView(.animation(minimumInterval: StormFlashView.tickInterval, paused: !moving)) { context in
+            let time = moving ? WeatherClock.elapsed(at: context.date) : 0
+            Canvas { context, size in
+                let snow = condition == .snow
+                let surface = WeatherSkyBand.height - WeatherSkyBand.waterTop - WeatherWaterline.height / 2
+                for index in 0..<WeatherPrecipitation.count {
+                    let age = WeatherPrecipitation.ageInWater(index, time: time, snow: snow)
+                    let x = WeatherPrecipitation.x(index, width: size.width)
+                        + WeatherPrecipitation.sway(index, time: time, snow: snow)
+                    if snow {
+                        guard age < Self.snowLife else { continue }
+                        let progress = age / Self.snowLife
+                        let y = surface + Self.snowDepth * CGFloat(1 - exp(-3 * progress)) / CGFloat(1 - exp(-3.0))
+                        let opacity = 0.75 * (1 - progress)
+                        context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 3, height: 3)),
+                                     with: .color(.white.opacity(opacity)))
+                        continue
+                    }
+                    // The streak's foot, where the sky drew the drop's lower end.
+                    let entryX = x - 3
+                    if age < Self.rippleLife {
+                        let progress = age / Self.rippleLife
+                        let width = 4 + 16 * CGFloat(progress)
+                        context.stroke(
+                            Path(ellipseIn: CGRect(x: entryX - width / 2, y: surface - width * 0.14,
+                                                   width: width, height: width * 0.28)),
+                            with: .color(.white.opacity(0.55 * (1 - progress))),
+                            lineWidth: 1
+                        )
+                    }
+                    guard age < Self.rainLife else { continue }
+                    // Braked like a drop entering water: fast in, crawling out.
+                    let progress = age / Self.rainLife
+                    let k = 3.0
+                    let depth = Self.rainDepth * CGFloat((1 - exp(-k * progress)) / (1 - exp(-k)))
+                    let speed = CGFloat(exp(-k * progress))
+                    let head = CGPoint(x: entryX - depth * 3 / 11, y: surface + depth)
+                    let length = 3 + 8 * speed
+                    var drop = Path()
+                    drop.move(to: CGPoint(x: head.x + length * 3 / 11, y: head.y - length))
+                    drop.addLine(to: head)
+                    context.stroke(drop, with: .color(.white.opacity(0.45 * (1 - progress))), lineWidth: 1)
+                }
+            }
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }
 
