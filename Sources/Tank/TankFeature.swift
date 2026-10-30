@@ -971,6 +971,7 @@ public struct TankFeature {
         /// root for the DEBUG section at the foot of Settings, by way of
         /// `TankNavigationStackFeature.State.debugResetTank()`.
         case debugResetTank
+        case debugJourneySelected(String)
         #endif
 
         // Child reducers / presentations
@@ -1292,6 +1293,30 @@ extension TankFeature {
             return .none
 
         #if DEBUG
+        case let .debugJourneySelected(id):
+            guard let tank = state.currentTank, !tank.isCompleted,
+                  let journey = journeyRepository.journey(id: id),
+                  journey.theme == tank.companionSpecies.theme,
+                  journey.id != tank.journeyID else { return .none }
+            // Preserve this run and its creature; only the backdrop and its scenery
+            // segment count change. Normal builds keep journeys fixed at creation.
+            let updated = Tank(
+                id: tank.id,
+                startedAt: tank.startedAt,
+                tankStartStepsSnapshot: tank.tankStartStepsSnapshot,
+                tankOrdinal: tank.tankOrdinal,
+                companionSpecies: tank.companionSpecies,
+                journeyID: journey.id,
+                growthSegmentsPerBar: tank.growthSegmentsPerBar,
+                stepsSegmentsPerBar: journey.segmentsPerBar,
+                companionName: tank.companionName,
+                decorPlacements: tank.decorPlacements,
+                completedAt: tank.completedAt,
+                variantID: tank.variantID
+            )
+            state.$currentTank.withLock { $0 = updated }
+            return updateAmbientAudio(state: &state)
+
         case .debugResetTank:
             guard let tank = state.currentTank else { return .none }
             // A new tank carrying the old one's creature, rather than the old one edited in

@@ -925,6 +925,9 @@ public struct AppFeature {
                     .send(.settings(.refreshStatus))
                 )
 
+            case let .settings(.delegate(.debugJourneyRequested(id))):
+                return .send(.tank(.tank(.debugJourneySelected(id))))
+
             // Back to the tank's first day. Nothing is taken off the mock: it counts only what
             // was walked after a tank started, and the reset tank starts now, so the observer
             // HealthSync re-anchors on it reads no steps - while the day keeps the walk it had,

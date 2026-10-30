@@ -19,6 +19,7 @@ import SwiftUI
 struct SettingsDebugSection: View {
 
     let store: StoreOf<SettingsFeature>
+    @Dependency(\.journeyRepository) private var journeyRepository
 
     /// The tank and its steps, which the state reads for the widgets at the top of the screen.
     /// Here they only decide which rows can act and show the count the add-steps row moves.
@@ -58,6 +59,29 @@ struct SettingsDebugSection: View {
             .debugRowEnabled(isRunning)
             .accessibilityIdentifier(AccessibilityID.Settings.debugFinishTank)
 
+            if let tank {
+                let journeys = journeyRepository.journeys(in: tank.companionSpecies.theme)
+                DebugPickerRow(
+                    icon: "paintpalette",
+                    title: "Tank theme",
+                    selection: Binding(
+                        get: {
+                            journeys.contains { $0.id == tank.journeyID }
+                                ? tank.journeyID
+                                : journeyRepository.defaultJourney(for: tank.companionSpecies.theme).id
+                        },
+                        set: { store.send(.debugJourneySelected($0)) }
+                    ),
+                    options: journeys.map(\.id),
+                    name: { id in
+                        Text(LocalizedStringKey(journeys.first { $0.id == id }?.displayNameKey ?? id),
+                             bundle: .sharedUI)
+                    }
+                )
+                .debugRowEnabled(isRunning)
+                .accessibilityIdentifier(AccessibilityID.Settings.debugTankTheme)
+            }
+
             Toggle(isOn: Binding(
                 get: { store.debugWeatherEnabled },
                 set: { store.send(.debugWeatherEnabledChanged($0)) }
@@ -76,7 +100,7 @@ struct SettingsDebugSection: View {
             .padding(.vertical, 12)
             .accessibilityIdentifier(AccessibilityID.Settings.debugWeatherEnabled)
 
-            DebugWeatherPickerRow(
+            DebugPickerRow(
                 icon: "clock",
                 title: "Time of day",
                 selection: Binding(
@@ -84,12 +108,12 @@ struct SettingsDebugSection: View {
                     set: { store.send(.debugWeatherTimeSelected($0)) }
                 ),
                 options: TankForecast.Daylight.allCases,
-                name: { $0.debugName }
+                name: { Text(verbatim: $0.debugName) }
             )
             .debugRowEnabled(store.debugWeatherEnabled)
             .accessibilityIdentifier(AccessibilityID.Settings.debugWeatherTime)
 
-            DebugWeatherPickerRow(
+            DebugPickerRow(
                 icon: "cloud",
                 title: "Weather",
                 selection: Binding(
@@ -97,7 +121,7 @@ struct SettingsDebugSection: View {
                     set: { store.send(.debugWeatherConditionSelected($0)) }
                 ),
                 options: SkyCondition.allCases,
-                name: { $0.debugName }
+                name: { Text(verbatim: $0.debugName) }
             )
             .debugRowEnabled(store.debugWeatherEnabled)
             .accessibilityIdentifier(AccessibilityID.Settings.debugWeatherCondition)
@@ -119,12 +143,12 @@ struct SettingsDebugSection: View {
     }
 }
 
-private struct DebugWeatherPickerRow<Value: Hashable>: View {
+private struct DebugPickerRow<Value: Hashable>: View {
     let icon: String
     let title: String
     let selection: Binding<Value>
     let options: [Value]
-    let name: (Value) -> String
+    let name: (Value) -> Text
 
     var body: some View {
         HStack(spacing: 16) {
@@ -140,7 +164,7 @@ private struct DebugWeatherPickerRow<Value: Hashable>: View {
             Spacer(minLength: 8)
             Picker(selection: selection) {
                 ForEach(options, id: \.self) { option in
-                    Text(verbatim: name(option)).tag(option)
+                    name(option).tag(option)
                 }
             } label: {
                 Text(verbatim: title)
