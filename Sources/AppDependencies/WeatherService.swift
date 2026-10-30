@@ -107,7 +107,9 @@ extension DependencyValues {
     }
 
     public enum WeatherServiceKey: DependencyKey {
-        #if DEBUG
+        // Match LocationService: simulator development uses fixtures; real devices
+        // use WeatherKit, including development builds.
+        #if DEBUG && targetEnvironment(simulator)
         public static let liveValue: any WeatherService = MockWeatherService()
         #else
         public static let liveValue: any WeatherService = WeatherServiceImpl()

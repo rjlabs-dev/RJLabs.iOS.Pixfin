@@ -78,9 +78,11 @@ struct WeatherAttributionView: View {
 
     var body: some View {
         Link(destination: attribution.legalURL) {
-            if let data = bright ? attribution.darkMark : attribution.lightMark,
+            // Apple's variants name the background appearance, not the ink color.
+            if let data = bright ? attribution.lightMark : attribution.darkMark,
                let mark = UIImage(data: data) {
                 Image(uiImage: mark)
+                    .renderingMode(.original)
                     .resizable()
                     .scaledToFit()
                     .frame(width: compact ? 62 : 98, height: compact ? 12 : 20)
