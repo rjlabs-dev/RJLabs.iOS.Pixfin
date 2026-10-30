@@ -6,9 +6,9 @@ import Models
 ///
 /// Like `SpeciesRepository`, this is a bundled-content provider: the live
 /// implementation reads a hard-coded catalog at process boot, and there's
-/// no write path. Tanks reference journeys by `id` (string), so the catalog
-/// must be permanent — see `Journey`'s "permanent registry rule" comment
-/// for the rationale.
+/// no write path. Tanks reference journeys by `id` (string), so every shipped
+/// id must remain resolvable through its entry or a permanent replacement —
+/// see `Journey`'s "permanent registry rule" comment for the rationale.
 ///
 /// Lookup contract:
 ///  - `journey(id:)` returns the matching catalog entry or `nil` if the id
@@ -29,8 +29,9 @@ public protocol JourneyRepository: Sendable {
     /// step to populate the picker grid for the user-selected theme.
     func journeys(in theme: SpeciesTheme) -> [Journey]
 
-    /// Looks up a journey by id, returning `nil` if not found. Render paths
-    /// should fall back to `defaultJourney(for:)` on miss.
+    /// Looks up a journey by id, including permanent replacement mappings,
+    /// returning `nil` if not found. Render paths should fall back to
+    /// `defaultJourney(for:)` on miss.
     func journey(id: Journey.ID) -> Journey?
 
     /// The canonical first-pick journey for a theme. Always returns a value
@@ -71,7 +72,8 @@ public struct BundledJourneyRepository: JourneyRepository {
     }
 
     public func journey(id: Journey.ID) -> Journey? {
-        Self.catalog.first { $0.id == id }
+        let canonicalID = Journey.canonicalID(id)
+        return Self.catalog.first { $0.id == canonicalID }
     }
 
     public func defaultJourney(for theme: SpeciesTheme) -> Journey {
@@ -124,6 +126,9 @@ extension BundledJourneyRepository {
         public static let mapleFall              = "maple-fall"
         public static let snowViewing            = "snow-viewing"
         public static let floodedForest          = "flooded-forest"
+        public static let emeraldShallows        = "emerald-shallows"
+        /// Legacy persisted id. Lookup and saved-model decoding permanently
+        /// redirect it to Emerald Shallows; never offer it as a new choice.
         public static let riverStorm             = "river-storm"
         public static let blackwaterNight        = "blackwater-night"
         public static let nightLilies            = "night-lilies"
@@ -420,7 +425,8 @@ extension BundledJourneyRepository {
         // Satoyama-sized rotation would walk Stop1 down into `dragon-gate`'s
         // 93° or Stop4 up into the Kelp Garden scene's 140°. Amazon's journeys
         // differentiate on **particles and rays**, not on hue travel — which is
-        // why all four particle kinds are new.
+        // why each has a distinct particle kind. Emerald Shallows holds the
+        // unrotated green at every keyframe, independent of steps.
         Journey(
             id: JourneyID.floodedForest,
             theme: .amazon,
@@ -434,33 +440,18 @@ extension BundledJourneyRepository {
             descriptionKey: "Journey.FloodedForest.Description"
         ),
         Journey(
-            id: JourneyID.riverStorm,
+            id: JourneyID.emeraldShallows,
             theme: .amazon,
             keyframes: Self.makeKeyframes(
                 gradientColorIDs: Self.amazonStops,
-                // Starts offset **warm** and crosses zero as the storm lands —
-                // quiet-pond's shape, and the reason these two journeys can share
-                // the theme gradient without reading as one scene: they travel
-                // through it in opposite directions from different starting
-                // points. Pre-storm light is warm; the squall cools it.
-                hueRamp: { 4.0 - Double($0) * 2.0 },       // +4/+2/0/−2/−4/−6
-                particle: .rainstrike,
-                // The one journey whose particle layer is not the shared ambient
-                // field, and the one drawn off the particle standard. Rain enters
-                // at the top edge and dies a third of the way down, at its own
-                // pace and density (`TankParticleDriver.rainSpeed` /
-                // `rainCoverage`): at the standard a third of the screen takes
-                // ten seconds to fall and buys two or three drops, which is slow
-                // bubbles rather than a storm. Like every layer it holds the same
-                // from the first step to the last.
-                //
-                // The journey still progresses; it just does it in light rather
-                // than in weather. The hue ramp above is the whole arc, warm
-                // pre-storm light crossing to cold as the squall lands.
-                motion: .fallingBand(travelFraction: 1.0 / 3.0)
+                // The environment stays identical at every step count. The
+                // shrimp distinguish it from Flooded Forest on the same green
+                // water; rain, lightning and thunder belong to live weather.
+                hueRamp: { _ in 0 },
+                particle: .shrimp
             ),
-            displayNameKey: "Journey.RiverStorm.Name",
-            descriptionKey: "Journey.RiverStorm.Description"
+            displayNameKey: "Journey.EmeraldShallows.Name",
+            descriptionKey: "Journey.EmeraldShallows.Description"
         ),
         Journey(
             id: JourneyID.blackwaterNight,
@@ -655,7 +646,7 @@ extension BundledJourneyRepository {
     // already-shipped neighbour by at least 18°.
 
     /// The theme's jungle green, doing double duty: the gallery / picker
-    /// identity **and** the water `flooded-forest` and `river-storm` render
+    /// identity **and** the water `flooded-forest` and `emerald-shallows` render
     /// over. It is 18° off the Kelp Garden scene, 31° off `dragon-gate` and 47°
     /// off Satoyama's moss, so the app's four green-ish palettes stay separable.
     private static let amazonStops = [

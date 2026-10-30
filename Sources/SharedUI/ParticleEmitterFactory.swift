@@ -797,9 +797,9 @@ enum ShapeMetrics {
 ///
 /// Every texture here is **procedural** — generated in code, never an image
 /// asset — so a new particle shape costs no bundle weight and no art
-/// pipeline. Colour is applied at runtime through `particleColor` +
-/// `particleColorBlendFactor = 1.0` against a white silhouette mask, which is
-/// why the two shaped textures below draw in white and say nothing about hue.
+/// pipeline. Most use `particleColorBlendFactor = 1.0` to tint a white mask.
+/// The shrimp keep their painted ivory shell and dark details at blend 0;
+/// both the live and still renderers preserve those colours.
 ///
 /// The scene calls `make(kind:)` once when the active particle kind changes
 /// (cached against the driver's `lastParticleKind` so successive same-kind
@@ -853,6 +853,8 @@ public enum ParticleEmitterFactory {
             configureSeedfall(emitter)
         case .rainstrike:
             configureRainstrike(emitter)
+        case .shrimp:
+            configureShrimp(emitter)
         case .eyeshine:
             configureEyeshine(emitter)
         case .lilypetal:
@@ -1534,6 +1536,41 @@ public enum ParticleEmitterFactory {
     }
 
     // MARK: Amazon kinds
+
+    /// Glassy shrimp with a paddling cycle, swimming right without tumbling.
+    /// The texture retains its ivory shell and olive details: tinting the whole
+    /// sprite would erase the eyes that keep it readable over pale green water.
+    private static func configureShrimp(_ e: SKEmitterNode) {
+        e.particleTexture = ShrimpParticleTextures.frames.first
+        e.particleColor = .white
+        e.particleColorBlendFactor = 0
+        e.particleBlendMode = .alpha
+        e.particleAlphaSequence = SKKeyframeSequence(
+            keyframeValues: [0.0, 0.7, 0.7, 0.0],
+            times: [0.0, 0.16, 0.78, 1.0]
+        )
+        e.particleScale = 0.8
+        e.particleScaleRange = 0.14
+        e.particleSpeed = 12
+        e.particleSpeedRange = 6
+        e.emissionAngle = 0                 // Right, matching the artwork.
+        e.emissionAngleRange = .pi / 14
+        e.particleLifetime = 12
+        e.particleLifetimeRange = 4
+        e.xAcceleration = 0
+        e.yAcceleration = 0
+        e.particleRotation = 0
+        e.particleRotationRange = 0
+        e.particleRotationSpeed = 0
+        // Only the legs and antennae change between frames. The body stays
+        // level, and staggered births put each animal at a different phase.
+        e.particleAction = .repeatForever(.animate(
+            with: ShrimpParticleTextures.frames,
+            timePerFrame: 0.12,
+            resize: false,
+            restore: false
+        ))
+    }
 
     /// Winged seeds turning down through the flooded forest — the signature of
     /// `flooded-forest`. Warm ochre over the procedural `samaraTexture`.

@@ -363,10 +363,9 @@ public struct TankFeature {
         ///   Thunder belongs to the journey's soundscape, and on that screen the
         ///   soundscape has moved on.
         ///
-        /// The scene is a storm either way it can be: the `river-storm` journey,
-        /// or a thunderstorm in the weather sky (`showsWeatherLightning`), whose
-        /// lightning reads the same `StormFlashView` schedule, so one scheduler
-        /// serves both and a storm under a stormy sky still thunders once.
+        /// Current journeys get storms from the weather sky. The falling-band
+        /// renderer from the former River Storm scene remains supported; both
+        /// paths share the same flash schedule and never double the thunder.
         public var isThunderAudible: Bool {
             guard soundEnabled, isSceneVisible, isForeground, !reduceMotion,
                   currentTank?.isCompleted == false
@@ -374,8 +373,8 @@ public struct TankFeature {
             return isStormJourney || showsWeatherLightning
         }
 
-        /// Whether the journey itself is the storm, so its backdrop already
-        /// draws the lightning over the water.
+        /// Whether a falling-band backdrop already draws lightning over the
+        /// water. No current catalog journey uses this legacy storm renderer.
         var isStormJourney: Bool {
             SurfaceShimmerView.depthFraction(
                 for: simulation.activeKeyframe?.particleConfig

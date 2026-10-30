@@ -161,7 +161,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.tankStartStepsSnapshot = tankStartStepsSnapshot
         self.tankOrdinal = tankOrdinal
         self.companionSpecies = companionSpecies
-        self.journeyID = journeyID
+        self.journeyID = Journey.canonicalID(journeyID)
         self.growthSegmentsPerBar = max(1, growthSegmentsPerBar)
         self.stepsSegmentsPerBar = max(1, stepsSegmentsPerBar)
         self.companionName = companionName
@@ -208,6 +208,8 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     /// reason. Pre-`journeyID` tanks fall back to the theme's default journey
     /// at render time; pre-segments tanks fall back to the v1 default count
     /// of 5, matching the global constant they were created under.
+    /// Replaced journey ids normalize on every decode, including late iCloud
+    /// restores and widget/watch caches; the next save writes the canonical id.
     ///
     /// **Never rename a key's raw value.** These strings are the JSON the
     /// tank is stored as on disk and mirrored to iCloud, so a renamed raw
@@ -242,7 +244,9 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.tankStartStepsSnapshot = try c.decode(Int.self, forKey: .tankStartStepsSnapshot)
         self.tankOrdinal = try c.decode(Int.self, forKey: .tankOrdinal)
         self.companionSpecies = try c.decode(Species.self, forKey: .companionSpecies)
-        self.journeyID = try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
+        self.journeyID = Journey.canonicalID(
+            try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
+        )
         self.growthSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .growthSegmentsPerBar) ?? 5)
         self.stepsSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .stepsSegmentsPerBar) ?? 5)
         self.companionName = try c.decode(String.self, forKey: .companionName)

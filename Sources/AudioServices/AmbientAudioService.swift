@@ -217,8 +217,11 @@ public actor AmbientAudioServiceImpl: AmbientAudioService {
     /// Returns `nil` (→ silence) when the file is absent or unreadable, so an
     /// unshipped journey degrades to no audio rather than a crash.
     private static func loop(journeyID: String) -> AVAudioPCMBuffer? {
+        // The shallows share Flooded Forest's quiet Amazon music bed. Weather
+        // remains a separate layer, rather than the former journey's rain.
+        let resourceID = journeyID == "emerald-shallows" ? "flooded-forest" : journeyID
         guard
-            let url = Bundle.module.url(forResource: journeyID, withExtension: "m4a"),
+            let url = Bundle.module.url(forResource: resourceID, withExtension: "m4a"),
             let file = try? AVAudioFile(forReading: url),
             let buffer = AVAudioPCMBuffer(
                 pcmFormat: file.processingFormat,

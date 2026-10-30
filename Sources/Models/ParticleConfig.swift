@@ -46,8 +46,7 @@ public struct ParticleConfig: Hashable, Codable, Sendable {
     /// standard now.
     public let speed: Double
 
-    /// How the layer occupies the scene. Defaults to `.ambient`, which is every
-    /// journey but one.
+    /// How the layer occupies the scene. Every current journey uses `.ambient`.
     public let motion: ParticleMotion
 
     public init(
@@ -74,7 +73,7 @@ public enum ParticleMotion: Hashable, Codable, Sendable {
 
     /// The shared ambient field: spawns edge-to-edge and is drawn at the
     /// renderer's standard density and pace, the same at every point of the
-    /// journey. Every journey but `river-storm` uses this.
+    /// journey. Every current journey uses this.
     case ambient
 
     /// A curtain entering at the top edge and falling `travelFraction` of the way
@@ -226,10 +225,9 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
 
     // MARK: Amazon kinds
     //
-    // Amazon is the first theme where **no journey draws a round particle**.
-    // Eight of the thirteen kinds above are circles — five on the shared dot,
-    // three on the glow — and Satoyama only missed a clean sweep because
-    // `firefly-dusk` is a glow blob. All four below are silhouettes.
+    // The current Amazon journeys use four distinct silhouettes: a winged
+    // seed, a shrimp, paired eyes and a lily petal. The former storm's round
+    // rain-wake bubble remains available to the legacy falling-band renderer.
 
     /// Winged seeds turning down through the flooded forest — the signature of
     /// `flooded-forest` (igapó).
@@ -246,7 +244,8 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// the baitfish silhouette.
     case seedfall
 
-    /// Rain hitting the water — the signature of `river-storm` (rios voadores).
+    /// The former River Storm journey's rain wake. Kept for falling-band
+    /// rendering; no current journey uses weather as its identity.
     ///
     /// **The motion is the novel part, not the shape.** Every other kind
     /// travels one way for its whole life; this one is emitted downward fast
@@ -255,6 +254,11 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// direction, and it happens to be exactly what a raindrop does to a water
     /// surface, which is why it reads without explanation.
     case rainstrike
+
+    /// Translucent freshwater shrimp swimming right through Emerald Shallows.
+    /// Ivory shell edges, darker eyes and animated swimmerets keep the small
+    /// animals readable against both appearances of the jungle-green water.
+    case shrimp
 
     /// Caiman eyeshine — pairs of amber lights holding still in the dark, the
     /// signature of `blackwater-night`.

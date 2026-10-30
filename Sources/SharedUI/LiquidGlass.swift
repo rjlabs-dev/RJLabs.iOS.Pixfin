@@ -255,6 +255,8 @@ public enum SceneOverlay {
         // stops, which open at V88 in Light appearance — squarely in pale-scene
         // territory alongside freshwater-drift and quiet-pond.
         "flooded-forest",
+        "emerald-shallows",
+        // Retain the legacy id for callers holding an older scene reference.
         "river-storm",
     ]
 

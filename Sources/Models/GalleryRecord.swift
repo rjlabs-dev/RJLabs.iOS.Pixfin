@@ -27,9 +27,9 @@ import Foundation
 /// reproduce the original placement randomization deterministically.
 ///
 /// `journeyID` snapshots the journey the user swam through. Held by id (not
-/// embedded by value) because the journey catalog is permanent — once a
-/// journey ships and a tank references its id, the catalog entry must
-/// remain in the bundle forever (see `Journey`'s registry rule). Renderers
+/// embedded by value) because journey ids remain resolvable forever, either
+/// through their catalog entry or a permanent replacement mapping (see
+/// `Journey`'s registry rule). Renderers
 /// that re-display this archived tank look the journey up at render time,
 /// so future visual upgrades to the same journey id (e.g., we add
 /// scenery sprites in v1.2) automatically benefit older archived tanks.
@@ -107,7 +107,7 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.creatureName = creatureName
         self.species = species
         self.theme = theme
-        self.journeyID = journeyID
+        self.journeyID = Journey.canonicalID(journeyID)
         self.growthSegmentsPerBar = max(1, growthSegmentsPerBar)
         self.stepsSegmentsPerBar = max(1, stepsSegmentsPerBar)
         self.startedAt = startedAt
@@ -130,6 +130,8 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// reject older entries. Raw values are the stored JSON keys and never
     /// change, which is why the growth segment count still reads
     /// `waterSegmentsPerBar`.
+    /// Replaced journey ids normalize here too, so an archived River Storm
+    /// restored from iCloud opens in Emerald Shallows without changing its stats.
     private enum CodingKeys: String, CodingKey {
         case id
         case tankID
@@ -158,7 +160,9 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.creatureName = try c.decode(String.self, forKey: .creatureName)
         self.species = try c.decode(Species.self, forKey: .species)
         self.theme = try c.decode(SpeciesTheme.self, forKey: .theme)
-        self.journeyID = try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
+        self.journeyID = Journey.canonicalID(
+            try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
+        )
         self.growthSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .growthSegmentsPerBar) ?? 5)
         self.stepsSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .stepsSegmentsPerBar) ?? 5)
         self.startedAt = try c.decode(Date.self, forKey: .startedAt)

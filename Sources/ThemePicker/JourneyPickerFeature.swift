@@ -517,6 +517,7 @@ enum JourneyParticleSymbol {
         case .baitfish:         return "fish.fill"
         case .seedfall:         return "leaf.arrow.trianglehead.clockwise"
         case .rainstrike:       return "cloud.heavyrain.fill"
+        case .shrimp:           return "water.waves"
         case .eyeshine:         return "eye.fill"
         case .lilypetal:        return "camera.macro.circle.fill"
         // Shares `.baitfish`'s symbol, which is safe only because the two are

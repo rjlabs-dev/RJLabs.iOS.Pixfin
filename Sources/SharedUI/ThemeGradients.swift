@@ -59,10 +59,10 @@ extension SpeciesTheme {
             // moss (124° against 77°, and 18° clear of the Kelp Garden scene's
             // 142°). Unlike Satoyama, these stops do double duty: they are the
             // gallery / picker identity *and* the water two of the four Amazon
-            // journeys actually render over, which is why the flooded-forest
-            // and river-storm hue ramps are only a few degrees wide — the green
-            // window is narrow and a big rotation would walk this gradient into
-            // a neighbour at one end or the other.
+            // journeys actually render over. Flooded Forest's hue ramp is only
+            // a few degrees wide, and Emerald Shallows uses the unrotated stops
+            // at every step count: the green window is narrow and a big rotation
+            // would walk this gradient into a neighbouring palette.
             return [
                 "Theme.Amazon.Stop1",
                 "Theme.Amazon.Stop2",
