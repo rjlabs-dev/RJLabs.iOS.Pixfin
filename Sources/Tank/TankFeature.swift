@@ -3616,7 +3616,8 @@ private struct TankSceneLayer: View {
                 ZStack {
                     TankBackgroundView(
                         keyframe: store.simulation.activeKeyframe,
-                        reduceMotion: store.simulation.reduceMotion
+                        reduceMotion: store.simulation.reduceMotion,
+                        showsLightRays: !store.showsSky
                     )
                     if store.showsSky, let forecast = store.forecast,
                        forecast.condition == .clear || forecast.condition == .partlyCloudy {
@@ -3875,7 +3876,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
                             }
                         }
                     }
-                    .sceneOverlayBackdrop(journeyID: tank.journeyID)
+                    // Weather moves these labels into the dark lower water, so
+                    // use the steps panel's light ink rather than the top's
+                    // journey-based brightness rule.
+                    .sceneOverlayBackdrop(brightInLightMode: false)
                     .onGeometryChange(for: CGFloat.self) {
                         $0.frame(in: .global).minY
                     } action: { barsTopY = $0; pushCreatureBand() }

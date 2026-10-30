@@ -294,13 +294,14 @@ public extension TankBackgroundView {
         keyframe: Keyframe?,
         progress: Double = 0,
         reduceMotion: Bool = false,
-        showsDepthLayer: Bool = false
+        showsDepthLayer: Bool = false,
+        showsLightRays: Bool = true
     ) {
         self.init(
             palette: TankBackgroundView.resolvePalette(keyframe?.gradientColorIDs ?? []),
             hueShiftDegrees: keyframe?.hueShiftDegrees ?? 0,
             particle: keyframe?.particleConfig,
-            lightRays: keyframe?.lightRays,
+            lightRays: showsLightRays ? keyframe?.lightRays : nil,
             progress: progress,
             reduceMotion: reduceMotion,
             showsDepthLayer: showsDepthLayer
