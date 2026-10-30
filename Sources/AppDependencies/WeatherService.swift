@@ -39,9 +39,12 @@ public struct WeatherServiceImpl: WeatherService {
             sunrise: today?.sun.sunrise,
             sunset: today?.sun.sunset,
             isDaylight: current.isDaylight,
-            hours: hourly.filter { Calendar.current.isDate($0.date, inSameDayAs: now) }.map {
+            // Retain the following days too; the model selects the next 24 hours at
+            // display time instead of discarding tomorrow at a midnight boundary.
+            hours: hourly.map {
                 .init(date: $0.date, condition: WeatherConditionMapper.sky($0.condition),
-                      temperature: $0.temperature, precipitationChance: $0.precipitationChance)
+                      temperature: $0.temperature, precipitationChance: $0.precipitationChance,
+                      isDaylight: $0.isDaylight)
             },
             attribution: .init(legalURL: attribution.legalPageURL, darkMark: dark, lightMark: light)
         )
@@ -87,12 +90,13 @@ public struct MockWeatherService: WeatherService {
             fetchedAt: now, previewDate: preview, condition: condition,
             temperature: .init(value: 18, unit: .celsius), sunrise: sunrise, sunset: sunset,
             isDaylight: daylight != .night,
-            hours: (0..<24).map { hour in
+            hours: (0..<48).map { offset in
+                let hour = offset % 24
                 let wet = [.rain, .snow, .thunderstorm].contains(condition) && hour < 17
-                return .init(date: calendar.date(byAdding: .hour, value: hour, to: start)!,
+                return .init(date: calendar.date(byAdding: .hour, value: offset, to: start)!,
                              condition: wet ? condition : .clear,
                              temperature: .init(value: Double(18 - abs(14 - hour) / 2), unit: .celsius),
-                             precipitationChance: wet ? 0.8 : 0.1)
+                             precipitationChance: wet ? 0.8 : 0.1, isDaylight: (6..<20).contains(hour))
             },
             attribution: .init(legalURL: URL(string: "https://weatherkit.apple.com/legal-attribution.html")!)
         )

@@ -7627,85 +7627,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heute ist kein trockener Zeitraum vorhergesagt."
+            "value": "In den nächsten 24 Stunden ist kein trockener Zeitraum vorhergesagt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No dry window in today’s forecast."
+            "value": "No dry window in the next 24 hours."
           }
         },
         "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "No dry window in today’s forecast."
+            "value": "No dry window in the next 24 hours."
           }
         },
         "en-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "No dry window in today’s forecast."
+            "value": "No dry window in the next 24 hours."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "No dry window in today’s forecast."
+            "value": "No dry window in the next 24 hours."
           }
         },
         "en-NZ": {
           "stringUnit": {
             "state": "translated",
-            "value": "No dry window in today’s forecast."
+            "value": "No dry window in the next 24 hours."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La previsión de hoy no indica ningún periodo sin lluvia."
+            "value": "No se prevén periodos sin lluvia en las próximas 24 horas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun créneau sans pluie dans les prévisions du jour."
+            "value": "Aucun créneau sans pluie prévu dans les prochaines 24 heures."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun créneau sans pluie dans les prévisions du jour."
+            "value": "Aucun créneau sans pluie prévu dans les prochaines 24 heures."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le previsioni di oggi non indicano periodi senza pioggia."
+            "value": "Non sono previsti periodi senza pioggia nelle prossime 24 ore."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日の予報に雨の降らない時間帯はありません。"
+            "value": "今後24時間の予報に雨の降らない時間帯はありません。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A previsão de hoje não indica períodos sem chuva."
+            "value": "Não se preveem períodos sem chuva nas próximas 24 horas."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天的预报没有无雨时段。"
+            "value": "未来24小时内没有预报的无雨时段。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天的預報沒有無雨時段。"
+            "value": "未來24小時內沒有預報的無雨時段。"
           }
         }
       }
@@ -7894,85 +7894,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beste Zeit zum Spazierengehen heute"
+            "value": "Beste Zeit zum Spazierengehen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Best time to walk today"
+            "value": "Best time to walk"
           }
         },
         "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "Best time to walk today"
+            "value": "Best time to walk"
           }
         },
         "en-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Best time to walk today"
+            "value": "Best time to walk"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Best time to walk today"
+            "value": "Best time to walk"
           }
         },
         "en-NZ": {
           "stringUnit": {
             "state": "translated",
-            "value": "Best time to walk today"
+            "value": "Best time to walk"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mejor momento para caminar hoy"
+            "value": "Mejor momento para caminar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meilleur moment pour marcher aujourd’hui"
+            "value": "Meilleur moment pour marcher"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meilleur moment pour marcher aujourd’hui"
+            "value": "Meilleur moment pour marcher"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Momento migliore per camminare oggi"
+            "value": "Momento migliore per camminare"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日の散歩に最適な時間"
+            "value": "散歩に最適な時間"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Melhor altura para caminhar hoje"
+            "value": "Melhor altura para caminhar"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天适合散步的时段"
+            "value": "适合散步的时段"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天適合散步的時段"
+            "value": "適合散步的時段"
           }
         }
       }

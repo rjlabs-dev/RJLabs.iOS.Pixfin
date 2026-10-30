@@ -12,22 +12,35 @@ enum WeatherCopy {
         return String(localized: String.LocalizationValue(key), bundle: .module)
     }
 
-    static func outlook(_ outlook: TankForecast.DryOutlook?, calendar: Calendar = .current) -> String? {
+    static func forecastTime(_ date: Date, relativeTo now: Date, calendar: Calendar = .current) -> String {
+        // Keep readable clock times such as 01:00 while using whole-hour precision.
+        let roundedDate = calendar.dateInterval(of: .hour, for: date)?.start ?? date
+        var format = Date.FormatStyle().hour().minute()
+        format.calendar = calendar
+        format.timeZone = calendar.timeZone
+        if !calendar.isDate(roundedDate, inSameDayAs: now) {
+            format = format.weekday(.abbreviated)
+        }
+        return roundedDate.formatted(format)
+    }
+
+    static func outlook(_ outlook: TankForecast.DryOutlook?, now: Date = .now, calendar: Calendar = .current) -> String? {
         switch outlook {
         case let .until(date):
             if calendar.startOfDay(for: date) == date {
                 return String(localized: "Tank.Weather.DryUntilMidnight", bundle: .module)
             }
-            return String(localized: "Tank.Weather.DryUntil \(date.formatted(date: .omitted, time: .shortened))", bundle: .module)
+            return String(localized: "Tank.Weather.DryUntil \(forecastTime(date, relativeTo: now, calendar: calendar))", bundle: .module)
         case let .from(date):
-            return String(localized: "Tank.Weather.DryFrom \(date.formatted(date: .omitted, time: .shortened))", bundle: .module)
+            return String(localized: "Tank.Weather.DryFrom \(forecastTime(date, relativeTo: now, calendar: calendar))", bundle: .module)
         case nil: return nil
         }
     }
 
     static func summary(_ forecast: TankForecast, now: Date, spoken: Bool = false) -> String {
-        let condition = condition(forecast.condition, night: forecast.daylight(at: forecast.previewDate ?? now) == .night)
-        guard let outlook = outlook(forecast.dryOutlook(at: now)) else { return condition }
+        let now = forecast.previewDate ?? now
+        let condition = condition(forecast.condition, night: forecast.daylight(at: now) == .night)
+        guard let outlook = outlook(forecast.dryOutlook(at: now), now: now) else { return condition }
         if spoken { return String(localized: "Tank.Weather.SpokenSummary \(condition) \(outlook)", bundle: .module) }
         return String(localized: "Tank.Weather.Summary \(condition) \(outlook)", bundle: .module)
     }
@@ -42,6 +55,7 @@ enum WeatherCopy {
 struct WeatherReadout: View {
     let forecast: TankForecast
     let onTap: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
@@ -68,6 +82,9 @@ struct WeatherReadout: View {
             }
             .foregroundStyle(bright ? Color("Weather.Sky.Ink", bundle: .module) : .white)
         }
+        // A suspended timeline can retain its last date. Start it again on return
+        // so an expired dry window is not drawn while waiting for the next tick.
+        .id(scenePhase == .active)
     }
 }
 
@@ -105,6 +122,7 @@ struct TankForecastSheet: View {
     let onClose: () -> Void
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -117,7 +135,7 @@ struct TankForecastSheet: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text("Tank.Weather.WalkingWindow", bundle: .module)
                                         .font(.headline)
-                                    Text(verbatim: String(localized: "Tank.Weather.Window \(window.start.formatted(date: .omitted, time: .shortened)) \(window.end.formatted(date: .omitted, time: .shortened))", bundle: .module))
+                                    Text(verbatim: String(localized: "Tank.Weather.Window \(WeatherCopy.forecastTime(window.start, relativeTo: now)) \(WeatherCopy.forecastTime(window.end, relativeTo: now))", bundle: .module))
                                 }
                             } icon: {
                                 Image(systemName: "figure.walk").accessibilityHidden(true)
@@ -127,25 +145,27 @@ struct TankForecastSheet: View {
                         }
                     }
                     Section {
-                        ForEach(forecast.hours.filter { $0.date.addingTimeInterval(3600) > now }) { hour in
+                        ForEach(forecast.upcomingHours(at: now)) { hour in
+                            let isNight = hour.isDaylight.map { !$0 } ?? (forecast.daylight(at: hour.date) == .night)
                             HStack(spacing: 12) {
-                                Text(hour.date, format: .dateTime.hour())
+                                Text(verbatim: WeatherCopy.forecastTime(hour.date, relativeTo: now))
                                     .frame(minWidth: 44, alignment: .leading)
-                                Image(systemName: hour.condition == .clear && forecast.daylight(at: hour.date) == .night ? "moon.fill" : hour.condition.symbol)
+                                Image(systemName: hour.condition == .clear && isNight ? "moon.fill" : hour.condition.symbol)
                                     .symbolRenderingMode(.multicolor)
                                     .accessibilityHidden(true)
-                                Text(verbatim: WeatherCopy.condition(hour.condition, night: forecast.daylight(at: hour.date) == .night))
+                                Text(verbatim: WeatherCopy.condition(hour.condition, night: isNight))
                                 Spacer()
                                 Text(verbatim: WeatherCopy.temperature(hour.temperature))
                             }
                             .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(Text(verbatim: String(localized: "Tank.Weather.HourAccessibility \(hour.date.formatted(date: .omitted, time: .shortened)) \(WeatherCopy.condition(hour.condition, night: forecast.daylight(at: hour.date) == .night)) \(WeatherCopy.temperature(hour.temperature, spoken: true))", bundle: .module)))
+                            .accessibilityLabel(Text(verbatim: String(localized: "Tank.Weather.HourAccessibility \(WeatherCopy.forecastTime(hour.date, relativeTo: now)) \(WeatherCopy.condition(hour.condition, night: isNight)) \(WeatherCopy.temperature(hour.temperature, spoken: true))", bundle: .module)))
                         }
                     } header: {
                         Text("Tank.Weather.NextHours", bundle: .module)
                     }
                 }
             }
+            .id(scenePhase == .active)
             .safeAreaInset(edge: .bottom) {
                 WeatherAttributionView(attribution: forecast.attribution, bright: colorScheme == .light)
                     .padding(.vertical, 12)

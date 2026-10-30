@@ -18,13 +18,16 @@ public struct TankForecast: Equatable, Sendable {
         public var condition: SkyCondition
         public var temperature: Measurement<UnitTemperature>
         public var precipitationChance: Double
+        /// Supplied per hour so tomorrow's sky does not reuse today's sun events.
+        public var isDaylight: Bool?
         public var id: Date { date }
 
-        public init(date: Date, condition: SkyCondition, temperature: Measurement<UnitTemperature>, precipitationChance: Double) {
+        public init(date: Date, condition: SkyCondition, temperature: Measurement<UnitTemperature>, precipitationChance: Double, isDaylight: Bool? = nil) {
             self.date = date
             self.condition = condition
             self.temperature = temperature
             self.precipitationChance = precipitationChance
+            self.isDaylight = isDaylight
         }
     }
 
@@ -55,11 +58,13 @@ public struct TankForecast: Equatable, Sendable {
     }
 
     public static let cacheLifetime: TimeInterval = 30 * 60
+    public static let lookaheadHours = 24
     /// A chance below 30% is the sole definition of a dry forecast hour.
     public static let dryThreshold = 0.30
 
-    public func isStale(at now: Date) -> Bool {
+    public func isStale(at now: Date, calendar: Calendar = .current) -> Bool {
         now.timeIntervalSince(fetchedAt) >= Self.cacheLifetime || now < fetchedAt
+            || !calendar.isDate(fetchedAt, inSameDayAs: now)
     }
 
     public enum Daylight: String, CaseIterable, Sendable { case day, dusk, night }
@@ -76,17 +81,32 @@ public struct TankForecast: Equatable, Sendable {
         return .night
     }
 
-    /// The longest contiguous dry interval remaining today, earliest on a tie. Missing
-    /// hours break a window; neither missing data nor tomorrow can promise a dry walk.
-    public func bestWalkingWindow(at date: Date, calendar: Calendar = .current) -> DateInterval? {
+    /// Only the current hour and the next 24 hours can describe an upcoming walk.
+    /// Keep tomorrow's hours so a forecast fetched before midnight remains useful after it.
+    public func upcomingHours(at date: Date, calendar: Calendar = .current) -> [Hour] {
         let now = previewDate ?? date
-        guard let day = calendar.dateInterval(of: .day, for: now) else { return nil }
+        guard let end = forecastEnd(at: now, calendar: calendar) else { return [] }
+        return hours.filter { $0.date.addingTimeInterval(3600) > now && $0.date < end }
+            .sorted { $0.date < $1.date }
+    }
+
+    private func forecastEnd(at now: Date, calendar: Calendar) -> Date? {
+        // End on a forecast-hour boundary rather than carrying the current minute
+        // into tomorrow's dry-until time or including a tiny final partial hour.
+        guard let hour = calendar.dateInterval(of: .hour, for: now) else { return nil }
+        return calendar.date(byAdding: .hour, value: Self.lookaheadHours, to: hour.start)
+    }
+
+    /// Remaining contiguous dry intervals, in time order. Past hours and gaps in the
+    /// forecast cannot extend a window, including when it crosses midnight.
+    private func dryWindows(at date: Date, calendar: Calendar) -> [DateInterval] {
+        let now = previewDate ?? date
+        guard let horizon = forecastEnd(at: now, calendar: calendar) else { return [] }
         var windows: [DateInterval] = []
-        for hour in hours.sorted(by: { $0.date < $1.date }) {
-            let end = min(hour.date.addingTimeInterval(3600), day.end)
+        for hour in upcomingHours(at: now, calendar: calendar) {
+            let end = min(hour.date.addingTimeInterval(3600), horizon)
             let start = max(hour.date, now)
-            guard start < end, hour.date < day.end, end > day.start,
-                  hour.precipitationChance.isFinite,
+            guard start < end, hour.precipitationChance.isFinite,
                   (0..<Self.dryThreshold).contains(hour.precipitationChance) else { continue }
             if let last = windows.last, last.end == start {
                 windows[windows.count - 1] = DateInterval(start: last.start, end: end)
@@ -94,7 +114,12 @@ public struct TankForecast: Equatable, Sendable {
                 windows.append(DateInterval(start: start, end: end))
             }
         }
-        return windows.max { left, right in
+        return windows
+    }
+
+    /// The longest dry interval in the upcoming forecast, earliest on a tie.
+    public func bestWalkingWindow(at date: Date, calendar: Calendar = .current) -> DateInterval? {
+        dryWindows(at: date, calendar: calendar).max { left, right in
             left.duration == right.duration ? left.start > right.start : left.duration < right.duration
         }
     }
@@ -106,7 +131,9 @@ public struct TankForecast: Equatable, Sendable {
 
     public func dryOutlook(at date: Date, calendar: Calendar = .current) -> DryOutlook? {
         let now = previewDate ?? date
-        guard let window = bestWalkingWindow(at: now, calendar: calendar) else { return nil }
+        // The summary describes the current or next dry spell, even if a longer one
+        // exists later. Clipping to now above also rules out an expired "until" time.
+        guard let window = dryWindows(at: now, calendar: calendar).first else { return nil }
         return window.start <= now ? .until(window.end) : .from(window.start)
     }
 }
