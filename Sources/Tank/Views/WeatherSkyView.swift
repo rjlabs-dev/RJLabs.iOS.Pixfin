@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The sky is independent of journey, appearance and control visibility.
 struct WeatherSkyView: View {
-    static let height: CGFloat = 150
+    nonisolated static let height: CGFloat = 150
 
     /// Shared with the underwater beam so its entry point follows the moon.
     static func orbFrame(in size: CGSize) -> CGRect {
@@ -222,8 +222,8 @@ struct WeatherWaterPrecipitation: View {
 /// The sky covers the water above the moving surface. Only SwiftUI drawing is
 /// masked: SpriteKit stays below it in its stable, rectangular scene view.
 struct WeatherSkyBand: View {
-    static let waterTop = WeatherSkyView.height - 6
-    static let height = waterTop + WeatherWaterline.height
+    nonisolated static let waterTop = WeatherSkyView.height - 6
+    nonisolated static let height = waterTop + WeatherWaterline.height
 
     let forecast: TankForecast
     let reduceMotion: Bool
