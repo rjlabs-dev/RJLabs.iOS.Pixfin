@@ -787,10 +787,13 @@ public enum AccessibilityID {
 
         #if DEBUG
         /// The DEBUG section's rows, the last section of Settings in a development build and
-        /// absent from every other. Each is a `Button`.
+        /// absent from every other.
         public static let debugResetTank = "settings.debug.reset-tank"
         public static let debugAddSteps = "settings.debug.add-steps"
         public static let debugFinishTank = "settings.debug.finish-tank"
+        public static let debugWeatherEnabled = "settings.debug.weather-enabled"
+        public static let debugWeatherTime = "settings.debug.weather-time"
+        public static let debugWeatherCondition = "settings.debug.weather-condition"
         #endif
     }
 

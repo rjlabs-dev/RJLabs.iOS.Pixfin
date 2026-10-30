@@ -22,6 +22,17 @@ extension TankFeature {
         case .refreshWeather:
             return refreshWeather(state: &state)
 
+        #if DEBUG
+        case .debugWeatherChanged:
+            // Drop the cache and supersede any older request so every picker change
+            // wins immediately, even if weather was fetched less than 30 minutes ago.
+            state.forecast = nil
+            state.showsForecast = false
+            state.weatherRequestID = nil
+            let refresh = refreshWeather(state: &state)
+            return .concatenate(.cancel(id: CancelID.weather), refresh)
+        #endif
+
         case let .weatherAuthorizationResolved(authorization, id):
             guard state.weatherRequestID == id else { return .none }
             state.locationAuthorization = authorization

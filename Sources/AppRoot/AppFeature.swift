@@ -916,8 +916,14 @@ public struct AppFeature {
 
             #if DEBUG
             // Settings' DEBUG section, which exists only in development builds. Settings can
-            // reach neither the tank nor its step count, so its three rows arrive here as
+            // reach neither the tank nor its step count, so its rows arrive here as
             // requests - cross-tab work, which is this reducer's.
+
+            case .settings(.delegate(.debugWeatherChanged)):
+                return .merge(
+                    .send(.tank(.tank(.debugWeatherChanged))),
+                    .send(.settings(.refreshStatus))
+                )
 
             // Back to the tank's first day. Nothing is taken off the mock: it counts only what
             // was walked after a tank started, and the reset tank starts now, so the observer

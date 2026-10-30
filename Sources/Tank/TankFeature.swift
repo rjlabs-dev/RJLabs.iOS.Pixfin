@@ -813,6 +813,9 @@ public struct TankFeature {
         // Lifecycle
         case onLoad
         case refreshWeather
+        #if DEBUG
+        case debugWeatherChanged
+        #endif
         case weatherAuthorizationResolved(LocationAuthorization, requestID: Int)
         case forecastLoaded(Result<TankForecast, Error>, requestID: Int)
         case forecastTapped
@@ -1170,6 +1173,11 @@ extension TankFeature {
              .forecastTapped, .forecastClosed, .forecastTankShareFinished,
              .externalPresentationChanged:
             return .none
+
+        #if DEBUG
+        case .debugWeatherChanged:
+            return .none
+        #endif
 
         case .binding:
             return .none

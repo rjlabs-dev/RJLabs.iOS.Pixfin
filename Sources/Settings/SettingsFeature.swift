@@ -43,6 +43,11 @@ public struct SettingsFeature {
         /// normally sees.
         var stepsAccessible: Bool?
         var locationAllowed = false
+        #if DEBUG
+        var debugWeather = DebugWeatherSettings.load()
+
+        var debugWeatherEnabled: Bool { debugWeather.isEnabled ?? locationAllowed }
+        #endif
         var notificationsAuthorized: Bool
         /// Whether the ambient soundscape plays. Mirrors the in-scene tank
         /// speaker toggle through the shared `.soundEnabled` key — flipping it
@@ -219,12 +224,15 @@ public struct SettingsFeature {
         case feedback(PresentationAction<FeedbackFeature.Action>)
 
         #if DEBUG
-        /// The DEBUG section's three rows (`SettingsDebugSection`). Each is handed to the app
+        /// The DEBUG section's tank rows (`SettingsDebugSection`). Each is handed to the app
         /// root as a request, since the tank and its step count belong to features Settings
         /// cannot reach. Untracked: they exist only in development builds.
         case debugResetTankTapped
         case debugAddStepsTapped
         case debugFinishTankTapped
+        case debugWeatherEnabledChanged(Bool)
+        case debugWeatherTimeSelected(TankForecast.Daylight)
+        case debugWeatherConditionSelected(SkyCondition)
         #endif
 
         case delegate(Delegate)
@@ -265,6 +273,8 @@ public struct SettingsFeature {
         /// Development builds only: walk the running tank to the end of its step budget,
         /// which completes it.
         case debugFinishTankRequested
+        /// Refresh the active tank after changing a local weather preview choice.
+        case debugWeatherChanged
         #endif
     }
 
@@ -296,6 +306,9 @@ public struct SettingsFeature {
                 return .none
 
             case .onLoad, .refreshStatus:
+                #if DEBUG
+                state.debugWeather = DebugWeatherSettings.load()
+                #endif
                 return .run { [healthKitService, notificationsService, locationService] send in
                     async let steps = healthKitService.stepsReadAccess()
                     async let notifications = notificationsService.isAuthorized()
@@ -489,6 +502,21 @@ public struct SettingsFeature {
 
             case .debugFinishTankTapped:
                 return .send(.delegate(.debugFinishTankRequested))
+
+            case let .debugWeatherEnabledChanged(enabled):
+                state.debugWeather.isEnabled = enabled
+                state.debugWeather.save()
+                return .send(.delegate(.debugWeatherChanged))
+
+            case let .debugWeatherTimeSelected(daylight):
+                state.debugWeather.daylight = daylight
+                state.debugWeather.save()
+                return .send(.delegate(.debugWeatherChanged))
+
+            case let .debugWeatherConditionSelected(condition):
+                state.debugWeather.condition = condition
+                state.debugWeather.save()
+                return .send(.delegate(.debugWeatherChanged))
             #endif
 
             case .delegate:

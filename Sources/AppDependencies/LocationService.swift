@@ -226,6 +226,9 @@ public final class MockLocationService: LocationService, @unchecked Sendable {
 
     public func authorizationStatus() async -> LocationAuthorization {
         if denies { return .denied }
+        if let enabled = DebugWeatherSettings.load().isEnabled {
+            return enabled ? .allowed : .denied
+        }
         if UserDefaults.standard.string(forKey: "uitest-weather-condition") != nil { return .allowed }
         return lock.withLock { granted } ? .allowed : .notDetermined
     }
@@ -237,6 +240,7 @@ public final class MockLocationService: LocationService, @unchecked Sendable {
 
     public func requestWhenInUseAuthorization() async throws -> LocationAuthorization {
         if denies { return .denied }
+        if DebugWeatherSettings.load().isEnabled == false { return .denied }
         lock.withLock { granted = true }
         return .allowed
     }

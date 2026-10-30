@@ -71,13 +71,11 @@ public struct MockWeatherService: WeatherService {
     public init() {}
 
     public func forecast(at location: ApproximateLocation) async throws -> TankForecast {
-        let defaults = UserDefaults.standard
-        if defaults.string(forKey: "uitest-weather-condition") == "failed" {
+        let settings = DebugWeatherSettings.load()
+        if settings.isEnabled == false || DebugWeatherSettings.simulatesFailure {
             throw WeatherServiceError.unavailable
         }
-        let condition = SkyCondition(rawValue: defaults.string(forKey: "uitest-weather-condition") ?? "clear") ?? .clear
-        let daylight = TankForecast.Daylight(rawValue: defaults.string(forKey: "uitest-weather-time") ?? "night") ?? .night
-        return Self.forecast(condition: condition, daylight: daylight)
+        return Self.forecast(condition: settings.condition, daylight: settings.daylight)
     }
 
     public static func forecast(condition: SkyCondition, daylight: TankForecast.Daylight, now: Date = Date(), calendar: Calendar = .current) -> TankForecast {
