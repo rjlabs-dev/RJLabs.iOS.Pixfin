@@ -3611,13 +3611,8 @@ private struct TankSceneLayer: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let inset: CGFloat = store.showsSky ? WeatherSkyView.height - 6 : 0
+            let inset: CGFloat = store.showsSky ? WeatherSkyBand.waterTop : 0
             ZStack(alignment: .top) {
-                if store.showsSky, let forecast = store.forecast {
-                    WeatherSkyView(forecast: forecast, reduceMotion: store.reduceMotion,
-                                   isActive: store.canAnimateScene)
-                        .frame(height: WeatherSkyView.height + 4)
-                }
                 ZStack {
                     TankBackgroundView(
                         keyframe: store.simulation.activeKeyframe,
@@ -3632,24 +3627,13 @@ private struct TankSceneLayer: View {
                     )
                 }
                 .frame(width: geometry.size.width, height: max(0, geometry.size.height - inset))
-                .clipShape(WeatherWaterline(enabled: store.showsSky))
-                .overlay(alignment: .top) {
-                    if store.showsSky {
-                        Canvas { context, size in
-                            var edge = Path()
-                            for step in 0...100 {
-                                let fraction = CGFloat(step) / 100
-                                let point = CGPoint(x: fraction * size.width, y: 5 + sin(fraction * .pi * 8) * 3)
-                                if step == 0 { edge.move(to: point) } else { edge.addLine(to: point) }
-                            }
-                            context.stroke(edge, with: .color(.white.opacity(0.65)), lineWidth: 2)
-                        }
-                        .frame(height: 10)
-                        .accessibilityHidden(true)
-                        .allowsHitTesting(false)
-                    }
-                }
+                .clipped()
                 .offset(y: inset)
+                if store.showsSky, let forecast = store.forecast {
+                    WeatherSkyBand(forecast: forecast, reduceMotion: store.reduceMotion,
+                                   isActive: store.canAnimateScene)
+                        .frame(height: WeatherSkyBand.height)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -3865,7 +3849,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                         .padding(.leading, 100)
                         .padding(.bottom, 12)
                         .frame(height: max(0, WeatherSkyView.height - geometry.safeAreaInsets.top - 8), alignment: .bottomTrailing)
-                        .offset(y: -8)
+                        .offset(y: -14)
                 }
                 VStack(spacing: 12) {
                     HStack {

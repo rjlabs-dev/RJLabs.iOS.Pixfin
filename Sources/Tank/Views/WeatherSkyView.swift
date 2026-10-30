@@ -89,20 +89,68 @@ struct WeatherSkyView: View {
     }
 }
 
-/// The waterline cuts only the top of the existing journey water.
+/// The sky covers the water above the moving surface. Only SwiftUI drawing is
+/// masked: SpriteKit stays below it in its stable, rectangular scene view.
+struct WeatherSkyBand: View {
+    static let waterTop = WeatherSkyView.height - 6
+    static let height = waterTop + WeatherWaterline.height
+
+    let forecast: TankForecast
+    let reduceMotion: Bool
+    let isActive: Bool
+    @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
+
+    private var animatesSurface: Bool {
+        isActive && !reduceMotion && particlesEnabled
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animatesSurface)) { context in
+            let phase = animatesSurface
+                ? -WeatherClock.elapsed(at: context.date) * .pi * 2 / 4
+                : 0
+            WeatherSkyView(forecast: forecast, reduceMotion: reduceMotion, isActive: isActive)
+                .mask(WeatherSkyClip(phase: phase))
+                .overlay(alignment: .bottom) {
+                    WeatherWaterline(phase: phase)
+                        .stroke(.white.opacity(0.65), lineWidth: 2)
+                        .frame(height: WeatherWaterline.height)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// One surface path shared by the sky's mask and the bright waterline.
 struct WeatherWaterline: Shape {
-    var enabled = true
+    static let height: CGFloat = 10
+    var phase: Double = 0
+
     func path(in rect: CGRect) -> Path {
-        guard enabled else { return Path(rect) }
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY + 5))
         for step in 0...100 {
             let fraction = CGFloat(step) / 100
-            path.addLine(to: CGPoint(x: rect.minX + fraction * rect.width,
-                                    y: rect.minY + 5 + sin(fraction * .pi * 8) * 3))
+            let point = CGPoint(
+                x: rect.minX + fraction * rect.width,
+                y: rect.minY + Self.height / 2 + CGFloat(sin(Double(fraction) * .pi * 8 + phase)) * 3
+            )
+            if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
         }
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        return path
+    }
+}
+
+private struct WeatherSkyClip: Shape {
+    let phase: Double
+
+    func path(in rect: CGRect) -> Path {
+        let surface = CGRect(x: rect.minX, y: rect.maxY - WeatherWaterline.height,
+                             width: rect.width, height: WeatherWaterline.height)
+        var path = WeatherWaterline(phase: phase).path(in: surface)
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
         path.closeSubpath()
         return path
     }

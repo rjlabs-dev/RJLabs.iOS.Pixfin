@@ -53,9 +53,8 @@ struct WeatherReadout: View {
                             .font(.system(size: 34, weight: .medium, design: .rounded))
                             .monospacedDigit()
                         Text(verbatim: WeatherCopy.summary(forecast, now: context.date))
-                            .font(.caption.weight(.medium))
+                            .font(.subheadline.weight(.medium))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
                     }
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .contentShape(Rectangle())

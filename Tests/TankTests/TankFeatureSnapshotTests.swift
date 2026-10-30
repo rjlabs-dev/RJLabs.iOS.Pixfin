@@ -32,16 +32,16 @@ struct TankFeatureSnapshotTests {
                                                   minContentHeight: height) {
                     GeometryReader { geometry in
                         ZStack(alignment: .top) {
-                            WeatherSkyView(forecast: forecast, reduceMotion: true, isActive: false)
-                                .frame(height: WeatherSkyView.height + 4)
                             TankBackgroundView(journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
                                                reduceMotion: true)
                                 .overlay {
                                     if condition == .clear || condition == .partlyCloudy { WeatherSunRays() }
                                 }
-                                .frame(height: geometry.size.height - WeatherSkyView.height + 6)
-                                .clipShape(WeatherWaterline())
-                                .offset(y: WeatherSkyView.height - 6)
+                                .frame(height: geometry.size.height - WeatherSkyBand.waterTop)
+                                .clipped()
+                                .offset(y: WeatherSkyBand.waterTop)
+                            WeatherSkyBand(forecast: forecast, reduceMotion: true, isActive: false)
+                                .frame(height: WeatherSkyBand.height)
                         }
                     }
                 }
