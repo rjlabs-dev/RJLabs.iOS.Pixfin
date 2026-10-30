@@ -11,6 +11,8 @@
 -->
 <plist version="1.0">
 <dict>
+	<key>UILaunchStoryboardName</key>
+	<string>PixfinLaunchScreen</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

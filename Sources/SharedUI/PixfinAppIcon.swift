@@ -8,8 +8,8 @@ extension Image {
     ///
     /// **A copy of the icon artwork** (`App/Resources/AppIcon.icon`), which no package
     /// can load: an Icon Composer icon is compiled into the app's own asset catalog in a form no
-    /// bundle lookup returns. Redo it if the icon changes. It is square and 120 px, enough for the
-    /// 38 pt banner and the smaller Home Screen; each picture rounds its corners to its own size.
+    /// bundle lookup returns. Redo it if the icon changes. Each picture rounds the
+    /// full-resolution square's corners to its own size.
     public static var pixfinAppIcon: Image {
         Image("pixfin-app-icon", bundle: .module)
     }

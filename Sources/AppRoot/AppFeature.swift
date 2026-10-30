@@ -120,6 +120,15 @@ public struct AppFeature {
 
         public init() {}
 
+        /// Before the first request starts, a nil forecast is still unresolved. After a
+        /// completed attempt it can mean unavailable weather, which must let the app open.
+        var isWaitingForLaunchWeather: Bool {
+            tank.tank.phase == .active
+                && tank.tank.weatherEnabled
+                && tank.tank.forecast == nil
+                && (tank.tank.weatherRequestSequence == 0 || tank.tank.weatherRequestID != nil)
+        }
+
         /// Whether the app is on screen: it has been active, and has not been in the
         /// background since. A Control Center pull-down or a notification over the app still
         /// counts, since neither leaves it.
@@ -336,7 +345,8 @@ public struct AppFeature {
     /// nothing, which is the point: recording is what spends the update. Nor does one whose
     /// gate never clears.
     private static func decideWhatsNew(state: inout State) -> Effect<Action> {
-        guard state.appScreenLoaded, state.hasBeenActive, !state.whatsNewDecided else {
+        guard state.appScreenLoaded, state.hasBeenActive, !state.whatsNewDecided,
+              !state.isWaitingForLaunchWeather else {
             return .none
         }
 
@@ -388,6 +398,7 @@ public struct AppFeature {
             !state.whatsNewDecided,
             !state.isWhatsNewScheduled,
             state.isInFront,
+            !state.isWaitingForLaunchWeather,
             !state.tank.isHardGateHeldOrUp
         else { return .none }
         state.isWhatsNewScheduled = true
@@ -1081,6 +1092,11 @@ public struct AppFeature {
 public struct AppView: View {
 
     @Bindable var store: StoreOf<AppFeature>
+    @State private var hasRevealedApp = false
+
+    private var showsLaunchScreen: Bool {
+        !hasRevealedApp && store.isWaitingForLaunchWeather
+    }
 
     /// Forwarded as `.scenePhaseChanged` so a return from the Health app (or iOS
     /// Settings) re-probes permission state, and so the reducer can tell a view that
@@ -1150,7 +1166,20 @@ public struct AppView: View {
         }
         // Over the tabs rather than inside one: it is not about any one of them,
         // and it has to be able to open whichever tab the user was last on.
-        .environment(\.pixfinTankExternallyCovered, store.whatsNewPresented)
+        .environment(\.pixfinTankExternallyCovered, store.whatsNewPresented || showsLaunchScreen)
+        // Keep the tabs mounted so TankView can start its weather request behind the
+        // opaque launch screen. Only the first reveal waits; later refreshes stay in place.
+        .allowsHitTesting(!showsLaunchScreen)
+        .accessibilityHidden(showsLaunchScreen)
+        .overlay {
+            if showsLaunchScreen {
+                PixfinLaunchView()
+            }
+        }
+        .statusBarHidden(showsLaunchScreen)
+        .onChange(of: showsLaunchScreen, initial: true) { _, isShowing in
+            if !isShowing { hasRevealedApp = true }
+        }
         .sheet(isPresented: $store.whatsNewPresented) {
             NavigationStack {
                 WhatsNewView(seenUpTo: store.whatsNewSeenUpTo)

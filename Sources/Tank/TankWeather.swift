@@ -11,12 +11,21 @@ extension TankFeature {
         state.weatherRequestSequence += 1
         let id = state.weatherRequestSequence
         state.weatherRequestID = id
-        return .run { [locationService] send in
-            let authorization = await locationService.authorizationStatus()
-            try Task.checkCancellation()
-            await send(.weatherAuthorizationResolved(authorization, requestID: id))
-        }
-        .cancellable(id: CancelID.weather, cancelInFlight: true)
+        return .merge(
+            .run { [locationService] send in
+                let authorization = await locationService.authorizationStatus()
+                try Task.checkCancellation()
+                await send(.weatherAuthorizationResolved(authorization, requestID: id))
+            }
+            .cancellable(id: CancelID.weather, cancelInFlight: true),
+            // Bound the entire permission/location/forecast pipeline. A slow or offline
+            // service must not hold the launch screen forever, nor change its layout late.
+            .run { [clock] send in
+                try await clock.sleep(for: .seconds(8))
+                await send(.weatherRequestTimedOut(requestID: id))
+            }
+            .cancellable(id: CancelID.weatherTimeout, cancelInFlight: true)
+        )
     }
 
     func weatherAction(state: inout State, action: Action) -> Effect<Action>? {
@@ -45,11 +54,11 @@ extension TankFeature {
                 state.forecast = nil
                 state.showsForecast = false
                 state.weatherRequestID = nil
-                return .none
+                return .cancel(id: CancelID.weatherTimeout)
             }
             if let forecast = state.forecast, !forecast.isStale(at: now) {
                 state.weatherRequestID = nil
-                return .none
+                return .cancel(id: CancelID.weatherTimeout)
             }
             return .run { [locationService, weatherService] send in
                 let result: Result<TankForecast, Error>
@@ -72,14 +81,23 @@ extension TankFeature {
         case let .forecastLoaded(result, id):
             guard state.weatherRequestID == id else { return .none }
             state.weatherRequestID = nil
-            guard state.weatherEnabled, state.locationAuthorization == .allowed, state.phase == .active else { return .none }
+            guard state.weatherEnabled, state.locationAuthorization == .allowed, state.phase == .active else {
+                return .cancel(id: CancelID.weatherTimeout)
+            }
             switch result {
             case let .success(forecast): state.forecast = forecast
             case .failure:
                 state.forecast = nil
                 state.showsForecast = false
             }
-            return .none
+            return .cancel(id: CancelID.weatherTimeout)
+
+        case let .weatherRequestTimedOut(id):
+            guard state.weatherRequestID == id else { return .none }
+            state.weatherRequestID = nil
+            state.forecast = nil
+            state.showsForecast = false
+            return .cancel(id: CancelID.weather)
 
         case .forecastTapped:
             guard state.showsSky else { return .none }

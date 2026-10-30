@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D9A18EDA3010000000000001 /* PixfinLaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = D9A18EDA3010000000000002 /* PixfinLaunchScreen.storyboard */; };
+		D9A18EDA3010000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D9A18EDA3010000000000004 /* Assets.xcassets */; };
+		D9A18EDA3010000000000005 /* PixfinLaunchArtwork.png in Resources */ = {isa = PBXBuildFile; fileRef = D9A18EDA3010000000000006 /* PixfinLaunchArtwork.png */; };
+		D9A18EDA3010000000000007 /* PixfinLaunchArtwork@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = D9A18EDA3010000000000008 /* PixfinLaunchArtwork@2x.png */; };
+		D9A18EDA3010000000000009 /* PixfinLaunchArtwork@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = D9A18EDA301000000000000A /* PixfinLaunchArtwork@3x.png */; };
 		D9052D572F9EBADB00772B1C /* EntryPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9052D562F9EBAD900772B1C /* EntryPoint.swift */; };
 		D90D11222FE08A9D00BFE89A /* GalleryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90D11212FE08A9D00BFE89A /* GalleryUITests.swift */; };
 		D90D11262FE0926C00BFE89A /* EncyclopediaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90D11252FE0926C00BFE89A /* EncyclopediaUITests.swift */; };
@@ -137,6 +142,11 @@
 		D969993F2FDE404400BF3BF3 /* PixfinUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PixfinUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D96FA46D2F9D725900F132C1 /* Pixfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pixfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D98604BF2FCA589A007A4837 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		D9A18EDA3010000000000002 /* PixfinLaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = PixfinLaunchScreen.storyboard; sourceTree = "<group>"; };
+		D9A18EDA3010000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D9A18EDA3010000000000006 /* PixfinLaunchArtwork.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = PixfinLaunchArtwork.png; sourceTree = "<group>"; };
+		D9A18EDA3010000000000008 /* PixfinLaunchArtwork@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "PixfinLaunchArtwork@2x.png"; sourceTree = "<group>"; };
+		D9A18EDA301000000000000A /* PixfinLaunchArtwork@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "PixfinLaunchArtwork@3x.png"; sourceTree = "<group>"; };
 		D993A3532FDE452E00B65822 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		D993A3542FDE452E00B65822 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		D9A2DF49304E3403000C2A76 /* MorphOfferUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MorphOfferUITests.swift; sourceTree = "<group>"; };
@@ -294,6 +304,11 @@
 			isa = PBXGroup;
 			children = (
 				D98604BF2FCA589A007A4837 /* AppIcon.icon */,
+				D9A18EDA3010000000000004 /* Assets.xcassets */,
+				D9A18EDA3010000000000002 /* PixfinLaunchScreen.storyboard */,
+				D9A18EDA3010000000000006 /* PixfinLaunchArtwork.png */,
+				D9A18EDA3010000000000008 /* PixfinLaunchArtwork@2x.png */,
+				D9A18EDA301000000000000A /* PixfinLaunchArtwork@3x.png */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -593,6 +608,11 @@
 			files = (
 				D95EDF392FA4293C00F3B2D8 /* InfoPlist.xcstrings in Resources */,
 				D98604C12FCA589A007A4837 /* AppIcon.icon in Resources */,
+				D9A18EDA3010000000000001 /* PixfinLaunchScreen.storyboard in Resources */,
+				D9A18EDA3010000000000003 /* Assets.xcassets in Resources */,
+				D9A18EDA3010000000000005 /* PixfinLaunchArtwork.png in Resources */,
+				D9A18EDA3010000000000007 /* PixfinLaunchArtwork@2x.png in Resources */,
+				D9A18EDA3010000000000009 /* PixfinLaunchArtwork@3x.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -961,8 +981,6 @@
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -1010,8 +1028,6 @@
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

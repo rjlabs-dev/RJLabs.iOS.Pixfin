@@ -864,6 +864,7 @@ public struct TankFeature {
         case debugWeatherChanged
         #endif
         case weatherAuthorizationResolved(LocationAuthorization, requestID: Int)
+        case weatherRequestTimedOut(requestID: Int)
         case forecastLoaded(Result<TankForecast, Error>, requestID: Int)
         case forecastTapped
         case forecastClosed
@@ -1224,7 +1225,7 @@ extension TankFeature {
         if let effect = weatherAction(state: &state, action: action) { return effect }
         switch action {
 
-        case .refreshWeather, .weatherAuthorizationResolved, .forecastLoaded,
+        case .refreshWeather, .weatherAuthorizationResolved, .weatherRequestTimedOut, .forecastLoaded,
              .forecastTapped, .forecastClosed, .forecastTankShareFinished,
              .externalPresentationChanged:
             return .none
@@ -3296,6 +3297,7 @@ extension TankFeature {
 
     enum CancelID: Hashable {
         case weather
+        case weatherTimeout
 
         /// The long-running thunder scheduler. Cancelled the moment
         /// `State.isThunderAudible` goes false - backgrounding, a tab switch,
