@@ -6,6 +6,12 @@ import SwiftUI
 /// The sky is independent of journey, appearance and control visibility.
 struct WeatherSkyView: View {
     static let height: CGFloat = 150
+
+    /// Shared with the underwater beam so its entry point follows the moon.
+    static func orbFrame(in size: CGSize) -> CGRect {
+        CGRect(x: 40, y: max(42, size.height * 0.43), width: 46, height: 46)
+    }
+
     let forecast: TankForecast
     let reduceMotion: Bool
     let isActive: Bool
@@ -21,13 +27,32 @@ struct WeatherSkyView: View {
                 LinearGradient(colors: colors(daylight), startPoint: .top, endPoint: .bottom)
                 Canvas { context, size in
                     let night = daylight == .night
-                    let orb = CGRect(x: 40, y: max(42, size.height * 0.43), width: 46, height: 46)
-                    do {
-                        context.fill(Path(ellipseIn: orb.insetBy(dx: -16, dy: -16)), with: .color((night ? Color.white : color("Sun")).opacity(0.18)))
-                        context.fill(Path(ellipseIn: orb), with: .color(night ? .white.opacity(0.92) : color("Sun")))
-                        if night {
-                            context.fill(Path(ellipseIn: orb.offsetBy(dx: 14, dy: -9)), with: .color(color("NightTop")))
+                    let orb = Self.orbFrame(in: size)
+                    if night {
+                        let center = CGPoint(x: orb.midX, y: orb.midY)
+                        context.fill(
+                            Path(ellipseIn: orb.insetBy(dx: -22, dy: -22)),
+                            with: .radialGradient(
+                                Gradient(stops: [
+                                    .init(color: .white.opacity(0.12), location: 0),
+                                    .init(color: .white.opacity(0.04), location: 0.55),
+                                    .init(color: .clear, location: 1),
+                                ]),
+                                center: center, startRadius: 0, endRadius: 45
+                            )
+                        )
+                        // Cut the crescent out transparently so the sky's actual
+                        // gradient shows through, without a painted dark disc.
+                        context.drawLayer { moon in
+                            moon.clip(to: Path(ellipseIn: orb))
+                            var crescent = Path(ellipseIn: orb)
+                            crescent.addEllipse(in: orb.offsetBy(dx: 14, dy: -9))
+                            moon.fill(crescent, with: .color(.white.opacity(0.92)),
+                                      style: FillStyle(eoFill: true))
                         }
+                    } else {
+                        context.fill(Path(ellipseIn: orb.insetBy(dx: -16, dy: -16)), with: .color(color("Sun").opacity(0.18)))
+                        context.fill(Path(ellipseIn: orb), with: .color(color("Sun")))
                     }
                     if night {
                         for index in 0..<18 {
@@ -106,6 +131,7 @@ struct WeatherSkyBand: View {
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animatesSurface)) { context in
+            let isNight = forecast.daylight(at: forecast.previewDate ?? context.date) == .night
             let phase = animatesSurface
                 ? -WeatherClock.elapsed(at: context.date) * .pi * 2 / 4
                 : 0
@@ -113,7 +139,7 @@ struct WeatherSkyBand: View {
                 .mask(WeatherSkyClip(phase: phase))
                 .overlay(alignment: .bottom) {
                     WeatherWaterline(phase: phase)
-                        .stroke(.white.opacity(0.65), lineWidth: 2)
+                        .stroke(.white.opacity(isNight ? 0.28 : 0.65), lineWidth: isNight ? 1 : 2)
                         .frame(height: WeatherWaterline.height)
                         .accessibilityHidden(true)
                         .allowsHitTesting(false)
@@ -153,6 +179,44 @@ private struct WeatherSkyClip: Shape {
         path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
         path.closeSubpath()
         return path
+    }
+}
+
+/// A single still shaft, softer than sunlight, fading around the creature's depth.
+struct WeatherMoonbeam: View {
+    let isPartlyCloudy: Bool
+
+    var body: some View {
+        Canvas { context, size in
+            let orb = WeatherSkyView.orbFrame(in: CGSize(width: size.width, height: WeatherSkyView.height))
+            let slant: CGFloat = 0.32
+            let entryX = orb.midX + (WeatherSkyBand.waterTop - orb.midY) * slant
+            let depth = size.height * 0.52
+            let endX = entryX + depth * slant
+            let lowerHalfWidth = min(60, size.width * 0.12)
+            let tint = Color("Weather.Sky.Moonbeam", bundle: .module)
+            let opacity = isPartlyCloudy ? 0.075 : 0.14
+
+            var shaft = Path()
+            shaft.move(to: CGPoint(x: entryX - 12, y: 0))
+            shaft.addLine(to: CGPoint(x: entryX + 12, y: 0))
+            shaft.addLine(to: CGPoint(x: endX + lowerHalfWidth, y: depth))
+            shaft.addLine(to: CGPoint(x: endX - lowerHalfWidth, y: depth))
+            shaft.closeSubpath()
+            context.fill(shaft, with: .linearGradient(
+                Gradient(stops: [
+                    .init(color: tint.opacity(opacity), location: 0),
+                    .init(color: tint.opacity(opacity * 0.65), location: 0.28),
+                    .init(color: tint.opacity(opacity * 0.18), location: 0.65),
+                    .init(color: .clear, location: 1),
+                ]),
+                startPoint: CGPoint(x: entryX, y: 0),
+                endPoint: CGPoint(x: endX, y: depth)
+            ))
+        }
+        .blur(radius: 8)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }
 

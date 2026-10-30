@@ -3585,6 +3585,29 @@ public struct TankView: View {
         .onAppear { store.send(.sceneVisibilityChanged(true)) }
         .onDisappear { store.send(.sceneVisibilityChanged(false)) }
         .onLoad { store.send(.onLoad) }
+        .modifier(TankWeatherAppearance(forecast: store.showsSky ? store.forecast : nil))
+    }
+}
+
+/// Night styling belongs to this screen, not the window that hosts the tabs.
+private struct TankWeatherAppearance: ViewModifier {
+    let forecast: TankForecast?
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            let isNight = forecast.map {
+                $0.daylight(at: $0.previewDate ?? context.date) == .night
+            } ?? false
+            content
+                .environment(\.pixfinTankIsNight, isNight)
+                .environment(\.colorScheme, isNight ? .dark : colorScheme)
+                // Local bar preferences follow the active navigation screen without
+                // changing the window's traits during the tab selection animation.
+                .toolbarColorScheme(isNight ? .dark : nil, for: .navigationBar, .tabBar)
+                .toolbarBackground(.clear, for: .navigationBar)
+                .toolbarBackground(isNight ? .visible : .automatic, for: .navigationBar)
+        }
     }
 }
 
@@ -3608,6 +3631,7 @@ public struct TankView: View {
 private struct TankSceneLayer: View {
 
     let store: StoreOf<TankFeature>
+    @Environment(\.pixfinTankIsNight) private var isNight
 
     var body: some View {
         GeometryReader { geometry in
@@ -3617,11 +3641,34 @@ private struct TankSceneLayer: View {
                     TankBackgroundView(
                         keyframe: store.simulation.activeKeyframe,
                         reduceMotion: store.simulation.reduceMotion,
-                        showsLightRays: !store.showsSky
+                        showsLightRays: !store.showsSky,
+                        particleOpacity: isNight ? 0.45 : 1
                     )
+                    .saturation(isNight ? 0.7 : 1)
+                    .overlay {
+                        if isNight {
+                            // A cool wash over the journey's dark palette retains its
+                            // biome color, with deeper water taking less light.
+                            LinearGradient(
+                                colors: [
+                                    Color("Weather.Sky.NightTop", bundle: .module).opacity(0.18),
+                                    Color("Weather.Sky.NightTop", bundle: .module).opacity(0.32),
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                            .allowsHitTesting(false)
+                        }
+                    }
                     if store.showsSky, let forecast = store.forecast,
                        forecast.condition == .clear || forecast.condition == .partlyCloudy {
-                        WeatherSunRays()
+                        TimelineView(.periodic(from: .now, by: 60)) { context in
+                            if forecast.daylight(at: forecast.previewDate ?? context.date) == .night {
+                                WeatherMoonbeam(isPartlyCloudy: forecast.condition == .partlyCloudy)
+                            } else {
+                                WeatherSunRays()
+                            }
+                        }
                     }
                     CreatureSimulationView(
                         store: store.scope(\.simulation, action: \.simulation)

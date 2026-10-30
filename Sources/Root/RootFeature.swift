@@ -250,10 +250,8 @@ public struct RootView: View {
             #endif
         }
         .onOpenURL { store.send(.openURL($0)) }
-        // Applied once at the window root so it overrides the color scheme for
-        // every SwiftUI surface and propagates the trait to the hosted SpriteKit
-        // scene. Reading `store.appearanceMode` here re-evaluates this on any
-        // change written from Settings.
+        // Only the user's preference changes the window's appearance. Screen-specific
+        // weather styling stays inside the tank so tab switches keep this container stable.
         .preferredColorScheme(preferredColorScheme)
     }
 
@@ -286,8 +284,7 @@ public struct RootView: View {
         }
     }
 
-    /// The forced scheme for the app-wide appearance override, or `nil` to
-    /// follow the device's system Appearance (the `.system` default).
+    /// The user's app-wide appearance override, independent of the selected tab.
     private var preferredColorScheme: ColorScheme? {
         switch store.appearanceMode {
         case .system: return nil

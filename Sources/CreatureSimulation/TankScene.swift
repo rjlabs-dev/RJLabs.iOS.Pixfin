@@ -41,6 +41,11 @@ final class TankScene: SKScene {
     /// stays a stable, centered tap target.
     private var farPlaneNode: SKNode!
 
+    /// Softens the ambient depth shapes at night without dimming the creature or its reactions.
+    var farPlaneOpacity: CGFloat = 1 {
+        didSet { farPlaneNode?.alpha = farPlaneOpacity }
+    }
+
     private var lastSpeciesId: String?
     private var lastStageId: String?
     /// Tracked alongside the species and stage because a colour morph is part
@@ -351,6 +356,7 @@ final class TankScene: SKScene {
     private func setupFarPlane() {
         let container = SKNode()
         container.zPosition = -5
+        container.alpha = farPlaneOpacity
         // Spread blobs wider than any phone/iPad width so the small
         // per-frame shift never slides an edge into view.
         let layout: [(x: CGFloat, y: CGFloat, r: CGFloat)] = [

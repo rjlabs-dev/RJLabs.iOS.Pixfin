@@ -36,6 +36,7 @@ public struct TankBackgroundView: View {
     let clip: SceneClip?
     let particleScale: CGFloat
     let minimumMarks: Int
+    let particleOpacity: Double
 
     /// The primitive initializer — everything resolved by the caller.
     ///
@@ -74,6 +75,8 @@ public struct TankBackgroundView: View {
     ///     however few the standard prices (`TankParticleDriver.onScreenCount`).
     ///     0, as every full-size surface draws it, is the standard alone. A
     ///     falling band ignores it.
+    ///   - particleOpacity: Ambient field visibility; nighttime tanks soften the
+    ///     particles while keeping the creature at full brightness.
     public init(
         palette: [Color],
         hueShiftDegrees: Double = 0,
@@ -84,7 +87,8 @@ public struct TankBackgroundView: View {
         showsDepthLayer: Bool = false,
         clip: SceneClip? = nil,
         particleScale: CGFloat = 1,
-        minimumMarks: Int = 0
+        minimumMarks: Int = 0,
+        particleOpacity: Double = 1
     ) {
         self.palette = palette
         self.hueShiftDegrees = hueShiftDegrees
@@ -96,6 +100,7 @@ public struct TankBackgroundView: View {
         self.clip = clip
         self.particleScale = particleScale
         self.minimumMarks = minimumMarks
+        self.particleOpacity = particleOpacity
     }
 
     /// Snapshot seam — `false` (set via `snapshotTankParticlesDisabled()`) drops
@@ -226,6 +231,7 @@ public struct TankBackgroundView: View {
                     particleScale: particleScale,
                     minimumMarks: minimumMarks
                 )
+                .opacity(particleOpacity)
             }
             #endif
             // Lightning, and it belongs ON TOP of the rain rather than under it:
@@ -295,7 +301,8 @@ public extension TankBackgroundView {
         progress: Double = 0,
         reduceMotion: Bool = false,
         showsDepthLayer: Bool = false,
-        showsLightRays: Bool = true
+        showsLightRays: Bool = true,
+        particleOpacity: Double = 1
     ) {
         self.init(
             palette: TankBackgroundView.resolvePalette(keyframe?.gradientColorIDs ?? []),
@@ -304,7 +311,8 @@ public extension TankBackgroundView {
             lightRays: showsLightRays ? keyframe?.lightRays : nil,
             progress: progress,
             reduceMotion: reduceMotion,
-            showsDepthLayer: showsDepthLayer
+            showsDepthLayer: showsDepthLayer,
+            particleOpacity: particleOpacity
         )
     }
 

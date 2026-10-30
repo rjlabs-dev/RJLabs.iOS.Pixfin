@@ -76,7 +76,7 @@ public struct MockWeatherService: WeatherService {
             throw WeatherServiceError.unavailable
         }
         let condition = SkyCondition(rawValue: defaults.string(forKey: "uitest-weather-condition") ?? "clear") ?? .clear
-        let daylight = TankForecast.Daylight(rawValue: defaults.string(forKey: "uitest-weather-time") ?? "day") ?? .day
+        let daylight = TankForecast.Daylight(rawValue: defaults.string(forKey: "uitest-weather-time") ?? "night") ?? .night
         return Self.forecast(condition: condition, daylight: daylight)
     }
 

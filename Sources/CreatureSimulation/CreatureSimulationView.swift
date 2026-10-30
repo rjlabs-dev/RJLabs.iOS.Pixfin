@@ -25,6 +25,7 @@ import SwiftUI
 public struct CreatureSimulationView: View {
 
     @Bindable var store: StoreOf<CreatureSimulationFeature>
+    @Environment(\.pixfinTankIsNight) private var isNight
 
     /// `@State` holds the scene across redraws so we don't recreate the
     /// SpriteKit world on every SwiftUI update — `SpriteView(scene:)`
@@ -59,9 +60,13 @@ public struct CreatureSimulationView: View {
             // background → foreground transition picks back up
             // automatically (the store is still alive in the parent).
             scene.store = store
+            scene.farPlaneOpacity = isNight ? 0.25 : 1
             #if DEBUG
             scene.posedCreatureFrame = posedCreature
             #endif
+        }
+        .onChange(of: isNight) { _, isNight in
+            scene.farPlaneOpacity = isNight ? 0.25 : 1
         }
         // The scene reports its OWN rect for the creature's vertical centring.
         // The Tank screen used to report this from an invisible slot standing
