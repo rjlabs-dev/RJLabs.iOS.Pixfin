@@ -277,7 +277,12 @@ struct OnboardingConceptDeviceScreen: View {
     var body: some View {
         switch slide {
         case .tank:
-            OnboardingConceptTankScreen(sample: sample, reduceMotion: reduceMotion, chrome: chrome)
+            OnboardingConceptTankScreen(
+                sample: sample,
+                reduceMotion: reduceMotion,
+                chrome: chrome,
+                weather: .clearDay
+            )
         case .plan:
             OnboardingConceptProgressScreen(sample: sample, chrome: chrome)
         case .collection:

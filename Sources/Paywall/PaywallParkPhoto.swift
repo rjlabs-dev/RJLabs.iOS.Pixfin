@@ -14,8 +14,9 @@ import TankBackground
 /// drawn under the photograph through that hole: the Tank tab as onboarding page one draws it
 /// (`CompanionTankPhoneScreen`), with the companion swimming in the water of the tank the reader
 /// chose, at the stage before its last, under its name, and the tank's pills, morph button, steps
-/// panel and tab bar, in the reader's appearance. The Dynamic Island and the bezel stay the
-/// photograph's.
+/// panel and tab bar. The sky matches the photograph: a dusk sun in autumn, winter and spring,
+/// clear daytime in summer, and a clear night at Christmas. The Dynamic Island and the bezel
+/// stay the photograph's.
 ///
 /// **Four photographs a season, one per shape** (`PaywallParkPhoto`): the space above the headline
 /// runs from taller than wide on a Pro Max to three times wider than tall on an iPad on its side,
@@ -70,7 +71,7 @@ struct PaywallParkScene: View {
                 let photo = PaywallParkPhoto.nearest(toAspect: size.width / size.height, in: season)
                 let placement = photo.placement(in: size)
                 ZStack(alignment: .topLeading) {
-                    screen
+                    screen(weather: season.weather)
                         .frame(width: placement.screen.width, height: placement.screen.height)
                         .offset(x: placement.screen.minX, y: placement.screen.minY)
 
@@ -104,14 +105,15 @@ struct PaywallParkScene: View {
 
     /// The phone's screen: the Tank tab with the companion in it, or Still Water with nobody.
     @ViewBuilder
-    private var screen: some View {
+    private func screen(weather: CompanionTankWeather) -> some View {
         if let companion {
             CompanionTankPhoneScreen(
                 species: companion,
                 journeyID: journeyID,
                 name: name,
                 reduceMotion: reduceMotion,
-                now: now
+                now: now,
+                weather: weather
             )
         } else {
             StillWaterBackground(reduceMotion: reduceMotion)
@@ -188,6 +190,15 @@ enum PaywallParkSeason: String, CaseIterable, Sendable {
     /// have them. Kept as the one place to point a season at another's, should a set ever be
     /// pulled.
     var photographed: PaywallParkSeason { self }
+
+    /// The phone's example forecast follows the photograph, regardless of the current hour.
+    var weather: CompanionTankWeather {
+        switch self {
+        case .spring, .autumn, .winter: .clearDusk
+        case .christmas: .clearNight
+        case .summer: .clearDay
+        }
+    }
 }
 
 /// The four shapes each season is photographed in.

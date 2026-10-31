@@ -11,10 +11,10 @@ import TankBackground
 
 /// The tank tab with page one's betta in it, as the app draws it: the tank's water with its
 /// silhouettes drifting and the betta swimming in it, and over them the tank's chrome - the
-/// creature's name and day beside the reminders, sound and share pills, the morph button, and
-/// the steps bar with today's walk in a glass panel above the tab bar, or on an iPad above the
-/// foot of the screen. Nine days into its tank and a stage short of grown, with the sound on and
-/// the tour's reminder set.
+/// clear sky and forecast above the reminders, sound and share pills, the creature's name and
+/// day beside the morph button above the steps panel. The paywall's sky follows its seasonal
+/// photograph. Nine days into its tank and a stage short of grown, with the sound on and the
+/// tour's reminder set.
 ///
 /// **The water and the creature are the tank's own views.** `TankBackgroundView` draws the
 /// journey's water, particles and far-plane blobs, and `CreatureShowcaseView` swims the betta on
@@ -32,6 +32,13 @@ struct OnboardingConceptTankScreen: View {
 
     let reduceMotion: Bool
     let chrome: OnboardingConceptChrome
+    /// Page one's sunny example or the paywall photograph's time of day.
+    let weather: CompanionTankWeather?
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var showsWeather: Bool { weather != nil }
+    private var isNight: Bool { weather == .clearNight }
 
     private let sample: OnboardingConceptSample
     private let snapshot: WatchTankSnapshot
@@ -42,23 +49,45 @@ struct OnboardingConceptTankScreen: View {
         sample: OnboardingConceptSample,
         tank: WatchTankSnapshot? = nil,
         reduceMotion: Bool,
-        chrome: OnboardingConceptChrome
+        chrome: OnboardingConceptChrome,
+        weather: CompanionTankWeather? = nil
     ) {
         self.sample = sample
         self.reduceMotion = reduceMotion
         self.chrome = chrome
+        self.weather = weather
         self.snapshot = tank ?? sample.tank
     }
 
     var body: some View {
         OnboardingConceptScreenFrame(chrome: chrome, tab: .tank, now: sample.now) {
-            ZStack {
-                water
+            ZStack(alignment: .top) {
+                if let weather {
+                    ZStack {
+                        water
+                        if isNight {
+                            OnboardingConceptMoonbeam()
+                        } else {
+                            OnboardingConceptSunRays()
+                        }
+                    }
+                    .frame(height: chrome.screen.height - OnboardingConceptWeatherSky.waterTop)
+                    .clipped()
+                    .offset(y: OnboardingConceptWeatherSky.waterTop)
+
+                    OnboardingConceptWeatherSky(weather: weather, reduceMotion: reduceMotion)
+                        .frame(height: OnboardingConceptWeatherSky.height)
+                } else {
+                    water
+                }
                 creature
             }
+            .clipped()
         } content: {
             tankChrome
         }
+        .environment(\.pixfinTankIsNight, isNight)
+        .environment(\.colorScheme, isNight ? .dark : colorScheme)
     }
 
     // MARK: The tank
@@ -87,7 +116,7 @@ struct OnboardingConceptTankScreen: View {
 
     /// Whether the water is bright in Light mode, which the steps bar's empty track and the
     /// walk's ring read, as the tank's do.
-    private var backdropIsBright: Bool { SceneOverlay.isBrightInLightMode(journeyID: journeyID) }
+    private var backdropIsBright: Bool { !isNight && SceneOverlay.isBrightInLightMode(journeyID: journeyID) }
 
     // MARK: Water and creature
 
@@ -98,8 +127,24 @@ struct OnboardingConceptTankScreen: View {
             keyframe: keyframe,
             progress: budget > 0 ? Double(steps) / Double(budget) : 0,
             reduceMotion: reduceMotion,
-            showsDepthLayer: true
+            showsDepthLayer: true,
+            showsLightRays: !showsWeather,
+            particleOpacity: isNight ? 0.45 : 1
         )
+        .saturation(isNight ? 0.7 : 1)
+        .overlay {
+            if isNight {
+                LinearGradient(
+                    colors: [
+                        Color("Onboarding.Concept.Sky.NightTop", bundle: .module).opacity(0.18),
+                        Color("Onboarding.Concept.Sky.NightTop", bundle: .module).opacity(0.32),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .allowsHitTesting(false)
+            }
+        }
     }
 
     private var keyframe: Keyframe? {
@@ -114,7 +159,11 @@ struct OnboardingConceptTankScreen: View {
         if let species, let stage {
             CreatureShowcaseView(
                 creatures: [
-                    CreatureShowcaseView.Creature(species: species, stage: stage, frame: Self.creatureFrame(in: chrome)),
+                    CreatureShowcaseView.Creature(
+                        species: species,
+                        stage: stage,
+                        frame: Self.creatureFrame(in: chrome, showsWeather: showsWeather)
+                    ),
                 ],
                 reduceMotion: reduceMotion
             )
@@ -122,13 +171,23 @@ struct OnboardingConceptTankScreen: View {
     }
 
     /// Where the tank rests its creature on `chrome`'s screen, as unit coordinates of it: centred
-    /// across it and halfway down the water between the foot of the top row and the top of the
-    /// steps panel, the band the tank centres its creature in, in a square of the longest edge the
-    /// tank draws a creature at on a screen that big.
-    static func creatureFrame(in chrome: OnboardingConceptChrome) -> CGRect {
+    /// across it and halfway down the open water, in a square of the longest edge the tank draws
+    /// a creature at on a screen that big. Weather bounds that band with the pills above and the
+    /// companion labels below; without weather it runs from the top row to the steps panel.
+    static func creatureFrame(in chrome: OnboardingConceptChrome, showsWeather: Bool = false) -> CGRect {
         let screen = chrome.screen
         let side = CreatureShowcaseView.tankCreatureLongestEdge(onScreenOfSize: screen)
-        let centreY = (TankChrome.topRowBottom(in: chrome) + TankChrome.panelTop(in: chrome)) / 2
+        let top: CGFloat
+        let bottom: CGFloat
+        if showsWeather {
+            top = chrome.safeAreaTop + TankChrome.topPadding + TankChrome.weatherReadoutHeight(in: chrome)
+                + 12 + OnboardingConceptTankPills.height + 12
+            bottom = TankChrome.panelTop(in: chrome) - TankChrome.topRowHeight - 24 - 12
+        } else {
+            top = TankChrome.topRowBottom(in: chrome)
+            bottom = TankChrome.panelTop(in: chrome)
+        }
+        let centreY = (top + bottom) / 2
         return CGRect(
             x: (screen.width - side) / 2 / screen.width,
             y: (centreY - side / 2) / screen.height,
@@ -150,6 +209,10 @@ struct OnboardingConceptTankScreen: View {
         static let bottomPadding: CGFloat = 30
         static let panelHeight: CGFloat = 115
 
+        static func weatherReadoutHeight(in chrome: OnboardingConceptChrome) -> CGFloat {
+            max(0, OnboardingConceptWeatherSky.skyHeight - chrome.safeAreaTop - topPadding)
+        }
+
         /// How far down `chrome`'s screen the top row ends.
         static func topRowBottom(in chrome: OnboardingConceptChrome) -> CGFloat {
             chrome.safeAreaTop + topPadding + topRowHeight
@@ -161,14 +224,39 @@ struct OnboardingConceptTankScreen: View {
         }
     }
 
-    /// The top row pinned to the top and the morph button and panel to the bottom, with the
-    /// water between them: the tank's own stack and paddings.
+    /// The forecast and pills above the open water, and the companion labels, morph button and
+    /// steps panel below it. Without weather the labels stay in the top row.
     private var tankChrome: some View {
         VStack(spacing: 12) {
-            topRow
+            if let weather {
+                OnboardingConceptWeatherReadout(weather: weather, now: sample.now, calendar: sample.calendar)
+                    .padding(.leading, 100)
+                    .padding(.bottom, 12)
+                    .frame(height: TankChrome.weatherReadoutHeight(in: chrome), alignment: .bottomTrailing)
+                    .offset(y: -14)
+                HStack {
+                    Spacer(minLength: 0)
+                    OnboardingConceptTankPills()
+                }
+                .sceneOverlayBackdrop(journeyID: journeyID)
+            } else {
+                topRow
+            }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 24) {
-                if showsMorphButton {
+                if showsWeather {
+                    HStack(spacing: 16) {
+                        VStack(alignment: .leading, spacing: 7) {
+                            name
+                            dayLine
+                        }
+                        Spacer(minLength: 0)
+                        if showsMorphButton {
+                            morphButton
+                        }
+                    }
+                    .sceneOverlayBackdrop(brightInLightMode: false)
+                } else if showsMorphButton {
                     morphButton
                 }
                 panel
@@ -336,6 +424,8 @@ struct OnboardingConceptTankScreen: View {
 /// sound on, and share. Drawn to `QuickStatPillsView`'s measurements: a 22 pt line in 8 pt of
 /// padding, a count pill 52 pt wide, the others circles, 10 pt apart, each in clear glass.
 private struct OnboardingConceptTankPills: View {
+
+    static var height: CGFloat { Metrics.height }
 
     private enum Metrics {
         static let contentHeight: CGFloat = 22
