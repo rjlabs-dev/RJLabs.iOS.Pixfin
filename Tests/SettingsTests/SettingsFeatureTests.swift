@@ -1422,6 +1422,32 @@ extension SettingsFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    /// The tank fetches as soon as weather is on, rather than at the next return from the
+    /// background; the app root forwards this delegate to it.
+    @Test("Turning weather on with location allowed tells the app root, which has the tank fetch")
+    func weatherTurnedOnReportsDelegate() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = SettingsLocationStub()
+        location.status.setValue(.allowed)
+        let weather = Shared(value: false)
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: weather)) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.weatherToggled)
+        await store.receive(\.weatherEnableAuthorizationResolved)
+        await store.receive(\.delegate.weatherTurnedOn)
+        await store.finish()
+        #expect(weather.wrappedValue == true)
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsWeatherToggled, properties: [.enabled: .bool(true)])),
+        ])
+    }
+
     @Test("Returning from Settings re-reads location independently of Health and notifications")
     func refreshLocationAfterSettings() async {
         let recorder = RecordingAnalyticsProvider()

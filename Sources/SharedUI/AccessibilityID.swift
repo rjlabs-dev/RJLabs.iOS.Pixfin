@@ -415,6 +415,8 @@ public enum AccessibilityID {
     /// is `CreateTank.themeRoot`; these cover the tank itself.
     public enum Tank {
         public static let weatherReadout = "tank.weather.readout"
+        /// "Weather unavailable" in the readout's place after a failed fetch; a tap retries.
+        public static let weatherUnavailable = "tank.weather.unavailable"
         public static let forecastSheet = "tank.weather.forecast"
         public static let forecastClose = "tank.weather.close"
         public static let weatherAttribution = "tank.weather.attribution"

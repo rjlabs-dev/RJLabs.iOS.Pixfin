@@ -4,9 +4,18 @@ import Foundation
 import Models
 
 extension TankFeature {
+    /// The whole fetch - permission, location fix and forecast, a quiet retry included -
+    /// has to answer inside this, so a slow or offline service can neither hold the launch
+    /// screen forever nor change the layout late.
+    static let weatherRequestLimit: Duration = .seconds(8)
+    /// How long a first failure waits before the one quiet retry.
+    static let weatherQuietRetryDelay: Duration = .seconds(2)
+    /// How long "Updating…" stays up after a tap, so a fast answer does not flicker.
+    static let weatherRetryMinimum: Duration = .milliseconds(500)
+
     func refreshWeather(state: inout State) -> Effect<Action> {
-        // Turned off in Settings: no location read and no forecast. Turning it back on is
-        // seen on the next return to the tab, which refreshes.
+        // Turned off in Settings: no location read and no forecast. Turning it back on
+        // fetches straight away, through the app root.
         guard state.weatherEnabled, state.phase == .active, state.weatherRequestID == nil else { return .none }
         state.weatherRequestSequence += 1
         let id = state.weatherRequestSequence
@@ -18,14 +27,30 @@ extension TankFeature {
                 await send(.weatherAuthorizationResolved(authorization, requestID: id))
             }
             .cancellable(id: CancelID.weather, cancelInFlight: true),
-            // Bound the entire permission/location/forecast pipeline. A slow or offline
-            // service must not hold the launch screen forever, nor change its layout late.
             .run { [clock] send in
-                try await clock.sleep(for: .seconds(8))
+                try await clock.sleep(for: Self.weatherRequestLimit)
                 await send(.weatherRequestTimedOut(requestID: id))
             }
             .cancellable(id: CancelID.weatherTimeout, cancelInFlight: true)
         )
+    }
+
+    /// Ends a retry tap once its request has answered and the spinner has been up for its
+    /// minimum, whichever comes last.
+    func finishWeatherRetryIfReady(state: inout State) -> Effect<Action> {
+        guard state.isRetryingWeather, state.weatherRetryMinimumElapsed, state.weatherRequestID == nil
+        else { return .none }
+        state.isRetryingWeather = false
+        state.weatherRetryMinimumElapsed = false
+        return .send(.weatherRetryResolved(succeeded: state.forecast != nil))
+    }
+
+    /// A failed fetch. The previous forecast goes with it: nothing is ever shown as old
+    /// weather, so the sky turns neutral and offers a retry instead.
+    private func markWeatherUnavailable(state: inout State) {
+        state.forecast = nil
+        state.weatherUnavailable = true
+        state.showsForecast = false
     }
 
     func weatherAction(state: inout State, action: Action) -> Effect<Action>? {
@@ -38,10 +63,17 @@ extension TankFeature {
             // Drop the cache and supersede any older request so every picker change
             // wins immediately, even if weather was fetched less than 30 minutes ago.
             state.forecast = nil
+            state.weatherUnavailable = false
+            state.isRetryingWeather = false
+            state.weatherRetryMinimumElapsed = false
             state.showsForecast = false
             state.weatherRequestID = nil
             let refresh = refreshWeather(state: &state)
-            return .concatenate(.cancel(id: CancelID.weather), refresh)
+            return .concatenate(
+                .cancel(id: CancelID.weather),
+                .cancel(id: CancelID.weatherRetryMinimum),
+                refresh
+            )
         #endif
 
         case let .weatherAuthorizationResolved(authorization, id):
@@ -52,21 +84,35 @@ extension TankFeature {
             }
             guard authorization == .allowed, state.weatherEnabled, state.phase == .active else {
                 state.forecast = nil
+                state.weatherUnavailable = false
                 state.showsForecast = false
                 state.weatherRequestID = nil
-                return .cancel(id: CancelID.weatherTimeout)
+                return .merge(.cancel(id: CancelID.weatherTimeout), finishWeatherRetryIfReady(state: &state))
             }
+            // The 30-minute floor. A retry tap never meets it: it is only offered once a
+            // failure has dropped the forecast.
             if let forecast = state.forecast, !forecast.isStale(at: now) {
                 state.weatherRequestID = nil
-                return .cancel(id: CancelID.weatherTimeout)
+                return .merge(.cancel(id: CancelID.weatherTimeout), finishWeatherRetryIfReady(state: &state))
             }
-            return .run { [locationService, weatherService] send in
+            return .run { [locationService, weatherService, clock] send in
+                let fetch: @Sendable () async throws -> TankForecast = {
+                    let location = try await locationService.approximateLocation()
+                    return try await weatherService.forecast(at: location)
+                }
                 let result: Result<TankForecast, Error>
                 do {
-                    let location = try await locationService.approximateLocation()
-                    result = .success(try await weatherService.forecast(at: location))
+                    result = .success(try await fetch())
                 } catch is CancellationError { return }
-                catch { result = .failure(error) }
+                catch {
+                    // One quiet retry before anything counts as a failure, still inside
+                    // the request's limit.
+                    try await clock.sleep(for: Self.weatherQuietRetryDelay)
+                    do {
+                        result = .success(try await fetch())
+                    } catch is CancellationError { return }
+                    catch { result = .failure(error) }
+                }
                 try Task.checkCancellation()
                 // Permission can change while a request is in flight.
                 let authorization = await locationService.authorizationStatus()
@@ -82,25 +128,62 @@ extension TankFeature {
             guard state.weatherRequestID == id else { return .none }
             state.weatherRequestID = nil
             guard state.weatherEnabled, state.locationAuthorization == .allowed, state.phase == .active else {
-                return .cancel(id: CancelID.weatherTimeout)
+                return .merge(.cancel(id: CancelID.weatherTimeout), finishWeatherRetryIfReady(state: &state))
             }
             switch result {
-            case let .success(forecast): state.forecast = forecast
+            case let .success(forecast):
+                state.forecast = forecast
+                state.weatherUnavailable = false
             case .failure:
-                state.forecast = nil
-                state.showsForecast = false
+                markWeatherUnavailable(state: &state)
             }
-            return .cancel(id: CancelID.weatherTimeout)
+            return .merge(.cancel(id: CancelID.weatherTimeout), finishWeatherRetryIfReady(state: &state))
 
         case let .weatherRequestTimedOut(id):
             guard state.weatherRequestID == id else { return .none }
             state.weatherRequestID = nil
-            state.forecast = nil
-            state.showsForecast = false
-            return .cancel(id: CancelID.weather)
+            markWeatherUnavailable(state: &state)
+            return .merge(.cancel(id: CancelID.weather), finishWeatherRetryIfReady(state: &state))
+
+        case .weatherRetryTapped:
+            guard state.weatherSky == .unavailable(updating: false) else { return .none }
+            state.isRetryingWeather = true
+            state.weatherRetryMinimumElapsed = false
+            // A request already in flight - a return from the background, say - is the
+            // retry; the tap only puts the spinner up over it.
+            let refresh = refreshWeather(state: &state)
+            return .merge(
+                refresh,
+                .run { [clock] send in
+                    try await clock.sleep(for: Self.weatherRetryMinimum)
+                    await send(.weatherRetryMinimumElapsed)
+                }
+                .cancellable(id: CancelID.weatherRetryMinimum, cancelInFlight: true)
+            )
+
+        case .weatherRetryMinimumElapsed:
+            guard state.isRetryingWeather else { return .none }
+            state.weatherRetryMinimumElapsed = true
+            return finishWeatherRetryIfReady(state: &state)
+
+        case .weatherRetryResolved:
+            return .none
+
+        case .appBackgrounded:
+            // A suspended request would time out on the return and fail a fetch that was
+            // fine, so it is dropped here and the return starts a fresh one. An abandoned
+            // retry tap resolves nothing.
+            state.weatherRequestID = nil
+            state.isRetryingWeather = false
+            state.weatherRetryMinimumElapsed = false
+            return .merge(
+                .cancel(id: CancelID.weather),
+                .cancel(id: CancelID.weatherTimeout),
+                .cancel(id: CancelID.weatherRetryMinimum)
+            )
 
         case .forecastTapped:
-            guard state.showsSky else { return .none }
+            guard state.loadedForecast != nil else { return .none }
             state.showsForecast = true
             return .none
 

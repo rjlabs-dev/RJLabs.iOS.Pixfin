@@ -281,6 +281,10 @@ public struct SettingsFeature {
         /// and a re-read that finds nothing new costs one read and changes nothing.
         case onboardingReplayClosed
 
+        /// Weather was switched on, location allowed, so the tank fetches a forecast now
+        /// rather than at the next return from the background.
+        case weatherTurnedOn
+
         #if DEBUG
         /// Development builds only: put the running tank back to its first day - the same
         /// creature, with no steps and not complete.
@@ -487,7 +491,7 @@ public struct SettingsFeature {
                 let allowed = authorization == .allowed
                 state.locationAllowed = allowed
                 state.$weatherEnabled.withLock { $0 = allowed }
-                guard !state.locationAllowed else { return .none }
+                guard !state.locationAllowed else { return .send(.delegate(.weatherTurnedOn)) }
                 state.weatherLocationAlert = AlertState {
                     TextState("Settings.Weather.LocationAlert.Title", bundle: .module)
                 } actions: {

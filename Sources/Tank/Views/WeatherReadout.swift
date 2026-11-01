@@ -88,6 +88,54 @@ struct WeatherReadout: View {
     }
 }
 
+/// The readout's place after a failed fetch: two lines and one button, the size of the
+/// normal readout, so nothing around it moves. No Apple Weather mark, because no Apple
+/// data is shown.
+struct WeatherUnavailableReadout: View {
+    let updating: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            VStack(alignment: .trailing, spacing: 3) {
+                Text("Tank.Weather.Unavailable", bundle: .module)
+                    .font(.title3.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if updating {
+                    HStack(spacing: 6) {
+                        ProgressView()
+                            .controlSize(.small)
+                            .tint(Color("Weather.Sky.Ink", bundle: .module))
+                        Text("Tank.Weather.Updating", bundle: .module)
+                    }
+                    .font(.subheadline.weight(.medium))
+                } else {
+                    Text("Tank.Weather.TapToRetry", bundle: .module)
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            // The normal readout's height: a 34pt temperature, its summary and the mark.
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .bottomTrailing)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // Taps are ignored while a retry runs; the reducer guards it too.
+        .allowsHitTesting(!updating)
+        .foregroundStyle(Color("Weather.Sky.Ink", bundle: .module))
+        .accessibilityLabel(Text(verbatim: String(localized: "Tank.Weather.Unavailable", bundle: .module)))
+        .accessibilityHint(updating
+            ? Text(verbatim: "")
+            : Text(verbatim: String(localized: "Tank.Weather.RetryHint", bundle: .module)))
+        .accessibilityValue(updating
+            ? Text(verbatim: String(localized: "Tank.Weather.Updating", bundle: .module))
+            : Text(verbatim: ""))
+        .accessibilityIdentifier(AccessibilityID.Tank.weatherUnavailable)
+    }
+}
+
 struct WeatherAttributionView: View {
     let attribution: TankForecast.Attribution
     let bright: Bool

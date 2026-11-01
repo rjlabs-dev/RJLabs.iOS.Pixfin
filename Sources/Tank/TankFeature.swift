@@ -230,16 +230,57 @@ public struct TankFeature {
 
         /// Device-local weather and chrome, never stored or mirrored.
         public var locationAuthorization: LocationAuthorization = .notDetermined
+        /// The last forecast fetched, dropped the moment a fetch fails: nothing older is
+        /// ever shown, so a failure reads as unavailable rather than as old weather.
         public var forecast: TankForecast?
+        /// The last fetch failed - no network, a timeout, a location fix that never came.
+        /// Cleared by the next success, and by weather or location going away.
+        public var weatherUnavailable = false
+        /// A tap on "Weather unavailable" is being answered: "Updating…" is drawn and
+        /// further taps are ignored until both the request and the spinner's minimum are done.
+        public var isRetryingWeather = false
+        /// The retry spinner has been up for its minimum, so the retry may resolve.
+        public var weatherRetryMinimumElapsed = false
         public var weatherRequestID: Int?
         public var weatherRequestSequence = 0
         public var showsForecast = false
         public var isSharingForecastTank = false
         public var externallyCovered = false
 
-        /// One layout rule for the view, analytics and tests. Completed tanks keep their layout.
-        public var showsSky: Bool {
-            weatherEnabled && phase == .active && locationAuthorization == .allowed && forecast != nil
+        /// What the weather part of the active tank draws, in one place for the view,
+        /// analytics and tests.
+        public enum WeatherSky: Equatable, Sendable {
+            /// The plain tank: weather off, location not allowed, a completed tank, or a
+            /// fetch started mid-session that has not answered yet.
+            case none
+            /// A forecast: the sky and the readout.
+            case loaded(TankForecast)
+            /// A fetch failed: the sky layout with a neutral sky and the retry button,
+            /// `updating` while a tap on it is being answered.
+            case unavailable(updating: Bool)
+        }
+
+        public var weatherSky: WeatherSky {
+            guard weatherEnabled, phase == .active, locationAuthorization == .allowed else { return .none }
+            // Held through the spinner's minimum even when the retry already succeeded,
+            // so "Updating…" never flickers.
+            if isRetryingWeather { return .unavailable(updating: true) }
+            if let forecast { return .loaded(forecast) }
+            return weatherUnavailable ? .unavailable(updating: false) : .none
+        }
+
+        /// The sky layout, which success and failure share. Completed tanks keep their layout.
+        public var showsSky: Bool { weatherSky != .none }
+
+        /// The forecast the sky is drawing, or nil when it draws none.
+        public var loadedForecast: TankForecast? {
+            if case let .loaded(forecast) = weatherSky { return forecast }
+            return nil
+        }
+
+        public var isWeatherUnavailable: Bool {
+            if case .unavailable = weatherSky { return true }
+            return false
         }
 
         /// The accessibility environment, also forwarded to the creature simulation.
@@ -384,7 +425,7 @@ public struct TankFeature {
         /// Whether the weather sky is showing a thunderstorm, whose strikes
         /// light the sky and the water below it.
         public var showsWeatherLightning: Bool {
-            showsSky && forecast?.condition == .thunderstorm
+            loadedForecast?.condition == .thunderstorm
         }
 
         /// Loop id the ambient audio is currently playing — a journey id, or
@@ -429,7 +470,7 @@ public struct TankFeature {
             #if DEBUG
             if UITestLaunchArgument.uiTestRun.isEnabled { return nil }
             #endif
-            guard soundEnabled, isSceneVisible, isForeground, showsSky, let forecast else { return nil }
+            guard soundEnabled, isSceneVisible, isForeground, let forecast = loadedForecast else { return nil }
             switch forecast.condition {
             case .thunderstorm: return AmbientAudioID.thunderstorm
             case .rain: return AmbientAudioID.weatherRain
@@ -868,6 +909,15 @@ public struct TankFeature {
         case forecastTapped
         case forecastClosed
         case forecastTankShareFinished
+        /// "Weather unavailable" was tapped: fetch again, past the 30-minute floor.
+        case weatherRetryTapped
+        /// The retry spinner has been up long enough to come down.
+        case weatherRetryMinimumElapsed
+        /// A retry tap's answer, once both the request and the spinner are done. Analytics only.
+        case weatherRetryResolved(succeeded: Bool)
+        /// The app went to the background: a weather request in flight is dropped, so the
+        /// return starts a fresh one rather than timing out one that was suspended.
+        case appBackgrounded
         case externalPresentationChanged(Bool)
         /// The completed-tank scene became visible (initial completion, tab
         /// return, pop-back from the celebration screen, or relaunch onto a
@@ -1226,6 +1276,7 @@ extension TankFeature {
 
         case .refreshWeather, .weatherAuthorizationResolved, .weatherRequestTimedOut, .forecastLoaded,
              .forecastTapped, .forecastClosed, .forecastTankShareFinished,
+             .weatherRetryTapped, .weatherRetryMinimumElapsed, .weatherRetryResolved, .appBackgrounded,
              .externalPresentationChanged:
             return .none
 
@@ -1341,7 +1392,9 @@ extension TankFeature {
                     .send(.delegate(.tankStarted)),
                     // Today's walk is drawn only on a running tank, so a new one is
                     // the first place it can appear since the last tank completed.
-                    readDailyWalk(state: state)
+                    readDailyWalk(state: state),
+                    // Weather is drawn only on a running tank too.
+                    refreshWeather(state: &state)
                 )
             }
             return .none
@@ -1449,7 +1502,7 @@ extension TankFeature {
             return .none
 
         case .tabReappeared:
-            return refreshWeather(state: &state)
+            return .none
 
         // MARK: WalkReminders sheet
 
@@ -1546,7 +1599,7 @@ extension TankFeature {
             state.chromeNow = now
             // A new day is a new walk: today's steps start again from nothing, and the goal
             // is read again from the week that now ends yesterday.
-            return .merge(dayTick(state: state), readDailyWalk(state: state), refreshWeather(state: &state))
+            return .merge(dayTick(state: state), readDailyWalk(state: state))
 
         case .ambientAudioReevaluate:
             return updateAmbientAudio(state: &state)
@@ -2612,6 +2665,7 @@ extension TankFeature {
     static func tankViewedProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
         var properties = state.creatureContext
         properties[.hasSky] = .bool(state.showsSky)
+        properties[.weatherUnavailable] = .bool(state.isWeatherUnavailable)
         properties[.soundEnabled] = .bool(state.soundEnabled)
         properties[.isPremium] = .bool(state.entitlement.isPremium)
         if state.phase == .active {
@@ -2684,8 +2738,11 @@ extension TankFeature {
     static func mapAnalytics(state: State, action: Action) -> [AnalyticsCommand] {
         switch action {
         case .forecastTapped:
-            guard state.showsSky, !state.showsForecast else { return [] }
+            guard state.loadedForecast != nil, !state.showsForecast else { return [] }
             return [.track(.init(id: .tankForecastOpened, properties: state.creatureContext))]
+
+        case let .weatherRetryResolved(succeeded):
+            return [.track(.init(id: .tankWeatherRetryTapped, properties: [.succeeded: .bool(succeeded)]))]
 
         case .remindersPillTapped, .soundToggled, .shareProgressTapped:
             return Self.pillAnalytics(state: state, action: action)
@@ -3297,6 +3354,7 @@ extension TankFeature {
     enum CancelID: Hashable {
         case weather
         case weatherTimeout
+        case weatherRetryMinimum
 
         /// The long-running thunder scheduler. Cancelled the moment
         /// `State.isThunderAudible` goes false - backgrounding, a tab switch,
@@ -3651,7 +3709,7 @@ public struct TankView: View {
         .background(.background)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $store.showsForecast, onDismiss: { store.send(.forecastClosed) }) {
-            if let forecast = store.forecast {
+            if let forecast = store.loadedForecast {
                 TankForecastSheet(forecast: forecast) { store.send(.forecastClosed) }
             }
         }
@@ -3708,7 +3766,7 @@ public struct TankView: View {
         .onAppear { store.send(.sceneVisibilityChanged(true)) }
         .onDisappear { store.send(.sceneVisibilityChanged(false)) }
         .onLoad { store.send(.onLoad) }
-        .modifier(TankWeatherAppearance(forecast: store.showsSky ? store.forecast : nil,
+        .modifier(TankWeatherAppearance(forecast: store.loadedForecast,
                                            isVisible: store.isSceneVisible))
     }
 }
@@ -3788,7 +3846,7 @@ private struct TankSceneLayer: View {
                             .allowsHitTesting(false)
                         }
                     }
-                    if store.showsSky, let forecast = store.forecast,
+                    if let forecast = store.loadedForecast,
                        forecast.condition == .clear || forecast.condition == .partlyCloudy {
                         TimelineView(.periodic(from: .now, by: 60)) { context in
                             if forecast.daylight(at: forecast.previewDate ?? context.date) == .night {
@@ -3798,7 +3856,7 @@ private struct TankSceneLayer: View {
                             }
                         }
                     }
-                    if store.showsSky, let forecast = store.forecast,
+                    if let forecast = store.loadedForecast,
                        WeatherPrecipitation.falls(forecast.condition) {
                         WeatherWaterPrecipitation(condition: forecast.condition,
                                                   reduceMotion: store.reduceMotion,
@@ -3817,8 +3875,10 @@ private struct TankSceneLayer: View {
                 .frame(width: geometry.size.width, height: max(0, geometry.size.height - inset))
                 .clipped()
                 .offset(y: inset)
-                if store.showsSky, let forecast = store.forecast {
-                    WeatherSkyBand(forecast: forecast, reduceMotion: store.reduceMotion,
+                if store.showsSky {
+                    // No forecast after a failed fetch: the band keeps its place and draws
+                    // a neutral sky, so nothing below it moves.
+                    WeatherSkyBand(forecast: store.loadedForecast, reduceMotion: store.reduceMotion,
                                    isActive: store.canAnimateScene)
                         .frame(height: WeatherSkyBand.height)
                 }
@@ -4032,13 +4092,20 @@ struct ActiveTankScreenContent<Scene: View>: View {
     private var skyChrome: some View {
         GeometryReader { geometry in
             VStack(spacing: 12) {
-                if let forecast = store.forecast {
-                    WeatherReadout(forecast: forecast) { store.send(.forecastTapped) }
-                        .padding(.leading, 100)
-                        .padding(.bottom, 12)
-                        .frame(height: max(0, WeatherSkyView.height - geometry.safeAreaInsets.top - 8), alignment: .bottomTrailing)
-                        .offset(y: -14)
+                Group {
+                    switch store.weatherSky {
+                    case let .loaded(forecast):
+                        WeatherReadout(forecast: forecast) { store.send(.forecastTapped) }
+                    case let .unavailable(updating):
+                        WeatherUnavailableReadout(updating: updating) { store.send(.weatherRetryTapped) }
+                    case .none:
+                        EmptyView()
+                    }
                 }
+                .padding(.leading, 100)
+                .padding(.bottom, 12)
+                .frame(height: max(0, WeatherSkyView.height - geometry.safeAreaInsets.top - 8), alignment: .bottomTrailing)
+                .offset(y: -14)
                 VStack(spacing: 12) {
                     HStack {
                         Spacer(minLength: 0)

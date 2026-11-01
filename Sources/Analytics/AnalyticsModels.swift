@@ -613,6 +613,9 @@ public enum AnalyticsEventId: String, Sendable {
 
     // MARK: Tank
     case tankForecastOpened = "tank_forecast_opened"
+    /// A tap on "Weather unavailable", sent once its retry resolves, carrying `succeeded`.
+    /// Never a location, temperature or condition.
+    case tankWeatherRetryTapped            = "tank_weather_retry_tapped"
     // `tank_controls_revealed` is retired: the quick pills stay visible. Never reuse it.
     case tankViewed                        = "tank_viewed"
     /// The completed tank's "Start a new tank" - the one remaining door into the new-tank
@@ -1048,6 +1051,10 @@ public enum AnalyticsParameterId: String, Sendable {
     case enabled               = "enabled"
     /// Whether the tank impression actually displays the weather sky.
     case hasSky                = "has_sky"
+    /// Whether that sky is the neutral "Weather unavailable" one, after a failed fetch.
+    case weatherUnavailable    = "weather_unavailable"
+    /// Whether a weather retry tap ended with a forecast, on `tank_weather_retry_tapped`.
+    case succeeded             = "succeeded"
     /// The standing state of the ambient-soundscape preference, as reported by
     /// a view event. Deliberately not the `enabled` above: that one is the state
     /// a *toggle tap* lands on, and PostHog properties are global across events,

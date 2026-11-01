@@ -617,7 +617,9 @@ public struct AppFeature {
 
                 case .background:
                     state.backgroundedSinceActive = true
-                    return .none
+                    // A weather request suspended here would time out on the return and
+                    // fail a fetch that was fine; the return re-probes and starts a fresh one.
+                    return .send(.tank(.tank(.appBackgrounded)))
 
                 case .active:
                     let returned = state.backgroundedSinceActive
@@ -907,6 +909,10 @@ public struct AppFeature {
             // foreground. Same re-read as the return, from the other moment it is owed.
             case .settings(.delegate(.onboardingReplayClosed)):
                 return Self.reprobePermissions()
+
+            // Weather switched on in Settings: the tank fetches now, not at the next return.
+            case .settings(.delegate(.weatherTurnedOn)):
+                return .send(.tank(.tank(.refreshWeather)))
 
             // HealthSync owns the steps-read probe; the two surfaces that have
             // something to say about it are fed from here rather than probing

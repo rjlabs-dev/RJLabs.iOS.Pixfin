@@ -61,6 +61,45 @@ struct TankFeatureSnapshotTests {
         }
     }
 
+    /// A failed fetch: the sky layout kept, a neutral sky, and "Weather unavailable" in the
+    /// readout's place - or "Updating…" while a tap on it is being answered.
+    @Test(arguments: SnapshotLanguage.allCases, [false, true])
+    func snapshotWeatherUnavailable(language: SnapshotLanguage, updating: Bool) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let height: CGFloat = device == .iPad ? 1366 : 844
+                let tank = Self.activeTank()
+                let store = Self.store(currentTank: tank, reduceMotion: true, morphOffers: Self.goldfishMorphs,
+                                       weatherUnavailable: true, retryingWeather: updating)
+                let view = ActiveTankScreenContent(store: store, tank: tank, now: Self.fixedNow,
+                                                  minContentHeight: height) {
+                    GeometryReader { geometry in
+                        ZStack(alignment: .top) {
+                            TankBackgroundView(journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
+                                               reduceMotion: true)
+                                .frame(height: geometry.size.height - WeatherSkyBand.waterTop)
+                                .clipped()
+                                .offset(y: WeatherSkyBand.waterTop)
+                            WeatherSkyBand(forecast: nil, reduceMotion: true, isActive: false)
+                                .frame(height: WeatherSkyBand.height)
+                        }
+                    }
+                }
+                .frame(width: device.width)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme)
+                .environment(\.colorScheme, theme.colorScheme)
+                .snapshotGlassDisabled()
+                .snapshotTankParticlesDisabled()
+                assertSnapshot(of: view,
+                    as: .image(layout: .fixed(width: device.width, height: height),
+                               traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)),
+                    named: "sky-unavailable\(updating ? "-updating" : "")-\(theme.label)-\(device.label)",
+                    language: language)
+            }
+        }
+    }
+
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotForecast(language: SnapshotLanguage) {
         let forecast = MockWeatherService.forecast(condition: .rain, daylight: .day, now: Self.fixedNow)
@@ -471,7 +510,11 @@ extension TankFeatureSnapshotTests {
         /// Today's walk under the bar. `nil` by default, so every pre-existing baseline keeps
         /// the bars panel it was recorded with - the line has its own variant.
         dailyWalk: DailyWalk? = nil,
-        forecast: TankForecast? = nil
+        forecast: TankForecast? = nil,
+        /// A failed fetch: the sky layout with a neutral sky and the retry button.
+        weatherUnavailable: Bool = false,
+        /// A tap on that button being answered, drawn as "Updating…".
+        retryingWeather: Bool = false
     ) -> StoreOf<TankFeature> {
         var state = TankFeature.State(
             currentTank: Shared(value: currentTank),
@@ -499,7 +542,9 @@ extension TankFeatureSnapshotTests {
             dailyWalk: Shared(value: dailyWalk)
         )
         state.forecast = forecast
-        state.locationAuthorization = forecast == nil ? .notDetermined : .allowed
+        state.weatherUnavailable = weatherUnavailable
+        state.isRetryingWeather = retryingWeather
+        state.locationAuthorization = forecast == nil && !weatherUnavailable ? .notDetermined : .allowed
         state.reduceMotion = reduceMotion
         // The returned effect is the prompt's impression; a snapshot has no store to run it.
         _ = state.reduce(canReadSteps: canReadSteps)

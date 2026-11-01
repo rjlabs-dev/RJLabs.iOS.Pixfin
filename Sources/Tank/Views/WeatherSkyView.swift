@@ -12,19 +12,35 @@ struct WeatherSkyView: View {
         CGRect(x: 40, y: max(42, size.height * 0.43), width: 46, height: 46)
     }
 
-    let forecast: TankForecast
+    /// Nil after a failed fetch: a flat neutral sky with no sun, moon, clouds, rays or
+    /// precipitation, so nothing in it claims to be weather.
+    let forecast: TankForecast?
     let reduceMotion: Bool
     let isActive: Bool
     @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
 
     var body: some View {
+        Group {
+            if let forecast {
+                sky(forecast)
+            } else {
+                LinearGradient(colors: [color("UnavailableTop"), color("UnavailableBottom")],
+                               startPoint: .top, endPoint: .bottom)
+            }
+        }
+        .clipped()
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private func sky(_ forecast: TankForecast) -> some View {
         TimelineView(.animation(minimumInterval: StormFlashView.tickInterval,
                                 paused: reduceMotion || !isActive || !particlesEnabled)) { context in
             let moving = !reduceMotion && isActive && particlesEnabled
             let time = moving ? WeatherClock.elapsed(at: context.date) : 0
             let daylight = forecast.daylight(at: forecast.previewDate ?? context.date)
             ZStack {
-                LinearGradient(colors: colors(daylight), startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: colors(daylight, forecast: forecast), startPoint: .top, endPoint: .bottom)
                 Canvas { context, size in
                     let night = daylight == .night
                     if forecast.condition == .clear || forecast.condition == .partlyCloudy {
@@ -104,13 +120,10 @@ struct WeatherSkyView: View {
                 }
             }
         }
-        .clipped()
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
     }
 
     private func color(_ name: String) -> Color { Color("Weather.Sky.\(name)", bundle: .module) }
-    private func colors(_ daylight: TankForecast.Daylight) -> [Color] {
+    private func colors(_ daylight: TankForecast.Daylight, forecast: TankForecast) -> [Color] {
         let prefix = daylight == .night ? "Night" : forecast.condition == .thunderstorm ? "Storm" : daylight == .dusk ? "Dusk" : "Day"
         return [color("\(prefix)Top"), color("\(prefix)Bottom")]
     }
@@ -311,7 +324,8 @@ struct WeatherSkyBand: View {
     nonisolated static let waterTop = WeatherSkyView.height - 6
     nonisolated static let height = waterTop + WeatherWaterline.height
 
-    let forecast: TankForecast
+    /// Nil draws the neutral sky of a failed fetch; the waterline stays either way.
+    let forecast: TankForecast?
     let reduceMotion: Bool
     let isActive: Bool
     @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
@@ -322,7 +336,7 @@ struct WeatherSkyBand: View {
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animatesSurface)) { context in
-            let isNight = forecast.daylight(at: forecast.previewDate ?? context.date) == .night
+            let isNight = forecast.map { $0.daylight(at: $0.previewDate ?? context.date) == .night } ?? false
             let phase = animatesSurface
                 ? -WeatherClock.elapsed(at: context.date) * .pi * 2 / 4
                 : 0

@@ -5315,7 +5315,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Céu limpo · sem chuva até às %@"
+            "value" : "Céu limpo · sem chuva até as %@"
           }
         },
         "zh-Hans" : {
@@ -5405,7 +5405,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sol · sem chuva até às %@"
+            "value" : "Sol · sem chuva até as %@"
           }
         },
         "zh-Hans" : {

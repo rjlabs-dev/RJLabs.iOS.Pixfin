@@ -200,6 +200,7 @@ struct AppFeatureTests {
         await store.send(.scenePhaseChanged(.background)) {
             $0.backgroundedSinceActive = true
         }
+        await store.receive(\.tank.tank.appBackgrounded)
 
         await store.finish()
         #expect(await recorder.commands == [])
@@ -966,6 +967,37 @@ struct AppFeatureTests {
         #expect(await recorder.commands == [
             .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(true)])),
         ])
+    }
+
+    /// Weather switched on in Settings is fetched straight away, not at the next return.
+    @Test("weather turned on in Settings has the tank refresh its weather")
+    func weatherTurnedOnRefreshesTheTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            // Tankless, so the refresh itself reads nothing.
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+        }
+
+        await store.send(.settings(.delegate(.weatherTurnedOn)))
+        await store.receive(\.tank.tank.refreshWeather)
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// Going to the background drops the tank's weather request in flight, so the return
+    /// starts a fresh one instead of timing out one that was suspended.
+    @Test("going to the background tells the tank, so its weather request is dropped")
+    func backgroundCancelsTheTanksWeather() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.tank.tank.weatherRequestID = 3
+        }
+
+        await store.send(.scenePhaseChanged(.background))
+        await store.receive(\.tank.tank.appBackgrounded)
+        await store.finish()
+        #expect(store.state.tank.tank.weatherRequestID == nil)
+        #expect(await recorder.commands == [])
     }
 
     /// A normal launch passes through `.inactive` only, and its launch probe has just run,
@@ -2204,6 +2236,7 @@ struct AppFeatureTests {
         await store.send(.scenePhaseChanged(.background)) {
             $0.backgroundedSinceActive = true
         }
+        await store.receive(\.tank.tank.appBackgrounded)
         await store.send(.appScreenAppeared) {
             $0.appScreenLoaded = true
         }

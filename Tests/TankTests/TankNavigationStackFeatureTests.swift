@@ -56,6 +56,9 @@ struct TankNavigationStackFeatureTests {
                 providers: [recorder].compactMap { $0 }
             )
             $0.continuousClock      = ImmediateClock()
+            // Starting a tank fetches weather; denied keeps it from reading a location.
+            $0.locationService      = DeniedLocationService()
+            $0.weatherService       = UnimplementedWeatherService()
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
         return store

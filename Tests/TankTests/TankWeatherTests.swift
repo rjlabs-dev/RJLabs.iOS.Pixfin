@@ -22,17 +22,45 @@ struct TankWeatherTests {
     static let now = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_777_809_600)).addingTimeInterval(12 * 3600)
     static let forecast = MockWeatherService.forecast(condition: .clear, daylight: .day, now: now)
 
-    @Test(arguments: [LocationAuthorization.notDetermined, .denied, .restricted, .allowed], [false, true])
-    func layoutRule(authorization: LocationAuthorization, loaded: Bool) {
+    enum FetchState: CaseIterable, Sendable { case notAnswered, loaded, failed }
+
+    @Test(arguments: [LocationAuthorization.notDetermined, .denied, .restricted, .allowed], FetchState.allCases)
+    func layoutRule(authorization: LocationAuthorization, fetch: FetchState) {
         var state = Self.state()
         state.locationAuthorization = authorization
-        state.forecast = loaded ? Self.forecast : nil
-        #expect(state.showsSky == (authorization == .allowed && loaded))
-        #expect(TankFeature.tankViewedProperties(state: state)[.hasSky] == .bool(state.showsSky))
+        state.forecast = fetch == .loaded ? Self.forecast : nil
+        state.weatherUnavailable = fetch == .failed
+        let allowed = authorization == .allowed
+        // Success and failure share the sky layout; a fetch nobody has answered yet does not.
+        #expect(state.showsSky == (allowed && fetch != .notAnswered))
+        #expect(state.isWeatherUnavailable == (allowed && fetch == .failed))
+        #expect(state.loadedForecast == (allowed && fetch == .loaded ? Self.forecast : nil))
+        switch (allowed, fetch) {
+        case (true, .loaded): #expect(state.weatherSky == .loaded(Self.forecast))
+        case (true, .failed): #expect(state.weatherSky == .unavailable(updating: false))
+        default: #expect(state.weatherSky == .none)
+        }
+        let viewed = TankFeature.tankViewedProperties(state: state)
+        #expect(viewed[.hasSky] == .bool(state.showsSky))
+        #expect(viewed[.weatherUnavailable] == .bool(state.isWeatherUnavailable))
         state.$currentTank.withLock { $0?.completedAt = Self.now }
         #expect(!state.showsSky)
+        #expect(TankFeature.tankViewedProperties(state: state)[.weatherUnavailable] == .bool(false))
         state.$currentTank.withLock { $0 = nil }
         #expect(!state.showsSky)
+    }
+
+    @Test("A retry tap draws Updating… over the neutral sky, even once its forecast has arrived")
+    func retryHoldsTheUnavailableSky() {
+        var state = Self.unavailableState()
+        state.isRetryingWeather = true
+        #expect(state.weatherSky == .unavailable(updating: true))
+        state.forecast = Self.forecast
+        state.weatherUnavailable = false
+        #expect(state.weatherSky == .unavailable(updating: true))
+        #expect(state.loadedForecast == nil)
+        state.isRetryingWeather = false
+        #expect(state.weatherSky == .loaded(Self.forecast))
     }
 
     @Test("Weather turned off in Settings hides a loaded sky and keeps the original layout")
@@ -80,43 +108,144 @@ struct TankWeatherTests {
         #expect(await recorder.commands == [])
     }
 
-    @Test(arguments: [false, true])
-    func fetchOutcome(fails: Bool) async {
+    @Test("A fetch that succeeds draws the sky; one that fails twice draws the unavailable sky")
+    func fetchOutcome() async {
+        for fails in [false, true] {
+            let clock = TestClock()
+            let recorder = RecordingAnalyticsProvider()
+            let location = WeatherLocationStub(.allowed)
+            let service = WeatherStub(fails ? [.fail, .fail] : [.succeed(Self.forecast)])
+            let store = Self.store(location: location, weather: service, clock: clock, recorder: recorder)
+            await store.send(.refreshWeather) {
+                $0.weatherRequestSequence = 1
+                $0.weatherRequestID = 1
+            }
+            await store.receive(\.weatherAuthorizationResolved) { $0.locationAuthorization = .allowed }
+            if fails {
+                // The quiet retry, about 2 s after the first failure.
+                await clock.advance(by: .milliseconds(2_500))
+            }
+            await store.receive(\.forecastLoaded) {
+                $0.weatherRequestID = nil
+                $0.forecast = fails ? nil : Self.forecast
+                $0.weatherUnavailable = fails
+            }
+            await store.finish()
+            #expect(store.state.showsSky)
+            #expect(store.state.isWeatherUnavailable == fails)
+            #expect(location.reads.value == (fails ? 2 : 1))
+            #expect(location.prompts.value == 0)
+            #expect(service.requests.value == (fails ? 2 : 1))
+            #expect(await recorder.commands == [])
+        }
+    }
+
+    @Test("A first failure is retried quietly, and a retry that succeeds draws the sky")
+    func quietRetrySucceeds() async {
+        let clock = TestClock()
         let recorder = RecordingAnalyticsProvider()
-        let location = WeatherLocationStub(.allowed)
-        let service = WeatherStub(fails ? .failure(WeatherServiceError.unavailable) : .success(Self.forecast))
-        let store = Self.store(location: location, weather: service, recorder: recorder)
-        await store.send(.refreshWeather) {
-            $0.weatherRequestSequence = 1
-            $0.weatherRequestID = 1
-        }
+        let service = WeatherStub([.fail, .succeed(Self.forecast)])
+        let store = Self.store(location: WeatherLocationStub(.allowed), weather: service, clock: clock, recorder: recorder)
+        await store.send(.refreshWeather) { $0.weatherRequestSequence = 1; $0.weatherRequestID = 1 }
         await store.receive(\.weatherAuthorizationResolved) { $0.locationAuthorization = .allowed }
-        await store.receive(\.forecastLoaded) {
-            $0.weatherRequestID = nil
-            $0.forecast = fails ? nil : Self.forecast
-        }
+        // Nothing counts as a failure before the quiet retry has had its turn.
+        await clock.advance(by: .seconds(1))
+        #expect(!store.state.isWeatherUnavailable)
+        await clock.advance(by: .milliseconds(1_500))
+        await store.receive(\.forecastLoaded) { $0.weatherRequestID = nil; $0.forecast = Self.forecast }
         await store.finish()
-        #expect(store.state.showsSky == !fails)
-        #expect(location.reads.value == 1)
-        #expect(location.prompts.value == 0)
-        #expect(service.requests.value == 1)
+        #expect(store.state.weatherSky == .loaded(Self.forecast))
+        #expect(service.requests.value == 2)
         #expect(await recorder.commands == [])
     }
 
-    @Test("A location-fix failure keeps the original layout and never calls WeatherKit")
+    @Test("A location fix that fails twice draws the unavailable sky and never calls WeatherKit")
     func failedLocation() async {
+        let clock = TestClock()
         let location = WeatherLocationStub(.allowed, fails: true)
-        let store = Self.store(location: location)
+        let store = Self.store(location: location, clock: clock)
         await store.send(.refreshWeather) {
             $0.weatherRequestSequence = 1
             $0.weatherRequestID = 1
         }
         await store.receive(\.weatherAuthorizationResolved) { $0.locationAuthorization = .allowed }
-        await store.receive(\.forecastLoaded) { $0.weatherRequestID = nil }
+        await clock.advance(by: .milliseconds(2_500))
+        await store.receive(\.forecastLoaded) { $0.weatherRequestID = nil; $0.weatherUnavailable = true }
         await store.finish()
-        #expect(!store.state.showsSky)
+        #expect(store.state.weatherSky == .unavailable(updating: false))
+        #expect(location.reads.value == 2)
     }
 
+    @Test("A request still unanswered after 8 s, quiet retry included, fails and drops the old forecast")
+    func timeout() async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.state()
+        state.locationAuthorization = .allowed
+        var stale = Self.forecast
+        stale.fetchedAt = Self.now.addingTimeInterval(-TankForecast.cacheLifetime)
+        state.forecast = stale
+        let service = WeatherStub([.fail, .hang])
+        let store = Self.store(state: state, location: WeatherLocationStub(.allowed), weather: service,
+                               clock: clock, recorder: recorder)
+        await store.send(.refreshWeather) { $0.weatherRequestSequence = 1; $0.weatherRequestID = 1 }
+        await store.receive(\.weatherAuthorizationResolved)
+        await clock.advance(by: .seconds(7))
+        #expect(store.state.loadedForecast == stale, "the old forecast stands while the request is still in time")
+        await clock.advance(by: .seconds(1))
+        await store.receive(\.weatherRequestTimedOut) {
+            $0.weatherRequestID = nil
+            $0.forecast = nil
+            $0.weatherUnavailable = true
+        }
+        await store.finish()
+        #expect(store.state.weatherSky == .unavailable(updating: false))
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("Going to the background cancels the request and its timeout; the return fetches fresh")
+    func backgroundCancelsTheRequest() async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        let service = WeatherStub([.hang, .succeed(Self.forecast)])
+        let store = Self.store(location: WeatherLocationStub(.allowed), weather: service, clock: clock, recorder: recorder)
+        await store.send(.refreshWeather) { $0.weatherRequestSequence = 1; $0.weatherRequestID = 1 }
+        await store.receive(\.weatherAuthorizationResolved) { $0.locationAuthorization = .allowed }
+        await store.send(.appBackgrounded) { $0.weatherRequestID = nil }
+        // Exhaustive: a timeout firing here would be an unreceived action.
+        await clock.advance(by: .seconds(30))
+        #expect(!store.state.showsSky, "nothing failed, so nothing reads as unavailable")
+        // The return's re-probe.
+        await store.send(.refreshWeather) { $0.weatherRequestSequence = 2; $0.weatherRequestID = 2 }
+        await store.receive(\.weatherAuthorizationResolved)
+        await store.receive(\.forecastLoaded) { $0.weatherRequestID = nil; $0.forecast = Self.forecast }
+        await store.finish()
+        #expect(service.requests.value == 2)
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("Going to the background mid-retry abandons it without reporting a result")
+    func backgroundAbandonsARetry() async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        let service = WeatherStub([.hang])
+        let store = Self.store(state: Self.unavailableState(), location: WeatherLocationStub(.allowed),
+                               weather: service, clock: clock, recorder: recorder)
+        await store.send(.weatherRetryTapped) {
+            $0.isRetryingWeather = true
+            $0.weatherRequestSequence = 1
+            $0.weatherRequestID = 1
+        }
+        await store.receive(\.weatherAuthorizationResolved)
+        await store.send(.appBackgrounded) { $0.weatherRequestID = nil; $0.isRetryingWeather = false }
+        await clock.advance(by: .seconds(30))
+        await store.finish()
+        #expect(store.state.weatherSky == .unavailable(updating: false))
+        #expect(await recorder.commands == [])
+    }
+
+    /// The 30-minute floor every return from the background meets: a fresh forecast is kept
+    /// and only permission is re-read.
     @Test(arguments: [0.0, 1799.0, 1800.0, 1801.0])
     func cacheBoundary(age: TimeInterval) async {
         let service = WeatherStub(.success(Self.forecast))
@@ -163,19 +292,173 @@ struct TankWeatherTests {
         #expect(service.requests.value == 1)
     }
 
-    @Test("A failed stale refresh drops the sky, and an obsolete response cannot restore it")
+    @Test("A failed refresh drops the old forecast but keeps the sky layout, and an obsolete response cannot restore it")
     func staleFailureAndObsoleteResponse() async {
-        var state = Self.state()
-        state.locationAuthorization = .allowed
-        state.forecast = Self.forecast
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.skyState()
+        state.showsForecast = true
         state.weatherRequestID = 2
-        let store = Self.store(state: state)
+        let store = Self.store(state: state, recorder: recorder)
         await store.send(.forecastLoaded(.success(Self.forecast), requestID: 1))
         await store.send(.forecastLoaded(.failure(WeatherServiceError.unavailable), requestID: 2)) {
-            $0.forecast = nil; $0.weatherRequestID = nil
+            $0.forecast = nil
+            $0.weatherUnavailable = true
+            $0.showsForecast = false
+            $0.weatherRequestID = nil
         }
+        await store.send(.forecastLoaded(.success(Self.forecast), requestID: 1))
+        await store.send(.weatherRequestTimedOut(requestID: 1))
         await store.finish()
-        #expect(!store.state.showsSky)
+        #expect(store.state.showsSky)
+        #expect(store.state.weatherSky == .unavailable(updating: false))
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("A retry tap fetches past the 30-minute floor, holds Updating… for its minimum, and reports success")
+    func retryTapSucceeds() async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        // A failure a moment ago: within the 30 minutes, which a tap does not wait for.
+        let service = WeatherStub([.succeed(Self.forecast)])
+        let store = Self.store(state: Self.unavailableState(), location: WeatherLocationStub(.allowed),
+                               weather: service, clock: clock, recorder: recorder)
+        await store.send(.weatherRetryTapped) {
+            $0.isRetryingWeather = true
+            $0.weatherRequestSequence = 1
+            $0.weatherRequestID = 1
+        }
+        await store.receive(\.weatherAuthorizationResolved)
+        await store.receive(\.forecastLoaded) {
+            $0.weatherRequestID = nil
+            $0.forecast = Self.forecast
+            $0.weatherUnavailable = false
+        }
+        // Answered at once, but the spinner stays up for its minimum.
+        #expect(store.state.weatherSky == .unavailable(updating: true))
+        await store.send(.weatherRetryTapped)
+        await clock.advance(by: .milliseconds(500))
+        await store.receive(\.weatherRetryMinimumElapsed) { $0.isRetryingWeather = false }
+        await store.receive(\.weatherRetryResolved)
+        await store.finish()
+        #expect(store.state.weatherSky == .loaded(Self.forecast))
+        #expect(service.requests.value == 1)
+        #expect(await recorder.commands == [
+            .track(.init(id: .tankWeatherRetryTapped, properties: [.succeeded: .bool(true)])),
+        ])
+    }
+
+    @Test("A retry tap that fails again goes back to the unavailable sky, ignoring taps while it runs")
+    func retryTapFails() async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        let service = WeatherStub([.fail, .fail])
+        let store = Self.store(state: Self.unavailableState(), location: WeatherLocationStub(.allowed),
+                               weather: service, clock: clock, recorder: recorder)
+        await store.send(.weatherRetryTapped) {
+            $0.isRetryingWeather = true
+            $0.weatherRequestSequence = 1
+            $0.weatherRequestID = 1
+        }
+        await store.receive(\.weatherAuthorizationResolved)
+        // Ignored: no second request, no second spinner.
+        await store.send(.weatherRetryTapped)
+        await clock.advance(by: .milliseconds(500))
+        // The spinner's minimum is up, but the request is still running.
+        await store.receive(\.weatherRetryMinimumElapsed) { $0.weatherRetryMinimumElapsed = true }
+        await clock.advance(by: .seconds(2))
+        await store.receive(\.forecastLoaded) {
+            $0.weatherRequestID = nil
+            $0.isRetryingWeather = false
+            $0.weatherRetryMinimumElapsed = false
+        }
+        await store.receive(\.weatherRetryResolved)
+        await store.finish()
+        #expect(store.state.weatherSky == .unavailable(updating: false))
+        #expect(service.requests.value == 2)
+        #expect(await recorder.commands == [
+            .track(.init(id: .tankWeatherRetryTapped, properties: [.succeeded: .bool(false)])),
+        ])
+    }
+
+    @Test("A retry tap is ignored unless the sky reads Weather unavailable")
+    func retryTapNeedsTheUnavailableSky() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = WeatherLocationStub(.allowed)
+        for state in [Self.state(), Self.skyState()] {
+            let store = Self.store(state: state, location: location, recorder: recorder)
+            await store.send(.weatherRetryTapped)
+            await store.finish()
+        }
+        #expect(location.checks.value == 0)
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("A tab switch and midnight fetch nothing")
+    func noFetchOnTabSwitchOrMidnight() async {
+        let location = WeatherLocationStub(.allowed)
+        var state = Self.state()
+        state.locationAuthorization = .allowed
+        let store = Self.store(state: state, location: location)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.tabReappeared)
+        await store.send(.dayChanged)
+        await store.finish()
+        #expect(store.state.weatherRequestSequence == 0)
+        #expect(location.checks.value == 0)
+        #expect(location.reads.value == 0)
+    }
+
+    /// Settings' switch reaches the tank as a refresh, through the app root.
+    @Test("Turning weather on lets the next refresh fetch")
+    func weatherTurnedOnFetches() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.state()
+        state.$weatherEnabled.withLock { $0 = false }
+        let location = WeatherLocationStub(.allowed)
+        let service = WeatherStub([.succeed(Self.forecast)])
+        let store = Self.store(state: state, location: location, weather: service, clock: TestClock(), recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.refreshWeather)
+        #expect(store.state.weatherRequestSequence == 0)
+        #expect(location.checks.value == 0)
+        store.state.$weatherEnabled.withLock { $0 = true }
+        await store.send(.refreshWeather)
+        await store.receive(\.weatherAuthorizationResolved)
+        await store.receive(\.forecastLoaded)
+        await store.finish()
+        #expect(store.state.weatherSky == .loaded(Self.forecast))
+        #expect(service.requests.value == 1)
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("The forecast sheet cannot open while weather is unavailable")
+    func sheetStaysClosedWhileUnavailable() async {
+        let recorder = RecordingAnalyticsProvider()
+        for retrying in [false, true] {
+            var state = Self.unavailableState()
+            state.isRetryingWeather = retrying
+            let store = Self.store(state: state, recorder: recorder)
+            await store.send(.forecastTapped)
+            await store.finish()
+        }
+        #expect(await recorder.commands == [])
+    }
+
+    @Test(arguments: SkyCondition.allCases)
+    func noWeatherAudioOrThunderWhileUnavailable(condition: SkyCondition) {
+        var state = Self.unavailableState()
+        state.isForeground = true
+        state.$soundEnabled.withLock { $0 = true }
+        #expect(state.desiredWeatherLoop == nil)
+        #expect(!state.showsWeatherLightning)
+        #expect(!state.isThunderAudible)
+        // A retry's forecast that arrived before the spinner came down is not drawn, or heard.
+        state.isRetryingWeather = true
+        state.forecast = MockWeatherService.forecast(condition: condition, daylight: .day, now: Self.now)
+        state.weatherUnavailable = false
+        #expect(state.desiredWeatherLoop == nil)
+        #expect(!state.showsWeatherLightning)
+        #expect(!state.isThunderAudible)
     }
 
     @Test("Readout presents the forecast and reports only the creature context")
@@ -267,11 +550,16 @@ struct TankWeatherTests {
 
     @Test("Internal weather actions never report weather information")
     func untrackedActions() {
-        let state = Self.skyState()
         let actions: [TankFeature.Action] = [.refreshWeather, .weatherAuthorizationResolved(.allowed, requestID: 1),
             .forecastLoaded(.success(Self.forecast), requestID: 1), .forecastLoaded(.failure(WeatherServiceError.unavailable), requestID: 1),
+            .weatherRequestTimedOut(requestID: 1), .weatherRetryTapped, .weatherRetryMinimumElapsed, .appBackgrounded,
             .forecastClosed, .forecastTankShareFinished, .externalPresentationChanged(true)]
-        for action in actions { #expect(TankFeature.mapAnalytics(state: state, action: action) == []) }
+        for state in [Self.skyState(), Self.unavailableState()] {
+            for action in actions { #expect(TankFeature.mapAnalytics(state: state, action: action) == []) }
+        }
+        // The retry's one event carries whether it worked, and nothing about the weather.
+        #expect(TankFeature.mapAnalytics(state: Self.unavailableState(), action: .weatherRetryResolved(succeeded: true))
+            == [.track(.init(id: .tankWeatherRetryTapped, properties: [.succeeded: .bool(true)]))])
     }
 
     static func state() -> TankFeature.State {
@@ -379,6 +667,13 @@ struct TankWeatherTests {
         #expect(await recorder.commands == [])
     }
 
+    static func unavailableState() -> TankFeature.State {
+        var state = skyState()
+        state.forecast = nil
+        state.weatherUnavailable = true
+        return state
+    }
+
     static func skyState() -> TankFeature.State {
         var state = state()
         state.locationAuthorization = .allowed; state.forecast = forecast
@@ -410,9 +705,13 @@ struct WeatherLocationStub: LocationService {
     let status: LockIsolated<LocationAuthorization>
     let reads = LockIsolated(0)
     let prompts = LockIsolated(0)
+    let checks = LockIsolated(0)
     var fails = false
     init(_ status: LocationAuthorization, fails: Bool = false) { self.status = LockIsolated(status); self.fails = fails }
-    func authorizationStatus() async -> LocationAuthorization { status.value }
+    func authorizationStatus() async -> LocationAuthorization {
+        checks.withValue { $0 += 1 }
+        return status.value
+    }
     func approximateLocation() async throws -> ApproximateLocation {
         reads.withValue { $0 += 1 }
         if fails { throw LocationServiceError.servicesDisabled }
@@ -423,13 +722,37 @@ struct WeatherLocationStub: LocationService {
     }
 }
 
+/// Answers each request with the next step, repeating the last one once they run out.
 private struct WeatherStub: AppDependencies.WeatherService {
-    let result: Result<TankForecast, Error>
+    enum Step: Sendable {
+        case succeed(TankForecast)
+        case fail
+        /// Never answers on its own; only cancellation ends it.
+        case hang
+    }
+
+    let steps: [Step]
     let requests = LockIsolated(0)
-    init(_ result: Result<TankForecast, Error>) { self.result = result }
+    init(_ steps: [Step]) { self.steps = steps }
+    init(_ result: Result<TankForecast, Error>) {
+        switch result {
+        case let .success(forecast): self.steps = [.succeed(forecast)]
+        case .failure: self.steps = [.fail]
+        }
+    }
+
     func forecast(at location: ApproximateLocation) async throws -> TankForecast {
-        requests.withValue { $0 += 1 }
-        return try result.get()
+        let index = requests.withValue { count in
+            defer { count += 1 }
+            return count
+        }
+        switch steps[min(index, steps.count - 1)] {
+        case let .succeed(forecast): return forecast
+        case .fail: throw WeatherServiceError.unavailable
+        case .hang:
+            try await Task.sleep(for: .seconds(3_600))
+            throw CancellationError()
+        }
     }
 }
 #endif
