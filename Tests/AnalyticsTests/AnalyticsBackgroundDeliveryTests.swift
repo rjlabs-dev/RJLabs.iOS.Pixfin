@@ -35,7 +35,7 @@ struct AnalyticsBackgroundDeliveryTests {
     /// The exact membership, pinned. The property's `default` is `false`, so
     /// widening the set is a decision someone makes rather than one they fall into
     /// - this is what makes that decision visible in a diff.
-    @Test("growth, redemption and subscription diagnostics are deliverable in the background")
+    @Test("growth and redemption are deliverable in the background")
     func allowlistMembershipIsExact() {
         let permitted: Set<AnalyticsEventId> = [
             // Growth off a step delivery, and the completion it can land.
@@ -45,10 +45,6 @@ struct AnalyticsBackgroundDeliveryTests {
             // A code redeemed while the app was closed, whose transaction a background
             // relaunch finishes - so it is never delivered again.
             .offerCodeRedeemed,
-            .subscriptionCheckStarted,
-            .subscriptionCheckResolved,
-            .subscriptionCheckDelivered,
-            .paywallGateDecision,
         ]
 
         for id in permitted {
@@ -70,6 +66,12 @@ struct AnalyticsBackgroundDeliveryTests {
             .paywallViewed,
             // A card on screen, which a process nobody opened has none of.
             .progressCardViewed,
+            // The launch reconcile runs on every relaunch, opened or not.
+            .subscriptionCheckStarted,
+            .subscriptionCheckResolved,
+            .subscriptionCheckDelivered,
+            // Decided per instance - see the gate-decision test below.
+            .paywallGateDecision,
         ]
     )
     func ambientEventsAreNotDeliverable(id: AnalyticsEventId) {
@@ -120,6 +122,29 @@ struct AnalyticsBackgroundDeliveryTests {
             .track(.init(id: .tankArchivedToGallery)),
             .track(.init(id: .progressionTankCompleted)),
         ])
+    }
+
+    /// The one gate diagnostic worth sending from a launch nobody opened is a
+    /// paywall asked for, since that is the case the diagnostics exist to explain.
+    @Test("background keeps a gate decision only when it requested a paywall")
+    func backgroundKeepsOnlyRequestedGateDecisions() async {
+        let provider = RecordingAnalyticsProvider()
+        let service = makeService(provider, background: true)
+
+        let requested = AnalyticsEvent(
+            id: .paywallGateDecision,
+            properties: [.gateDecision: .string("paywall_requested")]
+        )
+        service.enqueue([
+            .track(.init(id: .paywallGateDecision, properties: [.gateDecision: .string("waiting")])),
+            .track(.init(id: .paywallGateDecision, properties: [.gateDecision: .string("allowed")])),
+            .track(requested),
+            .track(.init(id: .paywallGateDecision)),
+        ])
+        await service.flush()
+
+        let recorded = await provider.commands
+        #expect(recorded == [.track(requested)])
     }
 
     /// A screen view is a claim that someone is looking at it, so there is no

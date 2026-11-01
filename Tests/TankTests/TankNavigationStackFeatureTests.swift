@@ -1763,6 +1763,27 @@ struct TankNavigationStackFeatureTests {
         #expect(store.state.pendingPreferredSpecies == Self.octopus)
         await store.finish()
     }
+
+    /// The analytics gate matches the requested outcome by its string, since it
+    /// cannot see this enum; this ties the two together, so a renamed raw value
+    /// fails here rather than silently dropping the diagnostic in the background.
+    @Test("only a requested paywall's gate decision leaves a backgrounded app")
+    func onlyRequestedGateDecisionIsBackgroundDeliverable() {
+        func event(_ outcome: TankNavigationStackFeature.GateDecision.Outcome) -> AnalyticsEvent {
+            let decision = TankNavigationStackFeature.GateDecision(
+                entryPoint: .launchGate,
+                outcome: outcome,
+                entitlementResolved: true,
+                isPremium: false,
+                tankStatus: "none"
+            )
+            return AnalyticsEvent(id: .paywallGateDecision, properties: decision.analyticsProperties)
+        }
+
+        #expect(event(.paywallRequested).isDeliverableInBackground)
+        #expect(!event(.waiting).isDeliverableInBackground)
+        #expect(!event(.allowed).isDeliverableInBackground)
+    }
 }
 
 /// How far a pop unwinds the stack, and what that leaves on top.

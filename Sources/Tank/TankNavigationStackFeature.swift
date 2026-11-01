@@ -566,6 +566,8 @@ public struct TankNavigationStackFeature {
         public enum Outcome: String, Sendable {
             case waiting
             case allowed
+            /// Matched by string in `AnalyticsEvent.isDeliverableInBackground`, the only
+            /// outcome sent from a backgrounded app; renaming it silently gates it too.
             case paywallRequested = "paywall_requested"
         }
 

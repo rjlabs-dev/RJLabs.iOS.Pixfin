@@ -935,6 +935,13 @@ extension AnalyticsEventId {
     ///    relaunch. The listener finishes the transaction there, so it is never
     ///    delivered again: dropping the event loses the redemption for good.
     ///
+    /// One event is decided per instance rather than here: `paywall_gate_decision`
+    /// leaves the background only when the gate asked for a paywall. That is the
+    /// case its diagnostics exist for - a paywall requested out of sight that the
+    /// user never meets on the next open - while `waiting` and `allowed` from a
+    /// launch nobody opened are noise. `AnalyticsEvent.isDeliverableInBackground`
+    /// carries that rule.
+    ///
     /// The watch's own events are not listed: `WatchUI` emits them on the watch,
     /// where the gate never applies at all - watchOS suspends the app when the wrist
     /// drops, so a running reducer already implies someone is looking.
@@ -962,12 +969,11 @@ extension AnalyticsEventId {
         case .offerCodeRedeemed:
             return true
 
-        // These explain a gate held by a background launch too. They report
-        // technical progress, never a claim that a user saw a screen.
-        case .subscriptionCheckStarted, .subscriptionCheckResolved,
-             .subscriptionCheckDelivered, .paywallGateDecision:
-            return true
-
+        // The subscription check's own three events are NOT here: the reconcile
+        // starts on every launch, so every HealthKit or watch relaunch sent all
+        // three, and they buried the dashboard in launches nobody opened. The one
+        // gate diagnostic worth keeping from the background is a paywall asked for,
+        // and that depends on a property - see `AnalyticsEvent.isDeliverableInBackground`.
         default:
             return false
         }
@@ -1330,6 +1336,18 @@ public struct AnalyticsEvent: Identifiable, Hashable, Sendable {
     ) {
         self.id = id
         self.properties = properties
+    }
+
+    /// Whether this event may leave the app while it is backgrounded: the id's
+    /// allowlist, plus `paywall_gate_decision` when - and only when - the gate
+    /// asked for a paywall. The value is spelled out because `Tank` owns the
+    /// outcome enum and this target cannot see it; `GateDecision.Outcome`'s raw
+    /// value must stay `paywall_requested`.
+    public var isDeliverableInBackground: Bool {
+        if id == .paywallGateDecision {
+            return properties[.gateDecision] == .string("paywall_requested")
+        }
+        return id.isDeliverableInBackground
     }
 }
 

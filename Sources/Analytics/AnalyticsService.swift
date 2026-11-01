@@ -190,7 +190,7 @@ public struct AnalyticsServiceImpl: AnalyticsService {
     static func isDeliverable(_ command: AnalyticsCommand, isBackground: Bool) -> Bool {
         guard isBackground else { return true }
         switch command {
-        case .track(let event):  return event.id.isDeliverableInBackground
+        case .track(let event):  return event.isDeliverableInBackground
         case .screen:            return false
         case .identify, .reset:  return true
         }
