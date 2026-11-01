@@ -17,9 +17,8 @@ import XCTest
 ///
 /// **The paywall is two pages.** The launch gate opens on the walk page, and its
 /// Continue leads to the prices: a wall of every creature, the headline, the two
-/// plan cards with Yearly preselected under "Most popular", the timeline, "Cancel
-/// anytime", the purchase button and one line of small print - Terms, Privacy and
-/// a code. Restore is at the navigation bar's trailing end, and there is no way
+/// plan cards with Yearly preselected under "Most popular", "Cancel anytime", the
+/// purchase button, what it costs, and the small print - Terms, Privacy and a code. Restore is at the navigation bar's trailing end, and there is no way
 /// back from the prices. **Nothing on the prices scrolls on a
 /// phone**, so every control is hittable the moment the page arrives. The carousel
 /// is the new-tank gate's alone, which `TankCompletionUITests` reaches.
@@ -119,16 +118,12 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    /// Restore is still there after a trip to the Terms from the first page. The walk page is
-    /// the first page on this gate, with nothing in its navigation bar, and SwiftUI hid the bar
-    /// when the Terms page popped back to it, so the Restore the prices add went into a bar
-    /// nobody could see: neither drawn nor tappable.
+    /// Restore is still there after a trip to the Terms. SwiftUI once hid the bar when the
+    /// Terms page popped back to a page with nothing in its navigation bar, so the Restore the
+    /// prices add went into a bar nobody could see: neither drawn nor tappable.
     func testThePricesKeepRestoreAfterATripToTheTerms() {
         forEachPresentation { presentation in
             assertLegalLinkOpensAndDismisses(AccessibilityID.Paywall.terms, presentation: presentation)
-            app.buttons[AccessibilityID.Paywall.walkContinue].tap()
-            XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                          "The walk page should lead to the prices")
             XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.restore]),
                           "Restore should be in the navigation bar after a trip to the Terms")
         }
@@ -146,6 +141,26 @@ final class PaywallUITests: PixfinUITestCase {
             XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
                           "Claiming the offer should buy it and take the paywall down")
             assertPremiumThemeUnlocked(presentation)
+        }
+    }
+
+    /// The offer carries its own Terms and Privacy, pushed on its own stack: the paywall's is
+    /// under it, where a pushed screen could not be seen and would be waiting once it closed.
+    func testTheSpecialOffersTermsOpenOverTheOfferAndReturnToIt() {
+        forEachPresentation { presentation in
+            reachPaywall(presentation, scenario: .cancelledPurchase)
+            assertCancellationOpensSpecialOffer()
+
+            tapPaywallButton(AccessibilityID.Paywall.specialOfferTermsLink)
+            let legal = element(AccessibilityID.Legal.root)
+            XCTAssertTrue(legal.waitForExistence(timeout: 5), "The offer's Terms should open over it")
+            tapBackButton()
+            XCTAssertTrue(legal.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.specialOfferClaim]),
+                          "Back should return to the offer")
+
+            closeSpecialOffer()
+            XCTAssertFalse(legal.exists, "Nothing should be left pushed under the offer")
         }
     }
 
@@ -203,8 +218,8 @@ final class PaywallUITests: PixfinUITestCase {
 
     /// The whole page on one screen: Brainrot's page, which the reader takes in at once rather
     /// than scrolls. Every control is hittable the moment it arrives, with no swipe first -
-    /// which is also what puts Restore in plain sight. No small print: Terms, Privacy and a code
-    /// are on the walk page, and the page ends on its button, as Brainrot's does.
+    /// which is also what puts Restore in plain sight - and the terms and the small print under
+    /// the button, where Apple and California's renewal law want them.
     func testThePricesFitOnTheScreenWithoutScrolling() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
@@ -215,17 +230,17 @@ final class PaywallUITests: PixfinUITestCase {
                 ("cancel anytime", element(AccessibilityID.Paywall.cancelAnytime)),
                 ("subscribe", app.buttons[AccessibilityID.Paywall.subscribe]),
                 ("restore", app.buttons[AccessibilityID.Paywall.restore]),
+                ("terms", app.buttons[AccessibilityID.Paywall.terms]),
+                ("privacy", app.buttons[AccessibilityID.Paywall.privacy]),
+                ("redeem", app.buttons[AccessibilityID.Paywall.redeemCode]),
             ]
             for (name, item) in onScreen {
                 XCTAssertTrue(item.waitForExistence(timeout: 5), "\(name) missing")
                 XCTAssertTrue(item.isHittable, "\(name) should be on screen without scrolling")
             }
-            // Waited for rather than read once: the walk page is still in the tree while the
-            // push that brought the prices in finishes.
-            for id in [AccessibilityID.Paywall.terms, AccessibilityID.Paywall.privacy, AccessibilityID.Paywall.redeemCode] {
-                XCTAssertTrue(app.buttons[id].waitForNonExistence(timeout: 5),
-                              "\(id) is the walk page's, not the prices'")
-            }
+            let renewal = element(AccessibilityID.Paywall.renewalTerms)
+            XCTAssertTrue(renewal.waitForExistence(timeout: 5), "The prices should say what the button costs")
+            XCTAssertTrue(renewal.label.contains(where: \.isNumber), "The terms should name the price")
         }
     }
 
@@ -275,22 +290,17 @@ final class PaywallUITests: PixfinUITestCase {
                       "Continue buys nothing: the gate is still up")
     }
 
-    /// The paywall's small print is on its first page, under Continue: Terms and Privacy, which
-    /// Apple asks the purchase flow for and which every gate passes here on its way to the price,
-    /// and the code link, since most people close the guided flow before its last page and
-    /// anyone holding a code is shown it.
-    func testGuidedFirstPageCarriesTheSmallPrint() {
+    /// The walk page carries no small print: Terms, Privacy and a code are under the prices'
+    /// button, where money is asked for.
+    func testTheWalkPageHasNoSmallPrint() {
         launch(onboardingSeen: true, freeTierSubscription: true)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "The gate did not shut")
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]))
 
-        for id in [AccessibilityID.Paywall.terms, AccessibilityID.Paywall.privacy, AccessibilityID.Paywall.walkRedeemCode] {
-            let link = app.buttons[id]
-            XCTAssertTrue(link.waitForExistence(timeout: 5), "First page has no \(id)")
-            XCTAssertTrue(link.isHittable, "The first page's \(id) should be on screen")
+        for id in [AccessibilityID.Paywall.terms, AccessibilityID.Paywall.privacy, AccessibilityID.Paywall.redeemCode] {
+            XCTAssertFalse(app.buttons[id].exists, "\(id) is the prices page's, not the walk page's")
         }
-        // Still on the first page: the links must not have taken the reader past it.
-        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.walkContinue].isHittable)
     }
 
     /// The prices open on the wall of creatures and the headline over the plans, with "Most
@@ -404,21 +414,21 @@ final class PaywallUITests: PixfinUITestCase {
                       "Purchase or restore should unlock the premium theme", file: file, line: line)
     }
 
-    /// The legal links are in the walk page's small print, which every gate passes on its way to
-    /// the prices: each opens its document, and the back chevron returns to the walk page.
+    /// The legal links are in the small print under the prices' button: each opens its
+    /// document, and the back chevron returns to the prices.
     private func assertLegalLinkOpensAndDismisses(_ id: String, presentation: Presentation,
                                                   file: StaticString = #filePath, line: UInt = #line) {
-        let paywall = reachWalkPage(presentation, file: file, line: line)
+        let paywall = reachPaywall(presentation, file: file, line: line)
         let link = app.buttons[id]
-        XCTAssertTrue(waitUntilHittable(link), "\(id) should be on the walk page", file: file, line: line)
+        XCTAssertTrue(waitUntilHittable(link), "\(id) should be on the prices page", file: file, line: line)
         link.tap()
         let legal = element(AccessibilityID.Legal.root)
         XCTAssertTrue(legal.waitForExistence(timeout: 5), file: file, line: line)
         tapBackButton(file: file, line: line)
         XCTAssertTrue(legal.waitForNonExistence(timeout: 5), file: file, line: line)
         XCTAssertTrue(paywall.waitForExistence(timeout: 5), file: file, line: line)
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
-                      "Back should return to the walk page", file: file, line: line)
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                      "Back should return to the prices", file: file, line: line)
     }
 
     // MARK: - Navigation
@@ -451,18 +461,6 @@ final class PaywallUITests: PixfinUITestCase {
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         launchIntoGate(scenario)
         return presentPaywall(presentation, file: file, line: line)
-    }
-
-    /// The gate's first page, the walk page, without moving on from it.
-    @discardableResult
-    private func reachWalkPage(_ presentation: Presentation, scenario: SubscriptionScenario = .free,
-                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        launchIntoGate(scenario)
-        let paywall = element(presentation.rootID)
-        XCTAssertTrue(paywall.waitForExistence(timeout: 10), "The gate did not shut", file: file, line: line)
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
-                      "The gate should open on the walk page", file: file, line: line)
-        return paywall
     }
 
     /// No tap: a free launch with no tank *is* the entry point now.

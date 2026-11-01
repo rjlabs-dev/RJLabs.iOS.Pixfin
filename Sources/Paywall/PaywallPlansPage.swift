@@ -8,8 +8,9 @@ import SwiftUI
 /// only one. A photograph of a hand holding an iPhone on a park path from the screen's top edge,
 /// the reader's companion swimming on its screen (`PaywallParkScene`), Brainrot's headline as
 /// "Choose your Pixfin Plan" and its two plan cards under it, and "Cancel anytime" and the
-/// purchase button on the page's floor, clear of the home indicator. Terms, Privacy and a code
-/// are on the walk page before it (`PaywallSmallPrint`). Restore is at the navigation bar's
+/// purchase button on the page's floor, clear of the home indicator, with what the tap costs
+/// under it and Terms, Privacy and a code under that (`PaywallSmallPrint`). Restore is at the
+/// navigation bar's
 /// trailing end, over the photograph, and there is no way back from here
 /// (`State.previousGuidedStep`).
 ///
@@ -168,11 +169,13 @@ struct PaywallPlansPage: View {
     }
 
     /// "Cancel anytime" and the purchase button, on the page's floor, the button clear of the
-    /// home indicator.
+    /// home indicator; under it what the tap costs - "7 days free, then $44.99 a year. Cancel
+    /// anytime." - and under that the small print, Terms · Privacy · Redeem a code.
     ///
-    /// **No small print under the button**, as Brainrot has none: Terms, Privacy and a code are
-    /// on the walk page, which every gate passes on its way here (`PaywallSmallPrint`). Only the
-    /// standard sheet, which draws the prices alone, carries them under the button.
+    /// **The terms are where Brainrot has nothing**, and that is the one place this page parts
+    /// from it: App Store Guideline 3.1.2 and California's automatic renewal law both want what a
+    /// subscription costs, and the legal links, beside the button that buys it. They cost the
+    /// photograph two or three lines of height.
     private func lowerContent(pageScale: CGFloat) -> some View {
         VStack(spacing: 0) {
             reassurance(pageScale: pageScale)
@@ -180,13 +183,14 @@ struct PaywallPlansPage: View {
             purchaseButton(pageScale: pageScale)
                 .padding(.top, 16 * pageScale)
 
-            if store.presentation == .standard {
-                PaywallSmallPrint(
-                    store: store,
-                    redeemAccessibilityIdentifier: AccessibilityID.Paywall.redeemCode
-                )
-                .padding(.top, 12 * pageScale)
-            }
+            renewalTerms
+                .padding(.top, 10 * pageScale)
+
+            PaywallSmallPrint(
+                store: store,
+                redeemAccessibilityIdentifier: AccessibilityID.Paywall.redeemCode
+            )
+            .padding(.top, 6 * pageScale)
         }
         .modifier(PaywallPlansColumn())
         .padding(.bottom, max(Metrics.bottomPadding * pageScale, homeIndicatorOverlap))
@@ -264,9 +268,12 @@ struct PaywallPlansPage: View {
 
     // MARK: Cancel anytime
 
-    /// Brainrot's "🧠 Cancel anytime", with Pixfin's fish where Brainrot puts its brain - or,
-    /// when the last action has something to say, that instead, in the same place: the message
-    /// lands where the reader just tapped, and the page does not grow under them.
+    /// Brainrot's "🧠 Cancel anytime", with Pixfin's fish where Brainrot puts its brain, saying
+    /// "No payments due now" while the yearly plan's free week can be started - the line under
+    /// the button already says the subscription can be cancelled. Anywhere else a payment is due
+    /// on the tap, so it says "Cancel anytime" there, and before StoreKit has answered. When the
+    /// last action has something to say, that takes its place instead: the message lands where
+    /// the reader just tapped, and the page does not grow under them.
     @ViewBuilder
     private func reassurance(pageScale: CGFloat) -> some View {
         if let errorMessage = store.errorMessage {
@@ -290,13 +297,36 @@ struct PaywallPlansPage: View {
                 // plain tick would read as one more line of terms.
                 Text(verbatim: "🐠")
                     .accessibilityHidden(true)
-                Text("Paywall.Plans.CancelAnytime", bundle: .module)
+                Text(isPaymentDueNow ? "Paywall.Plans.CancelAnytime" : "Paywall.Plans.NoPaymentDue", bundle: .module)
                     .sceneOverlayForegroundStyle()
             }
             .paywallFont(.body, weight: .medium)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(AccessibilityID.Paywall.cancelAnytime)
         }
+    }
+
+    // MARK: The terms
+
+    /// What the tap costs for the plan picked (`State.renewalTerms`), on a line of its own over
+    /// the small print. Nothing until StoreKit has priced the plan.
+    @ViewBuilder
+    private var renewalTerms: some View {
+        if let terms = store.renewalTerms {
+            terms.text
+                .paywallFont(.footnote)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(AccessibilityID.Paywall.renewalTerms)
+        }
+    }
+
+    /// Whether the tap charges today: anything but the yearly plan with its free week, and while
+    /// StoreKit has not said, since "No payments due now" must never be guessed.
+    private var isPaymentDueNow: Bool {
+        if case .yearlyTrial = store.renewalTerms { return false }
+        return true
     }
 
     // MARK: The purchase button

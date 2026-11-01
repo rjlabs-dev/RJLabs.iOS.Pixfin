@@ -70,7 +70,8 @@ struct PaywallSpecialOffer: Equatable {
 ///   rather pay full price", is the one thing deliberately not copied: the way back is the close
 ///   button at the top trailing corner, which says nothing about the reader.
 /// - **The terms under it**: the three free days and the year's price, or how it renews for an
-///   Apple ID with no free trial left - then "Cancel anytime", where an error takes its place.
+///   Apple ID with no free trial left, with Terms and Privacy - then "Cancel anytime", where an
+///   error takes its place.
 ///
 /// **Over the water of `firefly-dusk`**, Satoyama's summer dusk: purple, as Brainrot's offer is,
 /// with fireflies rising through it where Brainrot draws sparkles, and plainly a different place
@@ -156,6 +157,11 @@ struct PaywallSpecialOfferScreen: View {
             }
             // The bar's own controls white over the purple, in both appearances.
             .toolbarColorScheme(.dark, for: .navigationBar)
+            // Terms and Privacy push here, on the offer's own stack, where they can be seen:
+            // the paywall's stack is under the offer (`State.offerLegalDocument`).
+            .navigationDestination(item: $store.offerLegalDocument) { document in
+                LegalDocumentView(document: document)
+            }
         }
         // The water is dark enough for white in both appearances, so the glass button's label
         // is white over it too.
@@ -350,20 +356,20 @@ struct PaywallSpecialOfferContent: View {
     /// "3 days free, then $22.99 a year", or how the plan renews for an Apple ID whose free trial
     /// is spent - StoreKit's answer, which the offer always has by the time it is up. What the
     /// tap costs and when.
-    @ViewBuilder
+    ///
+    /// With Terms and Privacy beside it (`PaywallPurchaseTerms`): the resubscribe banner opens
+    /// the offer on its own, so for that reader no other page of the paywall carries them.
     private func terms(_ offer: PaywallSpecialOffer) -> some View {
-        Group {
-            if offer.isTrialAvailable {
-                Text("Paywall.SpecialOffer.Trial \(offer.yearlyPrice)", bundle: .module)
-            } else {
-                Text("Paywall.SpecialOffer.Renews \(offer.yearlyPrice)", bundle: .module)
-            }
-        }
-        .paywallFont(.footnote)
-        .foregroundStyle(.white.opacity(0.8))
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferTerms)
+        PaywallPurchaseTerms(
+            store: store,
+            sentence: offer.isTrialAvailable
+                ? Text("Paywall.SpecialOffer.Trial \(offer.yearlyPrice)", bundle: .module)
+                : Text("Paywall.SpecialOffer.Renews \(offer.yearlyPrice)", bundle: .module),
+            sentenceIdentifier: AccessibilityID.Paywall.specialOfferTerms,
+            termsIdentifier: AccessibilityID.Paywall.specialOfferTermsLink,
+            privacyIdentifier: AccessibilityID.Paywall.specialOfferPrivacyLink,
+            isOnOfferWater: true
+        )
     }
 
     // MARK: Cancel anytime

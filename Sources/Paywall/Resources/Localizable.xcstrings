@@ -1891,6 +1891,96 @@
         }
       }
     },
+    "Paywall.Plans.NoPaymentDue": {
+      "comment": "The paywall's prices page, a line of reassurance just above the purchase button, after a fish emoji, shown only while the yearly plan's free week can still be started: nothing is charged today. Replaces 'Cancel anytime' there, which the line under the button already says. One short line.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt keine Zahlung fällig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments due now"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments due now"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments due now"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments due now"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments due now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada que pagar ahora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à payer maintenant"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à payer maintenant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun pagamento ora"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は支払い不要"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum pagamento agora"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在无需付款"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在無需付款"
+          }
+        }
+      }
+    },
     "Paywall.Plans.Restore": {
       "comment": "The paywall's prices page, a button in the navigation bar's trailing corner: restores the reader's earlier purchases from the App Store. A restore that finds a subscription closes the paywall as a purchase does. A bar button, so keep it to a word or two.",
       "extractionState": "manual",
@@ -1977,6 +2067,276 @@
           "stringUnit": {
             "state": "translated",
             "value": "回復購買"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Terms.Monthly %@": {
+      "comment": "The prices page, what the purchase button costs on the monthly plan: the monthly price, renewing until cancelled. Drawn small under the prices page's purchase button, over the Terms, Privacy and code links, and ends on the same words as 'Cancel anytime' (Paywall.Plans.CancelAnytime): keep the two in step. %@ is the price, already formatted by the App Store for the reader's storefront - never reformat it.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Monat, verlängert sich automatisch. Jederzeit kündbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a month, renews automatically. Cancel anytime."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a month, renews automatically. Cancel any time."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a month, renews automatically. Cancel anytime."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a month, renews automatically. Cancel any time."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a month, renews automatically. Cancel any time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ al mes, con renovación automática. Cancela cuando quieras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par mois, renouvellement automatique. Résiliable à tout moment."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par mois, renouvellement automatique. Résiliable à tout moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ al mese, si rinnova automaticamente. Annulla quando vuoi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額%@（自動更新）。いつでも解約可能"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ por mês, com renovação automática. Cancele quando quiser."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月 %@，自动续订。随时取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月 %@，自動續訂。可隨時取消"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Terms.Trial %@": {
+      "comment": "The prices page, what the purchase button costs on the yearly plan while the reader can still start its free trial: seven free days, then the yearly price. Drawn small under the prices page's purchase button, over the Terms, Privacy and code links, and ends on the same words as 'Cancel anytime' (Paywall.Plans.CancelAnytime): keep the two in step. %@ is the price, already formatted by the App Store for the reader's storefront - never reformat it. The 7 is the yearly product's introductory offer in App Store Connect: if that changes, this changes with it.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 Tage gratis, danach %@ pro Jahr. Jederzeit kündbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days free, then %@ a year. Cancel anytime."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days free, then %@ a year. Cancel any time."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days free, then %@ a year. Cancel anytime."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days free, then %@ a year. Cancel any time."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days free, then %@ a year. Cancel any time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 días gratis, después %@ al año. Cancela cuando quieras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 jours gratuits, puis %@ par an. Résiliable à tout moment."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 jours gratuits, puis %@ par an. Résiliable à tout moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 giorni gratis, poi %@ all’anno. Annulla quando vuoi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7日間無料、その後は年額%@。いつでも解約可能"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 dias grátis, depois %@ por ano. Cancele quando quiser."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费试用 7 天，之后每年 %@。随时取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免費試用 7 天，之後每年 %@。可隨時取消"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Terms.Yearly %@": {
+      "comment": "The prices page, what the purchase button costs on the yearly plan for an Apple ID whose free trial is spent: the yearly price, renewing until cancelled. Drawn small under the prices page's purchase button, over the Terms, Privacy and code links, and ends on the same words as 'Cancel anytime' (Paywall.Plans.CancelAnytime): keep the two in step. %@ is the price, already formatted by the App Store for the reader's storefront - never reformat it.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Jahr, verlängert sich automatisch. Jederzeit kündbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year, renews automatically. Cancel anytime."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year, renews automatically. Cancel any time."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year, renews automatically. Cancel anytime."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year, renews automatically. Cancel any time."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year, renews automatically. Cancel any time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ al año, con renovación automática. Cancela cuando quieras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par an, renouvellement automatique. Résiliable à tout moment."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par an, renouvellement automatique. Résiliable à tout moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ all’anno, si rinnova automaticamente. Annulla quando vuoi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年額%@（自動更新）。いつでも解約可能"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ por ano, com renovação automática. Cancele quando quiser."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每年 %@，自动续订。随时取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每年 %@，自動續訂。可隨時取消"
           }
         }
       }

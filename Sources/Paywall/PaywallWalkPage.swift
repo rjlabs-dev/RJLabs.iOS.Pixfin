@@ -453,8 +453,8 @@ struct PaywallWalkPage: View {
 
     // MARK: The pinned bar
 
-    /// Continue, carrying the selected companion like the paywall's other primary buttons,
-    /// over the small print: Terms, Privacy and a code.
+    /// Continue, carrying the selected companion like the paywall's other primary buttons. The
+    /// small print - Terms, Privacy and a code - is on the prices page, under its button.
     private var bar: some View {
         VStack(spacing: 16) {
             // Accent-tinted, like every primary control in the paywall presentation.
@@ -470,16 +470,6 @@ struct PaywallWalkPage: View {
             .glassButtonStyle(tint: .accentColor)
             .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
             .accessibilityIdentifier(AccessibilityID.Paywall.walkContinue)
-
-            // Here rather than under the prices, so the prices page ends on its button as
-            // Brainrot's does: every gate passes this page on its way to the price, which is
-            // where Apple asks for the links to the Terms and the Privacy Policy. The code link
-            // was here already: the first page is where most people leave, and anyone holding a
-            // code is shown this flow.
-            PaywallSmallPrint(
-                store: store,
-                redeemAccessibilityIdentifier: AccessibilityID.Paywall.walkRedeemCode
-            )
         }
         .padding(.horizontal, CreatureCarouselTankLayout.Metrics.horizontalMargin)
         .padding(.top, 12)

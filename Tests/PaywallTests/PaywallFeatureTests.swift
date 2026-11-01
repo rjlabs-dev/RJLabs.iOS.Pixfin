@@ -1375,6 +1375,62 @@ struct PaywallFeatureTests {
         #expect(recorded == [.track(.init(id: .paywallPrivacyTapped))])
     }
 
+    /// The special offer is laid over the paywall's pages with a navigation stack of its own,
+    /// so a Terms or Privacy tap made on it is pushed there, where it can be seen - never on the
+    /// pages' stack under it, where it would be waiting once the offer closed. Closing the offer
+    /// drops whatever was pushed on it.
+    @Test("Terms and Privacy tapped over the special offer push on the offer's stack; closing it drops them")
+    func legalLinksOverTheOfferPushOnItsOwnStack() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
+        initial.showsSpecialOffer = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.termsTapped) { $0.offerLegalDocument = .terms }
+        await store.send(.binding(.set(\.offerLegalDocument, nil))) { $0.offerLegalDocument = nil }
+        await store.send(.privacyTapped) { $0.offerLegalDocument = .privacy }
+        await store.send(.specialOfferCloseTapped) {
+            $0.showsSpecialOffer = false
+            $0.offerLegalDocument = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallTermsTapped)),
+            .track(.init(id: .paywallPrivacyTapped)),
+            .track(.init(id: .paywallSpecialOfferClosed, properties: [.entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .screen(.paywall),
+        ])
+    }
+
+    /// The line beside the prices page's purchase button says what the plan picked costs: the
+    /// free week and the year's price while the Apple ID can still start it, what the year
+    /// renews at once it cannot, the month's price on the monthly plan - and nothing before
+    /// StoreKit has priced the plan.
+    @Test("renewalTerms follows the plan picked and the trial's eligibility; nil until priced")
+    func renewalTermsFollowThePlanAndTheTrial() {
+        var state = PaywallFeature.State(entryPoint: .launchGate)
+        #expect(state.renewalTerms == nil)
+
+        state.productInfos = [
+            .yearly: SubscriptionProductInfo(plan: .yearly, displayPrice: "34,99 €", price: 34.99, currencyCode: "EUR", isTrialAvailable: true),
+            .monthly: SubscriptionProductInfo(plan: .monthly, displayPrice: "5,99 €", price: 5.99, currencyCode: "EUR"),
+        ]
+        #expect(state.renewalTerms == .yearlyTrial("34,99 €"))
+
+        state.productInfos[.yearly] = state.productInfos[.yearly]?.withTrialAvailable(false)
+        #expect(state.renewalTerms == .yearly("34,99 €"))
+
+        state.selectedPlan = .monthly
+        #expect(state.renewalTerms == .monthly("5,99 €"))
+    }
+
     @Test("system back from a legal screen clears legalDocument via binding; does not track")
     func legalDocumentBindingClears() async {
         let recorder = RecordingAnalyticsProvider()

@@ -324,6 +324,10 @@ public enum AccessibilityID {
         /// The offer's terms under its button: the free days and the year's price, or how it
         /// renews where the Apple ID has had a free trial already.
         public static let specialOfferTerms = "paywall.special-offer.terms"
+        /// The offer's links to the Terms and the Privacy Policy, beside its terms - pushed on
+        /// the offer's own navigation stack.
+        public static let specialOfferTermsLink = "paywall.special-offer.terms-link"
+        public static let specialOfferPrivacyLink = "paywall.special-offer.privacy-link"
         /// The close button at the offer's top trailing corner, back to the prices.
         public static let specialOfferClose = "paywall.special-offer.close"
         /// Root anchor of the paywall - the container its pages are drawn in one at a time, on
@@ -341,14 +345,13 @@ public enum AccessibilityID {
         /// the row drifts.
         public static let carousel = "paywall.guided.value.carousel"
         /// "Have a code? Redeem it" under Continue on the new-tank gate's carousel page. Its
-        /// own identifier rather than `redeemCode`'s or `walkRedeemCode`'s, because while
-        /// the flow moves from one page to the next both are in the tree at once.
+        /// own identifier rather than `redeemCode`'s, because while the flow moves from one
+        /// page to the next both can be in the tree at once.
         public static let guidedRedeemCode = "paywall.guided.value.redeem-code"
         /// The walk page, "Walk with Pip and reach 8,000 steps a day": the reader's week
         /// beside their plan, before the prices. The guided flow's first page, and its second
         /// on the new-tank gate, after the carousel. On the page's scroll view, which holds
-        /// everything but the pinned bar under it: Continue and the small print are not inside
-        /// it. Not on a container around the page, which would merge into the guided flow's
+        /// everything but the pinned bar under it: Continue is not inside it. Not on a container around the page, which would merge into the guided flow's
         /// own container and never reach the tree under this id.
         public static let walk = "paywall.walk"
         /// The walk page's card: the reader's walking now beside where their plan takes it.
@@ -360,9 +363,6 @@ public enum AccessibilityID {
         public static let walkResearch = "paywall.walk.research"
         /// Continue on the walk page. It moves on to the prices and buys nothing.
         public static let walkContinue = "paywall.walk.continue"
-        /// "Redeem a code" in the walk page's small print, under its Continue, beside Terms and
-        /// Privacy.
-        public static let walkRedeemCode = "paywall.walk.redeem-code"
         /// The prices page - the park photograph, the headline, the two plan cards and the
         /// purchase button. On the page's own container, so its buttons keep
         /// their ids.
@@ -373,15 +373,16 @@ public enum AccessibilityID {
         /// "MOST POPULAR" across the top of the yearly plan's card. Drawn over the card's
         /// button rather than inside it, so it is an element of its own.
         public static let plansBanner = "paywall.plans.banner"
-        /// "🐠 Cancel anytime" over the purchase button. The error and restore messages take
+        /// "🐠 No payments due now" over the purchase button while the yearly plan's free week
+        /// can be started, "🐠 Cancel anytime" otherwise. The error and restore messages take
         /// its place when there is one.
         public static let cancelAnytime = "paywall.plans.cancel-anytime"
         /// "Restore" at the navigation bar's trailing end on the prices page. Assert it is
         /// hittable on arrival: a returning subscriber should not have to read a pitch to find
         /// the way out.
         public static let restore = "paywall.restore"
-        /// "Redeem a code" in the standard sheet's small print, under its prices - opens Apple's
-        /// offer-code sheet. The guided flow's is on the walk page (`walkRedeemCode`). Presence
+        /// "Redeem a code" in the prices page's small print, under its button and the terms -
+        /// opens Apple's offer-code sheet. Presence
         /// only in UI tests: the sheet is Apple's and can't be driven deterministically on the
         /// simulator.
         public static let redeemCode = "paywall.redeem-code"
@@ -389,11 +390,13 @@ public enum AccessibilityID {
         public static let errorMessage = "paywall.error-message"
         /// Tap-to-retry control shown when the StoreKit price fetch fails.
         public static let retryPrices = "paywall.retry-prices"
-        /// The small print's legal links, on the walk page (and under the standard sheet's
-        /// prices) - each pushes the shared `LegalDocumentView` (a WebView, anchored
+        /// The small print's legal links, under the prices page's button - each pushes the shared `LegalDocumentView` (a WebView, anchored
         /// `Legal.root`) onto the paywall's own navigation stack.
         public static let terms = "paywall.terms"
         public static let privacy = "paywall.privacy"
+        /// What the prices page's purchase button costs for the plan picked - "7 days free, then
+        /// $44.99 a year. Cancel anytime." - under the button, over the small print.
+        public static let renewalTerms = "paywall.renewal-terms"
 
         /// The selectable plan cards (yearly / monthly). Keyed by plan so a test can tap a
         /// specific card and assert its selection trait (`.isSelected`) plus the resulting

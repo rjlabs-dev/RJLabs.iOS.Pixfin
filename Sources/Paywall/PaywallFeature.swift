@@ -441,6 +441,11 @@ public struct PaywallFeature {
         /// the unlisted rjlabs.app/pixfin pages); the system back chevron clears
         /// this through the `navigationDestination(item:)` binding.
         var legalDocument: LegalDocument?
+        /// The legal screen pushed on the special offer's own navigation stack, or `nil`: the
+        /// offer is laid over the paywall's pages with a stack of its own, so a Terms or Privacy
+        /// tap made on it is pushed there, where it can be seen, and never also on the stack
+        /// underneath, where it would be found waiting once the offer closed.
+        var offerLegalDocument: LegalDocument?
         /// How many species the bundled catalog holds, interpolated into the
         /// premium tier's feature list.
         ///
@@ -619,6 +624,7 @@ public struct PaywallFeature {
             self.productInfos = [:]
             self.priceLoadState = .loading
             self.legalDocument = nil
+            self.offerLegalDocument = nil
             self.step = guidedSteps.first ?? .value
             // The special offer is the whole of that presentation, so it is up from the start.
             self.showsSpecialOffer = presentation == .specialOffer
@@ -647,6 +653,31 @@ public struct PaywallFeature {
         /// grace ends.
         var attribution: [AnalyticsParameterId: AnalyticsValue] {
             [.entryPoint: .string(entryPoint.rawValue)]
+        }
+
+        /// Pushes a legal screen on whichever stack is in front: the special offer's while it
+        /// is up, the pages' otherwise.
+        mutating func pushLegalDocument(_ document: LegalDocument) {
+            if showsSpecialOffer {
+                offerLegalDocument = document
+            } else {
+                legalDocument = document
+            }
+        }
+
+        /// The line beside the prices page's purchase button saying what the tap costs and
+        /// when, for the plan picked: the free week and the year's price, or what the plan
+        /// renews at where no free trial is left. `nil` until StoreKit has priced the plan.
+        var renewalTerms: RenewalTerms? {
+            guard let info = productInfos[selectedPlan] else { return nil }
+            switch selectedPlan {
+            case .yearly:
+                return info.isTrialAvailable ? .yearlyTrial(info.displayPrice) : .yearly(info.displayPrice)
+            case .monthly:
+                return .monthly(info.displayPrice)
+            case .lifetime, .yearlyDiscount:
+                return nil
+            }
         }
 
         /// What this presentation hands back once `entitlement` has made the
@@ -808,6 +839,26 @@ public struct PaywallFeature {
         }
     }
 
+    /// What the prices page's purchase button costs and when, for the plan picked. Each case
+    /// carries the plan's price as StoreKit formatted it for the reader's storefront, and the
+    /// view words it, so the sentence follows the environment's language.
+    public enum RenewalTerms: Equatable, Sendable {
+        /// "7 days free, then $44.99 a year".
+        case yearlyTrial(String)
+        /// "$44.99 a year, renews automatically": an Apple ID whose free trial is spent.
+        case yearly(String)
+        /// "$9.99 a month, renews automatically".
+        case monthly(String)
+
+        var text: Text {
+            switch self {
+            case let .yearlyTrial(price): Text("Paywall.Plans.Terms.Trial \(price)", bundle: .module)
+            case let .yearly(price):      Text("Paywall.Plans.Terms.Yearly \(price)", bundle: .module)
+            case let .monthly(price):     Text("Paywall.Plans.Terms.Monthly \(price)", bundle: .module)
+            }
+        }
+    }
+
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
@@ -829,7 +880,7 @@ public struct PaywallFeature {
         case specialOfferCloseTapped
         case restoreTapped
         /// "Have a code? Redeem it" under Continue on the guided flow's carousel, and "Redeem a
-        /// code" in the small print, on the walk page or under the standard sheet's prices.
+        /// code" in the small print under the prices page's button.
         case redeemCodeTapped
         /// Apple's offer-code sheet closed, whether or not a code went through. Sent by
         /// the view's bridge, the only thing that sees the sheet go.
@@ -1081,6 +1132,7 @@ public struct PaywallFeature {
                     return .send(.delegate(.dismissed))
                 }
                 state.showsSpecialOffer = false
+                state.offerLegalDocument = nil
                 // A message on the offer was about the offer's own purchase, and goes with it.
                 state.errorMessage = nil
                 return .none
@@ -1133,11 +1185,11 @@ public struct PaywallFeature {
                 return .send(.delegate(.subscribed(state.outcome(entitlement))))
 
             case .termsTapped:
-                state.legalDocument = .terms
+                state.pushLegalDocument(.terms)
                 return .none
 
             case .privacyTapped:
-                state.legalDocument = .privacy
+                state.pushLegalDocument(.privacy)
                 return .none
 
             case .nextTapped:
@@ -1530,8 +1582,8 @@ public struct PaywallFeature {
             // A code is the third way a session on this sheet can end with the person
             // premium, beside a purchase and a restore, so it carries the funnel like
             // both. `step` says which of the guided flow's links was used - the carousel's or
-            // the one in the walk page's small print; rows from before the small print moved
-            // also carry the prices' - and is absent on the standard sheet, which has no pages.
+            // the one in the prices page's small print (rows from before 2026-11-02 also carry
+            // the walk page's) - and is absent on the standard sheet, which has no pages.
             // Guarded like the reducer, so a tap that changes nothing is not counted.
             case .redeemCodeTapped:
                 guard !state.isLoading, !state.isRestoring, !state.isPresentingRedeemCode else {
@@ -2033,6 +2085,114 @@ struct PaywallPushTransition: Transition {
     }
 }
 
+/// A link to the Terms or the Privacy Policy, pushing the shared `LegalDocumentView` on the
+/// stack in front (`State.pushLegalDocument`). Its colour is the caller's: the accent over the
+/// reef, white over the special offer's purple.
+struct PaywallLegalLink: View {
+
+    let store: StoreOf<PaywallFeature>
+    let document: LegalDocument
+    let accessibilityIdentifier: String
+    var underlined: Bool = false
+
+    var body: some View {
+        Button {
+            store.send(document == .terms ? .termsTapped : .privacyTapped)
+        } label: {
+            Text(document == .terms ? "Paywall.Footer.Terms" : "Paywall.Footer.Privacy", bundle: .module)
+                .underline(underlined)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(accessibilityIdentifier)
+    }
+}
+
+/// The special offer's terms beside its button: what the tap costs and when, then Terms and
+/// Privacy - on one line where it fits, and the links on a line of their own where it does not.
+///
+/// **Beside the button because that is where money is asked for.** App Store Guideline 3.1.2
+/// asks the purchase flow to say what a free trial becomes and to carry working links to the
+/// Terms and the Privacy Policy, and California's automatic renewal law asks for the renewal
+/// terms in visual proximity to the consent. The resubscribe banner opens the offer on its own,
+/// so for that reader no other page of the paywall carries them. The prices page draws its own
+/// (`PaywallPlansPage.renewalTerms` over `PaywallSmallPrint`).
+struct PaywallPurchaseTerms: View {
+
+    let store: StoreOf<PaywallFeature>
+    /// What the tap costs and when: "7 days free, then $44.99 a year". `nil` until StoreKit has
+    /// priced it, which leaves the links alone.
+    let sentence: Text?
+    let sentenceIdentifier: String
+    let termsIdentifier: String
+    let privacyIdentifier: String
+    /// Over the special offer's purple, where everything is white and the links are underlined;
+    /// over the reef otherwise, in the over-water ink with the links in the accent.
+    let isOnOfferWater: Bool
+
+    @Environment(\.paywallPageScale) private var pageScale
+
+    var body: some View {
+        Group {
+            if let sentence {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6 * pageScale) {
+                        quiet(sentence)
+                            .lineLimit(1)
+                            .accessibilityIdentifier(sentenceIdentifier)
+                        separator
+                        links
+                    }
+                    VStack(spacing: 4 * pageScale) {
+                        quiet(sentence)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier(sentenceIdentifier)
+                        links
+                    }
+                }
+            } else {
+                links
+            }
+        }
+        .paywallFont(.footnote)
+    }
+
+    private var links: some View {
+        HStack(spacing: 6 * pageScale) {
+            link(.terms, termsIdentifier)
+            separator
+            link(.privacy, privacyIdentifier)
+        }
+        .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private func link(_ document: LegalDocument, _ identifier: String) -> some View {
+        if isOnOfferWater {
+            PaywallLegalLink(store: store, document: document, accessibilityIdentifier: identifier, underlined: true)
+                .foregroundStyle(.white)
+        } else {
+            PaywallLegalLink(store: store, document: document, accessibilityIdentifier: identifier)
+                .foregroundStyle(.tint)
+        }
+    }
+
+    /// The catalog's, so each language gets its own mark.
+    private var separator: some View {
+        quiet(Text("Paywall.Footer.Separator", bundle: .module))
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func quiet(_ text: Text) -> some View {
+        if isOnOfferWater {
+            text.foregroundStyle(.white.opacity(0.8))
+        } else {
+            text.sceneOverlayForegroundStyle(secondary: true)
+        }
+    }
+}
+
 /// "Have a code? Redeem it" - opens Apple's offer-code sheet. Drawn under Continue on the
 /// carousel; the walk page has its own, shorter, in its small print (`PaywallSmallPrint`). A
 /// text link rather than a button with weight of its own, so it does not suggest a discount to
@@ -2057,14 +2217,9 @@ struct PaywallRedeemCodeButton: View {
 }
 
 /// The paywall's small print: Terms, Privacy and a code, on one line where it fits and two where
-/// it does not. **On the walk page, under its Continue**, rather than under the prices: every
-/// gate passes through the walk page on its way to the purchase button, so the links Apple asks
-/// the purchase flow for - working links to the Terms and the Privacy Policy - are met before the
-/// price, and the prices page ends on its button as Brainrot's does. The standard sheet, which
-/// draws the prices alone, carries it under them.
-///
-/// The terms of the plans need no paragraph here: Apple asks for each plan's name, length and
-/// price where it is sold, which the plan cards carry.
+/// it does not. **Under the prices page's purchase button**, below what the tap costs, where App
+/// Store Guideline 3.1.2 and California's automatic renewal law want the links. The walk page
+/// carried it until 2026-11-02.
 struct PaywallSmallPrint: View {
 
     let store: StoreOf<PaywallFeature>
@@ -2107,25 +2262,13 @@ struct PaywallSmallPrint: View {
     }
 
     private var termsLink: some View {
-        Button {
-            store.send(.termsTapped)
-        } label: {
-            Text("Paywall.Footer.Terms", bundle: .module)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(.tint)
-        .accessibilityIdentifier(AccessibilityID.Paywall.terms)
+        PaywallLegalLink(store: store, document: .terms, accessibilityIdentifier: AccessibilityID.Paywall.terms)
+            .foregroundStyle(.tint)
     }
 
     private var privacyLink: some View {
-        Button {
-            store.send(.privacyTapped)
-        } label: {
-            Text("Paywall.Footer.Privacy", bundle: .module)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(.tint)
-        .accessibilityIdentifier(AccessibilityID.Paywall.privacy)
+        PaywallLegalLink(store: store, document: .privacy, accessibilityIdentifier: AccessibilityID.Paywall.privacy)
+            .foregroundStyle(.tint)
     }
 
     /// Apple's offer-code sheet: a quiet link, so it does not hint to everyone else that a
@@ -2265,7 +2408,7 @@ private struct PaywallGuidedValuePage: View {
                 .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
                 .accessibilityIdentifier(AccessibilityID.Paywall.guidedValueNext)
 
-                // On this page as well as in the walk page's small print, because the first
+                // On this page as well as in the prices page's small print, because the first
                 // page is where most people leave: of the first twelve real installs to see this
                 // flow after onboarding, when it opened here, seven closed it before reaching the
                 // plans. Anyone holding a code is shown this flow, since it only skips people who
