@@ -4,9 +4,6 @@ import XCTest
 /// End-to-end tests for the walk-reminders sheet, opened from the Reminders pill on the active
 /// tank.
 ///
-/// The file keeps its water-reminders name only because it belongs to an Xcode target, where a
-/// rename is a project edit; the class is `WalkRemindersUITests`.
-///
 /// Every launch starts from an empty schedule - the UI-test reset wipes the reminders file - so
 /// each test adds what it needs. The pill's count is read through its accessibility value, which
 /// carries the number the pill draws: the reminders that will actually fire, and nothing while

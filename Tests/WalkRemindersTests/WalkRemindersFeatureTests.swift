@@ -82,7 +82,7 @@ struct WalkRemindersFeatureTests {
     /// does nothing, forever, and the card has to route to Settings instead.
     ///
     /// Its impression rides the answer that draws the card, after the screen and the
-    /// view: `water_reminders_viewed` fires on the load, before the probe has answered,
+    /// view: `walk_reminders_viewed` fires on the load, before the probe has answered,
     /// so it could never say which card went up.
     @Test("onLoad reads auth status: declined → the card routes to Settings, and counts its impression")
     func onLoadDenied() async {

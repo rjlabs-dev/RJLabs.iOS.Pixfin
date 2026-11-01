@@ -488,24 +488,23 @@ public enum AccessibilityID {
 
     /// `WalkRemindersFeature` — the reminders sheet opened from the tank's Reminders pill.
     ///
-    /// **The values still say water, deliberately.** These were water reminders, and the
-    /// sheet is the same sheet with the same controls; an id is an on-screen contract that
-    /// is frozen once shipped, and only what the reminders say changed. The Swift name
-    /// moved, because that is the layer every reader of this code actually meets.
+    /// The values said `water-reminders` until 2026-11-01, from when these were water
+    /// reminders. Only the UI tests read them, through these constants, so the rename moved
+    /// both sides at once.
     public enum WalkReminders {
-        public static let root = "water-reminders"
+        public static let root = "walk-reminders"
         /// Toolbar add (+) button.
-        public static let add = "water-reminders.add"
+        public static let add = "walk-reminders.add"
         /// Swipe-to-delete button on a reminder row.
-        public static let deleteReminder = "water-reminders.delete"
+        public static let deleteReminder = "walk-reminders.delete"
         /// Toolbar close button.
-        public static let close = "water-reminders.close"
+        public static let close = "walk-reminders.close"
         /// The auth card's "Allow notifications" CTA, shown while the permission has never
         /// been asked.
-        public static let allowNotifications = "water-reminders.allow-notifications"
+        public static let allowNotifications = "walk-reminders.allow-notifications"
         /// The auth card's "Open Settings" CTA, which replaces "Allow" once the permission
         /// has been declined and iOS will no longer prompt.
-        public static let openSettings = "water-reminders.open-settings"
+        public static let openSettings = "walk-reminders.open-settings"
     }
 
     /// `ProgressFeature` - the Progress tab: its root anchor, the share button in its

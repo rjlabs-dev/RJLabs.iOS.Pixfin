@@ -13,8 +13,8 @@ import UIKit
 /// The walk-reminder schedule: times of day at which Pixfin sends a push notification
 /// reminding the user to take today's walk.
 ///
-/// **These were water reminders**, and the sheet, its schedule file and its analytics are
-/// the same ones - what changed is what the notification says. Water stopped counting
+/// **These were water reminders**, and the sheet and its schedule file are the same ones -
+/// what changed is what the notification says. Water stopped counting
 /// toward anything when the tank became steps-only, which left the one habit prompt the app
 /// sends nudging a habit the app no longer rewards. A walk reminder delivers the day's goal
 /// at the moment the user can act on it.
@@ -335,7 +335,7 @@ public struct WalkRemindersFeature {
             //
             // Deliberately no authorization property: `onLoad` is what STARTS the status
             // probe, so anything read here would be the pre-probe default rather than the
-            // answer. `water_reminders_auth_resolved { granted }` is where that lives, on
+            // answer. `walk_reminders_auth_resolved { granted }` is where that lives, on
             // the same reasoning that keeps steps access off `tank_viewed`.
             case .onLoad:
                 return [
@@ -348,7 +348,7 @@ public struct WalkRemindersFeature {
 
             // The denied card's impression, from each of the three ways it comes to be drawn:
             // found on load, produced by declining the prompt, or found on a return from
-            // Settings (`authStatusRefreshed` below). `water_reminders_viewed` cannot count
+            // Settings (`authStatusRefreshed` below). `walk_reminders_viewed` cannot count
             // it - that fires before the probe answers - so without this the tap below has
             // no denominator. Counted when the card newly APPEARS, never while it stays up:
             // a trip to Settings that changed nothing returns to the same card.
@@ -359,7 +359,7 @@ public struct WalkRemindersFeature {
             // Mirrors the reducer's guard exactly: an unchanged answer changes nothing and
             // reports nothing. `granted` is the state the return found, so a user who turned
             // notifications on in Settings reads `true` here and nowhere else - the prompt's
-            // own answer is `water_reminders_auth_resolved`, and the reducer refuses a read
+            // own answer is `walk_reminders_auth_resolved`, and the reducer refuses a read
             // that could race it.
             case let .authStatusRefreshed(status):
                 guard status != state.authorization else { return [] }
@@ -474,7 +474,7 @@ public struct WalkRemindersFeature {
                 ))]
 
             // The screen's outcome: what schedule the user leaves with. Read it against
-            // `water_reminders_viewed`, which reports the one they arrived with - the visit's
+            // `walk_reminders_viewed`, which reports the one they arrived with - the visit's
             // effect is the subtraction of the two.
             //
             // It cannot do that job alone, which an earlier version of this comment claimed

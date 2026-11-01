@@ -722,25 +722,22 @@ public enum AnalyticsEventId: String, Sendable {
 
     // MARK: WalkReminders
     //
-    // **The wire ids still say water, and that is deliberate.** These were water
-    // reminders until water stopped counting toward anything, and the sheet these
-    // events come from is the same sheet with the same controls - only what a reminder
-    // says changed. A shipped id joins a PostHog history, so the Swift names moved and
-    // the raw values did not: rows before 3.0.0 are water reminders, rows from it are
-    // walk reminders, and a version split reads the change in adoption. `push_kind` is
-    // the exception and says `walk_reminder`, because what it classifies - the kind of
-    // notification opened - is the thing that actually changed.
+    // These were water reminders until water stopped counting toward anything, and the
+    // ids kept the water name through 3.0.0 so the history would not split. They were
+    // renamed `walk_reminders_*` on 2026-11-01, the screen with them: rows before that
+    // carry `water_reminders_*`, so a funnel spanning the change takes both names.
+    // `push_kind` keeps `water_reminder` for a tap on a reminder an older build queued.
 
     /// The reminders screen's impression, carrying the schedule the user ARRIVED
-    /// with. `water_reminders_dismissed` reports what they leave with, and on its
+    /// with. `walk_reminders_dismissed` reports what they leave with, and on its
     /// own that cannot separate a visit that changed something from one that
     /// looked and left: a returning user dismisses a non-empty schedule either
     /// way. The pair makes the visit's effect a subtraction rather than a walk
     /// back through the add / delete / toggle events between them.
-    case walkRemindersViewed               = "water_reminders_viewed"
-    case walkRemindersAuthRequested        = "water_reminders_auth_requested"
-    case walkRemindersAuthResolved         = "water_reminders_auth_resolved"
-    case walkRemindersAuthFailed           = "water_reminders_auth_failed"
+    case walkRemindersViewed               = "walk_reminders_viewed"
+    case walkRemindersAuthRequested        = "walk_reminders_auth_requested"
+    case walkRemindersAuthResolved         = "walk_reminders_auth_resolved"
+    case walkRemindersAuthFailed           = "walk_reminders_auth_failed"
     /// The card a declined permission draws in place of "Allow", which routes to iOS
     /// Settings because iOS will not show the prompt twice. Counted each time the card
     /// newly appears - on load, after declining the prompt, or on a return that finds
@@ -748,21 +745,21 @@ public enum AnalyticsEventId: String, Sendable {
     /// Settings that changed nothing is not a second impression. Carries the schedule
     /// pair: a non-zero `reminder_count` is somebody whose reminders were running and
     /// have been silently failing since, where zero is mostly a decline at the prompt.
-    case walkRemindersOpenSettingsViewed   = "water_reminders_open_settings_viewed"
-    case walkRemindersOpenSettingsTapped   = "water_reminders_open_settings_tapped"
+    case walkRemindersOpenSettingsViewed   = "walk_reminders_open_settings_viewed"
+    case walkRemindersOpenSettingsTapped   = "walk_reminders_open_settings_tapped"
     /// A return to the foreground that found the permission different from the one the
     /// sheet was showing, with `granted` the state it found. The outcome of the Settings
-    /// route: `true` after `water_reminders_open_settings_tapped` is a recovery, and
+    /// route: `true` after `walk_reminders_open_settings_tapped` is a recovery, and
     /// the only event that can say the route works. Never the prompt's own answer -
-    /// that is `water_reminders_auth_resolved`, and the reducer refuses a read that
+    /// that is `walk_reminders_auth_resolved`, and the reducer refuses a read that
     /// could race it.
-    case walkRemindersAuthChanged          = "water_reminders_auth_changed"
-    case walkRemindersAdded                = "water_reminders_added"
-    case walkRemindersTimeChanged          = "water_reminders_time_changed"
-    case walkRemindersToggled              = "water_reminders_toggled"
-    case walkRemindersDeleted              = "water_reminders_deleted"
-    case walkRemindersScheduleFailed       = "water_reminders_schedule_failed"
-    case walkRemindersDismissed            = "water_reminders_dismissed"
+    case walkRemindersAuthChanged          = "walk_reminders_auth_changed"
+    case walkRemindersAdded                = "walk_reminders_added"
+    case walkRemindersTimeChanged          = "walk_reminders_time_changed"
+    case walkRemindersToggled              = "walk_reminders_toggled"
+    case walkRemindersDeleted              = "walk_reminders_deleted"
+    case walkRemindersScheduleFailed       = "walk_reminders_schedule_failed"
+    case walkRemindersDismissed            = "walk_reminders_dismissed"
 
     // MARK: Gallery
     case galleryViewed                     = "gallery_viewed"
@@ -1198,7 +1195,7 @@ public enum AnalyticsParameterId: String, Sendable {
     /// How many walk reminders exist.
     ///
     /// **A mutating event reports the schedule it LANDS ON; a non-mutating one reports the
-    /// schedule it found.** So `water_reminders_added` / `_toggled` / `_deleted` state where
+    /// schedule it found.** So `walk_reminders_added` / `_toggled` / `_deleted` state where
     /// they left things, while `_viewed`, `_dismissed` and `_schedule_failed` read state as
     /// it stands - which for those three is the same thing.
     ///
@@ -1210,7 +1207,7 @@ public enum AnalyticsParameterId: String, Sendable {
     case reminderCount         = "reminder_count"
     /// How many of those reminders are switched on. Paired with `reminder_count` it
     /// separates a user who deleted a reminder from one who merely muted it, and follows
-    /// the same lands-on rule - so on `water_reminders_toggled` it agrees with `enabled`
+    /// the same lands-on rule - so on `walk_reminders_toggled` it agrees with `enabled`
     /// rather than disagreeing with it by one.
     case enabledCount          = "enabled_count"
     /// The hour of day a reminder was set to, 0-23. What people actually pick, which is
@@ -1315,7 +1312,7 @@ public enum AnalyticsScreen: String, Sendable {
     case morph               = "morph"
     case settings
     case feedback
-    case walkReminders       = "water_reminders"
+    case walkReminders       = "walk_reminders"
     case gallery             = "gallery"
     case galleryEntry        = "gallery_entry"
     case gallerySpeciesRoster = "gallery_species_roster"
