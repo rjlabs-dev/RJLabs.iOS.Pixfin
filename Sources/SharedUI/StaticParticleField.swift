@@ -169,6 +169,27 @@ public struct VisibleParticleField: View {
     }
 }
 
+/// Equal when the drawing would be: a caller laid out by measuring its content
+/// rebuilds the field on every layout pass, and a widget measured inside a
+/// scroll view is laid out on every frame of a scroll. Comparing lets SwiftUI
+/// skip the redraw (`.equatable()` at the call site), which on the widgets at
+/// the top of Settings was most of a frame's time.
+///
+/// Exclusion rects compare to half a point: the redraw they would cause is
+/// invisible, and anchors resolved on different passes can differ by less.
+extension VisibleParticleField: Equatable {
+    nonisolated public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.config == rhs.config
+            && lhs.seed == rhs.seed
+            && lhs.minimumCount == rhs.minimumCount
+            && lhs.exclusionRects.count == rhs.exclusionRects.count
+            && zip(lhs.exclusionRects, rhs.exclusionRects).allSatisfy { a, b in
+                abs(a.minX - b.minX) < 0.5 && abs(a.minY - b.minY) < 0.5
+                    && abs(a.width - b.width) < 0.5 && abs(a.height - b.height) < 0.5
+            }
+    }
+}
+
 // MARK: - Density
 
 /// The density and pricing rules the still field shares with the live one.

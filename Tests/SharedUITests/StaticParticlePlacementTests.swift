@@ -160,5 +160,28 @@ struct StaticParticlePlacementTests {
             rainDropInkUnit: 0
         )
     }
+
+    /// A widget inside a scroll view is laid out again on every frame of a scroll, and
+    /// rebuilt the field each time with freshly resolved exclusions. Equal fields let
+    /// SwiftUI skip the redraw, which is what made Settings stutter while it scrolled.
+    @Test("the visible field is equal when it would draw the same, to half a point")
+    func visibleFieldEqualityIgnoresSubPointJitter() {
+        let config = ParticleConfig(kind: .bubbles)
+        let rect = CGRect(x: 10, y: 20, width: 40, height: 30)
+        func field(
+            _ rects: [CGRect], config: ParticleConfig = ParticleConfig(kind: .bubbles),
+            seed: UInt64 = 7, minimumCount: Int = 4
+        ) -> VisibleParticleField {
+            VisibleParticleField(config: config, seed: seed, exclusionRects: rects, minimumCount: minimumCount)
+        }
+
+        #expect(field([rect]) == field([rect]))
+        #expect(field([rect]) == field([rect.offsetBy(dx: 0.3, dy: -0.2)]))
+        #expect(field([rect]) != field([rect.offsetBy(dx: 2, dy: 0)]))
+        #expect(field([rect]) != field([rect, rect]))
+        #expect(field([rect]) != field([rect], seed: 8))
+        #expect(field([rect]) != field([rect], minimumCount: 5))
+        #expect(field([rect], config: config) != field([rect], config: ParticleConfig(kind: .snow)))
+    }
 }
 #endif

@@ -690,6 +690,9 @@ private struct WidgetParticleBackground: View {
                 },
                 minimumCount: GlanceWaterBackdrop.defaultMinimumMarks
             )
+            // This reader runs again whenever the widget moves on screen, every frame of a
+            // scroll in Settings; the field only redraws when what it draws has changed.
+            .equatable()
         }
         // Expand the geometry reader itself, keeping its anchor coordinates
         // aligned with the particle canvas. Directional padding handles RTL.
