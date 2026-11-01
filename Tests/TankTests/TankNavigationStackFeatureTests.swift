@@ -4,7 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
-import MorphOffer
+import Morph
 import Paywall
 import SharedUI
 import Testing
@@ -225,8 +225,8 @@ struct TankNavigationStackFeatureTests {
     /// charged: money taken, no credit written, nothing on screen until the
     /// next launch. Presenting on Tank is the same fix the locked-theme paywall
     /// above already uses.
-    @Test("creatureNaming .morphOfferRequested → presents the sheet on Tank, leaves the path intact")
-    func morphOfferRequestPresentsOnTank() async {
+    @Test("creatureNaming .morphSheetRequested → presents the sheet on Tank, leaves the path intact")
+    func morphSheetRequestPresentsOnTank() async {
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.creatureNaming(CreatureNamingFeature.State(
             theme: .freshwater,
@@ -238,12 +238,12 @@ struct TankNavigationStackFeatureTests {
 
         await store.send(.path(.element(
             id: id,
-            action: .creatureNaming(.delegate(.morphOfferRequested(
+            action: .creatureNaming(.delegate(.morphSheetRequested(
                 species: Self.goldfish,
                 variants: Self.goldfishMorphs
             )))
         ))) {
-            $0.tank.morphOffer = MorphOfferFeature.State(
+            $0.tank.morphSheet = MorphFeature.State(
                 species: Self.goldfish,
                 variants: Self.goldfishMorphs,
                 entryPoint: .creatureNaming
@@ -269,7 +269,7 @@ struct TankNavigationStackFeatureTests {
     /// And then the flow ends. Handing the user back to the naming screen was
     /// the first cut: after a purchase that row reads as a receipt above a Start
     /// tank button, asking somebody who has just paid to confirm again.
-    @Test("morphOffer .applied → records the pick and starts the tank on it")
+    @Test("morphSheet .applied → records the pick and starts the tank on it")
     func appliedMorphStartsTheTank() async {
         // Named first: the field opens empty, and a confirm with no name is refused (the test
         // below). A user who typed a name and then chose a morph starts the tank on that tap.
@@ -281,17 +281,17 @@ struct TankNavigationStackFeatureTests {
         naming.creatureName = "Goldie"
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.creatureNaming(naming))
-        initial.tank.morphOffer = MorphOfferFeature.State(
+        initial.tank.morphSheet = MorphFeature.State(
             species: Self.goldfish,
             variants: Self.goldfishMorphs,
             entryPoint: .creatureNaming
         )
         let store = Self.makeStore(initial)
 
-        await store.send(.tank(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))) {
+        await store.send(.tank(.morphSheet(.presented(.delegate(.applied(variantID: "sarasa")))))) {
             // Tank closes the sheet; this feature records the pick, then
             // confirms the naming step on the user's behalf.
-            $0.tank.morphOffer = nil
+            $0.tank.morphSheet = nil
         }
 
         await store.finish()
@@ -314,7 +314,7 @@ struct TankNavigationStackFeatureTests {
     /// this is the ordinary path for a user who chose the morph first: the refusal
     /// raises the step's line and asks for the keyboard back, so they land on the
     /// field they still have to fill in.
-    @Test("morphOffer .applied with a blank name → records the pick, starts nothing, asks for a name")
+    @Test("morphSheet .applied with a blank name → records the pick, starts nothing, asks for a name")
     func appliedMorphWithoutANameStaysPut() async {
         let naming = CreatureNamingFeature.State(
             theme: .freshwater,
@@ -324,7 +324,7 @@ struct TankNavigationStackFeatureTests {
         #expect(naming.creatureName.isEmpty, "the field opens empty")
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.creatureNaming(naming))
-        initial.tank.morphOffer = MorphOfferFeature.State(
+        initial.tank.morphSheet = MorphFeature.State(
             species: Self.goldfish,
             variants: Self.goldfishMorphs,
             entryPoint: .creatureNaming
@@ -332,8 +332,8 @@ struct TankNavigationStackFeatureTests {
         let store = Self.makeStore(initial)
         let namingID = store.state.path.ids[0]
 
-        await store.send(.tank(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))) {
-            $0.tank.morphOffer = nil
+        await store.send(.tank(.morphSheet(.presented(.delegate(.applied(variantID: "sarasa")))))) {
+            $0.tank.morphSheet = nil
         }
 
         await store.finish()
@@ -1280,7 +1280,7 @@ struct TankNavigationStackFeatureTests {
     }
 
     /// The morph sheet was the one sheet on Tank that announced *nothing* when it closed -
-    /// neither a screen nor a view event - so `$screen_name` kept reading `morph_offer`, or
+    /// neither a screen nor a view event - so `$screen_name` kept reading `morph`, or
     /// `paywall` if the user had visited the upsell, for everything after it. A device log
     /// recorded eight events that way in one session.
     ///
@@ -1293,7 +1293,7 @@ struct TankNavigationStackFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
         initial.tank.$currentTank.withLock { $0 = Self.activeTank() }
-        initial.tank.morphOffer = MorphOfferFeature.State(
+        initial.tank.morphSheet = MorphFeature.State(
             species: Self.goldfish,
             variants: Self.goldfishMorphs,
             entryPoint: .tank
@@ -1329,14 +1329,14 @@ struct TankNavigationStackFeatureTests {
             journey: Self.freshwaterDrift,
             species: Self.goldfish
         )))
-        initial.tank.morphOffer = MorphOfferFeature.State(
+        initial.tank.morphSheet = MorphFeature.State(
             species: Self.goldfish,
             variants: Self.goldfishMorphs,
             entryPoint: .creatureNaming
         )
         let store = Self.makeStore(initial, recorder: recorder)
 
-        await store.send(.tank(.morphOffer(.presented(.delegate(.dismissed)))))
+        await store.send(.tank(.morphSheet(.presented(.delegate(.dismissed)))))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1816,9 +1816,9 @@ enum MorphSheetDismissal: CaseIterable, Sendable {
 
     var action: TankNavigationStackFeature.Action {
         switch self {
-        case .dismissed: return .tank(.morphOffer(.presented(.delegate(.dismissed))))
-        case .swipeDown: return .tank(.morphOffer(.dismiss))
-        case .applied:   return .tank(.morphOffer(.presented(.delegate(.applied(variantID: "shubunkin")))))
+        case .dismissed: return .tank(.morphSheet(.presented(.delegate(.dismissed))))
+        case .swipeDown: return .tank(.morphSheet(.dismiss))
+        case .applied:   return .tank(.morphSheet(.presented(.delegate(.applied(variantID: "shubunkin")))))
         }
     }
 }

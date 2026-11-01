@@ -865,7 +865,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // line under the creature's own name is *absent* rather than empty. No
         // Freshwater record demonstrated that until now, because every one of
         // the fifteen morph records covers a variety - so the one row state a
-        // user reaches by never opening the offer sheet, or by reverting, was
+        // user reaches by never opening the morph sheet, or by reverting, was
         // the one state the dev gallery could not show. It is also the
         // comparison the strip's first entry is for: a roster that is six
         // morphs deep with no plain fish in it cannot show what the morphs are

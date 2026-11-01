@@ -5,7 +5,7 @@ import ComposableArchitecture
 import CreatureSimulation
 import Foundation
 import Models
-import MorphOffer
+import Morph
 import Paywall
 import Progression
 import SharedUI
@@ -29,7 +29,7 @@ import WidgetGuideUI
 /// feature emits `.delegate(.openNewTankFlow)` to request the first push and
 /// exposes `confirmNewTank(theme:journey:species:name:)` so the parent can
 /// commit the result of the final step. `WalkRemindersFeature`,
-/// `PaywallFeature` and `MorphOfferFeature` are presented as
+/// `PaywallFeature` and `MorphFeature` are presented as
 /// sheets on this feature; the long-press
 /// `CreatureDetailFeature` sheet is owned by the simulation feature so the
 /// scene's interaction lifecycle stays self-contained.
@@ -524,7 +524,7 @@ public struct TankFeature {
         /// mounted at all. Presented from `TankView`, the row seated a sheet
         /// nothing drew: for anybody starting a tank with none running, it did
         /// nothing.
-        @Presents public var morphOffer: MorphOfferFeature.State?
+        @Presents public var morphSheet: MorphFeature.State?
 
         /// Colour morphs the active tank's species offers, re-derived on load
         /// and on every new tank rather than stored, because the bundled
@@ -532,7 +532,7 @@ public struct TankFeature {
         ///
         /// Gated on the art being on disk, which is what lets the catalog ship
         /// ahead of its sprites: nothing is ever offered that cannot be drawn.
-        public var morphOffers: [CreatureVariant]
+        public var availableMorphs: [CreatureVariant]
 
         /// The how-to for putting Pixfin outside the app - on the Home Screen, the Lock
         /// Screen, the Apple Watch - over the tank. Settings' sheet (`WidgetGuideSheet`),
@@ -633,7 +633,7 @@ public struct TankFeature {
             self.ambientAudioSequence = 0
             self.weatherAudioLoop = nil
             self.weatherAudioSequence = 0
-            self.morphOffers = []
+            self.availableMorphs = []
         }
 
         // Computed view-phase. View switches on this; reducer never reads it.
@@ -649,20 +649,20 @@ public struct TankFeature {
         /// hidden when the species has no drawable morph, which is every
         /// premium species in v1.
         public var showsMorphButton: Bool {
-            phase == .active && !morphOffers.isEmpty
+            phase == .active && !availableMorphs.isEmpty
         }
 
-        /// Re-derive `morphOffers` from the active tank's species.
+        /// Re-derive `availableMorphs` from the active tank's species.
         ///
         /// Called on load and on every new tank rather than cached, for the
         /// reason the naming step re-derives its own: the species changes, and
         /// the art gate's answer changes the day the sprites ship.
-        public mutating func resolveMorphOffers(using repository: any VariantRepository) {
+        public mutating func resolveMorphs(using repository: any VariantRepository) {
             guard let species = currentTank?.companionSpecies else {
-                morphOffers = []
+                availableMorphs = []
                 return
             }
-            morphOffers = repository
+            availableMorphs = repository
                 .variants(forSpeciesID: species.id)
                 .filter { species.resolvesEveryStage(variant: $0.id) }
         }
@@ -743,7 +743,7 @@ public struct TankFeature {
                 && walkReminders == nil
                 && paywall == nil
                 && resubscribeOffer == nil
-                && morphOffer == nil
+                && morphSheet == nil
         }
 
         /// The creature's current growth stage paired with its index in the
@@ -854,7 +854,7 @@ public struct TankFeature {
             !externallyCovered && !showsForecast && !isSharingForecastTank && walkReminders == nil
                 && paywall == nil
                 && resubscribeOffer == nil
-                && morphOffer == nil
+                && morphSheet == nil
                 && widgetGuide == nil
                 && !showsHealthAccessGuide
                 && !simulation.isPresentingCreatureDetail
@@ -1078,7 +1078,7 @@ public struct TankFeature {
         case walkReminders(PresentationAction<WalkRemindersFeature.Action>)
         case paywall(PresentationAction<PaywallFeature.Action>)
         case resubscribeOffer(PresentationAction<PaywallFeature.Action>)
-        case morphOffer(PresentationAction<MorphOfferFeature.Action>)
+        case morphSheet(PresentationAction<MorphFeature.Action>)
 
         case delegate(Delegate)
     }
@@ -1191,7 +1191,7 @@ public struct TankFeature {
         .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$resubscribeOffer, action: \.resubscribeOffer) { PaywallFeature() }
-        .ifLet(\.$morphOffer,     action: \.morphOffer)     { MorphOfferFeature() }
+        .ifLet(\.$morphSheet,     action: \.morphSheet)     { MorphFeature() }
         // Thunder for the storm journey's lightning, scheduled against the
         // strike times the backdrop is drawing from (`WeatherClock` +
         // `StormFlashView.nextStrike`) rather than baked into the ambient loop.
@@ -1296,7 +1296,7 @@ extension TankFeature {
             // follows a tank being seated is this view remounting, not a new
             // open, and the thing that seated the tank reported it already.
             state.tankReportAlreadyMade = false
-            state.resolveMorphOffers(using: variantRepository)
+            state.resolveMorphs(using: variantRepository)
             if state.currentTank != nil {
                 // Today's walk too, for the one load that needs it: this view mounting
                 // mid-session around a tank seated after the access answer arrived. At
@@ -1334,11 +1334,11 @@ extension TankFeature {
             guard
                 let tank = state.currentTank,
                 !tank.isCompleted,
-                !state.morphOffers.isEmpty
+                !state.availableMorphs.isEmpty
             else { return .none }
-            state.morphOffer = MorphOfferFeature.State(
+            state.morphSheet = MorphFeature.State(
                 species: tank.companionSpecies,
-                variants: state.morphOffers,
+                variants: state.availableMorphs,
                 entryPoint: .tank,
                 // Open on the creature that is actually in the tank. Otherwise
                 // the sheet describes a fish the user is not looking at, and
@@ -1378,7 +1378,7 @@ extension TankFeature {
             )
             // The species just changed, so the button's offers have to be
             // re-derived before the tank screen draws one for the wrong fish.
-            state.resolveMorphOffers(using: variantRepository)
+            state.resolveMorphs(using: variantRepository)
             if let newTank = state.currentTank {
                 // The tab's root switches from the flow's theme step to this
                 // tank the instant the slice is written, so `TankView` mounts
@@ -1469,8 +1469,8 @@ extension TankFeature {
             )
             state.$currentTank.withLock { $0 = reset }
             state.$lifetimeSteps.withLock { $0 = 0 }
-            state.morphOffer = nil
-            state.resolveMorphOffers(using: variantRepository)
+            state.morphSheet = nil
+            state.resolveMorphs(using: variantRepository)
             return .merge(
                 .send(.progression(.tankStarted(reset))),
                 // Ends any transformation still owed to the tank being replaced. A tank
@@ -1731,7 +1731,7 @@ extension TankFeature {
                 if tracksPresentation { await send(.forecastTankShareFinished) }
             }
 
-        // MARK: Morph offer
+        // MARK: Morph sheet
 
         // A morph confirmed on a RUNNING tank - the mid-tank apply, which is
         // what the morph button opens.
@@ -1741,12 +1741,12 @@ extension TankFeature {
         // whole of that flow `currentTank` is either nil or a completed tank.
         // There the pick belongs to the naming step, which has no tank to write
         // to yet, and the navigation stack hands it down instead.
-        case let .morphOffer(.presented(.delegate(.applied(variantID)))):
+        case let .morphSheet(.presented(.delegate(.applied(variantID)))):
             // Read the sheet's species BEFORE closing it. The guard below asks
             // which creature was on offer, and a nil sheet would answer that
             // with whatever makes the check pass.
-            let offeredSpeciesID = state.morphOffer?.species.id
-            state.morphOffer = nil
+            let sheetSpeciesID = state.morphSheet?.species.id
+            state.morphSheet = nil
             guard
                 let tank = state.currentTank,
                 !tank.isCompleted,
@@ -1754,7 +1754,7 @@ extension TankFeature {
                 // another species' morph id onto this tank resolves to no art
                 // at all - `uiImage` falls back to the canonical sprite, so it
                 // would look like the purchase silently did nothing.
-                offeredSpeciesID == tank.companionSpecies.id
+                sheetSpeciesID == tank.companionSpecies.id
             else { return .none }
 
             // A field write and a sprite swap, and nothing else: a morph is
@@ -1773,11 +1773,11 @@ extension TankFeature {
         // Declining. Nothing to fan out: the `.applied` delegate above is the
         // only thing the sheet decides, and a second channel here could only
         // disagree with it.
-        case .morphOffer(.presented(.delegate(.dismissed))):
-            state.morphOffer = nil
+        case .morphSheet(.presented(.delegate(.dismissed))):
+            state.morphSheet = nil
             return .none
 
-        case .morphOffer:
+        case .morphSheet:
             return .none
 
         // MARK: Paywall
@@ -2640,7 +2640,7 @@ extension TankFeature {
     static func morphAppliedProperties(
         tank: Tank,
         variantID: String?,
-        entryPoint: MorphOfferEntryPoint,
+        entryPoint: MorphEntryPoint,
         isPremium: Bool
     ) -> [AnalyticsParameterId: AnalyticsValue] {
         var properties: [AnalyticsParameterId: AnalyticsValue] = [
@@ -3056,7 +3056,7 @@ extension TankFeature {
             guard
                 let tank = state.currentTank,
                 !tank.isCompleted,
-                !state.morphOffers.isEmpty
+                !state.availableMorphs.isEmpty
             else { return [] }
             // Deliberately not carrying "is this a switch": a repeat
             // `morph_applied` on the same `tank_id` already says that. Nor under
@@ -3067,7 +3067,7 @@ extension TankFeature {
             // `morph_entry_point` is constant here - nothing else emits this
             // event - and it rides along for the reason every other step of the
             // funnel carries it: this is the *denominator* the tank surface's
-            // `morph_offer_opened` is read against, and a rate whose numerator
+            // `morph_opened` is read against, and a rate whose numerator
             // names its surface while its denominator does not can only be
             // computed by someone who already knows which feature file emits
             // which event. An event that needs a hidden mapping to be read is
@@ -3083,20 +3083,20 @@ extension TankFeature {
             //
             // The rest of the funnel sits between the two and carries neither,
             // and that is a different thing rather than the same omission:
-            // `morph_offer_opened` and its siblings come from `MorphOffer`, a
+            // `morph_opened` and its siblings come from `Morph`, a
             // leaf that knows a species and an entry point and deliberately
             // nothing about tanks. This event had one in hand and dropped it.
             var properties: [AnalyticsParameterId: AnalyticsValue] = [
-                .morphEntryPoint:  .string(MorphOfferEntryPoint.tank.rawValue),
+                .morphEntryPoint:  .string(MorphEntryPoint.tank.rawValue),
                 .tankId:           .string(tank.id.uuidString),
                 .tankOrdinal:      .int(tank.tankOrdinal),
                 .speciesId:        .string(tank.companionSpecies.id),
-                .morphChoiceCount: .int(state.morphOffers.count),
+                .morphChoiceCount: .int(state.availableMorphs.count),
                 .isPremium:        .bool(state.entitlement.isPremium),
             ]
             // The morph the creature is WEARING, absent when it is canonical.
             // The same value `selecting:` hands the sheet - and it now always
-            // agrees with the `morph_offer_opened` a beat later, because over a
+            // agrees with the `morph_opened` a beat later, because over a
             // tank the strip always carries the way back so the sheet can
             // always open on "none of these". They used to part company on a
             // tank that had never owned a morph: with no way back to land on,
@@ -3121,7 +3121,7 @@ extension TankFeature {
             // a blank string would read as its own variety. It is also what the
             // button now draws on a canonical tank - the species' own hero - so
             // neither the art nor the property ever names a variety the
-            // creature is not wearing. `morph_offer_opened` is still not where
+            // creature is not wearing. `morph_opened` is still not where
             // to recover the art, for the reason above: on a tank that has never
             // owned a morph it opens on a variety the button is not drawing.
             if let variantID = tank.variantID {
@@ -3132,12 +3132,12 @@ extension TankFeature {
         // The mid-tank apply. This closure runs before the reducer, so the tank
         // here still carries whatever morph it had - which is exactly why the
         // variant comes off the action rather than off `currentTank`.
-        case let .morphOffer(.presented(.delegate(.applied(variantID)))):
+        case let .morphSheet(.presented(.delegate(.applied(variantID)))):
             guard
                 let tank = state.currentTank,
                 !tank.isCompleted,
-                let offer = state.morphOffer,
-                offer.species.id == tank.companionSpecies.id
+                let sheet = state.morphSheet,
+                sheet.species.id == tank.companionSpecies.id
             else { return [] }
             // Taking a morph off gets its own id rather than a `morph_applied`
             // carrying no morph. One is the purchase funnel's terminal step and
@@ -3159,7 +3159,7 @@ extension TankFeature {
                     // now start on the tank's own morph button OR on a variety's
                     // encyclopedia entry, and the whole point of a third entry
                     // point is that the two are separable in the funnel.
-                    entryPoint: offer.entryPoint,
+                    entryPoint: sheet.entryPoint,
                     isPremium: state.entitlement.isPremium
                 )
             ))]
@@ -3504,11 +3504,11 @@ extension TankFeature.State {
 
     /// Present the colour-morph sheet. Called by the navigation stack when the
     /// naming step asks for it, mirroring `presentPaywall`.
-    public mutating func presentMorphOffer(species: Species, variants: [CreatureVariant]) {
+    public mutating func presentMorph(species: Species, variants: [CreatureVariant]) {
         // No guard on an empty roster. The sheet's init is failable, so an empty
         // one arrives here as nil, which is already "do not present" - and
         // keeping the check would put the same invariant in two places.
-        self.morphOffer = MorphOfferFeature.State(
+        self.morphSheet = MorphFeature.State(
             species: species,
             variants: variants,
             entryPoint: .creatureNaming
@@ -3722,7 +3722,7 @@ public struct TankView: View {
         // is no tank - and a fresh install after onboarding, which is the gate's
         // single most important moment, has none, while the naming step's morph
         // row is reached from the theme-step root whenever nothing is running.
-        // The state slots are still Tank's (`paywall`, `morphOffer`); only the
+        // The state slots are still Tank's (`paywall`, `morphSheet`); only the
         // presentations moved.
         // The special offer the resubscribe banner opens, full screen as it is over the paywall.
         // Its close button is the only way down: a cover has no swipe.

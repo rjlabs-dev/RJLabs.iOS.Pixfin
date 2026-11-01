@@ -435,7 +435,7 @@ struct GalleryListNavigationStackFeatureTests {
         }
     }
 
-    /// The Gallery cannot apply a morph: the offer sheet is owned by Tank, so a
+    /// The Gallery cannot apply a morph: the morph sheet is owned by Tank, so a
     /// purchase outlives the screen that started it. So this rides up to
     /// `AppFeature`, which owns cross-tab routing - and the entry is left
     /// standing, because the sheet it opens can be dismissed without buying and

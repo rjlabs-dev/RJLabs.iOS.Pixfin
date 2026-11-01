@@ -17,7 +17,7 @@ import XCTest
 ///
 /// The seeded active tank is a betta, which is one of the three species that
 /// carry morphs - so the button is on screen for `seedActiveTank`.
-final class MorphOfferUITests: PixfinUITestCase {
+final class MorphUITests: PixfinUITestCase {
 
     // MARK: - The naming step
 
@@ -29,10 +29,10 @@ final class MorphOfferUITests: PixfinUITestCase {
         typeName("Ember")
 
         tapAny(AccessibilityID.CreateTank.morphRow)
-        let sheet = element(AccessibilityID.MorphOffer.root)
-        XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Morph row did not open the offer sheet")
+        let sheet = element(AccessibilityID.Morph.root)
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Morph row did not open the morph sheet")
 
-        tapAny(AccessibilityID.MorphOffer.keepCanonical)
+        tapAny(AccessibilityID.Morph.keepCanonical)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Declining did not dismiss the sheet")
 
         // Declining leaves the flow exactly where it was, half-typed name and
@@ -54,9 +54,9 @@ final class MorphOfferUITests: PixfinUITestCase {
         typeName("Ember")
 
         tapAny(AccessibilityID.CreateTank.morphRow)
-        XCTAssertTrue(element(AccessibilityID.MorphOffer.root).waitForExistence(timeout: 5))
+        XCTAssertTrue(element(AccessibilityID.Morph.root).waitForExistence(timeout: 5))
 
-        tapAny(AccessibilityID.MorphOffer.apply)
+        tapAny(AccessibilityID.Morph.apply)
         // No `nameConfirm` tap anywhere in this test - the apply is the confirm.
         // If that regresses, the entry CTA is still on screen and this fails
         // rather than passing by way of a later tap.
@@ -72,9 +72,9 @@ final class MorphOfferUITests: PixfinUITestCase {
         walkToNaming(speciesID: "betta")
 
         tapAny(AccessibilityID.CreateTank.morphRow)
-        let sheet = element(AccessibilityID.MorphOffer.root)
+        let sheet = element(AccessibilityID.Morph.root)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
-        tapAny(AccessibilityID.MorphOffer.apply)
+        tapAny(AccessibilityID.Morph.apply)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Raise this one should close the sheet")
 
         XCTAssertTrue(element(AccessibilityID.CreateTank.nameValidation).waitForExistence(timeout: 5),
@@ -96,8 +96,8 @@ final class MorphOfferUITests: PixfinUITestCase {
         launch(onboardingSeen: true, seedActiveTank: true)
 
         tapAny(AccessibilityID.Tank.morphButton)
-        XCTAssertTrue(element(AccessibilityID.MorphOffer.root).waitForExistence(timeout: 5),
-                      "morph button did not open the offer sheet")
+        XCTAssertTrue(element(AccessibilityID.Morph.root).waitForExistence(timeout: 5),
+                      "morph button did not open the morph sheet")
     }
 
     /// Applying mid-tank closes the sheet and leaves the tank running. Nothing
@@ -107,14 +107,14 @@ final class MorphOfferUITests: PixfinUITestCase {
         launch(onboardingSeen: true, seedActiveTank: true)
 
         tapAny(AccessibilityID.Tank.morphButton)
-        let sheet = element(AccessibilityID.MorphOffer.root)
+        let sheet = element(AccessibilityID.Morph.root)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
 
         // The sheet opens on the way back, because the seeded creature wears no
         // morph - so pick a colouring before confirming, or this applies
         // nothing.
-        tapAny(AccessibilityID.MorphOffer.option("marble"))
-        tapAny(AccessibilityID.MorphOffer.apply)
+        tapAny(AccessibilityID.Morph.option("marble"))
+        tapAny(AccessibilityID.Morph.apply)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Applying did not dismiss the sheet")
         // Still a running tank, so the button is still there to change it again.
         XCTAssertTrue(element(AccessibilityID.Tank.morphButton).waitForExistence(timeout: 5),
@@ -135,28 +135,28 @@ final class MorphOfferUITests: PixfinUITestCase {
         launch(onboardingSeen: true, seedActiveTank: true)
 
         tapAny(AccessibilityID.Tank.morphButton)
-        let sheet = element(AccessibilityID.MorphOffer.root)
+        let sheet = element(AccessibilityID.Morph.root)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
 
         // The creature wears nothing, so the sheet opens on the way back - and
         // the way back is there to open on.
-        XCTAssertTrue(element(AccessibilityID.MorphOffer.option(nil)).waitForExistence(timeout: 5),
+        XCTAssertTrue(element(AccessibilityID.Morph.option(nil)).waitForExistence(timeout: 5),
                       "the way back is on the strip over any tank")
-        tapAny(AccessibilityID.MorphOffer.option("marble"))
-        tapAny(AccessibilityID.MorphOffer.apply)
+        tapAny(AccessibilityID.Morph.option("marble"))
+        tapAny(AccessibilityID.Morph.apply)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5))
 
         // Now it is on the creature, and applying the way back puts it right.
         tapAny(AccessibilityID.Tank.morphButton)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
-        tapAny(AccessibilityID.MorphOffer.option(nil))
-        tapAny(AccessibilityID.MorphOffer.apply)
+        tapAny(AccessibilityID.Morph.option(nil))
+        tapAny(AccessibilityID.Morph.apply)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "reverting did not dismiss the sheet")
 
         // And the tank is still running, so the morph can go straight back on.
         tapAny(AccessibilityID.Tank.morphButton)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
-        XCTAssertTrue(element(AccessibilityID.MorphOffer.option("marble")).waitForExistence(timeout: 5))
+        XCTAssertTrue(element(AccessibilityID.Morph.option("marble")).waitForExistence(timeout: 5))
     }
 
     // MARK: - Helpers

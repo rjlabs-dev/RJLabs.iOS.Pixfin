@@ -12244,7 +12244,7 @@
       }
     },
     "Morph.butterfly.Blurb": {
-      "comment": "One-line description of the butterfly morph, shown under its name on the offer sheet",
+      "comment": "One-line description of the butterfly morph, shown under its name on the morph sheet",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -13504,7 +13504,7 @@
       }
     },
     "Morph.half-black-red.Blurb": {
-      "comment": "One-line description of the half black red morph, shown under its name on the offer sheet",
+      "comment": "One-line description of the half black red morph, shown under its name on the morph sheet",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -14134,7 +14134,7 @@
       }
     },
     "Morph.japan-blue.Blurb": {
-      "comment": "One-line description of the japan blue morph, shown under its name on the offer sheet",
+      "comment": "One-line description of the japan blue morph, shown under its name on the morph sheet",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -14764,7 +14764,7 @@
       }
     },
     "Morph.marble.Blurb": {
-      "comment": "One-line description of the marble morph, shown under its name on the offer sheet",
+      "comment": "One-line description of the marble morph, shown under its name on the morph sheet",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -15394,7 +15394,7 @@
       }
     },
     "Morph.mustard-gas.Blurb": {
-      "comment": "One-line description of the mustard gas morph, shown under its name on the offer sheet",
+      "comment": "One-line description of the mustard gas morph, shown under its name on the morph sheet",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -16024,7 +16024,7 @@
       }
     },
     "Morph.nemo.Blurb": {
-      "comment": "One-line description of the nemo morph, shown under its name on the offer sheet",
+      "comment": "One-line description of the nemo morph, shown under its name on the morph sheet",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -16654,7 +16654,7 @@
       }
     },
     "Morph.red-koi.Blurb": {
-      "comment": "One-line description of the red koi morph, shown under its name on the offer sheet",
+      "comment": "One-line description of the red koi morph, shown under its name on the morph sheet",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -17914,7 +17914,7 @@
       }
     },
     "Morph.shubunkin.Blurb": {
-      "comment": "One-line description of the shubunkin morph, shown under its name on the offer sheet",
+      "comment": "One-line description of the shubunkin morph, shown under its name on the morph sheet",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -18454,7 +18454,7 @@
       }
     },
     "Morph.shubunkin.Origin": {
-      "comment": "Provenance line under the shubunkin's name on the offer sheet - rendered uppercase",
+      "comment": "Provenance line under the shubunkin's name on the morph sheet - rendered uppercase",
       "extractionState": "manual",
       "localizations": {
         "de": {

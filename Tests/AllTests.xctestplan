@@ -25,8 +25,8 @@
     {
       "target": {
         "containerPath": "container:",
-        "identifier": "MorphOfferTests",
-        "name": "MorphOfferTests"
+        "identifier": "MorphTests",
+        "name": "MorphTests"
       }
     },
     {

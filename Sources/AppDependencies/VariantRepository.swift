@@ -8,7 +8,7 @@ import Models
 /// question about the same kind of bundled data.
 ///
 /// A species may carry several morphs, in catalog order - the first is what the
-/// offer opens on.
+/// morph sheet opens on.
 public protocol VariantRepository: Sendable {
     func allVariants() -> [CreatureVariant]
     func variants(forSpeciesID id: String) -> [CreatureVariant]
@@ -233,7 +233,7 @@ extension BundledVariantRepository {
         // named for what they look like; the accepted account has this one
         // turning up as a Y-linked mutation in feral guppies living wild in
         // Japan, which is a history rather than a star rating - exactly what
-        // the offer sheet conveys rarity with.
+        // the morph sheet conveys rarity with.
         CreatureVariant(id: "japan-blue", speciesID: "guppy"),
 
         // A body blacked out from the middle back under a solid red caudal fan

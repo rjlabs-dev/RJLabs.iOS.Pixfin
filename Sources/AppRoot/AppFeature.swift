@@ -821,7 +821,7 @@ public struct AppFeature {
             case let .gallery(.delegate(.wearMorphRequested(species, variantID))):
                 let switched = state.selectedTab != .tank
                 state.selectedTab = .tank
-                let opened = state.tank.openMorphOffer(
+                let opened = state.tank.openMorph(
                     species: species,
                     variantID: variantID,
                     using: variantRepository

@@ -871,7 +871,7 @@ public struct SpeciesInfoSections: View {
     }
 
     /// The cultivated varieties this species has, gated on their art the same
-    /// way the offer is - so the reference can never name a variety it cannot
+    /// way the morph sheet is - so the reference can never name a variety it cannot
     /// draw, and a delivery of sprites lights up both surfaces at once.
     ///
     /// Gating matters more here than it looks: `image(_:variant:)` falls back
@@ -890,7 +890,7 @@ public struct SpeciesInfoSections: View {
     /// Resolved out of `varieties` rather than the repository directly, so it
     /// inherits the art gate: a morph whose sprites have not shipped leaves the
     /// page species-level instead of retitling it after a variety it cannot
-    /// show. Same rule the offer is under.
+    /// show. Same rule the morph sheet is under.
     private var wornVariety: CreatureVariant? {
         guard let variantID else { return nil }
         return varieties.first { $0.id == variantID }
@@ -1049,11 +1049,11 @@ public struct SpeciesInfoSections: View {
     /// lists of the forms one animal takes, the first by age and the second by
     /// breeding.
     ///
-    /// Deliberately priceless. A row shows no cost and never opens the offer
+    /// Deliberately priceless. A row shows no cost and never opens the morph
     /// sheet, because this is the reference surface and a variety is a thing
     /// that exists in the world rather than a thing for sale - the same
     /// reasoning that keeps a price off the tank's morph button. Where a morph
-    /// is bought is the offer sheet; this is where you read about one.
+    /// is bought is the morph sheet; this is where you read about one.
     ///
     /// It is no longer read-*only*: where the host can push, a row opens the
     /// variety's own entry (`MorphDetailFeature`). Nothing about that is a
@@ -1062,7 +1062,7 @@ public struct SpeciesInfoSections: View {
     ///
     /// Name, provenance and description are the morph's own strings, resolved
     /// from `SharedUI` exactly as the growth-stage names above are, so the
-    /// offer sheet and the encyclopedia can never describe one variety two
+    /// morph sheet and the encyclopedia can never describe one variety two
     /// ways. The three "did you know" facts are left to the row's own entry: at
     /// five varieties they would put fifteen more bullets on a page that
     /// already carries three, and this section is a list of what exists with a
@@ -1134,7 +1134,7 @@ public struct SpeciesInfoSections: View {
                     }
                 }
 
-                // Same treatment the offer sheet gives it, so the provenance
+                // Same treatment the morph sheet gives it, so the provenance
                 // line reads as one piece of content across the two screens
                 // rather than two.
                 Text(LocalizedStringKey(variant.originKey), bundle: .sharedUI)
@@ -1176,7 +1176,7 @@ public struct SpeciesInfoSections: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The variety's **hero** art in a disc, smaller than the offer sheet's
+    /// The variety's **hero** art in a disc, smaller than the morph sheet's
     /// strip because this is a line in a list rather than a thing being chosen
     /// between. The worn one takes that strip's ring, so the mark means the
     /// same thing on both screens.

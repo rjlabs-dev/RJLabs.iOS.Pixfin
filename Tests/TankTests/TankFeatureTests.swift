@@ -9,7 +9,7 @@ import ComposableArchitecture
 import CreatureSimulation
 import Foundation
 import Models
-import MorphOffer
+import Morph
 import Paywall
 import Progression
 import SharedUI
@@ -130,21 +130,21 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad)
-        #expect(store.state.morphOffers.count == 2)
+        #expect(store.state.availableMorphs.count == 2)
         #expect(store.state.showsMorphButton)
 
         await store.send(.morphButtonTapped)
-        #expect(store.state.morphOffer?.species.id == "goldfish")
-        #expect(store.state.morphOffer?.variants == Self.goldfishMorphs)
+        #expect(store.state.morphSheet?.species.id == "goldfish")
+        #expect(store.state.morphSheet?.variants == Self.goldfishMorphs)
         // The funnel's whole question is whether this surface converts better
         // than the one that opens once a fortnight, which one merged count
         // cannot answer.
-        #expect(store.state.morphOffer?.entryPoint == .tank)
+        #expect(store.state.morphSheet?.entryPoint == .tank)
 
         await store.finish()
         let recorded = await recorder.commands
         // The whole payload, not just the id. This event is the denominator the tank
-        // surface's downstream `morph_offer_opened` is read against, so it names its own
+        // surface's downstream `morph_opened` is read against, so it names its own
         // surface - constant here, because nothing else emits it, and carried anyway
         // because a rate whose numerator names its surface while its denominator does
         // not can only be computed by someone who knows which file emits which event.
@@ -192,7 +192,7 @@ struct TankFeatureTests {
 
         // The sheet opens on the creature actually in the tank, and the event
         // reports that same value - which is also the morph the button draws.
-        #expect(store.state.morphOffer?.variant?.id == "sarasa")
+        #expect(store.state.morphSheet?.variant?.id == "sarasa")
 
         await store.finish()
         let recorded = await recorder.commands
@@ -225,14 +225,14 @@ struct TankFeatureTests {
 
         await store.send(.onLoad)
         await store.send(.morphButtonTapped)
-        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))
+        await store.send(.morphSheet(.presented(.delegate(.applied(variantID: "sarasa")))))
         await store.finish()
 
         // The morph button draws from this same field - the creature actually in
         // the tank - so the apply changes its art and its VoiceOver label with no
         // state of its own to keep in step.
         #expect(store.state.currentTank?.variantID == "sarasa")
-        #expect(store.state.morphOffer == nil)
+        #expect(store.state.morphSheet == nil)
 
         // `is_premium` is the cohort: the subscriber's switch below is the same
         // payload with it set, and nothing about either was charged for.
@@ -264,9 +264,9 @@ struct TankFeatureTests {
         await store.send(.morphButtonTapped)
         // Over a tank the way back is always on the strip, so the sheet can
         // always open on what the creature is actually wearing.
-        #expect(store.state.morphOffer?.offersCanonical == true)
+        #expect(store.state.morphSheet?.includesCanonical == true)
 
-        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: nil)))))
+        await store.send(.morphSheet(.presented(.delegate(.applied(variantID: nil)))))
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == nil)
@@ -309,7 +309,7 @@ struct TankFeatureTests {
 
         await store.send(.onLoad)
         await store.send(.morphButtonTapped)
-        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "shubunkin")))))
+        await store.send(.morphSheet(.presented(.delegate(.applied(variantID: "shubunkin")))))
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == "shubunkin")
@@ -343,7 +343,7 @@ struct TankFeatureTests {
         #expect(!store.state.showsMorphButton, "the offers resolve; the button does not show")
 
         await store.send(.morphButtonTapped)
-        #expect(store.state.morphOffer == nil)
+        #expect(store.state.morphSheet == nil)
     }
 
     /// The other half of that bound. Reached some other way - a sheet left
@@ -368,7 +368,7 @@ struct TankFeatureTests {
             currentTank: Self.activeTank(completedAt: Self.fixedNow),
             variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
         ) {
-            $0.morphOffer = MorphOfferFeature.State(
+            $0.morphSheet = MorphFeature.State(
                 species: Self.goldfish,
                 variants: Self.goldfishMorphs,
                 entryPoint: .tank
@@ -376,11 +376,11 @@ struct TankFeatureTests {
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))
+        await store.send(.morphSheet(.presented(.delegate(.applied(variantID: "sarasa")))))
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == nil)
-        #expect(store.state.morphOffer == nil, "the sheet closes either way")
+        #expect(store.state.morphSheet == nil, "the sheet closes either way")
     }
 
     /// The creation flow reaches the same delegate, and must fall straight
@@ -392,7 +392,7 @@ struct TankFeatureTests {
             currentTank: Self.activeTank(),
             variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
         ) {
-            $0.morphOffer = MorphOfferFeature.State(
+            $0.morphSheet = MorphFeature.State(
                 species: Self.betta,
                 variants: [CreatureVariant(id: "marble", speciesID: "betta")],
                 entryPoint: .creatureNaming
@@ -400,11 +400,11 @@ struct TankFeatureTests {
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "marble")))))
+        await store.send(.morphSheet(.presented(.delegate(.applied(variantID: "marble")))))
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == nil)
-        #expect(store.state.morphOffer == nil)
+        #expect(store.state.morphSheet == nil)
     }
 
     /// A declined offer leaves the creature canonical. Being free is not the

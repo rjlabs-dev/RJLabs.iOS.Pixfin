@@ -42,7 +42,7 @@ extension CreatureVariant {
 /// morph carries a provenance line, two paragraphs of prose and three facts,
 /// and until this screen the prose rendered on exactly one surface (a creature
 /// you already owned that was wearing it) and the facts on exactly two - that
-/// one, and the offer sheet. So the reference content for a morph lived on the
+/// one, and the morph sheet. So the reference content for a morph lived on the
 /// sale screen, which is the inverse of the rule the Varieties list states in
 /// its own doc comment.
 ///
@@ -144,7 +144,7 @@ public struct MorphDetailFeature {
     public enum Delegate: Equatable, Sendable {
         /// Put this variety on the creature in the tank. Named in this screen's
         /// own vocabulary - it knows nothing about tabs, sheets or StoreKit;
-        /// whoever hosts it routes to the tank, where the offer sheet is owned
+        /// whoever hosts it routes to the tank, where the morph sheet is owned
         /// and where a purchase can outlive this screen.
         ///
         /// It carries the species as well as the id because the receiver has to
@@ -241,7 +241,7 @@ public struct MorphDetailFeature {
                 return [.track(.init(
                     id: .encyclopediaWearMorphTapped,
                     properties: [
-                        .morphEntryPoint: .string(MorphOfferEntryPoint.encyclopedia.rawValue),
+                        .morphEntryPoint: .string(MorphEntryPoint.encyclopedia.rawValue),
                         .speciesId: .string(state.species.id),
                         .theme:     .string(state.species.theme.analyticsName),
                         .variantId: .string(state.variant.id),

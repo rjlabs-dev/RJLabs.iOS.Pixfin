@@ -2,7 +2,7 @@ import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Models
-import MorphOffer
+import Morph
 // For `PaywallEntryPoint` — this feature never builds a paywall itself, but it
 // is the hard gate, so it names the moment the door closed when asking Tank to
 // present.
@@ -507,7 +507,7 @@ public struct TankNavigationStackFeature {
         /// Tank tab, which is the honest answer to "put this on my creature"
         /// when the creature has just finished.
         @discardableResult
-        public mutating func openMorphOffer(
+        public mutating func openMorph(
             species: Species,
             variantID: String,
             using repository: any VariantRepository
@@ -518,22 +518,22 @@ public struct TankNavigationStackFeature {
                 currentTank.companionSpecies.id == species.id
             else { return false }
 
-            // Re-derived rather than read: `morphOffers` is resolved by the Tank
+            // Re-derived rather than read: `availableMorphs` is resolved by the Tank
             // tab's own load, and a user who launched onto the Gallery tab and
             // browsed straight to a variety has never triggered it - so trusting
             // the stored array would drop the tap on exactly the path this
             // feature exists to serve.
-            tank.resolveMorphOffers(using: repository)
-            guard tank.morphOffers.contains(where: { $0.id == variantID }) else { return false }
+            tank.resolveMorphs(using: repository)
+            guard tank.availableMorphs.contains(where: { $0.id == variantID }) else { return false }
 
-            tank.morphOffer = MorphOfferFeature.State(
+            tank.morphSheet = MorphFeature.State(
                 species: currentTank.companionSpecies,
-                variants: tank.morphOffers,
+                variants: tank.availableMorphs,
                 entryPoint: .encyclopedia,
                 selecting: currentTank.variantID
             )
-            tank.morphOffer?.selectedVariantID = variantID
-            return tank.morphOffer != nil
+            tank.morphSheet?.selectedVariantID = variantID
+            return tank.morphSheet != nil
         }
 
         #if DEBUG
@@ -738,14 +738,14 @@ public struct TankNavigationStackFeature {
 
             // Naming step Confirm → collapse the entire flow off the path and
             // hand the values to Tank for commit.
-            // Morph offer tap → seat the sheet in Tank's slot, without popping
+            // Morph sheet tap → seat the sheet in Tank's slot, without popping
             // the naming step (this stack's view presents it). Seated there
             // rather than on the step because
             // confirming a tank collapses this whole path, which cancels the
             // in-flight effects of every element removed - and choosing a morph
             // at this step is itself what confirms the tank.
-            case let .path(.element(_, action: .creatureNaming(.delegate(.morphOfferRequested(species, variants))))):
-                state.tank.presentMorphOffer(species: species, variants: variants)
+            case let .path(.element(_, action: .creatureNaming(.delegate(.morphSheetRequested(species, variants))))):
+                state.tank.presentMorph(species: species, variants: variants)
                 return .none
 
             // The sheet reports which morph was confirmed, and during the
@@ -781,7 +781,7 @@ public struct TankNavigationStackFeature {
             // straight onto `currentTank`. The two never both fire: mid-tank
             // this path is empty, because a tank cannot be started while one is
             // running, and mid-creation there is no active tank to write to.
-            case let .tank(.morphOffer(.presented(.delegate(.applied(variantID))))):
+            case let .tank(.morphSheet(.presented(.delegate(.applied(variantID))))):
                 guard
                     let namingID = state.path.ids.last,
                     state.path[id: namingID, case: \.creatureNaming] != nil
@@ -889,10 +889,10 @@ public struct TankNavigationStackFeature {
             //
             // It was the one sheet on Tank that announced NOTHING on close - not even a
             // screen, which every other reveal in the app does - so `$screen_name` kept
-            // reading `morph_offer` for everything that followed. A device log recorded
+            // reading `morph` for everything that followed. A device log recorded
             // eight events that way in one session.
-            case .tank(.morphOffer(.presented(.delegate(.dismissed)))),
-                 .tank(.morphOffer(.dismiss)):
+            case .tank(.morphSheet(.presented(.delegate(.dismissed)))),
+                 .tank(.morphSheet(.dismiss)):
                 return Self.revealCommands(
                     Self.revealedScreen(surviving: state.path.ids, in: state.path, root: state.rootScreen),
                     tank: state.tank
@@ -953,7 +953,7 @@ public struct TankNavigationStackFeature {
             //
             // An empty path IS the running-tank case: the flow is the only thing this stack
             // ever pushes, so nothing is pushed unless a tank is being created.
-            case .tank(.morphOffer(.presented(.delegate(.applied)))):
+            case .tank(.morphSheet(.presented(.delegate(.applied)))):
                 guard state.path.isEmpty else { return [] }
                 return Self.revealCommands(.tank, tank: state.tank)
 
@@ -1148,13 +1148,13 @@ public struct TankNavigationStack: View {
             PaywallView(store: childStore)
         }
         // **The colour-morph sheet is presented here too, for the cover's reason.** Its slot
-        // is Tank's (`TankFeature.State.morphOffer`), seated by the morph button on a running
+        // is Tank's (`TankFeature.State.morphSheet`), seated by the morph button on a running
         // tank and by the naming step's morph row - and with no tank that step is pushed over
         // the theme-step root, with `TankView` not mounted. Left on `TankView`, the row seated
         // a sheet nothing presented, so it did nothing for anybody starting a tank with none
         // running.
-        .sheet(item: $store.scope(\.tank.morphOffer, action: \.tank.morphOffer)) { childStore in
-            MorphOfferView(store: childStore)
+        .sheet(item: $store.scope(\.tank.morphSheet, action: \.tank.morphSheet)) { childStore in
+            MorphView(store: childStore)
         }
     }
 }

@@ -590,7 +590,7 @@
       }
     },
     "ThemePicker.Morph.Caption": {
-      "comment": "Small label on the naming step's colour-morph offer row, above the morph's name",
+      "comment": "Small label on the naming step's colour-morph sheet row, above the morph's name",
       "extractionState": "manual",
       "localizations": {
         "de": {

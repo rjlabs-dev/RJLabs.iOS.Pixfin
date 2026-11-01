@@ -27,7 +27,7 @@ struct TankFeatureSnapshotTests {
                 let tank = Self.activeTank()
                 let forecast = MockWeatherService.forecast(condition: condition, daylight: daylight, now: Self.fixedNow)
                 let store = Self.store(currentTank: tank, reduceMotion: true,
-                                       morphOffers: Self.goldfishMorphs, forecast: forecast)
+                                       availableMorphs: Self.goldfishMorphs, forecast: forecast)
                 let view = ActiveTankScreenContent(store: store, tank: tank, now: Self.fixedNow,
                                                   minContentHeight: height) {
                     GeometryReader { geometry in
@@ -69,7 +69,7 @@ struct TankFeatureSnapshotTests {
             for device in language.devices(for: theme) {
                 let height: CGFloat = device == .iPad ? 1366 : 844
                 let tank = Self.activeTank()
-                let store = Self.store(currentTank: tank, reduceMotion: true, morphOffers: Self.goldfishMorphs,
+                let store = Self.store(currentTank: tank, reduceMotion: true, availableMorphs: Self.goldfishMorphs,
                                        weatherUnavailable: true, retryingWeather: updating)
                 let view = ActiveTankScreenContent(store: store, tank: tank, now: Self.fixedNow,
                                                   minContentHeight: height) {
@@ -189,7 +189,7 @@ struct TankFeatureSnapshotTests {
             for device in language.devices(for: theme) {
                 let height: CGFloat = device.width > 500 ? 1366 : 844
                 let tank = Self.activeTank(variantID: variantID)
-                let store = Self.store(currentTank: tank, morphOffers: Self.goldfishMorphs)
+                let store = Self.store(currentTank: tank, availableMorphs: Self.goldfishMorphs)
                 let view = ActiveTankScreenContent(
                     store: store,
                     tank: tank,
@@ -210,7 +210,7 @@ struct TankFeatureSnapshotTests {
                         layout: .fixed(width: device.width, height: height),
                         traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                     ),
-                    named: "morph-button-\(variantID ?? "offered")-\(theme.label)-\(device.label)",
+                    named: "morph-button-\(variantID ?? "canonical")-\(theme.label)-\(device.label)",
                     language: language
                 )
             }
@@ -493,7 +493,7 @@ extension TankFeatureSnapshotTests {
         /// Colour morphs the tank's species offers. Empty by default, so every
         /// pre-existing baseline keeps the bottom row it was recorded with -
         /// the button has its own variant below.
-        morphOffers: [CreatureVariant] = [],
+        availableMorphs: [CreatureVariant] = [],
         /// Nothing on these screens is drawn differently by tier any more - the
         /// Premium crown was the last thing that was, and it is retired with the
         /// hard paywall. Kept as a parameter so a future tier-dependent rendering
@@ -548,7 +548,7 @@ extension TankFeatureSnapshotTests {
         state.reduceMotion = reduceMotion
         // The returned effect is the prompt's impression; a snapshot has no store to run it.
         _ = state.reduce(canReadSteps: canReadSteps)
-        state.morphOffers = morphOffers
+        state.availableMorphs = availableMorphs
         return withDependencies {
             $0.locationService = InertLocationService()
             $0.weatherService = InertWeatherService()

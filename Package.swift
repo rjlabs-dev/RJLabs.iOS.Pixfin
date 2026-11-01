@@ -18,7 +18,7 @@ let package = Package(
         .library(name: "Onboarding",          targets: ["Onboarding"]),
         .library(name: "Paywall",             targets: ["Paywall"]),
         .library(name: "CreatureCarousel",    targets: ["CreatureCarousel"]),
-        .library(name: "MorphOffer",          targets: ["MorphOffer"]),
+        .library(name: "Morph",               targets: ["Morph"]),
         .library(name: "Encyclopedia",        targets: ["Encyclopedia"]),
         .library(name: "ThemePicker",         targets: ["ThemePicker"]),
         .library(name: "Gallery",             targets: ["Gallery"]),
@@ -258,7 +258,7 @@ let package = Package(
         // four products at once and broke the watch upload. Sprites resolve
         // through `SharedUI` at runtime instead.
         .target(
-            name: "MorphOffer",
+            name: "Morph",
             dependencies: [
                 "Models",
                 "SharedUI",
@@ -473,10 +473,10 @@ let package = Package(
                 "ThemePicker",
                 "WalkReminders",
                 "Paywall",
-                // The morph offer is a sheet on Tank rather than on the naming
+                // The morph sheet is presented on Tank rather than on the naming
                 // step, so a purchase effect outlives the navigation-stack
                 // element that opened it.
-                "MorphOffer",
+                "Morph",
                 "CreatureSimulation",
                 "TankBackground",
                 "WidgetGuideUI",
@@ -699,7 +699,7 @@ let package = Package(
             // tests would pass even if AppFeature dropped what it forwards.
             dependencies: [
                 "AppRoot", "Models", "AppDependencies", "AppTesting", "Analytics",
-                "Tank", "ThemePicker", "Settings", "WhatsNew", "MorphOffer", "Gallery",
+                "Tank", "ThemePicker", "Settings", "WhatsNew", "Morph", "Gallery",
                 // The hard-gate cases assert the paywall the gate seats.
                 "Paywall",
                 // The tab cases assert the Progress tab's own state: its connect prompt's
@@ -762,9 +762,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "MorphOfferTests",
+            name: "MorphTests",
             dependencies: [
-                "MorphOffer",
+                "Morph",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
@@ -968,7 +968,7 @@ let package = Package(
                 "ThemePicker",
                 "WalkReminders",
                 "Paywall",
-                "MorphOffer",
+                "Morph",
                 "CreatureSimulation",
                 "CreatureDetail",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),

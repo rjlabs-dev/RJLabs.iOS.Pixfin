@@ -279,26 +279,26 @@ public enum AccessibilityID {
         /// The line shown when Start tank is refused for a blank name - tapped, or reached
         /// through the colour-morph sheet's Raise this one.
         public static let nameValidation = "create-tank.name.validation"
-        /// The colour-morph offer row on the naming step. Absent when the
+        /// The colour-morph sheet row on the naming step. Absent when the
         /// species has no morph, or its art has not shipped.
         public static let morphRow = "create-tank.morph.row"
     }
 
-    /// `MorphOffer` target - the colour-morph sheet.
-    public enum MorphOffer {
+    /// `Morph` target - the colour-morph sheet.
+    public enum Morph {
         /// Root anchor: assert visible to confirm the sheet is presented.
-        public static let root = "morph-offer"
-        /// Confirm the entry under the cursor. Was `morph-offer.buy` while a
+        public static let root = "morph"
+        /// Confirm the entry under the cursor. Was `morph.buy` while a
         /// morph could be charged for.
-        public static let apply = "morph-offer.apply"
+        public static let apply = "morph.apply"
         /// Dismiss without choosing, keeping the creature as it is.
-        public static let keepCanonical = "morph-offer.keep-canonical"
+        public static let keepCanonical = "morph.keep-canonical"
         /// One entry in the selector strip, by morph id. `nil` is the species'
         /// own colouring - the way back off a morph, which the strip carries
         /// wherever a creature already exists, so its presence is itself the
         /// assertion that the revert is reachable.
         public static func option(_ variantID: String?) -> String {
-            "morph-offer.option.\(variantID ?? "canonical")"
+            "morph.option.\(variantID ?? "canonical")"
         }
     }
 
@@ -684,7 +684,7 @@ public enum AccessibilityID {
         public static let morphDetail = "encyclopedia.morph-detail"
 
         /// The "Wear" CTA on the morph entry - switches to the Tank tab and opens the colour
-        /// offer sheet on this variety.
+        /// morph sheet on this variety.
         public static let morphWear = "encyclopedia.morph-detail.wear"
 
         /// The line that stands in for that CTA in the three states with nothing to wear the

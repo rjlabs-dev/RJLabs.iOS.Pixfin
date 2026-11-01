@@ -10,7 +10,7 @@ import Testing
 ///
 /// Same hazard as `Species.<id>.Name`, which is why this mirrors that test:
 /// a missing key has **no fallback**, so `Text(LocalizedStringKey(...))` draws
-/// the raw key and the offer sheet shows "Morph.shubunkin.Name" where the
+/// the raw key and the morph sheet shows "Morph.shubunkin.Name" where the
 /// morph's name belongs. And unlike a sprite, nothing else degrades first -
 /// a morph whose art has not shipped is simply not offered, but a morph whose
 /// *name* is missing is offered and reads as broken.
@@ -152,7 +152,7 @@ struct MorphDisplayNameTests {
         "en", "de", "es", "fr", "it", "ja", "pt", "zh-Hans", "zh-Hant",
     ]
 
-    /// Every key a morph can be asked for. The offer sheet renders all six; the
+    /// Every key a morph can be asked for. The morph sheet renders all six; the
     /// Encyclopedia's varieties list renders the first three.
     private static func keys(for variant: CreatureVariant) -> [String] {
         [variant.displayNameKey, variant.blurbKey, variant.originKey]

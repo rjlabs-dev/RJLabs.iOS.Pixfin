@@ -52,7 +52,7 @@ public struct CreatureNamingFeature {
         /// keyboard to answer it.
         var nameRequests: Int = 0
 
-        /// Carried on the offer's impression event so the offer can be read per
+        /// Carried on the morph row's impression event so the row can be read per
         /// tank ordinal, and so subscribers can be separated from the users
         /// inside their grace.
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
@@ -62,7 +62,7 @@ public struct CreatureNamingFeature {
         /// species has none or its art has not shipped. Re-derived on every
         /// load from `species` rather than remembered, because the user may
         /// have gone back and chosen a different creature.
-        var offers: [CreatureVariant] = []
+        var availableMorphs: [CreatureVariant] = []
 
         /// Which morph the user picked in the sheet, or `nil` for canonical.
         ///
@@ -114,7 +114,7 @@ public struct CreatureNamingFeature {
             hasher.combine(creatureName)
             hasher.combine(nameMissing)
             hasher.combine(nameRequests)
-            hasher.combine(offers)
+            hasher.combine(availableMorphs)
             hasher.combine(chosenVariantID)
             hasher.combine(lifetimeTanksStarted)
             hasher.combine(entitlement)
@@ -125,12 +125,12 @@ public struct CreatureNamingFeature {
         /// StoreKit price as well, because a row that could not name its price
         /// was worse than no row; every morph is free now, so there is nothing
         /// to wait for.
-        var showsMorphRow: Bool { !offers.isEmpty }
+        var showsMorphRow: Bool { !availableMorphs.isEmpty }
 
         /// The morph the row previews: whichever the user picked, else the
         /// first on offer.
         var previewVariant: CreatureVariant? {
-            offers.first { $0.id == chosenVariantID } ?? offers.first
+            availableMorphs.first { $0.id == chosenVariantID } ?? availableMorphs.first
         }
 
         /// The morph the tank is actually created with.
@@ -155,7 +155,7 @@ public struct CreatureNamingFeature {
         /// binding case as an *effect* rather than clamping inline, and that
         /// indirection is the whole fix: see the note there.
         case enforceNameLimit
-        /// The morph row is on screen - the offer funnel's impression, and
+        /// The morph row is on screen - the morph funnel's impression, and
         /// nothing else. A beat of its own rather than folding into `.onLoad`,
         /// because the analytics closure runs *before* the base reducer: at load
         /// time the roster has not been resolved yet, so the impression would
@@ -183,7 +183,7 @@ public struct CreatureNamingFeature {
         /// effects of every element removed. `TankFeature` owns the sheet and
         /// outlives the stack, which is the same reason a locked-theme tap
         /// presents the paywall there rather than here.
-        case morphOfferRequested(species: Species, variants: [CreatureVariant])
+        case morphSheetRequested(species: Species, variants: [CreatureVariant])
     }
 
     @Dependency(\.variantRepository) var variantRepository
@@ -240,12 +240,12 @@ public struct CreatureNamingFeature {
                 // Gated on the art actually being on disk, which is what lets
                 // the morph catalog ship ahead of its sprites: nothing is ever
                 // offered that cannot be drawn, and the art delivery turns the
-                // offer on by itself with no code change.
+                // row on by itself with no code change.
                 //
-                state.offers = variantRepository
+                state.availableMorphs = variantRepository
                     .variants(forSpeciesID: state.species.id)
                     .filter { state.species.resolvesEveryStage(variant: $0.id) }
-                guard !state.offers.isEmpty else { return .none }
+                guard !state.availableMorphs.isEmpty else { return .none }
                 // One beat later, so the impression fires from a reduction
                 // whose pre-base state already holds this species' roster.
                 return .send(.morphRowShown)
@@ -254,10 +254,10 @@ public struct CreatureNamingFeature {
                 return .none
 
             case .morphRowTapped:
-                guard !state.offers.isEmpty else { return .none }
-                return .send(.delegate(.morphOfferRequested(
+                guard !state.availableMorphs.isEmpty else { return .none }
+                return .send(.delegate(.morphSheetRequested(
                     species: state.species,
-                    variants: state.offers
+                    variants: state.availableMorphs
                 )))
 
             case .confirmTapped:
@@ -323,7 +323,7 @@ public struct CreatureNamingFeature {
                 // `morph_entry_point` is constant here - this event is emitted
                 // from nowhere else - and it rides along for exactly the reason
                 // every other step of the funnel carries it: this is the
-                // *denominator* the naming step's `morph_offer_opened` is read
+                // *denominator* the naming step's `morph_opened` is read
                 // against, and a rate whose numerator names its surface while
                 // its denominator does not can only be computed by someone who
                 // already knows which feature file emits which event. An event
@@ -338,13 +338,13 @@ public struct CreatureNamingFeature {
                 // its species, and a per-variety read of the funnel showed that one
                 // being offered and the other four never. It carried nothing
                 // `species_id` does not already say.
-                guard !state.offers.isEmpty else { return [] }
+                guard !state.availableMorphs.isEmpty else { return [] }
                 return [.track(.init(
-                    id: .morphOfferViewed,
+                    id: .morphViewed,
                     properties: [
-                        .morphEntryPoint: .string(MorphOfferEntryPoint.creatureNaming.rawValue),
+                        .morphEntryPoint: .string(MorphEntryPoint.creatureNaming.rawValue),
                         .speciesId:   .string(state.species.id),
-                        .morphChoiceCount: .int(state.offers.count),
+                        .morphChoiceCount: .int(state.availableMorphs.count),
                         .tankOrdinal: .int(state.tankOrdinal),
                         .isPremium:   .bool(state.entitlement.isPremium),
                     ]
@@ -512,14 +512,14 @@ struct CreatureNamingScreenContent: View {
         .accessibilityHidden(true)
     }
 
-    /// The colour-morph offer.
+    /// The colour-morph sheet.
     ///
     /// A row on the screen, never an interstitial: the default stays canonical
     /// and one tap, and someone who came here to name a fish can name it and
     /// leave without ever engaging with this.
     @ViewBuilder
     private var morphRow: some View {
-        if let offer = store.previewVariant, store.showsMorphRow {
+        if let variant = store.previewVariant, store.showsMorphRow {
             Button {
                 // Tapping the row takes the keyboard down with it, which is
                 // what the user means by the tap anyway.
@@ -527,7 +527,7 @@ struct CreatureNamingScreenContent: View {
                 store.send(.morphRowTapped)
             } label: {
                 HStack(spacing: 12) {
-                    morphThumbnail(offer)
+                    morphThumbnail(variant)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("ThemePicker.Morph.Caption", bundle: .module)
                             .font(.caption)
@@ -537,10 +537,10 @@ struct CreatureNamingScreenContent: View {
                         // has chosen would advertise one morph and hide the
                         // rest, which is the opposite of what the row is for.
                         Group {
-                            if store.chosenVariantID != nil || store.offers.count == 1 {
-                                Text(LocalizedStringKey(offer.displayNameKey), bundle: .sharedUI)
+                            if store.chosenVariantID != nil || store.availableMorphs.count == 1 {
+                                Text(LocalizedStringKey(variant.displayNameKey), bundle: .sharedUI)
                             } else {
-                                Text("ThemePicker.Morph.Choices \(store.offers.count)", bundle: .module)
+                                Text("ThemePicker.Morph.Choices \(store.availableMorphs.count)", bundle: .module)
                             }
                         }
                         .font(.body.weight(.medium))
@@ -589,10 +589,10 @@ struct CreatureNamingScreenContent: View {
     /// Drawn directly rather than through `CreatureHeroArt`, whose smallest
     /// preset carries a 28pt inset that would leave nothing of a 44pt thumbnail.
     @ViewBuilder
-    private func morphThumbnail(_ offer: CreatureVariant) -> some View {
+    private func morphThumbnail(_ variant: CreatureVariant) -> some View {
         Group {
             if let stage = store.species.growthStages.last,
-               let art = store.species.image(.stage(stage), variant: offer.id) {
+               let art = store.species.image(.stage(stage), variant: variant.id) {
                 art.resizable().scaledToFit()
             } else {
                 Image(systemName: store.species.symbolPlaceholder)

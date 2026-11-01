@@ -14,7 +14,7 @@ import Testing
 // and the Settings status row. All are internal to their own targets, so
 // without these the tests would pass even if AppFeature stopped forwarding.
 @testable import Gallery
-@testable import MorphOffer
+@testable import Morph
 // The Progress-tab cases assert on its connect prompt's count and access state.
 @testable import Progress
 @testable import Settings
@@ -1415,12 +1415,12 @@ struct AppFeatureTests {
 
     // MARK: - Gallery to Tank ("use this look")
 
-    /// The offer sheet is owned by Tank, not by the encyclopedia that asked for
+    /// The morph sheet is owned by Tank, not by the encyclopedia that asked for
     /// it, because a purchase has to outlive the screen that started it. So the
     /// hop is a tab switch plus a sheet, and the sheet has to open on the
     /// variety the user was reading rather than on the roster's first entry.
     @Test("wearMorphRequested switches to the Tank tab and opens the offer on that variety")
-    func wearMorphRequestedSwitchesTabAndOpensOffer() async {
+    func wearMorphRequestedSwitchesTabAndOpensSheet() async {
         let recorder = RecordingAnalyticsProvider()
         let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
         let store = Self.makeStore(recorder: recorder) { state in
@@ -1442,15 +1442,15 @@ struct AppFeatureTests {
         ))))
 
         #expect(store.state.selectedTab == .tank)
-        #expect(store.state.tank.tank.morphOffer?.selectedVariantID == "shubunkin")
+        #expect(store.state.tank.tank.morphSheet?.selectedVariantID == "shubunkin")
         // A third entry point, not `.tank`: the whole reason it exists is that
         // "did reading about a variety sell one" cannot be answered by a count
         // merged with the tank button's.
-        #expect(store.state.tank.tank.morphOffer?.entryPoint == .encyclopedia)
+        #expect(store.state.tank.tank.morphSheet?.entryPoint == .encyclopedia)
         // The way back to the species' own colouring leads the strip over any
         // running tank, so it is there even though this creature has never worn a
         // morph - which is what used to withhold it, while a morph cost money.
-        #expect(store.state.tank.tank.morphOffer?.offersCanonical == true)
+        #expect(store.state.tank.tank.morphSheet?.includesCanonical == true)
 
         await store.finish()
     }
@@ -1489,13 +1489,13 @@ struct AppFeatureTests {
         ))))
 
         #expect(store.state.selectedTab == .tank)
-        #expect(store.state.tank.tank.morphOffer == nil)
+        #expect(store.state.tank.tank.morphSheet == nil)
 
         await store.finish()
     }
 
     /// The roster is re-derived on the way in rather than read off
-    /// `morphOffers`, which the Tank tab only fills on its own load - so a user
+    /// `availableMorphs`, which the Tank tab only fills on its own load - so a user
     /// who launched onto the Gallery tab and browsed straight to a variety would
     /// otherwise have the tap dropped on exactly the path this hop exists for.
     @Test("wearMorphRequested works before the Tank tab has ever loaded")
@@ -1515,14 +1515,14 @@ struct AppFeatureTests {
             }
         }
         // The precondition the test is about: nothing has resolved the roster.
-        #expect(store.state.tank.tank.morphOffers.isEmpty)
+        #expect(store.state.tank.tank.availableMorphs.isEmpty)
 
         await store.send(.gallery(.delegate(.wearMorphRequested(
             species: goldfish,
             variantID: "tancho"
         ))))
 
-        #expect(store.state.tank.tank.morphOffer?.selectedVariantID == "tancho")
+        #expect(store.state.tank.tank.morphSheet?.selectedVariantID == "tancho")
 
         await store.finish()
     }

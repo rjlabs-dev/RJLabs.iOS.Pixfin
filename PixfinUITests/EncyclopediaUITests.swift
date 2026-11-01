@@ -90,12 +90,12 @@ final class EncyclopediaUITests: PixfinUITestCase {
     }
 
     /// The cross-tab hop: over a running tank of that species the entry offers the
-    /// colour, and taking it lands on the Tank tab with the offer sheet open on
+    /// colour, and taking it lands on the Tank tab with the morph sheet open on
     /// the variety that was being read.
     ///
     /// The seeded tank is a betta, so this browses the betta's varieties - a
     /// goldfish morph over a betta tank is the `otherSpecies` refusal instead.
-    func testMorphEntryOffersTheColourOverAMatchingTank() {
+    func testMorphEntryShowsTheColourOverAMatchingTank() {
         openEncyclopedia(seedActiveTank: true)
 
         tapButton(AccessibilityID.Encyclopedia.speciesCell(Fixtures.seededTankSpecies))
@@ -109,7 +109,7 @@ final class EncyclopediaUITests: PixfinUITestCase {
                        "With a matching tank running the CTA says it; the status line should be absent")
 
         tapButton(AccessibilityID.Encyclopedia.morphWear)
-        XCTAssertTrue(element(AccessibilityID.MorphOffer.root).waitForExistence(timeout: 5),
+        XCTAssertTrue(element(AccessibilityID.Morph.root).waitForExistence(timeout: 5),
                       "The wear CTA did not open the colour offer over the tank")
     }
 

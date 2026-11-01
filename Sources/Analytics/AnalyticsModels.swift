@@ -546,7 +546,7 @@ public enum AnalyticsEventId: String, Sendable {
     /// species' first variety by construction - so every naming impression piled
     /// onto the variety that leads its species, and nothing in it said more than
     /// `species_id` already does.
-    case morphOfferViewed                  = "morph_offer_viewed"
+    case morphViewed                       = "morph_viewed"
     /// The morph button on the tank, which is the only morph surface a user
     /// meets more than once a fortnight - the naming step it shares the sheet
     /// with opens once per tank, and a tank runs about fifteen days.
@@ -561,7 +561,7 @@ public enum AnalyticsEventId: String, Sendable {
     /// made one property name mean two things on one event and piled every
     /// canonical tap in the app onto whichever variety leads its species.
     ///
-    /// **It now always matches the `morph_offer_opened` it seats a beat later,
+    /// **It now always matches the `morph_opened` it seats a beat later,
     /// and rows recorded before 2.4.0 do not.** Over a tank the sheet's strip
     /// always carries the way back, so it can always open on "none of these" -
     /// which is what the creature wears on a canonical tank. Before that the
@@ -570,12 +570,12 @@ public enum AnalyticsEventId: String, Sendable {
     /// nothing. A join across the change has to allow for the disagreement.
     ///
     /// Carries the tank too, which the rest of the funnel between here and
-    /// `morph_applied` does not: those events come from `MorphOffer`, a leaf
+    /// `morph_applied` does not: those events come from `Morph`, a leaf
     /// that knows nothing about tanks, while this one is emitted from a target
     /// holding one. Without it the tank surface had a terminal step that splits
     /// by `tank_ordinal` and a denominator that did not.
     case morphButtonTapped                 = "morph_button_tapped"
-    case morphOfferOpened                  = "morph_offer_opened"
+    case morphOpened                       = "morph_opened"
     /// The selector strip moved onto a variety - the only record of what anyone
     /// actually looks at.
     ///
@@ -585,7 +585,7 @@ public enum AnalyticsEventId: String, Sendable {
     /// interest in nothing at all - which is most opens, since the whole point
     /// of the strip is comparing varieties.
     ///
-    /// **Read it against `morph_offer_opened`'s own `variant_id`, never on its
+    /// **Read it against `morph_opened`'s own `variant_id`, never on its
     /// own.** The opening entry is on screen without a tap, so it is
     /// systematically under-counted here while every other variety can only
     /// arrive by one.
@@ -1266,7 +1266,7 @@ public enum AnalyticsParameterId: String, Sendable {
     /// indistinguishable and that guess stays unmeasured.
     ///
     /// **It rides the three funnel HEADS too, where it is constant.**
-    /// `morph_offer_viewed`, `morph_button_tapped` and
+    /// `morph_viewed`, `morph_button_tapped` and
     /// `encyclopedia_wear_morph_tapped` are each emitted from exactly one
     /// surface, so the value never varies within any of them - and they are
     /// precisely the denominators the attributed events downstream are read
@@ -1312,7 +1312,7 @@ public enum AnalyticsScreen: String, Sendable {
     case themePickerJourney  = "theme_picker_journey"
     case themePickerSpecies  = "theme_picker_species"
     case themePickerNaming   = "theme_picker_naming"
-    case morphOffer          = "morph_offer"
+    case morph               = "morph"
     case settings
     case feedback
     case walkReminders       = "water_reminders"

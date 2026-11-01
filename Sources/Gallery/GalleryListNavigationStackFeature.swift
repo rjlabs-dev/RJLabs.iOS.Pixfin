@@ -69,7 +69,7 @@ public struct GalleryListNavigationStackFeature {
         /// cross-tab routing.
         case raiseSpeciesRequested(Species)
         /// A pushed morph entry asked for this variety to go on the creature in
-        /// the running tank. The Gallery cannot apply one - the offer sheet is
+        /// the running tank. The Gallery cannot apply one - the morph sheet is
         /// owned by Tank, because a purchase has to outlive the screen that
         /// started it - so this rides up to `AppFeature`, which owns cross-tab
         /// routing.

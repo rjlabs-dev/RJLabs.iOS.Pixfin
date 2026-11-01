@@ -23,7 +23,7 @@ import SwiftUI
 /// outlived the purchase that first demanded it, because the sheet's `.applied`
 /// delegate still has to survive the screen that requested it.
 @Reducer
-public struct MorphOfferFeature {
+public struct MorphFeature {
 
     public init() {}
 
@@ -60,22 +60,22 @@ public struct MorphOfferFeature {
         /// a way of asking "has this tank ever had a morph" while a morph cost
         /// money and a reverted one had to stay free to put back on. With every
         /// morph free there is nothing to remember and nothing to withhold.
-        public let offersCanonical: Bool
+        public let includesCanonical: Bool
         /// Which surface opened this sheet. Drives the funnel's `entry_point`
         /// and the one piece of copy that cannot be shared: the dismiss button
         /// says "keep the standard look" about a creature that does not exist
         /// yet, and something else about one that has been swimming for days.
-        public let entryPoint: MorphOfferEntryPoint
+        public let entryPoint: MorphEntryPoint
 
         /// Which one the sheet is showing. **Nil is the species' own colouring**
         /// rather than "nothing selected": the strip always has exactly one
-        /// entry ringed, and where `offersCanonical` that entry can be the
+        /// entry ringed, and where `includesCanonical` that entry can be the
         /// creature with no morph on it.
         public var selectedVariantID: String?
 
         /// The standing tier of whoever opened the sheet. **Analytics only** -
         /// it decides nothing here, because every morph is free to everyone who
-        /// can reach this screen. It rides `morph_offer_opened` on the rule the
+        /// can reach this screen. It rides `morph_opened` on the rule the
         /// rest of the app keeps: `is_premium` means the tier, never "was let
         /// in", and under the hard paywall a `false` is somebody inside their
         /// grace rather than a free user.
@@ -83,11 +83,11 @@ public struct MorphOfferFeature {
 
         /// Whether `.onLoad` has already run for this presentation.
         ///
-        /// The view's `.onLoad` is `@State`-guarded, so one `MorphOfferView` sends the
+        /// The view's `.onLoad` is `@State`-guarded, so one `MorphView` sends the
         /// action once - but two of them send it twice, and on one of this sheet's two
         /// routes two of them exist. Opened from the creature-naming step, the sheet is
         /// attached to Tank while the naming screen is pushed above it, and its content is
-        /// built twice: a device log shows `morph_offer_opened` and `$screen morph_offer`
+        /// built twice: a device log shows `morph_opened` and `$screen morph`
         /// arriving in pairs with nothing between them, on every open made that way.
         /// Opened from the tank's own morph button - no pushed destination - it fires
         /// exactly once.
@@ -113,7 +113,7 @@ public struct MorphOfferFeature {
         public init?(
             species: Species,
             variants: [CreatureVariant],
-            entryPoint: MorphOfferEntryPoint,
+            entryPoint: MorphEntryPoint,
             /// The morph the creature is already wearing, so the sheet opens on
             /// it rather than on the first entry. Opening a sarasa goldfish's
             /// sheet on shubunkin is a sheet describing a fish that is not in
@@ -133,12 +133,12 @@ public struct MorphOfferFeature {
             self.species = species
             self.variants = variants
             self.entryPoint = entryPoint
-            self.offersCanonical = entryPoint != .creatureNaming
+            self.includesCanonical = entryPoint != .creatureNaming
             // Over a tank, whatever the creature is actually wearing - including
             // nothing, which is the canonical entry. At the naming step there is
             // no creature, so a stale id falls through to the roster's first
             // entry, which the guard above proves exists.
-            self.selectedVariantID = offersCanonical ? applied?.id : (applied?.id ?? lead.id)
+            self.selectedVariantID = includesCanonical ? applied?.id : (applied?.id ?? lead.id)
             self._entitlement = entitlement
         }
 
@@ -162,7 +162,7 @@ public struct MorphOfferFeature {
             // non-optionals will not concatenate with one of optionals, and a
             // key-path map cannot promote its result on the way out.
             let morphs = variants.map { Optional($0.id) }
-            return offersCanonical ? [nil] + morphs : morphs
+            return includesCanonical ? [nil] + morphs : morphs
         }
 
         /// Whether the sheet offers a choice at all. One morph and no way back
@@ -249,9 +249,9 @@ public struct MorphOfferFeature {
                 // which is the one number `morph_entry_point` exists to compare.
                 guard !state.didLoad else { return [] }
                 return [
-                    .screen(.morphOffer),
+                    .screen(.morph),
                     .track(.init(
-                        id: .morphOfferOpened,
+                        id: .morphOpened,
                         properties: base.merging([
                             .isPremium: .bool(state.entitlement.isPremium),
                         ]) { a, _ in a }
@@ -293,25 +293,25 @@ public struct MorphOfferFeature {
 
 // MARK: - View
 
-public struct MorphOfferView: View {
+public struct MorphView: View {
 
-    @Bindable var store: StoreOf<MorphOfferFeature>
+    @Bindable var store: StoreOf<MorphFeature>
 
-    public init(store: StoreOf<MorphOfferFeature>) {
+    public init(store: StoreOf<MorphFeature>) {
         self.store = store
     }
 
     public var body: some View {
         NavigationStack {
             ScrollView {
-                MorphOfferScreenContent(store: store)
+                MorphScreenContent(store: store)
             }
             // On the ScrollView rather than the NavigationStack around it. An
             // identifier on a bare container propagates down and overwrites
             // every descendant leaf's - which would have collapsed the buy,
             // upsell and dismiss ids into this one and left them unqueryable.
             // A scroll view is a real element and holds its own.
-            .accessibilityIdentifier(AccessibilityID.MorphOffer.root)
+            .accessibilityIdentifier(AccessibilityID.Morph.root)
             .background(.background)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -325,7 +325,7 @@ public struct MorphOfferView: View {
 
 /// The sheet's content, split out so snapshot tests can render it at its
 /// natural height instead of clipping to a viewport.
-struct MorphOfferScreenContent: View {
+struct MorphScreenContent: View {
 
     /// The sheet's own inset. Named rather than written twice because the
     /// selector's scrolling branch cancels it to reach the screen edges and
@@ -334,7 +334,7 @@ struct MorphOfferScreenContent: View {
     /// and below it.
     static let horizontalPadding: CGFloat = 20
 
-    @Bindable var store: StoreOf<MorphOfferFeature>
+    @Bindable var store: StoreOf<MorphFeature>
 
     var body: some View {
         VStack(spacing: 28) {
@@ -421,7 +421,7 @@ struct MorphOfferScreenContent: View {
                     .font(.caption.italic())
                     .foregroundStyle(.tint)
 
-                Text("MorphOffer.Canonical.Blurb", bundle: .module)
+                Text("Morph.Canonical.Blurb", bundle: .module)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -496,7 +496,7 @@ struct MorphOfferScreenContent: View {
                 // announcement.
                 .accessibilityLabel(optionLabel(variantID))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .accessibilityIdentifier(AccessibilityID.MorphOffer.option(variantID))
+                .accessibilityIdentifier(AccessibilityID.Morph.option(variantID))
             }
         }
     }
@@ -572,7 +572,7 @@ struct MorphOfferScreenContent: View {
     /// key nothing has is drawn on screen as itself rather than failing.
     private func factText(_ index: Int) -> Text {
         guard let variant = store.variant else {
-            let key = "MorphOffer.Canonical.Fact\(index)"
+            let key = "Morph.Canonical.Fact\(index)"
             return Text(LocalizedStringKey(key), bundle: .module)
         }
         return Text(LocalizedStringKey(variant.factKey(index)), bundle: .sharedUI)
@@ -584,8 +584,8 @@ struct MorphOfferScreenContent: View {
     /// three days old and the tap recolours it.
     private var ctaLabel: Text {
         switch store.entryPoint {
-        case .creatureNaming:      Text("MorphOffer.CTA.Apply", bundle: .module)
-        case .tank, .encyclopedia: Text("MorphOffer.CTA.Use", bundle: .module)
+        case .creatureNaming:      Text("Morph.CTA.Apply", bundle: .module)
+        case .tank, .encyclopedia: Text("Morph.CTA.Use", bundle: .module)
         }
     }
 
@@ -604,7 +604,7 @@ struct MorphOfferScreenContent: View {
                 .padding(.vertical, 6)
         }
         .glassProminentButtonStyle()
-        .accessibilityIdentifier(AccessibilityID.MorphOffer.apply)
+        .accessibilityIdentifier(AccessibilityID.Morph.apply)
     }
 
     /// Decline. A row of its own rather than the second item in the CTA stack:
@@ -622,9 +622,9 @@ struct MorphOfferScreenContent: View {
             Group {
                 switch store.entryPoint {
                 case .creatureNaming:
-                    Text("MorphOffer.CTA.KeepCanonical", bundle: .module)
+                    Text("Morph.CTA.KeepCanonical", bundle: .module)
                 case .tank, .encyclopedia:
-                    Text("MorphOffer.CTA.NotNow", bundle: .module)
+                    Text("Morph.CTA.NotNow", bundle: .module)
                 }
             }
                 .frame(maxWidth: .infinity)
@@ -636,6 +636,6 @@ struct MorphOfferScreenContent: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(.secondary)
-        .accessibilityIdentifier(AccessibilityID.MorphOffer.keepCanonical)
+        .accessibilityIdentifier(AccessibilityID.Morph.keepCanonical)
     }
 }

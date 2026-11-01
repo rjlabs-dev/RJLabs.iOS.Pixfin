@@ -303,14 +303,14 @@ struct CreatureNamingFeatureTests {
         ])
     }
 
-    // MARK: - Colour morph offer
+    // MARK: - Colour morph sheet
 
     /// The gate that lets the morph catalog ship ahead of its sprites. A
     /// catalog entry whose art is not on disk must not be offered - the app can
     /// never sell a creature it cannot draw - and no code change is needed when
     /// the art lands.
     @Test("a morph with no art on disk is not offered")
-    func offerHiddenWhenArtIsMissing() async {
+    func rowHiddenWhenArtIsMissing() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             Self.makeState(),
@@ -322,13 +322,13 @@ struct CreatureNamingFeatureTests {
 
         await store.send(.onLoad)
 
-        #expect(store.state.offers.isEmpty)
+        #expect(store.state.availableMorphs.isEmpty)
         #expect(!store.state.showsMorphRow)
         await store.finish()
         // No impression event: the row was never on screen.
         let recorded = await recorder.commands
         #expect(!recorded.contains { command in
-            if case let .track(event) = command { return event.id == .morphOfferViewed }
+            if case let .track(event) = command { return event.id == .morphViewed }
             return false
         })
     }
@@ -336,13 +336,13 @@ struct CreatureNamingFeatureTests {
     /// A species with no morph at all - which is every premium species in v1,
     /// and will stay so until someone has costed on-demand resources.
     @Test("a species with no morph in the catalog is not offered one")
-    func offerHiddenWhenSpeciesHasNoMorph() async {
+    func rowHiddenWhenSpeciesHasNoMorph() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(Self.makeState(), recorder: recorder)
 
         await store.send(.onLoad)
 
-        #expect(store.state.offers.isEmpty)
+        #expect(store.state.availableMorphs.isEmpty)
         await store.finish()
     }
 
@@ -350,7 +350,7 @@ struct CreatureNamingFeatureTests {
     /// shipped. It used to wait on a StoreKit price as well, so a fetch that
     /// failed hid the row rather than showing an offer with no price on it.
     @Test("the row shows as soon as there is a morph to show, with nothing to wait for")
-    func rowShowsAssoonAsThereIsAnOffer() async {
+    func rowShowsAsSoonAsThereIsAMorph() async {
         let recorder = RecordingAnalyticsProvider()
         let variants = [CreatureVariant(id: "shubunkin", speciesID: "goldfish")]
         let store = Self.makeStore(
@@ -360,7 +360,7 @@ struct CreatureNamingFeatureTests {
         )
 
         #expect(!store.state.showsMorphRow, "nothing resolved yet")
-        await store.send(.onLoad) { $0.offers = variants }
+        await store.send(.onLoad) { $0.availableMorphs = variants }
         await store.receive(\.morphRowShown)
 
         #expect(store.state.showsMorphRow)
@@ -368,7 +368,7 @@ struct CreatureNamingFeatureTests {
     }
 
     /// The naming step's morph-row impression - the denominator every downstream
-    /// `morph_offer_opened { morph_entry_point: creature_naming }` is read against.
+    /// `morph_opened { morph_entry_point: creature_naming }` is read against.
     ///
     /// The exact payload is also what pins the absent `variant_id`. The event fires
     /// on the first load, before anything can have been chosen, so the only variety it
@@ -378,7 +378,7 @@ struct CreatureNamingFeatureTests {
     func morphRowImpressionCarriesEntryPoint() async {
         let recorder = RecordingAnalyticsProvider()
         var state = Self.makeState()
-        state.offers = [
+        state.availableMorphs = [
             CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
             CreatureVariant(id: "sarasa", speciesID: "goldfish"),
         ]
@@ -394,7 +394,7 @@ struct CreatureNamingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(
-                id: .morphOfferViewed,
+                id: .morphViewed,
                 properties: [
                     // Constant, because this event is emitted from nowhere else - and
                     // carried for exactly that reason: without it the naming step's
@@ -415,7 +415,7 @@ struct CreatureNamingFeatureTests {
     func chosenMorphRidesIntoTheConfirm() async {
         let recorder = RecordingAnalyticsProvider()
         var state = Self.makeState(name: "Goldie")
-        state.offers = [
+        state.availableMorphs = [
             CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
             CreatureVariant(id: "sarasa", speciesID: "goldfish"),
         ]
@@ -444,7 +444,7 @@ struct CreatureNamingFeatureTests {
     @Test("a row nobody opened carries no morph into the confirm")
     func rowNotOpenedCarriesNothing() {
         var state = Self.makeState(name: "Goldie")
-        state.offers = [
+        state.availableMorphs = [
             CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
             CreatureVariant(id: "sarasa", speciesID: "goldfish"),
         ]
@@ -466,11 +466,11 @@ struct CreatureNamingFeatureTests {
             CreatureVariant(id: "sarasa", speciesID: "goldfish"),
         ]
         var state = Self.makeState()
-        state.offers = variants
+        state.availableMorphs = variants
         let store = Self.makeStore(state, recorder: recorder)
 
         await store.send(.morphRowTapped)
-        await store.receive(\.delegate, .morphOfferRequested(species: Self.goldfish, variants: variants))
+        await store.receive(\.delegate, .morphSheetRequested(species: Self.goldfish, variants: variants))
         await store.finish()
 
         // The sheet's own `.onLoad` is what reports the offer opened, so the
@@ -486,7 +486,7 @@ struct CreatureNamingFeatureTests {
     func subscriberGetsMorphFree() async {
         let recorder = RecordingAnalyticsProvider()
         var state = Self.makeState(name: "Goldie", entitlement: .lifetime)
-        state.offers = [
+        state.availableMorphs = [
             CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
             CreatureVariant(id: "sarasa", speciesID: "goldfish"),
         ]
@@ -513,7 +513,7 @@ struct CreatureNamingFeatureTests {
     @Test("the row previews the chosen morph, falling back to the first on offer")
     func rowPreviewsTheChosenMorph() {
         var state = Self.makeState()
-        state.offers = [
+        state.availableMorphs = [
             CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
             CreatureVariant(id: "sarasa", speciesID: "goldfish"),
         ]
@@ -688,7 +688,7 @@ struct CreatureNamingFeatureTests {
     func refusalWithAMorphCarriesIt() async {
         let recorder = RecordingAnalyticsProvider()
         var state = Self.makeState()
-        state.offers = [CreatureVariant(id: "sarasa", speciesID: "goldfish")]
+        state.availableMorphs = [CreatureVariant(id: "sarasa", speciesID: "goldfish")]
         state.reduce(chosenVariantID: "sarasa")
         let store = Self.makeStore(state, recorder: recorder)
 

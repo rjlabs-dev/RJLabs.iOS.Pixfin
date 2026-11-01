@@ -219,7 +219,7 @@ struct MorphDetailFeatureTests {
                 properties: [
                     // Constant, because nothing else emits this event - and carried
                     // for exactly that reason. This is the denominator the encyclopedia
-                    // surface's downstream `morph_offer_opened` is read against, and a
+                    // surface's downstream `morph_opened` is read against, and a
                     // rate whose numerator names its surface while its denominator does
                     // not is only computable by someone who knows which file emits what.
                     .morphEntryPoint: .string("encyclopedia"),

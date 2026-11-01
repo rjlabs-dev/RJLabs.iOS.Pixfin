@@ -8,7 +8,7 @@ import Sharing
 import SharedUI
 import Testing
 
-@testable import MorphOffer
+@testable import Morph
 
 /// The colour-morph sheet.
 ///
@@ -21,7 +21,7 @@ import Testing
 /// the chooser: which entry the sheet opens on, whether the way back is
 /// offered, and the funnel that says what anyone looked at.
 @MainActor
-struct MorphOfferFeatureTests {
+struct MorphFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
@@ -35,17 +35,17 @@ struct MorphOfferFeatureTests {
     private static func makeStore(
         variants: [CreatureVariant] = goldfishMorphs,
         entitlement: Entitlement = .notSubscribed,
-        entryPoint: MorphOfferEntryPoint = .creatureNaming,
+        entryPoint: MorphEntryPoint = .creatureNaming,
         selecting appliedVariantID: String? = nil,
         recorder: RecordingAnalyticsProvider
-    ) -> TestStoreOf<MorphOfferFeature> {
+    ) -> TestStoreOf<MorphFeature> {
         // The one place a non-optional state is needed, so the one place the
         // failable init has to be unwrapped. Bang rather than `try #require`
         // because making this helper throwing would put a `try` on every test
         // that calls it - and an empty roster here is a broken fixture, which
         // is exactly what a trap at construction should report.
         TestStore(
-            initialState: MorphOfferFeature.State(
+            initialState: MorphFeature.State(
                 species: goldfish,
                 variants: variants,
                 entryPoint: entryPoint,
@@ -53,7 +53,7 @@ struct MorphOfferFeatureTests {
                 entitlement: Shared(value: entitlement)
             )!
         ) {
-            MorphOfferFeature()
+            MorphFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -74,8 +74,8 @@ struct MorphOfferFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .screen(.morphOffer),
-            .track(.init(id: .morphOfferOpened, properties: [
+            .screen(.morph),
+            .track(.init(id: .morphOpened, properties: [
                 .speciesId: .string("goldfish"),
                 .variantId: .string("shubunkin"),
                 .morphEntryPoint: .string("creature_naming"),
@@ -86,8 +86,8 @@ struct MorphOfferFeatureTests {
 
     /// Opened over the creature-naming step, this sheet's content is built twice and
     /// `.onLoad` arrives twice with it - the naming screen is pushed above the Tank root the
-    /// sheet is attached to. A device log shows `morph_offer_opened` and
-    /// `$screen morph_offer` in pairs with nothing between them on every open made that way,
+    /// sheet is attached to. A device log shows `morph_opened` and
+    /// `$screen morph` in pairs with nothing between them on every open made that way,
     /// against exactly one apiece from the tank's own morph button.
     ///
     /// It matters more than duplicate counting usually does: the whole argument for
@@ -106,8 +106,8 @@ struct MorphOfferFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .screen(.morphOffer),
-            .track(.init(id: .morphOfferOpened, properties: [
+            .screen(.morph),
+            .track(.init(id: .morphOpened, properties: [
                 .speciesId: .string("goldfish"),
                 .variantId: .string("shubunkin"),
                 .morphEntryPoint: .string("creature_naming"),
@@ -129,7 +129,7 @@ struct MorphOfferFeatureTests {
         await store.finish()
 
         let recorded = await recorder.commands
-        #expect(recorded.contains(.track(.init(id: .morphOfferOpened, properties: [
+        #expect(recorded.contains(.track(.init(id: .morphOpened, properties: [
             .speciesId: .string("goldfish"),
             .variantId: .string("shubunkin"),
             .morphEntryPoint: .string("creature_naming"),
@@ -183,7 +183,7 @@ struct MorphOfferFeatureTests {
     /// back is offered wherever a creature exists, which is every surface but
     /// the naming step.
     @Test("the way back is offered over a tank and never at the naming step")
-    func canonicalIsOfferedWhereverACreatureExists() async {
+    func canonicalIsIncludedWhereverACreatureExists() async {
         let recorder = RecordingAnalyticsProvider()
         // Typed locals rather than array literals inline: `#expect` type-checks
         // its operands separately, so a bare `["shubunkin", "sarasa"]` would
@@ -194,27 +194,27 @@ struct MorphOfferFeatureTests {
         // The naming step: nothing raised, so the entry would be an option to
         // keep what you have and the dismiss button already says that in words.
         let naming = Self.makeStore(recorder: recorder)
-        #expect(!naming.state.offersCanonical)
+        #expect(!naming.state.includesCanonical)
         #expect(naming.state.selectorOptions == morphsOnly)
 
         // A running tank that has never had a morph. This is the case that
         // changed: it used to be refused the entry and so opened on a variety
         // the creature was not wearing.
         let untouched = Self.makeStore(entryPoint: .tank, recorder: recorder)
-        #expect(untouched.state.offersCanonical)
+        #expect(untouched.state.includesCanonical)
         #expect(untouched.state.selectorOptions == withWayBack)
         #expect(untouched.state.isCanonicalSelected)
 
         // Wearing one. Canonical leads the strip, and the sheet still opens on
         // the morph the creature is actually in.
         let wearing = Self.makeStore(entryPoint: .tank, selecting: "shubunkin", recorder: recorder)
-        #expect(wearing.state.offersCanonical)
+        #expect(wearing.state.includesCanonical)
         #expect(wearing.state.selectorOptions == withWayBack)
         #expect(wearing.state.selectedVariantID == "shubunkin")
 
         // Reached from a variety's encyclopedia entry, which routes to the tank.
         let encyclopedia = Self.makeStore(entryPoint: .encyclopedia, recorder: recorder)
-        #expect(encyclopedia.state.offersCanonical)
+        #expect(encyclopedia.state.includesCanonical)
 
         for store in [naming, untouched, wearing, encyclopedia] { await store.finish() }
     }

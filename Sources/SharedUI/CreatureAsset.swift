@@ -237,7 +237,7 @@ extension Species {
     /// image on every platform.
     /// A variant that has no imageset falls back to the **canonical sprite**,
     /// never to `symbolPlaceholder`. A half-delivered morph should look like
-    /// the species, not like missing art - and the offer gate
+    /// the species, not like missing art - and the morph gate
     /// (`resolvesEveryStage(variant:)`) is what stops anyone being sold one in
     /// that state to begin with.
     public func uiImage(_ kind: CreatureImageKind, variant: String? = nil) -> UIImage? {
@@ -261,15 +261,15 @@ extension Species {
     }
 
     /// Whether every one of this species' growth stages resolves a dedicated
-    /// imageset for `variant` - the gate the morph offer is conditioned on.
+    /// imageset for `variant` - the gate the morph sheet is conditioned on.
     ///
     /// This deliberately does **not** go through `uiImage`, which falls back to
     /// the canonical sprite and so would report every variant as complete. It
     /// probes the variant name directly.
     ///
-    /// Gating the offer on this is what lets the morph catalog ship before its
+    /// Gating the morphs on this is what lets the morph catalog ship before its
     /// art: the app can never offer a creature it cannot draw, the entries land
-    /// now, and the art delivery turns the offer on by itself with no second
+    /// now, and the art delivery turns the morph on by itself with no second
     /// code change. It is also the project's "never hand-keep a list of what is
     /// on disk" rule applied as a runtime check rather than a maintained array.
     ///

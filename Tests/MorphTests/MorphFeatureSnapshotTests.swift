@@ -9,14 +9,14 @@ import SwiftUI
 import Testing
 import UIKit
 
-@testable import MorphOffer
+@testable import Morph
 
 /// The morph sheet carries the densest copy in the feature across nine locales -
 /// a variety's name, its provenance badge, a blurb and three facts - so it is
 /// the last screen that should have had no visual coverage, which is what it
 /// had.
 ///
-/// `MorphOfferScreenContent` was split out of `MorphOfferView` expressly so this
+/// `MorphScreenContent` was split out of `MorphView` expressly so this
 /// suite could render it at its natural height: the shipping view wraps it in a
 /// `ScrollView`, which declines to declare an intrinsic size and would clip to a
 /// viewport instead.
@@ -28,7 +28,7 @@ import UIKit
 /// charge. What is left is the two copy registers and the two bodies.
 @MainActor
 @Suite(.serialized, .snapshots(record: .missing))
-struct MorphOfferFeatureSnapshotTests {
+struct MorphFeatureSnapshotTests {
 
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: Variant, language: SnapshotLanguage) {
@@ -36,14 +36,14 @@ struct MorphOfferFeatureSnapshotTests {
             for device in language.devices(for: theme) {
                 let store = withDependencies {
                     // The content view dispatches nothing - `.onLoad` lives on
-                    // the outer `MorphOfferView` - but override anyway, so a
+                    // the outer `MorphView` - but override anyway, so a
                     // future `.task` on this view cannot mutate state between
                     // the first frame and the capture.
                     $0.analyticsService = InertAnalyticsService()
                 } operation: {
-                    Store(initialState: variant.state, reducer: { MorphOfferFeature() })
+                    Store(initialState: variant.state, reducer: { MorphFeature() })
                 }
-                let view = MorphOfferScreenContent(store: store)
+                let view = MorphScreenContent(store: store)
                     .frame(width: device.width)
                     .background(.background)
                     .snapshotLanguage(language)
@@ -82,7 +82,7 @@ struct MorphOfferFeatureSnapshotTests {
 
         var label: String { rawValue }
 
-        var state: MorphOfferFeature.State {
+        var state: MorphFeature.State {
             switch self {
             case .namingStep:  Self.make()
             case .runningTank: Self.make(entryPoint: .tank, selecting: "shubunkin")
@@ -102,11 +102,11 @@ struct MorphOfferFeatureSnapshotTests {
         /// one is a constant two entries. An empty roster here would be a broken
         /// fixture, which is what a trap at construction should report.
         private static func make(
-            entryPoint: MorphOfferEntryPoint = .creatureNaming,
+            entryPoint: MorphEntryPoint = .creatureNaming,
             selecting appliedVariantID: String? = nil,
             entitlement: Entitlement = .notSubscribed
-        ) -> MorphOfferFeature.State {
-            MorphOfferFeature.State(
+        ) -> MorphFeature.State {
+            MorphFeature.State(
                 species: goldfish,
                 variants: morphs,
                 entryPoint: entryPoint,

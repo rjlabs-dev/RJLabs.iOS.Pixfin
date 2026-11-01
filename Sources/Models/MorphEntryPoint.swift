@@ -12,7 +12,7 @@ import Foundation
 /// because the funnel is wider than the sheet.** Its three heads are emitted by
 /// three different feature targets - the naming step, the tank's morph button
 /// and a variety's encyclopedia entry - and only one of them links
-/// `MorphOffer`. While the type lived there, the other two could only have
+/// `Morph`. While the type lived there, the other two could only have
 /// named their own surface as a bare string, which is the stringly-typed
 /// duplicate of an enum that drifts the moment a fourth surface is added.
 /// `Models` is the one target all three already depend on.
@@ -20,13 +20,13 @@ import Foundation
 /// Same shape as `PaywallEntryPoint`, including the deliberate absence of a
 /// default anywhere it is passed - a new surface must not be able to report
 /// itself as an existing one by forgetting an argument.
-public enum MorphOfferEntryPoint: String, Hashable, Sendable {
+public enum MorphEntryPoint: String, Hashable, Sendable {
     /// The naming step of the new-tank flow, before the tank exists.
     case creatureNaming = "creature_naming"
     /// The morph button on a running tank.
     case tank
     /// A variety's encyclopedia entry, which routes to the Tank tab and opens
-    /// the offer sheet over the tank it found there.
+    /// the morph sheet over the tank it found there.
     ///
     /// A third value rather than folding into `.tank`, on the same argument
     /// that separated the first two: the encyclopedia is a *reading* surface

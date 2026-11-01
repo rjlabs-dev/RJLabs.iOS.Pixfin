@@ -111,7 +111,7 @@ struct CreatureNamingFeatureSnapshotTests {
                 )
             case .morphRowIncluded:
                 var state = Self.goldfishState()
-                state.offers = Self.goldfishMorphs
+                state.availableMorphs = Self.goldfishMorphs
                 return state
             }
         }

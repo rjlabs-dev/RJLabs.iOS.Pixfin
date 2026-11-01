@@ -1,8 +1,8 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "MorphOffer.CTA.Apply": {
-      "comment": "Primary CTA on the morph sheet at the NAMING step - no creature exists yet, so confirming a colouring is what starts the tank. The running-tank variant is MorphOffer.CTA.Use.",
+    "Morph.CTA.Apply": {
+      "comment": "Primary CTA on the morph sheet at the NAMING step - no creature exists yet, so confirming a colouring is what starts the tank. The running-tank variant is Morph.CTA.Use.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -85,7 +85,7 @@
         }
       }
     },
-    "MorphOffer.CTA.KeepCanonical": {
+    "Morph.CTA.KeepCanonical": {
       "comment": "Dismiss action on the morph sheet at the naming step - keeps the species' standard colouring.",
       "extractionState": "manual",
       "localizations": {
@@ -169,7 +169,7 @@
         }
       }
     },
-    "MorphOffer.CTA.NotNow": {
+    "Morph.CTA.NotNow": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -252,8 +252,8 @@
         }
       }
     },
-    "MorphOffer.CTA.Use": {
-      "comment": "Primary CTA on a RUNNING tank - the creature already exists, so it is being recoloured rather than raised. The naming step's variant is MorphOffer.CTA.Apply.",
+    "Morph.CTA.Use": {
+      "comment": "Primary CTA on a RUNNING tank - the creature already exists, so it is being recoloured rather than raised. The naming step's variant is Morph.CTA.Apply.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -336,8 +336,8 @@
         }
       }
     },
-    "MorphOffer.Canonical.Blurb": {
-      "comment": "Blurb under the creature when the sheet is showing the species' own colouring - the way back off a morph. Sits in the slot a morph's blurb occupies; the provenance line above it is the species' scientific name, and the three bullets below are MorphOffer.Canonical.Fact1-3, so the sheet does not reflow as the strip moves.",
+    "Morph.Canonical.Blurb": {
+      "comment": "Blurb under the creature when the sheet is showing the species' own colouring - the way back off a morph. Sits in the slot a morph's blurb occupies; the provenance line above it is the species' scientific name, and the three bullets below are Morph.Canonical.Fact1-3, so the sheet does not reflow as the strip moves.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -420,7 +420,7 @@
         }
       }
     },
-    "MorphOffer.Canonical.Fact1": {
+    "Morph.Canonical.Fact1": {
       "comment": "Way-back bullet 1 of 3, shown when the sheet is on the species' own colouring. Reassurance that reverting is not a one-way door. Every morph is free, so this must not mention money - it used to say 'nothing is charged', which only made sense while a morph was a $0.99 purchase.",
       "extractionState": "manual",
       "localizations": {
@@ -504,7 +504,7 @@
         }
       }
     },
-    "MorphOffer.Canonical.Fact2": {
+    "Morph.Canonical.Fact2": {
       "comment": "Way-back bullet 2 of 3. What the species' own colouring IS - the wild animal, against the morphs, which are cultivated aquarium varieties. Replaces a line about a purchased morph staying bought, which no longer describes anything.",
       "extractionState": "manual",
       "localizations": {
@@ -588,7 +588,7 @@
         }
       }
     },
-    "MorphOffer.Canonical.Fact3": {
+    "Morph.Canonical.Fact3": {
       "comment": "Way-back bullet 3 of 3. Colours stay changeable until the tank completes, and freeze into the archived record at that point.",
       "extractionState": "manual",
       "localizations": {

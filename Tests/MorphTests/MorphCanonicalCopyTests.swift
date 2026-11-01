@@ -2,22 +2,22 @@ import Foundation
 import Models
 import Testing
 
-@testable import MorphOffer
+@testable import Morph
 
-/// The way back's own three bullets must exist in MorphOffer's catalog, one per
+/// The way back's own three bullets must exist in Morph's catalog, one per
 /// `CreatureVariant.factCount`.
 ///
 /// Same hazard `MorphDisplayNameTests` guards on the morph side, one degree
 /// worse: these keys are **assembled from an index** rather than written as
 /// literals, so nothing in the file names them and a mismatch between the loop
 /// bound and the catalog is invisible until the sheet draws
-/// "MorphOffer.Canonical.Fact4" where a sentence belongs. There is no fallback -
+/// "Morph.Canonical.Fact4" where a sentence belongs. There is no fallback -
 /// a `Text(LocalizedStringKey(...))` for a key nothing has renders the key.
 ///
 /// It counts up to `CreatureVariant.factCount` rather than to a literal three,
 /// which is what makes it a guard rather than a restatement: raising that
 /// constant fails here instead of shipping a blank-looking bullet.
-struct MorphOfferCanonicalCopyTests {
+struct MorphCanonicalCopyTests {
 
     /// Two different sentinel defaults rather than a comparison against the key
     /// itself: `localizedString(forKey:value:table:)` hands back `value` when
@@ -32,11 +32,11 @@ struct MorphOfferCanonicalCopyTests {
     @Test("the canonical entry resolves a fact for every slot a morph fills")
     func canonicalFactsResolve() {
         for index in 1...CreatureVariant.factCount {
-            let key = "MorphOffer.Canonical.Fact\(index)"
+            let key = "Morph.Canonical.Fact\(index)"
             #expect(
                 hasLocalizedString(forKey: key),
                 """
-                No "\(key)" in MorphOffer/Resources/Localizable.xcstrings. The \
+                No "\(key)" in Morph/Resources/Localizable.xcstrings. The \
                 way back draws three bullets like every other entry on the \
                 strip, so a missing one renders the raw key.
                 """
@@ -46,6 +46,6 @@ struct MorphOfferCanonicalCopyTests {
 
     @Test("the canonical blurb resolves")
     func canonicalBlurbResolves() {
-        #expect(hasLocalizedString(forKey: "MorphOffer.Canonical.Blurb"))
+        #expect(hasLocalizedString(forKey: "Morph.Canonical.Blurb"))
     }
 }
