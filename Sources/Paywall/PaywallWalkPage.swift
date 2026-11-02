@@ -454,10 +454,10 @@ struct PaywallWalkPage: View {
     // MARK: The pinned bar
 
     /// Continue, carrying the selected companion like the paywall's other primary buttons. The
-    /// small print - Terms, Privacy and a code - is on the prices page, under its button.
+    /// small print - Terms, Privacy and Restore - is on the prices page, under its button.
     private var bar: some View {
         VStack(spacing: 16) {
-            // Accent-tinted, like every primary control in the paywall presentation.
+            // The same deep-blue primary action as the plans page.
             Button {
                 store.send(.nextTapped)
             } label: {
@@ -467,7 +467,7 @@ struct PaywallWalkPage: View {
                     reduceMotion: reduceMotion
                 )
             }
-            .glassButtonStyle(tint: .accentColor)
+            .buttonStyle(PaywallPrimaryButtonStyle())
             .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
             .accessibilityIdentifier(AccessibilityID.Paywall.walkContinue)
         }

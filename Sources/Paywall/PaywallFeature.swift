@@ -1754,9 +1754,8 @@ public struct PaywallView: View {
                 // Its bar holds the back arrow over the water or photograph.
                 .sceneOverlayNavigationBarStyle()
                 .background(PaywallBackdrop())
-                // The reef scene is bright in Light mode, so declare it: the over-water
-                // glass CTA's label flips to dark in Light mode (and stays white in Dark)
-                // instead of washing out on the pale turquoise.
+                // Open Water is bright in Light mode: text over the scene flips to dark,
+                // while the primary buttons set white labels over their own deep-blue fill.
                 .sceneOverlayBackdrop(brightInLightMode: true)
                 // **No close button, and that is the whole of the "hard" in hard
                 // paywall.** A full-screen cover has no dismissal gesture either, so
@@ -2053,8 +2052,8 @@ struct PaywallPushTransition: Transition {
 }
 
 /// A link to the Terms or the Privacy Policy, pushing the shared `LegalDocumentView` on the
-/// stack in front (`State.pushLegalDocument`). Its colour is the caller's: the accent over the
-/// reef, white over the special offer's purple.
+/// stack in front (`State.pushLegalDocument`). Its colour and underline treatment are the
+/// caller's, so each footer can keep the links distinct from its own background.
 struct PaywallLegalLink: View {
 
     let store: StoreOf<PaywallFeature>
@@ -2160,10 +2159,10 @@ struct PaywallPurchaseTerms: View {
     }
 }
 
-/// The paywall's small print: Terms, Privacy and Restore, on one line where it fits and two where
-/// it does not. **Under the prices page's purchase button**, below what the tap costs, where App
-/// Store Guideline 3.1.2 and California's automatic renewal law want the links. The walk page
-/// carried it until 2026-11-02.
+/// The paywall's small print: underlined, full-contrast Terms, Privacy and Restore links,
+/// on one line where they fit and two where they do not. **Under the prices page's purchase
+/// button**, below what the tap costs, where App Store Guideline 3.1.2 and California's
+/// automatic renewal law want the links. The walk page carried it until 2026-11-02.
 struct PaywallSmallPrint: View {
 
     let store: StoreOf<PaywallFeature>
@@ -2191,25 +2190,23 @@ struct PaywallSmallPrint: View {
                 restoreLink
             }
         }
-        .paywallFont(.footnote)
+        .paywallFont(.footnote, weight: .medium)
+        .sceneOverlayForegroundStyle()
         .lineLimit(1)
     }
 
     /// The catalog's, so each language gets its own mark: Japanese writes its own middle dot.
     private var separator: some View {
         Text("Paywall.Footer.Separator", bundle: .module)
-            .sceneOverlayForegroundStyle(secondary: true)
             .accessibilityHidden(true)
     }
 
     private var termsLink: some View {
-        PaywallLegalLink(store: store, document: .terms, accessibilityIdentifier: AccessibilityID.Paywall.terms)
-            .foregroundStyle(.tint)
+        PaywallLegalLink(store: store, document: .terms, accessibilityIdentifier: AccessibilityID.Paywall.terms, underlined: true)
     }
 
     private var privacyLink: some View {
-        PaywallLegalLink(store: store, document: .privacy, accessibilityIdentifier: AccessibilityID.Paywall.privacy)
-            .foregroundStyle(.tint)
+        PaywallLegalLink(store: store, document: .privacy, accessibilityIdentifier: AccessibilityID.Paywall.privacy, underlined: true)
     }
 
     private var restoreLink: some View {
@@ -2217,9 +2214,9 @@ struct PaywallSmallPrint: View {
             store.send(.restoreTapped)
         } label: {
             Text("Paywall.Plans.Restore", bundle: .module)
+                .underline()
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.tint)
         .disabled(store.isLoading || store.isRestoring)
         .accessibilityIdentifier(AccessibilityID.Paywall.restore)
     }
@@ -2320,14 +2317,7 @@ private struct PaywallGuidedValuePage: View {
 
             Spacer()
 
-            // Accent-tinted, like the purchase CTA the flow ends on. The
-            // boundary for the tint is the **screen**, not the button's role:
-            // everything inside the paywall presentation takes it, and the rest
-            // of the app's over-water CTAs stay clear. Untinted, this was the
-            // same washed-out capsule the purchase button was - clear glass takes
-            // its colour from the reef behind it - and a flow whose pages
-            // disagreed about what a primary button looks like is worse than
-            // either answer.
+            // The same deep-blue primary action as the walk and plans pages.
             Button {
                 store.send(.nextTapped)
             } label: {
@@ -2340,7 +2330,7 @@ private struct PaywallGuidedValuePage: View {
                     reduceMotion: reduceMotion
                 )
             }
-            .glassButtonStyle(tint: .accentColor)
+            .buttonStyle(PaywallPrimaryButtonStyle())
             // The chosen creature in words, for VoiceOver, as on the purchase
             // button. Empty, and so silent, when nothing was chosen.
             .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
@@ -2354,56 +2344,50 @@ private struct PaywallGuidedValuePage: View {
 
 // MARK: - Subviews
 
-/// Soft depth wash behind the whole paywall. The paywall is the one screen
-/// deliberately *not* over the live water scene, so this is a lightweight bespoke
-/// backdrop: an opaque system-background floor with the reef's water over it, richest
-/// at the top and eased under the words below. It stays light enough that the dark/white
-/// text reads unchanged in both appearances, and it gives the glass cards some color to
-/// refract, so they read as glass rather than flat panels over plain white. Applied at
-/// the `PaywallView` level, behind every page, so it stays put while the pages push.
+/// Calm Open Water behind the whole paywall: pale aqua-blue in Light mode, deep navy in
+/// Dark, and a soft bubble field concentrated near the edges. The center stays quiet for
+/// the walk page's content and the plan cards. No fish silhouettes, light rays or depth
+/// blobs. Applied at the `PaywallView` level, behind every page, so the same scene stays
+/// put while the pages push.
 /// Marked `internal` rather than `private` so the guided flow's snapshot suite
 /// can compose it behind `PaywallGuidedContent` the way `PaywallView` does.
 struct PaywallBackdrop: View {
 
-    // Respect Reduce Motion: TankBackgroundView freezes its bubble drift + parallax
-    // when this is set. View-only animation input, so read it here directly.
+    // Use the shared particle renderer's Reduce Motion behavior.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The Tropical Reef Swim journey scene (turquoise gradient + rising bubble
-    /// particles), resolved once from the bundled catalog - pure in-app data, the
-    /// same way the walk page's collection row resolves its showcase species.
-    private static let reefSwim = BundledJourneyRepository().defaultJourney(for: .tropicalReef)
-
     var body: some View {
+        let scene = AmbientScene.openWater
         ZStack {
-            // Opaque floor - nothing behind the sheet ever bleeds through, so the
-            // plans and the small print stay fully legible.
-            Rectangle().fill(.background)
+            // The scene's appearance-aware stops are opaque, so the page beneath the
+            // paywall cannot show through. Keep the same water colors as the Gallery.
+            TankWaterGradient(palette: scene.palette)
 
-            // The live reef-swim scene (turquoise gradient + swimming bubbles),
-            // full-screen behind the sheet. The mask holds its alpha below 1
-            // everywhere - richest at the top, eased (but still present) under the
-            // words - so the bright turquoise never overwhelms the text: the glass
-            // cards frost the scene beneath them, and the bare headline and the
-            // small print stay legible over the knocked-back wash.
-            // progress 0.6 picks the keyframe (the hue) the new-tank pickers
-            // render at; the particles are the standard at any progress. Tune the
-            // stops to taste (raise all three toward 1 for a fully uniform, more
-            // immersive fill).
-            TankBackgroundView(journey: Self.reefSwim, progress: 0.6, reduceMotion: reduceMotion)
-                .mask(
+            // Draw particles separately so only the bubbles fade toward the center,
+            // keeping the water gradient continuous. Explicitly omit Open Water's rays.
+            TankBackgroundView(
+                palette: [.clear],
+                particle: scene.particle,
+                lightRays: nil,
+                reduceMotion: reduceMotion,
+                showsDepthLayer: false,
+                particleOpacity: 0.45
+            )
+                .mask {
                     LinearGradient(
                         stops: [
-                            .init(color: .white.opacity(0.72), location: 0.0),
-                            .init(color: .white.opacity(0.45), location: 0.30),
-                            .init(color: .white.opacity(0.32), location: 1.0),
+                            .init(color: .white, location: 0),
+                            .init(color: .white.opacity(0.12), location: 0.25),
+                            .init(color: .white.opacity(0.12), location: 0.75),
+                            .init(color: .white, location: 1),
                         ],
-                        startPoint: .top,
-                        endPoint: .bottom
+                        startPoint: .leading,
+                        endPoint: .trailing
                     )
-                )
+                }
         }
         .ignoresSafeArea()
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }

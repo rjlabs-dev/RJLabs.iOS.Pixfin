@@ -167,7 +167,7 @@ struct PaywallPlansPage: View {
 
     /// "Cancel anytime" and the purchase button, on the page's floor, the button clear of the
     /// home indicator; under it what the tap costs - "7 days free, then $44.99 a year. Cancel
-    /// anytime." - and under that the small print, Terms · Privacy · Redeem a code.
+    /// anytime." - and under that the small print, Terms · Privacy · Restore.
     ///
     /// **The terms are where Brainrot has nothing**, and that is the one place this page parts
     /// from it: App Store Guideline 3.1.2 and California's automatic renewal law both want what a
@@ -301,8 +301,8 @@ struct PaywallPlansPage: View {
     private var renewalTerms: some View {
         if let terms = store.renewalTerms {
             terms.text
-                .paywallFont(.footnote)
-                .sceneOverlayForegroundStyle(secondary: true)
+                .paywallFont(.footnote, weight: .medium)
+                .sceneOverlayForegroundStyle()
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(AccessibilityID.Paywall.renewalTerms)
@@ -336,7 +336,7 @@ struct PaywallPlansPage: View {
             )
             .paywallButtonLabel()
         }
-        .glassButtonStyle(tint: .accentColor)
+        .buttonStyle(PaywallPrimaryButtonStyle())
         .disabled(store.isLoading || store.isRestoring)
         // The creature the button carries, in words, for VoiceOver: the sprite is decorative.
         // Empty, and so silent, when nothing was chosen.
