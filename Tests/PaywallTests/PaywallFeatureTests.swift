@@ -1723,8 +1723,7 @@ extension PaywallFeatureTests {
         ])
     }
 
-    /// The back arrow returns to the page before - only the walk page after the carousel has
-    /// one - and the arrival it causes says it came from ahead: a return to a page already
+    /// The back arrow returns to the page before - every page but the first has one - and the arrival it causes says it came from ahead: a return to a page already
     /// counted is not a new stage of the funnel, and a drop-off curve reads the forward arrivals.
     /// The tap itself is untracked, as Continue is.
     @Test("back returns to the page before, and the arrival says which way the reader went")
@@ -1766,33 +1765,42 @@ extension PaywallFeatureTests {
         #expect(await recorder.commands == [arrival("value", "back"), arrival("walk", "forward")])
     }
 
-    /// The prices end the flow as Brainrot's do: a reader who has seen the plans goes forward or
-    /// nowhere. A back tap that got through anyway
-    /// changes nothing and reports nothing.
-    @Test("the prices have no way back")
-    func pricesHaveNoWayBack() async {
+    /// The prices go back to the walk page, and the arrival says it came from ahead.
+    @Test("the prices go back to the walk page")
+    func pricesGoBackToTheWalkPage() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = Self.guided(entryPoint: .newTankGate)
+        var initial = Self.guided(entryPoint: .launchGate)
         initial.step = .plans
-        #expect(initial.previousGuidedStep == nil)
+        #expect(initial.previousGuidedStep == .walk)
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.backTapped)
+        await store.send(.backTapped) {
+            $0.moveDirection = .back
+            $0.step = .walk
+        }
+        await store.send(.stepAppeared(.walk))
 
         await store.finish()
-        #expect(store.state.step == .plans)
-        #expect(await recorder.commands == [])
+        #expect(await recorder.commands == [
+            .track(.init(id: .paywallStepViewed, properties: [
+                .step:         .string("walk"),
+                .direction:    .string("back"),
+                .entryPoint:   .string("launch_gate"),
+                .presentation: .string("guided"),
+            ])),
+        ])
     }
 
     /// Whichever page a flow opens on has nothing behind it - the walk page on the launch gate
-    /// and on the tour's paywall, the carousel on the new-tank gate - and neither do the prices,
-    /// by product call. Only the walk page after the carousel has a way back.
-    @Test("the first page and the prices have no page before them")
+    /// and on the tour's paywall, the carousel on the new-tank gate. Every later page has the
+    /// page before it, the prices included.
+    @Test("the first page has no page before it, and every later page has one")
     func firstPageHasNothingBehindIt() throws {
         let gate = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
         #expect(gate.step == .walk)
@@ -1804,7 +1812,7 @@ extension PaywallFeatureTests {
         newTank.step = .walk
         #expect(newTank.previousGuidedStep == .value)
         newTank.step = .plans
-        #expect(newTank.previousGuidedStep == nil)
+        #expect(newTank.previousGuidedStep == .walk)
 
         let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
         var tour = PaywallFeature.State(
@@ -1815,7 +1823,7 @@ extension PaywallFeatureTests {
         #expect(tour.step == .walk)
         #expect(tour.previousGuidedStep == nil)
         tour.step = .plans
-        #expect(tour.previousGuidedStep == nil)
+        #expect(tour.previousGuidedStep == .walk)
     }
 }
 

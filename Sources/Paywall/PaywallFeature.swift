@@ -266,7 +266,7 @@ public struct PaywallFeature {
     /// Raw values are the analytics `step` property. A presentation shows the ones in
     /// `State.guidedSteps`, which draws the carousel on the new-tank gate alone. The walk page
     /// is on every guided presentation: the first page, and the second on the new-tank gate,
-    /// after the carousel. The prices are always last, and there is no way back from them.
+    /// after the carousel. The prices are always last, with a way back to the walk page.
     ///
     /// **`value` stays the carousel's, and the walk page has a name of its own.** The walk
     /// page is the value pitch Brainrot opens its paywall on, so `value` would have been the
@@ -543,17 +543,11 @@ public struct PaywallFeature {
         }
 
         /// The page before the current one on this presentation, which the back arrow
-        /// returns to, or `nil` where the bar draws no arrow: on the first page, where there
-        /// is nothing behind it and the gate has no way out but a purchase, and on the
-        /// prices, by product call. The prices end the flow as Brainrot's do: a reader who has
-        /// seen the plans goes forward or nowhere.
-        ///
-        /// A consequence worth knowing: on the new-tank gate, the creature chosen on the
-        /// carousel is fixed once the prices are up, so the walk page's arrow is the last way
-        /// back to change it.
+        /// returns to, or `nil` on the first page, where there is nothing behind it and the
+        /// gate has no way out but a purchase. The prices have one too, back to the walk page:
+        /// they ended the flow as Brainrot's do, with no way back, until 2026-11-02.
         var previousGuidedStep: GuidedStep? {
-            guard step != .plans,
-                  let index = guidedSteps.firstIndex(of: step),
+            guard let index = guidedSteps.firstIndex(of: step),
                   index > guidedSteps.startIndex
             else { return nil }
             return guidedSteps[guidedSteps.index(before: index)]
@@ -1854,8 +1848,8 @@ enum PaywallShowcase {
 /// on by the button that says what the next page is for, as they did through the whole tour
 /// before it, and the page ends where its button is instead of above a row of dots it had to
 /// leave room for. A page arrives with a horizontal push, a cross-fade under Reduce Motion
-/// (`PaywallPushTransition`). The walk page carries a back arrow in the navigation bar when the
-/// carousel came before it; the prices carry Restore there instead, and no way back. VoiceOver's
+/// (`PaywallPushTransition`). Every page but the first carries a back arrow in the navigation
+/// bar, and the prices carry Restore at its other end. VoiceOver's
 /// focus moves to each page's title as it arrives.
 struct PaywallGuidedContent: View {
 
@@ -1937,7 +1931,7 @@ struct PaywallGuidedContent: View {
             // where the system's own sits on the Terms and Privacy screens pushed from the
             // prices. It stays put while the pages move under it. **Only where there is a page
             // behind** (`State.previousGuidedStep`): never on the first page, where the gate has
-            // no way out but a purchase, a restore or a redeemed code, and never on the prices.
+            // no way out but a purchase, a restore or a redeemed code.
             //
             // A plain button, which the bar puts in its own glass.
             if store.previousGuidedStep != nil {
@@ -1957,9 +1951,9 @@ struct PaywallGuidedContent: View {
             // **Restore at the bar's trailing end, on the prices**, over the photograph.
             // For a returning subscriber it is the way out, so it sits in the bar rather than in
             // the small print. It stood at the leading end, Brainrot's top-left, until a product
-            // call moved it across; the leading end stays empty, with no way back from here.
+            // call moved it across; the leading end holds the back arrow.
             //
-            // **On an iPhone Duo it takes the bar's empty leading end** (`restorePlacement`):
+            // **On an iPhone Duo it takes the bar's leading end, after the arrow** (`restorePlacement`):
             // there the trailing items sit beside the status cluster in the screen's top-right
             // corner, and Restore read as part of it - and under it, the stacked cluster of a
             // folded Duo or one on its side ran into it.

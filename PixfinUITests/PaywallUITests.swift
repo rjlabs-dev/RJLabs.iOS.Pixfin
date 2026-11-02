@@ -244,17 +244,23 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    /// Restore stands at the navigation bar's trailing end: a reader who has seen the plans goes
-    /// forward or nowhere, and a returning subscriber finds the way out at once.
-    func testThePricesHaveRestoreAndNoBackArrow() {
+    /// Restore stands at the navigation bar's trailing end, where a returning subscriber finds
+    /// the way out at once, and the back arrow at its leading end returns to the walk page.
+    func testThePricesHaveRestoreAndABackArrow() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
             let restore = app.buttons[AccessibilityID.Paywall.restore]
             XCTAssertTrue(restore.isHittable, "Restore should be in the navigation bar")
             XCTAssertGreaterThan(restore.frame.midX, app.windows.firstMatch.frame.midX,
                                  "Restore stands at the bar's trailing end")
-            XCTAssertFalse(app.buttons[AccessibilityID.Paywall.back].exists,
-                           "There is no way back from the prices")
+            let back = app.buttons[AccessibilityID.Paywall.back]
+            XCTAssertTrue(waitUntilHittable(back), "The prices should have a way back")
+            XCTAssertLessThan(back.frame.midX, app.windows.firstMatch.frame.midX,
+                              "The back arrow stands at the bar's leading end")
+            back.tap()
+            XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
+                          "Back should return to the walk page")
+            XCTAssertTrue(back.waitForNonExistence(timeout: 5), "The first page has nothing behind it")
         }
     }
 

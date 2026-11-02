@@ -11,8 +11,8 @@ import SwiftUI
 /// purchase button on the page's floor, clear of the home indicator, with what the tap costs
 /// under it and Terms, Privacy and a code under that (`PaywallSmallPrint`). Restore is at the
 /// navigation bar's
-/// trailing end, over the photograph, and there is no way back from here
-/// (`State.previousGuidedStep`).
+/// trailing end, over the photograph, and the back arrow at its leading end returns to the walk
+/// page (`State.previousGuidedStep`).
 ///
 /// **It fits on the screen without scrolling, down to an iPhone SE**, because the photograph is
 /// the part that gives way (`PaywallPlansLayout`): the headline and the plans hang under it, the

@@ -110,23 +110,24 @@ final class TankCompletionUITests: PixfinUITestCase {
         let walkContinue = app.buttons[AccessibilityID.Paywall.walkContinue]
         XCTAssertTrue(waitUntilHittable(walkContinue), "The walk page should follow the carousel")
 
-        // The walk page after the carousel is the paywall's one page with a way back.
+        // The walk page after the carousel has a way back to it.
         let back = app.buttons[AccessibilityID.Paywall.back]
         XCTAssertTrue(waitUntilHittable(back), "The walk page should have a way back to the carousel")
         back.tap()
         XCTAssertTrue(waitUntilHittable(carouselContinue), "The back arrow should return to the carousel")
         XCTAssertTrue(back.waitForNonExistence(timeout: 5), "Back on the first page, the arrow goes")
 
-        // The prices have none: a reader who has seen the plans goes forward or nowhere, and
-        // Restore stands at the bar's trailing end.
+        // The prices go back to the walk page, and Restore stands at the bar's trailing end.
         carouselContinue.tap()
         XCTAssertTrue(waitUntilHittable(walkContinue))
         walkContinue.tap()
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
                       "The walk page should lead to the prices")
-        XCTAssertFalse(back.exists, "There is no way back from the prices")
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.restore].isHittable,
                       "Restore should be in the navigation bar")
+        XCTAssertTrue(waitUntilHittable(back), "The prices should have a way back")
+        back.tap()
+        XCTAssertTrue(waitUntilHittable(walkContinue), "The back arrow should return to the walk page")
     }
 
     /// Returning from another tab must leave the completed tank's CTA wired to
