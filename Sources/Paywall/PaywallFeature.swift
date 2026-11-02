@@ -483,14 +483,9 @@ public struct PaywallFeature {
             chosenJourneyID ?? drawnCompanion.flatMap { CreatureCarouselRoster.journeyID(of: $0.id) }
         }
 
-        /// The yearly plan's price a month - "$3.75" for $44.99 - drawn as the yearly card's
-        /// big figure, or `nil` until the yearly product lands.
-        ///
-        /// **The big figure, with the billed amount under the plan's name, by product call.**
-        /// The plan cards copy Brainrot's, which were A/B tested at length: a big price per
-        /// period beside "12mo • $44.99". Apple's guidance asks for the billed amount to be the
-        /// most prominent price, so this is the one thing on the page App Review could flag;
-        /// if it does, the fix is swapping the two figures' sizes, not the layout.
+        /// The yearly plan's price a month - "$3.75" for $44.99 - drawn in the line under the
+        /// yearly card's name, or `nil` until the yearly product lands. The card's big figure
+        /// is the billed price, which is what Apple asks to be the most prominent.
         ///
         /// **Derived from the fetched product, never written down.** Prices differ by
         /// storefront, so a literal would be wrong in most of the world. It divides StoreKit's
@@ -501,6 +496,26 @@ public struct PaywallFeature {
         /// `US$59,88` beside StoreKit's own `$29.99`.
         var yearlyPerMonthPrice: String? {
             productInfos[.yearly].map(PaywallFeature.monthlyEquivalent(of:))
+        }
+
+        /// How much the yearly plan saves against twelve months of the monthly plan, as a whole
+        /// percentage rounded down - 62 at $44.99 against $9.99 - for the yearly card's badge.
+        /// Rounded down so the badge never claims more than the prices give. `nil` until both
+        /// plans are priced, and when the yearly plan saves nothing in a storefront.
+        var yearlySavingPercent: Int? {
+            guard let yearly = productInfos[.yearly], let monthly = productInfos[.monthly],
+                  monthly.price > 0 else { return nil }
+            var saving = (1 - yearly.price / (monthly.price * 12)) * 100
+            var whole = Decimal()
+            NSDecimalRound(&whole, &saving, 0, .down)
+            let percent = NSDecimalNumber(decimal: whole).intValue
+            return percent > 0 ? percent : nil
+        }
+
+        /// Whether this Apple ID can still start the yearly plan's free week. `false` until
+        /// StoreKit has answered, so nothing promises a trial it has not confirmed.
+        var isYearlyTrialAvailable: Bool {
+            productInfos[.yearly]?.isTrialAvailable ?? false
         }
 
         /// The plan the purchase in flight buys: the special offer's discounted yearly plan

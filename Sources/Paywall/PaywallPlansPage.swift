@@ -29,13 +29,10 @@ import SwiftUI
 /// plan cards, "Cancel anytime" and the button, with the gaps between them, up to half as large
 /// again.
 ///
-/// **The plan cards are Brainrot's, copied on purpose**, since those were A/B tested at length:
-/// "Most popular" across the top of the preselected yearly card, the plan's name over
-/// "12mo • $44.99", and a big price a month - "$3.75/month" beside the monthly card's
-/// "$9.99/month" - with the selected card in the accent and the other in grey. See
-/// `State.yearlyPerMonthPrice` for the one App Review risk that carries. A cancel at Apple's
-/// sheet opens the special offer over the whole page (`PaywallSpecialOfferScreen`) rather than
-/// changing anything on it.
+/// **The plan cards are radio rows** (`PaywallPlanCard`): a radio, the plan's name over a line
+/// on what it costs, and the billed price over its period, with an orange badge on the
+/// preselected yearly card's top edge. A cancel at Apple's sheet opens the special offer over
+/// the whole page (`PaywallSpecialOfferScreen`) rather than changing anything on it.
 struct PaywallPlansPage: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
@@ -217,28 +214,20 @@ struct PaywallPlansPage: View {
     // MARK: The plans
 
     private func plans(pageScale: CGFloat) -> some View {
-        VStack(spacing: 10 * pageScale) {
+        VStack(spacing: 12 * pageScale) {
             ForEach(PaywallFeature.offeredPlans, id: \.self) { plan in
                 PaywallPlanCard(
                     plan: plan,
-                    perMonth: bigFigure(for: plan),
-                    billedYearly: plan == .yearly ? store.productInfos[.yearly]?.displayPrice : nil,
+                    price: store.productInfos[plan]?.displayPrice,
+                    perMonth: plan == .yearly ? store.yearlyPerMonthPrice : nil,
+                    isTrialAvailable: plan == .yearly && store.isYearlyTrialAvailable,
+                    savingPercent: plan == .yearly ? store.yearlySavingPercent : nil,
                     isSelected: store.selectedPlan == plan,
                     onTap: { store.send(.planSelected(plan)) }
                 )
             }
 
             priceLoadRetry
-        }
-    }
-
-    /// Each card's big figure: the yearly plan's price over twelve months, and the monthly plan's
-    /// own price. `nil` until StoreKit has answered, which draws the skeleton.
-    private func bigFigure(for plan: SubscriptionPlan) -> String? {
-        switch plan {
-        case .yearly:                     store.yearlyPerMonthPrice
-        case .monthly:                    store.productInfos[.monthly]?.displayPrice
-        case .lifetime, .yearlyDiscount:  nil
         }
     }
 
@@ -485,225 +474,218 @@ private struct PaywallPlansColumn: ViewModifier {
 
 // MARK: - A plan card
 
-/// One plan, as Brainrot draws it: the plan's name over what it bills, a big price a month, and a
-/// check. The preselected yearly card carries "Most popular" across its top.
+/// One plan as a radio row: a radio, the plan's name over a line on what it costs, and the
+/// billed price over its period - "$44.99" over "per year". The preselected yearly card carries
+/// an orange badge on its top edge, "7 days free · Save 62%".
 ///
-/// **The selected card in the accent and the other in grey**, border and words alike, as
-/// Brainrot's: the eye goes to the plan already picked. The banner keeps the accent either way,
-/// since it says what the plan is, not which one is picked.
+/// **The billed price is the big figure**, the amount Apple asks to be the most prominent; the
+/// yearly plan's price a month rides the line under its name.
 ///
-/// **Two columns of equal width before the check**, so the two cards' prices start at the same
-/// place and read as a comparison.
+/// **A solid card with a thicker bottom edge**, the border's own colour, so the card reads as
+/// something to press: the selected one in the accent over a pale accent fill, the other in grey
+/// over the page's background. Solid rather than glass, since the radio and the words want a
+/// steady ground over the park photograph's water.
 ///
 /// **Every size is the page's scale times its own** (`paywallPageScale`), its type included: 1 on
 /// a phone, and up to half as large again on an iPad.
 struct PaywallPlanCard: View {
 
     let plan: SubscriptionPlan
-    /// The card's big figure, a month of the plan - "$3.75" on the yearly card - or `nil` while
-    /// StoreKit has not answered, which draws a skeleton.
+    /// The plan's billed price - "$44.99", "$9.99" - or `nil` while StoreKit has not answered,
+    /// which draws a skeleton.
+    let price: String?
+    /// The yearly plan's price a month, for the line under its name; `nil` on the monthly card.
     let perMonth: String?
-    /// The yearly card's billed price, under its name - "12mo • $44.99" - or `nil`.
-    let billedYearly: String?
+    /// Whether the yearly plan's free week can be started, which the badge and the line under
+    /// the name say.
+    let isTrialAvailable: Bool
+    /// The yearly plan's saving against twelve months of the monthly plan, for the badge.
+    let savingPercent: Int?
     let isSelected: Bool
     let onTap: () -> Void
 
     @Environment(\.paywallPageScale) private var pageScale
 
     /// The card's corner at the page's phone size.
-    static let cornerRadius: CGFloat = 18
+    static let cornerRadius: CGFloat = 20
     /// Width-representative filler for the redacted skeleton - only its width shows.
     static let skeletonPrice = "$00.00"
+    /// How much deeper the card's bottom edge is than its border.
+    static let lipDepth: CGFloat = 5
+    /// How far the badge reaches down over the card's top edge.
+    static let badgeOverlap: CGFloat = 12
 
     var body: some View {
-        Button(action: onTap) {
-            VStack(spacing: 0) {
-                // Holds the banner's room inside the card, so the row sits under it - the
-                // banner itself is drawn over the button, below.
-                if showsBanner {
-                    banner
-                        .hidden()
-                        .accessibilityHidden(true)
-                }
-
-                HStack(spacing: 12 * pageScale) {
-                    nameColumn
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                    price
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                    check
-                }
-                .padding(.horizontal, 16 * pageScale)
-                .padding(.vertical, 14 * pageScale)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // The selected card takes an accent wash under the glass, where a selection tint
-            // belongs; the border below is the cue that survives the opaque fallback.
-            .background {
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(Color.accentColor.opacity(isSelected ? 0.1 : 0))
-            }
-            .glassSurface(in: RoundedRectangle(cornerRadius: radius, style: .continuous), interactive: true)
-            .overlay {
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(isSelected ? Color.accentColor : Color.secondary.opacity(0.45), lineWidth: 2 * pageScale)
-            }
-            // Full-card hit region: a glass fill is not hit-testable across the empty part of
-            // the card, so a tap off the text would otherwise miss.
-            .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        // On the button itself, before the banner's overlay: an identifier on the two together
-        // would be handed down and replace the banner's.
-        .accessibilityIdentifier(AccessibilityID.Paywall.plan(plan))
-        // Selection as a trait ("…, selected") rather than the decorative check glyph.
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        // **Over the button rather than inside it**, so the banner is an element of its own that
-        // a test can find by its id. Taps fall through to the button, so the whole card still
-        // selects the plan.
-        .overlay(alignment: .top) {
-            if showsBanner {
-                banner
+        VStack(alignment: .leading, spacing: 0) {
+            if showsBadge {
+                badge
+                    .padding(.leading, 18 * pageScale)
+                    .padding(.bottom, -Self.badgeOverlap * pageScale)
+                    // Over the card's top edge; taps on it fall through to the card.
+                    .zIndex(1)
                     .allowsHitTesting(false)
                     .accessibilityIdentifier(AccessibilityID.Paywall.plansBanner)
-                    // Read before the card it heads.
-                    .accessibilitySortPriority(1)
             }
+
+            card
         }
     }
 
-    private var showsBanner: Bool { plan == .yearly }
+    private var card: some View {
+        Button(action: onTap) {
+            HStack(spacing: 14 * pageScale) {
+                radio
 
-    /// The card's corner at the page's scale.
-    private var radius: CGFloat { Self.cornerRadius * pageScale }
+                VStack(alignment: .leading, spacing: 3 * pageScale) {
+                    title
+                    subtitle
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-    /// The words' colour: the ink while picked, grey while not.
-    private var ink: HierarchicalShapeStyle { isSelected ? .primary : .secondary }
+                priceColumn
+            }
+            .padding(.horizontal, 18 * pageScale)
+            // The badge's overlap is added on top, so the row sits under it, not behind it.
+            .padding(.top, (16 + (showsBadge ? Self.badgeOverlap : 0)) * pageScale)
+            .padding(.bottom, 16 * pageScale)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                shape.fill(Color(uiColor: .systemBackground))
+                if isSelected {
+                    shape.fill(Color.accentColor.opacity(0.08))
+                }
+            }
+            .overlay {
+                shape.strokeBorder(edge, lineWidth: 2.5 * pageScale)
+            }
+            // The thicker bottom edge: the border's colour, showing under the card.
+            .background {
+                shape.fill(edge).offset(y: Self.lipDepth * pageScale)
+            }
+            .padding(.bottom, Self.lipDepth * pageScale)
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(AccessibilityID.Paywall.plan(plan))
+        // Selection as a trait ("…, selected") rather than the decorative radio.
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
 
-    /// "MOST POPULAR", uppercased by the view so VoiceOver reads the words rather than letters.
-    private var banner: some View {
-        Text("Paywall.Plan.Yearly.Popular", bundle: .module)
-            .paywallFont(.footnote, weight: .bold)
+    private var showsBadge: Bool { plan == .yearly }
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: Self.cornerRadius * pageScale, style: .continuous)
+    }
+
+    private var edge: Color {
+        isSelected ? .accentColor : Color(uiColor: .systemGray4)
+    }
+
+    // MARK: Badge
+
+    /// "7 days free · Save 62%", uppercased by the view so VoiceOver reads the words rather than
+    /// letters. The trial or the saving alone where only one is known, and "Most popular" before
+    /// StoreKit has answered, so the badge holds its place.
+    private var badge: some View {
+        badgeText
+            .paywallFont(.footnote, weight: .heavy)
             .textCase(.uppercase)
-            .kerning(0.6 * pageScale)
+            .kerning(1 * pageScale)
             .foregroundStyle(.white)
             .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .minimumScaleFactor(0.7)
             .padding(.vertical, 6 * pageScale)
-            .padding(.horizontal, 16 * pageScale)
-            .frame(maxWidth: .infinity)
-            .background {
-                UnevenRoundedRectangle(
-                    topLeadingRadius: radius,
-                    topTrailingRadius: radius,
-                    style: .continuous
-                )
-                .fill(Color.accentColor)
-            }
+            .padding(.horizontal, 14 * pageScale)
+            .background(Capsule().fill(Color.orange))
     }
 
-    /// The plan's name, over what it bills on the yearly card.
-    ///
-    /// **Both cards' rows are as tall as the yearly card's**, as Brainrot's are: the monthly card,
-    /// which bills nothing under its name, would otherwise be a line shorter. So every card holds
-    /// a hidden copy of the yearly card's two lines and draws its own in their height, the
-    /// monthly card's name centred in it. A copy rather than a fixed height, so the two rows
-    /// match in every language and at every text size.
-    private var nameColumn: some View {
-        ZStack(alignment: .leading) {
-            VStack(alignment: .leading, spacing: 2 * pageScale) {
-                title
-                Text("Paywall.Plan.Yearly.Billed \(Self.skeletonPrice)", bundle: .module)
-                    .paywallFont(.subheadline, weight: .light)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .hidden()
-            .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 2 * pageScale) {
-                title
-                billedLine
-            }
+    private var badgeText: Text {
+        switch (isTrialAvailable, savingPercent) {
+        case let (true, saving?):  Text("Paywall.Plan.Yearly.Badge.TrialSave \(saving)", bundle: .module)
+        case let (false, saving?): Text("Paywall.Plan.Yearly.Badge.Save \(saving)", bundle: .module)
+        case (true, nil):          Text("Paywall.Plan.Yearly.Badge.Trial", bundle: .module)
+        case (false, nil):         Text("Paywall.Plan.Yearly.Popular", bundle: .module)
         }
     }
 
-    /// On one line, shrinking a little before it would wrap: a name that wrapped in one language
-    /// would make that card taller than the other, and take the height from the photograph.
+    // MARK: Row
+
+    /// A filled ring in the accent while picked, an empty grey ring while not. Decorative - the
+    /// selection is a trait on the card.
+    private var radio: some View {
+        let size = 28 * pageScale
+        return ZStack {
+            Circle()
+                .strokeBorder(isSelected ? Color.accentColor : Color(uiColor: .systemGray4), lineWidth: 3 * pageScale)
+            if isSelected {
+                Circle()
+                    .fill(Color.accentColor)
+                    .padding(7 * pageScale)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+
+    /// "Yearly", "Monthly": one word, where the special offer's card keeps "Yearly Plan". On one
+    /// line, shrinking a little before it would wrap, so the two cards stay one height.
     private var title: some View {
-        Text(titleKey, bundle: .module)
-            .paywallFont(.headline, weight: .bold)
-            .foregroundStyle(ink)
+        Text(plan == .monthly ? "Paywall.Plan.Monthly.Name" : "Paywall.Plan.Yearly.Name", bundle: .module)
+            .paywallFont(.title3, weight: .bold)
+            .foregroundStyle(.primary)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
     }
 
-    private var titleKey: LocalizedStringKey {
-        plan == .monthly ? "Paywall.Plan.Monthly.Title" : "Paywall.Plan.Yearly.Title"
-    }
-
-    /// "12mo • $44.99" under the yearly plan's name, light and grey as Brainrot sets it. One line,
-    /// like the name: languages that spell the months out shrink it a little on a small phone.
-    @ViewBuilder
-    private var billedLine: some View {
-        if plan == .yearly {
-            if let billedYearly {
-                Text("Paywall.Plan.Yearly.Billed \(billedYearly)", bundle: .module)
-                    .paywallFont(.subheadline, weight: .light)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .accessibilityLabel(Text("Paywall.Plan.Yearly.Billed.Accessibility \(billedYearly)", bundle: .module))
+    /// "7 days free, then $3.75/mo" on the yearly card, "No free trial" on the monthly one.
+    private var subtitle: some View {
+        Group {
+            if plan == .monthly {
+                Text("Paywall.Plan.Monthly.Subtitle", bundle: .module)
+            } else if let perMonth {
+                if isTrialAvailable {
+                    Text("Paywall.Plan.Yearly.Subtitle.Trial \(perMonth)", bundle: .module)
+                        .accessibilityLabel(Text("Paywall.Plan.Yearly.Subtitle.Trial.Accessibility \(perMonth)", bundle: .module))
+                } else {
+                    Text("Paywall.Plan.Yearly.Subtitle \(perMonth)", bundle: .module)
+                        .accessibilityLabel(Text("Paywall.Plan.Yearly.Subtitle.Accessibility \(perMonth)", bundle: .module))
+                }
             } else {
-                Text("Paywall.Plan.Yearly.Billed \(Self.skeletonPrice)", bundle: .module)
-                    .paywallFont(.subheadline, weight: .light)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                Text("Paywall.Plan.Yearly.Subtitle \(Self.skeletonPrice)", bundle: .module)
                     .redacted(reason: .placeholder)
                     .accessibilityLabel(Text("Paywall.Price.Loading", bundle: .module))
             }
         }
+        .paywallFont(.subheadline)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
     }
 
-    /// "$3.75/month": never wrapped or truncated - it shrinks a little instead, in a long
+    /// "$44.99" over "per year": never wrapped - the price shrinks a little instead, in a long
     /// currency on the narrowest phone.
-    @ViewBuilder
-    private var price: some View {
-        if let perMonth {
-            Text("Paywall.Plan.PerMonth \(perMonth)", bundle: .module)
-                .paywallFont(.headline, weight: .bold)
-                .foregroundStyle(ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .accessibilityLabel(Text("Paywall.Plan.PerMonth.Accessibility \(perMonth)", bundle: .module))
-        } else {
-            Text("Paywall.Plan.PerMonth \(Self.skeletonPrice)", bundle: .module)
-                .paywallFont(.headline, weight: .bold)
-                .foregroundStyle(ink)
-                .lineLimit(1)
-                .redacted(reason: .placeholder)
-                .accessibilityLabel(Text("Paywall.Price.Loading", bundle: .module))
-        }
-    }
+    private var priceColumn: some View {
+        VStack(alignment: .trailing, spacing: 1 * pageScale) {
+            Group {
+                if let price {
+                    Text(verbatim: price)
+                } else {
+                    Text(verbatim: Self.skeletonPrice)
+                        .redacted(reason: .placeholder)
+                        .accessibilityLabel(Text("Paywall.Price.Loading", bundle: .module))
+                }
+            }
+            .paywallFont(.title2, weight: .heavy)
+            .foregroundStyle(.primary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
 
-    /// Brainrot's check: a white tick on the accent while picked, an empty ring while not.
-    /// Decorative - the selection is a trait on the card.
-    @ViewBuilder
-    private var check: some View {
-        if isSelected {
-            Image(systemName: "checkmark.circle.fill")
-                .paywallFont(.title2)
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(.white, Color.accentColor)
-                .accessibilityHidden(true)
-        } else {
-            Image(systemName: "circle")
-                .paywallFont(.title2)
+            Text(plan == .monthly ? "Paywall.Plan.Monthly.Period" : "Paywall.Plan.Yearly.Period", bundle: .module)
+                .paywallFont(.subheadline)
                 .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
+                .lineLimit(1)
         }
+        .fixedSize(horizontal: true, vertical: false)
+        .accessibilityElement(children: .combine)
     }
 }

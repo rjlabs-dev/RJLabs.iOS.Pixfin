@@ -3157,6 +3157,39 @@ extension PaywallFeatureTests {
         state.productInfos[.yearly] = try Self.product(.yearly, "$44.99")
         #expect(state.yearlyPerMonthPrice == "$3.75")
     }
+
+    /// The yearly card's badge: the yearly plan against twelve months of the monthly one,
+    /// rounded down so it never claims more than the prices give - $44.99 against $9.99 is
+    /// 62.47%, so 62. Nothing until both are priced, and nothing where the yearly plan saves
+    /// nothing.
+    @Test("the yearly saving is rounded down and waits for both prices")
+    func yearlySavingPercent() {
+        var state = PaywallFeature.State(entryPoint: .launchGate)
+        #expect(state.yearlySavingPercent == nil)
+
+        state.productInfos[.yearly] = SubscriptionProductInfo(plan: .yearly, displayPrice: "$44.99", price: Decimal(string: "44.99")!, currencyCode: "USD")
+        #expect(state.yearlySavingPercent == nil)
+
+        state.productInfos[.monthly] = SubscriptionProductInfo(plan: .monthly, displayPrice: "$9.99", price: Decimal(string: "9.99")!, currencyCode: "USD")
+        #expect(state.yearlySavingPercent == 62)
+
+        state.productInfos[.yearly] = SubscriptionProductInfo(plan: .yearly, displayPrice: "$119.88", price: Decimal(string: "119.88")!, currencyCode: "USD")
+        #expect(state.yearlySavingPercent == nil)
+    }
+
+    /// The badge and the line under the yearly plan's name promise the free week only once
+    /// StoreKit has said this Apple ID can still start it.
+    @Test("the yearly trial is promised only on StoreKit's word")
+    func yearlyTrialAvailability() {
+        var state = PaywallFeature.State(entryPoint: .launchGate)
+        #expect(!state.isYearlyTrialAvailable)
+
+        state.productInfos[.yearly] = SubscriptionProductInfo(plan: .yearly, displayPrice: "$44.99", price: Decimal(string: "44.99")!, currencyCode: "USD")
+        #expect(!state.isYearlyTrialAvailable)
+
+        state.productInfos[.yearly] = SubscriptionProductInfo(plan: .yearly, displayPrice: "$44.99", price: Decimal(string: "44.99")!, currencyCode: "USD", isTrialAvailable: true)
+        #expect(state.isYearlyTrialAvailable)
+    }
 }
 
 /// A week of step counts, oldest first. Only the counts matter to the reducer; the days

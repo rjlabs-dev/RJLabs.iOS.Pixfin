@@ -309,9 +309,8 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    /// The prices open on the wall of creatures and the headline over the plans, with "Most
-    /// popular" across the top of the yearly card - an element of its own, over the card's
-    /// button, which still takes the tap.
+    /// The prices open on the headline over the plans, with the yearly card's badge on its top
+    /// edge - an element of its own, reaching over the card's button, which still takes the tap.
     func testThePricesOpenOnTheHeadlineOverThePlans() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
@@ -322,16 +321,18 @@ final class PaywallUITests: PixfinUITestCase {
                                      "The headline should head the page, over the first plan")
 
             let banner = element(AccessibilityID.Paywall.plansBanner)
-            XCTAssertTrue(banner.exists, "The yearly card should carry Most popular across its top")
-            XCTAssertTrue(yearly.frame.contains(CGPoint(x: banner.frame.midX, y: banner.frame.midY)),
-                          "The banner should sit on the yearly card")
-            XCTAssertLessThan(banner.frame.midY, yearly.frame.midY, "The banner should head the yearly card")
+            XCTAssertTrue(banner.exists, "The yearly card should carry its badge on its top edge")
+            XCTAssertLessThan(banner.frame.minY, yearly.frame.minY, "The badge should reach above the yearly card")
+            XCTAssertGreaterThan(banner.frame.maxY, yearly.frame.minY, "The badge should sit over the yearly card's top edge")
+            XCTAssertGreaterThanOrEqual(banner.frame.minX, yearly.frame.minX, "The badge should sit on the yearly card, from its leading side")
 
-            // The banner lets touches through to the card under it: a tap on the banner itself
-            // picks the yearly plan. By coordinate, since the banner is not the hit-test target.
+            // The badge lets touches through to the card under it: a tap on the part of the badge
+            // over the card picks the yearly plan. By coordinate, since the badge is not the
+            // hit-test target.
             tapPaywallButton(AccessibilityID.Paywall.plan(.monthly))
             assertSelected(.monthly)
-            banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            let overCard = (yearly.frame.minY + banner.frame.maxY) / 2
+            banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: (overCard - banner.frame.minY) / banner.frame.height)).tap()
             assertSelected(.yearly)
         }
     }
