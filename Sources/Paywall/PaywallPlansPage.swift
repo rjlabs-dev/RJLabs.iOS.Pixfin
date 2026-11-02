@@ -258,7 +258,8 @@ struct PaywallPlansPage: View {
     /// Brainrot's "🧠 Cancel anytime", with Pixfin's fish where Brainrot puts its brain, saying
     /// "No payments due now" while the yearly plan's free week can be started - the line under
     /// the button already says the subscription can be cancelled. Anywhere else a payment is due
-    /// on the tap, so it says "Cancel anytime" there, and before StoreKit has answered. When the
+    /// on the tap, so it says "Cancel anytime" for yearly without a trial, and before StoreKit
+    /// has answered. Monthly hides this line while preserving its space. When the
     /// last action has something to say, that takes its place instead: the message lands where
     /// the reader just tapped, and the page does not grow under them.
     @ViewBuilder
@@ -284,12 +285,15 @@ struct PaywallPlansPage: View {
                 // plain tick would read as one more line of terms.
                 Text(verbatim: "🐠")
                     .accessibilityHidden(true)
-                Text(isPaymentDueNow ? "Paywall.Plans.CancelAnytime" : "Paywall.Plans.NoPaymentDue", bundle: .module)
+                Text((store.selectedPlan == .monthly ? !store.isYearlyTrialAvailable : isPaymentDueNow) ? "Paywall.Plans.CancelAnytime" : "Paywall.Plans.NoPaymentDue", bundle: .module)
                     .sceneOverlayForegroundStyle()
             }
             .paywallFont(.body, weight: .medium)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(AccessibilityID.Paywall.cancelAnytime)
+            // Keep the yearly message's dimensions so the photograph and cards do not move.
+            .opacity(store.selectedPlan == .monthly ? 0 : 1)
+            .accessibilityHidden(store.selectedPlan == .monthly)
         }
     }
 
