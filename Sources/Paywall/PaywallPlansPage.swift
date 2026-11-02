@@ -6,8 +6,8 @@ import SwiftUI
 
 /// The prices: Brainrot's main paywall page, the guided flow's last and the standard sheet's
 /// only one. A photograph of a hand holding an iPhone on a park path from the screen's top edge,
-/// the reader's companion swimming on its screen (`PaywallParkScene`), Brainrot's headline as
-/// "Choose your Pixfin Plan" and its two plan cards under it, and "Cancel anytime" and the
+/// the reader's companion swimming on its screen (`PaywallParkScene`), the headline "Unlock
+/// Pixfin to reach your step goal" and the two plan cards under it, and "Cancel anytime" and the
 /// purchase button on the page's floor, clear of the home indicator, with what the tap costs
 /// under it and Terms, Privacy and Restore under that (`PaywallSmallPrint`). The photograph's
 /// right side carries a walking-motivation caption, and the back arrow in the navigation bar
@@ -192,13 +192,14 @@ struct PaywallPlansPage: View {
 
     // MARK: The headline
 
-    /// Brainrot's "Choose your Brainrot Plan", as "Choose your" over "Pixfin Plan", the second
-    /// line in the accent as Brainrot colours its own. The same for every reader: the companion
-    /// rides the button, and swims on the photograph's phone.
+    /// "Unlock Pixfin" over "to reach your step goal", after Cal AI's "Unlock Cal AI to reach
+    /// your goals faster", the first line in the accent. No "faster": nothing on the page backs
+    /// it. The same for every reader: the companion rides the button, and swims on the
+    /// photograph's phone.
     /// The page's title, so it takes VoiceOver's focus when the page arrives.
     private var headline: some View {
-        let plan = Text("Paywall.Plans.Hero.PixfinPlan", bundle: .module).foregroundStyle(.tint)
-        return Text("Paywall.Plans.Hero.Choose \(plan)", bundle: .module)
+        let unlock = Text("Paywall.Plans.Hero.UnlockPixfin", bundle: .module).foregroundStyle(.tint)
+        return Text("Paywall.Plans.Hero.Unlock \(unlock)", bundle: .module)
             .paywallFont(.title, weight: .bold)
             .sceneOverlayForegroundStyle()
             .multilineTextAlignment(.center)
@@ -634,7 +635,8 @@ struct PaywallPlanCard: View {
             .minimumScaleFactor(0.8)
     }
 
-    /// "7 days free, then $3.75/mo" on the yearly card, "No free trial" on the monthly one.
+    /// "7 days free, then $3.75/mo" on the yearly card, "No free trial" on the monthly one,
+    /// wrapping onto a second line where it does not fit beside the price.
     private var subtitle: some View {
         Group {
             if plan == .monthly {
@@ -655,8 +657,10 @@ struct PaywallPlanCard: View {
         }
         .paywallFont(.subheadline)
         .foregroundStyle(.secondary)
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
+        // Wraps rather than truncating: a long language ("7 Tage gratis, danach $3.75/Monat")
+        // takes a second line, which makes that card the taller one rather than cutting the
+        // price off.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// "$44.99" over "per year": never wrapped - the price shrinks a little instead, in a long

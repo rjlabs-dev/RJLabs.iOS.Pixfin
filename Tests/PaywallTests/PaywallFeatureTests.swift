@@ -3048,8 +3048,8 @@ extension PaywallFeatureTests {
 // MARK: - The prices page's companion
 
 /// The companion the reader chose, as the prices page's wall and the walk page draw it - the
-/// prices' headline names nobody: it is Brainrot's, "Choose your Pixfin Plan", for every reader -
-/// and the yearly card's big figure, composed from StoreKit's numbers.
+/// prices' headline names nobody: it is "Unlock Pixfin to reach your step goal" for every
+/// reader - and the yearly card's price a month, composed from StoreKit's numbers.
 ///
 /// Built on states handed their companion directly, so nothing here writes the tour's answers
 /// and the cases cannot seed one another.

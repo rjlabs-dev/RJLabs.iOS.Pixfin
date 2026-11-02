@@ -348,8 +348,8 @@ struct PaywallFeatureSnapshotTests {
         /// changes but Apple's sheet.
         case tourPlans
         /// The prices the tour's reader reaches from the walk page: the park photograph with the
-        /// tour's jellyfish on its phone, and "Choose your Pixfin Plan" and the two plans
-        /// hanging under it with "Most popular" over the yearly one. At the device's own size, which is the point: on the 12 mini
+        /// tour's jellyfish on its phone, and "Unlock Pixfin to reach your step goal" and the two
+        /// plans hanging under it with the badge on the yearly one. At the device's own size, which is the point: on the 12 mini
         /// the axis models, the whole page fits with no scrolling.
         case plans
 

@@ -1020,8 +1020,8 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The walk page should be the companion's, by the name the tour gave it")
         passWalkPage()
 
-        // The prices open on Brainrot's headline, the same for every reader: "Choose your Pixfin
-        // Plan". The app's name is in it in every language.
+        // The prices open on their headline, the same for every reader: "Unlock Pixfin to reach
+        // your step goal". The app's name is in it in every language.
         let headline = element(AccessibilityID.Paywall.plansHeadline)
         XCTAssertTrue(headline.waitForExistence(timeout: 5), "The walk page should lead on to the prices")
         assertLabel(headline, contains: "Pixfin")

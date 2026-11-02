@@ -2881,182 +2881,182 @@
         }
       }
     },
-    "Paywall.Plans.Hero.Choose %@": {
-      "comment": "The paywall's prices page, its headline: Brainrot's \"Choose your Brainrot Plan\" as Pixfin's, centred under the wall of creatures and over the two plan cards. %@ is Paywall.Plans.Hero.PixfinPlan, the plan the reader is choosing, drawn in the accent colour. Two lines as Brainrot's are, the first in the ink and the second the accent part: put a line break before %@ where the language puts the plan last. Japanese, which puts it first, keeps the line whole, since it fits on one line on the smallest iPhone. Address the reader as the rest of the paywall does. The same for every reader: it names no companion and no free week.",
+    "Paywall.Plans.Hero.Unlock %@": {
+      "comment": "The paywall's prices page, its headline, after Cal AI's \"Unlock Cal AI to reach your goals faster\": what unlocking the app does for the reader. %@ is Paywall.Plans.Hero.UnlockPixfin, drawn in the accent colour. Two lines, a line break after the accent part. The step goal is the reader's daily walking goal. No \"faster\": nothing on the page backs it. Address the reader as the rest of the paywall does. The same for every reader: it names no companion and no free week.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle dein\n%@"
+            "value": "%@,\num dein Schrittziel zu erreichen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose your\n%@"
+            "value": "%@\nto reach your step goal"
           }
         },
         "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose your\n%@"
+            "value": "%@\nto reach your step goal"
           }
         },
         "en-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose your\n%@"
+            "value": "%@\nto reach your step goal"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose your\n%@"
+            "value": "%@\nto reach your step goal"
           }
         },
         "en-NZ": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose your\n%@"
+            "value": "%@\nto reach your step goal"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige tu\n%@"
+            "value": "%@\npara alcanzar tu meta de pasos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez votre\n%@"
+            "value": "%@\npour atteindre votre objectif de pas"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez votre\n%@"
+            "value": "%@\npour atteindre votre objectif de pas"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli il tuo\n%@"
+            "value": "%@\nper raggiungere il tuo obiettivo di passi"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@を選ぼう"
+            "value": "%@して\n歩数目標を達成しよう"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha seu\n%@"
+            "value": "%@\npara atingir sua meta de passos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "选择你的\n%@"
+            "value": "%@，\n达成你的步数目标"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇你的\n%@"
+            "value": "%@，\n達成你的步數目標"
           }
         }
       }
     },
-    "Paywall.Plans.Hero.PixfinPlan": {
-      "comment": "The paywall's prices page: the accent-coloured part of its headline (Paywall.Plans.Hero.Choose %@), the plan the reader is choosing, named for the app as Brainrot names its \"Brainrot Plan\". Pixfin is the app's name and is never translated. Use the word for a plan the plan cards use (Paywall.Plan.Yearly.Title, Paywall.Plan.Monthly.Title), in the form the headline's possessive agrees with.",
+    "Paywall.Plans.Hero.UnlockPixfin": {
+      "comment": "The paywall's prices page: the accent-coloured part of its headline (Paywall.Plans.Hero.Unlock %@), the imperative to unlock the app. Pixfin is the app's name and is never translated.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin-Abo"
+            "value": "Schalte Pixfin frei"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin Plan"
+            "value": "Unlock Pixfin"
           }
         },
         "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin Plan"
+            "value": "Unlock Pixfin"
           }
         },
         "en-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin Plan"
+            "value": "Unlock Pixfin"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin Plan"
+            "value": "Unlock Pixfin"
           }
         },
         "en-NZ": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin Plan"
+            "value": "Unlock Pixfin"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "plan de Pixfin"
+            "value": "Desbloquea Pixfin"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "offre Pixfin"
+            "value": "Débloquez Pixfin"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "offre Pixfin"
+            "value": "Débloquez Pixfin"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "piano Pixfin"
+            "value": "Sblocca Pixfin"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin プラン"
+            "value": "Pixfinをアンロック"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "plano Pixfin"
+            "value": "Desbloqueie o Pixfin"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin 订阅"
+            "value": "解锁 Pixfin"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin 方案"
+            "value": "解鎖 Pixfin"
           }
         }
       }
