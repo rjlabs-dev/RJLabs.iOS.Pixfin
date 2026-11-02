@@ -243,16 +243,6 @@ struct PaywallPlansLayoutTests {
         }
     }
 
-    // MARK: Restore
-
-    @Test("Restore stays in the bar's trailing end but on a Duo, which puts it at the leading end")
-    func restoreMovesToTheLeadingEndOnADuo() {
-        typealias Content = PaywallGuidedContent
-        #expect(Content.restorePlacement(duoPosture: nil) == .trailing)
-        #expect(Content.restorePlacement(duoPosture: .folded) == .leading)
-        #expect(Content.restorePlacement(duoPosture: .open) == .leading)
-    }
-
     // MARK: The page's scale
 
     @Test("every phone draws the page at its own size, however tall")

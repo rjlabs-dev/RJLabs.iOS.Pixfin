@@ -2791,6 +2791,96 @@
         }
       }
     },
+    "Paywall.Plans.Hero.Caption": {
+      "comment": "Walking-motivation caption on the right side of the seasonal paywall photograph, beside the phone and below the status bar. Focus on the reader enjoying a walking habit, not on companion growth. Keep it concise and natural: it wraps in a narrow column. Do not add manual line breaks.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mach Gehen zur Gewohnheit, die dir Spaß macht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make walking a habit you enjoy."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make walking a habit you enjoy."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make walking a habit you enjoy."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make walking a habit you enjoy."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make walking a habit you enjoy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz de caminar un hábito que disfrutes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites de la marche une habitude qui vous plaît."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites de la marche une habitude qui vous plaît."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai del camminare un’abitudine piacevole."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歩くことを、楽しい習慣に。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torne as caminhadas um hábito prazeroso."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让走路成为你喜欢的习惯。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讓走路成為你喜歡的習慣。"
+          }
+        }
+      }
+    },
     "Paywall.Plans.Hero.Choose %@": {
       "comment": "The paywall's prices page, its headline: Brainrot's \"Choose your Brainrot Plan\" as Pixfin's, centred under the wall of creatures and over the two plan cards. %@ is Paywall.Plans.Hero.PixfinPlan, the plan the reader is choosing, drawn in the accent colour. Two lines as Brainrot's are, the first in the ink and the second the accent part: put a line break before %@ where the language puts the plan last. Japanese, which puts it first, keeps the line whole, since it fits on one line on the smallest iPhone. Address the reader as the rest of the paywall does. The same for every reader: it names no companion and no free week.",
       "extractionState": "manual",
@@ -3062,7 +3152,7 @@
       }
     },
     "Paywall.Plans.Restore": {
-      "comment": "The paywall's prices page, a button in the navigation bar's trailing corner: restores the reader's earlier purchases from the App Store. A restore that finds a subscription closes the paywall as a purchase does. A bar button, so keep it to a word or two.",
+      "comment": "The paywall's prices page, a plain text link beside Terms and Privacy in the footer: restores the reader's earlier purchases from the App Store. A restore that finds a subscription closes the paywall as a purchase does. Keep it to a word or two.",
       "extractionState": "manual",
       "localizations": {
         "de": {

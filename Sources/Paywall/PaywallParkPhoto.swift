@@ -32,7 +32,7 @@ import TankBackground
 /// **Its foot fades into the page**, so the photograph ends in the page's own water rather than
 /// at a line, in either appearance.
 ///
-/// Decorative to VoiceOver: the headline under it says what the page is.
+/// The photograph is decorative to VoiceOver; the caption to its right remains readable.
 struct PaywallParkScene: View {
 
     /// The creature on the phone's screen: the one chosen, or the walk page's stand-in
@@ -43,6 +43,10 @@ struct PaywallParkScene: View {
     /// What its tank calls it, or empty for its species' suggested name.
     let name: String
     let reduceMotion: Bool
+    /// The status bar's bottom, measured from the photograph's top. The caption sits below it.
+    let captionTopInset: CGFloat
+
+    @Environment(\.paywallPageScale) private var pageScale
 
     /// When the scene is dated from: its season and its screen's day count and today's walk. Read
     /// once, so neither changes under the reader.
@@ -53,11 +57,18 @@ struct PaywallParkScene: View {
 
     private var now: Date { pinnedNow ?? liveNow }
 
-    init(companion: Species?, journeyID: Journey.ID?, name: String, reduceMotion: Bool) {
+    init(
+        companion: Species?,
+        journeyID: Journey.ID?,
+        name: String,
+        reduceMotion: Bool,
+        captionTopInset: CGFloat = 0
+    ) {
         self.companion = companion
         self.journeyID = journeyID
         self.name = name
         self.reduceMotion = reduceMotion
+        self.captionTopInset = captionTopInset
     }
 
     /// How much of the scene's foot fades into the page.
@@ -97,10 +108,53 @@ struct PaywallParkScene: View {
                         endPoint: .bottom
                     )
                 }
+                .accessibilityHidden(true)
+                .overlay(alignment: .topLeading) {
+                    caption(in: size, beside: placement.screen)
+                }
             }
         }
         .allowsHitTesting(false)
-        .accessibilityHidden(true)
+    }
+
+    /// Use the phone's actual position in each seasonal crop, leaving room for its bezel as
+    /// well as the page margin. The caption adds no height to the plans page. When a short
+    /// photograph or large text leaves no room for the full caption, it gives way entirely.
+    private func caption(in size: CGSize, beside screen: CGRect) -> some View {
+        let left = screen.maxX + 16 * pageScale
+        let top = max(captionTopInset + 12 * pageScale, screen.minY)
+        let width = max(0, size.width - left - 20 * pageScale)
+        let height = max(0, size.height * (1 - Self.fadeFraction) - top - 8 * pageScale)
+
+        return Group {
+            if width >= 64 * pageScale, height > 0 {
+                ViewThatFits(in: .vertical) {
+                    Text("Paywall.Plans.Hero.Caption", bundle: .module)
+                        .paywallFont(.callout, weight: .semibold)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.vertical, 6 * pageScale)
+                        .background {
+                            // Feathered shading, without a button-shaped background, keeps the
+                            // white type readable over bright foliage and snow in either theme.
+                            EllipticalGradient(
+                                colors: [.black.opacity(0.5), .clear],
+                                startRadiusFraction: 0,
+                                endRadiusFraction: 0.8
+                            )
+                            .padding(-8 * pageScale)
+                        }
+                        .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
+
+                    Color.clear
+                        .accessibilityHidden(true)
+                }
+                .frame(width: width, height: height, alignment: .topTrailing)
+                .offset(x: left, y: top)
+            }
+        }
     }
 
     /// The phone's screen: the Tank tab with the companion in it, or Still Water with nobody.

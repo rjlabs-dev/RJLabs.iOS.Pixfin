@@ -9,10 +9,9 @@ import SwiftUI
 /// the reader's companion swimming on its screen (`PaywallParkScene`), Brainrot's headline as
 /// "Choose your Pixfin Plan" and its two plan cards under it, and "Cancel anytime" and the
 /// purchase button on the page's floor, clear of the home indicator, with what the tap costs
-/// under it and Terms, Privacy and a code under that (`PaywallSmallPrint`). Restore is at the
-/// navigation bar's
-/// trailing end, over the photograph, and the back arrow at its leading end returns to the walk
-/// page (`State.previousGuidedStep`).
+/// under it and Terms, Privacy and Restore under that (`PaywallSmallPrint`). The photograph's
+/// right side carries a walking-motivation caption, and the back arrow in the navigation bar
+/// returns to the walk page (`State.previousGuidedStep`).
 ///
 /// **It fits on the screen without scrolling, down to an iPhone SE**, because the photograph is
 /// the part that gives way (`PaywallPlansLayout`): the headline and the plans hang under it, the
@@ -111,7 +110,8 @@ struct PaywallPlansPage: View {
                         companion: store.drawnCompanion,
                         journeyID: store.drawnCompanionJourneyID,
                         name: store.chosenSpecies == nil ? "" : store.chosenName ?? "",
-                        reduceMotion: reduceMotion
+                        reduceMotion: reduceMotion,
+                        captionTopInset: max(0, statusBarBottom - screenTop)
                     )
                     upperContent(pageScale: pageScale)
                     lowerContent(pageScale: pageScale)
@@ -183,10 +183,7 @@ struct PaywallPlansPage: View {
             renewalTerms
                 .padding(.top, 10 * pageScale)
 
-            PaywallSmallPrint(
-                store: store,
-                redeemAccessibilityIdentifier: AccessibilityID.Paywall.redeemCode
-            )
+            PaywallSmallPrint(store: store)
             .padding(.top, 6 * pageScale)
         }
         .modifier(PaywallPlansColumn())

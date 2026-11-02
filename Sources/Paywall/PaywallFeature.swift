@@ -1732,8 +1732,8 @@ public struct PaywallView: View {
         // which sizes via detents. Applied here (once) so all paywall entry points
         // inherit it.
         .presentationSizing(.page)
-        // Apple's offer-code sheet, over the paywall. Every redeem link drives the one
-        // flag, so the carousel's, the walk page's and the standard sheet's share this.
+        // Keep redemption handling available, though its links are hidden while no codes
+        // are being offered.
         .offerCodeRedemptionSheet(isRequested: store.isPresentingRedeemCode) {
             store.send(.redeemCodeDismissed)
         }
@@ -1751,8 +1751,7 @@ public struct PaywallView: View {
                 statusBarHeight: insets.top,
                 homeIndicatorHeight: insets.bottom
             )
-                // Its bar holds the back arrow on the walk page after the carousel, and Restore
-                // on the prices, over the same water, so it declares the over-water chrome.
+                // Its bar holds the back arrow over the water or photograph.
                 .sceneOverlayNavigationBarStyle()
                 .background(PaywallBackdrop())
                 // The reef scene is bright in Light mode, so declare it: the over-water
@@ -1768,9 +1767,8 @@ public struct PaywallView: View {
                 // delegate - which is worse than either state it sits between: a
                 // control that visibly does nothing reads as a bug, and a gate that
                 // looks closable invites the tap that proves it isn't. The nav bar is
-                // kept rather than hidden, holding nothing but the walk page's back
-                // arrow and the prices page's Restore: toolbar visibility set on a
-                // stack's root can carry down to what is pushed from it, and the Terms /
+                // kept rather than hidden, holding the back arrow: toolbar visibility set on
+                // a stack's root can carry down to what is pushed from it, and the Terms /
                 // Privacy screens the footer pushes need the system back chevron to be
                 // escapable at all.
                 .overlay {
@@ -1864,7 +1862,7 @@ enum PaywallShowcase {
 /// before it, and the page ends where its button is instead of above a row of dots it had to
 /// leave room for. A page arrives with a horizontal push, a cross-fade under Reduce Motion
 /// (`PaywallPushTransition`). Every page but the first carries a back arrow in the navigation
-/// bar, and the prices carry Restore at its other end. VoiceOver's
+/// bar; Restore sits in the prices page's footer. VoiceOver's
 /// focus moves to each page's title as it arrives.
 struct PaywallGuidedContent: View {
 
@@ -1878,26 +1876,6 @@ struct PaywallGuidedContent: View {
     /// safe-area inset in its place.
     let homeIndicatorHeight: CGFloat
     @AccessibilityFocusState private var focusedStep: PaywallFeature.GuidedStep?
-    /// The iPhone Duo's hinge, folded or open, or `nil` on every other device: a Duo's Restore
-    /// moves to the bar's leading end, away from its status cluster (`restorePlacement`).
-    @State private var duoPosture: DuoPosture?
-    /// Where the prices page's Restore stands.
-    enum RestorePlacement: Equatable {
-        /// The bar's trailing end, as on every device but a Duo.
-        case trailing
-        /// The bar's leading end, empty on the prices: an iPhone Duo, folded or open, either way
-        /// up, whose status cluster sits in the top-right corner where the bar's trailing items
-        /// land beside it.
-        case leading
-    }
-
-    static func restorePlacement(duoPosture: DuoPosture?) -> RestorePlacement {
-        duoPosture == nil ? .trailing : .leading
-    }
-
-    private var restorePlacement: RestorePlacement {
-        Self.restorePlacement(duoPosture: duoPosture)
-    }
 
     /// How long a move between pages takes: the push, or the cross-fade under Reduce Motion. The
     /// tour's own, so the paywall moves as the pages before it did.
@@ -1963,36 +1941,16 @@ struct PaywallGuidedContent: View {
                     .accessibilityIdentifier(AccessibilityID.Paywall.back)
                 }
             }
-            // **Restore at the bar's trailing end, on the prices**, over the photograph.
-            // For a returning subscriber it is the way out, so it sits in the bar rather than in
-            // the small print. It stood at the leading end, Brainrot's top-left, until a product
-            // call moved it across; the leading end holds the back arrow.
-            //
-            // **On an iPhone Duo it takes the bar's leading end, after the arrow** (`restorePlacement`):
-            // there the trailing items sit beside the status cluster in the screen's top-right
-            // corner, and Restore read as part of it - and under it, the stacked cluster of a
-            // folded Duo or one on its side ran into it.
-            if store.step == .plans {
-                ToolbarItem(placement: restorePlacement == .leading ? .topBarLeading : .topBarTrailing) {
-                    Button {
-                        store.send(.restoreTapped)
-                    } label: {
-                        Text("Paywall.Plans.Restore", bundle: .module)
-                    }
-                    .disabled(store.isLoading || store.isRestoring)
-                    .accessibilityIdentifier(AccessibilityID.Paywall.restore)
-                }
-            }
         }
         // **The bar is kept visible explicitly, because SwiftUI will not show it again on its
         // own.** When a pushed screen pops back to a root with nothing in its bar, SwiftUI hides
         // the bar, and an item added after that goes into a bar that stays hidden. The walk page
         // is that root on the onboarding and launch gates, where it is the first page and has no
         // back arrow: after a trip to Terms or Privacy from its small print, the prices page's
-        // Restore was neither drawn nor tappable. Visible is what the bar already is before the
-        // first push, and the pages ignore the container's safe area, so nothing on them moves.
+        // toolbar items were neither drawn nor tappable. Visible is what the bar already is
+        // before the first push, and the pages ignore the container's safe area, so nothing
+        // on them moves.
         .toolbarVisibility(.visible, for: .navigationBar)
-        .onHingePostureChange { duoPosture = $0 }
         .onChange(of: store.step) { _, newStep in
             // Move VoiceOver focus to the newly shown page's title on page change.
             focusedStep = newStep
@@ -2202,39 +2160,13 @@ struct PaywallPurchaseTerms: View {
     }
 }
 
-/// "Have a code? Redeem it" - opens Apple's offer-code sheet. Drawn under Continue on the
-/// carousel; the walk page has its own, shorter, in its small print (`PaywallSmallPrint`). A
-/// text link rather than a button with weight of its own, so it does not suggest a discount to
-/// anyone without a code.
-struct PaywallRedeemCodeButton: View {
-
-    let store: StoreOf<PaywallFeature>
-    let accessibilityIdentifier: String
-
-    var body: some View {
-        Button {
-            store.send(.redeemCodeTapped)
-        } label: {
-            Text("Paywall.CTA.RedeemCode", bundle: .module)
-                .font(.subheadline)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(.tint)
-        .disabled(store.isLoading || store.isRestoring)
-        .accessibilityIdentifier(accessibilityIdentifier)
-    }
-}
-
-/// The paywall's small print: Terms, Privacy and a code, on one line where it fits and two where
+/// The paywall's small print: Terms, Privacy and Restore, on one line where it fits and two where
 /// it does not. **Under the prices page's purchase button**, below what the tap costs, where App
 /// Store Guideline 3.1.2 and California's automatic renewal law want the links. The walk page
 /// carried it until 2026-11-02.
 struct PaywallSmallPrint: View {
 
     let store: StoreOf<PaywallFeature>
-    /// The redeem link's: the walk page's and the standard sheet's are told apart, since both
-    /// pages can be in the tree while the flow moves between them.
-    let redeemAccessibilityIdentifier: String
 
     /// The page's scale where it is drawn larger (`paywallPageScale`): the standard sheet's
     /// prices on an iPad. The walk page's pinned bar is outside its page's scale, and keeps its
@@ -2248,7 +2180,7 @@ struct PaywallSmallPrint: View {
                 separator
                 privacyLink
                 separator
-                redeemLink
+                restoreLink
             }
             VStack(spacing: 6 * pageScale) {
                 HStack(spacing: 8 * pageScale) {
@@ -2256,7 +2188,7 @@ struct PaywallSmallPrint: View {
                     separator
                     privacyLink
                 }
-                redeemLink
+                restoreLink
             }
         }
         .paywallFont(.footnote)
@@ -2280,18 +2212,16 @@ struct PaywallSmallPrint: View {
             .foregroundStyle(.tint)
     }
 
-    /// Apple's offer-code sheet: a quiet link, so it does not hint to everyone else that a
-    /// discount exists.
-    private var redeemLink: some View {
+    private var restoreLink: some View {
         Button {
-            store.send(.redeemCodeTapped)
+            store.send(.restoreTapped)
         } label: {
-            Text("Paywall.Footer.RedeemCode", bundle: .module)
+            Text("Paywall.Plans.Restore", bundle: .module)
         }
         .buttonStyle(.plain)
         .foregroundStyle(.tint)
         .disabled(store.isLoading || store.isRestoring)
-        .accessibilityIdentifier(redeemAccessibilityIdentifier)
+        .accessibilityIdentifier(AccessibilityID.Paywall.restore)
     }
 }
 
@@ -2398,35 +2328,23 @@ private struct PaywallGuidedValuePage: View {
             // its colour from the reef behind it - and a flow whose pages
             // disagreed about what a primary button looks like is worse than
             // either answer.
-            VStack(spacing: 16) {
-                Button {
-                    store.send(.nextTapped)
-                } label: {
-                    // The creature chosen above arrives on this button the moment it
-                    // is chosen, and rides on the purchase button on the next page -
-                    // see `ChosenCreatureLabel`.
-                    ChosenCreatureLabel(
-                        species: store.chosenSpecies,
-                        title: Text("Paywall.Guided.Continue", bundle: .module),
-                        reduceMotion: reduceMotion
-                    )
-                }
-                .glassButtonStyle(tint: .accentColor)
-                // The chosen creature in words, for VoiceOver, as on the purchase
-                // button. Empty, and so silent, when nothing was chosen.
-                .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
-                .accessibilityIdentifier(AccessibilityID.Paywall.guidedValueNext)
-
-                // On this page as well as in the prices page's small print, because the first
-                // page is where most people leave: of the first twelve real installs to see this
-                // flow after onboarding, when it opened here, seven closed it before reaching the
-                // plans. Anyone holding a code is shown this flow, since it only skips people who
-                // are already premium, so a link on a later page alone would miss most of them.
-                PaywallRedeemCodeButton(
-                    store: store,
-                    accessibilityIdentifier: AccessibilityID.Paywall.guidedRedeemCode
+            Button {
+                store.send(.nextTapped)
+            } label: {
+                // The creature chosen above arrives on this button the moment it
+                // is chosen, and rides on the purchase button on the next page -
+                // see `ChosenCreatureLabel`.
+                ChosenCreatureLabel(
+                    species: store.chosenSpecies,
+                    title: Text("Paywall.Guided.Continue", bundle: .module),
+                    reduceMotion: reduceMotion
                 )
             }
+            .glassButtonStyle(tint: .accentColor)
+            // The chosen creature in words, for VoiceOver, as on the purchase
+            // button. Empty, and so silent, when nothing was chosen.
+            .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
+            .accessibilityIdentifier(AccessibilityID.Paywall.guidedValueNext)
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
         }
