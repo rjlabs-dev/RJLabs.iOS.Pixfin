@@ -197,7 +197,7 @@ struct PaywallPlansLayoutTests {
     func northernSeasons() {
         let expected: [PaywallParkSeason] = [
             .winter, .winter, .spring, .spring, .spring, .summer,
-            .summer, .summer, .autumn, .autumn, .autumn, .winter,
+            .summer, .summer, .summer, .autumn, .autumn, .winter,
         ]
         for (index, season) in expected.enumerated() {
             #expect(PaywallParkSeason.ofYear(at: Self.midMonth(index + 1), calendar: Self.utc, region: Locale.Region("LT")) == season)

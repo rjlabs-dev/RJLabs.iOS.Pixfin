@@ -14,9 +14,8 @@ import TankBackground
 /// drawn under the photograph through that hole: the Tank tab as onboarding page one draws it
 /// (`CompanionTankPhoneScreen`), with the companion swimming in the water of the tank the reader
 /// chose, at the stage before its last, under its name, and the tank's pills, morph button, steps
-/// panel and tab bar. The sky matches the photograph: a dusk sun in autumn, winter and spring,
-/// clear daytime in summer, and a clear night at Christmas. The Dynamic Island and the bezel
-/// stay the photograph's.
+/// panel and tab bar. The sky matches the photograph: clear dusk in every regular season,
+/// and a clear night at Christmas. The Dynamic Island and the bezel stay the photograph's.
 ///
 /// **Four photographs a season, one per shape** (`PaywallParkPhoto`): the space above the headline
 /// runs from taller than wide on a Pro Max to three times wider than tall on an iPad on its side,
@@ -212,10 +211,10 @@ enum PaywallParkSeason: String, CaseIterable, Sendable {
         }
     }
 
-    /// The season of the year at `date` for a reader in `region`: by the meteorological seasons,
-    /// whole months - spring March to May, summer June to August, autumn September to November,
-    /// winter December to February - and turned half a year round south of the equator, where July
-    /// is winter.
+    /// The photograph's season at `date` for a reader in `region`: whole months, with summer
+    /// extended through September - spring March to May, summer June to September, autumn
+    /// October to November, winter December to February. Turned half a year round south of
+    /// the equator, where July is winter.
     static func ofYear(
         at date: Date,
         calendar: Calendar = .current,
@@ -226,8 +225,8 @@ enum PaywallParkSeason: String, CaseIterable, Sendable {
         let shifted = southern ? (month + 5) % 12 + 1 : month
         switch shifted {
         case 3...5:  return .spring
-        case 6...8:  return .summer
-        case 9...11: return .autumn
+        case 6...9:   return .summer
+        case 10...11: return .autumn
         default:     return .winter
         }
     }
@@ -248,9 +247,8 @@ enum PaywallParkSeason: String, CaseIterable, Sendable {
     /// The phone's example forecast follows the photograph, regardless of the current hour.
     var weather: CompanionTankWeather {
         switch self {
-        case .spring, .autumn, .winter: .clearDusk
+        case .spring, .summer, .autumn, .winter: .clearDusk
         case .christmas: .clearNight
-        case .summer: .clearDay
         }
     }
 }
