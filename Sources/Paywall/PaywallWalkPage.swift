@@ -179,6 +179,7 @@ struct PaywallWalkPage: View {
     /// the page scrolled or centring lifted it that high: under a 12 mini's notch, and up into
     /// the status bar on a phone the page only just fits.
     let statusBarBottom: CGFloat
+    let homeIndicatorOverlap: CGFloat
 
     /// What that tank's side is rounded to (`CreatureCarouselGeometry.side`).
     ///
@@ -221,6 +222,21 @@ struct PaywallWalkPage: View {
     }
 
     var body: some View {
+        if store.entryPoint == .onboardingCompleted ||
+            (store.entryPoint == .launchGate && store.chosenSpecies != nil) {
+            PaywallOnboardingWalk(
+                store: store,
+                focusedStep: focusedStep,
+                reduceMotion: reduceMotion,
+                statusBarBottom: statusBarBottom,
+                homeIndicatorOverlap: homeIndicatorOverlap
+            )
+        } else {
+            comparisonPage
+        }
+    }
+
+    private var comparisonPage: some View {
         VStack(spacing: 0) {
             GeometryReader { viewport in
                 let pageScale = Self.pageScale(

@@ -1,0 +1,999 @@
+import AppDependencies
+import ComposableArchitecture
+import CreatureCarousel
+import Models
+import Onboarding
+import Progression
+import SharedUI
+import SwiftUI
+import UIKit
+
+/// Multi-select answers do not carry a rank. Specific current barriers get the first
+/// slot. The second compares corroborating signals for forgetting and for a reward.
+private struct WalkStories {
+    enum Story: Equatable {
+        case weather, busy, start, scrolling, effort, flexible
+        case reminder, growth(Set<RewardReason>), mind, outdoors
+    }
+
+    enum RewardReason: CaseIterable, Hashable {
+        case boredom, motivation, meaning, lowPressure
+
+        var label: String {
+            switch self {
+            case .boredom: String(localized: "Boredom", bundle: .module)
+            case .motivation: String(localized: "Motivation", bundle: .module)
+            case .meaning: String(localized: "More meaning", bundle: .module)
+            case .lowPressure: String(localized: "No streak pressure", bundle: .module)
+            }
+        }
+    }
+
+    let cards: [Story]
+
+    init(obstacles: Set<OnboardingProfile.Obstacle>, prior: Set<OnboardingProfile.OtherAppsReason>) {
+        let forget = (obstacles.contains(.forget) ? 2 : 0) + (prior.contains(.forgot) ? 1 : 0)
+        let boredom = (obstacles.contains(.boring) ? 2 : 0) + (prior.contains(.boring) ? 1 : 0)
+        let motivation = obstacles.contains(.motivation) ? 2 : 0
+        let streak = prior.contains(.streak) ? 1 : 0
+        let meaning = prior.contains(.meaning) ? 1 : 0
+        let rewardStrength = max(boredom, motivation, streak, meaning)
+        var rewardReasons: Set<RewardReason> = []
+        if boredom > 0 { rewardReasons.insert(.boredom) }
+        if motivation > 0 { rewardReasons.insert(.motivation) }
+        if meaning > 0 { rewardReasons.insert(.meaning) }
+        if streak > 0 { rewardReasons.insert(.lowPressure) }
+
+        let first: Story = if obstacles.contains(.weather) { .weather }
+        else if obstacles.contains(.busy) { .busy }
+        else if obstacles.contains(.start) { .start }
+        else if forget > 0 { .reminder }
+        else if obstacles.contains(.scrolling) { .scrolling }
+        else if prior.contains(.effort) { .effort }
+        else { .flexible }
+
+        let second: Story = first != .reminder && forget > rewardStrength ? .reminder : .growth(rewardReasons)
+        cards = [first, second, .mind, .outdoors]
+    }
+}
+
+struct PaywallOnboardingWalk: View {
+    let store: StoreOf<PaywallFeature>
+    var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
+    let reduceMotion: Bool
+    let statusBarBottom: CGFloat
+    let homeIndicatorOverlap: CGFloat
+
+    @SharedReader(.onboardingProfile) private var profile: OnboardingProfile
+    @SharedReader(.weatherEnabled) private var weatherEnabled: Bool
+    @Dependency(\.date.now) private var now
+    @Dependency(\.locationService) private var locationService
+    @Dependency(\.weatherService) private var weatherService
+    @Dependency(\.notificationsService) private var notificationsService
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var textSize
+    @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 17
+    @State private var page: Int? = 0
+    @State private var forecast: TankForecast?
+    @State private var reminderScheduled = false
+
+    private var stories: [WalkStories.Story] {
+        WalkStories(
+            obstacles: profile.obstacles ?? [],
+            prior: profile.triedOtherApps == .yes ? profile.otherAppsReasons ?? [] : []
+        ).cards
+    }
+
+    private var companionName: String? {
+        store.chosenName ?? store.chosenSpecies?.defaultCompanionName
+    }
+
+    private var dailyGoal: Int { store.stepPace?.dailyGoal ?? store.starterGoal }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            GeometryReader { viewport in
+                let width = min(540, viewport.size.width)
+                let topInset = max(0, statusBarBottom)
+                let room = max(0, viewport.size.height - topInset)
+                let chartHeight = min(82, max(28, 28 + (room - 440) / 4))
+                let roomForCard = room - 276 - (chartHeight - 26) - 20 - max(0, bodySize - 17) * 8
+                let extraRoom = textSize.isAccessibilitySize ? 0 : max(0, roomForCard - 332)
+                let sectionSpacing = 10 + min(8, extraRoom / 12)
+                let cardHeight = textSize.isAccessibilitySize ? 290 :
+                    min(432, max(168, roomForCard - 2 * (sectionSpacing - 10)))
+                let bottomPadding: CGFloat = extraRoom > 0 ? 12 : 4
+
+                ScrollView {
+                    VStack(spacing: sectionSpacing) {
+                        heading
+                            .padding(.horizontal, 18)
+                        PaywallPlanGraph(
+                            startGoal: dailyGoal,
+                            measuredAverage: store.stepPace?.dailyAverage,
+                            hasReadWeek: store.hasReadWeek,
+                            today: now,
+                            chartHeight: chartHeight
+                        )
+                        .padding(.horizontal, 18)
+
+                        VStack(spacing: 4) {
+                            carousel(width: width, minimumHeight: cardHeight)
+                            pagination
+                        }
+                    }
+                    .frame(width: width)
+                    // Share the spare height above and below the content on tall screens.
+                    .frame(minHeight: extraRoom > 0 ? max(0, room - 6 - bottomPadding) : 0)
+                    .padding(.top, topInset + 6)
+                    .padding(.bottom, bottomPadding)
+                    .frame(maxWidth: .infinity)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .accessibilityIdentifier(AccessibilityID.Paywall.walk)
+            }
+
+            Button {
+                store.send(.nextTapped)
+            } label: {
+                ChosenCreatureLabel(
+                    species: store.chosenSpecies,
+                    title: Text("Let's get started!", bundle: .module),
+                    reduceMotion: reduceMotion
+                )
+            }
+            .buttonStyle(PaywallPrimaryButtonStyle())
+            .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
+            .accessibilityIdentifier(AccessibilityID.Paywall.walkContinue)
+            .frame(maxWidth: 504)
+            .padding(.horizontal, 18)
+            .padding(.top, 6)
+            .padding(.bottom, max(12, homeIndicatorOverlap + 4))
+        }
+        .task(id: scenePhase) {
+            reminderScheduled = false
+            guard scenePhase == .active, stories.contains(.reminder),
+                  let time = profile.walkTime,
+                  OnboardingFeature.hasScheduledTourReminder(at: time) else { return }
+            let authorized = await notificationsService.isAuthorized()
+            if !Task.isCancelled { reminderScheduled = authorized }
+        }
+        .task(id: scenePhase) {
+            forecast = nil
+            guard scenePhase == .active else { return }
+            let result = await loadForecast()
+            if !Task.isCancelled { forecast = result }
+        }
+    }
+
+    private var heading: some View {
+        VStack(spacing: 3) {
+            Text("Based on your answers", bundle: .module)
+                .font(.subheadline.weight(.semibold))
+                .sceneOverlayForegroundStyle(secondary: true)
+
+            Group {
+                if let companionName {
+                    Text("Your plan with \(companionName)", bundle: .module)
+                } else {
+                    Text("Your walking plan", bundle: .module)
+                }
+            }
+            .font(.title2.bold())
+            .sceneOverlayForegroundStyle()
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityFocused(focusedStep, equals: .walk)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func carousel(width: CGFloat, minimumHeight: CGFloat) -> some View {
+        let peek: CGFloat = 20
+        let cards = stories
+        return ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(cards.indices, id: \.self) { index in
+                    WalkStoryCard(
+                        story: cards[index],
+                        species: store.drawnCompanion,
+                        name: companionName,
+                        time: profile.walkTime,
+                        placements: store.tourPlacements ?? profile.placements ?? [],
+                        forecast: weatherEnabled ? forecast : nil,
+                        reminderScheduled: reminderScheduled,
+                        dailyGoal: dailyGoal,
+                        minimumHeight: minimumHeight,
+                        selected: (page ?? 0) == index,
+                        reduceMotion: reduceMotion,
+                        isFirst: index == 0
+                    )
+                    .frame(width: max(0, width - 36 - peek))
+                    .accessibilityHidden((page ?? 0) != index)
+                    .id(index)
+                }
+            }
+            .scrollTargetLayout()
+            // Measure the tallest card, then give every card the row's height.
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .contentMargins(.leading, 18, for: .scrollContent)
+        .contentMargins(.trailing, 18 + peek, for: .scrollContent)
+        .scrollIndicators(.hidden)
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
+        .scrollPosition(id: $page, anchor: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var pagination: some View {
+        HStack(spacing: 0) {
+            ForEach(stories.indices, id: \.self) { index in
+                let selected = (page ?? 0) == index
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.28)) {
+                        page = index
+                    }
+                } label: {
+                    Capsule()
+                        .fill(Color.primary.opacity(selected ? 0.85 : 0.27))
+                        .frame(width: selected ? 14 : 6, height: 6)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Card \(index + 1) of \(stories.count)", bundle: .module))
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+    }
+
+    private func loadForecast() async -> TankForecast? {
+        guard stories.first == .weather, weatherEnabled, await locationService.authorizationStatus() == .allowed else {
+            return nil
+        }
+        do {
+            let location = try await locationService.approximateLocation()
+            let forecast = try await weatherService.forecast(at: location)
+            guard await locationService.authorizationStatus() == .allowed else { return nil }
+            return forecast
+        } catch {
+            return nil
+        }
+    }
+}
+
+private struct PaywallPlanGraph: View {
+    let startGoal: Int
+    let measuredAverage: Int?
+    let hasReadWeek: Bool
+    let today: Date
+    let chartHeight: CGFloat
+
+    @Environment(\.calendar) private var calendar
+
+    private var points: [WalkPlanProjection.Point] { WalkPlanProjection.curve(startingAt: startGoal) }
+    private var holdsTarget: Bool { startGoal >= WalkPlanProjection.targetSteps }
+    private var maintains: Bool { (measuredAverage ?? startGoal) >= WalkPlanProjection.targetSteps }
+    private var accent: Color { Color(red: 0.10, green: 0.48, blue: 0.76) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(maintains ? "Maintain your routine" : "Estimated progress", bundle: .module)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("Planned steps/day", bundle: .module)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
+            }
+            if hasReadWeek, let end = points.last {
+                HStack(alignment: .center, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Starting target", bundle: .module)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(startGoal, format: .number)
+                            .font(.subheadline.bold())
+                            .monospacedDigit()
+                    }
+                    Spacer(minLength: 0)
+                    targetCallout(end.steps)
+                }
+
+                chart(end: end)
+                    .frame(height: chartHeight)
+                    .accessibilityHidden(true)
+
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("Now", bundle: .module)
+                    Spacer(minLength: 0)
+                    if let date = calendar.date(byAdding: .day, value: end.day, to: today) {
+                        Text(date, format: .dateTime.month(.abbreviated).day().year())
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+                .font(.caption.weight(.semibold))
+
+                if let measuredAverage {
+                    Text("Recorded average: \(measuredAverage, format: .number) steps/day", bundle: .module)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if maintains {
+                    Text("Keep taking the walks that already fit your day.", bundle: .module)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, minHeight: chartHeight + 42)
+                    .accessibilityLabel(Text("Loading your walking plan", bundle: .module))
+            }
+        }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(AccessibilityID.Paywall.walkComparison)
+    }
+
+    private func targetCallout(_ steps: Int) -> some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            VStack(spacing: 0) {
+                Text(maintains ? "Maintain" : "Target", bundle: .module)
+                    .font(.caption2.weight(.semibold))
+                Text(steps, format: .number)
+                    .font(.subheadline.bold())
+                    .monospacedDigit()
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(.background, in: RoundedRectangle(cornerRadius: 9))
+            .overlay {
+                RoundedRectangle(cornerRadius: 9)
+                    .strokeBorder(accent, lineWidth: 1.2)
+            }
+            Path { path in
+                path.move(to: .zero)
+                path.addLine(to: CGPoint(x: 8, y: 0))
+                path.addLine(to: CGPoint(x: 4, y: 5))
+                path.closeSubpath()
+            }
+            .fill(accent)
+            .frame(width: 8, height: 5)
+            .padding(.trailing, 8)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func chart(end: WalkPlanProjection.Point) -> some View {
+        Canvas { context, size in
+            guard end.day > 0, size.width > 20 else { return }
+            let left: CGFloat = 5
+            let right = size.width - 12
+            let top: CGFloat = 5
+            let bottom = size.height - 5
+            let span = max(1, end.steps - startGoal)
+            let plotted = points.map { point in
+                CGPoint(
+                    x: left + (right - left) * CGFloat(point.day) / CGFloat(end.day),
+                    y: holdsTarget ? top : bottom - (bottom - top) * CGFloat(point.steps - startGoal) / CGFloat(span)
+                )
+            }
+            guard let first = plotted.first, let last = plotted.last else { return }
+
+            for y in [top, (top + bottom) / 2] {
+                let guide = Path { path in
+                    path.move(to: CGPoint(x: left, y: y))
+                    path.addLine(to: CGPoint(x: right, y: y))
+                }
+                context.stroke(guide, with: .color(.secondary.opacity(0.28)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+            }
+            let baseline = Path { path in
+                path.move(to: CGPoint(x: left, y: bottom))
+                path.addLine(to: CGPoint(x: right, y: bottom))
+            }
+            context.stroke(baseline, with: .color(.secondary.opacity(0.35)), lineWidth: 1)
+
+            var line = Path()
+            line.addLines(plotted)
+            var area = line
+            area.addLine(to: CGPoint(x: right, y: bottom))
+            area.addLine(to: CGPoint(x: left, y: bottom))
+            area.closeSubpath()
+            context.fill(area, with: .linearGradient(
+                Gradient(colors: [accent.opacity(0.2), accent.opacity(0.04)]),
+                startPoint: CGPoint(x: left, y: top),
+                endPoint: CGPoint(x: left, y: bottom)
+            ))
+            context.stroke(line, with: .color(accent), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            for point in [first, last] {
+                let marker = Path(ellipseIn: CGRect(x: point.x - 4, y: point.y - 4, width: 8, height: 8))
+                context.fill(marker, with: .style(.background))
+                context.stroke(marker, with: .color(accent), lineWidth: 1.7)
+            }
+        }
+    }
+}
+
+private struct WalkStoryCard: View {
+    let story: WalkStories.Story
+    let species: Species?
+    let name: String?
+    let time: OnboardingProfile.WalkTime?
+    let placements: Set<OnboardingProfile.Placement>
+    let forecast: TankForecast?
+    let reminderScheduled: Bool
+    let dailyGoal: Int
+    let minimumHeight: CGFloat
+    let selected: Bool
+    let reduceMotion: Bool
+    let isFirst: Bool
+
+    @State private var showsMindInfo = false
+    @State private var showsStudy = false
+    @AccessibilityFocusState private var mindFocus: MindFocus?
+
+    private enum MindFocus: Hashable {
+        case infoButton, panelTitle
+    }
+
+    private var showsPhotoWithoutPanel: Bool {
+        switch story {
+        case .busy, .flexible, .scrolling, .start: true
+        default: false
+        }
+    }
+
+    private var artHeight: CGFloat { min(106, max(52, minimumHeight * 0.32)) }
+
+    private var clockTime: Date? {
+        guard let hour = time?.hour, (0..<24).contains(hour),
+              let minute = time?.minute, (0..<60).contains(minute) else { return nil }
+        return Calendar.current.date(from: DateComponents(hour: hour, minute: minute))
+    }
+
+    var body: some View {
+        Group {
+            if story == .mind {
+                mindCard
+            } else if story == .weather {
+                TimelineView(.periodic(from: .now, by: 60)) { timeline in
+                    let window = forecast.flatMap { forecast in
+                        forecast.isStale(at: timeline.date) ? nil : forecast.bestWalkingWindow(at: timeline.date)
+                    }
+                    storyContent(walkingWindow: window)
+                }
+            } else {
+                storyContent()
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: minimumHeight, maxHeight: .infinity)
+        .background { cardBackground }
+        .foregroundStyle(story == .mind ? Color(red: 0.08, green: 0.11, blue: 0.14) : .white)
+        .accessibilityHidden(showsMindInfo)
+        .allowsHitTesting(!showsMindInfo)
+        .overlay {
+            if showsMindInfo {
+                mindInfoPanel
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 22))
+        .accessibilityElement(children: .contain)
+        .onChange(of: selected) { _, isSelected in
+            if !isSelected { showsMindInfo = false }
+        }
+        .sheet(isPresented: $showsStudy) {
+            studyWebView
+        }
+    }
+
+    private func storyContent(walkingWindow: DateInterval? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            if isFirst, let reason = obstacleReason {
+                Text(reason, bundle: .module)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color(red: 0.78, green: 0.88, blue: 0.92))
+            } else if case let .growth(reasons) = story {
+                growthReasonLine(reasons)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color(red: 0.68, green: 0.86, blue: 0.91))
+            }
+            if story != .outdoors {
+                Text(storyTitle(hasWalkingWindow: walkingWindow != nil), bundle: .module)
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Spacer(minLength: 0)
+            if story == .outdoors {
+                Text("Your workout. No gym required.", bundle: .module)
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+            } else if story == .reminder {
+                reminder
+            } else if !showsPhotoWithoutPanel {
+                illustration(walkingWindow: walkingWindow)
+                    .opacity(reduceMotion || selected ? 1 : 0.82)
+                    .scaleEffect(reduceMotion || selected ? 1 : 0.98)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: selected)
+                Spacer(minLength: 0)
+            }
+            caption
+                .font(.footnote)
+        }
+        .padding(15)
+    }
+
+    private var obstacleReason: LocalizedStringKey? {
+        switch story {
+        case .weather: "Weather"
+        case .busy: "Busy days"
+        case .start: "Where to start"
+        case .scrolling: "Less scrolling"
+        case .effort: "Less effort"
+        case .reminder: "Forgetting"
+        case .flexible, .growth, .mind, .outdoors: nil
+        }
+    }
+
+    private func storyTitle(hasWalkingWindow: Bool) -> LocalizedStringKey {
+        switch story {
+        case .weather:
+            return hasWalkingWindow ? "Find your window." : "Rain can’t stop your progress."
+        case .busy:
+            return "A little space in your day."
+        case .start:
+            return "Your pace. Your starting point."
+        case .scrolling:
+            return "Less screen. More world."
+        case .effort, .flexible:
+            return "A walk that fits your life."
+        case .reminder:
+            guard isFirst else { return "A nudge to walk." }
+            if reminderScheduled, let clockTime {
+                return "A nudge at \(clockTime, format: .dateTime.hour().minute())."
+            }
+            return "A reason to remember."
+        case .growth:
+            return "Make your steps mean something."
+        case .mind:
+            return "A walk for your mind."
+        case .outdoors:
+            return "Your workout. No gym required."
+        }
+    }
+
+    @ViewBuilder
+    private func illustration(walkingWindow: DateInterval?) -> some View {
+        switch story {
+        case .weather:
+            if let forecast, let walkingWindow {
+                weatherWindow(walkingWindow, attribution: forecast.attribution)
+            } else {
+                badge("Indoor steps count", icon: "figure.walk")
+            }
+        case .effort:
+            badge("Automatic step counting", icon: "shoeprints.fill")
+        case .growth:
+            growth
+        case .busy, .flexible, .reminder, .scrolling, .start, .mind, .outdoors:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private var caption: some View {
+        switch story {
+        case .weather:
+            Text("A lap indoors counts toward your plan, too.", bundle: .module)
+        case .busy, .flexible:
+            if let time = preferredWalkingTime {
+                Text("Your usual walking time · \(time.bold())", bundle: .module)
+            } else {
+                Text("Pair a short walk with something you already do.", bundle: .module)
+            }
+        case .start:
+            Text("Pick a familiar route and start at a pace that feels easy.", bundle: .module)
+        case .scrolling:
+            Text("Put your phone away and take a short walk.", bundle: .module)
+        case .effort:
+            Text("Carry your phone or wear your watch and let your steps add up.", bundle: .module)
+        case .reminder:
+            VStack(alignment: .leading, spacing: 4) {
+                if let clockTime {
+                    if reminderScheduled && !isFirst {
+                        Text("Reminder set for \(clockTime, format: .dateTime.hour().minute())", bundle: .module)
+                    } else if !reminderScheduled {
+                        Text("Preferred time: \(clockTime, format: .dateTime.hour().minute())", bundle: .module)
+                    }
+                }
+                Label {
+                    Text("Companion placement: \(Text(placement, bundle: .module))", bundle: .module)
+                } icon: {
+                    Image(systemName: placementIcon)
+                }
+                if !reminderScheduled {
+                    Text("You can turn on walking reminders in Pixfin.", bundle: .module)
+                }
+            }
+        case let .growth(reasons):
+            if reasons.contains(.lowPressure) || reasons.contains(.motivation) {
+                Text("New stages to discover. Miss a day and nothing resets.", bundle: .module)
+            } else {
+                Text("Real growth. New places. A collection you keep.", bundle: .module)
+            }
+        case .mind:
+            EmptyView()
+        case .outdoors:
+            Text("Take your usual route or find a new one.", bundle: .module)
+        }
+    }
+
+    private var preferredWalkingTime: Text? {
+        if time?.option != .varies, let clockTime {
+            return Text(clockTime, format: .dateTime.hour().minute())
+        }
+        switch time?.option {
+        case .morning: return Text("Morning", bundle: .module)
+        case .lunch: return Text("Lunch break", bundle: .module)
+        case .afterWork: return Text("After work", bundle: .module)
+        case .evening: return Text("Evening", bundle: .module)
+        case .varies, nil: return nil
+        }
+    }
+
+    private var placement: LocalizedStringKey {
+        if placements.contains(.watch) { return "Apple Watch" }
+        if placements.contains(.homeScreen) { return "Home Screen" }
+        if placements.contains(.lockScreen) { return "Lock Screen" }
+        return "In Pixfin"
+    }
+
+    private var placementIcon: String {
+        if placements.contains(.watch) { return "applewatch" }
+        if placements.contains(.homeScreen) { return "square.grid.2x2" }
+        if placements.contains(.lockScreen) { return "lock.rectangle" }
+        return "iphone"
+    }
+
+    private var reminder: some View {
+        OnboardingReminderPreview(species: species, name: name, goal: dailyGoal)
+            .sceneOverlayBackdrop(brightInLightMode: false)
+            .frame(maxWidth: .infinity)
+    }
+
+    private var growth: some View {
+        let grownHeight = min(156, minimumHeight * 0.45)
+        let grownIsRevealed = reduceMotion || selected
+
+        return VStack(spacing: 4) {
+            if let species {
+                let laterStages = species.growthStages.dropFirst().dropLast()
+                let youngStage = laterStages.first { $0.id == "ephyra" || $0.id == "juvenile" }
+                    ?? laterStages.first
+
+                HStack(spacing: 8) {
+                    sprite(species, stage: youngStage)
+                        .frame(width: grownHeight * 0.52, height: grownHeight * 0.52)
+                    Image(systemName: "arrow.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color(red: 0.61, green: 0.80, blue: 0.85))
+                    sprite(species, stage: species.growthStages.last)
+                        .frame(height: grownHeight)
+                        .frame(maxWidth: .infinity)
+                        .shadow(color: Color(red: 0.61, green: 0.90, blue: 0.93).opacity(0.24), radius: 10)
+                        .scaleEffect(grownIsRevealed ? 1 : 0.78)
+                        .offset(x: grownIsRevealed ? 0 : -8)
+                        .opacity(grownIsRevealed ? 1 : 0.4)
+                        .animation(
+                            reduceMotion || !selected ? nil : .timingCurve(0.1, 0.5, 0.2, 1, duration: 1.4),
+                            value: selected
+                        )
+                }
+                .accessibilityHidden(true)
+            }
+            HStack(alignment: .top, spacing: 8) {
+                Text("Small beginnings", bundle: .module)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("Grows with your walks", bundle: .module)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .font(.caption.weight(.medium))
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func growthReasonLine(_ reasons: Set<WalkStories.RewardReason>) -> Text {
+        let labels = WalkStories.RewardReason.allCases.filter { reasons.contains($0) }.map(\.label)
+        if !labels.isEmpty {
+            return Text(verbatim: labels.joined(separator: " • "))
+        }
+        if let name {
+            return Text("Your companion: \(name)", bundle: .module)
+        }
+        return Text("Your companion", bundle: .module)
+    }
+
+    @ViewBuilder
+    private func sprite(_ species: Species, stage: GrowthStage?) -> some View {
+        if let stage, let image = species.image(.stage(stage)) {
+            image.resizable().scaledToFit()
+        } else {
+            Image(systemName: species.symbolPlaceholder)
+                .resizable().scaledToFit()
+        }
+    }
+
+    private var mindCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 7) {
+                Text("Walking and attention", bundle: .module)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(mindSecondary)
+                Text("A walk for your mind.", bundle: .module)
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+
+            Spacer(minLength: 10)
+
+            HStack(alignment: .bottom, spacing: 8) {
+                Text("After sitting quietly", bundle: .module)
+                    .frame(maxWidth: .infinity)
+                Text("After a 20-min walk", bundle: .module)
+                    .frame(maxWidth: .infinity)
+            }
+            .font(.caption.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 8)
+            .padding(.bottom, 4)
+
+            GeometryReader { proxy in
+                Image(decorative: "walk-story-attention", bundle: .module)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .background(Color(white: 0.44))
+            }
+            .frame(height: min(178, minimumHeight * 0.49))
+            .opacity(reduceMotion || selected ? 1 : 0.9)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: selected)
+
+            HStack(spacing: 4) {
+                Text("Can a short walk help you focus?", bundle: .module)
+                    .font(.caption)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Button {
+                    showsMindInfo = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.body)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("About this study", bundle: .module))
+                .accessibilityFocused($mindFocus, equals: .infoButton)
+            }
+            .foregroundStyle(mindSecondary)
+            .padding(.leading, 16)
+            .padding(.trailing, 6)
+            .padding(.vertical, 4)
+        }
+    }
+
+    private var mindInfoPanel: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .top, spacing: 8) {
+                Text("What the study found", bundle: .module)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($mindFocus, equals: .panelTitle)
+                    .padding(.top, 10)
+
+                Spacer(minLength: 0)
+
+                Button(role: .close, action: closeMindInfo) {
+                    Image(systemName: "xmark")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .background(.quaternary, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Close", bundle: .module))
+            }
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("In a small study, 20 children did a focus task after sitting quietly and after a 20-minute treadmill walk. After walking, they answered more accurately on the harder parts of the task.", bundle: .module)
+                    Text("The colors are an illustration. Researchers used sensors on the scalp to record electrical signals during the task.", bundle: .module)
+                        .foregroundStyle(.secondary)
+
+                    Button {
+                        showsStudy = true
+                    } label: {
+                        Text("Read Hillman et al., 2009", bundle: .module)
+                            .underline()
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityAddTraits(.isLink)
+                }
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .padding(14)
+        .foregroundStyle(Color.primary)
+        .background(.background, in: RoundedRectangle(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.22), radius: 8, y: 3)
+        .padding(10)
+        .background(.black.opacity(0.17))
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(.escape, closeMindInfo)
+        .onAppear { mindFocus = .panelTitle }
+    }
+
+    private func closeMindInfo() {
+        showsMindInfo = false
+        mindFocus = .infoButton
+    }
+
+    private var studyWebView: some View {
+        NavigationStack {
+            HostedWebPageView(
+                url: URL(string: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2667807/")!,
+                title: Text("Walking and attention", bundle: .module),
+                accessibilityIdentifier: "paywall.walk.attention-study"
+            )
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .close) { showsStudy = false }
+                }
+            }
+        }
+    }
+
+    private var mindSecondary: Color {
+        Color(red: 0.23, green: 0.30, blue: 0.35)
+    }
+
+    private func badge(_ label: LocalizedStringKey, icon: String) -> some View {
+        Label {
+            Text(label, bundle: .module)
+        } icon: {
+            Image(systemName: icon)
+        }
+        .font(.headline)
+        .frame(maxWidth: .infinity, minHeight: artHeight * 0.7)
+        .padding(7)
+        .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private static let windowFormatter: DateIntervalFormatter = {
+        let formatter = DateIntervalFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
+    private func weatherWindow(_ window: DateInterval, attribution: TankForecast.Attribution) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Label {
+                Text("Low rain chance", bundle: .module)
+            } icon: {
+                Image(systemName: "cloud.sun")
+            }
+            .font(.caption.weight(.semibold))
+            Text(Self.windowFormatter.string(from: window.start, to: window.end))
+                .font(.subheadline.bold())
+            Link(destination: attribution.legalURL) {
+                if let data = attribution.darkMark, let image = UIImage(data: data) {
+                    Image(uiImage: image)
+                        .renderingMode(.original)
+                        .resizable().scaledToFit()
+                        .frame(width: 70, height: 14)
+                } else {
+                    Text("Apple Weather", bundle: .module)
+                        .font(.caption2)
+                }
+            }
+            .tint(.white)
+            .accessibilityLabel(Text("Apple Weather attribution", bundle: .module))
+            .padding(.vertical, 3)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        .background(.black.opacity(0.42), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    @ViewBuilder
+    private var cardBackground: some View {
+        switch story {
+        case .weather:
+            photo("walk-story-rain", topShade: 0.64)
+        case .outdoors:
+            photo("walk-story-outdoors", topShade: 0)
+        case .growth:
+            growthBackground
+        case .busy, .flexible:
+            photo("walk-story-schedule", topShade: 0.78)
+        case .scrolling:
+            photo("walk-story-scrolling", topShade: 0.8)
+        case .start:
+            photo("walk-story-starting", topShade: 0.74)
+        case .mind:
+            Color(red: 0.90, green: 0.90, blue: 0.88)
+        case .reminder:
+            photo("walk-story-reminder", topShade: 0.66)
+        default:
+            gradient(Color(red: 0.12, green: 0.36, blue: 0.36), Color(red: 0.05, green: 0.21, blue: 0.27))
+        }
+    }
+
+    private var growthBackground: some View {
+        EllipticalGradient(
+            stops: [
+                .init(color: Color(red: 0.086, green: 0.396, blue: 0.482), location: 0),
+                .init(color: Color(red: 0.027, green: 0.20, blue: 0.278), location: 0.43),
+                .init(color: Color(red: 0.008, green: 0.071, blue: 0.118), location: 1)
+            ],
+            center: UnitPoint(x: 0.65, y: 0.30),
+            endRadiusFraction: 0.85
+        )
+        .overlay {
+            Canvas { context, size in
+                var shafts = Path()
+                for position in stride(from: 0.12, through: 1.15, by: 0.19) {
+                    let x = size.width * position
+                    shafts.move(to: CGPoint(x: x, y: 0))
+                    shafts.addLine(to: CGPoint(x: x - size.height * 0.38, y: size.height))
+                }
+                context.stroke(
+                    shafts,
+                    with: .color(Color(red: 0.76, green: 1, blue: 1).opacity(0.065)),
+                    lineWidth: 9
+                )
+            }
+            .blur(radius: 6)
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .black, location: 0), .init(color: .clear, location: 0.78)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func gradient(_ top: Color, _ bottom: Color) -> LinearGradient {
+        LinearGradient(colors: [top, bottom], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    private func photo(_ asset: String, topShade: Double) -> some View {
+        GeometryReader { proxy in
+            Image(decorative: asset, bundle: .module)
+                .resizable().scaledToFill()
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .clipped()
+                .overlay {
+                    LinearGradient(stops: [
+                        .init(color: .black.opacity(topShade), location: 0),
+                        .init(color: .clear, location: 0.36),
+                        .init(color: .black.opacity(0.88), location: 1)
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+        }
+    }
+}

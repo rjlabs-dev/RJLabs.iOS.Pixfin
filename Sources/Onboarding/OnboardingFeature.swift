@@ -2553,6 +2553,16 @@ extension OnboardingFeature {
     /// but the tour ever sets it again.
     static let tourReminderID = UUID(uuidString: "DAF5B4CE-05F8-45D1-AABC-0693F8A25149")!
 
+    /// Whether the tour saved an enabled reminder for this time. Callers also check system
+    /// notification authorization before displaying it as active.
+    public static func hasScheduledTourReminder(at time: OnboardingProfile.WalkTime) -> Bool {
+        guard let hour = time.hour, let minute = time.minute else { return false }
+        @SharedReader(.fileStorage(URL.walkReminders)) var schedule: [WalkReminder] = []
+        return schedule.contains {
+            $0.id == tourReminderID && $0.isEnabled && $0.hour == hour && $0.minute == minute
+        }
+    }
+
     /// `reminders` with the tour's reminder at `hour`:`minute` and switched on: the reminder set
     /// on an earlier run moved there, where it sat in the schedule, or a new one at the end.
     /// Every other reminder is left as it is.

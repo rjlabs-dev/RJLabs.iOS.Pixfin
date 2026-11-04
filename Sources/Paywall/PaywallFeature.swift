@@ -371,8 +371,7 @@ public struct PaywallFeature {
         /// so it is `nil` wherever that is: the new-tank gate, a launch gate after a tank has
         /// been started, and a tour that never asked.
         ///
-        /// **The reader's, not the creature's**, so unlike `chosenName` it stays whatever is
-        /// chosen here. Nothing on the paywall draws it.
+        /// These are the reader’s choices from the tour. The walk page can preview them.
         var tourPlacements: Set<OnboardingProfile.Placement>?
         /// The reader's own last week of steps, read from Health on `.onLoad`: `nil` until
         /// that read lands, and for good when there is nothing honest to say
@@ -1881,12 +1880,9 @@ struct PaywallGuidedContent: View {
     static let moveDuration: Double = 0.35
 
     var body: some View {
-        // The carousel is sized off the height of the whole screen the paywall fills, so this
-        // reader ignores the container's safe area to measure all of it, and pads the pages back
-        // in by the insets it reports. Inside the navigation stack those come to nothing, so the
-        // pages run from the screen's top edge to its bottom one, which is why the prices page
-        // is told where the status bar ends and how much of the home indicator's strip it
-        // covers (`statusBarBottom(in:)`, `homeIndicatorOverlap(in:)`) rather than finding out.
+        // Use the full vertical span for the carousel and the pages' explicit status
+        // bar and home indicator padding. Keep the horizontal safe area, including
+        // the folded iPhone Duo's column for the system controls.
         GeometryReader { proxy in
             // The page in front, and only that one: keyed by its step, so a move replaces the
             // page rather than updating it in place, and that replacement is what the push
@@ -1908,9 +1904,10 @@ struct PaywallGuidedContent: View {
 
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(proxy.safeAreaInsets)
+            .padding(.top, proxy.safeAreaInsets.top)
+            .padding(.bottom, proxy.safeAreaInsets.bottom)
         }
-        .ignoresSafeArea(.container)
+        .ignoresSafeArea(.container, edges: .vertical)
         // Every move animates: the page pushes, or fades, and the back arrow comes and goes.
         .animation(.smooth(duration: Self.moveDuration), value: store.step)
         // A container of its own, so the root id stays on it: an identifier on a plain stack
@@ -1999,7 +1996,8 @@ struct PaywallGuidedContent: View {
                 focusedStep: $focusedStep,
                 reduceMotion: reduceMotion,
                 screenHeight: screenHeight,
-                statusBarBottom: statusBarBottom
+                statusBarBottom: statusBarBottom,
+                homeIndicatorOverlap: homeIndicatorOverlap
             )
         case .plans:
             PaywallPlansPage(

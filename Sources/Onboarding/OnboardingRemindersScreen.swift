@@ -1,3 +1,4 @@
+import Models
 import SharedUI
 import SwiftUI
 import WalkReminders
@@ -59,6 +60,7 @@ struct OnboardingRemindersScreen: View {
             // the plan page drops its glyph and the pitch pages their pictures on the same rule.
             if !dynamicTypeSize.isAccessibilitySize {
                 OnboardingReminderPreview(companion: companion, todaySteps: todaySteps, today: today)
+                    .dynamicTypeSize(...DynamicTypeSize.large)
                     .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
                     // A picture of what the title promises. The title and the line under it
                     // say it in words, so VoiceOver reads them rather than the picture.
@@ -117,41 +119,42 @@ struct OnboardingRemindersScreen: View {
 /// with "now" beside it, its body under them, and the companion's picture at the trailing edge,
 /// where a notification draws its image attachment.
 ///
-/// **Drawn from the reminder's own strings** (`WalkRemindersFeature.notificationTitleText(name:)`
-/// and `notificationBodyText(steps:nextStageBy:)`), the catalog entries the reminder itself is
-/// queued with, with the name in the title only. **The body is made personal rather than
-/// literal**: the reader's own steps today from Health, or a stand-in 4,800 without access, and
-/// the next stage by tomorrow's weekday - the shape a reminder on a running tank takes, since no
-/// tank runs yet to project. **The picture is the attachment's art**, the companion's hero
-/// (`WalkReminderPlan.attachmentPNG(for:)`).
-///
-/// **"now" is the system's own relative time**, formatted against this moment, so it is the word
-/// a banner that has just arrived says in every language, with no string of the app's.
-///
-/// **On the tour's cards' glass**: the question rows' clear glass and thin stroke over the
-/// water, with the over-water ink, rather than a banner's frosted material, which the tour's
-/// other cards do not use and which would take its legibility from a different rule.
-///
-/// **Held to the default text size**, as the tour holds its pictures: it is a picture of a
-/// banner, not text to read, and a banner at a larger size would not look like one.
-struct OnboardingReminderPreview: View {
+/// Uses the real reminder copy and companion artwork. The tour uses an example for a
+/// running tank, while the paywall previews the reminder scheduled before the tank starts.
+public struct OnboardingReminderPreview: View {
 
-    let companion: WalkReminderCompanion?
-    /// Today's steps from Health, or `nil` without access, where `placeholderSteps` stands in.
-    let todaySteps: Int?
-    /// The day the next stage is counted from, so it names tomorrow's weekday. Passed in rather
-    /// than read from the clock so a snapshot draws the same weekday whatever day it is recorded.
-    /// "now" beside the title stays on the clock: it is a time relative to this moment.
-    let today: Date
+    private let companion: WalkReminderCompanion?
+    private let message: Text
 
-    /// The number a reader without step access sees: the example the rest of the tour uses.
+    /// The number the tour uses as its example without step access.
     static let placeholderSteps = 4_800
+
+    init(companion: WalkReminderCompanion?, todaySteps: Int?, today: Date) {
+        self.companion = companion
+        self.message = WalkRemindersFeature.notificationBodyText(
+            steps: todaySteps ?? Self.placeholderSteps,
+            nextStageBy: Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
+        )
+    }
+
+    public init(species: Species?, name: String?, goal: Int) {
+        let companion = species.map {
+            WalkReminderCompanion(name: name ?? $0.defaultCompanionName, species: $0)
+        }
+        self.companion = companion
+        self.message = Text(verbatim: WalkReminderPlan.body(
+            goal: goal,
+            companion: companion,
+            projection: nil,
+            now: .now
+        ))
+    }
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: 22, style: .continuous)
     }
 
-    var body: some View {
+    public var body: some View {
         HStack(spacing: 10) {
             Image.pixfinAppIcon
                 .resizable()
@@ -170,10 +173,7 @@ struct OnboardingReminderPreview: View {
                         .sceneOverlayForegroundStyle(secondary: true)
                 }
 
-                WalkRemindersFeature.notificationBodyText(
-                    steps: todaySteps ?? Self.placeholderSteps,
-                    nextStageBy: Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
-                )
+                message
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -196,7 +196,7 @@ struct OnboardingReminderPreview: View {
         .overlay {
             shape.strokeBorder(Color.secondary.opacity(0.2), lineWidth: 0.5)
         }
-        .dynamicTypeSize(...DynamicTypeSize.large)
+        .accessibilityElement(children: .combine)
     }
 }
 
