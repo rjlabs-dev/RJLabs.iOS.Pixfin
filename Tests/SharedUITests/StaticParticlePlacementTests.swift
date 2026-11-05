@@ -121,16 +121,6 @@ struct StaticParticlePlacementTests {
         #expect(abs(Self.spec(alpha: 1, drift: 0, samples: [0, 0.5, 1, 0.1]).visibleShare - 0.5) < 0.0001)
     }
 
-    /// The live field's floor, for a tank drawn far smaller than the standard was set for, reads
-    /// a kind's lit share straight off its emitter; the still field reads it off the spec it
-    /// resolves from the same emitter. The two have to count a mark the same way.
-    @Test("a kind's lit share off its emitter is the one its still field reads", arguments: ParticleKind.allCases)
-    func litShareOffTheEmitterMatchesTheStill(kind: ParticleKind) {
-        let live = StaticParticleMetrics.litShare(of: ParticleEmitterFactory.make(kind: kind))
-        let still = Spec.resolve(ParticleConfig(kind: kind)).visibleShare
-        #expect(abs(live - still) < 0.000_1)
-    }
-
     @Test("ages go one to each slice of a life, in no particular order")
     func agesSpreadThroughALife() {
         var rng = SplitMix64(seed: StaticParticleField.seed(for: "freshwater-drift"))

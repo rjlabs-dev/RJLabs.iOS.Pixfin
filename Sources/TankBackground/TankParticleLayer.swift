@@ -39,12 +39,6 @@ struct TankParticleLayer: View {
     /// of it. Never a `clipShape` round the layer: SwiftUI does not clip a `SpriteView` by a
     /// path that moves, and a part-full tank's water moves every frame.
     let clip: SceneClip?
-    /// How large the field is drawn against the view: 1 draws it at the view's size, less
-    /// draws a field `1 / particleScale` times the view's size seen at the view's
-    /// (`TankBackgroundView`'s `particleScale`).
-    var particleScale: CGFloat = 1
-    /// The fewest particles the ambient field keeps lit (`TankParticleDriver.onScreenCount`).
-    var minimumMarks: Int = 0
 
     /// `@State` holds the scene across redraws so we don't recreate the
     /// SpriteKit world on every SwiftUI update — `SpriteView(scene:)` receives
@@ -67,8 +61,6 @@ struct TankParticleLayer: View {
         .onChange(of: progress) { _, _ in push() }
         .onChange(of: reduceMotion) { _, _ in push() }
         .onChange(of: showsDepthLayer) { _, _ in push() }
-        .onChange(of: particleScale) { _, _ in push() }
-        .onChange(of: minimumMarks) { _, _ in push() }
         // Straight onto the scene's view, in the pass that moved it, so the particles are cut
         // off where the SwiftUI water beside them is on the same frame.
         .onChange(of: clip) { _, clip in scene.clip = clip }
@@ -85,8 +77,6 @@ struct TankParticleLayer: View {
         scene.stepsFraction = progress
         scene.reduceMotion = reduceMotion
         scene.showsDepthLayer = showsDepthLayer
-        scene.particleScale = particleScale
-        scene.minimumMarks = minimumMarks
         scene.clip = clip
     }
 }
@@ -103,11 +93,6 @@ final class TankParticleScene: SKScene {
     /// Built lazily on the first tick it's `true`, torn down when it flips
     /// back to `false` (see `updateFarPlane`).
     var showsDepthLayer: Bool = false
-    /// How large the field is drawn against the view (`TankParticleLayer.particleScale`).
-    /// Read every tick, which is where the scene takes its size from the view.
-    var particleScale: CGFloat = 1
-    /// The fewest particles the ambient field keeps lit, handed to the driver.
-    var minimumMarks: Int = 0
     /// Where the scene is cut off (`SceneClip`), put on its view's layer as it
     /// is set rather than on the next tick, so it lands on the frame the SwiftUI
     /// water it follows does.
@@ -173,34 +158,19 @@ final class TankParticleScene: SKScene {
             applyClip(on: view)
         }
         updateFarPlane(elapsed: elapsed)
-        driver.apply(config, reduceMotion: reduceMotion, minimumMarks: minimumMarks, in: self)
+        driver.apply(config, reduceMotion: reduceMotion, in: self)
     }
 
-    /// Sizes the scene for `view`: the view's own size, filled as the view resizes, or for a
-    /// field drawn smaller than its scene (`particleScale` under 1) a scene that much larger,
-    /// drawn scaled into the view. Every particle number the driver lands - the standard's
-    /// count, size and pace - is then in the larger scene's points, so on screen each particle
-    /// is `particleScale` of its size and pace, and there are as many as the larger scene
-    /// carries. A no-op when nothing has changed.
+    /// Sizes the scene to `view`, filled as the view resizes. A no-op when nothing has changed.
     private func fitToView(_ view: SKView) {
-        let target = Self.sceneSize(forView: view.bounds.size, particleScale: particleScale)
-        // The mode before the size: a scene still on `.resizeFill` is the view's size by
-        // definition, and would not keep a larger one.
-        let mode: SKSceneScaleMode = target == view.bounds.size ? .resizeFill : .fill
-        if scaleMode != mode {
-            scaleMode = mode
+        // The mode before the size: `.fill`, the default, would scale the scene into the view
+        // rather than keep it the view's size.
+        if scaleMode != .resizeFill {
+            scaleMode = .resizeFill
         }
-        if size != target {
-            size = target
+        if size != view.bounds.size {
+            size = view.bounds.size
         }
-    }
-
-    /// The scene a view `viewSize` big lays its field out in: the view's own size at a scale of
-    /// 1, and `1 / particleScale` times it below. A scale at or above 1, or one that is not a
-    /// number, draws the field at the view's size.
-    static func sceneSize(forView viewSize: CGSize, particleScale: CGFloat) -> CGSize {
-        guard particleScale.isFinite, particleScale > 0, particleScale < 1 else { return viewSize }
-        return CGSize(width: viewSize.width / particleScale, height: viewSize.height / particleScale)
     }
 
     /// Puts `clip` on the view's layer at its bounds, or takes it off.

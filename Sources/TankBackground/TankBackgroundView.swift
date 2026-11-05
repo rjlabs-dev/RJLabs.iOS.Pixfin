@@ -34,8 +34,6 @@ public struct TankBackgroundView: View {
     let reduceMotion: Bool
     let showsDepthLayer: Bool
     let clip: SceneClip?
-    let particleScale: CGFloat
-    let minimumMarks: Int
     let particleOpacity: Double
 
     /// The primitive initializer — everything resolved by the caller.
@@ -62,19 +60,6 @@ public struct TankBackgroundView: View {
     ///     here rather than putting a `clipShape` round this view**: SwiftUI clips
     ///     the gradient by a moving path exactly and the particle layer not at
     ///     all correctly, so the particles take it as a mask on their own view.
-    ///   - particleScale: How large the particles are drawn against this view.
-    ///     1, as every surface but a small tank draws them, puts each on screen at
-    ///     the size and pace the standard sets. Less draws the field of a tank
-    ///     `1 / particleScale` times this view's size, seen at this one's: each
-    ///     particle that much smaller and slower, and as many as the larger tank
-    ///     carries. For a tank drawn smaller than the one it pictures - the
-    ///     paywall's walk page draws the companion's carousel tank on its card -
-    ///     whose particles would otherwise keep the bigger tank's size, and so
-    ///     price to less than one in a tank that small.
-    ///   - minimumMarks: The fewest particles the ambient field shows lit,
-    ///     however few the standard prices (`TankParticleDriver.onScreenCount`).
-    ///     0, as every full-size surface draws it, is the standard alone. A
-    ///     falling band ignores it.
     ///   - particleOpacity: Ambient field visibility; nighttime tanks soften the
     ///     particles while keeping the creature at full brightness.
     public init(
@@ -86,8 +71,6 @@ public struct TankBackgroundView: View {
         reduceMotion: Bool = false,
         showsDepthLayer: Bool = false,
         clip: SceneClip? = nil,
-        particleScale: CGFloat = 1,
-        minimumMarks: Int = 0,
         particleOpacity: Double = 1
     ) {
         self.palette = palette
@@ -98,8 +81,6 @@ public struct TankBackgroundView: View {
         self.reduceMotion = reduceMotion
         self.showsDepthLayer = showsDepthLayer
         self.clip = clip
-        self.particleScale = particleScale
-        self.minimumMarks = minimumMarks
         self.particleOpacity = particleOpacity
     }
 
@@ -227,9 +208,7 @@ public struct TankBackgroundView: View {
                     progress: progress,
                     reduceMotion: reduceMotion,
                     showsDepthLayer: rendersDepthLayer,
-                    clip: clip,
-                    particleScale: particleScale,
-                    minimumMarks: minimumMarks
+                    clip: clip
                 )
                 .opacity(particleOpacity)
             }

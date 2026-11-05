@@ -317,18 +317,6 @@ public enum StaticParticleMetrics {
         return min(1, max(0, lit))
     }
 
-    /// The lit share of `emitter`'s field, read off its alpha ramp or its
-    /// keyframe sequence as the still field reads a kind's.
-    @MainActor
-    public static func litShare(of emitter: SKEmitterNode) -> CGFloat {
-        let lifetime = max(0.0001, CGFloat(emitter.particleLifetime))
-        return litShare(
-            alphaBase: emitter.particleAlpha,
-            alphaDrift: CGFloat(emitter.particleAlphaSpeed) * lifetime,
-            alphaSamples: alphaSamples(of: emitter)
-        )
-    }
-
     /// A kind's alpha at eight even steps through a particle's life, for a kind
     /// driven by an `SKKeyframeSequence` (the firefly's double pulse), or nothing
     /// for one that fades in a straight line. Eight is enough to carry the
@@ -820,7 +808,7 @@ extension StaticParticleField.Spec {
 
     /// The share of a steady-state field lit to `StaticParticleMetrics.visibleAlpha`
     /// or more at any instant: the particles that read as marks
-    /// (`StaticParticleMetrics.litShare`, which the live field's floor reads too).
+    /// (`StaticParticleMetrics.litShare`).
     var visibleShare: CGFloat {
         StaticParticleMetrics.litShare(alphaBase: alphaBase, alphaDrift: alphaDrift, alphaSamples: alphaSamples)
     }

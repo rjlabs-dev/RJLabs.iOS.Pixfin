@@ -31,13 +31,6 @@ import TankBackground
 /// off at the fill's level under a surface that waves, and the rest of the tank is clear glass
 /// over whatever is behind it, inside the same rim. Full, it is the tank every other page draws.
 ///
-/// **And a page can draw it smaller than the tank it pictures** (`waterSide`), well under half
-/// the size the carousel draws it. The water is then that tank's, seen smaller: its particles
-/// shrink and slow with the tank (`TankBackgroundView`'s `particleScale`). At their own size the
-/// standard prices a tank that small at less than one particle, since the density is a share of
-/// the area and the particles keep their size, so its water stood empty. And a few are always
-/// lit (`smallTankMarks`), the floor the home-screen widget keeps for the same reason.
-///
 /// **The water's clip is handed in, not put round it** (`CreatureCarouselTankFill.clip`), because
 /// the water's particles and a creature in it are SpriteKit, and SwiftUI does not clip a
 /// `SpriteView` by a path that moves every frame: the commit page's companion kept a cut of its
@@ -58,9 +51,6 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
     /// What swims in the tank in place of the carousel's adult sprite, laid over the water
     /// across the whole tank; `nil` for the carousel's own.
     let inhabitant: Inhabitant?
-    /// The side of the tank whose water this one draws, seen at this one's size, or `nil` for
-    /// the tank's own side.
-    let waterSide: CGFloat?
 
     /// A tank whose creature the page draws itself. `inhabitant` is laid over the tank's
     /// water, across the whole tank and clipped to its corners, so a creature that moves has
@@ -68,20 +58,15 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
     /// carousel rests its own creature, for a caller that wants its creature at the carousel's
     /// size. Below a full `fill` the tank does not cut the inhabitant off at the water: hand it
     /// `fill.clip`, as the commit page hands its creature's scene.
-    ///
-    /// `waterSide` draws the water of a tank that size seen at this one's, for a tank drawn
-    /// smaller than the one it pictures; the inhabitant is the page's and keeps its own size.
     public init(
         species: Species,
         reduceMotion: Bool,
         fill: CreatureCarouselTankFill = .full,
-        waterSide: CGFloat? = nil,
         @ViewBuilder inhabitant: () -> Inhabitant
     ) {
         self.species = species
         self.reduceMotion = reduceMotion
         self.fill = fill
-        self.waterSide = waterSide
         self.inhabitant = inhabitant()
     }
 
@@ -98,10 +83,6 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
                             .glassSurface(in: Self.shape(side: side), clear: true)
                     }
 
-                    // The water of the tank this one pictures, seen at this one's size, and
-                    // then with a few particles always lit; 1 for the tank's own water.
-                    let particleScale = Self.particleScale(side: side, waterSide: waterSide)
-
                     // Cut off at the fill's level by the clip it is handed, never by a
                     // `clipShape` round it: its particles are SpriteKit, which SwiftUI does not
                     // clip by a path that moves every frame (`SceneClip`). Neither the water nor
@@ -113,9 +94,7 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
                         particle: entry.particle,
                         lightRays: entry.lightRays,
                         reduceMotion: reduceMotion,
-                        clip: fill.clip,
-                        particleScale: particleScale,
-                        minimumMarks: particleScale < 1 ? Self.smallTankMarks : 0
+                        clip: fill.clip
                     )
 
                     // Not cut off by the water here, for the same reason: a page drawing a
@@ -143,20 +122,6 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
     /// Computed rather than stored, since a generic type cannot hold a static stored property.
     static var rimWidth: CGFloat { 2 }
 
-    /// The fewest particles a tank drawn smaller than the one it pictures shows lit, however
-    /// few the standard prices: a handful, so its water reads as water rather than as a speck,
-    /// and few enough to leave the creature the middle of a tank that small. The widget keeps
-    /// four for a tile half again as wide (`GlanceWaterBackdrop.defaultMinimumMarks`).
-    static var smallTankMarks: Int { 3 }
-
-    /// How large the particles are drawn in a tank `side` across that pictures one `waterSide`
-    /// across: that tank's water seen at this one's size, or 1 - its own water - where there is
-    /// no larger tank to picture.
-    static func particleScale(side: CGFloat, waterSide: CGFloat?) -> CGFloat {
-        guard let waterSide, side > 0, waterSide > side else { return 1 }
-        return side / waterSide
-    }
-
     static func shape(side: CGFloat) -> RoundedRectangle {
         RoundedRectangle(cornerRadius: side * CreatureCarouselRoster.cornerRadiusFraction, style: .continuous)
     }
@@ -171,12 +136,10 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
 extension CreatureCarouselTank where Inhabitant == EmptyView {
 
     /// The carousel's own tank: the creature's adult sprite, still, in its own colouring.
-    /// `waterSide` as in the page's own creature's initializer.
-    public init(species: Species, reduceMotion: Bool, waterSide: CGFloat? = nil) {
+    public init(species: Species, reduceMotion: Bool) {
         self.species = species
         self.reduceMotion = reduceMotion
         self.fill = .full
-        self.waterSide = waterSide
         self.inhabitant = nil
     }
 }
