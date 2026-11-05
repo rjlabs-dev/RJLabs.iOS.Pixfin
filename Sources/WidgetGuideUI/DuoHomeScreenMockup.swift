@@ -18,7 +18,7 @@ import Widgets
 /// Folded, the dock is a column down the right side, which jiggle mode stretches into a tall
 /// capsule, and the sheets' content is centred left of that column. Open, the recording's Home
 /// Screen holds no apps at all, so nothing but the buttons is drawn on it. The paywall's resting
-/// open screen adds two rows of apps below the widget and a two-app dock.
+/// screens add two rows of apps below the widget and a two-app dock, vertical when folded.
 ///
 /// **The widget search is the iPhone's, laid out on the Duo's sheet**: the recording shows the
 /// sheet before anything is typed, its search field over the list of apps; the step searches for
@@ -73,8 +73,8 @@ struct DuoHomeScreenMockup: View {
         Metrics.layout(posture)
     }
 
-    private var showsRestingOpenApps: Bool {
-        posture == .open && moment == .widgetAdded && atRest
+    private var showsRestingApps: Bool {
+        moment == .widgetAdded && atRest
     }
 
     var body: some View {
@@ -82,8 +82,8 @@ struct DuoHomeScreenMockup: View {
         ZStack(alignment: .topLeading) {
             scenery
 
-            if showsRestingOpenApps {
-                restingOpenApps
+            if showsRestingApps {
+                restingApps
             }
 
             TimelineView(.animation(paused: !animates)) { context in
@@ -128,7 +128,7 @@ struct DuoHomeScreenMockup: View {
         ZStack(alignment: .topLeading) {
             StillWaterWallpaper()
 
-            if let dock = layout.jiggleDock {
+            if !showsRestingApps, let dock = layout.jiggleDock {
                 MockGlass(shape: RoundedRectangle(cornerRadius: Metrics.dockCornerRadius, style: .continuous))
                     .frame(width: dock.width, height: dock.height)
                     .position(x: dock.midX, y: dock.midY)
@@ -151,27 +151,27 @@ struct DuoHomeScreenMockup: View {
         }
     }
 
-    /// The open Duo's apps at rest, using the same stand-in icons and labels as the iPhone.
+    /// The Duo's apps at rest, using the same stand-in icons and labels as the iPhone.
     /// The widget takes the first two rows; the apps keep the reference Home Screen's spacing.
-    private var restingOpenApps: some View {
-        let metrics = Metrics.RestingOpen.self
+    private var restingApps: some View {
+        let metrics = Metrics.Resting.layout(posture)
         return ZStack(alignment: .topLeading) {
             MockGlass(shape: RoundedRectangle(cornerRadius: metrics.dockCornerRadius, style: .continuous))
                 .frame(width: metrics.dock.width, height: metrics.dock.height)
                 .position(x: metrics.dock.midX, y: metrics.dock.midY)
 
-            ForEach(Array(metrics.grid.enumerated()), id: \.offset) { _, placed in
+            ForEach(Array(Metrics.Resting.grid.enumerated()), id: \.offset) { _, placed in
                 HomeScreenIcon(icon: placed.icon, badged: false)
-                    .scaleEffect(metrics.iconSize / HomeScreenMockup.Metrics.iconSize)
+                    .scaleEffect(Metrics.Resting.iconSize / HomeScreenMockup.Metrics.iconSize)
                     .position(metrics.iconCentre(placed))
 
                 restingAppLabel(for: placed)
                     .position(metrics.labelCentre(placed))
             }
 
-            ForEach(Array(metrics.dockIcons.enumerated()), id: \.offset) { index, icon in
+            ForEach(Array(Metrics.Resting.dockIcons.enumerated()), id: \.offset) { index, icon in
                 HomeScreenIcon(icon: icon, badged: false)
-                    .scaleEffect(metrics.iconSize / HomeScreenMockup.Metrics.iconSize)
+                    .scaleEffect(metrics.dockIconSize / HomeScreenMockup.Metrics.iconSize)
                     .position(metrics.dockIconCentre(index))
             }
         }
@@ -204,7 +204,7 @@ struct DuoHomeScreenMockup: View {
     /// no time, and Pixfin's widget once it has been added.
     private func icons(turnedAt time: TimeInterval?) -> some View {
         ZStack(alignment: .topLeading) {
-            if let centre = layout.dockIconCentre {
+            if !showsRestingApps, let centre = layout.dockIconCentre {
                 // The iPhone's icon, drawn at the Duo's smaller size with its badge.
                 HomeScreenIcon(icon: Metrics.dockIcon, badged: !atRest)
                     .scaleEffect(Metrics.iconSize / HomeScreenMockup.Metrics.iconSize)
@@ -568,17 +568,11 @@ struct DuoHomeScreenMockup: View {
         /// The app in the folded Duo's dock: a stand-in, as the iPhone's are.
         static let dockIcon = HomeScreenMockup.Icon.tile(symbol: "safari.fill", tint: .blue)
 
-        /// The resting open Home Screen on the 669 x 951 pt display: 60 pt apps on a four-column
-        /// grid, moved down two rows for the widget, and a centred two-app dock at the bottom.
-        enum RestingOpen {
+        /// The resting Home Screens: 60 pt apps on four columns below the widget. Open, the dock
+        /// sits at the bottom; folded, it holds two 48 pt icons down the right side.
+        enum Resting {
             static let iconSize: CGFloat = 60
-            static let firstIconCentre = CGPoint(x: 175.5, y: 349)
-            static let columnPitch: CGFloat = 106
-            static let rowPitch: CGFloat = 118.5
             static let labelDrop: CGFloat = 18
-            static let dock = CGRect(x: 212, y: 853.5, width: 245, height: 91.5)
-            static let dockCornerRadius: CGFloat = 32
-            static let dockIconPitch: CGFloat = 76
 
             static let grid: [HomeScreenMockup.Metrics.PlacedIcon] = [
                 .init(icon: .tile(symbol: "figure.run", tint: .green), column: 0, row: 0, labelWidth: 44),
@@ -596,24 +590,62 @@ struct DuoHomeScreenMockup: View {
                 .tile(symbol: "message.fill", tint: .green),
             ]
 
-            static func iconCentre(_ placed: HomeScreenMockup.Metrics.PlacedIcon) -> CGPoint {
-                CGPoint(
-                    x: firstIconCentre.x + CGFloat(placed.column) * columnPitch,
-                    y: firstIconCentre.y + CGFloat(placed.row) * rowPitch
-                )
+            static func layout(_ posture: DuoPosture) -> Layout {
+                switch posture {
+                case .folded: folded
+                case .open:   open
+                }
             }
 
-            static func labelCentre(_ placed: HomeScreenMockup.Metrics.PlacedIcon) -> CGPoint {
-                let icon = iconCentre(placed)
-                return CGPoint(x: icon.x, y: icon.y + iconSize / 2 + labelDrop)
+            struct Layout {
+                let firstIconCentre: CGPoint
+                let columnPitch: CGFloat
+                let rowPitch: CGFloat
+                let dock: CGRect
+                let dockCornerRadius: CGFloat
+                let dockIconSize: CGFloat
+                let dockIconSpacing: CGSize
+
+                func iconCentre(_ placed: HomeScreenMockup.Metrics.PlacedIcon) -> CGPoint {
+                    CGPoint(
+                        x: firstIconCentre.x + CGFloat(placed.column) * columnPitch,
+                        y: firstIconCentre.y + CGFloat(placed.row) * rowPitch
+                    )
+                }
+
+                func labelCentre(_ placed: HomeScreenMockup.Metrics.PlacedIcon) -> CGPoint {
+                    let icon = iconCentre(placed)
+                    return CGPoint(x: icon.x, y: icon.y + Resting.iconSize / 2 + Resting.labelDrop)
+                }
+
+                func dockIconCentre(_ index: Int) -> CGPoint {
+                    let offset = CGFloat(index) - CGFloat(Resting.dockIcons.count - 1) / 2
+                    return CGPoint(
+                        x: dock.midX + offset * dockIconSpacing.width,
+                        y: dock.midY + offset * dockIconSpacing.height
+                    )
+                }
             }
 
-            static func dockIconCentre(_ index: Int) -> CGPoint {
-                CGPoint(
-                    x: dock.midX + (CGFloat(index) - CGFloat(dockIcons.count - 1) / 2) * dockIconPitch,
-                    y: dock.midY
-                )
-            }
+            static let folded = Layout(
+                firstIconCentre: CGPoint(x: 57, y: 280.5),
+                columnPitch: 88,
+                rowPitch: 98.5,
+                dock: CGRect(x: 383, y: 317, width: 72, height: 134),
+                dockCornerRadius: 26,
+                dockIconSize: 48,
+                dockIconSpacing: CGSize(width: 0, height: 64)
+            )
+
+            static let open = Layout(
+                firstIconCentre: CGPoint(x: 175.5, y: 349),
+                columnPitch: 106,
+                rowPitch: 118.5,
+                dock: CGRect(x: 212, y: 853.5, width: 245, height: 91.5),
+                dockCornerRadius: 32,
+                dockIconSize: iconSize,
+                dockIconSpacing: CGSize(width: 76, height: 0)
+            )
         }
 
         /// The paintbrush's menu: the iPhone's rows, 250 pt across in English, with 28 pt corners.
