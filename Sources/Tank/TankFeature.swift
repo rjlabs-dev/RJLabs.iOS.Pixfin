@@ -489,8 +489,8 @@ public struct TankFeature {
         /// guards reads this slot, so moving the gate somewhere Tank cannot see
         /// would silently re-open a defect that took a device log to find.
         ///
-        /// Seated only by `TankNavigationStackFeature.State.evaluateHardGate`,
-        /// which is the single place the gate's policy lives.
+        /// Seated by `TankNavigationStackFeature.State.evaluateHardGate`, which owns
+        /// the gate's policy, or by the Home Screen shortcut opening its gift directly.
         ///
         /// **The slot is here; the cover is not.** `TankNavigationStack`
         /// presents it, because this view is not mounted at all when there is no
@@ -1789,20 +1789,11 @@ extension TankFeature {
             state.paywall = nil
             return .none
 
-        // **Deliberately ignored.** Every other entry point into the paywall is
-        // gone, so this slot is only ever the hard gate, and a gate that closes
-        // on being asked to is not one.
-        //
-        // Nothing the user can tap sends this any more - the ✕ is gone from
-        // `PaywallView`, which is what makes the gate hard. The one sender left
-        // is a **pending** purchase (Ask to Buy / SCA), which the sheet asks to
-        // close on because approval can be days away. Ignoring that is the right
-        // answer here and worth stating: a pending purchase has granted nothing,
-        // so letting it past the door would hand the app to somebody a parent may
-        // yet refuse. They meet the gate again on the approval's own terms - the
-        // service's `Transaction.updates` listener publishes premium app-wide
-        // when it lands, and the entitlement is what takes the cover down.
+        // The Home Screen gift can close; its parent re-evaluates the normal gate.
+        // Hard gates ignore dismissal, including a pending Ask to Buy purchase:
+        // approval has not granted access until the entitlement is published.
         case .paywall(.presented(.delegate(.dismissed))):
+            if state.paywall?.entryPoint == .homeScreenGift { state.paywall = nil }
             return .none
 
         case .paywall:

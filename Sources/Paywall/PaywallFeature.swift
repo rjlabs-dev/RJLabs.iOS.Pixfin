@@ -10,19 +10,17 @@ import SwiftUI
 import TankBackground
 import UIKit
 
-/// Why the hard paywall is in front of the user. Carried on
+/// Why the paywall or offer is in front of the user. Carried on
 /// `PaywallFeature.State` and attached to every step of the conversion funnel.
 ///
 /// There is no longer a *surface* that opens the paywall - the freemium gates
 /// that used to (a locked theme card, a Gallery cell, a `LockedStatCard`, the
 /// crown pill, Settings' premium row, the morph sheet's upsell line) are all
 /// gone, because nothing inside the app is locked any more: `PremiumGate` makes
-/// "anyone who can see the app has everything" an invariant. So what is left to
-/// name is the *moment the door closed*, and there are exactly three of them.
+/// "anyone who can see the app has everything" an invariant. Entries name the
+/// gate's decision or an explicit request for an offer.
 ///
-/// The parameter stays **required**. A fourth moment would be a change to the
-/// gate's policy, and a compile error at the new call site is how that gets
-/// noticed rather than silently reported as one of these.
+/// The parameter stays **required**, so every new route names its own funnel.
 ///
 /// Raw values are frozen once shipped. `onboarding_completed` keeps its value
 /// and its meaning - it was already "the tour has just ended", which is now the
@@ -58,10 +56,12 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     case newTankGate          = "new_tank_gate"
     /// The resubscribe banner on the tank was tapped: a subscriber who has switched renewal off,
     /// on a free trial or a paid plan, still inside the period they have, asked for the 80% off
-    /// offer. The only entry point that is not a gate, and the only one whose reader is premium
+    /// offer. The only entry point whose reader is premium
     /// while the paywall is up, so it opens on the special offer alone
     /// (`Presentation.specialOffer`) and closes like any sheet.
     case resubscribeBanner    = "resubscribe_banner"
+    /// The non-subscriber's Home Screen quick action, opening directly on the gift.
+    case homeScreenGift       = "home_screen_gift"
 }
 
 
@@ -421,7 +421,8 @@ public struct PaywallFeature {
         /// The gift is up (`PaywallGiftScreen`): "We have a gift for you" over the whole
         /// paywall, the moment a cancel at Apple's sheet lands, and the special offer behind it.
         /// "Open my gift" swaps it for the offer; its close button goes back to the prices. Every
-        /// cancel that would open the offer opens the gift first (`opensSpecialOffer`).
+        /// cancel that would open the offer opens the gift first (`opensSpecialOffer`). The
+        /// Home Screen quick action starts here directly and closes the presentation on ✕.
         var showsGift: Bool = false
         /// The purchase in flight is the special offer's own, so its outcome is the offer's: a
         /// cancel there leaves the offer up with the plain message rather than opening it again
@@ -676,6 +677,8 @@ public struct PaywallFeature {
             self.step = guidedSteps.first ?? .value
             // The special offer is the whole of that presentation, so it is up from the start.
             self.showsSpecialOffer = presentation == .specialOffer
+            self.showsGift = entryPoint == .homeScreenGift
+            if self.showsGift { self.step = .plans }
         }
 
         /// **Why the door is shut**: the moment the gate closed, and nothing
@@ -790,7 +793,7 @@ public struct PaywallFeature {
             break
         case .launchGate:
             guard startsFirstTank() else { return nil }
-        case .newTankGate, .resubscribeBanner:
+        case .newTankGate, .resubscribeBanner, .homeScreenGift:
             return nil
         }
         @Shared(.onboardingProfile) var profile: OnboardingProfile
@@ -1042,12 +1045,17 @@ public struct PaywallFeature {
     }
 
     /// Whether a price fetch that returned `infos` left this presentation with nothing to draw:
-    /// no prices at all, or - on the special offer alone - not the two its card needs, the offer's
+    /// no prices at all, or - on an offer opened directly or through the Home Screen gift -
+    /// not the two its card needs, the offer's
     /// and the monthly plan's it strikes through. Either way the retry is what is drawn, rather
     /// than a screen left empty until relaunch.
-    static func pricesFailed(_ infos: [SubscriptionProductInfo], presentation: Presentation) -> Bool {
+    static func pricesFailed(
+        _ infos: [SubscriptionProductInfo],
+        presentation: Presentation,
+        entryPoint: PaywallEntryPoint? = nil
+    ) -> Bool {
         guard !infos.isEmpty else { return true }
-        guard presentation == .specialOffer else { return false }
+        guard presentation == .specialOffer || entryPoint == .homeScreenGift else { return false }
         let plans = Set(infos.map(\.plan))
         return !plans.contains(.yearlyDiscount) || !plans.contains(.monthly)
     }
@@ -1092,9 +1100,8 @@ public struct PaywallFeature {
                 // effect keeps the action order deterministic. None of them gates the
                 // paywall from showing.
                 //
-                // The special offer alone draws no week, so it reads none: its prices are the
-                // whole of what it draws.
-                let readsWeek = state.presentation != .specialOffer
+                // Direct offers and the Home Screen gift need prices, without a Health read.
+                let readsWeek = state.presentation != .specialOffer && state.entryPoint != .homeScreenGift
                 return .run { [subscriptionService, healthKitService] send in
                     if readsWeek {
                         let days = try? await healthKitService.dailySteps(from: window.from, to: window.to)
@@ -1124,7 +1131,9 @@ public struct PaywallFeature {
                 )
                 // An empty result is a soft failure (StoreKit returned nothing) —
                 // surface retry rather than stranding the cards on skeletons.
-                state.priceLoadState = Self.pricesFailed(infos, presentation: state.presentation)
+                state.priceLoadState = Self.pricesFailed(
+                    infos, presentation: state.presentation, entryPoint: state.entryPoint
+                )
                     ? .failed
                     : .loaded
                 return .none
@@ -1181,6 +1190,9 @@ public struct PaywallFeature {
 
             case .giftCloseTapped:
                 guard state.showsGift, !state.isLoading else { return .none }
+                if state.entryPoint == .homeScreenGift {
+                    return .send(.delegate(.dismissed))
+                }
                 state.showsGift = false
                 return .none
 
@@ -1190,7 +1202,7 @@ public struct PaywallFeature {
                 // Opened on its own, from the resubscribe banner, there are no prices under the
                 // offer to go back to: the close is the presentation's, and the presenter takes
                 // it down. The offer stays drawn while it goes.
-                if state.presentation == .specialOffer {
+                if state.presentation == .specialOffer || state.entryPoint == .homeScreenGift {
                     state.errorMessage = nil
                     return .send(.delegate(.dismissed))
                 }
@@ -1404,6 +1416,13 @@ public struct PaywallFeature {
                 // funnel there is, and only on one of its entry points, which skews the
                 // comparison between them rather than merely inflating a total.
                 guard !state.didLoad else { return [] }
+                if state.showsGift {
+                    return [
+                        .screen(.paywallGift),
+                        .track(.init(id: .paywallViewed, properties: funnel)),
+                        .track(.init(id: .paywallGiftShown, properties: funnel)),
+                    ]
+                }
                 return [
                     // The special offer alone is a screen of its own, and named as the offer is
                     // when it goes up over the prices.
@@ -1422,7 +1441,7 @@ public struct PaywallFeature {
             case let .productsResponse(.success(infos)):
                 var properties = funnel
                 properties[.productCount] = .int(Set(infos.map(\.plan)).count)
-                if Self.pricesFailed(infos, presentation: state.presentation) {
+                if Self.pricesFailed(infos, presentation: state.presentation, entryPoint: state.entryPoint) {
                     properties[.failureReason] = .string(infos.isEmpty ? "no_products" : "missing_required_products")
                     return [.track(.init(id: .paywallPricesLoadFailed, properties: properties))]
                 }
@@ -1490,6 +1509,9 @@ public struct PaywallFeature {
 
             case .giftCloseTapped:
                 guard state.showsGift, !state.isLoading else { return [] }
+                if state.entryPoint == .homeScreenGift {
+                    return [.track(.init(id: .paywallGiftClosed, properties: funnel))]
+                }
                 return [
                     .track(.init(id: .paywallGiftClosed, properties: funnel)),
                     .screen(.paywall),
@@ -1502,7 +1524,7 @@ public struct PaywallFeature {
                 guard state.showsSpecialOffer, !state.isLoading else { return [] }
                 // Opened on its own there are no prices to reveal: the screen it closes onto is
                 // the presenter's to announce.
-                guard state.presentation != .specialOffer else {
+                guard state.presentation != .specialOffer, state.entryPoint != .homeScreenGift else {
                     return [.track(.init(id: .paywallSpecialOfferClosed, properties: funnel))]
                 }
                 return [

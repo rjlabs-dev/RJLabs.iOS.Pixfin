@@ -8,6 +8,7 @@
 import Analytics
 import AppDependencies
 import AppRoot
+import Combine
 import ComposableArchitecture
 import Foundation
 import GlanceShowcase
@@ -38,6 +39,11 @@ public struct RootFeature {
         /// device Appearance.
         @Shared(.appearanceMode) public var appearanceMode: AppearanceMode
         public var screen: Screen.State
+        @Shared(.iapEntitlements) var entitlement: Entitlement
+        @Shared(.entitlementResolved) var entitlementResolved: Bool
+        @Presents var onboardingGift: PaywallFeature.State?
+        /// Kept until StoreKit has answered the subscription check.
+        var pendingHomeScreenGift = false
 
         public init() {
             #if DEBUG
@@ -61,6 +67,9 @@ public struct RootFeature {
         case launch
         case screen(Screen.Action)
         case openURL(URL)
+        case homeScreenGiftRequested
+        case giftShortcutVisibilityChanged(Bool)
+        case onboardingGift(PresentationAction<PaywallFeature.Action>)
         /// The launch entitlement reconcile has answered: StoreKit's record is in
         /// `@Shared(.iapEntitlements)`, and `@Shared(.entitlementResolved)` says so.
         case entitlementReconciled(startedAt: ContinuousClock.Instant)
@@ -68,9 +77,11 @@ public struct RootFeature {
 
     @Dependency(\.subscriptionService) var subscriptionService
     @Dependency(\.analyticsService) var analyticsService
+    @Dependency(\.homeScreenQuickActionService) var homeScreenQuickActionService
 
     public var body: some ReducerOf<Self> {
         core
+            .ifLet(\.$onboardingGift, action: \.onboardingGift) { PaywallFeature() }
             .analytics { _, action in
                 switch action {
                 case .launch:
@@ -117,6 +128,16 @@ public struct RootFeature {
         Reduce { state, action in
             switch action {
             case .launch:
+                let shortcuts: Effect<Action> = .publisher { [
+                    entitlement = state.$entitlement,
+                    resolved = state.$entitlementResolved
+                ] in
+                    entitlement.publisher
+                        .combineLatest(resolved.publisher)
+                        .map { !$0.isPremium && $1 }
+                        .removeDuplicates()
+                        .map(Action.giftShortcutVisibilityChanged)
+                }
                 // Reconcile the entitlement with StoreKit at process start, whichever
                 // screen is up. The service publishes the slice every feature gates on,
                 // and this first touch also starts its lifetime transaction-updates
@@ -162,8 +183,49 @@ public struct RootFeature {
                 // does. Not forwarded during onboarding; once that finishes and the app
                 // screen mounts, the app screen's own view `.onLoad` arms coordination
                 // (the idempotent guard dedupes the two).
-                guard case .app = state.screen else { return .merge(reconcile, refreshEnding) }
-                return .merge(reconcile, refreshEnding, .send(.screen(.app(.onLoad))))
+                guard case .app = state.screen else { return .merge(reconcile, refreshEnding, shortcuts) }
+                return .merge(reconcile, refreshEnding, shortcuts, .send(.screen(.app(.onLoad))))
+
+            case let .giftShortcutVisibilityChanged(visible):
+                let update: Effect<Action> = .run { [homeScreenQuickActionService] _ in
+                    await homeScreenQuickActionService.setGiftVisible(visible)
+                }
+                if state.entitlement.isPremium { state.pendingHomeScreenGift = false }
+                guard visible, state.pendingHomeScreenGift else { return update }
+                return .merge(update, .send(.homeScreenGiftRequested))
+
+            case .homeScreenGiftRequested:
+                // A stale shortcut must never open an offer for someone who now pays.
+                guard !state.entitlement.isPremium else {
+                    state.pendingHomeScreenGift = false
+                    return .none
+                }
+                state.pendingHomeScreenGift = true
+                guard state.entitlementResolved else { return .none }
+                state.pendingHomeScreenGift = false
+                switch state.screen {
+                case .app:
+                    return .send(.screen(.app(.homeScreenGiftRequested)))
+                case .onboarding:
+                    // The shortcut works during the tour too, without losing its answers.
+                    state.onboardingGift = PaywallFeature.State(
+                        entryPoint: .homeScreenGift, presentation: .guided
+                    )
+                    return .send(.onboardingGift(.presented(.onLoad)))
+                }
+
+            case .onboardingGift(.presented(.delegate(.dismissed))):
+                state.onboardingGift = nil
+                return .none
+
+            case .onboardingGift(.presented(.delegate(.subscribed))):
+                state.onboardingGift = nil
+                state.pendingHomeScreenGift = false
+                state.$hasSeenOnboarding.withLock { $0 = true }
+                // A shortcut purchase finishes the tour without starting its companion.
+                // The app opens on the theme chooser and arms coordination on load.
+                state.screen = .app(.init())
+                return .none
 
             case .screen(.onboarding(.delegate(.completed))):
                 state.$hasSeenOnboarding.withLock { $0 = true }
@@ -187,7 +249,7 @@ public struct RootFeature {
                 // No explicit onLoad dispatch: the app screen's view fires its
                 // own `.onLoad` when it appears (the idempotent guard makes that
                 // safe alongside the delegate's `.launch`).
-                return .none
+                return state.pendingHomeScreenGift ? .send(.homeScreenGiftRequested) : .none
 
             // Only the app screen has anything to do with the answer - a held gate
             // to settle. During onboarding there is nothing to forward to, and nothing
@@ -249,6 +311,9 @@ public struct RootView: View {
             #else
             screen
             #endif
+        }
+        .fullScreenCover(item: $store.scope(\.onboardingGift, action: \.onboardingGift)) { childStore in
+            PaywallView(store: childStore)
         }
         .onOpenURL { store.send(.openURL($0)) }
         .onPreferenceChange(TankNightPreferenceKey.self) { tankAtNight = $0 }

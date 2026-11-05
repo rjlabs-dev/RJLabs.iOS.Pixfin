@@ -224,6 +224,7 @@ public struct AppFeature {
         case cloudSync(CloudSyncFeature.Action)
         case widgetConfigsLoaded([WidgetFamilyKind])
         case openURL(URL)
+        case homeScreenGiftRequested
         case widgetOpened(WidgetFamilyKind)
         /// The user tapped one of Pixfin's notifications. Delivered by
         /// `NotificationPresenter`'s delegate callback, which is the only place
@@ -755,6 +756,14 @@ public struct AppFeature {
             case let .openURL(url):
                 guard let family = WidgetDeepLink.family(from: url) else { return .none }
                 return .send(.widgetOpened(family))
+
+            case .homeScreenGiftRequested:
+                guard state.tank.presentHomeScreenGift() else { return .none }
+                state.selectedTab = .tank
+                state.whatsNewPresented = false
+                // Explicitly load a replacement for an already-presented gate as well.
+                // PaywallFeature deduplicates this with its view's onLoad.
+                return .send(.tank(.tank(.paywall(.presented(.onLoad)))))
 
             // Every tapped notification lands on the tank. A walk reminder is the one habit
             // prompt the app sends, and the Home tab is where the day's walk is drawn.

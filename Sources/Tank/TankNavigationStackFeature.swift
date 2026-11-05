@@ -209,7 +209,9 @@ public struct TankNavigationStackFeature {
             // landing a running tank take the gate back down.
             if PremiumGate.hasRunningTank(tank.currentTank) {
                 pendingHardGate = nil
-                tank.paywall = nil
+                // A restored running tank clears an automatic gate, while an offer
+                // explicitly opened from the Home Screen stays in front.
+                if tank.paywall?.entryPoint != .homeScreenGift { tank.paywall = nil }
                 return
             }
 
@@ -217,6 +219,13 @@ public struct TankNavigationStackFeature {
             outcome = .paywallRequested
             guard tank.paywall == nil else { return }
             tank.presentPaywall(entryPoint: reason, presentation: .guided)
+        }
+
+        public mutating func presentHomeScreenGift() -> Bool {
+            guard entitlementResolved, !tank.entitlement.isPremium else { return false }
+            pendingHardGate = nil
+            tank.presentPaywall(entryPoint: .homeScreenGift, presentation: .guided)
+            return true
         }
 
         fileprivate mutating func recordGateDecision(_ outcome: GateDecision.Outcome, entryPoint: PaywallEntryPoint) {
@@ -658,6 +667,14 @@ public struct TankNavigationStackFeature {
             // reader who already paid when the tour ended is owed the same two.
             case let .tank(.paywall(.presented(.delegate(.subscribed(outcome))))):
                 return state.handOff(outcome, using: journeyRepository).map(Action.tank)
+
+            case .tank(.paywall(.presented(.delegate(.dismissed)))):
+                // Closing the optional gift still respects the app's normal hard gate.
+                guard state.tank.paywall == nil else { return .none }
+                state.evaluateHardGate(.launchGate)
+                return state.tank.paywall == nil
+                    ? .none
+                    : .send(.tank(.paywall(.presented(.onLoad))))
 
             // The tour's hand-off for a reader who already paid, now that the launch
             // restore has answered. Taken off the state before it is paid, so it is paid

@@ -5,11 +5,11 @@ import ComposableArchitecture
 import Foundation
 import Models
 import Onboarding
-import Paywall
 import Sharing
 import Testing
 
 @testable import AppRoot
+@testable import Paywall
 @testable import Root
 
 @MainActor
@@ -53,6 +53,185 @@ struct RootFeatureTests {
     private static func clearCurrentTank() {
         @Shared(.currentTank) var currentTank: Tank?
         $currentTank.withLock { $0 = nil }
+    }
+
+    // MARK: - Home Screen gift
+
+    @Test("a gift purchase or restore finishes onboarding on the theme chooser",
+          arguments: [false, true], [
+            Entitlement.lifetime,
+            Entitlement(status: .subscribed(renewsOn: .distantFuture)),
+            Entitlement(status: .trialActive(until: .distantFuture)),
+          ])
+    func giftConversionOpensThemeChooser(isRestore: Bool, entitlement: Entitlement) async throws {
+        try await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        } operation: {
+            Self.clearCurrentTank()
+            // SubscriptionService publishes before delivering a successful purchase/restore.
+            @Shared(.iapEntitlements) var currentEntitlement: Entitlement
+            $currentEntitlement.withLock { $0 = entitlement }
+            @Shared(.onboardingProfile) var profile: OnboardingProfile
+            $profile.withLock {
+                $0 = OnboardingProfile()
+                $0.companionSpeciesID = "octopus"
+                $0.companionJourneyID = BundledJourneyRepository.JourneyID.moonlitReef
+                $0.companionName = "Inky"
+            }
+            var initial = RootFeature.State()
+            initial.pendingHomeScreenGift = true
+            initial.onboardingGift = PaywallFeature.State(entryPoint: .homeScreenGift, presentation: .guided)
+            initial.onboardingGift?.showsGift = false
+            initial.onboardingGift?.showsSpecialOffer = true
+            initial.onboardingGift?.isLoading = !isRestore
+            initial.onboardingGift?.isPurchasingSpecialOffer = !isRestore
+            initial.onboardingGift?.isRestoring = isRestore
+            let store = TestStore(initialState: initial) { RootFeature() }
+
+            if isRestore {
+                await store.send(.onboardingGift(.presented(.restoreComplete(.success(entitlement))))) {
+                    $0.onboardingGift?.isRestoring = false
+                    $0.onboardingGift?.entitlement = entitlement
+                }
+            } else {
+                await store.send(.onboardingGift(.presented(.purchaseComplete(.success(entitlement))))) {
+                    $0.onboardingGift?.isLoading = false
+                    $0.onboardingGift?.isPurchasingSpecialOffer = false
+                    $0.onboardingGift?.entitlement = entitlement
+                }
+            }
+            await store.receive(\.onboardingGift.presented.delegate.subscribed) {
+                $0.onboardingGift = nil
+                $0.pendingHomeScreenGift = false
+                $0.$hasSeenOnboarding.withLock { $0 = true }
+                $0.screen = .app(.init())
+            }
+            await store.finish()
+
+            let app = try #require(store.state.screen.app)
+            #expect(app.selectedTab == .tank)
+            #expect(app.tank.path.isEmpty)
+            #expect(app.tank.newTankRoot == .init())
+            #expect(app.tank.tank.currentTank == nil)
+            #expect(app.tank.tank.paywall == nil)
+            #expect(!app.tank.owesTourHandOff,
+                    "the shortcut must let the reader choose a theme instead of starting the tour's companion")
+            #expect(RootFeature.State().screen.is(\.app), "relaunch must not reopen onboarding")
+        }
+    }
+
+    @Test("closing the Home Screen gift preserves onboarding and its answers")
+    func closingGiftPreservesOnboarding() async {
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        } operation: {
+            @Shared(.iapEntitlements) var entitlement: Entitlement
+            $entitlement.withLock { $0 = .notSubscribed }
+            @Shared(.onboardingProfile) var profile: OnboardingProfile
+            $profile.withLock {
+                $0 = OnboardingProfile()
+                $0.companionSpeciesID = "octopus"
+                $0.companionName = "Inky"
+            }
+            let answers = profile
+            var initial = RootFeature.State()
+            initial.onboardingGift = PaywallFeature.State(entryPoint: .homeScreenGift, presentation: .guided)
+            let onboarding = initial.screen
+            let store = TestStore(initialState: initial) { RootFeature() }
+
+            await store.send(.onboardingGift(.presented(.giftCloseTapped)))
+            await store.receive(\.onboardingGift.presented.delegate.dismissed) { $0.onboardingGift = nil }
+            await store.finish()
+
+            #expect(store.state.screen == onboarding)
+            #expect(!store.state.hasSeenOnboarding)
+            #expect(profile == answers)
+            #expect(RootFeature.State().screen.is(\.onboarding))
+        }
+    }
+
+    @Test("a stale gift shortcut does nothing for a subscriber", arguments: [
+        Entitlement.lifetime,
+        Entitlement(status: .subscribed(renewsOn: .distantFuture)),
+        Entitlement(status: .trialActive(until: .distantFuture)),
+    ])
+    func subscriberCannotOpenGift(entitlement: Entitlement) async {
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        } operation: {
+            @Shared(.iapEntitlements) var currentEntitlement: Entitlement
+            $currentEntitlement.withLock { $0 = entitlement }
+            let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
+
+            await store.send(.homeScreenGiftRequested)
+            await store.finish()
+            #expect(store.state.onboardingGift == nil)
+            #expect(!store.state.pendingHomeScreenGift)
+        }
+    }
+
+    @Test("the gift shortcut waits for the subscription check")
+    func giftWaitsForEntitlementResolution() async {
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+        } operation: {
+            @Shared(.iapEntitlements) var entitlement: Entitlement
+            @Shared(.entitlementResolved) var resolved: Bool
+            $entitlement.withLock { $0 = .notSubscribed }
+            $resolved.withLock { $0 = false }
+            let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
+
+            await store.send(.homeScreenGiftRequested) { $0.pendingHomeScreenGift = true }
+            await store.finish()
+            #expect(store.state.onboardingGift == nil)
+            #expect(store.state.screen.is(\.onboarding))
+        }
+    }
+
+    @Test("gift shortcut visibility follows resolved entitlement changes", .timeLimit(.minutes(1)))
+    func giftShortcutTracksEntitlementChanges() async {
+        let (synced, sync) = AsyncStream.makeStream(of: Void.self)
+        let (visibility, updates) = AsyncStream.makeStream(of: Bool.self)
+        defer {
+            sync.finish()
+            updates.finish()
+        }
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.subscriptionService = UnsyncedSubscriptionService(entitlement: .notSubscribed, syncLanded: synced)
+            $0.homeScreenQuickActionService = HomeScreenQuickActionService { updates.yield($0) }
+        } operation: {
+            @Shared(.iapEntitlements) var entitlement: Entitlement
+            @Shared(.entitlementResolved) var resolved: Bool
+            $entitlement.withLock { $0 = .notSubscribed }
+            $resolved.withLock { $0 = false }
+            let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
+            store.exhaustivity = .off(showSkippedAssertions: false)
+            var iterator = visibility.makeAsyncIterator()
+
+            let launch = await store.send(.launch)
+            await store.receive(\.giftShortcutVisibilityChanged, false)
+            #expect(await iterator.next() == false)
+
+            sync.yield()
+            await store.receive(\.giftShortcutVisibilityChanged, true)
+            #expect(await iterator.next() == true)
+
+            $entitlement.withLock { $0 = .lifetime }
+            await store.receive(\.giftShortcutVisibilityChanged, false)
+            #expect(await iterator.next() == false)
+
+            $entitlement.withLock { $0 = .notSubscribed }
+            await store.receive(\.giftShortcutVisibilityChanged, true)
+            #expect(await iterator.next() == true)
+
+            await launch.cancel()
+            await store.finish()
+        }
     }
 
     // MARK: - Onboarding completion
@@ -228,7 +407,7 @@ struct RootFeatureTests {
 
             // In the order a reinstall runs them: the app delegate's launch at process start,
             // then the tour ending while StoreKit is still syncing.
-            await store.send(.launch)
+            let launch = await store.send(.launch)
             await store.send(.screen(.onboarding(.delegate(.completed(
                 OnboardingFeature.OnboardingResult(healthKitGranted: true)
             )))))
@@ -250,6 +429,8 @@ struct RootFeatureTests {
             sync.yield()
             await store.receive(\.entitlementReconciled)
             await store.receive(\.screen.app.entitlementReconciled)
+            // The shortcut observer lives for the process; end it with this launch.
+            await launch.cancel()
             await store.finish()
 
             #expect(
@@ -294,7 +475,7 @@ struct RootFeatureTests {
             }
             store.exhaustivity = .off(showSkippedAssertions: false)
 
-            await store.send(.launch)
+            let launch = await store.send(.launch)
             await store.send(.screen(.onboarding(.delegate(.completed(
                 OnboardingFeature.OnboardingResult(healthKitGranted: true)
             )))))
@@ -308,6 +489,8 @@ struct RootFeatureTests {
             sync.yield()
             await store.receive(\.entitlementReconciled)
             await store.receive(\.screen.app.entitlementReconciled)
+            // The shortcut observer lives for the process; end it with this launch.
+            await launch.cancel()
             await store.finish()
 
             #expect(
@@ -372,7 +555,7 @@ struct RootFeatureTests {
             let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
             store.exhaustivity = .off(showSkippedAssertions: false)
 
-            await store.send(.launch)
+            let launch = await store.send(.launch)
             // Handshake instead of sleeping: the secondary StoreKit request is
             // definitely outstanding before the entitlement answer is released.
             var iterator = started.makeAsyncIterator()
@@ -390,6 +573,8 @@ struct RootFeatureTests {
                     "presentation must not wait for the optional renewal-status request")
 
             finishEnding.yield()
+            // The shortcut observer lives for the process; end it with this launch.
+            await launch.cancel()
             await store.finish()
         }
     }
@@ -412,12 +597,16 @@ struct RootFeatureTests {
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
             }
+            // Visibility updates are covered separately; this test asserts the reconcile.
+            store.exhaustivity = .off(showSkippedAssertions: false)
             // Fresh install → onboarding screen. Nothing is forwarded to `AppFeature`, which
             // does not exist yet: the answer is simply left in the slice for the handover.
             // (On an already-onboarded launch `.launch` also forwards `.app(.onLoad)`, which
             // arms the rest of the launch cascade, exercised at runtime / integration.)
-            await store.send(.launch)
+            let launch = await store.send(.launch)
             await store.receive(\.entitlementReconciled)
+            // The shortcut observer lives for the process; end it with this launch.
+            await launch.cancel()
             await store.finish()
 
             #expect(entitlementResolved, "the reconcile ran while onboarding was on screen")

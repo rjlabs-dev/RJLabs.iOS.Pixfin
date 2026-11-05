@@ -174,7 +174,7 @@ struct PaywallFeatureTests {
     /// onboarding's own placement fires in. A zero ordinal would read as a tank
     /// that exists.
     @Test("onLoad loads prices and attributes the impression to its entry point",
-          arguments: PaywallEntryPoint.allCases)
+          arguments: PaywallEntryPoint.allCases.filter { $0 != .homeScreenGift })
     func onLoadLoadsPricesAndResolvesEntitlement(entryPoint: PaywallEntryPoint) async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: PaywallFeature.State(
@@ -216,6 +216,104 @@ struct PaywallFeatureTests {
                 .productCount: .int(3),
             ])),
         ])
+    }
+
+    @Test("the Home Screen shortcut loads the gift directly without reading Health or loading twice")
+    func homeScreenGiftLoadsDirectly() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = PaywallFeature.State(entryPoint: .homeScreenGift, presentation: .guided)
+        #expect(initial.showsGift)
+        #expect(!initial.showsSpecialOffer)
+        #expect(initial.chosenSpecies == nil)
+        let store = TestStore(initialState: initial) { PaywallFeature() } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.subscriptionService = StubSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+        await store.send(.onLoad)
+        await store.finish()
+
+        #expect(await recorder.commands == [
+            .screen(.paywallGift),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint: .string("home_screen_gift"), .presentation: .string("guided"),
+            ])),
+            .track(.init(id: .paywallGiftShown, properties: [
+                .entryPoint: .string("home_screen_gift"), .presentation: .string("guided"),
+            ])),
+            .track(.init(id: .paywallPricesLoaded, properties: [
+                .entryPoint: .string("home_screen_gift"), .presentation: .string("guided"),
+                .productCount: .int(3),
+            ])),
+        ])
+    }
+
+    @Test("closing a shortcut gift or its opened offer dismisses the presentation", arguments: [false, true])
+    func homeScreenGiftCloses(openGift: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .homeScreenGift, presentation: .guided
+        )) { PaywallFeature() } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        if openGift {
+            await store.send(.giftOpenTapped) {
+                $0.showsGift = false
+                $0.showsSpecialOffer = true
+            }
+            await store.send(.specialOfferCloseTapped)
+        } else {
+            await store.send(.giftCloseTapped)
+        }
+        await store.receive(\.delegate.dismissed)
+        await store.finish()
+
+        let funnel: [AnalyticsParameterId: AnalyticsValue] = [
+            .entryPoint: .string("home_screen_gift"), .presentation: .string("guided"),
+        ]
+        let expected: [AnalyticsCommand] = openGift ? [
+            .track(.init(id: .paywallGiftOpened, properties: funnel)),
+            .screen(.paywallSpecialOffer),
+            .track(.init(id: .paywallSpecialOfferShown, properties: funnel.merging([
+                .plan: .string("yearly"),
+            ]) { own, _ in own })),
+            .track(.init(id: .paywallSpecialOfferClosed, properties: funnel)),
+        ] : [
+            .track(.init(id: .paywallGiftClosed, properties: funnel)),
+        ]
+        #expect(await recorder.commands == expected)
+    }
+
+    @Test("a shortcut offer with a missing price can retry", arguments: [SubscriptionPlan.monthly, .yearlyDiscount])
+    func homeScreenGiftMissingPricesCanRetry(missingPlan: SubscriptionPlan) async {
+        let incomplete = SubscriptionProductInfo.mocks.filter { $0.plan != missingPlan }
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .homeScreenGift, presentation: .guided
+        )) { PaywallFeature() } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.productsResponse(.success(incomplete))) {
+            $0.productInfos = Dictionary(uniqueKeysWithValues: incomplete.map { ($0.plan, $0) })
+            $0.priceLoadState = .failed
+        }
+        await store.send(.retryProductsTapped) { $0.priceLoadState = .loading }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.finish()
+        #expect(store.state.specialOffer != nil)
     }
 
     /// The locked-theme route builds the paywall sheet twice, so `.onLoad` arrives twice.

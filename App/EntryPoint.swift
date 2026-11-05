@@ -25,7 +25,54 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         AppLaunch.bootstrap()
         let store = Store(initialState: RootFeature.State(), reducer: { RootFeature() })
         self.store = store
+        QuickActionSceneDelegate.store = store
         store.send(.launch)
+        return true
+    }
+
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let configuration = connectingSceneSession.configuration
+        configuration.delegateClass = QuickActionSceneDelegate.self
+        return configuration
+    }
+}
+
+@MainActor
+final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
+    static var store: StoreOf<RootFeature>?
+    private var pendingShortcut: UIApplicationShortcutItem?
+
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        pendingShortcut = connectionOptions.shortcutItem
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        guard let shortcut = pendingShortcut else { return }
+        pendingShortcut = nil
+        _ = handle(shortcut)
+    }
+
+    func windowScene(
+        _ windowScene: UIWindowScene,
+        performActionFor shortcutItem: UIApplicationShortcutItem,
+        completionHandler: @escaping (Bool) -> Void
+    ) {
+        completionHandler(handle(shortcutItem))
+    }
+
+    private func handle(_ shortcut: UIApplicationShortcutItem) -> Bool {
+        guard shortcut.type == HomeScreenQuickAction.giftType, let store = Self.store else {
+            return false
+        }
+        store.send(.homeScreenGiftRequested)
         return true
     }
 }

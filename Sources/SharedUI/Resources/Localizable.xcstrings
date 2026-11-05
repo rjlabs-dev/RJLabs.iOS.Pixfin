@@ -1,6 +1,30 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "HomeScreen.Gift.Subtitle": {
+      "comment": "Subtitle of the Home Screen quick action shown only to non-subscribers.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We have a secret offer just for you."
+          }
+        }
+      }
+    },
+    "HomeScreen.Gift.Title": {
+      "comment": "Title of the Home Screen quick action that opens the gift screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's your lucky day!"
+          }
+        }
+      }
+    },
     "Bar": {},
     "Common.Alert.OK": {
       "comment": "Default OK button on alert",
