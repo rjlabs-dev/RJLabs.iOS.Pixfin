@@ -25,7 +25,7 @@ import UIKit
 /// **Its picture is a pitch page's.** The creature floats in the page's water with no frame
 /// behind it, on the tank's own swim, and answers a tap and a double tap with the tank's own
 /// reactions (`CreatureShowcaseView`), which count as `onboarding_creature_tapped` with this
-/// page's step, as the rating page's do. It grows with a screen taller than any phone's
+/// page's step, as the naming page's do. It grows with a screen taller than any phone's
 /// (`OnboardingPitchArt.Metrics.pictureScale`), is decorative to VoiceOver, draws at rest in
 /// snapshots, and is dropped at accessibility text sizes, the bar with it.
 ///
@@ -239,7 +239,7 @@ struct OnboardingMeetScreen: View {
 
 /// The meet page's layout: the creature, the steps bar under it when the page draws one, and
 /// the copy, one block centred in the page, which is where a pitch page's two spacers put its
-/// picture and its copy. The rating page lays itself out the same way, with no bar.
+/// picture and its copy.
 ///
 /// **The creature takes the room the rest leaves it**, up to its size on this page. At the
 /// default text size that is its full size, bar the longest names on the smallest phones,

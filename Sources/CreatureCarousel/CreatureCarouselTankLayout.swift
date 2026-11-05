@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A page that shows one creature's tank above its copy: the tank, then the headline and the
 /// line under it, as one block centred in the page. The tour's commit page is laid out this way,
-/// just before the paywall.
+/// just before the paywall, with its companion in the tank's square and no tank drawn round it.
 ///
 /// **The tank takes the room the copy leaves it, up to `maxTankSide`**, which the page sets to
 /// the carousel's own tank (`CreatureCarouselGeometry.side`), so a reader who tapped a tank on

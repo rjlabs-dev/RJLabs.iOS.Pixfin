@@ -51,14 +51,19 @@ struct OnboardingScreenContent: View {
     /// a phone the page runs past the pinned bar. `nil` opens it at the top, which is what ships.
     let forcedPlanScrollAnchor: UnitPoint?
 
-    /// The commit page's water: how full the companion's tank is, and which way it is going.
-    /// Held here rather than on the page because two views read it - the tank on the page, and
-    /// the ring around the hold button in the pinned bar - and the button moves it. The reducer
-    /// learns only that the button went down, came up, and that the tank is full.
+    /// The commit page's hold: how far the ring round its button has filled, and which way it is
+    /// going. Held here, beside the tricks it sets off, because the button in the pinned bar moves
+    /// it and the tank on the page plays what it reaches. The reducer learns only that the button
+    /// went down, came up, and that the hold is complete.
     ///
     /// Opened still at `forcedFillFraction` in snapshots, as the plan page pins its day, and
-    /// empty otherwise.
+    /// not begun otherwise.
     @State private var commitWater: OnboardingCommitWater
+
+    /// The trick the commit page's companion is playing, handed to its tank as the hold reaches
+    /// each one, and the finale as it completes (`OnboardingCommitWater`'s tricks). Its id counts
+    /// up, so a trick played again after a hold let go plays again. `nil` before the first.
+    @State private var commitCue: CreatureShowcaseView.Cue?
 
     /// Moves VoiceOver focus to the arriving page's title, so a move announces the new
     /// page instead of leaving focus behind on the old one.
@@ -86,8 +91,7 @@ struct OnboardingScreenContent: View {
     @Environment(\.scenePhase) private var scenePhase
 
     /// How long a move between pages takes: the push, or the cross-fade under Reduce Motion.
-    /// What the rating page waits out before it cheers, so the cheer plays on a page that has
-    /// landed, and the companion page before its words type in (`OnboardingTypewriter.leadIn`).
+    /// What the companion page waits out before its words type in (`OnboardingTypewriter.leadIn`).
     /// `nonisolated` because a view's statics are on the main actor and the typewriter's timing,
     /// which reads this one, is not.
     nonisolated static let moveDuration: Double = 0.35
@@ -96,9 +100,9 @@ struct OnboardingScreenContent: View {
     /// when any stored property is, and the two wrappers above are - so without this the
     /// snapshot suite (a different module) couldn't construct it.
     ///
-    /// `forcedFillFraction` pins the commit page's water in snapshots, still at that level - 0
-    /// empty, 1 full - where a baseline could otherwise catch it anywhere. `nil` opens it empty,
-    /// which is what ships.
+    /// `forcedFillFraction` pins the commit page's hold in snapshots, still at that level - 0 not
+    /// begun, 1 complete - where a baseline could otherwise catch its ring anywhere. `nil` opens it
+    /// not begun, which is what ships.
     init(
         store: StoreOf<OnboardingFeature>,
         reduceMotion: Bool,
@@ -156,7 +160,12 @@ struct OnboardingScreenContent: View {
                     )
                 },
                 bar: {
-                    OnboardingStepControls(store: store, reduceMotion: reduceMotion, commitWater: $commitWater)
+                    OnboardingStepControls(
+                        store: store,
+                        reduceMotion: reduceMotion,
+                        commitWater: $commitWater,
+                        commitCue: $commitCue
+                    )
                 }
             )
         }
@@ -486,7 +495,7 @@ struct OnboardingScreenContent: View {
             // The plan as the tour has it now: the week's, or the answers'. The name and the
             // creature are the tour's, or in the Settings replay the running tank's. Its line
             // draws itself in on the way forward, as the reader's first look at where the plan
-            // goes; a return from the rating page and Reduce Motion get it drawn.
+            // goes; Reduce Motion gets it drawn.
             OnboardingPlanScreen(
                 content: store.planContent,
                 plan: store.plan,
@@ -501,25 +510,15 @@ struct OnboardingScreenContent: View {
                 forcedIsPad: forcedIsPad,
                 forcedScrollAnchor: forcedPlanScrollAnchor
             )
-        case .rating:
-            // The companion as the tour kept it, read back from the answers as the meet page
-            // reads it, grown up now: the plan page before it has just said how soon.
-            OnboardingRatingScreen(
-                companion: store.keptCompanion,
-                reduceMotion: reduceMotion,
-                screenHeight: screenHeight,
-                onCreatureGesture: creatureGestureHandler,
-                focusedStep: $focusedStep
-            )
         case .commit:
-            // The companion and its name as the tour kept them, in the tank the paywall's free
-            // week opens on, at that page's size: a third of the whole screen at most, as the
-            // carousel's tanks are. The water is this shell's, moved by the hold button in the
-            // pinned bar, and the reducer says when the tank is full.
+            // The companion and its name as the tour kept them, grown up in the tank the
+            // paywall's free week opens on, at that page's size: a third of the whole screen at
+            // most, as the carousel's tanks are. Its tricks are this shell's, set off by the hold
+            // button in the pinned bar, and the reducer says when the hold is complete.
             OnboardingCommitScreen(
                 companion: store.keptCompanion,
                 name: store.keptCompanionName,
-                water: commitWater,
+                cue: commitCue,
                 isFull: store.commitHold.isFull,
                 reduceMotion: reduceMotion,
                 screenHeight: fullScreenHeight,
@@ -548,7 +547,7 @@ struct OnboardingScreenContent: View {
         isNameFieldFocused = true
     }
 
-    /// Forwards a touch on the naming, meet or rating page's companion into the reducer, which
+    /// Forwards a touch on the naming or meet page's companion into the reducer, which
     /// counts it. The reaction itself has already played in the scene.
     private func creatureGestureHandler(
         _ creature: CreatureShowcaseView.Creature,
@@ -684,8 +683,8 @@ struct OnboardingShellColumn<Page: View, Bar: View>: View {
 /// The band along the top of the tour: the back arrow and the progress bar, the reference
 /// app's chrome, and on the question pages the companion's disc at its end.
 ///
-/// **The band is there on every page, drawn or not.** The first page, the loader, the plan, the
-/// rating page and the commit page draw neither (`OnboardingFlow.showsTopChrome`), but keeping
+/// **The band is there on every page, drawn or not.** The first page, the loader, the plan and
+/// the commit page draw neither (`OnboardingFlow.showsTopChrome`), but keeping
 /// the band's height on them means no page moves when the chrome appears or goes, and page one's
 /// phone simply rises into the empty band, water like the rest.
 ///
@@ -1005,8 +1004,8 @@ struct OnboardingConceptControls: View {
 /// **The tour's first pages keep the buttons and the ids they had**, moved out of the pages
 /// into the bar. The question pages' Continue is the shell's own
 /// (`AccessibilityID.Onboarding.continueButton`), and so are the companion and naming
-/// pages', the meet page's Let's go, the how-it-helps, different and rating pages' Continue and
-/// the commit page's Let's go.
+/// pages', the meet page's Let's go, the how-it-helps and different pages' Continue and the
+/// commit page's Let's go.
 ///
 /// **Page one's Get started, every Continue and the meet page's Let's go play a haptic as they
 /// are pressed** (`forwardPattern` over `forwardImpact`). It is played by the bar rather than by
@@ -1018,8 +1017,10 @@ struct OnboardingStepControls: View {
     /// Stills the chosen creature's arrival on every forward button, and turns the
     /// commit page's swap from its hold button to Let's go into a plain cross-fade.
     let reduceMotion: Bool
-    /// The commit page's water, which its hold button moves (`OnboardingScreenContent`).
+    /// The commit page's hold, which its hold button moves (`OnboardingScreenContent`).
     @Binding var commitWater: OnboardingCommitWater
+    /// The trick the commit page's companion is playing, which its hold button sets off.
+    @Binding var commitCue: CreatureShowcaseView.Cue?
 
     /// What Get started, every Continue and the meet page's Let's go play, together: iOS's success
     /// pattern with a heavy impact under it, the pair a tank plays as it completes
@@ -1033,10 +1034,16 @@ struct OnboardingStepControls: View {
 
     /// Spelled out because the private state above would otherwise make the memberwise
     /// initializer private, out of reach of the shell that builds the bar.
-    init(store: StoreOf<OnboardingFeature>, reduceMotion: Bool, commitWater: Binding<OnboardingCommitWater>) {
+    init(
+        store: StoreOf<OnboardingFeature>,
+        reduceMotion: Bool,
+        commitWater: Binding<OnboardingCommitWater>,
+        commitCue: Binding<CreatureShowcaseView.Cue?>
+    ) {
         self.store = store
         self.reduceMotion = reduceMotion
         self._commitWater = commitWater
+        self._commitCue = commitCue
     }
 
     var body: some View {
@@ -1243,23 +1250,11 @@ struct OnboardingStepControls: View {
             EmptyView()
         case .plan:
             planControls
-        case .rating:
-            // "Continue", never dimmed and never waiting for Apple's dialog, which may not show
-            // at all: the page asks for nothing itself. The shell's own id, as the meet page's
-            // Let's go takes. It leads on to the commit page.
-            OnboardingForwardButton(
-                titleKey: "Onboarding.Common.Continue",
-                accessibilityID: AccessibilityID.Onboarding.continueButton,
-                species: store.companion,
-                reduceMotion: reduceMotion
-            ) {
-                forwardTaps += 1
-                store.send(.nextTapped)
-            }
         case .commit:
-            // The hold button until the tank is full, and Let's go in its place once it is,
-            // which finishes the tour. The hold reports its press and its release, and the
-            // water reaching the top reports the tank full.
+            // The hold button until the hold is complete, and Let's go in its place once it is,
+            // which finishes the tour. The hold reports its press and its release, sets off a
+            // trick at every fifth of its ring, and reports itself complete as the ring fills,
+            // where the companion plays the finale.
             OnboardingCommitControls(
                 isFull: store.commitHold.isFull,
                 name: store.keptCompanionName,
@@ -1268,10 +1263,20 @@ struct OnboardingStepControls: View {
                 species: store.companion,
                 onPressBegan: { store.send(.commitHoldBegan) },
                 onPressEnded: { store.send(.commitHoldEnded) },
-                onFilled: { store.send(.commitFilled) },
+                onTrick: { playCommitTrick(OnboardingCommitWater.tricks[$0]) },
+                onFilled: {
+                    playCommitTrick(OnboardingCommitWater.finale)
+                    store.send(.commitFilled)
+                },
                 onLetsGo: { store.send(.nextTapped) }
             )
         }
+    }
+
+    /// Hands the commit page's companion `reaction` to play, under a fresh id so a trick played
+    /// again after a hold let go plays again.
+    private func playCommitTrick(_ reaction: Reaction) {
+        commitCue = CreatureShowcaseView.Cue(id: (commitCue?.id ?? 0) + 1, reaction: reaction)
     }
 
     /// The weather page's controls: Continue, which presents the system location prompt or, with
@@ -1492,7 +1497,7 @@ struct OnboardingStepControls: View {
     private var planControls: some View {
         switch store.planContent {
         case .week, .noWeek:
-            // "Continue", the reference's results page's own step on: to the rating page for a
+            // "Continue", the reference's results page's own step on: to the commit page for a
             // new reader, or closing a replay, whose last page this is. It was "Done" on the pace
             // page, and keeps that button's id, as shipped ids do.
             OnboardingForwardButton(

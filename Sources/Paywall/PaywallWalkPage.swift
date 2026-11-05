@@ -510,7 +510,7 @@ struct PaywallWalkPage: View {
 /// and would carry the creature out of the glass.
 ///
 /// **Its water is the companion's tank as the carousel draws it, seen smaller** (`waterSide`) -
-/// the tank the tour's commit page fills just before the paywall - with a few particles always
+/// the tank the reader chose on the tour's companion page - with a few particles always
 /// lit. At their own size the standard priced a tank this small at less than one particle, so
 /// the water stood empty around the creature.
 ///

@@ -22,7 +22,7 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .weather, .reminders, .building, .plan, .rating, .commit]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .weather, .reminders, .building, .plan, .commit]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, the weather page's location prompt for the same reason - the replay is the only
@@ -35,11 +35,10 @@ enum OnboardingFlow {
     /// the answers the replay does not ask for. So the plan follows the weather page here, and
     /// the week is read on the way to it.
     ///
-    /// **Nor is the rating page**, which asks somebody who has enjoyed the tour for a rating
-    /// before they meet a price: a reader in the replay has already paid, and has had the
-    /// tank's own ask for one. **Nor the commit page after it**, whose tank is the one the
-    /// paywall opens on, and a reader in the replay meets no paywall. So the plan is the
-    /// replay's last page, and its Continue closes it.
+    /// **Nor is the commit page**, whose tank is the one the paywall opens on, and whose last
+    /// trick asks somebody who has enjoyed the tour for a rating before they meet a price: a
+    /// reader in the replay meets no paywall, has already paid, and has had the tank's own ask for
+    /// a rating. So the plan is the replay's last page, and its Continue closes it.
     static let replayPages: Set<Step> = [.concept, .healthKit, .weather, .plan]
 
     /// The returning subscriber's pages: the first, and Apple's Health sheet for someone whose
@@ -103,17 +102,17 @@ enum OnboardingFlow {
     /// **The reminders page waits for a time.** It asks for notifications so the walk reminder
     /// set on the walk-time page can reach the reader, so it is on the path once that page's
     /// Continue has kept a time of day, and "It changes day to day", which sets none, leaves it
-    /// off: "Step 15 of 20" while the reader chooses, then "Step 16 of 21" on the weather page
-    /// and "Step 17 of 21" on the reminders page after a time, and the loader straight after the
+    /// off: "Step 15 of 19" while the reader chooses, then "Step 16 of 20" on the weather page
+    /// and "Step 17 of 20" on the reminders page after a time, and the loader straight after the
     /// weather page after "It changes day to day".
     ///
     /// **The loader waits for nothing**: every new reader's plan is built, whatever they
     /// answered, from their week or from what they told the tour. **Nor does the plan page**,
     /// which every reader but a returning subscriber walks, the Settings replay's included:
-    /// without a week it sets the plan from the reader's answers. **Nor does the rating page
-    /// after it**, which asks every new reader for a rating whatever they answered, **or the
-    /// commit page after that**, where every new reader fills the tank the paywall opens on;
-    /// the replay and a returning subscriber meet neither, which their own sets of pages decide.
+    /// without a week it sets the plan from the reader's answers. **Nor does the commit page
+    /// after it**, where every new reader holds for their companion's tricks and is asked for a
+    /// rating, whatever they answered; the replay and a returning subscriber never meet it, which
+    /// their own sets of pages decide.
     ///
     /// **Kept answers, never the ticks on a page still up.** A page that joined as the reader
     /// ticked would lengthen the path under them, and the bar would empty a little on the page
@@ -134,7 +133,7 @@ enum OnboardingFlow {
         case .reminders:
             answers.walkTime?.timeOfDay != nil
         case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .source, .placement,
-             .healthKit, .walkTime, .weather, .building, .plan, .rating, .commit:
+             .healthKit, .walkTime, .weather, .building, .plan, .commit:
             true
         }
     }
@@ -162,22 +161,21 @@ enum OnboardingFlow {
 
     /// Whether a page draws the shell's top chrome: the back arrow and the progress bar.
     ///
-    /// **Neither is drawn on the tour's first page, on the loader, on the plan, or on the rating
-    /// and commit pages**, which is how the reference app's own first screen, its loader and its
-    /// results page look. Nothing is behind the first. The loader moves on by itself, so an arrow
+    /// **Neither is drawn on the tour's first page, on the loader, on the plan, or on the commit
+    /// page**, which is how the reference app's own first screen, its loader and its results page
+    /// look. Nothing is behind the first. The loader moves on by itself, so an arrow
     /// there could only take the reader away from the read its last row waits for, and its own bar
     /// says how far it has got. The loader is behind the plan page, which nobody goes back to; in
-    /// the Settings replay the Health page is, and the arrow stays off there too. The rating page
-    /// follows the plan, the tour's payoff, the way the second reference app's own rating page
-    /// follows its payoff, with no way back to it either, and the commit page follows the rating
-    /// page on the way to the price, as that app's own last page does. All five still count in
-    /// "Step 2 of 4", so the bar's numbers match the tour's.
+    /// the Settings replay the Health page is, and the arrow stays off there too. The commit page
+    /// follows the plan, the tour's payoff, with no way back to it either, on the way to the
+    /// price, as the second reference app's own last page does. All four still count in "Step 2
+    /// of 4", so the bar's numbers match the tour's.
     ///
     /// The band the chrome sits in is kept on every page, drawn or not
     /// (`OnboardingTopBar`), so no page moves when the chrome appears.
     static func showsTopChrome(on step: Step) -> Bool {
         switch step {
-        case .concept, .building, .plan, .rating, .commit: false
+        case .concept, .building, .plan, .commit: false
         case .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
              .source, .placement, .healthKit, .walkTime, .weather, .reminders:
             true
@@ -203,7 +201,7 @@ enum OnboardingFlow {
         case .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .walkTime:
             true
         case .concept, .companion, .naming, .meet, .companionShare, .howItHelps, .different, .placement, .healthKit, .weather, .reminders, .building,
-             .plan, .rating, .commit:
+             .plan, .commit:
             false
         }
     }

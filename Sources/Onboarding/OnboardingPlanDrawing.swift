@@ -20,7 +20,7 @@ import SwiftUI
 /// the one the page drew before it moved.
 ///
 /// **Only on the way forward, and never under Reduce Motion** (`drawsOnArrival`): a reader back
-/// from the rating page has seen the line, and Reduce Motion asks for things to be there rather
+/// on the page has seen the line, and Reduce Motion asks for things to be there rather
 /// than to arrive. Both get it drawn, which is also what the snapshot suite draws. VoiceOver
 /// changes nothing: the chart is one element, read as the words under it however much has been
 /// drawn, and nothing here makes a sound or a tap to talk over it.

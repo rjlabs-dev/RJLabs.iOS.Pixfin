@@ -1613,7 +1613,7 @@
       }
     },
     "Onboarding.Commit.Done.Line %@" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title once the tank is full: the reader's first walk with their companion starts today. %@ is the companion's name, with no grammatical gender, so nothing may agree with it: 'first' agrees with 'walk'. Use the tour's word for a walk (Onboarding.Meet.Subtitle %@). In Japanese and Chinese, keep a space beside the name. Onboarding.Commit.Done.Line.NoName is the same line without a name.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. The line under the title once the hold is complete: the reader's first walk with their companion starts today. %@ is the companion's name, with no grammatical gender, so nothing may agree with it: 'first' agrees with 'walk'. Use the tour's word for a walk (Onboarding.Meet.Subtitle %@). In Japanese and Chinese, keep a space beside the name. Onboarding.Commit.Done.Line.NoName is the same line without a name.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1679,7 +1679,7 @@
       }
     },
     "Onboarding.Commit.Done.Line.NoName" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title once the tank is full, when no name was kept, a fallback: the reader's first walk starts today. Onboarding.Commit.Done.Line %@ is the same line with the companion's name; keep the two alike.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. The line under the title once the hold is complete, when no name was kept, a fallback: the reader's first walk starts today. Onboarding.Commit.Done.Line %@ is the same line with the companion's name; keep the two alike.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1745,7 +1745,7 @@
       }
     },
     "Onboarding.Commit.Done.Title" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. Its title once the tank is full, in place of 'Ready to walk with {name}?': an exclamation to set off together, the answer to that question. The button under it (Onboarding.Commit.LetsGo) says the same without the exclamation mark, as English does; the meet page's button (Onboarding.Meet.LetsGo) may use the same words. It describes no one, so nothing agrees with the reader.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. Its title once the hold is complete, when no name was kept, a fallback in place of 'Ready to start walking?': an exclamation to set off together, the answer to that question. Onboarding.Commit.Done.Title %@ is the title with the companion's name, and says something else. The button under it (Onboarding.Commit.LetsGo) says the same without the exclamation mark, as English does; the meet page's button (Onboarding.Meet.LetsGo) may use the same words. It describes no one, so nothing agrees with the reader.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1810,206 +1810,272 @@
         }
       }
     },
-    "Onboarding.Commit.Hold.Hint" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. VoiceOver's hint for the round button, read after its name (Onboarding.Commit.Hold.Label %@): what activating it does. It fills the tank at once, with no holding. Phrase it as the app's other hints do, describing the result in the third person (Tank.CreatureName.Hint, 'Shows details about your creature.').",
+    "Onboarding.Commit.Done.Title %@" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. Its title once the hold is complete, in place of 'Ready to walk with {name}?', as the companion loops the loop: it loves walking with the reader. %@ is the companion's name, with no grammatical gender, so nothing may agree with it: let a verb carry the feeling, never an adjective or a participle describing the companion. 'You' is the reader, whose gender is unknown, so nothing may agree with them either. Use the tour's word for walking (Onboarding.Commit.Done.Line %@). In Japanese and Chinese, keep a space beside the name. A large title: keep it to two lines on a small iPhone with a name of up to about eleven letters. Onboarding.Commit.Done.Title is the no-name fallback.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Füllt das Becken."
+            "value" : "%@ geht gern mit dir spazieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fills the tank."
+            "value" : "%@ loves walking with you"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Llena el acuario."
+            "value" : "A %@ le encanta caminar contigo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplit l’aquarium."
+            "value" : "%@ adore marcher avec vous"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplit l’aquarium."
+            "value" : "%@ adore marcher avec vous"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riempie l’acquario."
+            "value" : "A %@ piace tanto camminare con te"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水槽に水を入れます。"
+            "value" : "%@ はあなたと歩くのが大好き"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enche o aquário."
+            "value" : "%@ adora caminhar com você"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为鱼缸注满水。"
+            "value" : "%@ 最喜欢和你一起走路"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為魚缸注滿水。"
+            "value" : "%@ 最喜歡和你一起走路"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.Hold.Hint" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. VoiceOver's hint for the round button, read after its name (Onboarding.Commit.Hold.Label %@): what activating it does. It completes the hold at once, with no holding, and the companion plays its last trick. Phrase it as the app's other hints do, describing the result in the third person (Tank.CreatureName.Hint, 'Shows details about your creature.').",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt ein paar Kunststücke."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows a few tricks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra unos trucos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre quelques tours."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre quelques tours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra qualche acrobazia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "得意技を見せます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra alguns truques."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展示几个拿手好戏。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展示幾個拿手好戲。"
           }
         }
       }
     },
     "Onboarding.Commit.Hold.Label %@" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. VoiceOver's name for the round button the reader holds to fill the tank. VoiceOver, Switch Control, Voice Control and a keyboard activate it instead of holding it, which fills the tank at once, so name what it does, like a button's title: fill the companion's tank. %@ is the companion's name, with no grammatical gender: say 'the tank' with it as Onboarding.Commit.Line %@ does. Short, like a control's name. In Japanese and Chinese, keep a space beside the name. Onboarding.Commit.Hold.Label.NoName is the same without a name.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. VoiceOver's name for the round button the reader holds. VoiceOver, Switch Control, Voice Control and a keyboard activate it instead of holding it, which completes the hold at once and plays the last trick, so name what it does, like a button's title: watch the companion's tricks. %@ is the companion's name, with no grammatical gender: put it where a possessive takes it. Short, like a control's name. In Japanese and Chinese, keep a space beside the name. Onboarding.Commit.Hold.Label.NoName is the same without a name.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Becken für %@ füllen"
+            "value" : "Kunststücke von %@ ansehen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fill %@’s tank"
+            "value" : "Watch %@’s tricks"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Llenar el acuario de %@"
+            "value" : "Ver los trucos de %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplir l’aquarium pour %@"
+            "value" : "Voir les tours de %@"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplir l’aquarium pour %@"
+            "value" : "Voir les tours de %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riempi l’acquario di %@"
+            "value" : "Guarda le acrobazie di %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ の水槽に水を入れる"
+            "value" : "%@ の得意技を見る"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encher o aquário de %@"
+            "value" : "Ver os truques de %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为 %@ 的鱼缸注水"
+            "value" : "看 %@ 的拿手好戏"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為 %@ 的魚缸注水"
+            "value" : "看 %@ 的拿手好戲"
           }
         }
       }
     },
     "Onboarding.Commit.Hold.Label.NoName" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. VoiceOver's name for the round button that fills the tank, when no name was kept, a fallback: Onboarding.Commit.Hold.Label %@ with the reader's first tank in place of the companion's. Keep the two alike.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. VoiceOver's name for the round button the reader holds, when no name was kept, a fallback: watch a few tricks. Onboarding.Commit.Hold.Label %@ is the same with the companion's name; keep the two alike.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein erstes Becken füllen"
+            "value" : "Ein paar Kunststücke ansehen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fill your first tank"
+            "value" : "Watch a few tricks"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Llenar tu primer acuario"
+            "value" : "Ver unos trucos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplir votre premier aquarium"
+            "value" : "Voir quelques tours"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplir votre premier aquarium"
+            "value" : "Voir quelques tours"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riempi il tuo primo acquario"
+            "value" : "Guarda qualche acrobazia"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最初の水槽に水を入れる"
+            "value" : "得意技を見る"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encher seu primeiro aquário"
+            "value" : "Ver alguns truques"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为你的第一个鱼缸注水"
+            "value" : "看拿手好戏"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為你的第一個魚缸注水"
+            "value" : "看拿手好戲"
           }
         }
       }
     },
     "Onboarding.Commit.LetsGo" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The button that takes the round button's place once the tank is full, which ends the tour and leads on to the price. 'Let's go' as an informal invitation to set off, the same words as the page's title then (Onboarding.Commit.Done.Title) without the exclamation mark. It sits in a full-width button, so keep it to one line on a small iPhone.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. The button that takes the round button's place once the hold is complete, which ends the tour and leads on to the price. 'Let's go' as an informal invitation to set off, the same words as the page's no-name title then (Onboarding.Commit.Done.Title) without the exclamation mark. It sits in a full-width button, so keep it to one line on a small iPhone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2075,139 +2141,139 @@
       }
     },
     "Onboarding.Commit.Line %@" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title, while the tank is empty or filling: holding the button fills the companion's tank. Use your platform's words for pressing and holding something on screen, and the tour's word for the tank (Onboarding.Building.Row.Tank %@). %@ is the companion's name, with no grammatical gender: say 'the tank' with the name this way: 'das Becken für %@', 'l'aquarium pour %@', 'l'acquario di %@', 'el acuario de %@', 'o aquário de %@'. Where a word for 'held' would agree with something, let it agree with the button, never with the reader. In Japanese and Chinese, keep a space beside the name. Once the tank is full it becomes Onboarding.Commit.Done.Line %@. Onboarding.Commit.Line.NoName is the same line without a name.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. The line under the title until the hold is complete: holding the button shows what the companion can do. Use your platform's words for pressing and holding something on screen. %@ is the companion's name, with no grammatical gender, so nothing may agree with it: put it where a verb or a possessive takes it, never beside an adjective or a participle. In Japanese and Chinese, keep a space beside the name. Onboarding.Commit.Line.NoName is the same line without a name.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte gedrückt, um das Becken für %@ zu füllen."
+            "value" : "Halte gedrückt und sieh, was %@ alles kann."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold to fill %@’s tank."
+            "value" : "Hold to see what %@ can do."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén pulsado para llenar el acuario de %@."
+            "value" : "Mantén pulsado y mira lo que sabe hacer %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez appuyé et l’aquarium pour %@ se remplit."
+            "value" : "Maintenez appuyé pour voir ce que %@ sait faire."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez appuyé et l’aquarium pour %@ se remplit."
+            "value" : "Maintenez appuyé pour voir ce que %@ sait faire."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni premuto per riempire l’acquario di %@."
+            "value" : "Tieni premuto e guarda cosa sa fare %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "長押しして %@ の水槽に水を入れましょう。"
+            "value" : "長押しして、%@ の得意技を見てみよう。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantenha pressionado para encher o aquário de %@."
+            "value" : "Mantenha pressionado e veja o que %@ sabe fazer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按住，为 %@ 的鱼缸注满水。"
+            "value" : "按住，看看 %@ 的拿手好戏。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按住，為 %@ 的魚缸注滿水。"
+            "value" : "按住，看看 %@ 的拿手好戲。"
           }
         }
       }
     },
     "Onboarding.Commit.Line.NoName" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title when no name was kept, a fallback: holding the button fills the reader's first tank. Onboarding.Commit.Line %@ is the same line with the companion's name; keep the two alike.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. The line under the title until the hold is complete, when no name was kept, a fallback: holding the button shows a few tricks. It names no one, so nothing agrees with the companion or the reader. Onboarding.Commit.Line %@ is the same line with the companion's name; keep the two alike.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte gedrückt, um dein erstes Becken zu füllen."
+            "value" : "Halte gedrückt für ein paar Kunststücke."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold to fill your first tank."
+            "value" : "Hold to see a few tricks."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén pulsado para llenar tu primer acuario."
+            "value" : "Mantén pulsado y mira unos cuantos trucos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez appuyé et votre premier aquarium se remplit."
+            "value" : "Maintenez appuyé pour voir quelques tours."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez appuyé et votre premier aquarium se remplit."
+            "value" : "Maintenez appuyé pour voir quelques tours."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni premuto per riempire il tuo primo acquario."
+            "value" : "Tieni premuto e guarda qualche acrobazia."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "長押しして最初の水槽に水を入れましょう。"
+            "value" : "長押しして、得意技を見てみよう。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantenha pressionado para encher seu primeiro aquário."
+            "value" : "Mantenha pressionado e veja alguns truques."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按住，为你的第一个鱼缸注满水。"
+            "value" : "按住，看几个拿手好戏。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按住，為你的第一個魚缸注滿水。"
+            "value" : "按住，看幾個拿手好戲。"
           }
         }
       }
     },
     "Onboarding.Commit.Title %@" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. Its title, while the tank is empty or filling: an invitation to start walking with the companion. %@ is the name the reader gave the companion: their own text of up to 32 characters, or the species name they kept, used as a name, so it has no grammatical gender and nothing may agree with it. 'Ready' describes the reader, whose gender is unknown too: in French, Spanish, Italian and Portuguese ask a question that agrees with no one, a 'shall we' or 'let's' form, never 'prêt', 'listo' or 'pronto' on its own. In Japanese and Chinese, keep a space beside the name. A large title: keep it to two lines on a small iPhone with a name of up to about eleven letters. That is why German and Italian use the shortest 'let's' question, and Chinese asks 'want to' rather than 'ready to': 'Bereit, mit %@ loszugehen?', 'Andiamo a camminare con %@?' and '准备好和 %@ 一起走路了吗？' each ran to three lines. Once the tank is full it becomes Onboarding.Commit.Done.Title. Onboarding.Commit.Title.NoName is the same title without a name.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. Its title, until the hold is complete: an invitation to start walking with the companion. %@ is the name the reader gave the companion: their own text of up to 32 characters, or the species name they kept, used as a name, so it has no grammatical gender and nothing may agree with it. 'Ready' describes the reader, whose gender is unknown too: in French, Spanish, Italian and Portuguese ask a question that agrees with no one, a 'shall we' or 'let's' form, never 'prêt', 'listo' or 'pronto' on its own. In Japanese and Chinese, keep a space beside the name. A large title: keep it to two lines on a small iPhone with a name of up to about eleven letters. That is why German and Italian use the shortest 'let's' question, and Chinese asks 'want to' rather than 'ready to': 'Bereit, mit %@ loszugehen?', 'Andiamo a camminare con %@?' and '准备好和 %@ 一起走路了吗？' each ran to three lines. Once the hold is complete it becomes Onboarding.Commit.Done.Title %@. Onboarding.Commit.Title.NoName is the same title without a name.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2273,7 +2339,7 @@
       }
     },
     "Onboarding.Commit.Title.NoName" : {
-      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. Its title when no name was kept, a fallback the tour does not normally reach: an invitation to start walking. It describes the reader, whose gender is unknown: keep the construction of Onboarding.Commit.Title %@, a question that agrees with no one. Keep the two alike apart from the name.",
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the plan page and just before the price: the reader's companion, grown up, in its tank, above the title and the line, and a round button in the bar below that the reader holds down for about seven seconds while the companion does a trick at every fifth of the hold - a wiggle, a boop, a burst of bubbles, a flip and a leap - then loops the loop once the hold is complete. Apple's own rating dialog may open a second after that. Its title when no name was kept, a fallback the tour does not normally reach: an invitation to start walking. It describes the reader, whose gender is unknown: keep the construction of Onboarding.Commit.Title %@, a question that agrees with no one. Keep the two alike apart from the name.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2339,7 +2405,7 @@
       }
     },
     "Onboarding.Common.Continue" : {
-      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer, under its how-it-helps and rating pages, which ask for nothing, and under its plan page, where it moves on to the rating page, or in a replayed tour ends it. On the rating page it moves on to the commit page, and it must work whether or not Apple's rating dialog appeared over that page. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the plan page. Use the language's standard word for continuing.",
+      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer, under its how-it-helps page, which asks for nothing, and under its plan page, where it moves on to the commit page, or in a replayed tour ends it. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the plan page. Use the language's standard word for continuing.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -13392,138 +13458,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接下來的路"
-          }
-        }
-      }
-    },
-    "Onboarding.Rating.Line" : {
-      "comment" : "Onboarding, the rating page - the line under its title (Onboarding.Rating.Title), under the reader's companion grown up. It says why a rating helps: Pixfin is made by one person, and ratings are how other people who walk find the app. Apple's own rating dialog opens over the page a second after it arrives, so this line must not ask for a rating, mention stars or a number of ratings, or tell the reader to tap anything - the dialog may not appear at all. Say 'one person' plainly: not a word like 'indie' that not every reader knows, and not 'developer', which marks a gender in several languages where 'person' does not. Use your App Store's own word for ratings. 'Other walkers' may become 'other people', since whoever finds the app next has a gender your language may otherwise mark. German, Japanese and Chinese leave Pixfin out of their title, so their line names it: Pixfin itself, never 'this app'.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin stammt von einer einzigen Person, und über Bewertungen finden andere die App."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It's made by one person, and ratings are how other walkers find it."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es obra de una sola persona, y las valoraciones ayudan a que más gente encuentre la app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C’est l’œuvre d’une seule personne, et c’est grâce aux notes que d’autres découvrent l’app."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C’est l’œuvre d’une seule personne, et c’est grâce aux notes que d’autres découvrent l’app."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "È opera di una sola persona, e le valutazioni aiutano altre persone che camminano a trovarla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin は、たったひとりでつくっているアプリです。評価は、同じように歩く人たちが Pixfin と出会うきっかけになります。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "É obra de uma única pessoa, e as avaliações ajudam mais gente a encontrar o app."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin 由一个人独立开发，评分能帮助其他爱走路的人发现它。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin 由一個人獨立開發，評分能幫助其他愛走路的人發現它。"
-          }
-        }
-      }
-    },
-    "Onboarding.Rating.Title" : {
-      "comment" : "Onboarding, the rating page - its title. The page comes straight after the plan page, the tour's payoff, and before the price: it shows the reader's companion grown up, with a gold star above it, and a second after it arrives Apple's own rating dialog opens over it. The page itself asks for nothing, so the title must not ask for a rating, mention stars or a number of ratings, or tell the reader to tap anything - the dialog may not appear at all. It says Pixfin is made for people who walk, like the reader. 'Walkers' describes the reader, whose gender is unknown: where your language would use a gendered noun, or an adjective or participle agreeing with the reader, use a construction that agrees with no one: 'people who walk', or a relative clause with no gender, such as 'vous qui marchez', 'quien camina', 'chi cammina' or 'quem caminha' - not 'ceux qui', 'los que' or 'os que', which are masculine. A participle such as 'made' may agree with Pixfin, never with the creature - or leave it out, as several languages do. A large title: keep it to about two lines on a small iPhone, and one line in Japanese and Chinese - where that means leaving Pixfin out of the title, name it in the line under it instead (Onboarding.Rating.Line), as those languages do.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für alle, die gern zu Fuß gehen – wie du"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin is made for walkers like you"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin es para quien camina, como tú"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin, fait pour vous qui marchez"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin, fait pour vous qui marchez"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin è per chi cammina, come te"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歩くあなたのために"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Pixfin é para quem caminha, como você"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "专为爱走路的你打造"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "專為愛走路的你打造"
           }
         }
       }

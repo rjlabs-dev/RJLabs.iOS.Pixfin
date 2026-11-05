@@ -24,14 +24,24 @@ import SwiftUI
 /// celebration" read, just frozen. All colors are system (`.white`/`.black`/
 /// `.clear`) or the caller-supplied palette stops — no raw RGB/hex literals.
 /// Decorative, so it's `.accessibilityHidden` and never hit-testable.
+///
+/// **It can be drawn round a creature rather than over a screen** (`fillsScreen: false`): the
+/// tour's commit page puts it round its companion as the hold completes, in a square of its own
+/// rather than over the whole page. That leaves out the two layers that assume they are the
+/// screen - the deepening wash and the edge vignette - since either would draw a dark box with
+/// edges in the middle of the page. The rings, the rays, the bubbles and the glints stay.
 public struct TankAuraView: View {
 
     let palette: [Color]
     let reduceMotion: Bool
+    /// Whether the aura is the whole screen, as the completed tank draws it, or a square round a
+    /// creature somewhere on a page, which draws no wash and no vignette.
+    let fillsScreen: Bool
 
-    public init(palette: [Color], reduceMotion: Bool = false) {
+    public init(palette: [Color], reduceMotion: Bool = false, fillsScreen: Bool = true) {
         self.palette = palette
         self.reduceMotion = reduceMotion
+        self.fillsScreen = fillsScreen
     }
 
     @State private var animating = false
@@ -51,27 +61,31 @@ public struct TankAuraView: View {
             ZStack {
                 // 1a. Deepen toward the palette's dark stop so the pale
                 //     in-progress palette becomes richer "celebration water".
-                LinearGradient(
-                    colors: [.clear, deepTint.opacity(0.42)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                if fillsScreen {
+                    LinearGradient(
+                        colors: [.clear, deepTint.opacity(0.42)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                }
 
                 // 2a. Caustic god-rays slanting down from the surface.
                 godRays(width: w, height: h)
 
                 // 1b. Edge vignette — clear at the centered creature,
                 //     darkening to the corners → spotlight.
-                RadialGradient(
-                    colors: [
-                        .clear,
-                        .black.opacity(0.04),
-                        .black.opacity(0.52),
-                    ],
-                    center: .center,
-                    startRadius: dim * 0.16,
-                    endRadius: dim * 0.92
-                )
+                if fillsScreen {
+                    RadialGradient(
+                        colors: [
+                            .clear,
+                            .black.opacity(0.04),
+                            .black.opacity(0.52),
+                        ],
+                        center: .center,
+                        startRadius: dim * 0.16,
+                        endRadius: dim * 0.92
+                    )
+                }
 
                 // 3a. Soft tinted rim halo framing the creature (a ring, not
                 //     a fill — never covers the sprite center).

@@ -9,8 +9,8 @@ import UIKit
 /// Wraps the App Store rating prompt. Apple rate-limits to 3 prompts per
 /// rolling 365-day window automatically; the app just calls `requestReview()`
 /// at its two moments and the system decides whether to actually show the
-/// sheet. The first is onboarding's rating page, a second after it arrives,
-/// before the reader has seen a price; the second is a first tank completing
+/// sheet. The first is onboarding's commit page, a second after the reader's
+/// hold there completes, before the reader has seen a price; the second is a first tank completing
 /// after at least three active days.
 ///
 /// It returns without saying whether anything showed - Apple never tells, the
@@ -49,7 +49,7 @@ public struct ReviewPromptServiceImpl: ReviewPromptService {
 /// instead of the page under it. So `AppLaunch` swaps this in whenever a launch is a UI-test
 /// run, and a normal development run keeps the real dialog. It lives here rather than beside
 /// `InertReviewPromptService` because the app links this target and not the test helpers; and
-/// it returns rather than suspending, so onboarding's rating page still reports the ask.
+/// it returns rather than suspending, so onboarding's commit page still reports the ask.
 public struct MockReviewPromptService: ReviewPromptService {
 
     public init() {}

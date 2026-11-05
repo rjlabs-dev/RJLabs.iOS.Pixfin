@@ -19,7 +19,7 @@ import SwiftUI
 /// carousel drew it at, floating in the page's water - the water its carousel tank was drawn
 /// in - on the tank's own swim, and it answers a tap and a double tap with the tank's own
 /// reactions (`CreatureShowcaseView`), which count as `onboarding_creature_tapped` with this
-/// page's step, as the meet and rating pages' do. The page drew the carousel's tank here first,
+/// page's step, as the meet page's do. The page drew the carousel's tank here first,
 /// a rounded square with the still creature in it, which read as a picture of the creature
 /// rather than the creature. It gives way as the keyboard rises - `OnboardingNamingLayout` has
 /// how - is decorative to VoiceOver, and draws at rest in snapshots.

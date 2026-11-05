@@ -767,10 +767,8 @@ struct OnboardingFeatureSnapshotTests {
     /// time kept on top, the loader with the reminder set, and the plan page after all of it
     /// with a week of steps read, so the step-by-step test opens each on them, in that
     /// creature's water. The loader is drawn part of the way through, which shows each of its
-    /// rows' marks at once. The rating page is the exception: it is drawn here with no companion
-    /// kept - the title and the line alone, over Still Water - and with one by
-    /// `snapshotRatingStates`. The commit page opens on the jellyfish kept under "Pip", its tank
-    /// empty, as the rating page's Continue leaves it.
+    /// rows' marks at once. The commit page opens on the jellyfish kept under "Pip", grown up with
+    /// no tank round it and its hold not begun, as the plan page's Continue leaves it.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -790,7 +788,6 @@ struct OnboardingFeatureSnapshotTests {
         if step == .reminders { RemindersVariant.opening.apply(to: &state) }
         if step == .building { BuildingVariant.opening.apply(to: &state) }
         if step == .plan { PlanVariant.opening.apply(to: &state) }
-        if step == .rating { RatingVariant.opening.apply(to: &state) }
         if step == .commit { CommitVariant.opening.apply(to: &state) }
         return state
     }
@@ -1035,15 +1032,13 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
-    /// The commit page's other states, the water pinned through the shell's `forcedFillFraction`
-    /// rather than caught wherever a hold had got it to: held half way, the water at the middle of
-    /// the tank - flat, under the suite's Reduce Motion - with the jellyfish's lower half in it
-    /// and the rest not yet, and the ring round the hold button half full; full, the jellyfish in
-    /// its full tank, "Let's go!" over "Your first walk with Pip starts today.", and Let's go in
-    /// the hold button's place; and no name kept, the page's no-name copy over the empty tank. The
-    /// step-by-step test draws the page as it opens, the tank empty under "Pip". Snapshots draw the
-    /// jellyfish at rest, and glass as its opaque stand-in, so the empty part of the tank is the
-    /// stand-in's panel.
+    /// The commit page's other states, the hold pinned through the shell's `forcedFillFraction`
+    /// rather than caught wherever a hold had got it to: held half way, the ring round the hold
+    /// button half full; complete, "Pip loves walking with you" over "Your first walk with Pip
+    /// starts today.", and Let's go in the hold button's place; and no name kept, the page's
+    /// no-name copy. The step-by-step test draws the page as it opens, the hold not begun under
+    /// "Pip". Snapshots draw the grown-up jellyfish at rest - its tricks are SpriteKit, and the
+    /// suite's Reduce Motion plays none - and glass as its opaque stand-in.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotCommitStates(language: SnapshotLanguage) {
         for theme in language.themes {
@@ -1088,52 +1083,6 @@ struct OnboardingFeatureSnapshotTests {
             }
         }
     }
-
-    /// The rating page as the tour opens it: the jellyfish the reader kept under "Pip", grown up
-    /// in its own water, with the gold star above its trailing shoulder, over the title and the
-    /// line. Neither line says the name, so the name shows nowhere; it is there because the tour
-    /// always keeps one. Snapshots draw the creature at rest, and `reduceMotion: true` draws the
-    /// star simply there, with no pop and no glint. The step-by-step test draws the page with no
-    /// companion kept.
-    @Test(arguments: SnapshotLanguage.allCases)
-    func snapshotRatingStates(language: SnapshotLanguage) {
-        for theme in language.themes {
-            for device in language.devices(for: theme) {
-                for variant in RatingVariant.allCases where variant != .opening {
-                    var state = OnboardingFeature.State(startingOn: .rating)
-                    variant.apply(to: &state)
-
-                    let store = withDependencies {
-                        $0.healthKitService = InertHealthKitService()
-                        $0.analyticsService = InertAnalyticsService()
-                    } operation: {
-                        Store(initialState: state, reducer: { OnboardingFeature() })
-                    }
-                    let host = UIHostingController(
-                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
-                            .snapshotLanguage(language)
-                            .environment(\.displayScale, device.displayScale)
-                            .preferredColorScheme(theme.colorScheme)
-                            .snapshotGlassDisabled()
-                            .snapshotTankParticlesDisabled()
-                            .snapshotCreatureScenesDisabled()
-                    )
-                    host.overrideUserInterfaceStyle = theme.uiStyle
-
-                    assertSnapshot(
-                        of: host,
-                        as: .image(
-                            on: device.config,
-                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                        ),
-                        named: "\(variant.label)-\(theme.label)-\(device.label)",
-                        language: language
-                    )
-                }
-            }
-        }
-    }
-
 }
 
 private enum NamingVariant: CaseIterable, Sendable {
@@ -1169,58 +1118,23 @@ private enum NamingVariant: CaseIterable, Sendable {
     }
 }
 
-private enum RatingVariant: CaseIterable, Sendable {
-    /// No companion kept: the title and the line alone, with no creature and no star, over Still
-    /// Water. The tour never opens the page this way - it always keeps a companion - so it is the
-    /// copy's own layout, drawn by the step-by-step test rather than here.
-    case opening
-    /// The jellyfish kept under "Pip", grown up in its own water, with the star over it: the page
-    /// as the tour opens it.
-    case companion
-
-    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
-
-    func apply(to state: inout OnboardingFeature.State) {
-        // Value-backed either way: the cases of a parameterized test share one store for a
-        // persisted key, and the water written here must not reach the pages drawn beside it.
-        switch self {
-        case .opening:
-            state.$profile = Shared(value: OnboardingProfile())
-        case .companion:
-            state.$profile = Shared(value: OnboardingProfile(
-                companionSpeciesID: Self.jellyfish.id,
-                companionJourneyID: CreatureCarouselRoster.journeyID(of: Self.jellyfish.id),
-                companionName: "Pip"
-            ))
-        }
-    }
-
-    var label: String {
-        switch self {
-        case .opening:   return "rating"
-        case .companion: return "rating-companion"
-        }
-    }
-}
-
 private enum CommitVariant: CaseIterable, Sendable {
-    /// As the page opens: the jellyfish kept under "Pip", its tank empty - the tank's shape and
-    /// edge over the jellyfish's water - and the ring round the hold button empty. Drawn by the
-    /// step-by-step test rather than here.
+    /// As the page opens: the jellyfish kept under "Pip", grown up in the page's water, and the ring
+    /// round the hold button empty. Drawn by the step-by-step test rather than here.
     case opening
-    /// Held half way: the water at the middle of the tank, where the jellyfish rests, so the half
-    /// of it below the surface shows and the rest does not yet, and the ring half full.
+    /// Held half way: the ring half full.
     case halfway
-    /// Full, after one hold: the jellyfish in its full tank, the page's copy for a full tank, and
-    /// Let's go in the hold button's place.
+    /// Complete, after one hold: the page's copy for a complete hold, the celebration aura round
+    /// the companion, still under the suite's Reduce Motion, and Let's go in the hold button's
+    /// place.
     case full
     /// No name kept, which the tour does not normally reach: "Ready to start walking?" over "Hold
-    /// to fill your first tank.", the tank empty.
+    /// to see a few tricks.", the hold not begun.
     case noName
 
     static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
 
-    /// How full the tank is drawn: the shell's `forcedFillFraction`.
+    /// How far the hold's ring is drawn: the shell's `forcedFillFraction`.
     var fill: Double {
         switch self {
         case .opening, .noName: 0
@@ -2585,7 +2499,6 @@ extension OnboardingFeature.Step {
         case .reminders:       return "reminders"
         case .building:        return "building"
         case .plan:            return "plan"
-        case .rating:          return "rating"
         case .commit:          return "commit"
         }
     }

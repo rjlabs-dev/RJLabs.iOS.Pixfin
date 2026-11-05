@@ -48,12 +48,12 @@ public enum AnalyticsEventId: String, Sendable {
     /// had been on its phone by then, the first included. Next on the widget page was one, as `step: surface`, until the placement page
     /// replaced that page with a question, whose Continue is `onboarding_question_answered`.
     ///
-    /// **Continue on the plan page is one when it moves on** - to the rating page, on a new
-    /// reader's path - as `step: plan`, and so is the rating page's Continue whenever a page
-    /// follows it. Either reports nothing of its own when it finishes the tour instead, since
-    /// `onboarding_completed` says so: the plan's in the Settings replay, the rating page's
-    /// while it is a new reader's last. Rows from before the rating page have no `step: plan`,
-    /// because the plan's Continue could only finish then.
+    /// **Continue on the plan page is one when it moves on** - to the commit page, on a new
+    /// reader's path - as `step: plan`. It reports nothing of its own when it finishes the
+    /// tour instead, in the Settings replay, since `onboarding_completed` says so. Rows from
+    /// before the rating page have no `step: plan`, because the plan's Continue could only
+    /// finish then. Rows naming `step: rating` are that page's Continue, on to the commit page,
+    /// through 3.1.3: the page is retired, its ask moved onto the commit page's hold.
     case onboardingNextTapped              = "onboarding_next_tapped"
     // Retired with page one's Restore link; never reuse these event ids:
     // onboarding_restore_tapped, onboarding_restore_resolved.
@@ -83,8 +83,9 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingCompanionNamed          = "onboarding_companion_named"
     /// The reader's own companion answered a tap: on the naming page, out of its tank at the
     /// stage the carousel drew it; on the meet page, at its first growth stage or whichever one
-    /// the bar under it has been dragged to, which its stage says; or on the rating page, grown
-    /// up. The pages' creatures float and react the way the tank's do, and this is what says
+    /// the bar under it has been dragged to, which its stage says. Rows naming
+    /// `step: rating` are the rating page's, grown up, through 3.1.3. The pages' creatures float
+    /// and react the way the tank's do, and this is what says
     /// whether anyone plays with them before they have a tank of their own.
     /// The first page's betta sent it too, as `step: concept`, until the drawn iPhone replaced
     /// it; rows from later releases have no `step: concept`.
@@ -187,9 +188,11 @@ public enum AnalyticsEventId: String, Sendable {
     /// "Open Settings" on the same page, which opens Pixfin's page in iOS Settings. A return
     /// with location allowed leads on, which `onboarding_completed`'s `location_granted` says.
     case onboardingLocationSettingsOpened  = "onboarding_location_settings_opened"
-    /// Apple's rating dialog was asked for, a second after the tour's rating page arrived -
-    /// the page after the plan, before any price. At most once per run of the tour, and never
-    /// when the reader left the page inside that second. Carries `is_replay` alone, which is
+    /// Apple's rating dialog was asked for, a second after the reader's hold on the commit page
+    /// completed - the page after the plan, before any price. At most once per run of the tour,
+    /// and never when the reader tapped Let's go inside that second. Through 3.1.3 it was asked a
+    /// second after a rating page of its own arrived, so rows from then were asked before the
+    /// reader had done anything on the page. Carries `is_replay` alone, which is
     /// always false: the Settings replay never reaches the page.
     ///
     /// **Requested, never shown.** Apple says nothing about whether its dialog appeared - it

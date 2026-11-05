@@ -2509,8 +2509,8 @@ extension TankFeature {
         let isFirstTank = state.lifetimeTanksStarted == 1
         let hasEnoughActiveDays = state.daysActive.count >= 3
 
-        // The second of Pixfin's two asks for a rating: onboarding's rating page asks
-        // first, before the price, and this is the one a subscriber meets when their
+        // The second of Pixfin's two asks for a rating: onboarding's commit page asks
+        // first, after its last trick and before the price, and this is the one a subscriber meets when their
         // creature grows up, which is where written reviews come from.
         //
         // Nothing else takes this presentation slot at archival any more, but

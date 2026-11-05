@@ -6,8 +6,8 @@ import SwiftUI
 import UIKit
 
 /// A few creatures floating and reacting to touch the way the tank's creature does,
-/// for a surface that shows creatures with no tank behind them - onboarding's naming,
-/// meet and rating pages, and the tank in page one's drawn iPhone.
+/// for a surface that shows creatures with no tank behind them - onboarding's naming
+/// and meet pages, the commit page's tank, and the tank in page one's drawn iPhone.
 ///
 /// **The motion and the reactions are the tank's, not a copy of them.** Each creature
 /// idles on `TankScene.swimPose` with its species' `SwimParams`; a tap plays a random
@@ -42,7 +42,8 @@ import UIKit
 /// `CreatureReactionAnimation` a tap runs, and reports no gesture: nobody touched it. It
 /// waits for creatures laid out to play on, so a cue handed in before the scene's first
 /// frame plays on it, and one arriving while a creature reacts or grows is dropped for that
-/// creature, as a tap would be. Onboarding's rating page cheers with it as it lands.
+/// creature, as a tap would be. Onboarding's commit page plays its tricks with it, one
+/// at every fifth of the reader's hold.
 ///
 /// **What the tank has that this does not.** No reducer: the reaction lifecycle is
 /// scene-local, because nothing here is state anything else reads - the stage it is

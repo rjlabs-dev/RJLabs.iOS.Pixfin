@@ -102,21 +102,22 @@ public struct OnboardingFeature {
     /// was the `pace` page earlier in 3.0.0, which showed the plan alone and only with a week to
     /// read; `pace` is retired as a case rather than reused. It is the Settings replay's last page.
     ///
-    /// `rating` follows `plan` on a new reader's path: "Pixfin is made for walkers like you", over
-    /// the companion grown up, and a second after it arrives Apple's own rating dialog, asked for
-    /// by the page arriving and never by a control. Taken from a second reference app, a
-    /// screen-time app whose rating moment comes after its payoff and before its paywall, so
-    /// everyone who enjoyed the tour is asked while nobody has seen a price. Neither the Settings
-    /// replay nor a returning subscriber meets it.
+    /// `commit` follows `plan`, and is a new reader's last page: "Ready to walk with Pip?" over the
+    /// companion grown up in the tank the paywall's free week then opens on, and a button the
+    /// reader holds down while it does a trick at every fifth of the hold, each bigger than the
+    /// last (`CommitHold`). Held to the end, it loops the loop, and a second later Apple's own
+    /// rating dialog is asked for, never by a control (`askForRating`). One small act of
+    /// commitment just before the price, and the tour's rating moment: both from a second
+    /// reference app, a screen-time app whose rating comes after its payoff and before its
+    /// paywall, and whose own last page is a button held down. Its Let's go finishes the tour, and
+    /// neither shorter path meets it.
     ///
-    /// `commit` follows `rating`, and is a new reader's last page: "Ready to walk with Pip?" over
-    /// the companion's tank, empty, and a button the reader holds down to fill it - the tank the
-    /// paywall's free week then opens on (`CommitHold`). One small act of commitment just before
-    /// the price, from the same second reference app, whose own last page is a button held to
-    /// the same end. Its Let's go finishes the tour, and neither shorter path meets it.
+    /// **`rating` is retired**, a page of its own between the two through 3.1.3 that asked for the
+    /// rating a second after it arrived, before the reader had done anything there. Rows naming
+    /// `step: rating` are that page's, and the name is never reused.
     public enum Step: Hashable, CaseIterable, Sendable {
         case concept, companion, naming, meet, companionShare, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
-             source, placement, healthKit, walkTime, weather, reminders, building, plan, rating, commit
+             source, placement, healthKit, walkTime, weather, reminders, building, plan, commit
     }
 
     /// The effects that can be cut short.
@@ -124,8 +125,9 @@ public struct OnboardingFeature {
         /// The building page's clock. Opening the page starts it afresh, so a stale one can
         /// never tick a loader it did not start.
         case planLoader
-        /// The rating page's ask for Apple's dialog, a second after the page arrives. Leaving the
-        /// page inside that second cancels it, so a reader already on their way meets no dialog.
+        /// The commit page's ask for Apple's rating dialog, a second after the hold completes.
+        /// Let's go inside that second cancels it, so a reader already on their way meets no
+        /// dialog.
         case reviewPrompt
         /// The meet page's companion growing up a stage at a time behind the reader's drag
         /// (`MeetGrowth`): the stage-up playing, and the hold before the next one. Dragging back
@@ -289,14 +291,14 @@ public struct OnboardingFeature {
         /// until the page is left in this run of the tour. The completion reports it
         /// (`OnboardingResult.locationGranted`). Never a location: none is read.
         var locationGranted: Bool?
-        /// Set once the rating page has asked for Apple's rating dialog in this run of the tour
-        /// (`reviewPromptRequested`), so a second move onto the page asks nothing. What it records
+        /// Set once the commit page has asked for Apple's rating dialog in this run of the tour
+        /// (`reviewPromptRequested`), so a second complete hold asks nothing. What it records
         /// is that the dialog was *asked for*, never that it showed: Apple says nothing either
         /// way, and shows it at most three times a year.
         var reviewPromptRequested: Bool = false
-        /// The commit page's tank: whether it is full, whether its hold button is down, and how
-        /// many times it has been pressed. The water's level is the page's own, an animation; this
-        /// is what the reducer learns of it. See `CommitHold`.
+        /// The commit page's hold: whether it is complete, whether its button is down, and how
+        /// many times it has been pressed. How far its ring has filled is the page's own, an
+        /// animation; this is what the reducer learns of it. See `CommitHold`.
         var commitHold = OnboardingFeature.CommitHold()
         var errorAlert: ErrorAlert.State
         /// Set when a Health request threw, so dismissing the resulting alert leads the reader
@@ -491,7 +493,7 @@ public struct OnboardingFeature {
         /// back arrow moves the tour backwards and an arrival from behind is not a funnel
         /// stage.
         case stepAppeared(from: Step, to: Step)
-        /// The companion on the naming, meet or rating page answered a tap or a double tap,
+        /// The companion on the naming or meet page answered a tap or a double tap,
         /// reported by the page's showcase. It changes no state - the reaction plays in the
         /// scene - and exists so the touch can be counted: whether anyone plays with the creature
         /// before they have a tank is the question the living pictures raise.
@@ -524,22 +526,24 @@ public struct OnboardingFeature {
         /// The introduction page's optional Share action. It opens the system sheet without
         /// advancing the tour; sharing and cancelling both leave Continue available.
         case shareCompanionTapped
-        /// The commit page's hold button went down: its tank's water starts rising. Counted
+        /// The commit page's hold button went down: its ring starts filling, and the companion does
+        /// its first trick. Counted
         /// (`CommitHold.presses`), and the first press on the page is reported
         /// (`onboarding_commit_started`).
         case commitHoldBegan
-        /// The hold button came up, or the app left the foreground with it down: the water drains,
-        /// twice as fast as it rose.
+        /// The hold button came up, or the app left the foreground with it down: the ring runs back,
+        /// twice as fast as it filled, and the tricks stop.
         case commitHoldEnded
-        /// The commit page's tank is full: the water reached the top under a hold, or rose there
-        /// through the hold button's default action, which VoiceOver, Switch Control, Voice Control
-        /// and a keyboard use. Sent by the page once the rise has played. Enables Let's go, plays
-        /// the payoff haptic, and is reported with the presses it took
-        /// (`onboarding_commit_completed`).
+        /// The commit page's hold is complete: its ring filled under a hold, or through the hold
+        /// button's default action, which VoiceOver, Switch Control, Voice Control and a keyboard
+        /// use, and the companion plays its finale. Sent by the page once the ring has filled.
+        /// Enables Let's go, plays the tank's completion haptic, asks for Apple's rating dialog a
+        /// second later (`askForRating`), and is reported with the presses it took
+        /// (`onboarding_commit_completed`). Named for the tank the hold used to fill.
         case commitFilled
         /// Forward on a page that shows something rather than asking for anything: Get
-        /// started on the first, Let's go on the meet page, Continue on the how-it-helps,
-        /// different and rating pages, and Let's go on the commit page, once its tank is full.
+        /// started on the first, Let's go on the meet page, Continue on the how-it-helps and
+        /// different pages, and Let's go on the commit page, once its hold is complete.
         /// The commit page's finishes the tour, as the reader's last page.
         case nextTapped
         /// A tank on the companion page was tapped, or activated under VoiceOver, choosing
@@ -593,7 +597,7 @@ public struct OnboardingFeature {
         /// connotation, or on the returning subscriber's path finishes the tour. On the
         /// reminders page it presents Apple's notification prompt, or with notifications
         /// already allowed sets the reminder and leads on; on the plan page it moves a new
-        /// reader on to the rating page, and completes the Settings replay, whose last page it
+        /// reader on to the commit page, and completes the Settings replay, whose last page it
         /// is.
         case continueTapped
         /// "Not now" beside Open Health - on the Health screen when access was decided
@@ -601,7 +605,7 @@ public struct OnboardingFeature {
         /// Settings on the reminders page when notifications were declined before it. It is
         /// the way past that keeps each from being a lock: on the Health screen and the
         /// reminders page it leads on, as every way off those pages does, and on the plan
-        /// page it leads on as that page's Continue does - to the rating page, or out of the
+        /// page it leads on as that page's Continue does - to the commit page, or out of the
         /// Settings replay.
         case skipTapped
         case closeTapped
@@ -660,7 +664,8 @@ public struct OnboardingFeature {
         /// Whether location is allowed, re-read on a return to the foreground while the weather
         /// page offers Settings. Allowed by then, the tour leads on.
         case locationStatusRefreshed(LocationAuthorization)
-        /// Apple's rating dialog has been asked for, a second after the rating page arrived.
+        /// Apple's rating dialog has been asked for, a second after the commit page's hold
+        /// completed.
         /// Sent once `requestReview()` returns, which says nothing about whether the dialog
         /// showed: the system shows it at most three times a year, and never in TestFlight.
         case reviewPromptRequested
@@ -681,7 +686,7 @@ public struct OnboardingFeature {
     @Dependency(\.notificationsService) var notificationsService
     // The weather page's ask for location. Nothing reads a location yet.
     @Dependency(\.locationService)      var locationService
-    // Only to ask for Apple's rating dialog, a second after the rating page arrives.
+    // Only to ask for Apple's rating dialog, a second after the commit page's hold completes.
     @Dependency(\.reviewPromptService)  var reviewPromptService
     @Dependency(\.sharingService)       var sharingService
     // Only to ask whether an Apple Watch is paired, for the placement page's watch row.
@@ -909,7 +914,7 @@ public struct OnboardingFeature {
                 }
 
             case .commitHoldBegan:
-                // Only on the commit page, and only until its tank is full: the hold button is gone
+                // Only on the commit page, and only until its hold is complete: the button is gone
                 // from then on. A press while one is already down - a second report of the same
                 // press - is not a second press.
                 guard state.step == .commit, !state.commitHold.isFull, !state.commitHold.isHolding else {
@@ -925,15 +930,19 @@ public struct OnboardingFeature {
                 return .none
 
             case .commitFilled:
-                // Once: the tank stays full, and a second report of it plays nothing and reports
-                // nothing. The hold that filled it is over as far as the page is concerned - the
-                // button goes, and Let's go takes its place.
+                // Once: the hold stays complete, and a second report of it plays nothing and
+                // reports nothing. The hold is over as far as the page is concerned - the button
+                // goes, and Let's go takes its place.
                 guard state.step == .commit, !state.commitHold.isFull else { return .none }
                 state.commitHold.isFull = true
                 state.commitHold.isHolding = false
-                // The payoff alone, the tank's for a met daily goal: nothing grew, so not the
-                // stage-up's hit.
-                return .run { [hapticsService] _ in await hapticsService.dailyWalkMet() }
+                // The tank's completion haptic, the heavy hit under the success pattern: the
+                // finale is the top of a climb the tricks' own haptics built, so it lands hardest.
+                // Then the rating, at the peak.
+                return .merge(
+                    .run { [hapticsService] _ in await hapticsService.celebrate() },
+                    askForRating(&state)
+                )
 
             case let .stepAppeared(from, to):
                 // Reported for the funnel alone: the move it describes has already
@@ -972,18 +981,14 @@ public struct OnboardingFeature {
                 case .companionShare, .howItHelps, .different:
                     state.advance()
                     return .none
-                case .rating:
-                    // Leaving inside the second before Apple's dialog is asked for cancels the
-                    // ask: a reader already on their way meets no dialog, and nothing is reported.
-                    // It leads on to the commit page for a new reader, and would finish the tour
-                    // on a path the rating page ended.
-                    return .merge(.cancel(id: CancelID.reviewPrompt), finishOrMoveOn(&state))
                 case .commit:
-                    // Let's go, drawn once the tank is full, and refused before: the hold is the
-                    // page's one ask. The page is the new reader's last, so it finishes the tour,
-                    // and the paywall opens on the tank the reader has just filled.
+                    // Let's go, drawn once the hold is complete, and refused before: the hold is
+                    // the page's one ask. The page is the new reader's last, so it finishes the
+                    // tour, and the paywall opens on the reader's companion. Inside the second
+                    // before Apple's dialog is asked for, the ask is cancelled: a reader already
+                    // on their way meets no dialog, and nothing is reported.
                     guard state.commitHold.isFull else { return .none }
-                    return finishOrMoveOn(&state)
+                    return .merge(.cancel(id: CancelID.reviewPrompt), finishOrMoveOn(&state))
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
                      .healthKit, .walkTime, .weather, .reminders, .building, .plan:
                     return .none
@@ -1122,7 +1127,7 @@ public struct OnboardingFeature {
                     guard !state.isBusy else { return .none }
                     return leaveHealthKitPage(&state, readable: state.healthKitConnected)
                 case .plan:
-                    // On to the rating page for a new reader. In the Settings replay the plan is
+                    // On to the commit page for a new reader. In the Settings replay the plan is
                     // the last page, so the replay closes.
                     return finishOrMoveOn(&state)
                 case .companion:
@@ -1283,9 +1288,6 @@ public struct OnboardingFeature {
                     }
                 case .concept, .meet, .companionShare, .howItHelps, .different:
                     return .none
-                case .rating:
-                    // Its Continue is `nextTapped`, as on every page that asks for nothing.
-                    return .none
                 case .commit:
                     // Its hold button is its own control, and its Let's go is `nextTapped`.
                     return .none
@@ -1328,11 +1330,11 @@ public struct OnboardingFeature {
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return .none }
                     return leaveRemindersPage(&state, granted: false)
                 case .plan:
-                    // Leads on as the page's Continue does: to the rating page for a new reader,
+                    // Leads on as the page's Continue does: to the commit page for a new reader,
                     // out of the Settings replay, whose last page the plan is.
                     return finishOrMoveOn(&state)
                 case .concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .rating, .commit:
+                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .commit:
                     return .none
                 }
 
@@ -1627,7 +1629,7 @@ public struct OnboardingFeature {
                 return leaveWeatherPage(&state, granted: true)
 
             case .reviewPromptRequested:
-                // Once per run: a later move onto the rating page asks nothing.
+                // Once per run: a second complete hold asks nothing.
                 state.reviewPromptRequested = true
                 return .none
 
@@ -1690,7 +1692,7 @@ public struct OnboardingFeature {
                 // permission step, and without this one a returning user passes the Health
                 // page leaving no trace.
                 //
-                // Continue on the plan page moves a new reader on to the rating page, and reports
+                // Continue on the plan page moves a new reader on to the commit page, and reports
                 // that as the pages showing something report theirs: `onboarding_next_tapped {
                 // step: plan }`. In the Settings replay it can only finish the tour, and reports
                 // nothing of its own there, since `onboarding_completed` says so. (It was the pace
@@ -1759,9 +1761,8 @@ public struct OnboardingFeature {
                 // prompt's answer reports itself. Never a location: the page reads none.
                 //
                 // The loader draws no Continue, so nothing arriving from it is a step: its
-                // arrival is all it reports. Nor does the rating page: its Continue is
-                // `nextTapped`. Nor the commit page, whose hold reports itself and whose Let's go
-                // is `nextTapped`.
+                // arrival is all it reports. Nor does the commit page, whose hold reports itself
+                // and whose Let's go is `nextTapped`.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .plan:
@@ -1813,7 +1814,7 @@ public struct OnboardingFeature {
                     case .notDetermined, nil:   return [Self.event(.onboardingRemindersPrompted, state: state)]
                     case .denied:               return []
                     }
-                case .concept, .companion, .meet, .companionShare, .howItHelps, .different, .building, .rating, .commit: return []
+                case .concept, .companion, .meet, .companionShare, .howItHelps, .different, .building, .commit: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -1886,18 +1887,14 @@ public struct OnboardingFeature {
                 // there is not a step either. The meet page's Let's go is one, since that
                 // page takes no answer: `onboarding_next_tapped { step: meet }`. So are the
                 // how-it-helps and different pages' Continues, which only hand answers back:
-                // `onboarding_next_tapped { step: how_it_helps }` and `{ step: different }`. So is
-                // the rating page's Continue, on to the commit page:
-                // `onboarding_next_tapped { step: rating }`. The commit page's Let's go is one only
-                // when it moves on, and only once the tank is full, which is when it is drawn: as
-                // the reader's last page its Let's go finishes the tour, which
-                // `onboarding_completed` reports, as the plan page's Continue does in the Settings
-                // replay. The rating page's Continue follows the same rule, on a path it ended.
+                // `onboarding_next_tapped { step: how_it_helps }` and `{ step: different }`. The
+                // commit page's Let's go is one only when it moves on, and only once the hold is
+                // complete, which is when it is drawn: as the reader's last page its Let's go
+                // finishes the tour, which `onboarding_completed` reports, as the plan page's
+                // Continue does in the Settings replay.
                 //
                 // A switch rather than a guard, so a page added later has to say which it is.
                 switch state.step {
-                case .rating:
-                    guard OnboardingFlow.page(after: .rating, on: state.path) != nil else { return [] }
                 case .commit:
                     guard state.commitHold.isFull, OnboardingFlow.page(after: .commit, on: state.path) != nil else {
                         return []
@@ -1979,7 +1976,7 @@ public struct OnboardingFeature {
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return [] }
                     return [Self.event(.onboardingRemindersSkipped, state: state)]
                 case .concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .rating, .commit:
+                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .commit:
                     return []
                 }
 
@@ -2229,9 +2226,8 @@ public struct OnboardingFeature {
     /// the page's controls and back arrow meanwhile (`isBusy`). **The loader opens at once**, and
     /// reads the reader's week itself (`openBuildingPage`). The plan page, should it ever follow
     /// one of these pages directly, would wait for the week as it does in the Settings replay.
-    /// **The rating page opens at once too**, and asks for Apple's dialog a second later
-    /// (`openRatingPage`). Any other page is moved to at once, the commit page after the rating
-    /// page among them: its tank starts empty, and nothing is read on the way.
+    /// Any other page is moved to at once, the commit page among them: its hold starts not begun,
+    /// and nothing is read on the way.
     private func moveOn(_ state: inout State) -> Effect<Action> {
         switch OnboardingFlow.page(after: state.step, on: state.path) {
         case .weather:
@@ -2242,8 +2238,6 @@ public struct OnboardingFeature {
             return openBuildingPage(&state)
         case .plan:
             return openPlanPage(&state, readable: state.healthKitConnected)
-        case .rating:
-            return openRatingPage(&state)
         default:
             state.advance()
             return .none
@@ -2251,12 +2245,11 @@ public struct OnboardingFeature {
     }
 
     /// Forward from a page that may be the last on the reader's path: finishes the tour there,
-    /// and moves on otherwise (`moveOn`). The plan page's Continue and its Not now, the rating
-    /// page's Continue, and the commit page's Let's go.
+    /// and moves on otherwise (`moveOn`). The plan page's Continue and its Not now, and the commit
+    /// page's Let's go.
     ///
     /// **The path decides, never the page.** The plan is the Settings replay's last page and a
-    /// new reader's page before the rating page, the rating page leads on to the commit page, and
-    /// the commit page is a new reader's last - so the replay still ends on the plan, and a new
+    /// new reader's page before the commit page, and the commit page is a new reader's last - so the replay still ends on the plan, and a new
     /// reader's tour on whichever page is last on their path.
     private func finishOrMoveOn(_ state: inout State) -> Effect<Action> {
         guard OnboardingFlow.page(after: state.step, on: state.path) != nil else {
@@ -2265,24 +2258,25 @@ public struct OnboardingFeature {
         return moveOn(&state)
     }
 
-    /// Opens the rating page, and a second after it arrives asks for Apple's rating dialog -
+    /// Asks for Apple's rating dialog a second after the commit page's hold completes -
     /// `AppStore.requestReview(in:)`, the only prompt App Store Guideline 5.6.1 allows.
     ///
-    /// **Asked by the page arriving, never from a control**, and never waited for: the system
-    /// may show nothing - at most three times a year, never if the reader turned the requests
-    /// off, never in TestFlight - so the page works the same either way, and its Continue is
-    /// enabled throughout.
+    /// **After a peak the reader has just made happen.** The hold's tricks climb to a finale, and
+    /// the dialog lands on that. It had a page of its own through 3.1.3, asked a second after the
+    /// page arrived, so the dialog covered a page on which nothing had happened yet.
     ///
-    /// **A second**, `reviewPromptDelay`, covers the push onto the page and the star's arrival,
-    /// so the page registers before the dialog covers it. **From the move, not the view's
-    /// arrival** (`stepAppeared`), which is the funnel's signal and does nothing else: the move
-    /// onto the loader starts its read the same way.
+    /// **Asked by the hold completing, never from a control**, and never waited for: the system
+    /// may show nothing - at most three times a year, never if the reader turned the requests
+    /// off, never in TestFlight - so the page works the same either way, and its Let's go is
+    /// enabled from the moment the hold completes.
+    ///
+    /// **A second**, `reviewPromptDelay`, lets the finale's loop play out before the dialog covers
+    /// the tank.
     ///
     /// **Once per run** (`State.reviewPromptRequested`), and **cancelled by leaving first**
-    /// (`CancelID.reviewPrompt`): a reader who taps Continue inside the second, on their way to the
-    /// commit page, meets no dialog.
-    private func openRatingPage(_ state: inout State) -> Effect<Action> {
-        state.advance()
+    /// (`CancelID.reviewPrompt`): a reader who taps Let's go inside the second, on their way to
+    /// the paywall, meets no dialog.
+    private func askForRating(_ state: inout State) -> Effect<Action> {
         guard !state.reviewPromptRequested else { return .none }
         return .run { [clock, reviewPromptService] send in
             try await clock.sleep(for: Self.reviewPromptDelay)
@@ -2489,7 +2483,10 @@ extension OnboardingFeature.Step {
     /// `plan` is the page after the loader, which rows from 3.0.0's development builds name `pace`:
     /// the same place in the tour and the same ask when no steps come back, rebuilt around the
     /// plan. `pace` is never reused for another page, so a query across the rename reads the two
-    /// as one. `rating` follows it on a new reader's path, and `commit` follows `rating`.
+    /// as one. `commit` follows it on a new reader's path.
+    ///
+    /// `rating` was the page between the two through 3.1.3, retired when its ask moved onto the
+    /// commit page's hold. Never reused.
     var analyticsName: String {
         switch self {
         case .concept:         "concept"
@@ -2512,7 +2509,6 @@ extension OnboardingFeature.Step {
         case .reminders:       "reminders"
         case .building:        "building"
         case .plan:            "plan"
-        case .rating:          "rating"
         case .commit:          "commit"
         }
     }
@@ -2535,9 +2531,9 @@ extension OnboardingFeature {
     static let errorTitle = TextState("Onboarding.Error.Title", bundle: .module)
     static let healthKitErrorMessage = TextState("Onboarding.Error.HealthKit", bundle: .module)
 
-    /// How long after the rating page arrives Apple's rating dialog is asked for: the push onto
-    /// the page (`OnboardingScreenContent.moveDuration`) and the star popping in after it, so the
-    /// page registers before the dialog covers it.
+    /// How long after the commit page's hold completes Apple's rating dialog is asked for: the
+    /// finale's loop (`Reaction.loop`'s duration) and a moment after it, so the reader sees the
+    /// peak before the dialog covers it.
     static let reviewPromptDelay: Duration = .seconds(1)
 
     /// The id of the walk reminder the tour sets, the same on every run.

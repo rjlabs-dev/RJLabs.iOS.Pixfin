@@ -4,7 +4,7 @@ import Foundation
 // MARK: - Recording review prompt service
 //
 // Counts every request for Apple's rating dialog, so a reducer test asserts exactly
-// how many times a feature asked - onboarding's rating page once per run, the tank
+// how many times a feature asked - onboarding's commit page once per run, the tank
 // once at a first completion - without StoreKit or a window scene. An `actor`
 // because `ReviewPromptService.requestReview()` is `async`.
 //

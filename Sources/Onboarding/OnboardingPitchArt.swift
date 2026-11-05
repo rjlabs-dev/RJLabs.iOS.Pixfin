@@ -113,7 +113,7 @@ extension OnboardingPitchArt {
         ///
         /// **It does not grow with the picture.** A dart, a plume and an idle bob are
         /// all measured in points, so a bigger creature needs no more room for them. The
-        /// naming, meet and rating pages size their own from the creature
+        /// naming and meet pages size their own from the creature
         /// (`OnboardingMeetLayout.motionRoom`).
         static let motionRoom = EdgeInsets(top: 150, leading: 96, bottom: 44, trailing: 96)
 
@@ -192,7 +192,7 @@ extension OnboardingPitchArt {
 
 // MARK: - Which creatures
 
-/// The creatures the naming, meet and rating pages draw, where each one floats, page one's betta,
+/// The creatures the naming and meet pages draw, where each one floats, page one's betta,
 /// and the tank on the placement page's tile and watch.
 ///
 /// Frames are unit rects of each picture's canvas, origin top-left.
@@ -244,22 +244,6 @@ enum OnboardingShowcase {
             stage: species.growthStage(at: index),
             frame: CGRect(x: 0, y: 0, width: 1, height: 1)
         )
-    }
-
-    // MARK: Rating page
-
-    /// The rating page's creature: the companion the reader chose and named, grown up - its
-    /// last growth stage, since the plan page before it has just said how soon walking gets it
-    /// there. The commit page after it, and the paywall's free week after that, show the same
-    /// companion on its first day.
-    /// `nil` for a species with no stages, which the catalog does not have.
-    ///
-    /// **It fills its canvas**, which the page sizes to the creature as the meet page does
-    /// (`OnboardingMeetLayout`), so its frame is the whole of it.
-    @MainActor
-    static func ratingCreature(for species: Species) -> CreatureShowcaseView.Creature? {
-        guard let stage = species.growthStages.last else { return nil }
-        return CreatureShowcaseView.Creature(species: species, stage: stage, frame: CGRect(x: 0, y: 0, width: 1, height: 1))
     }
 
     // MARK: Placement page
@@ -406,7 +390,7 @@ struct OnboardingPitchArtView: View {
     }
 }
 
-/// Creatures in the page's water: the companion on the naming, meet and rating pages.
+/// Creatures in the page's water: the companion on the naming, meet and commit pages.
 ///
 /// **The canvas stays the laid-out footprint; the scene spills past it by `room`**, and lays
 /// the creatures out inside the footprint again, so they rest where the page reserved space
@@ -417,7 +401,7 @@ struct OnboardingCreatureCanvas: View {
     let creatures: [CreatureShowcaseView.Creature]
     var room: EdgeInsets = OnboardingPitchArt.Metrics.motionRoom
     let reduceMotion: Bool
-    /// A reaction handed to the creatures rather than tapped for: the rating page's cheer.
+    /// A reaction handed to the creatures rather than tapped for: the commit page's tricks.
     var cue: CreatureShowcaseView.Cue?
     let onGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
 

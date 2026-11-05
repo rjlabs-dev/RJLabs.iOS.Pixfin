@@ -160,7 +160,7 @@ public enum AppLaunch {
                 $0.defaultAppStorage = defaults
             }
             // No rating dialog under test. A development build shows Apple's on every request
-            // - onboarding's rating page asks on every run - and it would sit over the app and
+            // - onboarding's commit page asks on every run - and it would sit over the app and
             // over every tap the test makes after it. A normal development run keeps it.
             $0.reviewPromptService = MockReviewPromptService()
             // Pick the subscription mock for the active paywall/entitlement flag. The real

@@ -10,7 +10,7 @@ import XCTest
 /// Pixfin works differently, the question asking where the reader heard about Pixfin, the one
 /// asking where their companion should live, the Health page, the question asking when the reader
 /// can walk, the reminders page after a time, the loader that builds the plan, the plan page after
-/// it, the rating page after that and the commit page last, and every way the tour completes.
+/// it, the commit page last, and every way the tour completes.
 /// (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
@@ -834,7 +834,6 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.planNotNow].waitForExistence(timeout: 5),
                       "The loader should lead on to the plan page")
         tapButton(AccessibilityID.Onboarding.planNotNow)
-        passRating()
         passCommit()
         assertOnboardingDismissed()
     }
@@ -842,8 +841,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
     /// pre-request screen (App Store Guideline 5.1.1(iv) — the user must always reach the
     /// system sheet), so Health proceeds via "Continue", and the plan page's "Not now" leads on,
-    /// when no steps came back, to the rating page, and on to the commit page, whose Let's go,
-    /// once its tank is full, completes the tour.
+    /// when no steps came back, to the commit page, whose Let's go, once its hold is complete,
+    /// completes the tour.
     func testOnboardingSkipPath() {
         launch(onboardingSeen: false, premium: false)
         completeByProceeding()
@@ -857,31 +856,30 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The app must not be reachable behind the gate")
     }
 
-    /// The tour's last page for a new reader: the companion's tank, empty, and a button the reader
-    /// holds to fill it. A tap is a press let go at once, which fills nothing - the water drains as
-    /// soon as the finger lifts - so Let's go stays away; held for the two seconds a tank takes,
-    /// the tank is full, Let's go takes the button's place, and it finishes the tour into the gate,
-    /// which opens on the free week in that very tank.
-    func testCommitPageFillsTheTankThenLetsGo() {
+    /// The tour's last page for a new reader: the companion grown up in its tank, and a button the
+    /// reader holds for its tricks. A tap is a press let go at once, which completes nothing - the
+    /// ring runs back as soon as the finger lifts - so Let's go stays away; held for the five
+    /// seconds a hold takes, it is complete, Let's go takes the button's place, and it finishes the
+    /// tour into the gate, which opens on the free week in that very tank.
+    func testCommitPageCompletesTheHoldThenLetsGo() {
         launch(onboardingSeen: false, premium: false)
-        walkToTheRatingPage(name: "Pip")
-        passRating()
+        walkToTheCommitPage(name: "Pip")
 
-        XCTAssertTrue(commitPage.waitForExistence(timeout: 5), "The rating page should lead on to the commit page")
+        XCTAssertTrue(commitPage.waitForExistence(timeout: 5), "The plan should lead on to the commit page")
         XCTAssertTrue(commitHold.waitForExistence(timeout: 5), "The commit page should draw its hold button")
         // The name is the reader's own text, so the same in any language.
         assertLabel(commitHold, contains: "Pip")
 
         commitHold.press(forDuration: 0.4)
         XCTAssertFalse(continueButton.waitForExistence(timeout: 2),
-                       "A short press fills nothing: the water drains, and Let's go must not appear")
-        XCTAssertTrue(commitHold.exists, "The hold button should stay until the tank is full")
+                       "A short press completes nothing: the ring runs back, and Let's go must not appear")
+        XCTAssertTrue(commitHold.exists, "The hold button should stay until the hold is complete")
 
         commitHold.press(forDuration: Self.commitHoldSeconds)
-        XCTAssertTrue(continueButton.waitForExistence(timeout: 5), "A full hold should fill the tank, and draw Let's go")
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5), "A full hold should complete, and draw Let's go")
         // It leaves on the swap's transition, so it is waited out rather than caught mid-way.
         XCTAssertTrue(commitHold.waitForNonExistence(timeout: 2), "Let's go should take the hold button's place")
-        XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists, "Filling the tank must not end the tour by itself")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists, "Completing the hold must not end the tour by itself")
 
         tapButton(AccessibilityID.Onboarding.continueButton)
         assertHardGatePresented()
@@ -919,7 +917,6 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(backArrow.exists, "The plan page must not draw a back arrow")
 
         tapButton(AccessibilityID.Onboarding.planNotNow)
-        passRating()
         passCommit()
 
         assertOnboardingDismissed()
@@ -960,7 +957,6 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(citation.waitForExistence(timeout: 5), "How we set it should open onto the study behind the target")
 
         tapButton(AccessibilityID.Onboarding.planContinue)
-        passRating()
         passCommit()
         assertOnboardingDismissed()
     }
@@ -994,7 +990,6 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.Onboarding.planAverage).waitForExistence(timeout: 5),
                       "The loader should lead on to the reader's plan")
         tapButton(AccessibilityID.Onboarding.planContinue)
-        passRating()
         passCommit()
         assertOnboardingDismissed()
     }
@@ -1144,7 +1139,6 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The loader should lead on to the plan page's ask")
 
         tapButton(AccessibilityID.Onboarding.planNotNow)
-        passRating()
         passCommit()
         assertOnboardingDismissed()
     }
@@ -1213,7 +1207,6 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.planNotNow].waitForExistence(timeout: 5),
                       "The loader should lead on to the plan page's ask")
         tapButton(AccessibilityID.Onboarding.planNotNow)
-        passRating()
         passCommit()
         assertOnboardingDismissed()
     }
@@ -1246,7 +1239,6 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(element(AccessibilityID.Onboarding.planAverage).exists,
                        "No week to read, so there are no usual steps to quote")
         tapButton(AccessibilityID.Onboarding.planContinue)
-        passRating()
         passCommit()
         assertOnboardingDismissed()
     }
@@ -1383,8 +1375,6 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The loader's root, which the shell puts on it. Type-agnostic: it is a container.
     private var buildingPage: XCUIElement { element(AccessibilityID.Onboarding.page("building")) }
 
-    /// The rating page's root, which the shell puts on it. Type-agnostic: it is a container.
-    private var ratingPage: XCUIElement { element(AccessibilityID.Onboarding.page("rating")) }
 
     /// The commit page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var commitPage: XCUIElement { element(AccessibilityID.Onboarding.page("commit")) }
@@ -1877,16 +1867,15 @@ final class OnboardingUITests: PixfinUITestCase {
     /// DEBUG) - then past the walk-time page with the lunch row chosen, the reminders page, where
     /// the mock reports notifications allowed, so Continue sets the reminder, the loader, which
     /// moves on by itself, and the plan page. With no seed the mock has no steps to give, so the
-    /// plan page asks for Health, and "Not now" leads on to the rating page, and its Continue to
-    /// the commit page, whose Let's go, once its tank is full, is what ends the tour.
+    /// plan page asks for Health, and "Not now" leads on to the commit page, whose Let's go, once
+    /// its hold is complete, is what ends the tour.
     private func completeByProceeding(name: String = "Pip") {
-        walkToTheRatingPage(name: name)
-        passRating()
+        walkToTheCommitPage(name: name)
         passCommit()
     }
 
-    /// From the first onboarding screen to the rating page, the way `completeByProceeding` goes.
-    private func walkToTheRatingPage(name: String = "Pip") {
+    /// From the first onboarding screen to the commit page, the way `completeByProceeding` goes.
+    private func walkToTheCommitPage(name: String = "Pip") {
         walkPitchScreens(name: name)
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
         healthKitConnect.tap()
@@ -1896,42 +1885,29 @@ final class OnboardingUITests: PixfinUITestCase {
         tapButton(AccessibilityID.Onboarding.planNotNow)
     }
 
-    /// The rating page, where the plan's Continue or Not now leads a new reader: there, with no
-    /// back arrow and no progress bar - it follows the tour's payoff with no way back to it - and
-    /// its Continue leads on to the commit page. Apple's rating dialog never opens over it here: a
+    /// How long the tests hold the commit page's button: past the seven seconds a hold takes to
+    /// complete, with room for a slow simulator.
+    private static let commitHoldSeconds: TimeInterval = 8
+
+    /// The commit page, where the plan's Continue or Not now leads a new reader: there, with no
+    /// back arrow and no progress bar, and no Let's go until its hold is complete. Holding its
+    /// button completes the hold, Let's go takes the button's place, and Let's go finishes the
+    /// tour, as the new reader's last page. Apple's rating dialog never opens over it here: a
     /// UI-test launch swaps in a rating prompt that shows nothing, since a development build would
-    /// put the dialog over every tap after it.
-    private func passRating(file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(ratingPage.waitForExistence(timeout: 5),
-                      "The plan should lead on to the rating page", file: file, line: line)
-        XCTAssertFalse(backArrow.exists, "The rating page must not draw a back arrow", file: file, line: line)
-        XCTAssertFalse(element(AccessibilityID.Onboarding.progress).exists,
-                       "The rating page must not draw the progress bar", file: file, line: line)
-        tapButton(AccessibilityID.Onboarding.continueButton, file: file, line: line)
-    }
-
-    /// How long the tests hold the commit page's button: past the two seconds an empty tank takes
-    /// to fill, with room for a slow simulator.
-    private static let commitHoldSeconds: TimeInterval = 2.5
-
-    /// The commit page, where the rating page's Continue leads a new reader: there, with no back
-    /// arrow and no progress bar, and no Let's go until its tank is full. Holding its button fills
-    /// the tank, Let's go takes the button's place, and Let's go finishes the tour, as the new
-    /// reader's last page.
+    /// show it on every run.
     private func passCommit(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(commitPage.waitForExistence(timeout: 5),
-                      "The rating page should lead on to the commit page", file: file, line: line)
-        XCTAssertTrue(ratingPage.waitForNonExistence(timeout: 5), "The rating page did not leave", file: file, line: line)
+                      "The plan should lead on to the commit page", file: file, line: line)
         XCTAssertFalse(backArrow.exists, "The commit page must not draw a back arrow", file: file, line: line)
         XCTAssertFalse(element(AccessibilityID.Onboarding.progress).exists,
                        "The commit page must not draw the progress bar", file: file, line: line)
         XCTAssertTrue(commitHold.waitForExistence(timeout: 5),
                       "The commit page should draw its hold button", file: file, line: line)
-        XCTAssertFalse(continueButton.exists, "Let's go must wait for a full tank", file: file, line: line)
+        XCTAssertFalse(continueButton.exists, "Let's go must wait for a complete hold", file: file, line: line)
 
         commitHold.press(forDuration: Self.commitHoldSeconds)
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5),
-                      "Holding the button should fill the tank, and draw Let's go", file: file, line: line)
+                      "Holding the button should complete the hold, and draw Let's go", file: file, line: line)
         XCTAssertTrue(commitHold.waitForNonExistence(timeout: 2),
                       "Let's go should take the hold button's place", file: file, line: line)
         tapButton(AccessibilityID.Onboarding.continueButton, file: file, line: line)
@@ -1941,7 +1917,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// has no companion page and asks no questions - the replay is there to reach Health and
     /// re-read the plan - so the first page's Next leads straight to the Health page, and the
     /// Health page straight to the plan, with no question about when the reader can walk. Nor
-    /// does it ask for a rating or fill a tank, so the plan is its last page and its Not now
+    /// does it reach the commit page's tricks and rating, so the plan is its last page and its Not now
     /// closes it.
     private func completeReplayByProceeding() {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "The replay did not appear")

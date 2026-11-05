@@ -176,7 +176,7 @@ extension View {
 /// resolves each key in the locale it is drawn in (`OnboardingTypewriter.characters`) as well as
 /// drawing it.
 ///
-/// **The typing is this view's**, as the rating page's cheer is that page's: its task, which ends
+/// **The typing is this view's**, as the meet page's growth is that page's: its task, which ends
 /// with the page whichever way the reader leaves it, and state that starts afresh on every arrival,
 /// since the shell builds a page anew each time it shows it.
 struct OnboardingTypedPageHeader: View {

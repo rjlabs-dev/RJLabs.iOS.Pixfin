@@ -54,8 +54,8 @@ public enum AccessibilityID {
         public static let back = "onboarding.back"
         /// The shell's Continue on a question page and on the companion and naming pages,
         /// disabled until the page has an answer, and the meet page's Let's go and the
-        /// how-it-helps, different and rating pages' Continue, which have no answer to wait for,
-        /// and the commit page's Let's go, drawn once its tank is full. Every page built for the
+        /// how-it-helps and different pages' Continue, which have no answer to wait for, and the
+        /// commit page's Let's go, drawn once its hold is complete. Every page built for the
         /// question tour takes it, whatever its button says; the pages the tour had before its
         /// questions keep their own ids below.
         public static let continueButton = "onboarding.continue"
@@ -194,8 +194,8 @@ public enum AccessibilityID {
         /// `planAverage` is the line under the plan quoting the reader's usual steps, present
         /// only when a week of steps came back - its value says average, which is what that page
         /// showed before it led with a plan. `planContinue` leads on from the page when it has a
-        /// plan and Health can see steps - to the rating page (`page("rating")`), whose Continue
-        /// is the shell's own, or out of the Settings replay; its value still says done, the pace
+        /// plan and Health can see steps - to the commit page (`page("commit")`), or out of the
+        /// Settings replay; its value still says done, the pace
         /// page's button. `planOpenHealth` / `planNotNow` are the pair offered when no steps came
         /// back.
         public static let planAverage = "onboarding.pace.average"
@@ -218,11 +218,13 @@ public enum AccessibilityID {
         /// match.
         public static let planHowWeSetIt = "onboarding.plan.how-we-set-it"
 
-        /// The commit page's hold button: held down, it fills the companion's tank, and let go it
-        /// drains, and once the tank is full the shell's Let's go (`continueButton`) takes its
-        /// place. One element with the button trait, whose default action fills the tank at once,
-        /// which is what VoiceOver, Switch Control, Voice Control and a keyboard use. A UI test
-        /// holds it with `press(forDuration:)`: a tap is a press let go at once, and fills nothing.
+        /// The commit page's hold button: held down, its ring fills and the companion does a trick
+        /// at every fifth of it, and let go the ring runs back, and once the hold is complete the
+        /// shell's Let's go (`continueButton`) takes its place. One element with the button trait,
+        /// whose default action completes the hold at once, which is what VoiceOver, Switch
+        /// Control, Voice Control and a keyboard use. A UI test holds it with
+        /// `press(forDuration:)` for at least seven seconds: a tap is a press let go at once, and
+        /// completes nothing.
         public static let commitHold = "onboarding.commit.hold"
 
         /// Close button — present only when the tour is replayed from Settings; first-launch
