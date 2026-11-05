@@ -3636,6 +3636,11 @@ public struct TankView: View {
     /// Opens Pixfin's page in iOS Settings from the Health access guide.
     @Environment(\.openURL) private var openURL
 
+    /// The iPhone Duo's hinge (`nil` on every other device) and the screen's size,
+    /// which together decide how tall the weather sky is (`WeatherSkyMetrics`).
+    @State private var hingePosture: DuoPosture?
+    @State private var screenSize: CGSize = .zero
+
     public init(store: StoreOf<TankFeature>) {
         self.store = store
     }
@@ -3700,6 +3705,9 @@ public struct TankView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .environment(\.weatherSkyMetrics, WeatherSkyMetrics.current(hinge: hingePosture, size: screenSize))
+        .onHingePostureChange { hingePosture = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { screenSize = $0 }
         // Moved off the `Group` and onto the stack. It is an OPAQUE fill and the
         // phase content now sits ABOVE the scene layer, so left where it was it
         // would paint the system background straight over the water. Down here
@@ -3818,10 +3826,11 @@ private struct TankSceneLayer: View {
 
     let store: StoreOf<TankFeature>
     @Environment(\.pixfinTankIsNight) private var isNight
+    @Environment(\.weatherSkyMetrics) private var skyMetrics
 
     var body: some View {
         GeometryReader { geometry in
-            let inset: CGFloat = store.showsSky ? WeatherSkyBand.waterTop : 0
+            let inset: CGFloat = store.showsSky ? skyMetrics.waterTop : 0
             ZStack(alignment: .top) {
                 ZStack {
                     TankBackgroundView(
@@ -3880,7 +3889,7 @@ private struct TankSceneLayer: View {
                     // a neutral sky, so nothing below it moves.
                     WeatherSkyBand(forecast: store.loadedForecast, reduceMotion: store.reduceMotion,
                                    isActive: store.canAnimateScene)
-                        .frame(height: WeatherSkyBand.height)
+                        .frame(height: skyMetrics.bandHeight)
                 }
             }
         }
@@ -4003,6 +4012,8 @@ struct ActiveTankScreenContent<Scene: View>: View {
     // measured by the scene itself, not from here.
     @State private var pillsBottomY: CGFloat = 0
     @State private var barsTopY: CGFloat = 0
+    // How tall the weather sky is here: taller on an open, upright iPhone Duo.
+    @Environment(\.weatherSkyMetrics) private var skyMetrics
 
     init(
         store: StoreOf<TankFeature>,
@@ -4104,7 +4115,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 }
                 .padding(.leading, 100)
                 .padding(.bottom, 12)
-                .frame(height: max(0, WeatherSkyView.height - geometry.safeAreaInsets.top - 8), alignment: .bottomTrailing)
+                .frame(height: max(0, skyMetrics.skyHeight - geometry.safeAreaInsets.top - 8), alignment: .bottomTrailing)
                 .offset(y: -14)
                 VStack(spacing: 12) {
                     HStack {

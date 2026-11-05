@@ -3,6 +3,40 @@ import Models
 import SharedUI
 import SwiftUI
 
+/// How tall the sky is on this screen. A value rather than a constant, because one
+/// screen needs more than the standard 150 pt: an open iPhone Duo held upright.
+///
+/// **Its status bar is a cluster in the top-right corner**, the time beside a ring
+/// reaching about 70 pt down, and the safe area's top inset does not clear it. The
+/// weather readout stands in the same corner, bottom-aligned 34 pt above the sky's
+/// foot, so at 150 pt its temperature drew under the ring. 196 pt puts the readout's
+/// top (it is about 76 pt tall) some 16 pt below the ring. Moving the readout left of
+/// the cluster instead was tried and looked crowded; a taller sky is what the wide
+/// open screen has room for. On its side the cluster's place is unmeasured, so that
+/// keeps the standard height.
+///
+/// `TankView` reads the hinge and the screen's shape and puts the answer in the
+/// environment, so the sky, the water under it and the chrome over it agree.
+struct WeatherSkyMetrics: Equatable, Sendable {
+    let skyHeight: CGFloat
+    /// Where the journey's water starts, under the waterline's middle.
+    var waterTop: CGFloat { skyHeight - 6 }
+    /// The band the sky and its waterline are drawn in.
+    var bandHeight: CGFloat { waterTop + WeatherWaterline.height }
+
+    static let standard = WeatherSkyMetrics(skyHeight: WeatherSkyView.height)
+    static let openDuoPortrait = WeatherSkyMetrics(skyHeight: 196)
+
+    @MainActor
+    static func current(hinge: DuoPosture?, size: CGSize) -> WeatherSkyMetrics {
+        hinge == .open && size.height > size.width ? .openDuoPortrait : .standard
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var weatherSkyMetrics: WeatherSkyMetrics = .standard
+}
+
 /// The sky is independent of journey, appearance and control visibility.
 struct WeatherSkyView: View {
     nonisolated static let height: CGFloat = 150
@@ -155,11 +189,12 @@ enum WeatherPrecipitation {
     }
 
     /// Seconds since the drop crossed the surface line, on the sky's own cycle.
-    static func ageInWater(_ index: Int, time: Double, snow: Bool) -> Double {
-        let cycle = Double(WeatherSkyBand.height + 20)
+    static func ageInWater(_ index: Int, time: Double, snow: Bool,
+                           bandHeight: CGFloat = WeatherSkyBand.height) -> Double {
+        let cycle = Double(bandHeight + 20)
         // The surface sits midway down the waterline at the foot of the band.
-        let entry = Double(WeatherSkyBand.height - WeatherWaterline.height / 2) + 10
-        let past = travel(index, time: time, snow: snow, skyHeight: WeatherSkyBand.height) - entry
+        let entry = Double(bandHeight - WeatherWaterline.height / 2) + 10
+        let past = travel(index, time: time, snow: snow, skyHeight: bandHeight) - entry
         let wrapped = (past.truncatingRemainder(dividingBy: cycle) + cycle).truncatingRemainder(dividingBy: cycle)
         return wrapped / (snow ? snowSpeed : rainSpeed)
     }
@@ -265,6 +300,7 @@ struct WeatherWaterPrecipitation: View {
     private static let rippleLife = 0.5
     private static let snowLife = 5.0
     private static let snowDepth: CGFloat = 46
+    @Environment(\.weatherSkyMetrics) private var metrics
 
     var body: some View {
         let moving = !reduceMotion && isActive && particlesEnabled
@@ -274,7 +310,8 @@ struct WeatherWaterPrecipitation: View {
                 let snow = condition == .snow
                 let surface = WeatherSkyBand.height - WeatherSkyBand.waterTop - WeatherWaterline.height / 2
                 for index in 0..<WeatherPrecipitation.count {
-                    let age = WeatherPrecipitation.ageInWater(index, time: time, snow: snow)
+                    let age = WeatherPrecipitation.ageInWater(index, time: time, snow: snow,
+                                                              bandHeight: metrics.bandHeight)
                     let x = WeatherPrecipitation.x(index, width: size.width)
                         + WeatherPrecipitation.sway(index, time: time, snow: snow)
                     if snow {
@@ -390,12 +427,13 @@ private struct WeatherSkyClip: Shape {
 /// A single still shaft, softer than sunlight, fading around the creature's depth.
 struct WeatherMoonbeam: View {
     let isPartlyCloudy: Bool
+    @Environment(\.weatherSkyMetrics) private var metrics
 
     var body: some View {
         Canvas { context, size in
-            let orb = WeatherSkyView.orbFrame(in: CGSize(width: size.width, height: WeatherSkyView.height))
+            let orb = WeatherSkyView.orbFrame(in: CGSize(width: size.width, height: metrics.skyHeight))
             let slant: CGFloat = 0.32
-            let entryX = orb.midX + (WeatherSkyBand.waterTop - orb.midY) * slant
+            let entryX = orb.midX + (metrics.waterTop - orb.midY) * slant
             let depth = size.height * 0.52
             let endX = entryX + depth * slant
             let lowerHalfWidth = min(60, size.width * 0.12)
