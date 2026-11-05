@@ -22,8 +22,27 @@ public enum CompanionTankWeather: Equatable, Sendable {
 struct OnboardingConceptWeatherSky: View {
     // Pure geometry shared with layout helpers outside the view's main-actor context.
     nonisolated static let skyHeight: CGFloat = 150
-    nonisolated static let waterTop: CGFloat = skyHeight - 6
-    nonisolated static let height: CGFloat = waterTop + OnboardingConceptWaterline.height
+
+    /// The sky's height on `chrome`'s screen: 196 pt on an open iPhone Duo held upright,
+    /// the tank's own `WeatherSkyMetrics`, restated because Onboarding cannot import Tank.
+    /// The Duo's status bar is a cluster in the top-right corner reaching about 70 pt
+    /// down, and at 150 pt the readout drew its temperature under the ring.
+    nonisolated static func skyHeight(in chrome: OnboardingConceptChrome) -> CGFloat {
+        if chrome.statusBar == .duo(.open), chrome.screen.height > chrome.screen.width {
+            return 196
+        }
+        return skyHeight
+    }
+
+    /// Where the water starts, under the waterline's middle.
+    nonisolated static func waterTop(in chrome: OnboardingConceptChrome) -> CGFloat {
+        skyHeight(in: chrome) - 6
+    }
+
+    /// The band the sky and its waterline are drawn in.
+    nonisolated static func height(in chrome: OnboardingConceptChrome) -> CGFloat {
+        waterTop(in: chrome) + OnboardingConceptWaterline.height
+    }
 
     let weather: CompanionTankWeather
     let reduceMotion: Bool
@@ -239,13 +258,16 @@ struct OnboardingConceptSunRays: View {
 
 /// The tank's soft moonbeam, aligned with the moon above the surface.
 struct OnboardingConceptMoonbeam: View {
+    /// How tall the sky above it is, so the beam leaves the moon wherever it hangs.
+    var skyHeight: CGFloat = OnboardingConceptWeatherSky.skyHeight
+
     var body: some View {
         Canvas { context, size in
             let orb = OnboardingConceptWeatherSky.orbFrame(
-                in: CGSize(width: size.width, height: OnboardingConceptWeatherSky.skyHeight)
+                in: CGSize(width: size.width, height: skyHeight)
             )
             let slant: CGFloat = 0.32
-            let entryX = orb.midX + (OnboardingConceptWeatherSky.waterTop - orb.midY) * slant
+            let entryX = orb.midX + (skyHeight - 6 - orb.midY) * slant
             let depth = size.height * 0.52
             let endX = entryX + depth * slant
             let lowerHalfWidth = min(60, size.width * 0.12)

@@ -66,17 +66,17 @@ struct OnboardingConceptTankScreen: View {
                     ZStack {
                         water
                         if isNight {
-                            OnboardingConceptMoonbeam()
+                            OnboardingConceptMoonbeam(skyHeight: OnboardingConceptWeatherSky.skyHeight(in: chrome))
                         } else {
                             OnboardingConceptSunRays()
                         }
                     }
-                    .frame(height: chrome.screen.height - OnboardingConceptWeatherSky.waterTop)
+                    .frame(height: chrome.screen.height - OnboardingConceptWeatherSky.waterTop(in: chrome))
                     .clipped()
-                    .offset(y: OnboardingConceptWeatherSky.waterTop)
+                    .offset(y: OnboardingConceptWeatherSky.waterTop(in: chrome))
 
                     OnboardingConceptWeatherSky(weather: weather, reduceMotion: reduceMotion)
-                        .frame(height: OnboardingConceptWeatherSky.height)
+                        .frame(height: OnboardingConceptWeatherSky.height(in: chrome))
                 } else {
                     water
                 }
@@ -210,7 +210,7 @@ struct OnboardingConceptTankScreen: View {
         static let panelHeight: CGFloat = 115
 
         static func weatherReadoutHeight(in chrome: OnboardingConceptChrome) -> CGFloat {
-            max(0, OnboardingConceptWeatherSky.skyHeight - chrome.safeAreaTop - topPadding)
+            max(0, OnboardingConceptWeatherSky.skyHeight(in: chrome) - chrome.safeAreaTop - topPadding)
         }
 
         /// How far down `chrome`'s screen the top row ends.
