@@ -33,16 +33,34 @@ public struct ChangelogEntry: Hashable, Sendable, Identifiable {
     /// that the eye lands on it, which two of them cancel.
     public let isIllustrated: Bool
 
-    public init(id: String, kind: ChangelogEntryKind, isIllustrated: Bool = false) {
+    /// The SF Symbol of a Settings switch this entry asks the reader to turn on,
+    /// or `nil` for the entries that ask nothing of them.
+    ///
+    /// Set, the row draws a picture of that switch, in the reader's language, so
+    /// they know what to look for. Drawn rather than a screenshot because the
+    /// title has to translate, which is the one thing an image cannot do.
+    public let settingsSwitchIcon: String?
+
+    public init(
+        id: String,
+        kind: ChangelogEntryKind,
+        isIllustrated: Bool = false,
+        settingsSwitchIcon: String? = nil
+    ) {
         self.id = id
         self.kind = kind
         self.isIllustrated = isIllustrated
+        self.settingsSwitchIcon = settingsSwitchIcon
     }
 
     /// Localization key for the short title line.
     public var titleKey: String { "Changelog.\(id).Title" }
     /// Localization key for the one-sentence explanation under it.
     public var descriptionKey: String { "Changelog.\(id).Description" }
+    /// Localization key for the title of the Settings switch, when there is one.
+    /// Holds the same words as that row's own title in Settings: this target
+    /// cannot read that catalog, since `Settings` depends on this target.
+    public var settingsSwitchTitleKey: String { "Changelog.\(id).SettingsSwitch" }
 
     /// Asset name of the illustration, in this target's own catalog.
     ///
@@ -120,6 +138,19 @@ public enum Changelog {
     /// out-of-order version and a duplicate slug, so a half-finished entry does
     /// not reach the screen.
     public static let releases: [ChangelogRelease] = [
+        ChangelogRelease(
+            version: "3.2.0",
+            entries: [
+                ChangelogEntry(
+                    id: "tank-weather",
+                    kind: .feature,
+                    isIllustrated: true,
+                    settingsSwitchIcon: "cloud.sun.fill"
+                ),
+                ChangelogEntry(id: "emerald-shallows", kind: .feature),
+                ChangelogEntry(id: "music-only-scenes", kind: .improvement),
+            ]
+        ),
         ChangelogRelease(
             version: "3.1.0",
             entries: [

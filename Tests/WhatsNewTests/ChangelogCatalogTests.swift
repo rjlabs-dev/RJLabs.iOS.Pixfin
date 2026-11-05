@@ -29,7 +29,10 @@ struct ChangelogCatalogTests {
         ] + ChangelogEntryKind.allCases.map(\.accessibilityPrefixKey)
         let entries = Changelog.releases
             .flatMap(\.entries)
-            .flatMap { [$0.titleKey, $0.descriptionKey] }
+            .flatMap { entry in
+                [entry.titleKey, entry.descriptionKey]
+                    + (entry.settingsSwitchIcon == nil ? [] : [entry.settingsSwitchTitleKey])
+            }
         return chrome + entries
     }
 

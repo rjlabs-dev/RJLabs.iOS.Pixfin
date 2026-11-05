@@ -2148,13 +2148,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Active les services de localisation et autorise Pixfin à utiliser ta position dans Réglages avant d’activer la météo sur l’aquarium."
+            "value" : "Activez les services de localisation et autorisez Pixfin à utiliser votre position dans Réglages avant d’activer la météo sur l’aquarium."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Active les services de localisation et autorise Pixfin à utiliser ta position dans Réglages avant d’activer la météo sur l’aquarium."
+            "value" : "Activez les services de localisation et autorisez Pixfin à utiliser votre position dans Réglages avant d’activer la météo sur l’aquarium."
           }
         },
         "it" : {
@@ -2178,13 +2178,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先在“设置”中启用定位服务，并允许 Pixfin 使用你的位置，然后再开启水族箱天气。"
+            "value" : "请先在“设置”中启用定位服务，并允许 Pixfin 使用你的位置，然后再开启鱼缸天气。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請先在「設定」中啟用定位服務，並允許 Pixfin 使用你的位置，再開啟水族箱天氣。"
+            "value" : "請先在「設定」中啟用定位服務，並允許 Pixfin 使用你的位置，再開啟魚缸天氣。"
           }
         }
       }

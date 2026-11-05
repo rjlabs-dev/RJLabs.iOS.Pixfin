@@ -1,6 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {},
     "Changelog.bars-bounded.Description" : {
       "comment" : "Changelog entry description: the steps bar no longer prints a count above its target",
       "extractionState" : "manual",
@@ -1437,6 +1438,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天的目標"
+          }
+        }
+      }
+    },
+    "Changelog.emerald-shallows.Description" : {
+      "comment" : "Changelog entry description: a new Amazon scene, Emerald Shallows, replaces the River Storm scene; a tank in River Storm moves to it and keeps its progress. Use each language's own name for both scenes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winzige, durchscheinende Garnelen gleiten durch ruhiges, dschungelgrünes Wasser. Die Szene ersetzt das Flussgewitter, und ein Becken im Flussgewitter zieht ohne Verlust dorthin um."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeños camarones translúcidos nadan por aguas tranquilas de un verde selvático. Sustituye a la Tormenta de río, y los acuarios de esa escena pasan a esta sin perder nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle. Cette scène remplace l’Orage sur le fleuve, et les aquariums de l’ancienne scène passent à la nouvelle sans rien perdre."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle. Cette scène remplace l’Orage sur le fleuve, et les aquariums de l’ancienne scène passent à la nouvelle sans rien perdre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piccoli gamberetti traslucidi nuotano in tranquille acque verde giungla. Sostituisce la Tempesta sul fiume, e un acquario in quella scena passa a questa senza perdere nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小さな半透明のエビが、ジャングルの緑を映す穏やかな水の中を泳ぎます。「川の嵐」に代わるシーンで、「川の嵐」の水槽は何も失わずにこちらへ移ります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequenos camarões translúcidos nadam pelas tranquilas águas verdes da floresta. Este cenário substitui Rios Voadores, e um aquário em Rios Voadores passa para este sem perder nada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小小的半透明河虾，轻轻划过静谧的丛林绿水。这个场景取代了「江上风暴」，原来在「江上风暴」中的鱼缸会移到这里，不会丢失任何进度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小小的半透明河蝦，輕輕划過靜謐的叢林綠水。這個場景取代了「江上風暴」，原本在「江上風暴」中的魚缸會移到這裡，不會遺失任何進度。"
+          }
+        }
+      }
+    },
+    "Changelog.emerald-shallows.Title" : {
+      "comment" : "Changelog entry title: a new Amazon scene, Emerald Shallows, replaces the River Storm scene; a tank in River Storm moves to it and keeps its progress. Use each language's own name for both scenes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Amazonas-Szene: Smaragdgrüne Untiefen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Amazon scene: Emerald Shallows"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Amazon scene: Emerald Shallows"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Amazon scene: Emerald Shallows"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Amazon scene: Emerald Shallows"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Amazon scene: Emerald Shallows"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva escena del Amazonas: Bajíos esmeralda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle scène d’Amazonie : Hauts-fonds émeraude"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle scène d’Amazonie : Hauts-fonds émeraude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova scena dell’Amazzonia: Secche smeraldo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アマゾンの新しいシーン「エメラルドの浅瀬」"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo cenário da Amazônia: Rasos de Esmeralda"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亚马逊新场景：翡翠浅滩"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亞馬遜新場景：翡翠淺灘"
           }
         }
       }
@@ -3777,6 +3958,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每個品種都有說明"
+          }
+        }
+      }
+    },
+    "Changelog.music-only-scenes.Description" : {
+      "comment" : "Changelog entry description: with sound on, the Freshwater, Tropical Reef and Deep Sea scenes dropped the water layer under their music and now play quiet music alone. Use the Gallery's names for the three biomes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei eingeschaltetem Ton läuft in den Szenen von „Süßwasser“, „Tropisches Riff“ und „Tiefsee“ jetzt nur noch ruhige Musik, ohne Wassergeräusche im Hintergrund."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With sound on, the Freshwater, Tropical Reef and Deep Sea scenes now play quiet music alone, with no water sounds under it."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With sound on, the Freshwater, Tropical Reef and Deep Sea scenes now play quiet music alone, with no water sounds under it."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With sound on, the Freshwater, Tropical Reef and Deep Sea scenes now play quiet music alone, with no water sounds under it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With sound on, the Freshwater, Tropical Reef and Deep Sea scenes now play quiet music alone, with no water sounds under it."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With sound on, the Freshwater, Tropical Reef and Deep Sea scenes now play quiet music alone, with no water sounds under it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el sonido activado, las escenas de Agua dulce, Arrecife tropical y Abismo ahora solo tienen música tranquila, sin sonidos de agua de fondo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec le son activé, les scènes d’Eau douce, de Récif tropical et d’Abysses ne diffusent plus qu’une musique calme, sans bruit d’eau en fond."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec le son activé, les scènes d’Eau douce, de Récif tropical et d’Abysses ne diffusent plus qu’une musique calme, sans bruit d’eau en fond."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con il suono attivo, le scene di Acqua dolce, Barriera corallina e Abissi ora hanno solo una musica tranquilla, senza rumori d’acqua in sottofondo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サウンドをオンにすると、淡水、サンゴ礁、深海のシーンでは、水音を重ねずに静かな音楽だけが流れるようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com o som ligado, os cenários de Água Doce, Recife Tropical e Mar Profundo agora tocam só uma música tranquila, sem sons de água de fundo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开声音后，淡水、热带珊瑚礁和深海的场景现在只播放安静的音乐，不再叠加水声。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開聲音後，淡水、熱帶珊瑚礁和深海的場景現在只播放安靜的音樂，不再疊加水聲。"
+          }
+        }
+      }
+    },
+    "Changelog.music-only-scenes.Title" : {
+      "comment" : "Changelog entry title: with sound on, the Freshwater, Tropical Reef and Deep Sea scenes dropped the water layer under their music and now play quiet music alone. Use the Gallery's names for the three biomes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik ohne Wassergeräusche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music without the water sounds"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music without the water sounds"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music without the water sounds"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music without the water sounds"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music without the water sounds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música sin sonidos de agua"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De la musique sans bruit d’eau"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De la musique sans bruit d’eau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musica senza rumori d’acqua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水音のない音楽に"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música sem sons de água"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只留音乐，不再有水声"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只留音樂，不再有水聲"
           }
         }
       }
@@ -7017,6 +7378,276 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只要走路就夠了"
+          }
+        }
+      }
+    },
+    "Changelog.tank-weather.Description" : {
+      "comment" : "Changelog entry description: the active tank now has a sky above the water showing the reader's local weather, temperature and dry hours for a walk; rain and snow carry into the water and rain and thunder are audible with sound on. An updater has to turn on the weather switch in Settings to see it, which asks them to enable location if it is off, so the last sentence uses that Settings row's own words",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über deinem Becken liegt jetzt ein Himmel mit dem Wetter bei dir, der Temperatur und den trockenen Stunden für einen Spaziergang. Regen und Schnee fallen ins Wasser, und bei eingeschaltetem Ton hörst du Regen und Donner. Um den Himmel zu sehen, schalte in den Einstellungen „Wetter über dem Becken“ ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sky now sits over your tank with your local weather, the temperature and the hours that stay dry for a walk. Rain and snow fall into the water, and with sound on you hear the rain and thunder. To see it, turn on “Weather on the tank” in Settings."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sky now sits over your tank with your local weather, the temperature and the hours that stay dry for a walk. Rain and snow fall into the water, and with sound on you hear the rain and thunder. To see it, turn on “Weather on the tank” in Settings."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sky now sits over your tank with your local weather, the temperature and the hours that stay dry for a walk. Rain and snow fall into the water, and with sound on you hear the rain and thunder. To see it, turn on “Weather on the tank” in Settings."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sky now sits over your tank with your local weather, the temperature and the hours that stay dry for a walk. Rain and snow fall into the water, and with sound on you hear the rain and thunder. To see it, turn on “Weather on the tank” in Settings."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sky now sits over your tank with your local weather, the temperature and the hours that stay dry for a walk. Rain and snow fall into the water, and with sound on you hear the rain and thunder. To see it, turn on “Weather on the tank” in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre tu acuario hay ahora un cielo con el tiempo de tu zona, la temperatura y las horas sin lluvia para caminar. La lluvia y la nieve caen al agua y, con el sonido activado, oyes la lluvia y los truenos. Para verlo, activa «Tiempo sobre el acuario» en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel surplombe désormais votre aquarium, avec la météo de chez vous, la température et les heures sans pluie pour marcher. La pluie et la neige tombent dans l’eau et, avec le son activé, vous entendez la pluie et le tonnerre. Pour voir ce ciel, activez « Météo sur l’aquarium » dans Réglages."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel surplombe désormais votre aquarium, avec la météo de chez vous, la température et les heures sans pluie pour marcher. La pluie et la neige tombent dans l’eau et, avec le son activé, vous entendez la pluie et le tonnerre. Pour voir ce ciel, activez « Météo sur l’aquarium » dans Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sopra il tuo acquario ora c’è un cielo con il meteo della tua zona, la temperatura e le ore senza pioggia per camminare. Pioggia e neve cadono nell’acqua e, con il suono attivo, senti la pioggia e i tuoni. Per vederlo, attiva «Meteo sull’acquario» in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽の上に空が広がり、今いる場所の天気と気温、散歩に出られる雨の降らない時間がわかるようになりました。雨や雪は水の中まで降り、サウンドをオンにすると雨音や雷も聞こえます。表示するには、設定で「水槽の天気」をオンにしてください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora há um céu sobre o seu aquário, com o clima da sua região, a temperatura e as horas sem chuva para caminhar. A chuva e a neve caem na água e, com o som ligado, você ouve a chuva e os trovões. Para ver, ative “Clima no aquário” em Ajustes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸上方现在有了一片天空，显示你所在地的天气、气温和适合散步的无雨时段。雨和雪会落进水里，打开声音还能听到雨声和雷声。要显示这片天空，请在「设置」中打开「鱼缸天气」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸上方現在有了一片天空，顯示你所在地的天氣、氣溫和適合散步的無雨時段。雨和雪會落進水裡，打開聲音還能聽到雨聲和雷聲。要顯示這片天空，請在「設定」中打開「魚缸天氣」。"
+          }
+        }
+      }
+    },
+    "Changelog.tank-weather.SettingsSwitch" : {
+      "comment" : "The title of the Settings switch drawn under the tank weather entry. Must match Settings.Weather.Row.Title in the Settings catalog word for word, since the reader looks for it there",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wetter über dem Becken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather on the tank"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather on the tank"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather on the tank"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather on the tank"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather on the tank"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo sobre el acuario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Météo sur l’aquarium"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Météo sur l’aquarium"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meteo sull’acquario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽の天気"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clima no aquário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸天气"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸天氣"
+          }
+        }
+      }
+    },
+    "Changelog.tank-weather.Title" : {
+      "comment" : "Changelog entry title: the active tank now has a sky above the water showing the reader's local weather, temperature and dry hours for a walk; rain and snow carry into the water and rain and thunder are audible with sound on. An updater has to turn on the weather switch in Settings to see it, which asks them to enable location if it is off, so the last sentence uses that Settings row's own words",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Wetter über dem Becken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weather above the tank"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weather above the tank"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weather above the tank"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weather above the tank"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weather above the tank"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tiempo de tu zona, sobre el acuario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre météo au-dessus de l’aquarium"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre météo au-dessus de l’aquarium"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo meteo sopra l’acquario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽の上に、今いる場所の天気"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O clima da sua região acima do aquário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸上方，是你那里的天气"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸上方，是你那裡的天氣"
           }
         }
       }

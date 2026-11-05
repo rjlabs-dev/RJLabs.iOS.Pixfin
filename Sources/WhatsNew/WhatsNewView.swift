@@ -158,6 +158,10 @@ private struct EntryRow: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(accessibilityLabel)
 
+            if let icon = entry.settingsSwitchIcon {
+                SettingsSwitchPicture(icon: icon, titleKey: entry.settingsSwitchTitleKey)
+            }
+
             if entry.isIllustrated {
                 Illustration(assetName: entry.illustrationAssetName)
             }
@@ -186,6 +190,44 @@ private struct EntryRow: View {
         let title = Text(LocalizedStringKey(entry.titleKey), bundle: .module)
         let description = Text(LocalizedStringKey(entry.descriptionKey), bundle: .module)
         return Text("WhatsNew.Entry.Accessibility \(kind) \(title) \(description)", bundle: .module)
+    }
+}
+
+// MARK: - Settings switch
+
+/// A picture of the Settings switch an entry asks the reader to turn on, placed
+/// straight under the sentence that names it.
+///
+/// It shows the switch on, as Settings draws it, and does nothing when tapped:
+/// this screen holds no state, and the switch's alert and location check belong
+/// to Settings. Hidden from VoiceOver, since a switch that cannot be flipped
+/// would be announced as one, and the row's description already names it.
+private struct SettingsSwitchPicture: View {
+
+    let icon: String
+    let titleKey: String
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundStyle(.tint)
+                .frame(width: 28)
+            Text(LocalizedStringKey(titleKey), bundle: .module)
+                .font(.body)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Toggle("", isOn: .constant(true))
+                .labelsHidden()
+                .allowsHitTesting(false)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .frame(maxWidth: Illustration.maxWidth)
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
     }
 }
 
@@ -222,7 +264,7 @@ private struct Illustration: View {
     /// card empty beside it, which reads as a layout that failed to stretch
     /// rather than a picture placed on purpose. On a phone the two are the same,
     /// since the figure fills the card either way.
-    private static let maxWidth: CGFloat = 420
+    static let maxWidth: CGFloat = 420
 
     var body: some View {
         Image(assetName, bundle: .module)
