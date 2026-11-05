@@ -7,7 +7,8 @@ import UIKit
 
 /// A decorative button creature playing the tank's reactions automatically, with a pause
 /// between each. There is no idle swim and no gesture recognizer: the surrounding button
-/// owns every tap. Reduce Motion, disabled controls and snapshots draw the resting sprite.
+/// owns every tap. Reduce Motion, disabled controls and an inactive scene hold the creature at
+/// rest in the same scene; snapshots draw the resting sprite as an image.
 /// Its render surface extends beyond the creature's layout slot so bubbles can fade naturally.
 public struct CreatureButtonReactionView: View {
 
@@ -30,8 +31,12 @@ public struct CreatureButtonReactionView: View {
             if let stage = species.growthStages.last,
                let image = CreatureSpriteAtlas.spriteImage(for: species, stage: stage) {
                 GeometryReader { proxy in
-                    if shouldAnimate {
+                    if scenesEnabled {
                         let inset = CreatureButtonReactionLayout.drawingInset(for: proxy.size)
+                        // Kept mounted whatever `shouldAnimate` says. A new SKView draws one
+                        // opaque grey frame before its scene renders, so tearing the view down
+                        // on every trip to the background (or Reduce Motion, or a disabled
+                        // button) flashed a grey box over the button's end on the way back.
                         SpriteView(
                             scene: scene,
                             preferredFramesPerSecond: 30,
@@ -50,6 +55,7 @@ public struct CreatureButtonReactionView: View {
                                 vent: TankScene.fartVent(species: species, stage: stage),
                                 contentInset: inset
                             )
+                            scene.isAnimating = shouldAnimate
                         }
                         .onChange(of: species) { _, _ in
                             scene.configure(
@@ -64,6 +70,9 @@ public struct CreatureButtonReactionView: View {
                                 vent: TankScene.fartVent(species: species, stage: stage),
                                 contentInset: newInset
                             )
+                        }
+                        .onChange(of: shouldAnimate) { _, animate in
+                            scene.isAnimating = animate
                         }
                         .onDisappear { scene.stop() }
                     } else {
@@ -134,6 +143,16 @@ private final class CreatureButtonReactionScene: SKScene {
     private var nextReactionAt: TimeInterval = 0.8
     private var reactionEndsAt: TimeInterval?
 
+    /// False draws the resting creature and plays nothing: Reduce Motion, a disabled
+    /// button, or an inactive scene. Turning it off stops a reaction mid-way.
+    var isAnimating = true {
+        didSet {
+            guard isAnimating != oldValue else { return }
+            stop()
+            needsLayout = true
+        }
+    }
+
     func configure(image: UIImage, vent: TankScene.FartVent, contentInset: CGFloat) {
         stop()
         imageSize = image.size
@@ -177,6 +196,8 @@ private final class CreatureButtonReactionScene: SKScene {
             reactionEndsAt = nil
             nextReactionAt = clock + 0.8
         }
+
+        guard isAnimating else { return }
 
         if let end = reactionEndsAt, clock >= end {
             creature.removeAction(forKey: CreatureReactionAnimation.actionKey)
