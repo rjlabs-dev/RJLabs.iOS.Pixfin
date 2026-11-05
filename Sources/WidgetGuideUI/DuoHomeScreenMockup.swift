@@ -125,8 +125,9 @@ struct DuoHomeScreenMockup: View {
                     .position(x: dock.midX, y: dock.midY)
             }
 
-            if moment == .widgetAdded {
-                // A widget carries its app's name under it, as an app does.
+            if moment == .widgetAdded && !atRest {
+                // A widget carries its app's name under it, as an app does. Not in the paywall's
+                // resting picture, where the name only clutters the widget it is showing off.
                 Text(verbatim: "Pixfin")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.white)

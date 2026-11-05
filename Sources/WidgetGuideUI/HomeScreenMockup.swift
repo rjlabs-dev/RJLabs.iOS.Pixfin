@@ -175,8 +175,9 @@ struct HomeScreenMockup: View {
                     .position(Metrics.labelCentre(column: placed.column, row: placed.row + moment.gridRowOffset))
             }
 
-            if moment.showsPlacedWidget {
-                // A widget carries its app's name under it, as an app does.
+            if moment == .widgetAdded {
+                // A widget carries its app's name under it, as an app does. Not in the paywall's
+                // resting picture, where the name only clutters the widget it is showing off.
                 pixfinLabel
                     .position(x: Metrics.placedWidgetFrame.midX, y: Metrics.placedWidgetFrame.maxY + Metrics.placedWidgetLabelDrop)
             }
