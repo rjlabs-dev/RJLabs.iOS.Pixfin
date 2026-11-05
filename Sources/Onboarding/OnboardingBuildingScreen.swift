@@ -307,7 +307,7 @@ extension OnboardingFeature {
     /// The building page's loader: the rows it ticks, how far its clock has got, and how far
     /// the bar has filled.
     ///
-    /// **About four seconds, and the plan's read really runs in them.** The page opens with the
+    /// **About six seconds, and the plan's read really runs in them.** The page opens with the
     /// reader's week being read from Apple Health (`loadPace`); a clock holds the bar at 0 for
     /// `startHold`, gives each row an equal share of `rowsMilliseconds` - a row begins on one beat
     /// and ticks on the next, when the row after it begins - then holds at 100% for
@@ -475,9 +475,9 @@ extension OnboardingFeature {
         /// arrives lands without animating, a lesson page one's growing betta taught.
         static let startHold: Duration = .milliseconds(400)
 
-        /// The rows' time, shared out equally, so the loader takes about the same four seconds
+        /// The rows' time, shared out equally, so the loader takes the same six seconds
         /// with three rows as with five.
-        static let rowsMilliseconds = 3_000
+        static let rowsMilliseconds = 4_800
 
         /// How long each of `rowCount` rows is worked on.
         static func rowDuration(rowCount: Int) -> Duration {
