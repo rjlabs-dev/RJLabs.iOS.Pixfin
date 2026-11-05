@@ -54,6 +54,9 @@ struct HomeScreenMockup: View {
         case widgetAdded
         /// The Home Screen at rest, a finger on the Watch app: the watch's step 1.
         case watchApp
+        /// The Home Screen at rest with Pixfin's widget across its top two rows and no finger:
+        /// the paywall's showcase, where the widget is already where the reader would put it.
+        case widgetResting
 
         /// Where the finger is.
         var touchPoint: CGPoint {
@@ -64,13 +67,14 @@ struct HomeScreenMockup: View {
             case .widgetSizes:  Metrics.addWidgetButtonPoint
             case .widgetAdded:  Metrics.trailingTopButtonCentre
             case .watchApp:     Metrics.watchAppPoint
+            case .widgetResting: .zero
             }
         }
 
         /// Whether the Home Screen is in jiggle mode, with a minus badge on every app and the
         /// page dots showing: every moment but the one at rest.
         var isEditing: Bool {
-            self != .watchApp
+            self != .watchApp && self != .widgetResting
         }
 
         /// Whether the apps are in sight enough for their jiggle to show. Behind a sheet only a
@@ -79,18 +83,23 @@ struct HomeScreenMockup: View {
         var showsJiggle: Bool {
             switch self {
             case .holding, .editMenu, .widgetAdded:     true
-            case .widgetSearch, .widgetSizes, .watchApp: false
+            case .widgetSearch, .widgetSizes, .watchApp, .widgetResting: false
             }
         }
 
         /// How many rows the apps sit below their places: two once the widget has taken the
         /// top of the Home Screen, which is two rows of apps tall.
         var gridRowOffset: Int {
-            self == .widgetAdded ? 2 : 0
+            self == .widgetAdded || self == .widgetResting ? 2 : 0
         }
 
         /// The apps on the grid: the Home Screen at rest is full to its fourth row, with the
         /// Watch app in the third, where jiggle mode leaves room for the finger that holds.
+        /// Whether Pixfin's widget is on the Home Screen: once added, and at rest in the showcase.
+        var showsPlacedWidget: Bool {
+            self == .widgetAdded || self == .widgetResting
+        }
+
         var grid: [Metrics.PlacedIcon] {
             self == .watchApp ? Metrics.restGrid : Metrics.grid
         }
@@ -132,12 +141,14 @@ struct HomeScreenMockup: View {
             case .widgetSizes:
                 Color.black.opacity(Metrics.sheetDimming)
                 widgetSizesSheet
-            case .watchApp:
+            case .watchApp, .widgetResting:
                 StatusBarMockup(leading: .time)
             }
 
-            TouchMark()
-                .position(moment.touchPoint)
+            if moment != .widgetResting {
+                TouchMark()
+                    .position(moment.touchPoint)
+            }
         }
         .frame(width: Metrics.screen.width, height: Metrics.screen.height)
     }
@@ -164,7 +175,7 @@ struct HomeScreenMockup: View {
                     .position(Metrics.labelCentre(column: placed.column, row: placed.row + moment.gridRowOffset))
             }
 
-            if moment == .widgetAdded {
+            if moment.showsPlacedWidget {
                 // A widget carries its app's name under it, as an app does.
                 pixfinLabel
                     .position(x: Metrics.placedWidgetFrame.midX, y: Metrics.placedWidgetFrame.maxY + Metrics.placedWidgetLabelDrop)
@@ -186,7 +197,7 @@ struct HomeScreenMockup: View {
                     .rotationEffect(jiggle(moment.grid.count + index, at: time))
                     .position(Metrics.dockIconCentre(column: index))
             }
-            if moment == .widgetAdded {
+            if moment.showsPlacedWidget {
                 placedWidget
                     .rotationEffect(
                         jiggle(
@@ -209,13 +220,19 @@ struct HomeScreenMockup: View {
             .frame(width: Metrics.placedWidgetFrame.width, height: Metrics.placedWidgetFrame.height)
             .clipShape(shape)
             .overlay { shape.strokeBorder(.white.opacity(0.22), lineWidth: 1) }
-            .overlay { ResizeHandle(cornerRadius: Metrics.widgetCornerRadius) }
+            .overlay {
+                if moment.isEditing {
+                    ResizeHandle(cornerRadius: Metrics.widgetCornerRadius)
+                }
+            }
             .overlay(alignment: .topLeading) {
-                MinusBadge()
-                    .offset(
-                        x: Metrics.placedWidgetBadgeCentre.x - Metrics.badgeDiameter / 2,
-                        y: Metrics.placedWidgetBadgeCentre.y - Metrics.badgeDiameter / 2
-                    )
+                if moment.isEditing {
+                    MinusBadge()
+                        .offset(
+                            x: Metrics.placedWidgetBadgeCentre.x - Metrics.badgeDiameter / 2,
+                            y: Metrics.placedWidgetBadgeCentre.y - Metrics.badgeDiameter / 2
+                        )
+                }
             }
     }
 
@@ -1066,5 +1083,25 @@ struct MockGlass<S: InsettableShape>: View {
                     lineWidth: 1
                 )
             }
+    }
+}
+
+/// The Home Screen at rest with Pixfin's medium widget across its top two rows, drawn from
+/// `widget`: the paywall's showcase puts it inside a `PhoneMockup`. Laid out at
+/// `PhoneMockupGeometry.screen`. Still, since nothing on a resting Home Screen moves.
+public struct HomeScreenWidgetPicture: View {
+
+    /// Where the widget sits on the screen, in points of `PhoneMockupGeometry.screen`: what a
+    /// caller zooms in on.
+    public static var widgetFrame: CGRect { HomeScreenMockup.Metrics.placedWidgetFrame }
+
+    private let widget: TankWidgetEntry
+
+    public init(widget: TankWidgetEntry) {
+        self.widget = widget
+    }
+
+    public var body: some View {
+        HomeScreenMockup(moment: .widgetResting, jiggles: false, widget: widget)
     }
 }

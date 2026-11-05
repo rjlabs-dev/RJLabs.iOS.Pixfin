@@ -1649,7 +1649,7 @@ extension PaywallFeatureTests {
             $0.productInfos = Dictionary(usedTrial.map { ($0.plan, $0) }, uniquingKeysWith: { first, _ in first })
             $0.priceLoadState = .loaded
         }
-        #expect(store.state.guidedSteps == [.walk, .plans])
+        #expect(store.state.guidedSteps == [.walk, .showcase, .plans])
         #expect(store.state.step == .plans)
 
         await store.finish()
@@ -1691,7 +1691,7 @@ extension PaywallFeatureTests {
     /// builds.
     @Test("the pages report under names of their own; the retired pages' names stay retired")
     func guidedStepNames() {
-        #expect(PaywallFeature.GuidedStep.allCases.map(\.rawValue) == ["value", "walk", "plans"])
+        #expect(PaywallFeature.GuidedStep.allCases.map(\.rawValue) == ["value", "walk", "showcase", "plans"])
         for retired in ["trial", "trial_offer", "trial_reminder"] {
             #expect(PaywallFeature.GuidedStep(rawValue: retired) == nil, "\(retired)")
         }
@@ -1822,8 +1822,10 @@ extension PaywallFeatureTests {
         )
         #expect(tour.step == .walk)
         #expect(tour.previousGuidedStep == nil)
-        tour.step = .plans
+        tour.step = .showcase
         #expect(tour.previousGuidedStep == .walk)
+        tour.step = .plans
+        #expect(tour.previousGuidedStep == .showcase)
     }
 }
 
@@ -2114,10 +2116,10 @@ extension PaywallFeatureTests {
 
         let state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
 
-        #expect(state.guidedSteps == [.walk, .plans])
+        #expect(state.guidedSteps == [.walk, .showcase, .plans])
         #expect(state.step == .walk)
-        // The walk page leads to the prices.
-        #expect(state.nextGuidedStep == .plans)
+        // The walk page leads to the showcase, and the showcase to the prices.
+        #expect(state.nextGuidedStep == .showcase)
         let chosen = try #require(state.chosenSpecies)
         #expect(chosen.id == "jellyfish")
         #expect(state.chosenJourneyID == Self.jellyfishWater)
@@ -2273,11 +2275,77 @@ extension PaywallFeatureTests {
     /// The paywall follows the tour whatever the tour chose: one that chose nobody opens on
     /// the walk page with page one's betta in its tank, and the reader chooses on the theme
     /// step after buying.
+    /// The personalised walk page leads to the showcase, "Try Pixfin for free", whose button
+    /// leads on to the prices and buys nothing; the back arrow on the prices returns to it. Every
+    /// other walk page leads straight to the prices.
+    @Test("the tour's walk page leads to the showcase, and the showcase's button to the prices")
+    func showcaseFollowsThePersonalizedWalk() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped) { $0.step = .showcase }
+        await store.send(.stepAppeared(.showcase))
+        await store.send(.nextTapped) { $0.step = .plans }
+        await store.send(.backTapped) {
+            $0.moveDirection = .back
+            $0.step = .showcase
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .paywallStepViewed, properties: [
+                .step:         .string("showcase"),
+                .direction:    .string("forward"),
+                .entryPoint:   .string("onboarding_completed"),
+                .presentation: .string("guided"),
+            ])),
+        ])
+
+        #expect(!PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided).guidedSteps.contains(.showcase))
+        #expect(!PaywallFeature.State(entryPoint: .launchGate, presentation: .guided).guidedSteps.contains(.showcase))
+        #expect(!PaywallFeature.State(entryPoint: .onboardingCompleted).guidedSteps.contains(.showcase))
+    }
+
+    /// "Try for $0.00" is zero in the yearly product's own currency once StoreKit has priced it,
+    /// and the promise goes the moment StoreKit says this Apple ID has no free week left.
+    @Test("the showcase's button says zero in the yearly plan's currency, and drops the trial when there is none")
+    func showcaseTrialWording() throws {
+        var state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        #expect(state.showcaseOffersTrial, "nothing is charged on the showcase, so it keeps the promise until told")
+
+        state.productInfos = SubscriptionProductInfo.mocksByPlan
+        let yearly = try #require(state.productInfos[.yearly])
+        #expect(state.trialStartPrice == Decimal.zero.formatted(yearly.priceFormatStyle))
+        #expect(state.showcaseOffersTrial == yearly.isTrialAvailable)
+
+        state.productInfos[.yearly] = yearly.withTrialAvailable(false)
+        #expect(!state.showcaseOffersTrial)
+    }
+
+    /// The loop shows the widget before the watch, unless the reader put the companion on their
+    /// wrist and not on their Home Screen.
+    @Test("the showcase leads with the place the reader chose for their companion")
+    func showcaseSequenceFollowsThePlacement() {
+        let homeFirst = PaywallShowcaseBeat.sequence(placements: [.homeScreen, .watch])
+        #expect(homeFirst.firstIndex(of: .widget)! < homeFirst.firstIndex(of: .watch)!)
+        let watchFirst = PaywallShowcaseBeat.sequence(placements: [.watch, .lockScreen])
+        #expect(watchFirst.firstIndex(of: .watch)! < watchFirst.firstIndex(of: .widget)!)
+        #expect(PaywallShowcaseBeat.sequence(placements: []).first == .arrive)
+        #expect(!PaywallShowcaseBeat.sequence(placements: []).contains(.offstage))
+    }
+
     @Test("after a tour that chose nothing, the paywall the tour opens still opens on the walk page")
     func noTourCompanionOpensOnTheWalk() {
         let state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
 
-        #expect(state.guidedSteps == [.walk, .plans])
+        #expect(state.guidedSteps == [.walk, .showcase, .plans])
         #expect(state.step == .walk)
         #expect(state.chosenSpecies == nil)
         #expect(state.chosenJourneyID == nil)
@@ -2294,7 +2362,7 @@ extension PaywallFeatureTests {
         Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: "Pip")
 
         let beforeATank = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
-        #expect(beforeATank.guidedSteps == [.walk, .plans])
+        #expect(beforeATank.guidedSteps == [.walk, .showcase, .plans])
         #expect(beforeATank.chosenSpecies?.id == "jellyfish")
         #expect(beforeATank.chosenJourneyID == Self.jellyfishWater)
         #expect(beforeATank.chosenName == "Pip")
@@ -2336,7 +2404,7 @@ extension PaywallFeatureTests {
 
         let state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
 
-        #expect(state.guidedSteps == [.walk, .plans])
+        #expect(state.guidedSteps == [.walk, .showcase, .plans])
         #expect(state.chosenSpecies == nil)
         #expect(state.chosenJourneyID == nil)
     }

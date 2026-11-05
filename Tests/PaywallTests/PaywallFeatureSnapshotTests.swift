@@ -347,6 +347,10 @@ struct PaywallFeatureSnapshotTests {
         /// creature on the purchase button. With no free week to offer, nothing on the page
         /// changes but Apple's sheet.
         case tourPlans
+        /// "Try Pixfin for free", one page on from the tour's walk page: the jellyfish Pip's
+        /// tank on its first day in a phone, over "No payment due now" and "Try for $0.00". The
+        /// loop's first beat, which is what the page shows before it moves.
+        case showcase
         /// The prices the tour's reader reaches from the walk page: the park photograph with the
         /// tour's jellyfish on its phone, and "Unlock Pixfin to reach your step goal" and the two
         /// plans hanging under it with the badge on the yearly one. At the device's own size, which is the point: on the 12 mini
@@ -394,6 +398,9 @@ struct PaywallFeatureSnapshotTests {
                 state.hasReadWeek = true
             case .tourPlans:
                 state = Self.tourState(jellyfish, name: "Pip")
+            case .showcase:
+                state = Self.tourState(jellyfish, name: "Pip")
+                state.step = .showcase
             case .plans:
                 state = Self.tourState(jellyfish, name: "Pip")
                 state.step = .plans

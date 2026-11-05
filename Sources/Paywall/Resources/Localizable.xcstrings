@@ -3941,6 +3941,546 @@
         }
       }
     },
+    "Paywall.Showcase.Accessibility %@" : {
+      "comment" : "The showcase page's looping picture, read by VoiceOver as one element: the reader's companion growing in its tank, on the Home Screen widget and on the Apple Watch. %@ is the companion's name, which has no grammatical gender: nothing in the sentence may agree with it, so it takes verbs, never an adjective or participle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Vorschau von Pixfin: %@ wächst mit jedem Spaziergang und erscheint im Widget auf deinem Home-Bildschirm und auf deiner Apple Watch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preview of Pixfin: %@ grows as you walk, and shows on your Home Screen widget and your Apple Watch."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preview of Pixfin: %@ grows as you walk, and shows on your Home Screen widget and your Apple Watch."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preview of Pixfin: %@ grows as you walk, and shows on your Home Screen widget and your Apple Watch."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preview of Pixfin: %@ grows as you walk, and shows on your Home Screen widget and your Apple Watch."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preview of Pixfin: %@ grows as you walk, and shows on your Home Screen widget and your Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un adelanto de Pixfin: %@ crece mientras caminas y aparece en el widget de tu pantalla de inicio y en tu Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aperçu de Pixfin : %@ grandit pendant que vous marchez et s’affiche dans le widget de votre écran d’accueil et sur votre Apple Watch."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aperçu de Pixfin : %@ grandit pendant que vous marchez et s’affiche dans le widget de votre écran d’accueil et sur votre Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’anteprima di Pixfin: %@ cresce mentre cammini e compare nel widget della schermata Home e sul tuo Apple Watch."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfinのプレビュー：歩くと%@が育ち、ホーム画面のウィジェットとApple Watchに表示されます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma prévia do Pixfin: %@ cresce enquanto você caminha e aparece no widget da tela de início e no seu Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 预览：你走路时 %@ 会长大，并显示在主屏幕小组件和 Apple Watch 上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 預覽：你走路時 %@ 會長大，並顯示在主畫面小工具和 Apple Watch 上。"
+          }
+        }
+      }
+    },
+    "Paywall.Showcase.Accessibility.NoName" : {
+      "comment" : "Like Paywall.Showcase.Accessibility, for a reader who has not named a companion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Vorschau von Pixfin: Dein Begleiter wächst mit jedem Spaziergang und erscheint im Widget auf deinem Home-Bildschirm und auf deiner Apple Watch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preview of Pixfin: your companion grows as you walk, and shows on your Home Screen widget and your Apple Watch."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preview of Pixfin: your companion grows as you walk, and shows on your Home Screen widget and your Apple Watch."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preview of Pixfin: your companion grows as you walk, and shows on your Home Screen widget and your Apple Watch."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preview of Pixfin: your companion grows as you walk, and shows on your Home Screen widget and your Apple Watch."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preview of Pixfin: your companion grows as you walk, and shows on your Home Screen widget and your Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un adelanto de Pixfin: tu compañero crece mientras caminas y aparece en el widget de tu pantalla de inicio y en tu Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aperçu de Pixfin : votre compagnon grandit pendant que vous marchez et s’affiche dans le widget de votre écran d’accueil et sur votre Apple Watch."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aperçu de Pixfin : votre compagnon grandit pendant que vous marchez et s’affiche dans le widget de votre écran d’accueil et sur votre Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’anteprima di Pixfin: il tuo compagno cresce mentre cammini e compare nel widget della schermata Home e sul tuo Apple Watch."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfinのプレビュー：歩くと相棒が育ち、ホーム画面のウィジェットとApple Watchに表示されます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma prévia do Pixfin: seu companheiro cresce enquanto você caminha e aparece no widget da tela de início e no seu Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 预览：你走路时，伙伴会长大，并显示在主屏幕小组件和 Apple Watch 上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 預覽：你走路時，夥伴會長大，並顯示在主畫面小工具和 Apple Watch 上。"
+          }
+        }
+      }
+    },
+    "Paywall.Showcase.NoPaymentDue" : {
+      "comment" : "The showcase page, a line of reassurance above its button, after a fish emoji: tapping it charges nothing, and the yearly plan's free week can still be started. One short line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt keine Zahlung fällig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No payment due now"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No payment due now"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No payment due now"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No payment due now"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No payment due now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que pagar ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à payer maintenant"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à payer maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun pagamento ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今は支払い不要"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum pagamento agora"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在无需付款"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在無需付款"
+          }
+        }
+      }
+    },
+    "Paywall.Showcase.Title %@" : {
+      "comment" : "The showcase page's title, Brainrot's 'Try Brainrot for free'. %@ is Paywall.Showcase.Title.ForFree, drawn in the accent colour; place it where the language puts 'for free'. Pixfin is the app's name, never translated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste Pixfin %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Pixfin %@"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Pixfin %@"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Pixfin %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Pixfin %@"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Pixfin %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba Pixfin %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez Pixfin %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez Pixfin %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova Pixfin %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfinを%@で試そう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimente o Pixfin %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@试用 Pixfin"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@試用 Pixfin"
+          }
+        }
+      }
+    },
+    "Paywall.Showcase.Title.ForFree" : {
+      "comment" : "The accented words of Paywall.Showcase.Title: 'for free'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kostenlos"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "for free"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "for free"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "for free"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "for free"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "for free"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gratis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gratuitement"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gratuitement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gratis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grátis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費"
+          }
+        }
+      }
+    },
+    "Paywall.Showcase.TryFor %@" : {
+      "comment" : "The showcase page's button while the yearly plan's free week can be started. %@ is zero in the storefront's currency ($0.00, 0,00 €). It leads to the prices page and charges nothing. Keep it short: it shares the button with a creature picture.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für %@ testen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try for %@"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try for %@"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try for %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try for %@"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try for %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar por %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer pour %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer pour %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova per %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@で試す"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentar por %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 试用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 試用"
+          }
+        }
+      }
+    },
     "Paywall.SpecialOffer.Claim" : {
       "comment" : "The special offer's one button, which opens Apple's payment sheet for the yearly plan at the offer's price. A short call to action, in the language's own idiom for taking up an offer.",
       "extractionState" : "manual",

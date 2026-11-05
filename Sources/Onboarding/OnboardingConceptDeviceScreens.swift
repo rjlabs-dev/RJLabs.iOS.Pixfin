@@ -356,7 +356,7 @@ struct OnboardingConceptTankScreen: View {
     /// Today's walk as the tank writes it: the ring, "Today 3,120 / 6,300" and the time left,
     /// and under them what keeping it up buys the betta.
     private var walkRow: some View {
-        let walk = sample.walk
+        let walk = snapshot.dailyWalk ?? sample.walk
         return HStack(alignment: .top, spacing: 10) {
             DailyWalkRing(fraction: walk.fraction, isMet: walk.isMet, ground: .overWater(isBright: backdropIsBright))
                 .padding(.top, 1)

@@ -20,6 +20,7 @@ public struct CompanionTankPhoneScreen: View {
     let reduceMotion: Bool
     let now: Date
     let weather: CompanionTankWeather
+    let progress: CompanionTankProgress?
 
     /// - Parameters:
     ///   - species: The creature in the tank.
@@ -33,7 +34,8 @@ public struct CompanionTankPhoneScreen: View {
         name: String,
         reduceMotion: Bool,
         now: Date,
-        weather: CompanionTankWeather = .clearDay
+        weather: CompanionTankWeather = .clearDay,
+        progress: CompanionTankProgress? = nil
     ) {
         self.species = species
         self.journeyID = journeyID
@@ -41,6 +43,25 @@ public struct CompanionTankPhoneScreen: View {
         self.reduceMotion = reduceMotion
         self.now = now
         self.weather = weather
+        self.progress = progress
+    }
+
+    /// The tank this screen draws, as the widget and the watch would draw it: page one's example
+    /// tank with `species` in it, or, with `progress`, the reader's own first tank at that point.
+    /// The paywall's showcase hands the same snapshot to its widget and its watch, so the three
+    /// show one tank.
+    public static func snapshot(
+        species: Species,
+        journeyID: Journey.ID?,
+        name: String,
+        progress: CompanionTankProgress?,
+        now: Date
+    ) -> WatchTankSnapshot {
+        let sample = OnboardingConceptSample(now: now)
+        if let progress {
+            return sample.tank(of: species, journeyID: journeyID, name: name, progress: progress)
+        }
+        return sample.tank(of: species, journeyID: journeyID, name: name)
     }
 
     public var body: some View {
@@ -51,7 +72,7 @@ public struct CompanionTankPhoneScreen: View {
             let sample = OnboardingConceptSample(now: now)
             OnboardingConceptTankScreen(
                 sample: sample,
-                tank: sample.tank(of: species, journeyID: journeyID, name: name),
+                tank: Self.snapshot(species: species, journeyID: journeyID, name: name, progress: progress, now: now),
                 reduceMotion: reduceMotion,
                 chrome: chrome,
                 weather: weather
@@ -63,5 +84,26 @@ public struct CompanionTankPhoneScreen: View {
         .clipped()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// A point in the reader's own first tank, for the paywall's showcase to draw it at: how many of
+/// the tank's steps are walked, how far today's walk has got against its goal, and which day of
+/// the tank it is. The tank is a first one, so it asks for the first tank's budget.
+public struct CompanionTankProgress: Hashable, Sendable {
+    /// The tank's steps so far, of the first tank's budget.
+    public let tankSteps: Int
+    /// Today's steps so far.
+    public let walkSteps: Int
+    /// Today's goal.
+    public let walkGoal: Int
+    /// Which day of the tank it is, from 1.
+    public let dayNumber: Int
+
+    public init(tankSteps: Int, walkSteps: Int, walkGoal: Int, dayNumber: Int) {
+        self.tankSteps = tankSteps
+        self.walkSteps = walkSteps
+        self.walkGoal = walkGoal
+        self.dayNumber = max(1, dayNumber)
     }
 }

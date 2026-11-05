@@ -222,6 +222,14 @@ let package = Package(
                 // Onboarding links nothing that presents the paywall, so this edge makes
                 // no cycle; nothing it links may ever start to.
                 "Onboarding",
+                // The showcase page draws the reader's companion in the home-screen
+                // widget, on a resting Home Screen (`HomeScreenWidgetPicture`), and on
+                // the wrist (`WatchGlanceMockup`), the pictures onboarding's placement
+                // page and the widget how-to already draw. All three are leaves that
+                // present nothing, and Onboarding links the last two already.
+                "Widgets",
+                "WidgetGuideUI",
+                "GlanceShowcase",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],

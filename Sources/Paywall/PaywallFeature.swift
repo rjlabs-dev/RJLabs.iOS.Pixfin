@@ -279,9 +279,14 @@ public struct PaywallFeature {
     /// and the prices in the 3.0.0 TestFlight builds. The paywall is two pages now,
     /// Brainrot's shape, and the reminder's promise was one stop of the prices page's timeline
     /// until the park photograph took its place. Rows recorded before keep the old values.
+    ///
+    /// **`showcase` follows the personalised walk page alone** (`State.showsPersonalizedWalk`):
+    /// Brainrot's and Cal AI's "Try for free" page, the reader's own companion growing in its
+    /// tank, on the home-screen widget and on the wrist, before the prices.
     public enum GuidedStep: String, Hashable, CaseIterable, Sendable {
         case value
         case walk
+        case showcase
         case plans
     }
 
@@ -541,11 +546,41 @@ public struct PaywallFeature {
             guard presentation == .guided else { return [.plans] }
             return GuidedStep.allCases.filter { page in
                 switch page {
-                case .value: showsCarousel
-                case .walk:  true
-                case .plans: true
+                case .value:    showsCarousel
+                case .walk:     true
+                case .showcase: showsPersonalizedWalk
+                case .plans:    true
                 }
             }
+        }
+
+        /// Whether the walk page is the personalised one the tour's answers draw
+        /// (`PaywallOnboardingWalk`), which the showcase page follows: the tour's own paywall,
+        /// and a launch gate that opens on the tour's companion. Every other walk page compares
+        /// the reader's week with their plan and leads straight to the prices.
+        var showsPersonalizedWalk: Bool {
+            presentation == .guided && (
+                entryPoint == .onboardingCompleted ||
+                    (entryPoint == .launchGate && chosenSpecies != nil)
+            )
+        }
+
+        /// What "Try for $0.00" says the free week costs: nothing, in the yearly product's own
+        /// currency and the storefront's conventions once StoreKit has priced it, and in the
+        /// device locale's currency before then.
+        var trialStartPrice: String {
+            if let yearly = productInfos[.yearly] {
+                return Decimal.zero.formatted(yearly.priceFormatStyle)
+            }
+            let currency = Locale.current.currency?.identifier ?? "USD"
+            return Decimal.zero.formatted(Decimal.FormatStyle.Currency(code: currency, locale: .current))
+        }
+
+        /// Whether the showcase page promises the free week: until StoreKit says this Apple ID
+        /// has none left. Nothing is charged on that page, so the promise is only ever withdrawn,
+        /// never guessed in: its button leads to the prices, which say exactly what a tap costs.
+        var showcaseOffersTrial: Bool {
+            productInfos[.yearly]?.isTrialAvailable ?? true
         }
 
         /// The page after the current one on this presentation, or `nil` on the
@@ -1996,6 +2031,14 @@ struct PaywallGuidedContent: View {
                 focusedStep: $focusedStep,
                 reduceMotion: reduceMotion,
                 screenHeight: screenHeight,
+                statusBarBottom: statusBarBottom,
+                homeIndicatorOverlap: homeIndicatorOverlap
+            )
+        case .showcase:
+            PaywallShowcasePage(
+                store: store,
+                focusedStep: $focusedStep,
+                reduceMotion: reduceMotion,
                 statusBarBottom: statusBarBottom,
                 homeIndicatorOverlap: homeIndicatorOverlap
             )

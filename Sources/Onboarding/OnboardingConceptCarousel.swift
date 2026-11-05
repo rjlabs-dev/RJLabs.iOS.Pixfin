@@ -293,6 +293,37 @@ struct OnboardingConceptSample: Sendable {
         )
     }
 
+    /// The reader's own first tank with `species` in it, at `progress`: started on the morning of
+    /// its first day, `progress.tankSteps` into the first tank's budget, today's walk at
+    /// `progress.walkSteps` of its goal, and nothing raised before it. The paywall's showcase.
+    func tank(of species: Species, journeyID: Journey.ID?, name: String, progress: CompanionTankProgress) -> WatchTankSnapshot {
+        let journeys = BundledJourneyRepository()
+        let journey = journeyID.flatMap { journeys.journey(id: $0) }
+            ?? journeys.defaultJourney(for: species.theme)
+        let firstDay = today.adding(days: 1 - progress.dayNumber, in: calendar)?.start(in: calendar) ?? now
+        let startedAt = calendar.date(byAdding: DateComponents(hour: 7, minute: 52), to: firstDay) ?? firstDay
+        let tank = Tank(
+            id: Self.tankID,
+            startedAt: startedAt,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: species,
+            journeyID: journey.id,
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
+            stepsSegmentsPerBar: journey.segmentsPerBar,
+            companionName: name
+        )
+        return .make(
+            tank: tank,
+            currentLifetimeSteps: min(progress.tankSteps, ProgressionBudgets.stepsBudget(forTankOrdinal: 1)),
+            dailyWalk: DailyWalk(day: today, steps: progress.walkSteps, goal: progress.walkGoal),
+            creaturesRaised: 0,
+            daysActive: progress.dayNumber,
+            now: now,
+            calendar: calendar
+        )
+    }
+
     /// What keeping today's walk up buys the betta, which the tank writes under the walk: the
     /// tank's own `DailyWalkProjection`, for this tank and this walk. The betta grows up tomorrow.
     var projection: DailyWalkProjection? {

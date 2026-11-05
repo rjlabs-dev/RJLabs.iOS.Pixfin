@@ -222,8 +222,7 @@ struct PaywallWalkPage: View {
     }
 
     var body: some View {
-        if store.entryPoint == .onboardingCompleted ||
-            (store.entryPoint == .launchGate && store.chosenSpecies != nil) {
+        if store.showsPersonalizedWalk {
             PaywallOnboardingWalk(
                 store: store,
                 focusedStep: focusedStep,

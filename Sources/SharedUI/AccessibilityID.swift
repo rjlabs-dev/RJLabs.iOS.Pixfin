@@ -363,6 +363,13 @@ public enum AccessibilityID {
         public static let walkResearch = "paywall.walk.research"
         /// Continue on the walk page. It moves on to the prices and buys nothing.
         public static let walkContinue = "paywall.walk.continue"
+        /// The showcase page, "Try Pixfin for free": the reader's companion growing in its
+        /// tank, on the home-screen widget and on the wrist.
+        public static let showcase = "paywall.showcase"
+        /// The showcase's looping picture, one element to VoiceOver.
+        public static let showcaseStage = "paywall.showcase.stage"
+        /// "Try for $0.00" on the showcase page. It moves on to the prices and buys nothing.
+        public static let showcaseContinue = "paywall.showcase.continue"
         /// The prices page - the park photograph, the headline, the two plan cards and the
         /// purchase button. On the page's own container, so its buttons keep
         /// their ids.

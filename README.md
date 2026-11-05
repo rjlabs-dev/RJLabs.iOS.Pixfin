@@ -1193,6 +1193,7 @@ Snapshot cases are source only; existing `__Snapshots__` files are untouched. Bu
 | ---- | --------------- | ------------------------------------------------------------------------------------- | ---------------------------------------- |
 | P0   | `value`         | *"Who will you walk with?"*: the carousel of every creature, each tank choosable      | The new-tank gate only                   |
 | P1   | `walk`          | *"Walk with {name} and reach 8,000 steps a day"*: the reader's week beside their plan | Always, first unless P0 is shown         |
+| P1b  | `showcase`      | *"Try Pixfin for free"*: the companion's tank, widget and watch in a loop             | After the tour's personalised walk page  |
 | P2   | `plans`         | The prices: the park photograph over two plan cards, on one screen                   | Always, last                             |
 | P3   | `special_offer` | The yearly plan at $22.99, 80% off monthly, over the whole paywall                    | Every real cancel at Apple's sheet       |
 | P4   | `hand_off`      | The purchase starts the companion's tank                                              | A purchase, a restore or a redeemed code |
@@ -1229,6 +1230,14 @@ Snapshot cases are source only; existing `__Snapshots__` files are untouched. Bu
 **The trial is promised only where it can be started.** `SubscriptionProductInfo.isTrialAvailable` holds when the yearly product carries a free-trial introductory offer **and** the Apple ID is still eligible for it: eligibility is spent once per subscription group, so a lapsed subscriber sees the same offer and cannot take it. **The prices page names the free week in the line under its button** (`State.renewalTerms`, below): *"7 days free, then $44.99 a year"* only while the yearly plan's trial can be started. The special offer reads its own product's answer, which shares the group. The 7 is the yearly product's introductory offer: if that ever changes length, every trial string changes with it.
 
 **Trial reminders have been removed.** Purchases do not schedule notifications. Launch removes pending and delivered trial notifications from older builds.
+
+**The showcase (P1b)** (`PaywallShowcasePage`). Brainrot's and Cal AI's "try it" page, after the personalised walk page alone (`State.showsPersonalizedWalk`: the tour's own paywall, and a launch gate that opens on the tour's companion), so every other gate still goes from the walk page to the prices.
+
+- **The words**: *"Try Pixfin **for free**"*, the last two words in the accent, as Brainrot writes its own; *"🐠 No payment due now"* over *"Try for $0.00"*, whose zero is formatted by the yearly product's own `priceFormatStyle` once StoreKit has priced it and in the device locale's currency before then (`State.trialStartPrice`). **The button leads to the prices and buys nothing**, so the page carries no terms: the prices page says what a tap costs. Once StoreKit says this Apple ID has no free week left (`State.showcaseOffersTrial`), the line reads *"Cancel anytime"* and the button the flow's Continue.
+- **The loop** (`PaywallShowcaseBeat`), about 22 s, a day in the life of the reader's first tank: a phone rises in on the companion's tank, Day 1, nothing walked; a walk closes today's ring at the plan's goal and the creature takes its first stage-up (the tank's own flourish); the camera pushes into the ring, Cal AI's zoom, and back out, days later; the phone turns to a resting Home Screen with the medium widget (`HomeScreenWidgetPicture`) and the camera pushes into that; the phone slides away for the same tank on the wrist (`WatchGlanceMockup`); it comes back with the walk reminder landing over it (`OnboardingReminderPreview`); the creature grows up. **The watch comes before the widget** for a reader who put the companion on their wrist and not on their Home Screen on the placement page.
+- **One tank in every picture**: `CompanionTankPhoneScreen.snapshot(... progress:)` builds a first tank at the beat's point (`CompanionTankProgress`), and the phone, the widget and the watch all draw it.
+- **Under Reduce Motion** nothing slides or zooms: the beats cross-fade in place, held longer. VoiceOver reads the loop as one sentence. It runs only while the scene is active.
+- **Analytics**: its arrival is `paywall_step_viewed { step: showcase }`; the button reports nothing of its own, as the walk page's does not.
 
 **The prices (P2).** Brainrot's main paywall page (`PaywallPlansPage`), and **it fits an iPhone 12 mini's screen without scrolling.**
 
