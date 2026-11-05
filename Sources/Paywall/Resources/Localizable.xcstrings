@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "7,000 daily steps were linked to a 47% lower risk of death than 2,000 steps in adult studies." : {
+
+    },
+    "A 2025 review combined 14 studies for its analysis of deaths in adults. Compared with 2,000 steps a day, 7,000 was associated with a 47% lower risk of death from any cause during follow-up." : {
+
+    },
     "A lap indoors counts toward your plan, too." : {
 
     },
@@ -14,6 +20,9 @@
 
     },
     "A reason to remember." : {
+
+    },
+    "A walk for your future." : {
 
     },
     "A walk for your mind." : {
@@ -75,6 +84,9 @@
 
     },
     "Companion placement: %@" : {
+
+    },
+    "Ding et al., 2025" : {
 
     },
     "Estimated progress" : {
@@ -7658,6 +7670,9 @@
     "Rain can’t stop your progress." : {
 
     },
+    "Read Ding et al., 2025" : {
+
+    },
     "Read Hillman et al., 2009" : {
 
     },
@@ -7685,10 +7700,19 @@
     "The colors are an illustration. Researchers used sensors on the scalp to record electrical signals during the task." : {
 
     },
+    "This is a relative comparison between groups. The studies observed people's habits, and other differences in health and lifestyle may partly explain the link. Your personal benefit will vary." : {
+
+    },
     "Walking and attention" : {
 
     },
+    "Walking and longevity" : {
+
+    },
     "Weather" : {
+
+    },
+    "What the research found" : {
 
     },
     "What the study found" : {

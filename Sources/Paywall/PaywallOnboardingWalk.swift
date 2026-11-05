@@ -13,7 +13,7 @@ import UIKit
 private struct WalkStories {
     enum Story: Equatable {
         case weather, busy, start, scrolling, effort, flexible
-        case reminder, growth(Set<RewardReason>), mind, outdoors
+        case reminder, growth(Set<RewardReason>), mind, longevity, outdoors
     }
 
     enum RewardReason: CaseIterable, Hashable {
@@ -53,7 +53,7 @@ private struct WalkStories {
         else { .flexible }
 
         let second: Story = first != .reminder && forget > rewardStrength ? .reminder : .growth(rewardReasons)
-        cards = [first, second, .mind, .outdoors]
+        cards = [first, second, .mind, .longevity, .outdoors]
     }
 }
 
@@ -463,17 +463,17 @@ private struct WalkStoryCard: View {
     let isFirst: Bool
 
     @Environment(\.paywallPageScale) private var scale
-    @State private var showsMindInfo = false
+    @State private var showsStudyInfo = false
     @State private var showsStudy = false
-    @AccessibilityFocusState private var mindFocus: MindFocus?
+    @AccessibilityFocusState private var studyFocus: StudyFocus?
 
-    private enum MindFocus: Hashable {
+    private enum StudyFocus: Hashable {
         case infoButton, panelTitle
     }
 
     private var showsPhotoWithoutPanel: Bool {
         switch story {
-        case .busy, .flexible, .scrolling, .start: true
+        case .busy, .flexible, .scrolling, .start, .longevity: true
         default: false
         }
     }
@@ -504,17 +504,17 @@ private struct WalkStoryCard: View {
         .frame(maxWidth: .infinity, minHeight: minimumHeight, maxHeight: .infinity)
         .background { cardBackground }
         .foregroundStyle(story == .mind ? Color(red: 0.08, green: 0.11, blue: 0.14) : .white)
-        .accessibilityHidden(showsMindInfo)
-        .allowsHitTesting(!showsMindInfo)
+        .accessibilityHidden(showsStudyInfo)
+        .allowsHitTesting(!showsStudyInfo)
         .overlay {
-            if showsMindInfo {
-                mindInfoPanel
+            if showsStudyInfo {
+                studyInfoPanel
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 22 * scale))
         .accessibilityElement(children: .contain)
         .onChange(of: selected) { _, isSelected in
-            if !isSelected { showsMindInfo = false }
+            if !isSelected { showsStudyInfo = false }
         }
         .sheet(isPresented: $showsStudy) {
             studyWebView
@@ -523,7 +523,11 @@ private struct WalkStoryCard: View {
 
     private func storyContent(walkingWindow: DateInterval? = nil) -> some View {
         VStack(alignment: .leading, spacing: 7 * scale) {
-            if isFirst, let reason = obstacleReason {
+            if story == .longevity {
+                Text("Walking and longevity", bundle: .module)
+                    .paywallFont(.caption, weight: .semibold)
+                    .foregroundStyle(Color(red: 0.91, green: 0.91, blue: 0.79))
+            } else if isFirst, let reason = obstacleReason {
                 Text(reason, bundle: .module)
                     .paywallFont(.caption, weight: .semibold)
                     .foregroundStyle(Color(red: 0.78, green: 0.88, blue: 0.92))
@@ -569,7 +573,7 @@ private struct WalkStoryCard: View {
         case .scrolling: "Less scrolling"
         case .effort: "Less effort"
         case .reminder: "Forgetting"
-        case .flexible, .growth, .mind, .outdoors: nil
+        case .flexible, .growth, .mind, .longevity, .outdoors: nil
         }
     }
 
@@ -595,6 +599,8 @@ private struct WalkStoryCard: View {
             return "Make your steps mean something."
         case .mind:
             return "A walk for your mind."
+        case .longevity:
+            return "A walk for your future."
         case .outdoors:
             return "Your workout. No gym required."
         }
@@ -613,7 +619,7 @@ private struct WalkStoryCard: View {
             badge("Automatic step counting", icon: "shoeprints.fill")
         case .growth:
             growth
-        case .busy, .flexible, .reminder, .scrolling, .start, .mind, .outdoors:
+        case .busy, .flexible, .reminder, .scrolling, .start, .mind, .longevity, .outdoors:
             EmptyView()
         }
     }
@@ -661,6 +667,17 @@ private struct WalkStoryCard: View {
             }
         case .mind:
             EmptyView()
+        case .longevity:
+            VStack(alignment: .leading, spacing: 0) {
+                Text("7,000 daily steps were linked to a 47% lower risk of death than 2,000 steps in adult studies.", bundle: .module)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 4 * scale) {
+                    Text("Ding et al., 2025", bundle: .module)
+                        .paywallFont(.caption2)
+                    Spacer(minLength: 0)
+                    studyInfoButton
+                }
+            }
         case .outdoors:
             Text("Take your usual route or find a new one.", bundle: .module)
         }
@@ -823,17 +840,7 @@ private struct WalkStoryCard: View {
                     .paywallFont(.caption)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                Button {
-                    showsMindInfo = true
-                } label: {
-                    Image(systemName: "info.circle")
-                        .paywallFont(.body)
-                        .frame(minWidth: 44 * scale, minHeight: 44 * scale)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("About this study", bundle: .module))
-                .accessibilityFocused($mindFocus, equals: .infoButton)
+                studyInfoButton
             }
             .foregroundStyle(mindSecondary)
             .padding(.leading, 16 * scale)
@@ -842,18 +849,32 @@ private struct WalkStoryCard: View {
         }
     }
 
-    private var mindInfoPanel: some View {
+    private var studyInfoButton: some View {
+        Button {
+            showsStudyInfo = true
+        } label: {
+            Image(systemName: "info.circle")
+                .paywallFont(.body)
+                .frame(minWidth: 44 * scale, minHeight: 44 * scale)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("About this study", bundle: .module))
+        .accessibilityFocused($studyFocus, equals: .infoButton)
+    }
+
+    private var studyInfoPanel: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .top, spacing: 8) {
-                Text("What the study found", bundle: .module)
+                Text(story == .longevity ? "What the research found" : "What the study found", bundle: .module)
                     .paywallFont(.headline)
                     .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused($mindFocus, equals: .panelTitle)
+                    .accessibilityFocused($studyFocus, equals: .panelTitle)
                     .padding(.top, 10)
 
                 Spacer(minLength: 0)
 
-                Button(role: .close, action: closeMindInfo) {
+                Button(role: .close, action: closeStudyInfo) {
                     Image(systemName: "xmark")
                         .paywallFont(.subheadline, weight: .semibold)
                         .frame(width: 44, height: 44)
@@ -866,14 +887,20 @@ private struct WalkStoryCard: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("In a small study, 20 children did a focus task after sitting quietly and after a 20-minute treadmill walk. After walking, they answered more accurately on the harder parts of the task.", bundle: .module)
-                    Text("The colors are an illustration. Researchers used sensors on the scalp to record electrical signals during the task.", bundle: .module)
-                        .foregroundStyle(.secondary)
+                    if story == .longevity {
+                        Text("A 2025 review combined 14 studies for its analysis of deaths in adults. Compared with 2,000 steps a day, 7,000 was associated with a 47% lower risk of death from any cause during follow-up.", bundle: .module)
+                        Text("This is a relative comparison between groups. The studies observed people's habits, and other differences in health and lifestyle may partly explain the link. Your personal benefit will vary.", bundle: .module)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("In a small study, 20 children did a focus task after sitting quietly and after a 20-minute treadmill walk. After walking, they answered more accurately on the harder parts of the task.", bundle: .module)
+                        Text("The colors are an illustration. Researchers used sensors on the scalp to record electrical signals during the task.", bundle: .module)
+                            .foregroundStyle(.secondary)
+                    }
 
                     Button {
                         showsStudy = true
                     } label: {
-                        Text("Read Hillman et al., 2009", bundle: .module)
+                        Text(story == .longevity ? "Read Ding et al., 2025" : "Read Hillman et al., 2009", bundle: .module)
                             .underline()
                             .frame(minHeight: 44, alignment: .leading)
                     }
@@ -893,21 +920,23 @@ private struct WalkStoryCard: View {
         .padding(10)
         .background(.black.opacity(0.17))
         .accessibilityElement(children: .contain)
-        .accessibilityAction(.escape, closeMindInfo)
-        .onAppear { mindFocus = .panelTitle }
+        .accessibilityAction(.escape, closeStudyInfo)
+        .onAppear { studyFocus = .panelTitle }
     }
 
-    private func closeMindInfo() {
-        showsMindInfo = false
-        mindFocus = .infoButton
+    private func closeStudyInfo() {
+        showsStudyInfo = false
+        studyFocus = .infoButton
     }
 
     private var studyWebView: some View {
         NavigationStack {
             HostedWebPageView(
-                url: URL(string: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2667807/")!,
-                title: Text("Walking and attention", bundle: .module),
-                accessibilityIdentifier: "paywall.walk.attention-study"
+                url: URL(string: story == .longevity
+                    ? "https://pubmed.ncbi.nlm.nih.gov/40713949/"
+                    : "https://pmc.ncbi.nlm.nih.gov/articles/PMC2667807/")!,
+                title: Text(story == .longevity ? "Walking and longevity" : "Walking and attention", bundle: .module),
+                accessibilityIdentifier: story == .longevity ? "paywall.walk.longevity-study" : "paywall.walk.attention-study"
             )
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -985,6 +1014,10 @@ private struct WalkStoryCard: View {
             photo("walk-story-scrolling", topShade: 0.8)
         case .start:
             photo("walk-story-starting", topShade: 0.74)
+        case .longevity:
+            photo("walk-story-longevity", topShade: 0.5)
+                .scaleEffect(reduceMotion || selected ? 1 : 1.025)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.8), value: selected)
         case .mind:
             Color(red: 0.90, green: 0.90, blue: 0.88)
         case .reminder:
