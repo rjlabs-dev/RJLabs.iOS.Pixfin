@@ -193,6 +193,14 @@ public struct GlanceWaterBackdrop: View {
         return scene.keyframe.lightRays
     }
 
+    /// The particle layer this water draws, for a glance that draws it itself
+    /// around measured content (`drawsParticles: false`): the watch glance.
+    public static func particleLayer(for water: GlanceWater) -> (config: ParticleConfig, seed: UInt64)? {
+        let backdrop = GlanceWaterBackdrop(water: water, textZones: .noType)
+        guard let config = backdrop.particleConfig else { return nil }
+        return (config, backdrop.particleSeed)
+    }
+
     private var particleConfig: ParticleConfig? {
         switch water {
         case let .journey(scene, _):

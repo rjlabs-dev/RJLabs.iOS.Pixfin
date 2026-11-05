@@ -32,7 +32,7 @@ import SwiftUI
 /// plain black, which looked like no tank at all.
 ///
 /// - **The type gets room.** The page measures where it drew its words
-///   (`GlanceTypeFrames`) and the water thins its particles over them, as the
+///   (`GlanceLayoutFrames`) and the water thins its particles over them, as the
 ///   widget's families do over theirs. Measured rather than written out, because
 ///   the page has no fixed canvas: seven display sizes, the wearer's text size and
 ///   nine languages all move its rows. The time the watch draws across the top is
@@ -66,9 +66,9 @@ struct TankGlancePage: View {
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .backgroundPreferenceValue(GlanceTypeFrames.self) { typeFrames in
+        .backgroundPreferenceValue(GlanceLayoutFrames.self) { frames in
             if !isLuminanceReduced {
-                water(snapshot.glanceWater, typeFrames: typeFrames)
+                water(snapshot.glanceWater, frames: frames)
             }
         }
         .environment(\.colorScheme, .dark)
@@ -80,16 +80,64 @@ struct TankGlancePage: View {
     /// The zones are the page's own rows, resolved in this reader's space, plus the
     /// strip above the page's safe area, where watchOS draws the time. A reader
     /// that ignores the safe area still reports it, and it is that strip.
-    private func water(_ water: GlanceWater, typeFrames: [Anchor<CGRect>]) -> some View {
+    ///
+    /// **Every particle is drawn whole**, as on the widget and the share cards
+    /// (`VisibleParticleField`): none crosses the display's edge or its rounded
+    /// corners, and none sits over or beside the words, the creature or the ring.
+    /// The backdrop's own field let particles spawn past the edges, so a snowflake
+    /// in a corner came out cut in half by the display. The creature keeps its
+    /// silhouette (`ImageSilhouette`) rather than its box, so the water between
+    /// fins and around a tail stays.
+    private func water(_ water: GlanceWater, frames: GlanceLayoutFrames.Value) -> some View {
         GeometryReader { proxy in
             let time = CGRect(x: 0, y: 0, width: proxy.size.width, height: proxy.safeAreaInsets.top)
-            GlanceWaterBackdrop(
-                water: water,
-                textZones: .rows(typeFrames.map { proxy[$0] } + [time], in: proxy.size),
-                minimumMarks: Layout.minimumWaterMarks
-            )
+            let rows = frames.type.map { proxy[$0] }
+            ZStack {
+                GlanceWaterBackdrop(
+                    water: water,
+                    textZones: .rows(rows + [time], in: proxy.size),
+                    drawsParticles: false
+                )
+                if let layer = GlanceWaterBackdrop.particleLayer(for: water) {
+                    VisibleParticleField(
+                        config: layer.config,
+                        seed: layer.seed,
+                        exclusionRects: [time]
+                            + rows.map { $0.insetBy(dx: -Layout.typeClearance, dy: -Layout.typeClearance) }
+                            + frames.drawn.flatMap { $0.rects(in: proxy) }
+                            + Self.displayCorners(in: proxy.size),
+                        minimumCount: Layout.minimumWaterMarks
+                    )
+                    .equatable()
+                }
+            }
         }
         .ignoresSafeArea()
+    }
+
+    /// The water outside the display's rounded corners, as steps under each
+    /// corner's arc, for whole particles to keep out of. The radius is taken
+    /// generously: a watch's corners are a squircle, which starts curving sooner
+    /// than a circular arc of the same radius.
+    static func displayCorners(in size: CGSize) -> [CGRect] {
+        guard size.width > 0, size.height > 0 else { return [] }
+        let radius = min(size.width, size.height) * Layout.displayCornerFraction
+        let steps = 8
+        let band = radius / CGFloat(steps)
+        var rects: [CGRect] = []
+        for step in 0..<steps {
+            // The arc reaches furthest into the water at a band's outer edge.
+            let fromEdge = CGFloat(step) * band
+            let reach = radius - (radius * radius - (radius - fromEdge) * (radius - fromEdge)).squareRoot()
+            guard reach > 0 else { continue }
+            rects += [
+                CGRect(x: 0, y: fromEdge, width: reach, height: band),
+                CGRect(x: size.width - reach, y: fromEdge, width: reach, height: band),
+                CGRect(x: 0, y: size.height - fromEdge - band, width: reach, height: band),
+                CGRect(x: size.width - reach, y: size.height - fromEdge - band, width: reach, height: band),
+            ]
+        }
+        return rects
     }
 
     private func glance(tank: Tank, snapshot: WatchTankSnapshot) -> some View {
@@ -121,10 +169,10 @@ struct TankGlancePage: View {
                 .minimumScaleFactor(0.7)
                 .glanceType()
 
-            // Open water, unlike the rows either side of it. A ring carries no
-            // words, and zoning it as well would push every particle into the one
-            // strip behind the creature.
+            // Not a row of type, so the water's surface does not thin behind it,
+            // but whole particles still keep clear of it.
             TankAccessory.Ring(walk: snapshot.dailyWalk, tankFraction: stepsFraction)
+                .glanceDrawn(clearance: Layout.typeClearance)
 
             // The tank's bar sits on its own caption, closer to it than to the
             // ring, so the bar, the day and the stage read as one thing: the tank.
@@ -187,15 +235,27 @@ struct TankGlancePage: View {
     private func sprite(species: Species, stage: GrowthStage, variantID: String?) -> some View {
         if store.cachedSpriteKey == CreatureSpriteKey.make(species: species, stage: stage, variantID: variantID),
            let art = CreatureSpriteCache.image(species: species, stage: stage, variantID: variantID) {
-            Image(uiImage: art).resizable().scaledToFit()
-        } else if let art = species.image(.stage(stage), variant: variantID) {
-            art.resizable().scaledToFit()
+            fittedSprite(art)
+        } else if let art = species.uiImage(.stage(stage), variant: variantID) {
+            fittedSprite(art)
         } else {
             Image(systemName: species.symbolPlaceholder)
                 .font(.system(size: 36, weight: .light))
                 .foregroundStyle(.secondary)
                 .symbolRenderingMode(.hierarchical)
+                .glanceDrawn(clearance: Layout.creatureClearance)
         }
+    }
+
+    /// The art fitted to its slot, measured after the fit so the water keeps
+    /// clear of what was drawn rather than of the slot around it.
+    private func fittedSprite(_ image: UIImage) -> some View {
+        let silhouette = image.cgImage.map { ImageSilhouette.unitRects(in: $0) }
+            ?? [CGRect(x: 0, y: 0, width: 1, height: 1)]
+        return Image(uiImage: image)
+            .resizable()
+            .scaledToFit()
+            .glanceDrawn(clearance: Layout.creatureClearance, unitRects: silhouette)
     }
 
     private func caption(stage: GrowthStage, dayNumber: Int) -> some View {
@@ -245,23 +305,59 @@ struct TankGlancePage: View {
         /// bubbles across the watch and read as a few specks, six showed about
         /// eight and read as water, still short of the dozen a full tank draws.
         static let minimumWaterMarks = 6
+        /// The gap whole particles keep from the creature's art, the widget's.
+        static let creatureClearance: CGFloat = 12
+        /// The gap whole particles keep from the words and the ring, the widget's.
+        static let typeClearance: CGFloat = 6
+        /// The display's corner radius as a share of its shorter side, taken
+        /// generously (the mock in `WatchBezel` draws 0.30 of the width as a
+        /// squircle, which curves in sooner than a circle of that radius).
+        static let displayCornerFraction: CGFloat = 0.38
     }
 }
 
 // MARK: - Type frames
 
-/// Where the glance drew its words, for the water behind it to keep clear of
-/// (`GlanceTextZones.rows`). Read in the background with
-/// `backgroundPreferenceValue` and resolved in a `GeometryReader`, in the same
-/// layout pass that placed the words, so the water never trails the type by a
-/// frame.
-struct GlanceTypeFrames: PreferenceKey {
+/// Where the glance drew its words and its creature, for the water behind it
+/// to keep clear of (`GlanceTextZones.rows`, and the creature's silhouette).
+/// Read in the background with `backgroundPreferenceValue` and resolved in a
+/// `GeometryReader`, in the same layout pass that placed them, so the water
+/// never trails the page by a frame. One key for both, because a background can
+/// read only one.
+struct GlanceLayoutFrames: PreferenceKey {
+
+    struct Value {
+        var type: [Anchor<CGRect>] = []
+        var drawn: [GlanceDrawnFrame] = []
+    }
 
     /// Computed rather than stored, so the key needs no `Sendable` storage.
-    static var defaultValue: [Anchor<CGRect>] { [] }
+    static var defaultValue: Value { Value() }
 
-    static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) {
-        value.append(contentsOf: nextValue())
+    static func reduce(value: inout Value, nextValue: () -> Value) {
+        let next = nextValue()
+        value.type.append(contentsOf: next.type)
+        value.drawn.append(contentsOf: next.drawn)
+    }
+}
+
+/// Something the glance drew that is not a row of type - the creature, the
+/// ring - and which parts of its frame are drawn, for whole particles to keep
+/// a gap from.
+struct GlanceDrawnFrame {
+    let bounds: Anchor<CGRect>
+    let clearance: CGFloat
+    let unitRects: [CGRect]
+
+    func rects(in proxy: GeometryProxy) -> [CGRect] {
+        let frame = proxy[bounds]
+        return unitRects.map { unit in
+            CGRect(
+                x: frame.minX + unit.minX * frame.width,
+                y: frame.minY + unit.minY * frame.height,
+                width: unit.width * frame.width, height: unit.height * frame.height
+            ).insetBy(dx: -clearance, dy: -clearance)
+        }
     }
 }
 
@@ -269,6 +365,19 @@ private extension View {
 
     /// Marks this as a row of type the water keeps its particles clear of.
     func glanceType() -> some View {
-        anchorPreference(key: GlanceTypeFrames.self, value: .bounds) { [$0] }
+        anchorPreference(key: GlanceLayoutFrames.self, value: .bounds) {
+            GlanceLayoutFrames.Value(type: [$0])
+        }
+    }
+
+    /// Marks this as drawn content whole particles keep a gap from. `unitRects`
+    /// narrows it to the visible parts of an image, in unit space.
+    func glanceDrawn(
+        clearance: CGFloat,
+        unitRects: [CGRect] = [CGRect(x: 0, y: 0, width: 1, height: 1)]
+    ) -> some View {
+        anchorPreference(key: GlanceLayoutFrames.self, value: .bounds) {
+            GlanceLayoutFrames.Value(drawn: [GlanceDrawnFrame(bounds: $0, clearance: clearance, unitRects: unitRects)])
+        }
     }
 }
