@@ -1707,8 +1707,9 @@ public struct OnboardingFeature {
                 // reader's own text. Guarded like the reducer, so a refused tap on a blank
                 // name records nothing.
                 //
-                // Continue on the goal page reports the question and how many goals were
-                // ticked, never which: a weight goal is health data, and stays on the device.
+                // Continue on the goal page reports the question alone, never which goals or
+                // how many: a weight goal is health data, and stays on the device, and a count
+                // of every goal would name it.
                 // Guarded like the reducer, so a refused tap with nothing ticked records
                 // nothing.
                 //

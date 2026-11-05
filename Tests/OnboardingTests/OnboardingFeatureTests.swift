@@ -2592,13 +2592,13 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingCompanionNamed, properties: [.usedSuggestion: .bool(false), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("meet"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("goal"), .answerCount: .int(1), .isReplay: .bool(false),
+                .question: .string("goal"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("activity"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("obstacles"), .answer: .string("forget,busy"), .answerCount: .int(2),
+                .question: .string("obstacles"), .answer: .string("forget,busy"),
                 .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("how_it_helps"), .isReplay: .bool(false)])),
@@ -2606,7 +2606,7 @@ struct OnboardingFeatureTests {
                 .question: .string("other_apps"), .answer: .string("yes"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("other_apps_reason"), .answer: .string("streak"), .answerCount: .int(1),
+                .question: .string("other_apps_reason"), .answer: .string("streak"),
                 .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("different"), .isReplay: .bool(false)])),
@@ -2614,7 +2614,7 @@ struct OnboardingFeatureTests {
                 .question: .string("source"), .answer: .string("tiktok"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("placement"), .answer: .string("home_screen"), .answerCount: .int(1),
+                .question: .string("placement"), .answer: .string("home_screen"),
                 .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
@@ -3788,9 +3788,9 @@ struct OnboardingFeatureTests {
     }
 
     /// Continue keeps the goals - what the plan page names back to the reader - and moves on
-    /// to the activity question. It reports that the question was answered and how many goals
-    /// were ticked, never which: a weight goal is health data, and stays on the device.
-    @Test("Continue keeps the goals ticked and moves on to the activity page; reports the question and how many, never which")
+    /// to the activity question. It reports that the question was answered, never which goals
+    /// or how many: a weight goal is health data, and stays on the device.
+    @Test("Continue keeps the goals ticked and moves on to the activity page; reports the question alone")
     func goalContinueKeepsTheGoals() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.goalPage(ticked: [.weight, .outside])) {
@@ -3807,7 +3807,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("goal"), .answerCount: .int(2), .isReplay: .bool(false),
+                .question: .string("goal"), .isReplay: .bool(false),
             ])),
         ])
     }
@@ -3841,7 +3841,7 @@ struct OnboardingFeatureTests {
         // Only the Continue that kept the answer reports: going back is the view's to report.
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("goal"), .answerCount: .int(1), .isReplay: .bool(false),
+                .question: .string("goal"), .isReplay: .bool(false),
             ])),
         ])
     }
@@ -3959,8 +3959,7 @@ struct OnboardingFeatureTests {
 
     /// Continue keeps the answer - where the plan starts, and the tank's daily goal until
     /// Health has a week to set one from - and moves on to the obstacles question. It reports
-    /// that the question was answered and nothing else: an activity level is fitness data, and
-    /// a page taking one answer has no count worth sending.
+    /// that the question was answered and nothing else: an activity level is fitness data.
     @Test("Continue keeps the answer and moves on to the obstacles page; reports the question alone, never the answer")
     func activityContinueKeepsTheAnswer() async {
         let recorder = RecordingAnalyticsProvider()
@@ -4156,9 +4155,9 @@ struct OnboardingFeatureTests {
     /// Continue keeps the obstacles - what the page after this one answers, one at a time - and
     /// moves on to that page, which the kept obstacles have just put on the reader's path. It
     /// reports the question, which obstacles were ticked, in the page's order whatever order
-    /// they were tapped in, and how many: what gets in the way of walking is not data about the
+    /// they were tapped in: what gets in the way of walking is not data about the
     /// reader's body, so the answer may leave the device.
-    @Test("Continue keeps the obstacles ticked and moves on to the how-it-helps page; reports the question, the obstacles in the page's order and how many")
+    @Test("Continue keeps the obstacles ticked and moves on to the how-it-helps page; reports the question, the obstacles in the page's order")
     func obstaclesContinueKeepsTheObstacles() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.obstaclesPage()) {
@@ -4191,7 +4190,6 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("obstacles"),
                 .answer: .string("busy,motivation,start"),
-                .answerCount: .int(3),
                 .isReplay: .bool(false),
             ])),
         ])
@@ -4241,11 +4239,11 @@ struct OnboardingFeatureTests {
         // Each Continue that kept an answer reports; going back is the view's to report.
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("obstacles"), .answer: .string("forget"), .answerCount: .int(1),
+                .question: .string("obstacles"), .answer: .string("forget"),
                 .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("obstacles"), .answer: .string("forget,weather"), .answerCount: .int(2),
+                .question: .string("obstacles"), .answer: .string("forget,weather"),
                 .isReplay: .bool(false),
             ])),
         ])
@@ -4700,9 +4698,9 @@ struct OnboardingFeatureTests {
     }
 
     /// Continue keeps the reasons and moves on to the page that answers them, on how Pixfin works
-    /// differently. It reports the question, the reasons in the page's order and how many, since
+    /// differently. It reports the question, the reasons in the page's order, since
     /// why somebody gave up an app is not data about their body.
-    @Test("Continue keeps the reason and moves on to the different page; reports the question, the reason and a count",
+    @Test("Continue keeps the reason and moves on to the different page; reports the question and the reason",
           arguments: OnboardingProfile.OtherAppsReason.allCases)
     func otherAppsReasonContinueKeepsTheReason(reason: OnboardingProfile.OtherAppsReason) async {
         let recorder = RecordingAnalyticsProvider()
@@ -4722,7 +4720,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("other_apps_reason"), .answer: .string(reason.rawValue), .answerCount: .int(1),
+                .question: .string("other_apps_reason"), .answer: .string(reason.rawValue),
                 .isReplay: .bool(false),
             ])),
         ])
@@ -4748,7 +4746,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("other_apps_reason"), .answer: .string("meaning,boring"), .answerCount: .int(2),
+                .question: .string("other_apps_reason"), .answer: .string("meaning,boring"),
                 .isReplay: .bool(false),
             ])),
         ])
@@ -4804,11 +4802,11 @@ struct OnboardingFeatureTests {
         // Each Continue that kept a reason reports; going back is the view's to report.
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("other_apps_reason"), .answer: .string("streak"), .answerCount: .int(1),
+                .question: .string("other_apps_reason"), .answer: .string("streak"),
                 .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("other_apps_reason"), .answer: .string("boring"), .answerCount: .int(1),
+                .question: .string("other_apps_reason"), .answer: .string("boring"),
                 .isReplay: .bool(false),
             ])),
         ])
@@ -5436,8 +5434,8 @@ struct OnboardingFeatureTests {
 
     /// Continue keeps the place and moves on to the Health page. Where somebody wants their
     /// companion to live is not data about their body, so the answer rides the event by its
-    /// stored value, with the count a page taking several answers reports.
-    @Test("Continue keeps a lone place and moves on to the Health page; reports the question, the place and a count of one",
+    /// stored value.
+    @Test("Continue keeps a lone place and moves on to the Health page; reports the question and the place",
           arguments: OnboardingProfile.Placement.allCases)
     func placementContinueKeepsAPlace(placement: OnboardingProfile.Placement) async {
         let recorder = RecordingAnalyticsProvider()
@@ -5455,7 +5453,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("placement"), .answer: .string(placement.rawValue), .answerCount: .int(1),
+                .question: .string("placement"), .answer: .string(placement.rawValue),
                 .isReplay: .bool(false),
             ])),
         ])
@@ -5463,7 +5461,7 @@ struct OnboardingFeatureTests {
 
     /// Several places are reported in the page's order however they were ticked, so one answer
     /// always reads the same.
-    @Test("Continue with several places reports them in the page's order, with how many")
+    @Test("Continue with several places reports them in the page's order")
     func placementContinueReportsThePageOrder() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.placementPage(pairing: .paired)) {
@@ -5486,7 +5484,7 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("placement"), .answer: .string("home_screen,lock_screen,watch"),
-                .answerCount: .int(3), .isReplay: .bool(false),
+                .isReplay: .bool(false),
             ])),
         ])
     }
@@ -5532,12 +5530,12 @@ struct OnboardingFeatureTests {
         // Each Continue that kept an answer reports; going back is the view's to report.
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("placement"), .answer: .string("lock_screen"), .answerCount: .int(1),
+                .question: .string("placement"), .answer: .string("lock_screen"),
                 .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("placement"), .answer: .string("home_screen,lock_screen"),
-                .answerCount: .int(2), .isReplay: .bool(false),
+                .isReplay: .bool(false),
             ])),
         ])
     }
@@ -5597,7 +5595,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("placement"), .answer: .string("home_screen"), .answerCount: .int(1),
+                .question: .string("placement"), .answer: .string("home_screen"),
                 .isReplay: .bool(false),
             ])),
         ])
@@ -8207,10 +8205,10 @@ struct OnboardingFeatureTests {
         // Only the Continues report, each keeping its answer; a hop is the disc's alone.
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("goal"), .answerCount: .int(1), .isReplay: .bool(false),
+                .question: .string("goal"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("goal"), .answerCount: .int(1), .isReplay: .bool(false),
+                .question: .string("goal"), .isReplay: .bool(false),
             ])),
         ])
     }

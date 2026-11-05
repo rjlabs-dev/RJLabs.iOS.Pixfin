@@ -7,8 +7,8 @@ import SwiftUI
 /// beside.
 ///
 /// **Several answers, none of which leaves the device.** A weight goal is health data, so
-/// the page reports that it was answered and how many goals were ticked, never which
-/// (`OnboardingFeature.questionAnswered`).
+/// the page reports that it was answered, never which goals or how many: a count of all
+/// six would name the weight goal (`OnboardingFeature.questionAnswered`).
 ///
 /// **The habit row wears `repeat`, not a check.** A check in a circle is what a page taking
 /// several answers puts at the end of a ticked row (`OnboardingQuestionRowMark`), so a habit

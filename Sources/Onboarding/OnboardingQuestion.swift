@@ -162,12 +162,16 @@ extension OnboardingFeature {
     /// `onboarding_question_answered`, for a question page's Continue, built the same way
     /// for every question.
     ///
-    /// `question` always. `answer_count` only on a page that takes several answers - on
-    /// one that takes one it would always be 1. `answer` only where the page's answers may
-    /// leave the device: the chosen option's id, or on a multiple-choice page the ids in
-    /// the page's own order joined by `,`, so one answer always reads the same however it
-    /// was ticked. A page whose answers stay on the device still reports that it was
-    /// answered, so its drop-off can be read.
+    /// `question` always. `answer` only where the page's answers may leave the device: the
+    /// chosen option's id, or on a multiple-choice page the ids in the page's own order
+    /// joined by `,`, so one answer always reads the same however it was ticked. A page
+    /// whose answers stay on the device still reports that it was answered, so its
+    /// drop-off can be read, and nothing else.
+    ///
+    /// **No count of the answers, on any page.** It rode here as `answer_count` until it
+    /// was seen to give away what it was meant to hide: on the goal page a count of six is
+    /// every goal, a weight goal included, and a count of five puts one in five of the six
+    /// sets it could be. Where the answers do leave, the count is the ids counted.
     static func questionAnswered<Question: OnboardingQuestion>(
         _ selection: OnboardingSelection<Question>,
         state: State
@@ -175,9 +179,6 @@ extension OnboardingFeature {
         var properties: [AnalyticsParameterId: AnalyticsValue] = [
             .question: .string(Question.questionID),
         ]
-        if Question.mode == .multiple {
-            properties[.answerCount] = .int(selection.ordered.count)
-        }
         if Question.answersLeaveTheDevice {
             properties[.answer] = .string(selection.ordered.map(\.optionID).joined(separator: ","))
         }

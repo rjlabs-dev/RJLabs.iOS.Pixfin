@@ -141,12 +141,13 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingHealthKitRecovered      = "onboarding_health_kit_recovered"
     /// Continue on one of the tour's question pages, in place of `onboarding_next_tapped`.
     ///
-    /// Carries `question` (the page's id) always, `answer` only where that page's answers
-    /// may leave the device, and `answer_count` only on a page that takes several. The
-    /// answer is the chosen option's id, and a multiple-choice page's ids are joined by
-    /// `,` in the order the page lists them. A page whose answers stay on the device -
-    /// the reader's goals, their activity level - reports `question` and, where it takes
-    /// several, `answer_count`, so its drop-off can still be read.
+    /// Carries `question` (the page's id) always, and `answer` only where that page's
+    /// answers may leave the device. The answer is the chosen option's id, and a
+    /// multiple-choice page's ids are joined by `,` in the order the page lists them. A
+    /// page whose answers stay on the device - the reader's goals, their activity level -
+    /// reports `question` alone, so its drop-off can still be read. It carried
+    /// `answer_count` too, which is retired and never reused: a count of every option on
+    /// the goal page names every goal, a weight goal included.
     case onboardingQuestionAnswered        = "onboarding_question_answered"
     /// Continue on the tour's reminders page, which presents Apple's notification prompt: the
     /// reader has just set a walk reminder on the page before, and the prompt is what lets it
@@ -1041,8 +1042,6 @@ public enum AnalyticsParameterId: String, Sendable {
     /// takes several, the ids in the page's order joined by `,`. Absent on a page whose
     /// answers stay on the device.
     case answer                = "answer"
-    /// How many options a reader chose on an onboarding question that takes several.
-    case answerCount           = "answer_count"
     /// How many presses on the onboarding commit page's hold button it took to fill the tank,
     /// the one that filled it included, on `onboarding_commit_completed`; 0 for a tank filled
     /// through the button's default action, which is not a press.

@@ -135,9 +135,8 @@ struct OnboardingQuestionTests {
 
     // MARK: Reporting
 
-    /// A single-choice answer that may leave the device: the option's id, and no count,
-    /// which on a page taking one answer would always be 1.
-    @Test("a single-choice answer reports the question and the option, with no count")
+    /// A single-choice answer that may leave the device: the option's id.
+    @Test("a single-choice answer reports the question and the option")
     func singleAnswerLeavingTheDevice() {
         var selection = OnboardingSelection<QuestionFixture.Single>()
         selection.tap(.onFeet)
@@ -152,8 +151,8 @@ struct OnboardingQuestionTests {
     }
 
     /// Several answers that may leave the device: the ids in the page's order, joined by a
-    /// comma, and how many there were.
-    @Test("a multiple-choice answer reports the options in the page's order, joined by commas, and their count")
+    /// comma, and no count of them.
+    @Test("a multiple-choice answer reports the options in the page's order, joined by commas")
     func multipleAnswerLeavingTheDevice() {
         var selection = OnboardingSelection<QuestionFixture.Multiple>()
         selection.tap(.outside)
@@ -163,16 +162,15 @@ struct OnboardingQuestionTests {
             properties: [
                 .question: .string("fixture_multiple"),
                 .answer: .string("energy,outside"),
-                .answerCount: .int(2),
                 .isReplay: .bool(false),
             ]
         )))
     }
 
     /// An answer about the reader's body stays on the device. The page still reports that it
-    /// was answered - and on a page taking several answers, how many - so its drop-off can be
-    /// read, and nothing about what was chosen.
-    @Test("an answer that stays on the device reports the question, and a count where the page takes several, never the options",
+    /// was answered, so its drop-off can be read, and nothing about what was chosen - not
+    /// even how many, on a page taking several.
+    @Test("an answer that stays on the device reports the question alone",
           arguments: [false, true])
     func answerStayingOnTheDevice(multiple: Bool) {
         let state = OnboardingFeature.State(showsCloseButton: true)
@@ -184,7 +182,6 @@ struct OnboardingQuestionTests {
             selection.tap(.fitness)
             command = OnboardingFeature.questionAnswered(selection, state: state)
             expected[.question] = .string("fixture_private_multiple")
-            expected[.answerCount] = .int(2)
         } else {
             var selection = OnboardingSelection<QuestionFixture.PrivateSingle>()
             selection.tap(.very)
@@ -252,9 +249,8 @@ struct OnboardingQuestionTests {
         ])
     }
 
-    /// However many goals were ticked, and whichever, the answer reports only the question
-    /// and the count.
-    @Test("a goal answer reports the question and how many goals, never which")
+    /// However many goals were ticked, and whichever, the answer reports only the question.
+    @Test("a goal answer reports the question, never which goals or how many")
     func goalAnswerStaysOnTheDevice() {
         var selection = OnboardingSelection<OnboardingProfile.Goal>()
         selection.tap(.weight)
@@ -264,7 +260,22 @@ struct OnboardingQuestionTests {
             id: .onboardingQuestionAnswered,
             properties: [
                 .question: .string("goal"),
-                .answerCount: .int(3),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
+
+    /// Every goal ticked reports the question alone. A count used to ride here, and a
+    /// count of all six named every goal, the weight goal included.
+    @Test("ticking every goal reports nothing that names them")
+    func everyGoalStaysOnTheDevice() {
+        var selection = OnboardingSelection<OnboardingProfile.Goal>()
+        for goal in OnboardingProfile.Goal.allCases { selection.tap(goal) }
+        #expect(selection.ordered.count == OnboardingProfile.Goal.allCases.count)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("goal"),
                 .isReplay: .bool(false),
             ]
         )))
@@ -340,8 +351,8 @@ struct OnboardingQuestionTests {
     }
 
     /// The first question whose answer leaves the device reports which obstacles were ticked,
-    /// in the page's order however they were tapped, joined by commas, and how many.
-    @Test("an obstacles answer reports the obstacles in the page's order and how many")
+    /// in the page's order however they were tapped, joined by commas.
+    @Test("an obstacles answer reports the obstacles in the page's order")
     func obstaclesAnswerLeavesTheDevice() {
         var selection = OnboardingSelection<OnboardingProfile.Obstacle>()
         selection.tap(.start)
@@ -352,7 +363,6 @@ struct OnboardingQuestionTests {
             properties: [
                 .question: .string("obstacles"),
                 .answer: .string("forget,weather,start"),
-                .answerCount: .int(3),
                 .isReplay: .bool(false),
             ]
         )))
@@ -415,9 +425,9 @@ struct OnboardingQuestionTests {
         #expect(Reason.boring.symbol == OnboardingProfile.Obstacle.boring.symbol)
     }
 
-    /// Whichever reason was ticked, the answer reports the question, that reason and a count of
-    /// one, as the obstacles page reports its own.
-    @Test("an other-apps-reason answer reports the question, the reason and a count",
+    /// Whichever reason was ticked, the answer reports the question and that reason, as the
+    /// obstacles page reports its own.
+    @Test("an other-apps-reason answer reports the question and the reason",
           arguments: OnboardingProfile.OtherAppsReason.allCases)
     func otherAppsReasonAnswerLeavesTheDevice(reason: OnboardingProfile.OtherAppsReason) {
         var selection = OnboardingSelection<OnboardingProfile.OtherAppsReason>()
@@ -427,14 +437,13 @@ struct OnboardingQuestionTests {
             properties: [
                 .question: .string("other_apps_reason"),
                 .answer: .string(reason.rawValue),
-                .answerCount: .int(1),
                 .isReplay: .bool(false),
             ]
         )))
     }
 
-    /// Several reasons ticked in any order report in the page's own order, with how many.
-    @Test("several other-apps reasons report in the page's order, with their count")
+    /// Several reasons ticked in any order report in the page's own order.
+    @Test("several other-apps reasons report in the page's order")
     func otherAppsReasonsReportInThePagesOrder() {
         var selection = OnboardingSelection<OnboardingProfile.OtherAppsReason>()
         selection.tap(.boring)
@@ -445,7 +454,6 @@ struct OnboardingQuestionTests {
             properties: [
                 .question: .string("other_apps_reason"),
                 .answer: .string("streak,forgot,boring"),
-                .answerCount: .int(3),
                 .isReplay: .bool(false),
             ]
         )))
@@ -517,9 +525,8 @@ struct OnboardingQuestionTests {
         #expect(Placement.allCases.map(\.symbol) == ["apps.iphone", "lock.fill", "applewatch", "iphone"])
     }
 
-    /// Which places were ticked, in the page's order however they were tapped, joined by commas,
-    /// and how many.
-    @Test("a placement answer reports the places in the page's order and how many")
+    /// Which places were ticked, in the page's order however they were tapped, joined by commas.
+    @Test("a placement answer reports the places in the page's order")
     func placementAnswerLeavesTheDevice() {
         var selection = OnboardingSelection<OnboardingProfile.Placement>()
         selection.tap(.watch)
@@ -529,7 +536,6 @@ struct OnboardingQuestionTests {
             properties: [
                 .question: .string("placement"),
                 .answer: .string("home_screen,watch"),
-                .answerCount: .int(2),
                 .isReplay: .bool(false),
             ]
         )))
