@@ -100,6 +100,8 @@ public struct CompanionTankPhoneScreen: View {
                 weather: weather
             )
             .frame(width: screen.width, height: screen.height)
+            // Never turned, so the glass can be real and blur the particles under the panel.
+            .environment(\.onboardingConceptLiveGlass, true)
             .scaleEffect(scale)
             .frame(width: proxy.size.width, height: proxy.size.height)
         }

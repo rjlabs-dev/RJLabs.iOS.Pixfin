@@ -780,6 +780,11 @@ struct OnboardingConceptHomeIndicator: View {
 /// **It falls back where `glassSurface` does**, to the same opaque panel under Reduce
 /// Transparency and in a snapshot, so the text over it, which `sceneOverlayForegroundStyle`
 /// colours on the same switch, keeps the contrast it has in the app.
+///
+/// **A screen that never turns takes the real glass** (`onboardingConceptLiveGlass`): the
+/// paywall's drawn phones slide and zoom but never tilt, and only real glass blurs the particles
+/// drifting under the steps panel, as the tank's own panel does. A fill and a rim leave them
+/// sharp on top of it.
 struct OnboardingConceptGlass<S: InsettableShape>: ViewModifier {
 
     /// The tab bar's frosted glass, or the clear glass the tank's controls float in.
@@ -791,8 +796,18 @@ struct OnboardingConceptGlass<S: InsettableShape>: ViewModifier {
     @Environment(\.pixfinGlassEnabled) private var glassEnabled
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.onboardingConceptLiveGlass) private var liveGlass
 
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if liveGlass {
+            content.glassSurface(in: shape, clear: kind == .clear)
+        } else {
+            drawn(content)
+        }
+    }
+
+    private func drawn(_ content: Content) -> some View {
         content.background {
             if glassEnabled && !reduceTransparency {
                 surface
@@ -833,6 +848,12 @@ struct OnboardingConceptGlass<S: InsettableShape>: ViewModifier {
             }
         }
     }
+}
+
+extension EnvironmentValues {
+    /// Whether the drawn device's glass is real Liquid Glass rather than a fill and a rim: only
+    /// for a screen that is never rotated, since real glass stays upright as the view turns.
+    @Entry var onboardingConceptLiveGlass = false
 }
 
 extension View {
