@@ -61,7 +61,7 @@ struct PaywallSpecialOffer: Equatable {
 /// - **A coral card, "80% off"**, with gold sparkles round it, the saving against the monthly plan
 ///   (`PaywallSpecialOffer`) and nothing else, as Brainrot's "33% off" card reads.
 /// - **Twelve months of the monthly plan struck beside the offer's price a year**
-///   ("~~€119,88~~ €22,99/year"), and under it "80% less than our monthly rate!" - the same
+///   ("~~€119,88~~ €22,99/year"), and under it "80% less than monthly rate!" - the same
 ///   comparison the card's percentage makes, said in words.
 /// - **"🐠 Cancel anytime" over one button, "Claim my 80% off"**, the paywall's deep-blue capsule
 ///   (`PaywallPrimaryButtonStyle`), the companion's disc on it as on the prices page's; an error
@@ -263,7 +263,7 @@ struct PaywallSpecialOfferContent: View {
     // MARK: The price
 
     /// "~~€119,88~~ €22,99/year": twelve months of the monthly plan struck beside the offer's
-    /// price a year, and under it "80% less than our monthly rate!", the card's saving in words.
+    /// price a year, and under it "80% less than monthly rate!", the card's saving in words.
     /// The price line is read to VoiceOver as one sentence, since a strikethrough is not read
     /// at all.
     private func price(_ offer: PaywallSpecialOffer) -> some View {

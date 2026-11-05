@@ -51,6 +51,9 @@ struct PaywallShowcasePage: View {
     @SharedReader(.onboardingProfile) private var profile: OnboardingProfile
     @Dependency(\.date.now) private var now
     @Environment(\.scenePhase) private var scenePhase
+    /// The body style's size at the reader's text size, which `PaywallPageScale` grows the page
+    /// less for.
+    @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 17
     @State private var beat: PaywallShowcaseBeat?
     /// The posture an iPhone Duo's hinge reports, which the drawn device follows as it folds.
     @State private var duoPosture: DuoPosture?
@@ -73,10 +76,33 @@ struct PaywallShowcasePage: View {
     }
 
     var body: some View {
+        // On an iPad the title and the bar are drawn larger, at the scale the plan page before
+        // this one is drawn at (`PaywallOnboardingWalk.scaleReferenceRoom`), so the button keeps
+        // the width and the size it had there. The stage takes what is left.
+        GeometryReader { screen in
+            let scale = PaywallPageScale.scale(
+                width: screen.size.width,
+                room: screen.size.height - max(0, statusBarBottom),
+                referenceRoom: PaywallOnboardingWalk.scaleReferenceRoom,
+                textGrowth: bodySize / 17
+            )
+            content(scale: scale)
+                .environment(\.paywallPageScale, scale)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(AccessibilityID.Paywall.showcase)
+        .onHingePostureChange { duoPosture = $0 }
+        .task(id: TaskKey(active: scenePhase == .active, animates: animates)) {
+            guard animates, scenePhase == .active else { return }
+            await runLoop()
+        }
+    }
+
+    private func content(scale: CGFloat) -> some View {
         VStack(spacing: 0) {
             title
-                .padding(.horizontal, 24)
-                .padding(.top, max(0, statusBarBottom) + 8)
+                .padding(.horizontal, 24 * scale)
+                .padding(.top, max(0, statusBarBottom) + 8 * scale)
 
             GeometryReader { stage in
                 PaywallShowcaseStage(
@@ -98,14 +124,7 @@ struct PaywallShowcasePage: View {
             .accessibilityLabel(stageLabel)
             .accessibilityIdentifier(AccessibilityID.Paywall.showcaseStage)
 
-            bottomBar
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(AccessibilityID.Paywall.showcase)
-        .onHingePostureChange { duoPosture = $0 }
-        .task(id: TaskKey(active: scenePhase == .active, animates: animates)) {
-            guard animates, scenePhase == .active else { return }
-            await runLoop()
+            bottomBar(scale: scale)
         }
     }
 
@@ -164,9 +183,9 @@ struct PaywallShowcasePage: View {
     /// "🐠 No payment due now" over "Try for $0.00", Brainrot's pair. Without a free week left
     /// on this Apple ID the line says the subscription can be cancelled and the button is the
     /// flow's Continue: neither may promise a trial StoreKit has said there is none of.
-    private var bottomBar: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 6) {
+    private func bottomBar(scale: CGFloat) -> some View {
+        VStack(spacing: 14 * scale) {
+            HStack(spacing: 6 * scale) {
                 // The app's own creature, as on the prices page, where Brainrot puts its brain.
                 Text(verbatim: "🐠")
                     .accessibilityHidden(true)
@@ -188,17 +207,19 @@ struct PaywallShowcasePage: View {
                 ChosenCreatureLabel(
                     species: store.chosenSpecies,
                     title: buttonTitle,
-                    reduceMotion: reduceMotion
+                    reduceMotion: reduceMotion,
+                    scale: scale
                 )
+                .paywallButtonLabel()
             }
             .buttonStyle(PaywallPrimaryButtonStyle())
             .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
             .accessibilityIdentifier(AccessibilityID.Paywall.showcaseContinue)
         }
-        .frame(maxWidth: 504)
-        .padding(.horizontal, 18)
-        .padding(.top, 10)
-        .padding(.bottom, max(12, homeIndicatorOverlap + 4))
+        .frame(maxWidth: 504 * scale)
+        .padding(.horizontal, 18 * scale)
+        .padding(.top, 10 * scale)
+        .padding(.bottom, max(12 * scale, homeIndicatorOverlap + 4))
     }
 
     private var buttonTitle: Text {

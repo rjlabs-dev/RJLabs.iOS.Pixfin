@@ -270,7 +270,7 @@ struct PaywallFeatureSnapshotTests {
     /// prices fetched, the offer up.
     enum SpecialOfferVariant: String, CaseIterable, Sendable {
         /// The tour's reader, who can still start a free trial: the coral "80% off" card, $119.88
-        /// struck beside $22.99/year over "80% less than our monthly rate!", "Cancel anytime"
+        /// struck beside $22.99/year over "80% less than monthly rate!", "Cancel anytime"
         /// over the button with the tour's jellyfish on it, and "3 days free, then $22.99 a
         /// year" over Terms · Privacy · Restore under it.
         case trial

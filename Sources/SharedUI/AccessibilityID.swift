@@ -315,7 +315,7 @@ public enum AccessibilityID {
         public static let specialOfferDiscount = "paywall.special-offer.discount"
         /// Twelve months of the monthly plan struck beside the offer's own price a year.
         public static let specialOfferPrice = "paywall.special-offer.price"
-        /// "80% less than our monthly rate!" under the offer's price.
+        /// "80% less than monthly rate!" under the offer's price.
         public static let specialOfferSaving = "paywall.special-offer.saving"
         /// The offer's one button - buys the discounted yearly plan through Apple's sheet.
         public static let specialOfferClaim = "paywall.special-offer.claim"

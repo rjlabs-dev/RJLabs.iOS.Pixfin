@@ -4938,61 +4938,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ günstiger als unser Monatstarif!"
+            "value" : "%@ günstiger als der Monatstarif!"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ less than our monthly rate!"
+            "value" : "%@ less than monthly rate!"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ less than our monthly rate!"
+            "value" : "%@ less than monthly rate!"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ less than our monthly rate!"
+            "value" : "%@ less than monthly rate!"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ less than our monthly rate!"
+            "value" : "%@ less than monthly rate!"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ less than our monthly rate!"
+            "value" : "%@ less than monthly rate!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡%@ menos que nuestra tarifa mensual!"
+            "value" : "¡%@ menos que la tarifa mensual!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ de moins que notre tarif mensuel !"
+            "value" : "%@ de moins que le tarif mensuel !"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ de moins que notre tarif mensuel!"
+            "value" : "%@ de moins que le tarif mensuel!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ in meno della nostra tariffa mensile!"
+            "value" : "%@ in meno della tariffa mensile!"
           }
         },
         "ja" : {
@@ -5004,7 +5004,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a menos que o nosso plano mensal!"
+            "value" : "%@ a menos que o plano mensal!"
           }
         },
         "zh-Hans" : {

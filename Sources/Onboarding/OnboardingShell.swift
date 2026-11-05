@@ -454,6 +454,7 @@ struct OnboardingScreenContent: View {
                 // tour would be quoted back months later.
                 saidWeather: !store.showsCloseButton && store.keptObstacles.contains(.weather),
                 reduceMotion: reduceMotion,
+                screenHeight: fullScreenHeight,
                 focusedStep: $focusedStep
             )
         case .reminders:

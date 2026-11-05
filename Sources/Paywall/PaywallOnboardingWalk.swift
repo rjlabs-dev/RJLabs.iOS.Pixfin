@@ -73,6 +73,7 @@ struct PaywallOnboardingWalk: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 17
+    @Environment(\.paywallPageScale) private var pageScale
     @State private var page: Int? = 0
     @State private var forecast: TankForecast?
     @State private var reminderScheduled = false
@@ -90,65 +91,23 @@ struct PaywallOnboardingWalk: View {
 
     private var dailyGoal: Int { store.stepPace?.dailyGoal ?? store.starterGoal }
 
+    /// The height under the status bar the page wants at its phone size, which an iPad's height
+    /// is measured against to draw it larger (`PaywallPageScale`).
+    static let scaleReferenceRoom: CGFloat = 780
+
     var body: some View {
-        VStack(spacing: 0) {
-            GeometryReader { viewport in
-                let width = min(540, viewport.size.width)
-                let topInset = max(0, statusBarBottom)
-                let room = max(0, viewport.size.height - topInset)
-                let chartHeight = min(82, max(28, 28 + (room - 440) / 4))
-                let roomForCard = room - 276 - (chartHeight - 26) - 20 - max(0, bodySize - 17) * 8
-                let extraRoom = textSize.isAccessibilitySize ? 0 : max(0, roomForCard - 332)
-                let sectionSpacing = 10 + min(8, extraRoom / 12)
-                let cardHeight = textSize.isAccessibilitySize ? 290 :
-                    min(432, max(168, roomForCard - 2 * (sectionSpacing - 10)))
-                let bottomPadding: CGFloat = extraRoom > 0 ? 12 : 4
-
-                ScrollView {
-                    VStack(spacing: sectionSpacing) {
-                        heading
-                            .padding(.horizontal, 18)
-                        PaywallPlanGraph(
-                            startGoal: dailyGoal,
-                            measuredAverage: store.stepPace?.dailyAverage,
-                            hasReadWeek: store.hasReadWeek,
-                            today: now,
-                            chartHeight: chartHeight
-                        )
-                        .padding(.horizontal, 18)
-
-                        VStack(spacing: 4) {
-                            carousel(width: width, minimumHeight: cardHeight)
-                            pagination
-                        }
-                    }
-                    .frame(width: width)
-                    // Share the spare height above and below the content on tall screens.
-                    .frame(minHeight: extraRoom > 0 ? max(0, room - 6 - bottomPadding) : 0)
-                    .padding(.top, topInset + 6)
-                    .padding(.bottom, bottomPadding)
-                    .frame(maxWidth: .infinity)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .accessibilityIdentifier(AccessibilityID.Paywall.walk)
-            }
-
-            Button {
-                store.send(.nextTapped)
-            } label: {
-                ChosenCreatureLabel(
-                    species: store.chosenSpecies,
-                    title: Text("Let's get started!", bundle: .module),
-                    reduceMotion: reduceMotion
-                )
-            }
-            .buttonStyle(PaywallPrimaryButtonStyle())
-            .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
-            .accessibilityIdentifier(AccessibilityID.Paywall.walkContinue)
-            .frame(maxWidth: 504)
-            .padding(.horizontal, 18)
-            .padding(.top, 6)
-            .padding(.bottom, max(12, homeIndicatorOverlap + 4))
+        // On an iPad the whole page is drawn larger, its type and the button included, as far
+        // as both the width and the height allow (`PaywallPageScale`). At its phone size it left
+        // a phone-wide column in the middle of the screen with most of the height empty.
+        GeometryReader { screen in
+            let scale = PaywallPageScale.scale(
+                width: screen.size.width,
+                room: screen.size.height - max(0, statusBarBottom),
+                referenceRoom: Self.scaleReferenceRoom,
+                textGrowth: bodySize / 17
+            )
+            page(scale: scale)
+                .environment(\.paywallPageScale, scale)
         }
         .task(id: scenePhase) {
             reminderScheduled = false
@@ -166,10 +125,80 @@ struct PaywallOnboardingWalk: View {
         }
     }
 
+    private func page(scale: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            GeometryReader { viewport in
+                let width = min(540 * scale, viewport.size.width)
+                let topInset = max(0, statusBarBottom)
+                let room = max(0, viewport.size.height - topInset)
+                // The phone's arithmetic, in the phone's points: the room measured at the page's
+                // scale, and every size it gives multiplied back up.
+                let phoneRoom = room / scale
+                let phoneChartHeight = min(82, max(28, 28 + (phoneRoom - 440) / 4))
+                let roomForCard = phoneRoom - 276 - (phoneChartHeight - 26) - 20 - max(0, bodySize - 17) * 8
+                let extraRoom = textSize.isAccessibilitySize ? 0 : max(0, roomForCard - 332)
+                let phoneSectionSpacing = 10 + min(8, extraRoom / 12)
+                let phoneCardHeight: CGFloat = textSize.isAccessibilitySize ? 290 :
+                    min(432, max(168, roomForCard - 2 * (phoneSectionSpacing - 10)))
+                let chartHeight = phoneChartHeight * scale
+                let sectionSpacing = phoneSectionSpacing * scale
+                let cardHeight = phoneCardHeight * scale
+                let bottomPadding: CGFloat = (extraRoom > 0 ? 12 : 4) * scale
+
+                ScrollView {
+                    VStack(spacing: sectionSpacing) {
+                        heading
+                            .padding(.horizontal, 18 * scale)
+                        PaywallPlanGraph(
+                            startGoal: dailyGoal,
+                            measuredAverage: store.stepPace?.dailyAverage,
+                            hasReadWeek: store.hasReadWeek,
+                            today: now,
+                            chartHeight: chartHeight
+                        )
+                        .padding(.horizontal, 18 * scale)
+
+                        VStack(spacing: 4 * scale) {
+                            carousel(width: width, minimumHeight: cardHeight, scale: scale)
+                            pagination(scale: scale)
+                        }
+                    }
+                    .frame(width: width)
+                    // Share the spare height above and below the content on tall screens.
+                    .frame(minHeight: extraRoom > 0 ? max(0, room - 6 * scale - bottomPadding) : 0)
+                    .padding(.top, topInset + 6 * scale)
+                    .padding(.bottom, bottomPadding)
+                    .frame(maxWidth: .infinity)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .accessibilityIdentifier(AccessibilityID.Paywall.walk)
+            }
+
+            Button {
+                store.send(.nextTapped)
+            } label: {
+                ChosenCreatureLabel(
+                    species: store.chosenSpecies,
+                    title: Text("Let's get started!", bundle: .module),
+                    reduceMotion: reduceMotion,
+                    scale: scale
+                )
+                .paywallButtonLabel()
+            }
+            .buttonStyle(PaywallPrimaryButtonStyle())
+            .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
+            .accessibilityIdentifier(AccessibilityID.Paywall.walkContinue)
+            .frame(maxWidth: 504 * scale)
+            .padding(.horizontal, 18 * scale)
+            .padding(.top, 6 * scale)
+            .padding(.bottom, max(12 * scale, homeIndicatorOverlap + 4))
+        }
+    }
+
     private var heading: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 3 * pageScale) {
             Text("Based on your answers", bundle: .module)
-                .font(.subheadline.weight(.semibold))
+                .paywallFont(.subheadline, weight: .semibold)
                 .sceneOverlayForegroundStyle(secondary: true)
 
             Group {
@@ -179,7 +208,7 @@ struct PaywallOnboardingWalk: View {
                     Text("Your walking plan", bundle: .module)
                 }
             }
-            .font(.title2.bold())
+            .paywallFont(.title2, weight: .bold)
             .sceneOverlayForegroundStyle()
             .accessibilityAddTraits(.isHeader)
             .accessibilityFocused(focusedStep, equals: .walk)
@@ -188,11 +217,11 @@ struct PaywallOnboardingWalk: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func carousel(width: CGFloat, minimumHeight: CGFloat) -> some View {
-        let peek: CGFloat = 20
+    private func carousel(width: CGFloat, minimumHeight: CGFloat, scale: CGFloat) -> some View {
+        let peek: CGFloat = 20 * scale
         let cards = stories
         return ScrollView(.horizontal) {
-            HStack(spacing: 8) {
+            HStack(spacing: 8 * scale) {
                 ForEach(cards.indices, id: \.self) { index in
                     WalkStoryCard(
                         story: cards[index],
@@ -208,7 +237,7 @@ struct PaywallOnboardingWalk: View {
                         reduceMotion: reduceMotion,
                         isFirst: index == 0
                     )
-                    .frame(width: max(0, width - 36 - peek))
+                    .frame(width: max(0, width - 36 * scale - peek))
                     .accessibilityHidden((page ?? 0) != index)
                     .id(index)
                 }
@@ -217,15 +246,15 @@ struct PaywallOnboardingWalk: View {
             // Measure the tallest card, then give every card the row's height.
             .fixedSize(horizontal: false, vertical: true)
         }
-        .contentMargins(.leading, 18, for: .scrollContent)
-        .contentMargins(.trailing, 18 + peek, for: .scrollContent)
+        .contentMargins(.leading, 18 * scale, for: .scrollContent)
+        .contentMargins(.trailing, 18 * scale + peek, for: .scrollContent)
         .scrollIndicators(.hidden)
         .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
         .scrollPosition(id: $page, anchor: .leading)
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var pagination: some View {
+    private func pagination(scale: CGFloat) -> some View {
         HStack(spacing: 0) {
             ForEach(stories.indices, id: \.self) { index in
                 let selected = (page ?? 0) == index
@@ -236,8 +265,8 @@ struct PaywallOnboardingWalk: View {
                 } label: {
                     Capsule()
                         .fill(Color.primary.opacity(selected ? 0.85 : 0.27))
-                        .frame(width: selected ? 14 : 6, height: 6)
-                        .frame(width: 44, height: 44)
+                        .frame(width: (selected ? 14 : 6) * scale, height: 6 * scale)
+                        .frame(width: 44 * scale, height: 44 * scale)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -270,6 +299,7 @@ private struct PaywallPlanGraph: View {
     let chartHeight: CGFloat
 
     @Environment(\.calendar) private var calendar
+    @Environment(\.paywallPageScale) private var scale
 
     private var points: [WalkPlanProjection.Point] { WalkPlanProjection.curve(startingAt: startGoal) }
     private var holdsTarget: Bool { startGoal >= WalkPlanProjection.targetSteps }
@@ -277,24 +307,24 @@ private struct PaywallPlanGraph: View {
     private var accent: Color { Color(red: 0.10, green: 0.48, blue: 0.76) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 4 * scale) {
             HStack(alignment: .firstTextBaseline) {
                 Text(maintains ? "Maintain your routine" : "Estimated progress", bundle: .module)
-                    .font(.headline)
+                    .paywallFont(.headline)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text("Planned steps/day", bundle: .module)
-                    .font(.caption)
+                    .paywallFont(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.trailing)
             }
             if hasReadWeek, let end = points.last {
-                HStack(alignment: .center, spacing: 10) {
+                HStack(alignment: .center, spacing: 10 * scale) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Starting target", bundle: .module)
-                            .font(.caption)
+                            .paywallFont(.caption)
                             .foregroundStyle(.secondary)
                         Text(startGoal, format: .number)
-                            .font(.subheadline.bold())
+                            .paywallFont(.subheadline, weight: .bold)
                             .monospacedDigit()
                     }
                     Spacer(minLength: 0)
@@ -305,7 +335,7 @@ private struct PaywallPlanGraph: View {
                     .frame(height: chartHeight)
                     .accessibilityHidden(true)
 
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 10 * scale) {
                     Text("Now", bundle: .module)
                     Spacer(minLength: 0)
                     if let date = calendar.date(byAdding: .day, value: end.day, to: today) {
@@ -313,28 +343,28 @@ private struct PaywallPlanGraph: View {
                             .multilineTextAlignment(.trailing)
                     }
                 }
-                .font(.caption.weight(.semibold))
+                .paywallFont(.caption, weight: .semibold)
 
                 if let measuredAverage {
                     Text("Recorded average: \(measuredAverage, format: .number) steps/day", bundle: .module)
-                        .font(.caption)
+                        .paywallFont(.caption)
                         .foregroundStyle(.secondary)
                 }
                 if maintains {
                     Text("Keep taking the walks that already fit your day.", bundle: .module)
-                        .font(.caption)
+                        .paywallFont(.caption)
                         .foregroundStyle(.secondary)
                 }
             } else {
                 ProgressView()
-                    .frame(maxWidth: .infinity, minHeight: chartHeight + 42)
+                    .frame(maxWidth: .infinity, minHeight: chartHeight + 42 * scale)
                     .accessibilityLabel(Text("Loading your walking plan", bundle: .module))
             }
         }
-        .padding(.horizontal, 13)
-        .padding(.vertical, 9)
+        .padding(.horizontal, 13 * scale)
+        .padding(.vertical, 9 * scale)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20 * scale))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(AccessibilityID.Paywall.walkComparison)
     }
@@ -343,27 +373,27 @@ private struct PaywallPlanGraph: View {
         VStack(alignment: .trailing, spacing: 0) {
             VStack(spacing: 0) {
                 Text(maintains ? "Maintain" : "Target", bundle: .module)
-                    .font(.caption2.weight(.semibold))
+                    .paywallFont(.caption2, weight: .semibold)
                 Text(steps, format: .number)
-                    .font(.subheadline.bold())
+                    .paywallFont(.subheadline, weight: .bold)
                     .monospacedDigit()
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(.background, in: RoundedRectangle(cornerRadius: 9))
+            .padding(.horizontal, 10 * scale)
+            .padding(.vertical, 4 * scale)
+            .background(.background, in: RoundedRectangle(cornerRadius: 9 * scale))
             .overlay {
-                RoundedRectangle(cornerRadius: 9)
-                    .strokeBorder(accent, lineWidth: 1.2)
+                RoundedRectangle(cornerRadius: 9 * scale)
+                    .strokeBorder(accent, lineWidth: 1.2 * scale)
             }
             Path { path in
                 path.move(to: .zero)
-                path.addLine(to: CGPoint(x: 8, y: 0))
-                path.addLine(to: CGPoint(x: 4, y: 5))
+                path.addLine(to: CGPoint(x: 8 * scale, y: 0))
+                path.addLine(to: CGPoint(x: 4 * scale, y: 5 * scale))
                 path.closeSubpath()
             }
             .fill(accent)
-            .frame(width: 8, height: 5)
-            .padding(.trailing, 8)
+            .frame(width: 8 * scale, height: 5 * scale)
+            .padding(.trailing, 8 * scale)
             .accessibilityHidden(true)
         }
     }
@@ -371,10 +401,10 @@ private struct PaywallPlanGraph: View {
     private func chart(end: WalkPlanProjection.Point) -> some View {
         Canvas { context, size in
             guard end.day > 0, size.width > 20 else { return }
-            let left: CGFloat = 5
-            let right = size.width - 12
-            let top: CGFloat = 5
-            let bottom = size.height - 5
+            let left: CGFloat = 5 * scale
+            let right = size.width - 12 * scale
+            let top: CGFloat = 5 * scale
+            let bottom = size.height - 5 * scale
             let span = max(1, end.steps - startGoal)
             let plotted = points.map { point in
                 CGPoint(
@@ -389,13 +419,13 @@ private struct PaywallPlanGraph: View {
                     path.move(to: CGPoint(x: left, y: y))
                     path.addLine(to: CGPoint(x: right, y: y))
                 }
-                context.stroke(guide, with: .color(.secondary.opacity(0.28)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                context.stroke(guide, with: .color(.secondary.opacity(0.28)), style: StrokeStyle(lineWidth: scale, dash: [3 * scale, 4 * scale]))
             }
             let baseline = Path { path in
                 path.move(to: CGPoint(x: left, y: bottom))
                 path.addLine(to: CGPoint(x: right, y: bottom))
             }
-            context.stroke(baseline, with: .color(.secondary.opacity(0.35)), lineWidth: 1)
+            context.stroke(baseline, with: .color(.secondary.opacity(0.35)), lineWidth: scale)
 
             var line = Path()
             line.addLines(plotted)
@@ -408,11 +438,11 @@ private struct PaywallPlanGraph: View {
                 startPoint: CGPoint(x: left, y: top),
                 endPoint: CGPoint(x: left, y: bottom)
             ))
-            context.stroke(line, with: .color(accent), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            context.stroke(line, with: .color(accent), style: StrokeStyle(lineWidth: 2 * scale, lineCap: .round))
             for point in [first, last] {
-                let marker = Path(ellipseIn: CGRect(x: point.x - 4, y: point.y - 4, width: 8, height: 8))
+                let marker = Path(ellipseIn: CGRect(x: point.x - 4 * scale, y: point.y - 4 * scale, width: 8 * scale, height: 8 * scale))
                 context.fill(marker, with: .style(.background))
-                context.stroke(marker, with: .color(accent), lineWidth: 1.7)
+                context.stroke(marker, with: .color(accent), lineWidth: 1.7 * scale)
             }
         }
     }
@@ -432,6 +462,7 @@ private struct WalkStoryCard: View {
     let reduceMotion: Bool
     let isFirst: Bool
 
+    @Environment(\.paywallPageScale) private var scale
     @State private var showsMindInfo = false
     @State private var showsStudy = false
     @AccessibilityFocusState private var mindFocus: MindFocus?
@@ -447,7 +478,7 @@ private struct WalkStoryCard: View {
         }
     }
 
-    private var artHeight: CGFloat { min(106, max(52, minimumHeight * 0.32)) }
+    private var artHeight: CGFloat { min(106 * scale, max(52 * scale, minimumHeight * 0.32)) }
 
     private var clockTime: Date? {
         guard let hour = time?.hour, (0..<24).contains(hour),
@@ -480,7 +511,7 @@ private struct WalkStoryCard: View {
                 mindInfoPanel
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 22))
+        .clipShape(RoundedRectangle(cornerRadius: 22 * scale))
         .accessibilityElement(children: .contain)
         .onChange(of: selected) { _, isSelected in
             if !isSelected { showsMindInfo = false }
@@ -491,25 +522,25 @@ private struct WalkStoryCard: View {
     }
 
     private func storyContent(walkingWindow: DateInterval? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 7 * scale) {
             if isFirst, let reason = obstacleReason {
                 Text(reason, bundle: .module)
-                    .font(.caption.weight(.semibold))
+                    .paywallFont(.caption, weight: .semibold)
                     .foregroundStyle(Color(red: 0.78, green: 0.88, blue: 0.92))
             } else if case let .growth(reasons) = story {
                 growthReasonLine(reasons)
-                    .font(.caption.weight(.semibold))
+                    .paywallFont(.caption, weight: .semibold)
                     .foregroundStyle(Color(red: 0.68, green: 0.86, blue: 0.91))
             }
             if story != .outdoors {
                 Text(storyTitle(hasWalkingWindow: walkingWindow != nil), bundle: .module)
-                    .font(.title2.bold())
+                    .paywallFont(.title2, weight: .bold)
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 0)
             if story == .outdoors {
                 Text("Your workout. No gym required.", bundle: .module)
-                    .font(.title2.bold())
+                    .paywallFont(.title2, weight: .bold)
                     .accessibilityAddTraits(.isHeader)
             } else if story == .reminder {
                 reminder
@@ -521,13 +552,13 @@ private struct WalkStoryCard: View {
                 Spacer(minLength: 0)
             }
             caption
-                .font(.footnote)
+                .paywallFont(.footnote)
         }
         // Pin the column to the card's leading edge. On cards with no
         // full-width illustration it would otherwise shrink to its longest
         // line and sit centred.
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(15)
+        .padding(15 * scale)
     }
 
     private var obstacleReason: LocalizedStringKey? {
@@ -605,7 +636,7 @@ private struct WalkStoryCard: View {
         case .effort:
             Text("Carry your phone or wear your watch and let your steps add up.", bundle: .module)
         case .reminder:
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 4 * scale) {
                 if let clockTime {
                     if reminderScheduled && !isFirst {
                         Text("Reminder set for \(clockTime, format: .dateTime.hour().minute())", bundle: .module)
@@ -669,7 +700,7 @@ private struct WalkStoryCard: View {
     }
 
     private var growth: some View {
-        let grownHeight = min(156, minimumHeight * 0.45)
+        let grownHeight = min(156 * scale, minimumHeight * 0.45)
         let grownIsRevealed = reduceMotion || selected
 
         // Each caption lives in its picture's column, centred under it, so it
@@ -683,8 +714,8 @@ private struct WalkStoryCard: View {
         let youngStage = laterStages.first { $0.id == "ephyra" || $0.id == "juvenile" }
             ?? laterStages.first
 
-        return HStack(alignment: .top, spacing: 8) {
-            VStack(spacing: 4) {
+        return HStack(alignment: .top, spacing: 8 * scale) {
+            VStack(spacing: 4 * scale) {
                 Group {
                     if let species {
                         sprite(species, stage: youngStage)
@@ -699,20 +730,20 @@ private struct WalkStoryCard: View {
 
             if species != nil {
                 Image(systemName: "arrow.right")
-                    .font(.footnote.weight(.semibold))
+                    .paywallFont(.footnote, weight: .semibold)
                     .foregroundStyle(Color(red: 0.61, green: 0.80, blue: 0.85))
                     .frame(height: grownHeight)
                     .accessibilityHidden(true)
             }
 
-            VStack(spacing: 4) {
+            VStack(spacing: 4 * scale) {
                 if let species {
                     sprite(species, stage: species.growthStages.last)
                         .frame(height: grownHeight)
                         .frame(maxWidth: .infinity)
-                        .shadow(color: Color(red: 0.61, green: 0.90, blue: 0.93).opacity(0.24), radius: 10)
+                        .shadow(color: Color(red: 0.61, green: 0.90, blue: 0.93).opacity(0.24), radius: 10 * scale)
                         .scaleEffect(grownIsRevealed ? 1 : 0.78)
-                        .offset(x: grownIsRevealed ? 0 : -8)
+                        .offset(x: grownIsRevealed ? 0 : -8 * scale)
                         .opacity(grownIsRevealed ? 1 : 0.4)
                         .animation(
                             reduceMotion || !selected ? nil : .timingCurve(0.1, 0.5, 0.2, 1, duration: 1.4),
@@ -724,9 +755,9 @@ private struct WalkStoryCard: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .font(.caption.weight(.medium))
+        .paywallFont(.caption, weight: .medium)
         .multilineTextAlignment(.center)
-        .padding(.vertical, 4)
+        .padding(.vertical, 4 * scale)
     }
 
     private func growthReasonLine(_ reasons: Set<WalkStories.RewardReason>) -> Text {
@@ -752,29 +783,29 @@ private struct WalkStoryCard: View {
 
     private var mindCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 7 * scale) {
                 Text("Walking and attention", bundle: .module)
-                    .font(.caption.weight(.semibold))
+                    .paywallFont(.caption, weight: .semibold)
                     .foregroundStyle(mindSecondary)
                 Text("A walk for your mind.", bundle: .module)
-                    .font(.title2.bold())
+                    .paywallFont(.title2, weight: .bold)
                     .accessibilityAddTraits(.isHeader)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 14)
+            .padding(.horizontal, 16 * scale)
+            .padding(.top, 14 * scale)
 
-            Spacer(minLength: 10)
+            Spacer(minLength: 10 * scale)
 
-            HStack(alignment: .bottom, spacing: 8) {
+            HStack(alignment: .bottom, spacing: 8 * scale) {
                 Text("After sitting quietly", bundle: .module)
                     .frame(maxWidth: .infinity)
                 Text("After a 20-min walk", bundle: .module)
                     .frame(maxWidth: .infinity)
             }
-            .font(.caption.weight(.semibold))
+            .paywallFont(.caption, weight: .semibold)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 8)
-            .padding(.bottom, 4)
+            .padding(.horizontal, 8 * scale)
+            .padding(.bottom, 4 * scale)
 
             GeometryReader { proxy in
                 Image(decorative: "walk-story-attention", bundle: .module)
@@ -783,21 +814,21 @@ private struct WalkStoryCard: View {
                     .frame(width: proxy.size.width, height: proxy.size.height)
                     .background(Color(white: 0.44))
             }
-            .frame(height: min(178, minimumHeight * 0.49))
+            .frame(height: min(178 * scale, minimumHeight * 0.49))
             .opacity(reduceMotion || selected ? 1 : 0.9)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: selected)
 
-            HStack(spacing: 4) {
+            HStack(spacing: 4 * scale) {
                 Text("Can a short walk help you focus?", bundle: .module)
-                    .font(.caption)
+                    .paywallFont(.caption)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Button {
                     showsMindInfo = true
                 } label: {
                     Image(systemName: "info.circle")
-                        .font(.body)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .paywallFont(.body)
+                        .frame(minWidth: 44 * scale, minHeight: 44 * scale)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -805,9 +836,9 @@ private struct WalkStoryCard: View {
                 .accessibilityFocused($mindFocus, equals: .infoButton)
             }
             .foregroundStyle(mindSecondary)
-            .padding(.leading, 16)
-            .padding(.trailing, 6)
-            .padding(.vertical, 4)
+            .padding(.leading, 16 * scale)
+            .padding(.trailing, 6 * scale)
+            .padding(.vertical, 4 * scale)
         }
     }
 
@@ -815,7 +846,7 @@ private struct WalkStoryCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .top, spacing: 8) {
                 Text("What the study found", bundle: .module)
-                    .font(.headline)
+                    .paywallFont(.headline)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($mindFocus, equals: .panelTitle)
                     .padding(.top, 10)
@@ -824,7 +855,7 @@ private struct WalkStoryCard: View {
 
                 Button(role: .close, action: closeMindInfo) {
                     Image(systemName: "xmark")
-                        .font(.subheadline.weight(.semibold))
+                        .paywallFont(.subheadline, weight: .semibold)
                         .frame(width: 44, height: 44)
                         .background(.quaternary, in: Circle())
                         .contentShape(Circle())
@@ -850,7 +881,7 @@ private struct WalkStoryCard: View {
                     .foregroundStyle(Color.accentColor)
                     .accessibilityAddTraits(.isLink)
                 }
-                .font(.subheadline)
+                .paywallFont(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -896,10 +927,10 @@ private struct WalkStoryCard: View {
         } icon: {
             Image(systemName: icon)
         }
-        .font(.headline)
+        .paywallFont(.headline)
         .frame(maxWidth: .infinity, minHeight: artHeight * 0.7)
-        .padding(7)
-        .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14))
+        .padding(7 * scale)
+        .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14 * scale))
     }
 
     private static let windowFormatter: DateIntervalFormatter = {
@@ -910,33 +941,33 @@ private struct WalkStoryCard: View {
     }()
 
     private func weatherWindow(_ window: DateInterval, attribution: TankForecast.Attribution) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 3 * scale) {
             Label {
                 Text("Low rain chance", bundle: .module)
             } icon: {
                 Image(systemName: "cloud.sun")
             }
-            .font(.caption.weight(.semibold))
+            .paywallFont(.caption, weight: .semibold)
             Text(Self.windowFormatter.string(from: window.start, to: window.end))
-                .font(.subheadline.bold())
+                .paywallFont(.subheadline, weight: .bold)
             Link(destination: attribution.legalURL) {
                 if let data = attribution.darkMark, let image = UIImage(data: data) {
                     Image(uiImage: image)
                         .renderingMode(.original)
                         .resizable().scaledToFit()
-                        .frame(width: 70, height: 14)
+                        .frame(width: 70 * scale, height: 14 * scale)
                 } else {
                     Text("Apple Weather", bundle: .module)
-                        .font(.caption2)
+                        .paywallFont(.caption2)
                 }
             }
             .tint(.white)
             .accessibilityLabel(Text("Apple Weather attribution", bundle: .module))
-            .padding(.vertical, 3)
+            .padding(.vertical, 3 * scale)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(.black.opacity(0.42), in: RoundedRectangle(cornerRadius: 14))
+        .padding(8 * scale)
+        .background(.black.opacity(0.42), in: RoundedRectangle(cornerRadius: 14 * scale))
     }
 
     @ViewBuilder

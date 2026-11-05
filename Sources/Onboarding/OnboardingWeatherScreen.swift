@@ -32,11 +32,27 @@ struct OnboardingWeatherScreen: View {
     /// title leads with.
     let saidWeather: Bool
     let reduceMotion: Bool
+    /// The screen's height with its safe areas, which the commit page's tank is a third of. The
+    /// picture's tank takes that size on an iPad, where the phone's size left it small in the
+    /// middle of a page with room to spare.
+    let screenHeight: CGFloat
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
 
     /// Not `private`: a private stored property would make the memberwise initializer private
     /// too, out of reach of the shell that builds this screen.
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    @Environment(\.verticalSizeClass) var verticalSizeClass
+    @Environment(\.displayScale) var displayScale
+
+    /// How much larger than a phone's the picture is drawn: on a regular-by-regular screen, as
+    /// large as the commit page's tank, so the two pages draw the companion at one size; on a
+    /// phone, as it always was.
+    private var pictureScale: CGFloat {
+        guard horizontalSizeClass == .regular, verticalSizeClass == .regular else { return 1 }
+        let side = CreatureCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale)
+        return max(1, side / OnboardingWeatherPicture.tankSide)
+    }
 
     var body: some View {
         ViewThatFits(in: .vertical) {
@@ -56,7 +72,12 @@ struct OnboardingWeatherScreen: View {
             // Dropped at accessibility sizes, where the page needs every point for its copy, on
             // the reminders page's rule.
             if !dynamicTypeSize.isAccessibilitySize {
-                OnboardingWeatherPicture(companion: companion, walkTime: walkTime, reduceMotion: reduceMotion)
+                OnboardingWeatherPicture(
+                    companion: companion,
+                    walkTime: walkTime,
+                    reduceMotion: reduceMotion,
+                    scale: pictureScale
+                )
                     .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
                     // A picture of what the title promises, which the title and the line under
                     // it say in words.
@@ -110,28 +131,35 @@ struct OnboardingWeatherPicture: View {
     let companion: Species?
     let walkTime: (hour: Int, minute: Int)?
     let reduceMotion: Bool
+    /// How much larger than a phone's the whole picture is drawn - the sky, its sun, cloud and
+    /// chip, and the tank together, so on an iPad it is the phone's picture at a larger size.
+    var scale: CGFloat = 1
 
-    /// The picture's widest: about the tank the commit page draws, so the page reads as the same
-    /// tank under a sky rather than a new picture.
+    /// The picture's widest on a phone: about the tank the commit page draws, so the page reads
+    /// as the same tank under a sky rather than a new picture.
     static let maxWidth: CGFloat = 260
+    /// How far the tank is inset from the sky's sides on a phone.
+    static let tankInset: CGFloat = 24
+    /// The tank's side on a phone, which `scale` multiplies.
+    static var tankSide: CGFloat { maxWidth - 2 * tankInset }
 
     var body: some View {
         // A gap rather than an overlap: overlapping, the tank's rim cut through the sky's lower
         // edge, and the two read as cards colliding rather than a sky above the water.
-        VStack(spacing: 12) {
+        VStack(spacing: 12 * scale) {
             sky
             if let companion {
                 CreatureCarouselTank(species: companion, reduceMotion: reduceMotion)
                     .aspectRatio(1, contentMode: .fit)
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, Self.tankInset * scale)
             }
         }
-        .frame(maxWidth: Self.maxWidth)
+        .frame(maxWidth: Self.maxWidth * scale)
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
     private var sky: some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 22 * scale, style: .continuous)
         return ZStack {
             shape
                 .fill(LinearGradient(
@@ -142,21 +170,21 @@ struct OnboardingWeatherPicture: View {
 
             HStack(alignment: .center, spacing: 0) {
                 Image(systemName: "sun.max.fill")
-                    .font(.system(size: 40))
+                    .font(.system(size: 40 * scale))
                     .foregroundStyle(.yellow)
-                    .padding(.leading, 18)
+                    .padding(.leading, 18 * scale)
                 Image(systemName: "cloud.fill")
-                    .font(.system(size: 30))
+                    .font(.system(size: 30 * scale))
                     .foregroundStyle(.white)
-                    .offset(x: -10, y: 10)
-                Spacer(minLength: 8)
+                    .offset(x: -10 * scale, y: 10 * scale)
+                Spacer(minLength: 8 * scale)
                 if let walkTime {
                     timeChip(walkTime)
-                        .padding(.trailing, 14)
+                        .padding(.trailing, 14 * scale)
                 }
             }
         }
-        .frame(height: 84)
+        .frame(height: 84 * scale)
         .overlay {
             shape.strokeBorder(Color.white.opacity(0.85), lineWidth: 2)
         }
@@ -164,7 +192,7 @@ struct OnboardingWeatherPicture: View {
 
     /// The walk time on a glass chip: the reader's own, in their own 12- or 24-hour clock.
     private func timeChip(_ time: (hour: Int, minute: Int)) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 6 * scale) {
             Image(systemName: "figure.walk")
             Text(
                 OnboardingWalkTimeClock.date(hour: time.hour, minute: time.minute),
@@ -172,10 +200,12 @@ struct OnboardingWeatherPicture: View {
             )
             .monospacedDigit()
         }
-        .font(.subheadline.weight(.semibold))
+        // On an iPad, the subheadline's size at the default text size, which the picture is
+        // held to, grown with the rest of the picture.
+        .font(scale == 1 ? .subheadline.weight(.semibold) : .system(size: 15 * scale, weight: .semibold))
         .foregroundStyle(.white)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 12 * scale)
+        .padding(.vertical, 8 * scale)
         .glassSurface(in: Capsule(), clear: true)
     }
 }
