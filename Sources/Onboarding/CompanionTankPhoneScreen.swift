@@ -21,6 +21,7 @@ public struct CompanionTankPhoneScreen: View {
     let now: Date
     let weather: CompanionTankWeather
     let progress: CompanionTankProgress?
+    let device: MockupDevice
 
     /// - Parameters:
     ///   - species: The creature in the tank.
@@ -28,6 +29,9 @@ public struct CompanionTankPhoneScreen: View {
     ///   - name: What the tank calls it, or empty for its species' suggested name.
     ///   - now: The moment the screen is dated from: its day count and today's walk.
     ///   - weather: The example sky's time of day, independent of the reader's clock.
+    ///   - progress: A point in the reader's own first tank, or `nil` for page one's example tank.
+    ///   - device: The device whose screen this is, whose layout the tank takes. An iPhone by
+    ///     default: the prices page's photograph is always of one.
     public init(
         species: Species,
         journeyID: Journey.ID?,
@@ -35,7 +39,8 @@ public struct CompanionTankPhoneScreen: View {
         reduceMotion: Bool,
         now: Date,
         weather: CompanionTankWeather = .clearDay,
-        progress: CompanionTankProgress? = nil
+        progress: CompanionTankProgress? = nil,
+        device: MockupDevice = .iPhone
     ) {
         self.species = species
         self.journeyID = journeyID
@@ -44,6 +49,21 @@ public struct CompanionTankPhoneScreen: View {
         self.now = now
         self.weather = weather
         self.progress = progress
+        self.device = device
+    }
+
+    /// Where the steps panel, with today's walk under the bar, sits on `device`'s screen, in
+    /// points of `device.screen`: between the content's margins, its foot the tank's own distance
+    /// above the tab bar. What the paywall's showcase zooms in on.
+    public static func walkPanelFrame(on device: MockupDevice) -> CGRect {
+        let chrome = device.conceptChrome
+        let tank = OnboardingConceptTankScreen.TankChrome.self
+        return CGRect(
+            x: chrome.margin,
+            y: tank.panelTop(in: chrome),
+            width: chrome.contentWidth - 2 * chrome.margin,
+            height: tank.panelHeight
+        )
     }
 
     /// The tank this screen draws, as the widget and the watch would draw it: page one's example
@@ -66,7 +86,9 @@ public struct CompanionTankPhoneScreen: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            let chrome = OnboardingConceptChrome.phone
+            // The tank tab as the app lays it out on `device`: a phone's, an iPad's, or a Duo's
+            // in the posture it is held in.
+            let chrome = device.conceptChrome
             let screen = chrome.screen
             let scale = max(proxy.size.width / screen.width, proxy.size.height / screen.height)
             let sample = OnboardingConceptSample(now: now)

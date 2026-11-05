@@ -1086,22 +1086,42 @@ struct MockGlass<S: InsettableShape>: View {
     }
 }
 
-/// The Home Screen at rest with Pixfin's medium widget across its top two rows, drawn from
-/// `widget`: the paywall's showcase puts it inside a `PhoneMockup`. Laid out at
-/// `PhoneMockupGeometry.screen`. Still, since nothing on a resting Home Screen moves.
+/// The Home Screen at rest with Pixfin's widget placed at its top, drawn from `widget` on
+/// `device`'s own Home Screen: the phone's medium widget across its top two rows, the iPad's
+/// extra-large one, and the Duo's medium one in the posture it is held in. The paywall's showcase
+/// puts it inside a `DeviceMockup` of the same device. Laid out at `device.screen`. Still, since
+/// nothing on a resting Home Screen moves.
 public struct HomeScreenWidgetPicture: View {
 
-    /// Where the widget sits on the screen, in points of `PhoneMockupGeometry.screen`: what a
-    /// caller zooms in on.
-    public static var widgetFrame: CGRect { HomeScreenMockup.Metrics.placedWidgetFrame }
+    /// Where the widget sits on `device`'s screen, in points of `device.screen`: what a caller
+    /// zooms in on.
+    public static func widgetFrame(on device: MockupDevice) -> CGRect {
+        switch device {
+        case .iPhone:          HomeScreenMockup.Metrics.placedWidgetFrame
+        case .iPad:            PadHomeScreenMockup.Metrics.placedWidgetFrame
+        case .iPhoneDuoFolded: DuoHomeScreenMockup.Metrics.layout(.folded).placedWidgetFrame
+        case .iPhoneDuoOpen:   DuoHomeScreenMockup.Metrics.layout(.open).placedWidgetFrame
+        }
+    }
 
+    private let device: MockupDevice
     private let widget: TankWidgetEntry
 
-    public init(widget: TankWidgetEntry) {
+    public init(device: MockupDevice, widget: TankWidgetEntry) {
+        self.device = device
         self.widget = widget
     }
 
     public var body: some View {
-        HomeScreenMockup(moment: .widgetResting, jiggles: false, widget: widget)
+        switch device {
+        case .iPhone:
+            HomeScreenMockup(moment: .widgetResting, jiggles: false, widget: widget)
+        case .iPad:
+            PadHomeScreenMockup(moment: .widgetAdded, jiggles: false, widget: widget, atRest: true)
+        case .iPhoneDuoFolded:
+            DuoHomeScreenMockup(posture: .folded, moment: .widgetAdded, jiggles: false, widget: widget, atRest: true)
+        case .iPhoneDuoOpen:
+            DuoHomeScreenMockup(posture: .open, moment: .widgetAdded, jiggles: false, widget: widget, atRest: true)
+        }
     }
 }

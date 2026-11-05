@@ -5,10 +5,12 @@ import ComposableArchitecture
 import CreatureCarousel
 import Foundation
 import Models
+import Onboarding
 import Progression
 import Sharing
 import SharedUI
 import Testing
+import WidgetGuideUI
 
 @testable import Paywall
 
@@ -2327,6 +2329,17 @@ extension PaywallFeatureTests {
 
         state.productInfos[.yearly] = yearly.withTrialAvailable(false)
         #expect(!state.showcaseOffersTrial)
+    }
+
+    /// The showcase zooms into the steps panel and the widget on whichever device it draws, so
+    /// both have to be on that device's screen and of a size worth filling the stage with.
+    @Test("the showcase's zoom targets are on every device's screen", arguments: MockupDevice.allCases)
+    func showcaseZoomTargetsAreOnScreen(device: MockupDevice) {
+        let screen = CGRect(origin: .zero, size: device.screen)
+        for target in [CompanionTankPhoneScreen.walkPanelFrame(on: device), HomeScreenWidgetPicture.widgetFrame(on: device)] {
+            #expect(screen.contains(target), "\(device) \(target)")
+            #expect(target.width > 100 && target.height > 50, "\(device) \(target)")
+        }
     }
 
     /// The loop shows the widget before the watch, unless the reader put the companion on their

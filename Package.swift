@@ -749,6 +749,10 @@ let package = Package(
                 "Progression",
                 // A choice hands back the carousel's water for its creature.
                 "CreatureCarousel",
+                // The showcase's zoom targets: the tank's steps panel and the Home
+                // Screen's widget, on every device it draws.
+                "Onboarding",
+                "WidgetGuideUI",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

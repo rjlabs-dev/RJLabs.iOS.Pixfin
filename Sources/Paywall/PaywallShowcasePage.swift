@@ -45,11 +45,20 @@ struct PaywallShowcasePage: View {
     var initialBeat: PaywallShowcaseBeat = .arrive
     /// Whether the loop moves on by itself. Off in the snapshot suites.
     var animates: Bool = true
+    /// The device drawn, pinned by the snapshot suites; `nil` draws the reader's own.
+    var pinnedDevice: MockupDevice? = nil
 
     @SharedReader(.onboardingProfile) private var profile: OnboardingProfile
     @Dependency(\.date.now) private var now
     @Environment(\.scenePhase) private var scenePhase
     @State private var beat: PaywallShowcaseBeat?
+    /// The posture an iPhone Duo's hinge reports, which the drawn device follows as it folds.
+    @State private var duoPosture: DuoPosture?
+
+    /// The device drawn: the reader's own, an iPhone Duo folded or open as they hold it.
+    private var device: MockupDevice {
+        pinnedDevice ?? MockupDevice.current(duoPosture: duoPosture)
+    }
 
     private var currentBeat: PaywallShowcaseBeat { beat ?? initialBeat }
 
@@ -78,8 +87,11 @@ struct PaywallShowcasePage: View {
                     goal: dailyGoal,
                     reduceMotion: reduceMotion,
                     now: now,
+                    device: device,
                     size: stage.size
                 )
+                // A fold or an unfold redraws the device rather than morphing one into the other.
+                .id(device)
             }
             .clipped()
             .accessibilityElement(children: .ignore)
@@ -90,6 +102,7 @@ struct PaywallShowcasePage: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(AccessibilityID.Paywall.showcase)
+        .onHingePostureChange { duoPosture = $0 }
         .task(id: TaskKey(active: scenePhase == .active, animates: animates)) {
             guard animates, scenePhase == .active else { return }
             await runLoop()
@@ -305,14 +318,14 @@ struct PaywallShowcaseStage: View {
     let goal: Int
     let reduceMotion: Bool
     let now: Date
+    /// The reader's device, whose drawing, tank layout and Home Screen the stage shows.
+    let device: MockupDevice
     let size: CGSize
 
-    /// Where on the phone's screen each zoom centres, in points of `PhoneMockupGeometry.screen`:
-    /// the steps panel with today's ring, and the widget.
-    private static let goalFocus = CGPoint(x: PhoneMockupGeometry.screen.width / 2, y: 768)
-    private static var widgetFocus: CGPoint {
-        CGPoint(x: HomeScreenWidgetPicture.widgetFrame.midX, y: HomeScreenWidgetPicture.widgetFrame.midY)
-    }
+    /// What each zoom fills the stage with, in points of `device.screen`: the steps panel with
+    /// today's ring, and the widget.
+    private var goalFocus: CGRect { CompanionTankPhoneScreen.walkPanelFrame(on: device) }
+    private var widgetFocus: CGRect { HomeScreenWidgetPicture.widgetFrame(on: device) }
 
     var body: some View {
         if let species {
@@ -328,7 +341,7 @@ struct PaywallShowcaseStage: View {
             let shot = camera(phoneWidth: width)
             ZStack {
                 phone(species: species, progress: progress, snapshot: snapshot)
-                    .frame(width: width, height: width / Self.phoneAspect)
+                    .frame(width: width, height: width / aspect)
                     .scaleEffect(shot.phoneScale)
                     .offset(shot.phoneOffset)
                     .opacity(shot.phoneOpacity)
@@ -351,7 +364,7 @@ struct PaywallShowcaseStage: View {
 
     @ViewBuilder
     private func phone(species: Species, progress: CompanionTankProgress, snapshot: WatchTankSnapshot) -> some View {
-        PhoneMockup {
+        DeviceMockup(device) {
             ZStack {
                 CompanionTankPhoneScreen(
                     species: species,
@@ -359,26 +372,31 @@ struct PaywallShowcaseStage: View {
                     name: name,
                     reduceMotion: reduceMotion,
                     now: now,
-                    progress: progress
+                    progress: progress,
+                    device: device
                 )
                 .opacity(beat.showsHomeScreen ? 0 : 1)
 
                 if beat.showsHomeScreen {
-                    HomeScreenWidgetPicture(widget: TankWidgetEntry(date: now, snapshot: snapshot))
+                    HomeScreenWidgetPicture(device: device, widget: TankWidgetEntry(date: now, snapshot: snapshot))
                         .transition(.opacity)
                 }
             }
-            .frame(width: PhoneMockupGeometry.screen.width, height: PhoneMockupGeometry.screen.height)
+            .frame(width: device.screen.width, height: device.screen.height)
         }
     }
 
     // MARK: The camera
 
-    private static let phoneAspect = PhoneMockupGeometry.size.width / PhoneMockupGeometry.size.height
+    /// The drawing's width over its height: a phone's tall one, an iPad's, a folded Duo's, or an
+    /// open Duo's nearly square one.
+    private var aspect: CGFloat { device.size.width / device.size.height }
 
-    /// The phone, as large as the stage holds it whole, with a little room round it.
+    /// The device, as large as the stage holds it whole, with a little room round it, and never
+    /// past its full size, where it would be drawn soft. A phone takes most of the stage's width;
+    /// the wider drawings are held by its height.
     private var phoneWidth: CGFloat {
-        min(size.width * 0.74, (size.height - 24) * Self.phoneAspect, PhoneMockupGeometry.size.width)
+        min(size.width * 0.74, (size.height - 24) * aspect, device.size.width)
     }
 
     private var watchWidth: CGFloat {
@@ -399,7 +417,7 @@ struct PaywallShowcaseStage: View {
     /// scales; the watch and the reminder fade in where they stand.
     private func camera(phoneWidth: CGFloat) -> Camera {
         var camera = Camera()
-        let phoneHeight = phoneWidth / Self.phoneAspect
+        let phoneHeight = phoneWidth / aspect
         let offstageX = size.width / 2 + phoneWidth
         camera.watchOffsetX = reduceMotion ? 0 : offstageX
         camera.reminderOffsetY = reduceMotion ? -size.height * 0.28 : -size.height / 2 - 120
@@ -410,9 +428,9 @@ struct PaywallShowcaseStage: View {
         case .arrive, .walk, .daysLater, .widget, .grownUp:
             break
         case .zoomGoal:
-            zoom(&camera, on: Self.goalFocus, phoneWidth: phoneWidth, toWidth: size.width * 1.05)
+            zoom(&camera, on: goalFocus, phoneWidth: phoneWidth, toWidth: size.width * 1.05)
         case .zoomWidget:
-            zoom(&camera, on: Self.widgetFocus, phoneWidth: phoneWidth, toWidth: size.width * 0.98)
+            zoom(&camera, on: widgetFocus, phoneWidth: phoneWidth, toWidth: size.width * 0.96)
         case .watch:
             if reduceMotion {
                 camera.phoneOpacity = 0
@@ -432,19 +450,19 @@ struct PaywallShowcaseStage: View {
         return camera
     }
 
-    /// Cal AI's push-in: scales the phone so the screen's width from `focus` reaches `toWidth`
-    /// on the stage, and moves it so `focus` lands in the stage's middle.
-    private func zoom(_ camera: inout Camera, on focus: CGPoint, phoneWidth: CGFloat, toWidth: CGFloat) {
-        let unit = phoneWidth / PhoneMockupGeometry.size.width
-        let inset = CGPoint(
-            x: (PhoneMockupGeometry.size.width - PhoneMockupGeometry.screen.width) / 2,
-            y: (PhoneMockupGeometry.size.height - PhoneMockupGeometry.screen.height) / 2
-        )
-        let scale = max(1, toWidth / (PhoneMockupGeometry.screen.width * unit))
-        // The focus point measured from the phone's centre, in stage points before the zoom.
+    /// Cal AI's push-in: scales the device so `focus` - a rectangle on its screen - spans
+    /// `toWidth` of the stage, as far as the stage's height allows, and moves it so the
+    /// rectangle's middle lands in the stage's middle.
+    private func zoom(_ camera: inout Camera, on focus: CGRect, phoneWidth: CGFloat, toWidth: CGFloat) {
+        let unit = phoneWidth / device.size.width
+        let origin = device.screenOrigin
+        let byWidth = toWidth / (focus.width * unit)
+        let byHeight = (size.height * 0.9) / (focus.height * unit)
+        let scale = max(1, min(byWidth, byHeight))
+        // The focus's middle measured from the drawing's centre, in stage points before the zoom.
         let fromCentre = CGSize(
-            width: (inset.x + focus.x - PhoneMockupGeometry.size.width / 2) * unit,
-            height: (inset.y + focus.y - PhoneMockupGeometry.size.height / 2) * unit
+            width: (origin.x + focus.midX - device.size.width / 2) * unit,
+            height: (origin.y + focus.midY - device.size.height / 2) * unit
         )
         camera.phoneScale = scale
         camera.phoneOffset = CGSize(width: -fromCentre.width * scale, height: -fromCentre.height * scale)

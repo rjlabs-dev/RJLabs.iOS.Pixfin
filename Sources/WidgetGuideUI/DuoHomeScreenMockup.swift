@@ -63,12 +63,17 @@ struct DuoHomeScreenMockup: View {
     /// has read it, when a plain card stands where the widget goes.
     var widget: TankWidgetEntry? = nil
 
+    /// Whether the Home Screen is out of jiggle mode, with the widget already placed: no badges,
+    /// no buttons, no finger, and the status cluster back. For `.widgetAdded` only: the paywall's
+    /// showcase.
+    var atRest = false
+
     private var layout: Metrics.Layout {
         Metrics.layout(posture)
     }
 
     var body: some View {
-        let animates = jiggles && moment.showsJiggle
+        let animates = jiggles && moment.showsJiggle && !atRest
         ZStack(alignment: .topLeading) {
             scenery
 
@@ -77,6 +82,8 @@ struct DuoHomeScreenMockup: View {
             }
 
             switch moment {
+            case .widgetAdded where atRest:
+                DuoStatusBarMockup(posture: posture)
             case .holding, .widgetAdded:
                 circleButton(symbol: "checkmark")
                     .position(layout.checkmarkCentre)
@@ -96,8 +103,10 @@ struct DuoHomeScreenMockup: View {
                 widgetSizesSheet
             }
 
-            TouchMark()
-                .position(Metrics.touchPoint(moment, posture))
+            if !atRest {
+                TouchMark()
+                    .position(Metrics.touchPoint(moment, posture))
+            }
         }
         .frame(width: layout.screen.width, height: layout.screen.height)
     }
@@ -138,7 +147,7 @@ struct DuoHomeScreenMockup: View {
         ZStack(alignment: .topLeading) {
             if let centre = layout.dockIconCentre {
                 // The iPhone's icon, drawn at the Duo's smaller size with its badge.
-                HomeScreenIcon(icon: Metrics.dockIcon, badged: true)
+                HomeScreenIcon(icon: Metrics.dockIcon, badged: !atRest)
                     .scaleEffect(Metrics.iconSize / HomeScreenMockup.Metrics.iconSize)
                     .rotationEffect(jiggle(0, at: time))
                     .position(centre)
@@ -160,13 +169,19 @@ struct DuoHomeScreenMockup: View {
             .frame(width: layout.placedWidgetFrame.width, height: layout.placedWidgetFrame.height)
             .clipShape(shape)
             .overlay { shape.strokeBorder(.white.opacity(0.22), lineWidth: 1) }
-            .overlay { ResizeHandle(cornerRadius: radius) }
+            .overlay {
+                if !atRest {
+                    ResizeHandle(cornerRadius: radius)
+                }
+            }
             .overlay(alignment: .topLeading) {
-                MinusBadge()
-                    .offset(
-                        x: layout.placedWidgetBadgeCentre.x - HomeScreenMockup.Metrics.badgeDiameter / 2,
-                        y: layout.placedWidgetBadgeCentre.y - HomeScreenMockup.Metrics.badgeDiameter / 2
-                    )
+                if !atRest {
+                    MinusBadge()
+                        .offset(
+                            x: layout.placedWidgetBadgeCentre.x - HomeScreenMockup.Metrics.badgeDiameter / 2,
+                            y: layout.placedWidgetBadgeCentre.y - HomeScreenMockup.Metrics.badgeDiameter / 2
+                        )
+                }
             }
     }
 

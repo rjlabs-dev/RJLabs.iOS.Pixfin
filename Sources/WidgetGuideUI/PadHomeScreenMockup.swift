@@ -78,8 +78,13 @@ struct PadHomeScreenMockup: View {
     /// has read it, when a plain card stands where the widget goes.
     var widget: TankWidgetEntry? = nil
 
+    /// Whether the Home Screen is out of jiggle mode, with the widget already placed: no badges,
+    /// no buttons, no finger, and the status bar back. For `.widgetAdded` only: the paywall's
+    /// showcase.
+    var atRest = false
+
     var body: some View {
-        let animates = jiggles && moment.showsJiggle
+        let animates = jiggles && moment.showsJiggle && !atRest
         ZStack(alignment: .topLeading) {
             scenery
 
@@ -88,6 +93,8 @@ struct PadHomeScreenMockup: View {
             }
 
             switch moment {
+            case .widgetAdded where atRest:
+                PadStatusBarMockup(date: .now)
             case .holding, .widgetAdded:
                 topButton(symbol: "paintbrush.fill")
                     .position(Metrics.leadingTopButtonCentre)
@@ -111,8 +118,10 @@ struct PadHomeScreenMockup: View {
                 }
             }
 
-            TouchMark()
-                .position(moment.touchPoint)
+            if !atRest {
+                TouchMark()
+                    .position(moment.touchPoint)
+            }
         }
         .frame(width: Metrics.screen.width, height: Metrics.screen.height)
     }
@@ -149,12 +158,12 @@ struct PadHomeScreenMockup: View {
     private func icons(turnedAt time: TimeInterval?) -> some View {
         ZStack(alignment: .topLeading) {
             ForEach(Array(moment.grid.enumerated()), id: \.offset) { index, placed in
-                HomeScreenIcon(icon: placed.icon, badged: true)
+                HomeScreenIcon(icon: placed.icon, badged: !atRest)
                     .rotationEffect(jiggle(index, at: time))
                     .position(Metrics.iconCentre(placed))
             }
             ForEach(Array(Metrics.dockIcons.enumerated()), id: \.offset) { index, icon in
-                HomeScreenIcon(icon: icon, badged: true)
+                HomeScreenIcon(icon: icon, badged: !atRest)
                     .rotationEffect(jiggle(moment.grid.count + index, at: time))
                     .position(x: Metrics.dockIconCentreXs[index], y: Metrics.dock.midY)
             }
@@ -180,13 +189,19 @@ struct PadHomeScreenMockup: View {
             .frame(width: Metrics.placedWidgetFrame.width, height: Metrics.placedWidgetFrame.height)
             .clipShape(shape)
             .overlay { shape.strokeBorder(.white.opacity(0.22), lineWidth: 1) }
-            .overlay { ResizeHandle(cornerRadius: HomeScreenMockup.Metrics.widgetCornerRadius) }
+            .overlay {
+                if !atRest {
+                    ResizeHandle(cornerRadius: HomeScreenMockup.Metrics.widgetCornerRadius)
+                }
+            }
             .overlay(alignment: .topLeading) {
-                MinusBadge()
-                    .offset(
-                        x: Metrics.placedWidgetBadgeCentre.x - HomeScreenMockup.Metrics.badgeDiameter / 2,
-                        y: Metrics.placedWidgetBadgeCentre.y - HomeScreenMockup.Metrics.badgeDiameter / 2
-                    )
+                if !atRest {
+                    MinusBadge()
+                        .offset(
+                            x: Metrics.placedWidgetBadgeCentre.x - HomeScreenMockup.Metrics.badgeDiameter / 2,
+                            y: Metrics.placedWidgetBadgeCentre.y - HomeScreenMockup.Metrics.badgeDiameter / 2
+                        )
+                }
             }
     }
 
