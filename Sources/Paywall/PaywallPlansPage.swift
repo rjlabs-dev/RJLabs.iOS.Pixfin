@@ -322,8 +322,11 @@ struct PaywallPlansPage: View {
 
     // MARK: The purchase button
 
-    /// **Brainrot's "Continue"**, whichever plan is picked, as the pages before it say: the plan
-    /// cards above say what the tap costs, and Apple's sheet confirms it and the free week. The companion rides it as a picture (`ChosenCreatureLabel`). It does not pulse.
+    /// **"Start my free trial" while the tap charges nothing today** - the yearly plan with its
+    /// free week still to start, the same answer that draws "No payments due now" above it - and
+    /// **"Continue"** for any other plan or state, since a trial the tap cannot start must never be
+    /// promised. The plan cards say what the tap costs, and Apple's sheet confirms it. The
+    /// companion rides it as a picture (`ChosenCreatureLabel`). It does not pulse.
     ///
     /// **It grows with the page on an iPad**, its words, its height and the creature with them
     /// (`paywallButtonLabel`), so it keeps the weight it has beside the cards on a phone. The walk
@@ -334,7 +337,7 @@ struct PaywallPlansPage: View {
         } label: {
             ChosenCreatureLabel(
                 species: store.chosenSpecies,
-                title: Text("Paywall.Guided.Continue", bundle: .module),
+                title: Text(isPaymentDueNow ? "Paywall.Guided.Continue" : "Paywall.Plans.StartTrial", bundle: .module),
                 reduceMotion: reduceMotion,
                 scale: pageScale
             )

@@ -1062,7 +1062,7 @@
       }
     },
     "Paywall.Guided.Continue" : {
-      "comment" : "Continue: the guided flow's button on every page. On the carousel and the walk page it moves the reader on and buys nothing; on the prices page it is the purchase button, opening Apple's sheet for the picked plan, whose card above states the price while the timeline says what happens when. Keep it to one line.",
+      "comment" : "Continue: the guided flow's button on every page. On the carousel and the walk page it moves the reader on and buys nothing; on the prices page it is the purchase button whenever the tap charges today (Monthly, or no free week left), opening Apple's sheet for the picked plan, whose card above states the price. Keep it to one line.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -3397,6 +3397,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回復購買"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.StartTrial" : {
+      "comment" : "Start my free trial: the prices page's purchase button while the picked plan is the yearly one and its free week can still be started, so the tap charges nothing today. Any other plan or state keeps Continue. Keep it to one line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostenlose Testphase starten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start my free trial"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start my free trial"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start my free trial"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start my free trial"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start my free trial"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar mi prueba gratis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer mon essai gratuit"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer mon essai gratuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia la prova gratuita"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルを開始"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar meu teste grátis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始免费试用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始免費試用"
           }
         }
       }
