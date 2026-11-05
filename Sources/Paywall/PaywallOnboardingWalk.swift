@@ -523,6 +523,10 @@ private struct WalkStoryCard: View {
             caption
                 .font(.footnote)
         }
+        // Pin the column to the card's leading edge. On cards with no
+        // full-width illustration it would otherwise shrink to its longest
+        // line and sit centred.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(15)
     }
 
