@@ -133,7 +133,7 @@ public enum SegmentedBarGeometry {
 /// the travel between them visible.
 ///
 /// No animation of its own - segment fills update with the underlying state,
-/// snap-style. Travel is the caller's: both surfaces that fill a bar hand it
+/// snap-style. Travel is the caller's: surfaces that fill a bar hand it
 /// through `AnimatedStepsBarView`, which interpolates the count so the number
 /// and the fill arrive together.
 struct SegmentedBarView: View {
@@ -182,6 +182,9 @@ struct SegmentedBarView: View {
             }
         }
         .frame(height: 14)
+        // AnimatedStepsBarView already interpolates the shared count. Animating the derived
+        // widths again lets existing segments travel while newly inserted fills appear full.
+        .transaction { $0.animation = nil }
     }
 
     private func segment(fill: Double) -> some View {
@@ -216,8 +219,8 @@ struct SegmentedBarView: View {
 /// SwiftUI hand this view every value in between and the count is read off that, so the
 /// two arrive together.
 ///
-/// **Both surfaces that draw a filling bar use it**, which is the point of it living
-/// here: onboarding's meet page, whose fill follows the reader's finger, and the tank,
+/// **Surfaces that draw a filling bar use it**: onboarding's meet page, whose fill follows the
+/// reader's finger, the paywall's showcase as it advances the example tank, and the tank itself,
 /// where a step delivery is what moves it. A step delivery is a lump - a few hundred steps, or a
 /// few thousand after a walk - and drawn straight it lands as a cut, with the creature's
 /// stage-up firing against a bar that had not visibly got there yet. Travelling instead

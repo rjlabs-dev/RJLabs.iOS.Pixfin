@@ -340,8 +340,10 @@ struct OnboardingConceptTankScreen: View {
     /// bottom of the water, which is dark on every journey, as the tank's panel is.
     private var panel: some View {
         VStack(spacing: 14) {
-            StepsBarView(
-                stepDelta: steps,
+            // Interpolate one count across the whole bar so newly reached segments wait for
+            // the fill to get there, including jumps across several stages in the showcase.
+            AnimatedStepsBarView(
+                steps: Double(steps),
                 stepBudget: budget,
                 segmentsPerBar: tank?.growthSegmentsPerBar ?? 1,
                 backdropIsBright: backdropIsBright
