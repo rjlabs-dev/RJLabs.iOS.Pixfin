@@ -539,19 +539,18 @@ struct SettingsFeatureTests {
         #expect(await recorder.commands == [.track(.init(id: .settingsHealthGuideSettingsTapped))])
     }
 
-    @Test("notificationsRowTapped opens system Settings URL; tracks with granted state")
-    func notificationsRowTappedOpensSystemSettings() async {
+    @Test(arguments: [NotificationAuthorization.authorized, .denied])
+    func notificationsRowOpensSystemSettingsOnceAsked(authorization: NotificationAuthorization) async {
         let recorder = RecordingAnalyticsProvider()
         let captured = LockIsolated<[URL]>([])
+        let notifications = SettingsNotificationsStub()
+        notifications.status.setValue(authorization)
         var initial = SettingsFeature.State()
-        initial.notificationsAuthorized = true
+        initial.notificationsAuthorized = authorization == .authorized
         let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.locationService = DeniedLocationService()
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.notificationsService = UnimplementedNotificationsService()
+            $0.notificationsService = notifications
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             $0.openURL = OpenURLEffect { url in
                 captured.withValue { $0.append(url) }
@@ -559,16 +558,83 @@ struct SettingsFeatureTests {
             }
         }
 
-        await store.send(.notificationsRowTapped)
+        await store.send(.notificationsRowTapped) { $0.isCheckingNotificationAuthorization = true }
+        await store.receive(\.notificationsRowAuthorizationResolved) {
+            $0.isCheckingNotificationAuthorization = false
+        }
 
         await store.finish()
         #expect(captured.value == [URL(string: SettingsFeature.systemSettingsURLString)!])
-        let recorded = await recorder.commands
-        #expect(recorded == [
+        #expect(notifications.promptCount.value == 0)
+        #expect(await recorder.commands == [
             .track(.init(
                 id: .settingsNotificationsTapped,
-                properties: [.granted: .bool(true)]
+                properties: [.granted: .bool(authorization == .authorized)]
             )),
+        ])
+    }
+
+    /// iOS Settings has no Notifications row for an app that has never asked, so sending
+    /// somebody there would leave them nothing to turn on.
+    @Test(arguments: [true, false])
+    func notificationsRowPromptsWhenNeverAsked(granted: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let captured = LockIsolated<[URL]>([])
+        let notifications = SettingsNotificationsStub()
+        notifications.promptAnswer.setValue(granted)
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.notificationsService = notifications
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in
+                captured.withValue { $0.append(url) }
+                return true
+            }
+        }
+
+        await store.send(.notificationsRowTapped) { $0.isCheckingNotificationAuthorization = true }
+        await store.receive(\.notificationsRowAuthorizationResolved)
+        await store.receive(\.notificationsPromptAnswered) {
+            $0.isCheckingNotificationAuthorization = false
+            $0.notificationsAuthorized = granted
+        }
+
+        await store.finish()
+        #expect(notifications.promptCount.value == 1)
+        #expect(captured.value.isEmpty)
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsNotificationsTapped, properties: [.granted: .bool(false)])),
+            .track(.init(id: .settingsNotificationsResolved, properties: [.granted: .bool(granted)])),
+        ])
+    }
+
+    @Test("Notifications row, never asked: a prompt that cannot be shown still opens iOS Settings")
+    func notificationsRowPromptUnavailableOpensSettings() async {
+        let recorder = RecordingAnalyticsProvider()
+        let captured = LockIsolated<[URL]>([])
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.notificationsService = SettingsNotificationsStub()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in
+                captured.withValue { $0.append(url) }
+                return true
+            }
+        }
+
+        await store.send(.notificationsRowTapped) { $0.isCheckingNotificationAuthorization = true }
+        await store.receive(\.notificationsRowAuthorizationResolved)
+        await store.receive(\.notificationsPromptAnswered) {
+            $0.isCheckingNotificationAuthorization = false
+        }
+
+        await store.finish()
+        #expect(captured.value == [URL(string: SettingsFeature.systemSettingsURLString)!])
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsNotificationsTapped, properties: [.granted: .bool(false)])),
+            .track(.init(id: .settingsNotificationsResolved, properties: [.granted: .bool(false)])),
         ])
     }
 
@@ -1584,17 +1650,101 @@ extension SettingsFeatureTests {
     func locationRowOpensSettingsAndTracks(allowed: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         let opened = LockIsolated<[URL]>([])
+        let location = SettingsLocationStub()
+        location.status.setValue(allowed ? .allowed : .denied)
         var state = SettingsFeature.State(); state.locationAllowed = allowed
         let store = TestStore(initialState: state) { SettingsFeature() } withDependencies: {
-            $0.locationService = UnimplementedLocationService()
+            $0.locationService = location
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             $0.openURL = OpenURLEffect { url in opened.withValue { $0.append(url) }; return true }
         }
-        await store.send(.locationRowTapped)
+        await store.send(.locationRowTapped) { $0.isCheckingWeatherAuthorization = true }
+        await store.receive(\.locationRowAuthorizationResolved) { $0.isCheckingWeatherAuthorization = false }
         await store.finish()
+        #expect(location.promptCount.value == 0)
         #expect(opened.value.map(\.absoluteString) == [SettingsFeature.systemSettingsURLString])
         #expect(await recorder.commands == [.track(.init(id: .settingsLocationTapped, properties: [.granted: .bool(allowed)]))])
     }
+
+    @Test("Location row, never asked: the prompt's grant turns weather on and has the tank fetch")
+    func locationRowPromptsAndGrants() async {
+        let recorder = RecordingAnalyticsProvider()
+        let opened = LockIsolated<[URL]>([])
+        let location = SettingsLocationStub()
+        location.status.setValue(.notDetermined)
+        location.promptAnswer.setValue(.allowed)
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: Shared(value: false))) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in opened.withValue { $0.append(url) }; return true }
+        }
+
+        await store.send(.locationRowTapped) { $0.isCheckingWeatherAuthorization = true }
+        await store.receive(\.locationRowAuthorizationResolved)
+        await store.receive(\.weatherLocationPromptAnswered) {
+            $0.isCheckingWeatherAuthorization = false
+            $0.locationAllowed = true
+            $0.$weatherEnabled.withLock { $0 = true }
+        }
+        await store.receive(\.delegate.weatherTurnedOn)
+
+        await store.finish()
+        #expect(location.promptCount.value == 1)
+        #expect(opened.value.isEmpty)
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsLocationTapped, properties: [.granted: .bool(false)])),
+            .track(.init(id: .settingsWeatherLocationResolved, properties: [.granted: .bool(true)])),
+            .track(.init(id: .settingsWeatherToggled, properties: [.enabled: .bool(true)])),
+        ])
+    }
+
+    @Test("Location row, never asked: declining the prompt opens nothing and raises no alert")
+    func locationRowPromptDeclined() async {
+        let recorder = RecordingAnalyticsProvider()
+        let opened = LockIsolated<[URL]>([])
+        let location = SettingsLocationStub()
+        location.status.setValue(.notDetermined)
+        location.promptAnswer.setValue(.denied)
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: Shared(value: false))) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in opened.withValue { $0.append(url) }; return true }
+        }
+
+        await store.send(.locationRowTapped) { $0.isCheckingWeatherAuthorization = true }
+        await store.receive(\.locationRowAuthorizationResolved)
+        await store.receive(\.weatherLocationPromptAnswered) { $0.isCheckingWeatherAuthorization = false }
+
+        await store.finish()
+        #expect(opened.value.isEmpty)
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsLocationTapped, properties: [.granted: .bool(false)])),
+            .track(.init(id: .settingsWeatherLocationResolved, properties: [.granted: .bool(false)])),
+        ])
+    }
+}
+
+private struct SettingsNotificationsStub: NotificationsService {
+    let status = LockIsolated<NotificationAuthorization>(.notDetermined)
+    /// What the prompt answers; `nil` means it could not be shown.
+    let promptAnswer = LockIsolated<Bool?>(nil)
+    let promptCount = LockIsolated(0)
+    func authorizationStatus() async -> NotificationAuthorization { status.value }
+    func isAuthorized() async -> Bool { status.value == .authorized }
+    func requestAuthorization() async throws -> Bool {
+        if status.value != .notDetermined {
+            Issue.record("Settings must prompt for notifications only when it has never been asked")
+        }
+        promptCount.withValue { $0 += 1 }
+        guard let answer = promptAnswer.value else { throw StubError.boom }
+        return answer
+    }
+    func scheduleReminders(_ requests: [WalkReminderRequest]) async throws {}
+    func cancelAllReminders() async {}
 }
 
 private struct SettingsLocationStub: LocationService {

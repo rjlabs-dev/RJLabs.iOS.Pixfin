@@ -57,6 +57,7 @@ public struct SettingsFeature {
         /// `.weatherEnabled` key, which gates its `showsSky` and stops it reading location.
         @Shared var weatherEnabled: Bool
         var isCheckingWeatherAuthorization = false
+        var isCheckingNotificationAuthorization = false
         @Presents var weatherLocationAlert: AlertState<Action.WeatherLocationAlert>?
         /// The app-wide Light/Dark override. `.system` (the default) follows the
         /// device Appearance; `.light` / `.dark` force a scheme. Shared through
@@ -180,6 +181,7 @@ public struct SettingsFeature {
         /// see `Delegate.onboardingReplayClosed`. Untracked - nothing new is on screen.
         case refreshStatus
         case locationRowTapped
+        case locationRowAuthorizationResolved(LocationAuthorization)
         case statusResolved(stepsAccess: StepsReadAccess, notifications: Bool, location: LocationAuthorization = .denied)
         /// The hard gate shut while this tab was the one on screen. Sent by the parent, which
         /// brings the Tank tab forward because the paywall's cover goes up only over that tab.
@@ -198,6 +200,9 @@ public struct SettingsFeature {
         /// `refreshStatus` on the return re-reads the Apple Health row.
         case healthAccessGuideGoToSettingsTapped
         case notificationsRowTapped
+        case notificationsRowAuthorizationResolved(NotificationAuthorization)
+        /// The system prompt's answer, or `nil` when it could not be shown at all.
+        case notificationsPromptAnswered(Bool?)
 
         /// The screen behind a sheet is showing again, so it announces itself.
         ///
@@ -334,6 +339,13 @@ public struct SettingsFeature {
         }
     }
 
+    private func openSystemSettings() -> Effect<Action> {
+        .run { [openURL] _ in
+            guard let url = URL(string: Self.systemSettingsURLString) else { return }
+            _ = await openURL(url)
+        }
+    }
+
     private static func onboardingReplayClosed() -> Effect<Action> {
         .concatenate(
             .send(.screenReappeared),
@@ -361,12 +373,30 @@ public struct SettingsFeature {
                     await send(.statusResolved(stepsAccess: steps, notifications: notifications, location: location))
                 }
 
-            case .locationRowTapped, .weatherLocationAlert(.presented(.openSettings)):
-                state.weatherLocationAlert = nil
-                return .run { [openURL] _ in
-                    guard let url = URL(string: Self.systemSettingsURLString) else { return }
-                    _ = await openURL(url)
+            case .locationRowTapped:
+                guard !state.isCheckingWeatherAuthorization else { return .none }
+                state.isCheckingWeatherAuthorization = true
+                return .run { [locationService] send in
+                    await send(.locationRowAuthorizationResolved(await locationService.authorizationStatus()))
                 }
+
+            case let .locationRowAuthorizationResolved(authorization):
+                guard state.isCheckingWeatherAuthorization else { return .none }
+                // Never asked, iOS lists no Location row for the app, so the prompt is the way in.
+                // Its answer lands where the weather switch's does: location is only ever for
+                // weather, and the switch was only off for want of it, so a grant turns it on.
+                if authorization == .notDetermined {
+                    return .run { [locationService] send in
+                        let answer = try? await locationService.requestWhenInUseAuthorization()
+                        await send(.weatherLocationPromptAnswered(answer))
+                    }
+                }
+                state.isCheckingWeatherAuthorization = false
+                return openSystemSettings()
+
+            case .weatherLocationAlert(.presented(.openSettings)):
+                state.weatherLocationAlert = nil
+                return openSystemSettings()
 
             case let .statusResolved(stepsAccess, notifications, location):
                 state.locationAllowed = location == .allowed
@@ -409,10 +439,31 @@ public struct SettingsFeature {
                 }
 
             case .notificationsRowTapped:
-                return .run { [openURL] _ in
-                    guard let url = URL(string: Self.systemSettingsURLString) else { return }
-                    _ = await openURL(url)
+                guard !state.isCheckingNotificationAuthorization else { return .none }
+                state.isCheckingNotificationAuthorization = true
+                return .run { [notificationsService] send in
+                    await send(.notificationsRowAuthorizationResolved(await notificationsService.authorizationStatus()))
                 }
+
+            case let .notificationsRowAuthorizationResolved(authorization):
+                guard state.isCheckingNotificationAuthorization else { return .none }
+                // Never asked, Pixfin's page in iOS Settings has no Notifications row to turn on,
+                // so the prompt is the way in. Once asked, iOS will not show it again.
+                if authorization == .notDetermined {
+                    return .run { [notificationsService] send in
+                        let granted = try? await notificationsService.requestAuthorization()
+                        await send(.notificationsPromptAnswered(granted))
+                    }
+                }
+                state.isCheckingNotificationAuthorization = false
+                return openSystemSettings()
+
+            case let .notificationsPromptAnswered(granted):
+                guard state.isCheckingNotificationAuthorization else { return .none }
+                state.isCheckingNotificationAuthorization = false
+                state.notificationsAuthorized = granted == true
+                // A prompt that could not be shown still owes the tap somewhere to go.
+                return granted == nil ? openSystemSettings() : .none
 
             case .languageRowTapped:
                 // Language lives in the system per-app pane, not in-app. iOS
@@ -570,6 +621,7 @@ public struct SettingsFeature {
                 state.healthAccessGuidePresented = false
                 state.weatherLocationAlert = nil
                 state.isCheckingWeatherAuthorization = false
+                state.isCheckingNotificationAuthorization = false
                 return closesReplay ? .send(.delegate(.onboardingReplayClosed)) : .none
 
             case .screenReappeared, .tabReappeared:
@@ -668,12 +720,21 @@ public struct SettingsFeature {
                 return [.track(.init(id: .settingsHealthGuideSettingsTapped))]
 
             case .locationRowTapped:
+                guard !state.isCheckingWeatherAuthorization else { return [] }
                 return [.track(.init(id: .settingsLocationTapped, properties: [.granted: .bool(state.locationAllowed)]))]
 
             case .notificationsRowTapped:
+                guard !state.isCheckingNotificationAuthorization else { return [] }
                 return [.track(.init(
                     id: .settingsNotificationsTapped,
                     properties: [.granted: .bool(state.notificationsAuthorized)]
+                ))]
+
+            case let .notificationsPromptAnswered(granted):
+                guard state.isCheckingNotificationAuthorization else { return [] }
+                return [.track(.init(
+                    id: .settingsNotificationsResolved,
+                    properties: [.granted: .bool(granted == true)]
                 ))]
 
 

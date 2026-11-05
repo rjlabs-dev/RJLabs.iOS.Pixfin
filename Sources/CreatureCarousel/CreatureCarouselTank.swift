@@ -22,8 +22,7 @@ import TankBackground
 /// companion's journey from its choice onward - where nothing else would mark where the tank ends.
 ///
 /// **A page can put its own creature in it** (`init(species:reduceMotion:fill:inhabitant:)`):
-/// the carousel draws the still adult, and the paywall's walk page draws the adult itself
-/// floating. (The tour's commit page drew its companion in one through 3.1.3, and draws it with
+/// the carousel draws the still adult. (The tour's commit page drew its companion in one through 3.1.3, and draws it with
 /// no tank now.) The water, the corners and the rim stay the tank's, so the pages cannot
 /// drift apart.
 ///
@@ -32,9 +31,8 @@ import TankBackground
 /// off at the fill's level under a surface that waves, and the rest of the tank is clear glass
 /// over whatever is behind it, inside the same rim. Full, it is the tank every other page draws.
 ///
-/// **And a page can draw it smaller than the tank it pictures** (`waterSide`): the paywall's
-/// walk page carries the companion's tank on its card, well under half the size the carousel
-/// draws it. The water is then that tank's, seen smaller: its particles
+/// **And a page can draw it smaller than the tank it pictures** (`waterSide`), well under half
+/// the size the carousel draws it. The water is then that tank's, seen smaller: its particles
 /// shrink and slow with the tank (`TankBackgroundView`'s `particleScale`). At their own size the
 /// standard prices a tank that small at less than one particle, since the density is a share of
 /// the area and the particles keep their size, so its water stood empty. And a few are always
@@ -61,7 +59,7 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
     /// across the whole tank; `nil` for the carousel's own.
     let inhabitant: Inhabitant?
     /// The side of the tank whose water this one draws, seen at this one's size, or `nil` for
-    /// the tank's own side, as every page but the walk page draws it.
+    /// the tank's own side.
     let waterSide: CGFloat?
 
     /// A tank whose creature the page draws itself. `inhabitant` is laid over the tank's

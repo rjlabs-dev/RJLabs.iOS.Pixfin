@@ -10,7 +10,7 @@ import SwiftUI
 import Widgets
 import WidgetGuideUI
 
-/// The guided flow's "Try Pixfin for free" page, between the personalised walk page and the
+/// The guided flow's "Try Pixfin for free" page, between the walk page and the
 /// prices: Brainrot's and Cal AI's "try it" page, a looping picture of the app with the
 /// reader's own companion in it, over "No payment due now" and "Try for $0.00", which leads on
 /// to the prices and buys nothing.
@@ -77,13 +77,13 @@ struct PaywallShowcasePage: View {
 
     var body: some View {
         // On an iPad the title and the bar are drawn larger, at the scale the plan page before
-        // this one is drawn at (`PaywallOnboardingWalk.scaleReferenceRoom`), so the button keeps
+        // this one is drawn at (`PaywallWalkPage.scaleReferenceRoom`), so the button keeps
         // the width and the size it had there. The stage takes what is left.
         GeometryReader { screen in
             let scale = PaywallPageScale.scale(
                 width: screen.size.width,
                 room: screen.size.height - max(0, statusBarBottom),
-                referenceRoom: PaywallOnboardingWalk.scaleReferenceRoom,
+                referenceRoom: PaywallWalkPage.scaleReferenceRoom,
                 textGrowth: bodySize / 17
             )
             content(scale: scale)

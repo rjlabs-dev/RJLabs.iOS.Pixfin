@@ -208,14 +208,6 @@ let package = Package(
                 // The first page's carousel, and the chosen creature's disc on the
                 // flow's buttons. A leaf like `Progression`, presenting nothing.
                 "CreatureCarousel",
-                // The trial offer's companion swims in its tank through
-                // `CreatureShowcaseView`, the tank's own swim and reactions, as the
-                // tour's meet page draws it, and the walk page's floats in the tank
-                // on its card. Nothing it links depends back on the paywall, and it
-                // links no art catalog. It brings `CreatureDetail` and `Encyclopedia`
-                // along, as it does for the tour, so neither of those two may ever
-                // link the paywall: that would be a cycle.
-                "CreatureSimulation",
                 // The prices page's photographed phone shows the reader's companion on
                 // the Tank tab as onboarding page one draws its betta
                 // (`CompanionTankPhoneScreen`), the tank's chrome to its measurements.

@@ -11,7 +11,7 @@ import SwiftUI
 /// purchase button on the page's floor, clear of the home indicator, with what the tap costs
 /// under it and Terms, Privacy and Restore under that (`PaywallSmallPrint`). The photograph's
 /// right side carries a walking-motivation caption, and the back arrow in the navigation bar
-/// returns to the walk page (`State.previousGuidedStep`).
+/// returns to the showcase (`State.previousGuidedStep`).
 ///
 /// **It fits on the screen without scrolling, down to an iPhone SE**, because the photograph is
 /// the part that gives way (`PaywallPlansLayout`): the headline and the plans hang under it, the
@@ -77,9 +77,8 @@ struct PaywallPlansPage: View {
         /// off the screen's edge: an iPhone SE's.
         static let bottomPadding: CGFloat = 16
         /// The room under the status bar the page wants at its phone size, on an iPad's width.
-        /// Against it the page's scale is the walk page's on an upright iPad, where the width
-        /// decides both, and within a few hundredths of it on one on its side, so the words do
-        /// not jump in size from one page to the next.
+        /// Against it the page's scale is close to the walk page's on an upright iPad, so the
+        /// words do not jump in size from one page to the next.
         static let scaleReferenceHeight: CGFloat = 800
     }
 

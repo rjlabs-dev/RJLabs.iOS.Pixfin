@@ -262,11 +262,12 @@ public struct PaywallFeature {
         case specialOffer = "special_offer"
     }
 
-    /// The pages of the guided flow, in order: the carousel, the walk page, then the prices.
+    /// The pages of the guided flow, in order: the carousel, the walk page, the showcase, then
+    /// the prices.
     /// Raw values are the analytics `step` property. A presentation shows the ones in
     /// `State.guidedSteps`, which draws the carousel on the new-tank gate alone. The walk page
     /// is on every guided presentation: the first page, and the second on the new-tank gate,
-    /// after the carousel. The prices are always last, with a way back to the walk page.
+    /// after the carousel. The prices are always last, with a way back to the showcase.
     ///
     /// **`value` stays the carousel's, and the walk page has a name of its own.** The walk
     /// page is the value pitch Brainrot opens its paywall on, so `value` would have been the
@@ -280,9 +281,9 @@ public struct PaywallFeature {
     /// Brainrot's shape, and the reminder's promise was one stop of the prices page's timeline
     /// until the park photograph took its place. Rows recorded before keep the old values.
     ///
-    /// **`showcase` follows the personalised walk page alone** (`State.showsPersonalizedWalk`):
-    /// Brainrot's and Cal AI's "Try for free" page, the reader's own companion growing in its
-    /// tank, on the home-screen widget and on the wrist, before the prices.
+    /// **`showcase` follows the walk page on every guided presentation**: Brainrot's and Cal AI's
+    /// "Try for free" page, the reader's own companion growing in its tank, on the home-screen
+    /// widget and on the wrist, before the prices.
     public enum GuidedStep: String, Hashable, CaseIterable, Sendable {
         case value
         case walk
@@ -383,7 +384,7 @@ public struct PaywallFeature {
         /// (`PaywallWeek`). The walk page draws it beside the plan it sets.
         var week: PaywallWeek?
         /// Whether Health has answered the week's read, with a week or without one. The walk
-        /// page draws its comparison as a placeholder until it has, so its first frame is never
+        /// page draws a spinner in place of its plan until it has, so its first frame is never
         /// a plan the reader's week is a moment from replacing.
         var hasReadWeek = false
         /// The plan the week sets and what it would mean for the next companion: `week`'s, when
@@ -456,27 +457,6 @@ public struct PaywallFeature {
         /// tap made on it is pushed there, where it can be seen, and never also on the stack
         /// underneath, where it would be found waiting once the offer closed.
         var offerLegalDocument: LegalDocument?
-        /// How many species the bundled catalog holds, interpolated into the
-        /// premium tier's feature list.
-        ///
-        /// The count used to be typed into the copy, which meant every content
-        /// drop silently invalidated it: the string still said 28 two species
-        /// after the reef gained a mantis shrimp and a shark. Reading it from
-        /// the catalog is the only version that cannot go stale. Resolved at
-        /// init rather than on `.onLoad` so the card never renders a zero
-        /// first.
-        ///
-        /// It comes from a static default rather than `@Dependency`, because
-        /// the catalog's size is a build-time fact and reading it through the
-        /// dependency system made it everyone's problem: `State.init` runs
-        /// wherever the sheet is presented from, so Stats, Settings, Tank and
-        /// Gallery all had to carry a species repository just to construct a
-        /// paywall they never inspect. Several of them build the state outside
-        /// any `withDependencies` context, where no override can reach it, and
-        /// the two suites that pass `UnimplementedSpeciesRepository` to assert
-        /// they never touch species would have had to stop asserting it.
-        let speciesCount: Int
-
         /// The creature the walk page draws for the reader's companion: the one chosen - on the
         /// tour's companion page or on the new-tank gate's carousel - or page one's betta when
         /// nobody has been (`PaywallFeature.standInSpeciesID`). `nil` only for a catalog that
@@ -546,29 +526,16 @@ public struct PaywallFeature {
         }
 
         /// The flow's pages for this presentation, in order: the carousel on the new-tank
-        /// gate, the walk page, then the prices. The standard sheet, which opens straight on
-        /// the prices, has them alone.
+        /// gate, the walk page, the showcase, then the prices. The standard sheet, which opens
+        /// straight on the prices, has them alone.
         public var guidedSteps: [GuidedStep] {
             guard presentation == .guided else { return [.plans] }
             return GuidedStep.allCases.filter { page in
                 switch page {
                 case .value:    showsCarousel
-                case .walk:     true
-                case .showcase: showsPersonalizedWalk
-                case .plans:    true
+                case .walk, .showcase, .plans: true
                 }
             }
-        }
-
-        /// Whether the walk page is the personalised one the tour's answers draw
-        /// (`PaywallOnboardingWalk`), which the showcase page follows: the tour's own paywall,
-        /// and a launch gate that opens on the tour's companion. Every other walk page compares
-        /// the reader's week with their plan and leads straight to the prices.
-        var showsPersonalizedWalk: Bool {
-            presentation == .guided && (
-                entryPoint == .onboardingCompleted ||
-                    (entryPoint == .launchGate && chosenSpecies != nil)
-            )
         }
 
         /// What "Try for $0.00" says the free week costs: nothing, in the yearly product's own
@@ -608,16 +575,6 @@ public struct PaywallFeature {
             return guidedSteps[guidedSteps.index(before: index)]
         }
 
-        /// What the walk page draws: the reader's week beside their plan, or the plan from
-        /// the tour's answers when Health had no week (`PaywallWalkComparison`).
-        var walkComparison: PaywallWalkComparison {
-            PaywallWalkComparison(week: week, starterGoal: starterGoal)
-        }
-
-        /// `speciesCount` is defaulted rather than fixed so a test can still
-        /// pin it to a known number and prove the walk page's collection row is not
-        /// carrying a literal.
-        ///
         /// **The companion the tour chose is read here**, for the one presentation
         /// the tour opens (`PaywallFeature.tourCompanion`), so every way the gate
         /// seats a paywall gets it without any presenter having to know about it.
@@ -625,14 +582,12 @@ public struct PaywallFeature {
         /// for the walk page of a reader Health has no week for.
         public init(
             entryPoint: PaywallEntryPoint,
-            presentation: Presentation = .standard,
-            speciesCount: Int = BundledSpeciesRepository.catalogCount
+            presentation: Presentation = .standard
         ) {
             self.init(
                 entryPoint: entryPoint,
                 presentation: presentation,
                 companion: PaywallFeature.tourCompanion(entryPoint: entryPoint, presentation: presentation),
-                speciesCount: speciesCount,
                 starterGoal: PaywallFeature.starterGoal()
             )
         }
@@ -652,10 +607,8 @@ public struct PaywallFeature {
             entryPoint: PaywallEntryPoint,
             presentation: Presentation,
             companion: TourCompanion?,
-            speciesCount: Int = BundledSpeciesRepository.catalogCount,
             starterGoal: Int = DailyWalkGoal.starterSteps(for: nil)
         ) {
-            self.speciesCount = speciesCount
             self.entryPoint = entryPoint
             self.presentation = presentation
             self.showsCarousel = presentation == .guided && entryPoint == .newTankGate
@@ -1927,38 +1880,6 @@ public struct PaywallView: View {
     }
 }
 
-/// The bundled-catalog showcase the walk page's collection row draws from. Fixed content,
-/// not user data, so one instance for the file.
-///
-/// The prices page's benefit rows drew from it too, until the prices became Brainrot's two
-/// cards under a wall of every creature, which the park photograph has since replaced.
-enum PaywallShowcase {
-
-    /// One bundled-catalog instance for resolving the collection row's fixed
-    /// showcase creatures (not dynamic user data).
-    static let speciesRepo = BundledSpeciesRepository()
-
-    /// The creatures the walk page's collection row draws in its 2×2, from four biomes and four
-    /// animal classes, so the tile reads as a collection rather than four of one thing. One more
-    /// than the tile holds, so a reader whose companion is one of them still sees four others.
-    static let collectionCandidates: [Species] = [
-        "clownfish",
-        "jellyfish",
-        "poison-frog",
-        "japanese-pond-turtle",
-        "goldfish",
-    ].compactMap { speciesRepo.species(id: $0) }
-
-    /// The collection row's four, leaving out the reader's own companion: the row's point is the
-    /// creatures still to raise, and the companion is already on the page twice.
-    static func collectionSprites(excluding speciesID: Species.ID?) -> [PaywallSpriteSpec] {
-        collectionCandidates
-            .filter { $0.id != speciesID }
-            .prefix(4)
-            .map { PaywallSpriteSpec(species: $0) }
-    }
-}
-
 /// The pages of the sheet: on the guided flow, sell the creature on the new-tank gate, show the
 /// reader's walk against their plan, then show the prices - Brainrot's two pages, with the
 /// carousel ahead of them on that one gate (`State.guidedSteps`). The standard sheet draws the
@@ -2105,7 +2026,6 @@ struct PaywallGuidedContent: View {
                 store: store,
                 focusedStep: $focusedStep,
                 reduceMotion: reduceMotion,
-                screenHeight: screenHeight,
                 statusBarBottom: statusBarBottom,
                 homeIndicatorOverlap: homeIndicatorOverlap
             )
@@ -2425,226 +2345,6 @@ struct PaywallBackdrop: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-}
-
-/// What a walk page row's tile draws.
-enum PaywallTileContent {
-    /// A grid of creature hero sprites: the collection row's 2×2, which is the cap.
-    case creatures([PaywallSpriteSpec], columns: Int)
-    /// Somebody walking over a steps bar partway full, for a growing row with no creature to
-    /// draw.
-    case walking
-    /// A creature's first stage and its last, for the walk page's growing row.
-    case growth(Species)
-    /// A small widget with a creature on it and a watch beside it, on the water
-    /// of `theme`, for the widget-and-watch row. `nil` falls back to the
-    /// widget's water alone.
-    case glance(PaywallSpriteSpec?, theme: SpeciesTheme)
-}
-
-/// One cell of a `PaywallCreatureGrid`: a species, in its own colouring.
-struct PaywallSpriteSpec: Identifiable {
-    let species: Species
-
-    var id: String { species.id }
-}
-
-/// One of the walk page's rows: a preview tile, its name, and a sentence.
-///
-/// Its art is capped at a 2×2 because 48pt of drawable area puts a 3×3 at eleven
-/// points a cell. Its title is a `Text` rather than a key, because the rows name the
-/// reader's companion. The prices page drew its benefit list with it until the prices
-/// became Brainrot's two cards; the name stayed.
-///
-/// Every size is the walk page's scale times its own (`paywallPageScale`), its type
-/// included: larger on an iPad, the tile's side with them, which the page hands in.
-struct PaywallBenefitRow: View {
-
-    let content: PaywallTileContent
-    let title: Text
-    let detail: Text
-    /// The tile's side, the tile's own padding included.
-    var tileSide: CGFloat = 60
-
-    @Environment(\.paywallPageScale) private var pageScale
-
-    var body: some View {
-        HStack(spacing: 12 * pageScale) {
-            tile
-
-            VStack(alignment: .leading, spacing: 2 * pageScale) {
-                title
-                    .foregroundStyle(.primary)
-                    .paywallFont(.subheadline, weight: .semibold)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                detail
-                    .foregroundStyle(.secondary)
-                    .paywallFont(.footnote)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(12 * pageScale)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface(in: RoundedRectangle(cornerRadius: 16 * pageScale, style: .continuous))
-        // Title and sentence read as one phrase, and the art is decorative - the
-        // words carry every word of the meaning.
-        .accessibilityElement(children: .combine)
-    }
-
-    private var tile: some View {
-        tileContent
-            .padding(6 * pageScale)
-            .frame(width: tileSide, height: tileSide)
-            .background {
-                RoundedRectangle(cornerRadius: 12 * pageScale, style: .continuous)
-                    .fill(.tertiary)
-            }
-            .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private var tileContent: some View {
-        switch content {
-        case let .creatures(sprites, columns):
-            PaywallCreatureGrid(sprites: sprites, columns: columns)
-        case .walking:
-            PaywallWalkingTile()
-        case let .growth(species):
-            PaywallGrowthTile(species: species)
-        case let .glance(sprite, theme):
-            PaywallGlanceTile(sprite: sprite, theme: theme)
-        }
-    }
-}
-
-/// A grid of creature hero sprites - the "show, don't tell" preview of the
-/// collection on the walk page's last row. Falls back to a species' SF Symbol
-/// when its hero imageset hasn't shipped.
-private struct PaywallCreatureGrid: View {
-
-    let sprites: [PaywallSpriteSpec]
-    let columns: Int
-
-    @Environment(\.paywallPageScale) private var pageScale
-
-    var body: some View {
-        let gutter = 4 * pageScale
-        let cols = Array(repeating: GridItem(.flexible(), spacing: gutter), count: columns)
-        let rows = max(1, (sprites.count + columns - 1) / columns)
-        LazyVGrid(columns: cols, spacing: gutter) {
-            ForEach(sprites) { spec in
-                sprite(for: spec)
-                    .aspectRatio(1, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
-            }
-        }
-        // Cells are square, so the grid's HEIGHT is driven by the width it is
-        // given - and a `maxHeight: .infinity` proposal does not bound a child
-        // whose intrinsic size is aspect-driven. That cost a real defect once: in
-        // the preview grid this art used to live in, a wider column grew a 2×2
-        // from 116pt to 145pt, overflowed the tile's fixed height and pushed its
-        // caption out through the bottom edge. Declaring the grid's own aspect
-        // makes it *fit* the proposed box instead, whichever of width or height
-        // binds. It is not load-bearing in today's square 48pt benefit tile, and
-        // is kept because the next container to hold this view will not be square
-        // either.
-        //
-        // The ratio ignores the 4pt gutters, which is exact only while the grid
-        // is square - every shipped one is (1×1), and the error is
-        // sub-pixel for anything close to it.
-        .aspectRatio(CGFloat(columns) / CGFloat(rows), contentMode: .fit)
-    }
-
-    @ViewBuilder
-    private func sprite(for spec: PaywallSpriteSpec) -> some View {
-        if let art = spec.species.image(.hero) {
-            art.resizable().scaledToFit()
-        } else {
-            Image(systemName: spec.species.symbolPlaceholder)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(.secondary)
-                .padding(4)
-        }
-    }
-}
-
-/// The walking row's tile: a walking figure over a steps bar partway full - the
-/// tank's own bar, which is the one thing walking fills. Decorative, not the
-/// reader's data; their own numbers are on the walk page's card.
-private struct PaywallWalkingTile: View {
-
-    @Environment(\.paywallPageScale) private var pageScale
-
-    var body: some View {
-        VStack(spacing: 5 * pageScale) {
-            Image(systemName: "figure.walk")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(.tint)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.accentColor.opacity(0.25))
-                    Capsule()
-                        .fill(Color.accentColor)
-                        .frame(width: geo.size.width * 0.65)
-                }
-            }
-            .frame(height: 6 * pageScale)
-        }
-        .padding(.horizontal, 3 * pageScale)
-    }
-}
-
-/// The widget-and-watch row's tile: a widget - a creature on the theme water the
-/// real widget draws - with a watch beside it. Drawn rather than rendered from the
-/// widget's own view, which lives in a target this leaf does not link, and at 48pt
-/// a picture of a widget is all the tile can hold anyway.
-///
-/// **The water is the creature's biome's**: the companion's own, so the tile is the widget
-/// that reader would really place.
-private struct PaywallGlanceTile: View {
-
-    let sprite: PaywallSpriteSpec?
-    let theme: SpeciesTheme
-
-    @Environment(\.paywallPageScale) private var pageScale
-
-    var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            // The widget, inset from the corner the watch sits in so the two read as
-            // two things rather than one.
-            ThemeBackdrop(theme)
-                .clipShape(RoundedRectangle(cornerRadius: 9 * pageScale, style: .continuous))
-                .overlay { creature.padding(5 * pageScale) }
-                .padding(.trailing, 9 * pageScale)
-                .padding(.bottom, 9 * pageScale)
-
-            Image(systemName: "applewatch")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 15 * pageScale, height: 15 * pageScale)
-                .foregroundStyle(.primary)
-                .padding(3 * pageScale)
-                .background(Circle().fill(.background))
-        }
-    }
-
-    @ViewBuilder
-    private var creature: some View {
-        if let sprite, let art = sprite.species.image(.hero) {
-            art.resizable().scaledToFit()
-        } else if let sprite {
-            Image(systemName: sprite.species.symbolPlaceholder)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(.white)
-        }
     }
 }
 

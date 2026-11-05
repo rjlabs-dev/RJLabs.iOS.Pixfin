@@ -389,36 +389,31 @@ struct PaywallFeatureSnapshotTests {
         /// the Continue button. The row is at rest under the suite's Reduce Motion, so the
         /// jellyfish's tank is the one in view.
         case valueChosen
-        /// The paywall the tour opens, on its first page: Pip the jellyfish in its tank over
-        /// the card, the reader's week of 4,300 steps a day beside the plan's 8,000 in about
-        /// six weeks, "Walk with Pip and reach 8,000 steps a day", and the three rows - Pip
-        /// growing up in about 8 days, on the widget and the watch, and four others to collect.
+        /// The paywall the tour opens, on its first page: "Your plan with Pip", the plan rising
+        /// from the reader's week of 4,300 steps a day to 8,000, and the first story card.
         case walk
-        /// A reader who already walks 11,100 a day: "Your plan" holds at 11,600 "Every day",
-        /// and the headline asks them to stay above 8,000 rather than reach it.
+        /// A reader who already walks 11,100 a day: the plan says to maintain the routine.
         case walkPastTarget
-        /// A reader Health gave no week for: "Your start", day one at the 5,000 the tour's
-        /// answers set, its bars drawn as outlines, and the growing row with no number in it.
+        /// A reader Health gave no week for: the plan starts at the 5,000 the tour's answers set.
         case walkNoWeek
-        /// The first frame, before Health has answered: the card as a placeholder.
+        /// The first frame, before Health has answered: a spinner in place of the plan.
         case walkReading
-        /// The tallest the page gets: a name at the 32-character cap in the headline and in two
-        /// of the rows, over the viperfish.
+        /// The tallest the page gets: a name at the 32-character cap in the heading, over the
+        /// viperfish.
         case walkLongName
-        /// A new-tank gate's reader one page on from the carousel, where they chose the
-        /// octopus: its tank on the card, and every line without a name, since nobody has
-        /// named it yet.
+        /// A new-tank gate's reader one page on from the carousel, where they chose the octopus,
+        /// which the tour never named: the heading uses its suggested name.
         case walkGate
         /// The paywall the tour opens once its companion page has chosen, for an account
-        /// that has used its trial: the prices straight after the walk page, and the tour's
+        /// that has used its trial: the prices, and the tour's
         /// creature on the purchase button. With no free week to offer, nothing on the page
         /// changes but Apple's sheet.
         case tourPlans
-        /// "Try Pixfin for free", one page on from the tour's walk page: the jellyfish Pip's
+        /// "Try Pixfin for free", one page on from the walk page: the jellyfish Pip's
         /// tank on its first day in a phone, over "No payment due now" and "Try for $0.00". The
         /// loop's first beat, which is what the page shows before it moves.
         case showcase
-        /// The prices the tour's reader reaches from the walk page: the park photograph with the
+        /// The prices the tour's reader reaches from the showcase: the park photograph with the
         /// tour's jellyfish on its phone, and "Unlock Pixfin to reach your step goal" and the two
         /// plans hanging under it with the badge on the yearly one. At the device's own size, which is the point: on the 12 mini
         /// the axis models, the whole page fits with no scrolling.

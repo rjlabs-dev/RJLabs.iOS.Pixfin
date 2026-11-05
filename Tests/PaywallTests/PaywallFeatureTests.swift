@@ -1596,35 +1596,6 @@ struct PaywallFeatureTests {
             )),
         ])
     }
-
-    // MARK: - Species count
-
-    // The premium tier's feature list used to type its species count into the
-    // copy, and said 28 for two species after the reef gained a mantis shrimp
-    // and a shark. It reads the catalog now, for the walk page's collection row.
-    // Passing an explicit count is what proves that: a hardcoded number would
-    // ignore the argument and stay at the real catalog's size.
-    @Test("the walk page's species count comes from the catalog, not a literal")
-    func speciesCountReadsTheCatalog() {
-        let initial = PaywallFeature.State(entryPoint: .launchGate, speciesCount: 3)
-        let store = TestStore(initialState: initial) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-        }
-        #expect(store.state.speciesCount == 3)
-    }
-
-    @Test("the shipped catalog's size is what the paywall would render")
-    func speciesCountMatchesTheBundledCatalog() {
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-        }
-        #expect(store.state.speciesCount == BundledSpeciesRepository().allSpecies().count)
-        #expect(store.state.speciesCount > 0)
-    }
 }
 
 // MARK: - Stub services
@@ -1690,6 +1661,7 @@ extension PaywallFeatureTests {
         }
 
         await store.send(.nextTapped) { $0.step = .walk }
+        await store.send(.nextTapped) { $0.step = .showcase }
         await store.send(.nextTapped) { $0.step = .plans }
         await store.send(.nextTapped)
 
@@ -1698,28 +1670,29 @@ extension PaywallFeatureTests {
         #expect(recorded == [])
     }
 
-    /// Brainrot's shape: a page before the price, then the price. The carousel leads only on
-    /// the new-tank gate, the walk page is on every guided flow, and the prices end it - the
-    /// standard sheet's only page.
-    @Test("the flow is the walk page and the prices, after the carousel on the new-tank gate, whatever the trial")
+    /// The carousel leads only on the new-tank gate, the walk page and the showcase are on every
+    /// guided flow, and the prices end it - the standard sheet's only page.
+    @Test("the flow is the walk page, the showcase and the prices, after the carousel on the new-tank gate, whatever the trial")
     func guidedStepsAreTheWalkPageAndThePrices() {
         var state = PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
         // Nothing fetched yet.
-        #expect(state.guidedSteps == [.value, .walk, .plans])
+        #expect(state.guidedSteps == [.value, .walk, .showcase, .plans])
 
         state.productInfos = SubscriptionProductInfo.mocksByPlan
-        #expect(state.guidedSteps == [.value, .walk, .plans])
+        #expect(state.guidedSteps == [.value, .walk, .showcase, .plans])
         #expect(state.nextGuidedStep == .walk, "the carousel's Continue leads to the walk page")
         state.step = .walk
-        #expect(state.nextGuidedStep == .plans, "the walk page leads to the prices")
+        #expect(state.nextGuidedStep == .showcase, "the walk page leads to the showcase")
+        state.step = .showcase
+        #expect(state.nextGuidedStep == .plans, "the showcase leads to the prices")
         state.step = .plans
         #expect(state.nextGuidedStep == nil, "the prices are the last page")
 
         state.step = .value
         state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
-        #expect(state.guidedSteps == [.value, .walk, .plans])
+        #expect(state.guidedSteps == [.value, .walk, .showcase, .plans])
 
-        #expect(PaywallFeature.State(entryPoint: .launchGate, presentation: .guided).guidedSteps == [.walk, .plans])
+        #expect(PaywallFeature.State(entryPoint: .launchGate, presentation: .guided).guidedSteps == [.walk, .showcase, .plans])
         #expect(PaywallFeature.State(entryPoint: .launchGate).guidedSteps == [.plans])
     }
 
@@ -1865,13 +1838,13 @@ extension PaywallFeatureTests {
         #expect(await recorder.commands == [arrival("value", "back"), arrival("walk", "forward")])
     }
 
-    /// The prices go back to the walk page, and the arrival says it came from ahead.
-    @Test("the prices go back to the walk page")
-    func pricesGoBackToTheWalkPage() async {
+    /// The prices go back to the showcase, and the arrival says it came from ahead.
+    @Test("the prices go back to the showcase")
+    func pricesGoBackToTheShowcase() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = Self.guided(entryPoint: .launchGate)
         initial.step = .plans
-        #expect(initial.previousGuidedStep == .walk)
+        #expect(initial.previousGuidedStep == .showcase)
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
@@ -1882,14 +1855,14 @@ extension PaywallFeatureTests {
 
         await store.send(.backTapped) {
             $0.moveDirection = .back
-            $0.step = .walk
+            $0.step = .showcase
         }
-        await store.send(.stepAppeared(.walk))
+        await store.send(.stepAppeared(.showcase))
 
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .paywallStepViewed, properties: [
-                .step:         .string("walk"),
+                .step:         .string("showcase"),
                 .direction:    .string("back"),
                 .entryPoint:   .string("launch_gate"),
                 .presentation: .string("guided"),
@@ -1911,8 +1884,10 @@ extension PaywallFeatureTests {
         #expect(newTank.previousGuidedStep == nil)
         newTank.step = .walk
         #expect(newTank.previousGuidedStep == .value)
-        newTank.step = .plans
+        newTank.step = .showcase
         #expect(newTank.previousGuidedStep == .walk)
+        newTank.step = .plans
+        #expect(newTank.previousGuidedStep == .showcase)
 
         let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
         var tour = PaywallFeature.State(
@@ -2375,11 +2350,10 @@ extension PaywallFeatureTests {
     /// The paywall follows the tour whatever the tour chose: one that chose nobody opens on
     /// the walk page with page one's betta in its tank, and the reader chooses on the theme
     /// step after buying.
-    /// The personalised walk page leads to the showcase, "Try Pixfin for free", whose button
-    /// leads on to the prices and buys nothing; the back arrow on the prices returns to it. Every
-    /// other walk page leads straight to the prices.
-    @Test("the tour's walk page leads to the showcase, and the showcase's button to the prices")
-    func showcaseFollowsThePersonalizedWalk() async {
+    /// The walk page leads to the showcase, "Try Pixfin for free", whose button leads on to the
+    /// prices and buys nothing; the back arrow on the prices returns to it.
+    @Test("the walk page leads to the showcase, and the showcase's button to the prices")
+    func showcaseFollowsTheWalkPage() async {
         let recorder = RecordingAnalyticsProvider()
         let initial = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
         let store = TestStore(initialState: initial) {
@@ -2408,8 +2382,8 @@ extension PaywallFeatureTests {
             ])),
         ])
 
-        #expect(!PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided).guidedSteps.contains(.showcase))
-        #expect(!PaywallFeature.State(entryPoint: .launchGate, presentation: .guided).guidedSteps.contains(.showcase))
+        #expect(PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided).guidedSteps.contains(.showcase))
+        #expect(PaywallFeature.State(entryPoint: .launchGate, presentation: .guided).guidedSteps.contains(.showcase))
         #expect(!PaywallFeature.State(entryPoint: .onboardingCompleted).guidedSteps.contains(.showcase))
     }
 
@@ -2481,7 +2455,7 @@ extension PaywallFeatureTests {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         $lifetimeTanksStarted.withLock { $0 = 1 }
         let afterATank = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
-        #expect(afterATank.guidedSteps == [.walk, .plans])
+        #expect(afterATank.guidedSteps == [.walk, .showcase, .plans])
         #expect(afterATank.chosenSpecies == nil)
         #expect(afterATank.chosenName == nil)
     }
@@ -2494,7 +2468,7 @@ extension PaywallFeatureTests {
         Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: "Pip")
 
         let newTank = PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
-        #expect(newTank.guidedSteps == [.value, .walk, .plans])
+        #expect(newTank.guidedSteps == [.value, .walk, .showcase, .plans])
         #expect(newTank.step == .value)
         #expect(newTank.chosenSpecies == nil)
         #expect(newTank.chosenName == nil)
@@ -3300,13 +3274,12 @@ extension PaywallFeatureTests {
         await store.finish()
         #expect(store.state.stepPace == nil)
         // The suite clears the tour's answers, so the start is the goal of a reader never asked.
-        #expect(store.state.walkComparison.start == .planned(goal: 5_000))
+        #expect(store.state.starterGoal == 5_000)
     }
 
     // The arithmetic behind the week - which days count, the rounding, the two-week
     // limit and the window - is `StepPace`'s own, and is tested beside it in
-    // `ProgressionTests`, now that onboarding's plan page reads it too. What the walk
-    // page makes of it is `PaywallWalkComparisonTests`'.
+    // `ProgressionTests`, now that onboarding's plan page reads it too.
 }
 
 // MARK: - The prices page's companion

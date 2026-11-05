@@ -187,8 +187,6 @@ public enum CreatureCarouselRoster {
     /// drawn at the size the carousel draws the grown-up animal - the tank's own rule, that a
     /// creature changes form and never size. The creature's scene fills the whole tank, so a
     /// swim or a dart has the rest to move in.
-    ///
-    /// The paywall's walk page floats the grown-up companion inside it too.
     public static let creatureFrame = CGRect(
         x: creatureInsetFraction,
         y: creatureInsetFraction,

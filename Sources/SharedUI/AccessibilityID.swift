@@ -365,13 +365,9 @@ public enum AccessibilityID {
         /// everything but the pinned bar under it: Continue is not inside it. Not on a container around the page, which would merge into the guided flow's
         /// own container and never reach the tree under this id.
         public static let walk = "paywall.walk"
-        /// The walk page's card: the reader's walking now beside where their plan takes it.
-        /// One combined element whose label carries both columns' figures, so a test reads
-        /// `.label` - and it says "Your week" only when Health gave a week to show.
+        /// The walk page's plan card: where the plan starts and where it goes. One combined
+        /// element whose label carries both figures, so a test reads `.label`.
         public static let walkComparison = "paywall.walk.comparison"
-        /// The research line under the walk page's rows, the study the 8,000-step target
-        /// comes from.
-        public static let walkResearch = "paywall.walk.research"
         /// Continue on the walk page. It moves on to the prices and buys nothing.
         public static let walkContinue = "paywall.walk.continue"
         /// The showcase page, "Try Pixfin for free": the reader's companion growing in its

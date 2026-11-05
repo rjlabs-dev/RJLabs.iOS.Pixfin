@@ -117,17 +117,20 @@ final class TankCompletionUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilHittable(carouselContinue), "The back arrow should return to the carousel")
         XCTAssertTrue(back.waitForNonExistence(timeout: 5), "Back on the first page, the arrow goes")
 
-        // The prices go back to the walk page, and Restore stands at the bar's trailing end.
+        // The prices go back to the showcase, and Restore stands at the bar's trailing end.
         carouselContinue.tap()
         XCTAssertTrue(waitUntilHittable(walkContinue))
         walkContinue.tap()
+        let showcaseContinue = app.buttons[AccessibilityID.Paywall.showcaseContinue]
+        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The walk page should lead to the showcase")
+        showcaseContinue.tap()
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                      "The walk page should lead to the prices")
+                      "The showcase should lead to the prices")
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.restore].isHittable,
                       "Restore should be in the navigation bar")
         XCTAssertTrue(waitUntilHittable(back), "The prices should have a way back")
         back.tap()
-        XCTAssertTrue(waitUntilHittable(walkContinue), "The back arrow should return to the walk page")
+        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The back arrow should return to the showcase")
     }
 
     /// Returning from another tab must leave the completed tank's CTA wired to

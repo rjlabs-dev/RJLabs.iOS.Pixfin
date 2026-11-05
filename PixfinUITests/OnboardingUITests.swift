@@ -1008,7 +1008,7 @@ final class OnboardingUITests: PixfinUITestCase {
         assertHardGatePresented()
 
         // The reader's own text, so the same in any language. Scoped to the walk page, so the
-        // name is found there rather than anywhere in the gate: "Walk with Pip and reach ...".
+        // name is found there rather than anywhere in the gate: "Your plan with Pip".
         let walkHeadline = element(AccessibilityID.Paywall.walk).staticTexts
             .matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
         XCTAssertTrue(walkHeadline.waitForExistence(timeout: 5),
@@ -1961,13 +1961,14 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The gate's first page has nothing behind it", file: file, line: line)
     }
 
-    /// From the walk page on to the prices. Its Continue buys nothing.
+    /// From the walk page through the showcase to the prices. Neither button buys anything.
     private func passWalkPage(file: StaticString = #filePath, line: UInt = #line) {
         tapButton(AccessibilityID.Paywall.walkContinue, file: file, line: line)
+        tapButton(AccessibilityID.Paywall.showcaseContinue, file: file, line: line)
         // Hittable rather than merely present: while the pages move, the next one is in the
         // tree before it is on screen.
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                      "The walk page should lead to the prices", file: file, line: line)
+                      "The showcase should lead to the prices", file: file, line: line)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
                       "Continue buys nothing: the gate is still up", file: file, line: line)
     }

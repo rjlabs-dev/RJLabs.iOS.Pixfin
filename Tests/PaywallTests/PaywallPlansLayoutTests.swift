@@ -267,24 +267,18 @@ struct PaywallPlansLayoutTests {
         let byWidth: CGFloat = 834.0 / 600.0
         #expect(Self.isClose(eleven, byWidth))
 
-        // Upright, the width decides both pages' scales, so the prices are drawn exactly as large
-        // as the walk page before them, which has 1076 pt above its pinned bar.
-        #expect(Self.isClose(eleven, PaywallWalkPage.pageScale(width: 834, room: 1076, textGrowth: 1)))
+        // Upright, the prices are drawn about as large as the walk page, so the words do not jump.
+        let near: CGFloat = 0.02
+        #expect(abs(eleven - PaywallWalkPage.pageScale(width: 834, room: 1076, textGrowth: 1)) < near)
         #expect(Self.isClose(thirteen, PaywallWalkPage.pageScale(width: 1032, room: 1240, textGrowth: 1)))
     }
 
-    @Test("an iPad on its side draws it as large as its height allows, about as large as the walk page before it")
+    @Test("an iPad on its side draws it as large as its height allows")
     func iPadOnItsSide() {
         // A 13-inch iPad turned: 1000 pt under the status bar, 1.25 times the 800 the page wants.
         let prices = PaywallPlansPage.pageScale(width: 1376, room: 1000, textGrowth: 1)
         let byHeight: CGFloat = 1.25
         #expect(Self.isClose(prices, byHeight))
-
-        // The walk page before it has about a hundred points less above its pinned bar, and wants
-        // less: its scale lands within two hundredths of this one, so the words do not jump.
-        let walk = PaywallWalkPage.pageScale(width: 1376, room: 898, textGrowth: 1)
-        let near: CGFloat = 0.02
-        #expect(abs(prices - walk) < near)
 
         // An 11-inch one turned has room for a little over the page's own size.
         let elevenOnItsSide = PaywallPlansPage.pageScale(width: 1194, room: 802, textGrowth: 1)

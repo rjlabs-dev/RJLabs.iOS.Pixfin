@@ -265,7 +265,7 @@ final class PaywallUITests: PixfinUITestCase {
     }
 
     /// Restore stands at the navigation bar's trailing end, where a returning subscriber finds
-    /// the way out at once, and the back arrow at its leading end returns to the walk page.
+    /// the way out at once, and the back arrow at its leading end returns to the showcase.
     func testThePricesHaveRestoreAndABackArrow() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
@@ -278,16 +278,19 @@ final class PaywallUITests: PixfinUITestCase {
             XCTAssertLessThan(back.frame.midX, app.windows.firstMatch.frame.midX,
                               "The back arrow stands at the bar's leading end")
             back.tap()
+            XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.showcaseContinue]),
+                          "Back should return to the showcase")
+            back.tap()
             XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
-                          "Back should return to the walk page")
+                          "Back again should return to the walk page")
             XCTAssertTrue(back.waitForNonExistence(timeout: 5), "The first page has nothing behind it")
         }
     }
 
     /// The gate opens on the reader's walk: their week, or the plan the tour's answers set when
-    /// Health has none - the development build's Health mock holds no steps - beside where the
-    /// plan goes, the three rows, and the research the target comes from. It names no price,
-    /// and its button buys nothing: it leads on to the prices. No carousel: the reader chose
+    /// Health has none - the development build's Health mock holds no steps - rising to where the
+    /// plan goes, and the story cards. It names no price, and its button buys nothing: it leads
+    /// on through the showcase to the prices. No carousel: the reader chose
     /// their creature on the tour, and only the new-tank gate asks again. No back arrow either:
     /// it is the first page.
     func testTheGateOpensOnTheWalkPage() {
@@ -303,15 +306,19 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.Paywall.walk).exists, "The walk page should be up")
         let comparison = element(AccessibilityID.Paywall.walkComparison)
         XCTAssertTrue(comparison.waitForExistence(timeout: 5), "The walk page should draw the reader's plan")
-        XCTAssertTrue(comparison.label.contains(where: \.isNumber), "The card should say its numbers")
-        XCTAssertTrue(element(AccessibilityID.Paywall.walkResearch).exists,
-                      "The walk page should name the research behind the target")
+        let saysItsNumbers = NSPredicate(format: "label MATCHES %@", ".*[0-9].*")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: saysItsNumbers, object: comparison)],
+                                      timeout: 5),
+                       .completed, "The card should say its numbers once Health has answered")
         // Queried by existence first: the prices page is not in the tree at all yet.
         let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
         XCTAssertFalse(subscribe.exists && subscribe.isHittable, "The walk page names no price")
 
         walkContinue.tap()
-        XCTAssertTrue(waitUntilHittable(subscribe), "The walk page should lead to the prices")
+        let showcaseContinue = app.buttons[AccessibilityID.Paywall.showcaseContinue]
+        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The walk page should lead to the showcase")
+        showcaseContinue.tap()
+        XCTAssertTrue(waitUntilHittable(subscribe), "The showcase should lead to the prices")
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
                       "Continue buys nothing: the gate is still up")
     }
@@ -544,8 +551,12 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilHittable(walkContinue), "The gate should open on the walk page",
                       file: file, line: line)
         walkContinue.tap()
+        let showcaseContinue = app.buttons[AccessibilityID.Paywall.showcaseContinue]
+        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The walk page should lead to the showcase",
+                      file: file, line: line)
+        showcaseContinue.tap()
         // Hittable rather than merely present: while the pages move, the prices page is in
-        // the tree beside the walk page, so the purchase button exists before it arrives.
+        // the tree beside the showcase, so the purchase button exists before it arrives.
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
                       "Paywall did not reach the plans", file: file, line: line)
         return paywall
