@@ -730,6 +730,11 @@ public struct AppFeature {
             // door has the opposite rule.
             case .entitlementReconciled:
                 state.tank.settleHardGate()
+                // A paywall already up, decided from the saved entitlement before StoreKit
+                // answered, comes down for a reader StoreKit says pays.
+                if let outcome = state.tank.paywallOutcomeOwed {
+                    return .send(.tank(.tank(.paywall(.presented(.delegate(.subscribed(outcome)))))))
+                }
                 // A held gate settled at the tour's end owes a reader who already pays the
                 // tour's hand-off, which this pays or starts waiting for.
                 return payTourHandOffIfDue(state: &state)

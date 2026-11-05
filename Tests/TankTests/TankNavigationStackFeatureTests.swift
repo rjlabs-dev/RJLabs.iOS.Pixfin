@@ -1073,6 +1073,22 @@ struct TankNavigationStackFeatureTests {
         #expect(state.tank.paywall == nil)
     }
 
+    /// The paywall can go up from the saved entitlement before StoreKit answers. Once the answer
+    /// says the reader pays it owes them the way out; while they do not, it owes nothing.
+    @Test("a paywall already up owes an outcome only to a reader who pays")
+    func paywallUpOwesAnOutcomeToASubscriber() {
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: true)
+        state.evaluateHardGate(.launchGate)
+        #expect(state.tank.paywall != nil, "the precondition: the saved answer shut the gate")
+        #expect(state.paywallOutcomeOwed == nil)
+
+        state.tank.$entitlement.withLock { $0 = .lifetime }
+        state.settleHardGate()
+
+        #expect(state.tank.paywall != nil, "nothing was held, so settling does not touch it")
+        #expect(state.paywallOutcomeOwed?.entitlement == .lifetime)
+    }
+
     /// Computed rather than stored: the paywall state carries `@Shared` references, and a static
     /// would bind them to whichever test first touched it.
     private static var onboardingPaywall: PaywallFeature.State {

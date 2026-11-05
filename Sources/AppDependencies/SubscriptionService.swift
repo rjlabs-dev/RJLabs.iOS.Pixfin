@@ -371,16 +371,22 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     /// give - offline, a record that does not verify - publishes nothing, so a banner already up
     /// stays up rather than flickering away on a bad read.
     private static func publishSubscriptionEnding() async {
-        // Any recurring plan's product reads the subscription group.
-        guard
-            let product = try? await Product.products(for: [SubscriptionPlan.yearly.productID]).first,
-            let statuses = try? await product.subscription?.status
-        else { return }
-        switch subscriptionEnding(of: statuses.map { TrialRenewalRecord($0) }, now: Date()) {
+        guard let records = await subscriptionGroupRecords() else { return }
+        switch subscriptionEnding(of: records, now: Date()) {
         case .ending(let ending): publishedEnding(ending)
         case .notEnding:          publishedEnding(nil)
         case .unknown:            break
         }
+    }
+
+    /// The subscription group's status records, or `nil` when StoreKit cannot give them: offline,
+    /// or the product not loading. Any recurring plan's product reads the group.
+    private static func subscriptionGroupRecords() async -> [TrialRenewalRecord]? {
+        guard
+            let product = try? await Product.products(for: [SubscriptionPlan.yearly.productID]).first,
+            let statuses = try? await product.subscription?.status
+        else { return nil }
+        return statuses.map { TrialRenewalRecord($0) }
     }
 
     /// What `subscriptionEnding(of:now:)` found.
@@ -493,12 +499,74 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         }
 
         let storeDerived = Entitlement(status: subscriptionStatus ?? .notSubscribed)
-        guard
-            !storeDerived.isPremium,
-            let vouched = lastVerified.withLock({ $0 }),
-            Self.isStillValid(vouched)
-        else { return storeDerived }
-        return vouched
+        guard !storeDerived.isPremium else { return storeDerived }
+        if let vouched = lastVerified.withLock({ $0 }), Self.isStillValid(vouched) {
+            return vouched
+        }
+        guard let status = await Self.statusFromSubscriptionGroup() else { return storeDerived }
+        // Vouched for from here on, so a read landing inside the cooldown below cannot write
+        // "not subscribed" straight over the answer this one just found.
+        let entitlement = Entitlement(status: status)
+        lastVerified.withLock { $0 = entitlement }
+        return entitlement
+    }
+
+    /// What the subscription group's status says the reader has, for when the entitlement APIs
+    /// came back empty. They were seen empty for a live subscription, on a device under Xcode's
+    /// StoreKit testing: `Transaction.all` held the transaction and `status` said "Currently
+    /// subscribed", while `currentEntitlements` and `currentEntitlement(for:)` returned nothing,
+    /// so a paying reader was written down as not subscribed and met the paywall at their next
+    /// launch.
+    ///
+    /// A reader who does not pay reaches this on every read, and the launch reconcile re-reads
+    /// about once a second for a dozen seconds, so it asks at most once per
+    /// `statusFallbackCooldown`. A read inside that window, like one StoreKit cannot answer, is
+    /// no answer rather than a "no".
+    private static func statusFromSubscriptionGroup() async -> Entitlement.Status? {
+        let now = Date()
+        let mayAsk = lastStatusFallback.withLock { last in
+            if let last, now.timeIntervalSince(last) < statusFallbackCooldown { return false }
+            last = now
+            return true
+        }
+        guard mayAsk, let records = await subscriptionGroupRecords() else { return nil }
+        return activeStatus(of: records, now: now)
+    }
+
+    private static let statusFallbackCooldown: TimeInterval = 5
+    private static let lastStatusFallback = OSAllocatedUnfairLock<Date?>(initialState: nil)
+
+    /// The rule `statusFromSubscriptionGroup()` applies to the group's status records, on their
+    /// fields: `Status` has no public initializer, so this is what the tests drive.
+    ///
+    /// **Active means `.subscribed` inside its period, or `.inGracePeriod`.** Billing retry, a
+    /// lapse and a revocation all grant nothing, nor does a record that did not verify or a
+    /// product this version does not know. A grace period runs past the transaction's own
+    /// expiry, so it is held as a subscription with no date. Of several active records, as a
+    /// family-shared plan can add, the one that lasts longest wins.
+    static func activeStatus(of records: [TrialRenewalRecord], now: Date) -> Entitlement.Status? {
+        var best: (status: Entitlement.Status, endsAt: Date)?
+        for record in records {
+            guard
+                let transaction = record.transaction,
+                let productID = transaction.productID,
+                let status = entitlementStatus(
+                    productID: productID,
+                    expirationDate: transaction.expirationDate,
+                    offerPaymentMode: transaction.offerPaymentMode,
+                    isRevoked: transaction.isRevoked
+                )
+            else { continue }
+            if record.state == .inGracePeriod {
+                return .subscribed(renewsOn: nil)
+            }
+            guard record.state == .subscribed else { continue }
+            let endsAt = transaction.expirationDate ?? .distantFuture
+            guard endsAt > now else { continue }
+            if let best, best.endsAt >= endsAt { continue }
+            best = (status, endsAt)
+        }
+        return best?.status
     }
 
     /// Whether a cached entitlement can still vouch for premium on its own:

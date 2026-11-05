@@ -247,6 +247,18 @@ public struct TankNavigationStackFeature {
             evaluateHardGate(reason)
         }
 
+        /// What the paywall that is up owes a reader StoreKit has just said already pays.
+        ///
+        /// The saved entitlement decides the gate at launch without waiting whenever an earlier
+        /// launch has resolved, so a reader who subscribed since - in iOS Settings, on another
+        /// device - is shown the paywall before StoreKit answers. `settleHardGate` has nothing
+        /// held to settle then, so this is what takes it back down. It goes through the
+        /// paywall's own `subscribed` delegate so the tour's creature, the widget how-to and the
+        /// reveal's analytics all happen as they do for a restore.
+        public var paywallOutcomeOwed: PaywallFeature.Outcome? {
+            tank.paywall?.outcomeForExistingSubscriber(tank.entitlement)
+        }
+
         /// Whether the hard gate stands between the reader and the app: held for StoreKit's
         /// answer, or its paywall up.
         ///

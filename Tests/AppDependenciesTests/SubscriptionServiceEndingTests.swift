@@ -139,4 +139,68 @@ struct SubscriptionServiceEndingTests {
         let answer = SubscriptionServiceImpl.subscriptionEnding(of: [unknown], now: Self.now)
         #expect(answer == .ending(SubscriptionEnding(endsAt: Self.periodEnd, isFreeTrial: false, plan: nil)))
     }
+
+    // MARK: - The status fallback
+
+    @Test("a live subscription in the group is active, as a trial or as paid")
+    func subscribedRecordIsActive() {
+        #expect(
+            SubscriptionServiceImpl.activeStatus(of: [Self.record()], now: Self.now)
+                == .trialActive(until: Self.periodEnd)
+        )
+        #expect(
+            SubscriptionServiceImpl.activeStatus(of: [Self.record(paymentMode: nil)], now: Self.now)
+                == .subscribed(renewsOn: Self.periodEnd)
+        )
+    }
+
+    @Test("a grace period is active past the transaction's own expiry")
+    func gracePeriodIsActive() {
+        let past = Self.now.addingTimeInterval(-86_400)
+        #expect(
+            SubscriptionServiceImpl.activeStatus(
+                of: [Self.record(state: .inGracePeriod, paymentMode: nil, expirationDate: past)],
+                now: Self.now
+            ) == .subscribed(renewsOn: nil)
+        )
+    }
+
+    @Test(
+        "billing retry, a lapse and a revocation grant nothing",
+        arguments: [
+            Product.SubscriptionInfo.RenewalState.inBillingRetryPeriod, .expired, .revoked,
+        ]
+    )
+    func inactiveStatesGrantNothing(state: Product.SubscriptionInfo.RenewalState) {
+        #expect(SubscriptionServiceImpl.activeStatus(of: [Self.record(state: state)], now: Self.now) == nil)
+    }
+
+    @Test("a refunded record, a past period, an unverified record or no record grants nothing")
+    func unprovenRecordsGrantNothing() {
+        let past = Self.now.addingTimeInterval(-1)
+        let unverified = Record(state: .subscribed, transaction: nil, willAutoRenew: nil)
+        for records in [
+            [Self.record(isRevoked: true)],
+            [Self.record(expirationDate: past)],
+            [unverified],
+            [],
+        ] {
+            #expect(SubscriptionServiceImpl.activeStatus(of: records, now: Self.now) == nil)
+        }
+    }
+
+    @Test("of several active records, the one that lasts longest wins")
+    func longestRecordWins() {
+        let later = Self.periodEnd.addingTimeInterval(86_400)
+        #expect(
+            SubscriptionServiceImpl.activeStatus(
+                of: [
+                    Self.record(paymentMode: nil),
+                    Self.record(paymentMode: nil, expirationDate: later),
+                    Self.record(state: .expired, paymentMode: nil),
+                ],
+                now: Self.now
+            ) == .subscribed(renewsOn: later)
+        )
+    }
 }

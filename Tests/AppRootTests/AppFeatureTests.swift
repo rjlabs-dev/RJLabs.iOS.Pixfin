@@ -1631,6 +1631,29 @@ struct AppFeatureTests {
     /// up wherever they are - and the Tank tab comes forward for it, since its
     /// cover goes up only over that tab. Seating it alone left the cover waiting,
     /// unseen, for the reader to come back to the Tank tab.
+    /// The launch gate decides from the saved entitlement without waiting once an earlier launch
+    /// has resolved, so a reader who subscribed since sees the paywall until StoreKit answers.
+    /// Nothing is held then, so the answer has to take the paywall down itself.
+    @Test("a premium answer takes down a paywall the saved entitlement put up")
+    func premiumAnswerTakesThePaywallDown() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.$entitlementResolved.withLock { $0 = true }
+            state.evaluateHardGate(.launchGate)
+        }
+        #expect(store.state.tank.tank.paywall != nil, "the precondition: the saved answer shut the gate")
+        store.exhaustivity = .off
+
+        store.state.tank.tank.$entitlement.withLock { $0 = .lifetime }
+        await store.send(.entitlementReconciled)
+        await store.receive(\.tank.tank.paywall.presented.delegate.subscribed)
+
+        #expect(store.state.tank.tank.paywall == nil)
+        await store.finish()
+    }
+
     @Test("the reconcile's answer settles a held gate, whichever tab is showing",
           arguments: [AppFeature.Tab.tank, .progress, .gallery, .settings], [false, true])
     func entitlementReconciledSettlesTheHeldGate(tab: AppFeature.Tab, completedTank: Bool) async {

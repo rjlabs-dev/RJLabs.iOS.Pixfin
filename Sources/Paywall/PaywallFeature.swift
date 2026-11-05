@@ -688,6 +688,15 @@ public struct PaywallFeature {
         /// person premium. One builder for the three ways that happens - a
         /// purchase, a restore and a redeemed code - so none of them can hand
         /// back a creature without the water it was chosen in.
+        /// What this paywall hands back when StoreKit turns out to say the reader already pays
+        /// while it is up, exactly as a restore would: the creature chosen before it is started,
+        /// and the cover comes down. `nil` for a reader who does not pay, and while a purchase or
+        /// a restore is running, which report through their own outcome.
+        public func outcomeForExistingSubscriber(_ entitlement: Entitlement) -> Outcome? {
+            guard entitlement.isPremium, !isLoading, !isRestoring else { return nil }
+            return outcome(entitlement)
+        }
+
         func outcome(_ entitlement: Entitlement) -> Outcome {
             Outcome(
                 entitlement: entitlement,
