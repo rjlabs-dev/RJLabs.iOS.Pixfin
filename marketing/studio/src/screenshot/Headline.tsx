@@ -14,6 +14,7 @@ export type HeadlineStyle = {
   readonly highlight: string;
   /** Lifts the type off moving water. */
   readonly shadow: string;
+  readonly align?: "left" | "center";
 };
 
 /**
@@ -70,7 +71,7 @@ export const Headline: React.FC<{ lines: readonly TextLine[]; style: HeadlineSty
           </div>
         ))}
       </div>
-      <div style={{ textAlign: "center", color: style.color, textShadow: style.shadow }}>
+      <div style={{ textAlign: style.align ?? "center", color: style.color, textShadow: style.shadow }}>
         {lines.map((line, index) => (
           <div key={index} style={displayLine(style.fontSize * (scale ?? 1))}>
             <Runs line={line} highlight={style.highlight} />

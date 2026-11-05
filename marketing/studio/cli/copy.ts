@@ -1,7 +1,8 @@
 // The store copy: marketing/studio/copy/<locale>.json, one file per App Store Connect locale.
 //
 //   {
-//     "screenshots": { "01_Walk": "Every walk\n**grows your fish**", ... }
+//     "screenshots": { "01_Walk": "Every walk\n**grows your fish**", ... },
+//     "creative": { "headline": "A little fish.\n**A reason to walk.**", "caption": "Your steps\n**help it grow.**" }
 //   }
 //
 // A screenshot's headline is at most two lines (`\n` breaks them; the browser never does)
@@ -18,10 +19,12 @@ import { COPY } from "./paths.ts";
 
 type CopyFile = {
   screenshots?: Record<string, unknown>;
+  creative?: Record<string, unknown>;
 };
 
 export type LocaleCopy = {
   readonly headlines: ReadonlyMap<string, TextLine[]>;
+  readonly creative: { readonly headline: TextLine[]; readonly caption: TextLine[] };
 };
 
 export type CopyResult = { copy: LocaleCopy | null; problems: string[] };
@@ -54,7 +57,7 @@ export function loadCopy(locale: string, frames: readonly string[]): CopyResult 
   }
 
   for (const key of Object.keys(parsed)) {
-    if (!key.startsWith("_") && key !== "screenshots") problem(`unknown key "${key}"`);
+    if (!key.startsWith("_") && key !== "screenshots" && key !== "creative") problem(`unknown key "${key}"`);
   }
 
   const headlines = new Map<string, TextLine[]>();
@@ -83,7 +86,26 @@ export function loadCopy(locale: string, frames: readonly string[]): CopyResult 
     if (!headlines.has(frame) && !(frame in screenshots)) problem(`screenshots: no headline for ${frame}`);
   }
 
-  return { copy: problems.length === 0 ? { headlines } : null, problems };
+  const creative = parsed.creative ?? {};
+  for (const key of Object.keys(creative)) {
+    if (!key.startsWith("_") && key !== "headline" && key !== "caption") problem(`creative: unknown key "${key}"`);
+  }
+  const readCreative = (key: "headline" | "caption") => {
+    const value = creative[key];
+    if (typeof value !== "string") {
+      problem(`creative.${key}: every locale needs its own string`);
+      return null;
+    }
+    return displayText(value, `creative.${key}`, locale, problem, { highlights: "one" });
+  };
+  const headline = readCreative("headline");
+  const caption = readCreative("caption");
+  return {
+    copy: problems.length === 0 && headline !== null && caption !== null
+      ? { headlines, creative: { headline, caption } }
+      : null,
+    problems,
+  };
 }
 
 /**

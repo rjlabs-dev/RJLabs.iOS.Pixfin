@@ -299,14 +299,14 @@ public enum AppLaunch {
         // suppressed for UI-test runs (TankFeature.updateAmbientAudio), so capture stays silent.
         func setSound(_ on: Bool) { Shared(wrappedValue: false, .soundEnabled).withLock { $0 = on } }
 
-        // 01_Walk - Bubbles the betta on Day 4 of a first tank, a sub-adult a day's walk from
+        // 01_Walk - Goldie the goldfish on Day 4 of a first tank, a sub-adult a day's walk from
         // growing up (`walkTank`, which the screenshot's water is drawn from as well). Paired
         // test-side with `screenshotPose`, which holds the creature still where the capture can
         // record its frame, and `premiumEntitlement`.
         //
         // Today's walk reads the curated week, as 02_Plan's does: the mock's own count sits
         // whole on today, so without it the line under the bar would read the tank's 34,420 as
-        // today's steps. With it, today is a met goal and the line under it says Bubbles finishes
+        // today's steps. With it, today is a met goal and the line under it says Goldie finishes
         // growing tomorrow - a word that does not date the capture the way a weekday would.
         // The mock cannot read this flag itself, so the seed asks for the history.
         if UITestLaunchArgument.screenshotWalk.isEnabled, let tank = walkTank(now: now, calendar: cal) {
@@ -327,7 +327,7 @@ public enum AppLaunch {
             setDays(daysActive(collection.reduce(0) { $0 + $1.daysToComplete }))
         }
 
-        // 04_GrowUp - Bubbles grown up: 01_Walk's tank a day on, finished on Day 5 at its whole
+        // 04_GrowUp - Goldie grown up: 01_Walk's tank a day on, finished on Day 5 at its whole
         // 40,000 steps (`grownTank`), with the record it archived, so the completed screen reads
         // its frozen days and steps. The HealthKit mock holds those five days of walking
         // (`grownWalks`), which is what the Progress tab's Your companion card dates its stages
@@ -454,38 +454,35 @@ public enum AppLaunch {
         )
     }
 
-    /// 01_Walk's tank: Bubbles the betta, in Still Water, on Day 4 of a first tank. Still Water
+    /// 01_Walk's tank: Goldie the goldfish, in Still Water, on Day 4 of a first tank. Still Water
     /// is the app's teal, which reads against the screenshots' bright reef backdrop where
-    /// Freshwater's default journey reads pale. Bubbles stars in the preview video too, whose
-    /// first tank grows up on Day 5, and the grown betta is the app icon.
+    /// Freshwater's default journey reads pale. Its sunny sky is enabled by the capture's
+    /// clear/day weather launch values.
     ///
     /// Shared by the seed and by the screenshot's water, which is this tank's water at the
     /// keyframe its steps reach, so the background and the phone in front of it cannot drift.
     ///
-    /// The search asset's screen (`screenshotSearch`) is this tank with its betta named Lucky.
     private static func walkTank(now: Date, calendar: Calendar) -> Tank? {
-        let name = UITestLaunchArgument.screenshotSearch.isEnabled ? "Lucky" : "Bubbles"
         return screenshotTank(
-            "betta", .freshwater, ordinal: 1, startedDaysAgo: 3, at: (8, 30),
-            completed: false, name: name, journeyID: BundledJourneyRepository.JourneyID.stillWater,
+            "goldfish", .freshwater, ordinal: 1, startedDaysAgo: 3, at: (8, 30),
+            completed: false, name: "Goldie", journeyID: BundledJourneyRepository.JourneyID.stillWater,
             now: now, calendar: calendar
         )
     }
 
     /// The steps 01_Walk's tank has walked: past the sub-adult line, three quarters of a first
     /// tank's budget, and within a day's goal of the last line, so the walk under the bar can
-    /// say Bubbles finishes growing tomorrow. Not round, as a real count never is.
+    /// say Goldie finishes growing tomorrow. Not round, as a real count never is.
     private static let walkSteps = 34_420
 
-    /// 04_GrowUp's tank: 01_Walk's a day on, Bubbles grown up. Started four days ago at half past
-    /// eight, as 01_Walk's was three, and finished now, on Day 5 - the day the preview video's
-    /// Bubbles grows up on too.
+    /// 04_GrowUp's tank: 01_Walk's a day on, Goldie grown up. Started four days ago at half past
+    /// eight, as 01_Walk's was three, and finished now, on Day 5.
     ///
     /// Shared by the seed and by the screenshot's water, which is the water a finished tank draws.
     private static func grownTank(now: Date, calendar: Calendar) -> Tank? {
         screenshotTank(
-            "betta", .freshwater, ordinal: 1, startedDaysAgo: 4, at: (8, 30),
-            completed: true, name: "Bubbles", journeyID: BundledJourneyRepository.JourneyID.stillWater,
+            "goldfish", .freshwater, ordinal: 1, startedDaysAgo: 4, at: (8, 30),
+            completed: true, name: "Goldie", journeyID: BundledJourneyRepository.JourneyID.stillWater,
             now: now, calendar: calendar
         )
     }
@@ -495,7 +492,7 @@ public enum AppLaunch {
 
     /// The steps 04_GrowUp's tank walked on each of its days, its first day first: 01_Walk's
     /// 34,420 by the end of Day 4, and the rest of the budget on Day 5. Each day after the first
-    /// crosses one of the betta's growth lines - 10,000, 20,000, 30,000, 40,000 - so Your
+    /// crosses one of the goldfish's growth lines - 10,000, 20,000, 30,000, 40,000 - so Your
     /// companion dates every stage on a day of its own: the hatchling on the day the tank
     /// started, mature on Day 5.
     private static let grownDailySteps = [6_180, 9_040, 8_760, 10_440, 5_580]
@@ -600,8 +597,8 @@ public enum AppLaunch {
         }
     }
 
-    /// 03_Collect's Gallery: 12 of the 32 species collected, across every biome, with Bubbles
-    /// the betta among them - the first tank, as 01_Walk and the preview video have it.
+    /// 03_Collect's Gallery: 12 of the 32 species collected, across every biome, with Goldie
+    /// the goldfish and Bubbles the betta among them.
     ///
     /// The grid draws the catalog in biome order, so which tiles the first screen shows is fixed
     /// by the layout rather than by this list. What the list decides is which of them are
@@ -627,7 +624,7 @@ public enum AppLaunch {
             ("genji-firefly", "Hotaru", 9),
             ("river-stingray", "Pérola", 8),
             ("clownfish", "Marmalade", 7),
-            ("goldfish", "Nugget", 6),
+            ("goldfish", "Goldie", 6),
         ]
         let species = BundledSpeciesRepository()
         let journeys = BundledJourneyRepository()

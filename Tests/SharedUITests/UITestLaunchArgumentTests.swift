@@ -89,7 +89,6 @@ struct UITestLaunchArgumentTests {
             .denyPermissions, .notificationsNotDetermined,
             .screenshotWalk, .screenshotCollect, .screenshotGrowUp, .screenshotProgress,
             .screenshotNoStreaks, .screenshotGlance, .screenshotPose, .screenshotGlances,
-            .screenshotSearch,
         ]
     }
 }

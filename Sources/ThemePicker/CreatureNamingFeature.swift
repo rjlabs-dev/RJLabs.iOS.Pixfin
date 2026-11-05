@@ -15,7 +15,7 @@ import SwiftUI
 /// collapses the entire new-tank flow off the path and commits the new
 /// tank.
 ///
-/// **The field opens empty, with a suggested pet name as its placeholder** - "Nugget"
+/// **The field opens empty, with a suggested pet name as its placeholder** - "Goldie"
 /// for a goldfish, "Kraken" for a giant squid (`Species.suggestedNameText`) - and the
 /// user types the name. It used to open filled in with the species' display name so
 /// Start tank was one tap, which made "Goldfish" the name of every creature nobody

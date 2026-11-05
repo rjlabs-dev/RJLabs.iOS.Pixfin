@@ -168,11 +168,11 @@ public enum UITestLaunchArgument: String {
 
     // MARK: - Screenshot capture (fastlane snapshot)
 
-    /// Seed 01_Walk, the first App Store screenshot: **Bubbles the betta** on Day 4 of a first
+    /// Seed 01_Walk, the first App Store screenshot: **Goldie the goldfish** on Day 4 of a first
     /// tank in Freshwater, a sub-adult a day's walk from growing up, today's walk under the bar.
-    /// Bubbles is the star of the preview video as well, and the grown betta is the app icon.
+    /// The capture pins clear daytime weather so the sunny sky is visible above the tank.
     /// Today's walk reads the curated week the Progress frame reads, so it is a met goal with a
-    /// line under it saying Bubbles finishes growing tomorrow. Captured by
+    /// line under it saying Goldie finishes growing tomorrow. Captured by
     /// `ScreenshotUITests.testScreenshot01Walk`, paired with `screenshotPose`, which holds the
     /// creature still where the capture can record its frame, and `premiumEntitlement`.
     case screenshotWalk = "uitest-screenshot-walk"
@@ -187,12 +187,12 @@ public enum UITestLaunchArgument: String {
     /// reader's collection agrees with the Gallery the deck shows: raised once, as Luna.
     case screenshotCollect = "uitest-screenshot-collect"
 
-    /// Seed 04_GrowUp, the fourth App Store screenshot: **Bubbles the betta grown up**, the first
+    /// Seed 04_GrowUp, the fourth App Store screenshot: **Goldie the goldfish grown up**, the first
     /// tank finished on Day 5 at 40,000 steps, with its archived record, and the five days of
     /// walking behind it in the HealthKit mock - a stage reached on each of them, so the Progress
     /// tab's Your companion card, which the screenshot lifts out beside the finished tank, dates
     /// every stage on a day of its own. Captured by `ScreenshotUITests.testScreenshot04GrowUp`,
-    /// paired with `screenshotPose`, which holds the grown betta still and skips the bloom
+    /// paired with `screenshotPose`, which holds the grown goldfish still and skips the bloom
     /// replay, and `premiumEntitlement`, since a finished tank is no running tank to the
     /// launch gate.
     case screenshotGrowUp = "uitest-screenshot-grow-up"
@@ -253,12 +253,6 @@ public enum UITestLaunchArgument: String {
     /// `TankGlancePage` rather than mock-ups of them, so it can't advertise a widget the app
     /// doesn't ship. `testScreenshot06Glance` relaunches with it after capturing the tank.
     case screenshotGlances = "uitest-screenshot-glances"
-
-    /// The App Store search asset's screen, a second screen of 01_Walk: 01_Walk's tank with its
-    /// betta named **Lucky** rather than Bubbles. The studio draws this capture into the phone of
-    /// the search asset's park photograph. Read (DEBUG) by the `screenshotWalk` seed, which it
-    /// only renames; `testScreenshot01Walk` relaunches with it after capturing the frame.
-    case screenshotSearch = "uitest-screenshot-search"
 
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
@@ -354,13 +348,13 @@ public enum UITestLaunchValue: String {
 /// words: the frame's test skips it when an earlier pass has it already.
 public enum ScreenshotWater: String, CaseIterable, Sendable {
 
-    /// Behind 01_Walk: Bubbles' Freshwater journey, at the keyframe the seeded tank draws.
+    /// Behind 01_Walk: Goldie's Freshwater journey, at the keyframe the seeded tank draws.
     case walk = "01_Walk"
 
     /// Behind 03_Collect: the Gallery's Open Water.
     case collect = "03_Collect"
 
-    /// Behind 04_GrowUp: Bubbles' Freshwater journey at its last keyframe, the water a
+    /// Behind 04_GrowUp: Goldie's Freshwater journey at its last keyframe, the water a
     /// finished tank draws.
     case growUp = "04_GrowUp"
 

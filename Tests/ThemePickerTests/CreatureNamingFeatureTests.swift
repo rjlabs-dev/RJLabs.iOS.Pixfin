@@ -78,7 +78,7 @@ struct CreatureNamingFeatureTests {
         #expect(!state.nameMissing, "nothing has been refused yet")
         #expect(state.nameRequests == 0)
         // A pet name, never the animal's word for itself.
-        #expect(Self.goldfish.suggestedName == "Nugget")
+        #expect(Self.goldfish.suggestedName == "Goldie")
 
         let squid = BundledSpeciesRepository().species(id: "giant-squid")!
         let squidState = CreatureNamingFeature.State(
@@ -535,7 +535,7 @@ struct CreatureNamingFeatureTests {
     @Test("confirmTapped emits delegate(.confirmed) carrying the selections; tracks confirmed")
     func confirmTappedEmitsDelegateAndTracks() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(Self.makeState(name: "Goldie"), recorder: recorder)
+        let store = Self.makeStore(Self.makeState(name: "Marigold"), recorder: recorder)
 
         await store.send(.confirmTapped)
         // `Delegate` is Equatable but `.confirmed` carries four associated
@@ -546,7 +546,7 @@ struct CreatureNamingFeatureTests {
             theme: .freshwater,
             journey: Self.journey,
             species: Self.goldfish,
-            name: "Goldie",
+            name: "Marigold",
             variantID: nil
         ))
 
@@ -575,7 +575,7 @@ struct CreatureNamingFeatureTests {
     func confirmTappedBySubscriberReportsPremium() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
-            Self.makeState(name: "Goldie", entitlement: .lifetime),
+            Self.makeState(name: "Marigold", entitlement: .lifetime),
             recorder: recorder
         )
 
@@ -584,7 +584,7 @@ struct CreatureNamingFeatureTests {
             theme: .freshwater,
             journey: Self.journey,
             species: Self.goldfish,
-            name: "Goldie",
+            name: "Marigold",
             variantID: nil
         ))
 
@@ -607,14 +607,14 @@ struct CreatureNamingFeatureTests {
     @Test("confirmTapped trims surrounding whitespace from the name before emitting")
     func confirmTappedTrimsName() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(Self.makeState(name: "  Goldie  "), recorder: recorder)
+        let store = Self.makeStore(Self.makeState(name: "  Marigold  "), recorder: recorder)
 
         await store.send(.confirmTapped)
         await store.receive(\.delegate, .confirmed(
             theme: .freshwater,
             journey: Self.journey,
             species: Self.goldfish,
-            name: "Goldie",
+            name: "Marigold",
             variantID: nil
         ))
 
@@ -719,14 +719,14 @@ struct CreatureNamingFeatureTests {
     @Test("confirming the suggestion typed out reports used_suggestion true")
     func confirmingTheSuggestionReportsIt() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(Self.makeState(name: "nugget"), recorder: recorder)
+        let store = Self.makeStore(Self.makeState(name: "goldie"), recorder: recorder)
 
         await store.send(.confirmTapped)
         await store.receive(\.delegate, .confirmed(
             theme: .freshwater,
             journey: Self.journey,
             species: Self.goldfish,
-            name: "nugget",
+            name: "goldie",
             variantID: nil
         ))
 

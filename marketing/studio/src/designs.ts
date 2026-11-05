@@ -162,25 +162,25 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
         // and its 20 pt corners. Drawn pixel for pixel, which on the phone is about 1.4x.
         { regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 1 },
       ],
-      // Moved up into the open water under the day line, still covering the betta in the tank:
+      // Moved up into the open water under the day line, still covering the goldfish in the tank:
       // centred on it, the sprite sat low, with the empty water above it.
-      creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.92, offset: [0, -50] },
+      creature: { species: "goldfish", stage: "sub-adult", region: "creature", width: 0.92, offset: [0, -50] },
     },
     // On the iPad the panel runs the screen's whole width: at 0.95 of its pixels it spans 91% of
-    // the canvas, as the phone's does. Bubbles is the sprite at its own pixels, 0.66 of the iPad
-    // canvas, centred on the betta in the tank, which sits in the middle of the screen. It is
+    // the canvas, as the phone's does. Goldie is the sprite at its own pixels, 0.66 of the iPad
+    // canvas, centred on the goldfish in the tank, which sits in the middle of the screen. It is
     // narrower than the device, so it stays inside it rather than overhanging both sides as on
     // the phone; moved toward its head to swim out past one edge, it read as off centre.
     ipad: {
       cutouts: [{ regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 0.95 }],
-      creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.66 },
+      creature: { species: "goldfish", stage: "sub-adult", region: "creature", width: 0.66 },
     },
     // On the folded iPhone Duo the content stops short of the tab bar down the right side, so the
-    // panel is centred on the screen rather than over itself, a little larger and lower; the betta
+    // panel is centred on the screen rather than over itself, a little larger and lower; the goldfish
     // goes up into the room the short top row leaves.
     duo: {
       cutouts: [{ regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 1.12, across: "screen", offset: [0, 40] }],
-      creature: { species: "betta", stage: "sub-adult", region: "creature", width: 0.92, offset: [0, -60] },
+      creature: { species: "goldfish", stage: "sub-adult", region: "creature", width: 0.92, offset: [0, -60] },
     },
   },
   {
@@ -244,11 +244,11 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
   {
     frame: "04_GrowUp",
     iphone: {
-      // Your companion from the Progress tab, the second screen: the ladder Bubbles climbed, a
+      // Your companion from the Progress tab, the second screen: the ladder Goldie climbed, a
       // stage a day, pixel for pixel over the bottom of the finished tank - the stats, the button
       // and the tab bar, whose labels would otherwise peek out from under it. Pinned by its bottom
       // to the button's and moved down to the screen's bottom edge, so it grows up only as far as
-      // the water under the grown betta: the title and the betta stay whole above it. Its 20 pt
+      // the water under the grown goldfish: the title and the goldfish stay whole above it. Its 20 pt
       // corners are the card's own.
       cutouts: [
         { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 109] },

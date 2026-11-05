@@ -492,11 +492,8 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             id: "55555555-5555-5555-5555-555555555555",
             tankID: "65555555-5555-5555-5555-555555555555",
             ordinal: 2,
-            // Not "Sunny": that is the clownfish's name a few records up, and the two used to
-            // collide. Invisible in most fixtures, but the App Store gallery frame re-orders this
-            // roster so both land in the visible rows, where two identically-named creatures read
-            // as a bug. `UITestLaunchArgument.creatureName(for:)` pins "Sunny" to the clownfish
-            // for the video pipeline, so the betta is the side that moves.
+            // A distinct name keeps this betta separate from the goldfish and clownfish
+            // when their roster entries appear together in the Gallery.
             name: "Ember",
             speciesID: "betta",
             theme: .freshwater,
@@ -567,7 +564,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             ordinal: 34,
             // Not "Pip": that is the guppy's name, and both are Freshwater, so
             // the two sit in the same first row of the grid. Same collision the
-            // betta's comment records for "Sunny". Comet is a real goldfish
+            // betta's comment records. Comet is a real goldfish
             // variety, which puts it in the koi's register.
             name: "Comet",
             speciesID: "goldfish",
@@ -596,7 +593,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             id: "66666666-6666-6666-6666-666666666036",
             tankID: "76666666-6666-6666-6666-666666666036",
             ordinal: 36,
-            name: "Nugget",
+            name: "Goldie",
             speciesID: "goldfish",
             theme: .freshwater,
             completedDaysAgo: 8,

@@ -131,17 +131,19 @@ export type WebShotStill = {
   readonly props: WebShotProps;
 };
 
-/** The App Store search asset (src/search.ts): a capture drawn onto a photographed phone's screen. */
-export type SearchProps = {
+/** Shared content for the goldfish companion creative assets, with placement-specific layouts. */
+export type CreativeProps = {
   readonly locale: string;
-  /** The capture on the screen, as a path in the staged public folder, and its size. */
-  readonly screen: string;
-  readonly screenSize: PixelSize;
-  /** The screen's corners in canvas pixels: top left, top right, bottom right, bottom left. */
-  readonly corners: readonly (readonly [number, number])[];
-  /** The photograph keyed to a plate, drawn over the capture at the canvas's size. */
-  readonly plate: string;
+  readonly creature: {
+    /** The unmirrored app sprite, as a path in the staged public folder. */
+    readonly sprite: string;
+    readonly spriteSize: PixelSize;
+  };
+  readonly headline: readonly TextLine[];
+  readonly caption: readonly TextLine[];
 };
+
+export type SearchProps = CreativeProps;
 
 export type SearchStill = {
   /** The Remotion composition id, which the command line renders by. */
@@ -151,23 +153,7 @@ export type SearchStill = {
   readonly props: SearchProps;
 };
 
-/** The App Store product page header (src/header.ts): Bubbles and screenshot 1's line over the water. */
-export type HeaderProps = {
-  readonly locale: string;
-  /** The reef backdrop at the header's size, as a path in the staged public folder. */
-  readonly backdrop: string;
-  /** The creatures, left to right: the app's own sprites, as paths in the staged public folder. */
-  readonly creatures: readonly HeaderCreature[];
-  readonly headline: readonly TextLine[];
-};
-
-export type HeaderCreature = {
-  readonly sprite: string;
-  readonly spriteSize: PixelSize;
-  /** Its height as a share of the row's (HEADER_CREATURES). */
-  readonly height: number;
-  readonly mirrored: boolean;
-};
+export type HeaderProps = CreativeProps;
 
 export type HeaderStill = {
   /** The Remotion composition id, which the command line renders by. */

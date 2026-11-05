@@ -23626,43 +23626,43 @@
       }
     },
     "Species.goldfish.SuggestedName": {
-      "comment": "Pet name the naming field suggests for the goldfish: shown greyed out in the empty field, and the name a goldfish nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Nugget, a gold nugget.",
+      "comment": "Pet name the naming field suggests for the goldfish: shown greyed out in the empty field, and the name a goldfish nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Goldie, for its golden scales.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nugget"
+            "value": "Goldie"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nugget"
+            "value": "Goldie"
           }
         },
         "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nugget"
+            "value": "Goldie"
           }
         },
         "en-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nugget"
+            "value": "Goldie"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nugget"
+            "value": "Goldie"
           }
         },
         "en-NZ": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nugget"
+            "value": "Goldie"
           }
         },
         "es": {

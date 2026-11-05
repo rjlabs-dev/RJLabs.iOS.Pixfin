@@ -38,13 +38,12 @@ import XCTest
 /// a title is the Gallery tab, which is why that call passes an explicit `fallbackIndex`.
 ///
 /// The frames:
-///   01_Walk      - Bubbles the betta, a sub-adult on Day 4 of a first tank, today's walk under
-///                  the bar (how it works); and the same tank with the betta named Lucky, as a
-///                  second screen, for the App Store search asset
+///   01_Walk      - Goldie the goldfish, a sub-adult on Day 4 of a first tank, today's walk under
+///                  the bar and a clear daytime sky (how it works)
 ///   02_Plan      - the Progress tab over a plan six weeks old, Goals met at its top
 ///                  (what you get: a little more walking every week)
 ///   03_Collect   - the Gallery at 12 of 32 (how much there is to collect)
-///   04_GrowUp    - Bubbles grown up on Day 5, and the Progress tab's Your companion card,
+///   04_GrowUp    - Goldie grown up on Day 5, and the Progress tab's Your companion card,
 ///                  every stage dated, as a second screen
 ///   05_NoStreaks - the onboarding tour's page on how Pixfin works differently, the streak
 ///                  pair leading both of its cards
@@ -79,25 +78,30 @@ final class ScreenshotUITests: PixfinUITestCase {
         }
     }
 
-    /// 01_Walk - how it works: **Bubbles the betta** on Day 4 of a first tank, a sub-adult with
-    /// today's walk under the steps bar, in Freshwater's water. Bubbles stars in the preview video
-    /// too, and the grown betta is the app icon.
+    /// 01_Walk - how it works: **Goldie the goldfish** on Day 4 of a first tank, a sub-adult with
+    /// today's walk under the steps bar and a clear daytime sky above Still Water.
     ///
     /// `screenshotPose` holds the creature still at the scene's centre, where the capture records
-    /// its frame (the studio draws the betta swimming out past the phone over it), and
+    /// its frame (the studio draws the goldfish swimming out past the phone over it), and
     /// `premiumEntitlement` keeps the hard paywall down through the StoreKit reconcile.
     ///
     /// The regions are the steps panel's pieces - the bar and today's walk under it - the day
     /// line, the creature's name, and the creature itself.
     func testScreenshot01Walk() {
+        app.launchArguments += UITestLaunchValue.weatherCondition.launchArguments("clear")
+        app.launchArguments += UITestLaunchValue.weatherTime.launchArguments("day")
         launchScreenshot(.screenshotWalk, .premiumEntitlement, .screenshotPose)
         // Today's walk is the frame's second half, so a tank still waiting on its read is a
         // failure rather than a quieter capture; and the posed creature's element is what the
         // regions read its frame from. Either one also means the tank is up.
         XCTAssertTrue(element(AccessibilityID.Tank.dailyWalk).waitForExistence(timeout: 15),
-                      "today's walk never drew under Bubbles' bar")
+                      "today's walk never drew under Goldie's bar")
         XCTAssertTrue(element(AccessibilityID.Tank.creature).waitForExistence(timeout: 15),
                       "the posed creature never reported where it is")
+        let weather = element(AccessibilityID.Tank.weatherReadout)
+        XCTAssertTrue(weather.waitForExistence(timeout: 15),
+                      "the sunny weather sky never appeared")
+        XCTAssertTrue(weather.isHittable, "the sunny weather readout is not visible on screen")
         MainActor.assumeIsolated { snapshot("01_Walk") }
         recordRegions(of: "01_Walk", [
             "creature": AccessibilityID.Tank.creature,
@@ -105,18 +109,8 @@ final class ScreenshotUITests: PixfinUITestCase {
             "dayLine": AccessibilityID.Tank.root,
             "stepsBar": AccessibilityID.Tank.stepsBar,
             "dailyWalk": AccessibilityID.Tank.dailyWalk,
+            "weather": AccessibilityID.Tank.weatherReadout,
         ])
-
-        // The App Store search asset's screen: this tank with its betta named Lucky, which the
-        // studio draws into the phone of the search asset's park photograph. A second screen of
-        // this frame, so it is captured in every language this frame is.
-        app.launchArguments += UITestLaunchArgument.screenshotSearch.launchArguments
-        app.launch()
-        XCTAssertTrue(element(AccessibilityID.Tank.dailyWalk).waitForExistence(timeout: 15),
-                      "today's walk never drew under Lucky's bar")
-        XCTAssertTrue(element(AccessibilityID.Tank.creature).waitForExistence(timeout: 15),
-                      "the posed creature never reported where it is")
-        capturePart("search", of: "01_Walk", regions: [:])
 
         captureWater(.walk)
     }
@@ -196,13 +190,13 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// "fish". The octopus and the firefly would have widened that further, but the grid puts the
     /// reef and Satoyama below the phone's first screen.
     ///
-    /// The fish is the guppy rather than the betta, though the betta is frame 1's star: each
+    /// The fish is the guppy rather than the betta: each
     /// popped tile is drawn larger over its own, so it has to have room around it, and on the
     /// phone the betta's has none. It sits mid-row with the Freshwater header's count above it,
     /// its neighbours' captions either side and the Amazon header under it, so any tile drawn
     /// much larger than the phone draws it cuts into text. The guppy's, at the end of the row,
     /// has nothing to its right, and the dolphin's and the stingray's have the grid's next row
-    /// under them. The betta stays in the grid beside the guppy, which keeps the tie to frame 1.
+    /// under them. The goldfish and betta stay visible in the grid beside the guppy.
     private static let collectTiles = ["river-dolphin", "river-stingray", "guppy"]
 
     /// The four more tiles 03_Collect lifts on the iPad, whose first screen holds the whole grid
@@ -210,11 +204,11 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// from the reef and Satoyama, each with room around it in the iPad's grid.
     private static let collectTilesPad = ["poison-frog", "clownfish", "octopus", "genji-firefly"]
 
-    /// 04_GrowUp - from hatchling to fully grown: **Bubbles grown up**, the first tank finished on
+    /// 04_GrowUp - from hatchling to fully grown: **Goldie grown up**, the first tank finished on
     /// Day 5 at 40,000 steps, and as a second screen the Progress tab's Your companion card, which
-    /// dates every stage of the ladder Bubbles climbed, one a day.
+    /// dates every stage of the ladder Goldie climbed, one a day.
     ///
-    /// `screenshotPose` holds the grown betta still and skips the bloom replay, and
+    /// `screenshotPose` holds the grown goldfish still and skips the bloom replay, and
     /// `premiumEntitlement` keeps the hard paywall down: a finished tank is no running tank to the
     /// launch gate.
     ///
@@ -250,7 +244,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         let dated = card.descendants(matching: .any)
             .matching(NSPredicate(format: "label MATCHES %@", ".*[0-9].*"))
             .firstMatch
-        XCTAssertTrue(dated.waitForExistence(timeout: 15), "Your companion never dated Bubbles' stages")
+        XCTAssertTrue(dated.waitForExistence(timeout: 15), "Your companion never dated Goldie's stages")
         bringWhollyOnScreen(AccessibilityID.Progress.companionCard)
         capturePart("card", of: "04_GrowUp", regions: ["card": AccessibilityID.Progress.companionCard])
         captureWater(.growUp)

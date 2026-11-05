@@ -8,5 +8,9 @@
     "05_NoStreaks": "Tag verpasst?\n**Nichts verloren.**",
     "06_Glance": "Dein Fisch,\n**immer dabei**",
     "07_Facts": "Echte Tiere,\n**echte Fakten**"
+  },
+  "creative": {
+    "headline": "Ein kleiner Fisch.\n**Ein Grund, loszugehen.**",
+    "caption": "Deine Schritte\n**lassen ihn wachsen.**"
   }
 }

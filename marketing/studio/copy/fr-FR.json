@@ -8,5 +8,9 @@
     "05_NoStreaks": "Un jour sauté ?\n**Rien n’est perdu.**",
     "06_Glance": "Votre poisson\n**vous suit partout**",
     "07_Facts": "De vrais animaux,\n**de vrais faits**"
+  },
+  "creative": {
+    "headline": "Un petit poisson.\n**Une raison de marcher.**",
+    "caption": "Vos pas\n**le font grandir.**"
   }
 }

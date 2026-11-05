@@ -15,8 +15,9 @@
 import { copyFileSync, existsSync, linkSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type FrameLayout, layoutFor, type ScreenshotDesign, SCREENSHOT_DESIGNS } from "../src/designs.ts";
-import { HEADER_ASSET, HEADER_BACKGROUND, HEADER_CREATURES, HEADER_HEADLINE_FRAME, HEADER_SIZE } from "../src/header.ts";
-import { SEARCH_ASSET, SEARCH_PLATE, SEARCH_PLATE_SIZE, SEARCH_SCREEN, SEARCH_SCREEN_CORNERS, SEARCH_SIZE } from "../src/search.ts";
+import { HEADER_ASSET, HEADER_SIZE } from "../src/header.ts";
+import { CREATIVE_CREATURE } from "../src/creative.ts";
+import { SEARCH_ASSET, SEARCH_SIZE } from "../src/search.ts";
 import type {
   HeaderStill,
   PixelSize,
@@ -143,25 +144,14 @@ export function stage(options: StageOptions): Stage {
   const wantsSearch = frameQueries === null || frameQueries.some((query) => frameMatches(query, SEARCH_ASSET));
   const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !isCreative(query));
 
-  // The search asset's plate, once for every locale: the same photograph serves them all.
-  let searchPlate: string | null = null;
-  if (wantsSearch) {
+  // Both placements use the same right-facing app sprite; neither needs an app capture.
+  let companion: Sprite | null = null;
+  if (wantsSearch || wantsHeader) {
     try {
-      searchPlate = searchPlateFile();
+      companion = creatureSprite(CREATIVE_CREATURE.species, CREATIVE_CREATURE.stage);
     } catch (error) {
       if (!(error instanceof StudioError)) throw error;
-      (mode === "render" ? problems : notes).push(`the search asset: ${error.message}`);
-    }
-  }
-
-  // The header's backdrop and creatures, once for every locale: the same art serves them all.
-  let headerArt: { backdrop: string; sprites: Sprite[] } | null = null;
-  if (wantsHeader) {
-    try {
-      headerArt = { backdrop: headerBackdrop(), sprites: headerSprites() };
-    } catch (error) {
-      if (!(error instanceof StudioError)) throw error;
-      (mode === "render" ? problems : notes).push(`the header: ${error.message}`);
+      (mode === "render" ? problems : notes).push(`the creative assets: ${error.message}`);
     }
   }
 
@@ -186,69 +176,21 @@ export function stage(options: StageOptions): Stage {
       return copy;
     };
 
-    if (searchPlate !== null) {
-      const screenFile = path.join(captures, locale, SEARCH_SCREEN.deck, SEARCH_SCREEN.frame, `${SEARCH_SCREEN.part}.png`);
-      const label = `${locale}/${SEARCH_ASSET}`;
-      if (!existsSync(screenFile)) {
-        const problem = `no ${SEARCH_SCREEN.frame}/${SEARCH_SCREEN.part}.png at ${path.relative(REPO, screenFile)} - run \`fastlane screenshots test:01\``;
-        if (mode === "render") problems.push(`${label}: ${problem}`);
-        else notes.push(`${label}: skipped - ${problem}`);
-      } else {
-        const plate = `backgrounds/${SEARCH_PLATE}.png`;
-        const screen = `search/${locale}-screen.png`;
-        // The corners are measured on the plate; the plate is drawn at the canvas's size.
-        const scaleX = SEARCH_SIZE[0] / SEARCH_PLATE_SIZE[0];
-        const scaleY = SEARCH_SIZE[1] / SEARCH_PLATE_SIZE[1];
-        const corners = SEARCH_SCREEN_CORNERS.map(([x, y]) => [x * scaleX, y * scaleY] as const);
-        // The capture is scaled down to about the size it is drawn at as it is staged: Chrome
-        // samples an image under a 3D transform without mipmaps, so drawing the full capture
-        // three times smaller would alias the app's words.
-        const [captureWidth, captureHeight] = pngSize(screenFile);
-        const drawnHeight = (Math.hypot(corners[3]![0] - corners[0]![0], corners[3]![1] - corners[0]![1]) +
-          Math.hypot(corners[2]![0] - corners[1]![0], corners[2]![1] - corners[1]![1])) / 2;
-        const screenSize = [Math.round((drawnHeight * captureWidth) / captureHeight), Math.round(drawnHeight)] as const;
-        search.push({
+    if (companion !== null && (wantsSearch || wantsHeader)) {
+      const creative = copyOnce()?.creative;
+      if (creative !== undefined) {
+        const sprite = `art/${path.basename(companion.file)}`;
+        const files = [{ public: sprite, source: companion.file }];
+        const props = { locale, creature: { sprite, spriteSize: companion.size }, ...creative };
+        if (wantsSearch) search.push({
           locale,
-          files: [
-            { public: plate, source: searchPlate },
-            { public: screen, source: screenFile, resize: screenSize },
-          ],
-          still: {
-            id: compositionId(locale, SEARCH_ASSET),
-            width: SEARCH_SIZE[0],
-            height: SEARCH_SIZE[1],
-            props: { locale, screen, screenSize, corners, plate },
-          },
+          files,
+          still: { id: compositionId(locale, SEARCH_ASSET), width: SEARCH_SIZE[0], height: SEARCH_SIZE[1], props },
         });
-      }
-    }
-
-    if (headerArt !== null) {
-      const lines = copyOnce()?.headlines.get(HEADER_HEADLINE_FRAME);
-      if (lines !== undefined) {
-        const backdrop = `backgrounds/${HEADER_BACKGROUND}.png`;
-        const art = headerArt;
-        const creatures = HEADER_CREATURES.map((creature, index) => {
-          const sprite = art.sprites[index]!;
-          return {
-            sprite: `art/${path.basename(sprite.file)}`,
-            spriteSize: sprite.size,
-            height: creature.height,
-            mirrored: creature.mirrored,
-          };
-        });
-        header.push({
+        if (wantsHeader) header.push({
           locale,
-          files: [
-            { public: backdrop, source: art.backdrop },
-            ...art.sprites.map((sprite, index) => ({ public: creatures[index]!.sprite, source: sprite.file })),
-          ],
-          still: {
-            id: compositionId(locale, HEADER_ASSET),
-            width: HEADER_SIZE[0],
-            height: HEADER_SIZE[1],
-            props: { locale, backdrop, creatures, headline: lines },
-          },
+          files,
+          still: { id: compositionId(locale, HEADER_ASSET), width: HEADER_SIZE[0], height: HEADER_SIZE[1], props },
         });
       }
     }
@@ -620,43 +562,10 @@ function backdropFile(deck: Deck): string {
   return file;
 }
 
-/**
- * The header's backdrop: marketing/studio/backgrounds/header.png, exactly the header's size, so it
- * is drawn whole. The same for every locale.
- */
-function headerBackdrop(): string {
-  const file = path.join(BACKGROUNDS, `${HEADER_BACKGROUND}.png`);
-  if (!existsSync(file)) throw new StudioError(`no backdrop at ${file}`);
-  const [width, height] = pngSize(file);
-  if (width !== HEADER_SIZE[0] || height !== HEADER_SIZE[1]) {
-    throw new StudioError(`the backdrop at ${file} is ${width}x${height}, not the header's ${HEADER_SIZE[0]}x${HEADER_SIZE[1]}`);
-  }
-  return file;
-}
-
-/** The search asset's plate: the park photograph with its screen keyed out, at the size its corners are measured in. */
-function searchPlateFile(): string {
-  const file = path.join(BACKGROUNDS, `${SEARCH_PLATE}.png`);
-  if (!existsSync(file)) throw new StudioError(`no plate at ${file}`);
-  const [width, height] = pngSize(file);
-  if (width !== SEARCH_PLATE_SIZE[0] || height !== SEARCH_PLATE_SIZE[1]) {
-    throw new StudioError(
-      `the plate at ${file} is ${width}x${height}, not the ${SEARCH_PLATE_SIZE[0]}x${SEARCH_PLATE_SIZE[1]} its screen's corners are measured in`,
-    );
-  }
-  return file;
-}
-
-/** The header's creatures, the app's own sprites, left to right. */
-function headerSprites(): Sprite[] {
-  return HEADER_CREATURES.map((creature) => creatureSprite(creature.species, creature.stage));
-}
-
-/** What the header asks of the repo that no capture can make right. `npm run check` reports these. */
+/** What either creative placement requires from the repo: the companion's original sprite. */
 export function headerProblems(): string[] {
   try {
-    headerSprites();
-    headerBackdrop();
+    creatureSprite(CREATIVE_CREATURE.species, CREATIVE_CREATURE.stage);
     return [];
   } catch (error) {
     if (!(error instanceof StudioError)) throw error;
@@ -664,16 +573,7 @@ export function headerProblems(): string[] {
   }
 }
 
-/** What the search asset asks of the repo that no capture can make right: its plate. `npm run check` reports these. */
-export function searchProblems(): string[] {
-  try {
-    searchPlateFile();
-    return [];
-  } catch (error) {
-    if (!(error instanceof StudioError)) throw error;
-    return [error.message];
-  }
-}
+export const searchProblems = headerProblems;
 
 /** A Remotion composition id: letters, digits and hyphens only. */
 export const compositionId = (...parts: string[]) => parts.join("-").replace(/[^A-Za-z0-9-]/g, "-");

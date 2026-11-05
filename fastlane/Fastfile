@@ -229,10 +229,9 @@ ENV["FASTLANE_XCODEBUILD_SETTINGS_RETRIES"] ||= "2"
 STUDIO_DIR = File.join("marketing", "studio").freeze
 # Where the studio renders the screenshots `metadata` uploads: <locale>/<deck>/NN_Name.png.
 STORE_SCREENSHOTS_DIR = File.join("marketing", "screenshots").freeze
-# Where it renders the App Store creative assets: the search asset App Store search shows in place
-# of the screenshots, <locale>/search-results.png, a park photograph with Lucky's tank on its
-# phone; and the product page header, <locale>/header.png, three reef creatures over the reef
-# backdrop. The creative upload reads them from here.
+# Where it renders the App Store creative assets: <locale>/search-results.png and
+# <locale>/header.png, the goldfish companion and localized creative copy over deep teal water.
+# The creative upload reads them from here.
 STORE_CREATIVE_DIR = File.join("marketing", "creative").freeze
 # The regional listings that can show another locale's assets, and whose. A regional language
 # differs from its parent in spelling or typography, and on the screens the decks show that
@@ -333,24 +332,21 @@ platform :ios do
     #      and the water behind it (fastlane/screenshots/<locale>/<deck>/, fastlane/water/<deck>/);
     #   2. render them through the studio into marketing/screenshots/<locale>/{iPhone,iPad,iPhoneDuo,watch}/NN_Name.png:
     #      the set `fastlane metadata` uploads. With 01_Walk, the creative assets into
-    #      marketing/creative/<locale>/: the search asset (Lucky's tank in the park photograph's
-    #      phone) and the product page header (three reef creatures over the reef backdrop), both
-    #      stills over plates in marketing/studio/backgrounds/.
+    #      marketing/creative/<locale>/: the goldfish companion search asset and product page header, both
+    #      stills drawn from the app's goldfish artwork and localized copy.
     #
     #   fastlane screenshots                                    # everything: every frame, every device, every language
     #   fastlane screenshots lang:en-US                         # one language, end to end
     #   fastlane screenshots test:02 lang:en-US device:iPhone   # one frame captured and rendered
     #   fastlane screenshots skip_capture:true lang:en-US       # render from what is on disk
     #   fastlane screenshots borrow:false                       # every locale makes its own, regional ones included
-    #   fastlane screenshots creative_only:true lang:en-US      # the creative assets alone: 01_Walk, both rendered
+    #   fastlane screenshots creative_only:true lang:en-US      # the creative assets alone, no capture
     #   fastlane screenshots creative:false                     # everything but the creative assets
     #
     # **The creative assets** (the search asset and the product page header, README Part IV §3)
-    # ride with 01_Walk by default: the header carries its headline, and the search asset draws its
-    # second screen, Lucky's tank, into a photographed phone. `creative:false` leaves them out.
+    # ride with 01_Walk by default, using dedicated copy and the goldfish sprite. `creative:false` leaves them out.
     # `kind:search` or `kind:header` narrows them to one. `creative_only:true` makes them alone:
-    # 01_Walk on the iPhone for the search asset (the header needs no capture), then the two
-    # rendered. It honours lang:, kind:, skip_capture:true and borrow:.
+    # no capture or simulator is needed. It honours lang:, kind: and borrow:.
     #
     # `test:` names frames, `device:` and `lang:` narrow everything, and `skip_capture:true` leaves
     # out the capture and renders from what is on disk. Each takes a comma-separated list and
@@ -388,7 +384,6 @@ platform :ios do
         root,
         languages: resolve_screenshot_languages(options[:lang]),
         kinds: kinds,
-        skip_capture: skip_capture,
         borrow: options[:borrow].to_s != "false"
       )
       next
@@ -407,8 +402,7 @@ platform :ios do
     # `metadata` stages the parent's in its place. `borrow:false` turns this off, so every locale
     # captures and renders its own.
     borrow = options[:borrow].to_s != "false"
-    # The search asset draws 01_Walk's second screen, so it borrows with the screenshots, and the
-    # header on screenshot 1's headline alone.
+    # Both creative placements borrow on their dedicated creative copy, independently of screenshots.
     borrowed = { "screenshots" => {}, "search" => {}, "header" => {} }
     (borrow ? languages : []).each do |language|
       borrowed.each_key do |section|
@@ -417,19 +411,21 @@ platform :ios do
       end
     end
     still_languages = languages - borrowed["screenshots"].keys
-    search_languages = still_languages - borrowed["search"].keys
-    header_languages = still_languages - borrowed["header"].keys
+    search_languages = languages - borrowed["search"].keys
+    header_languages = languages - borrowed["header"].keys
     { "screenshots" => "screenshots", "search" => "search asset", "header" => "header" }.each do |section, noun|
       borrowed[section].each do |language, parent|
-        next if section != "screenshots" && borrowed["screenshots"].key?(language)
-
-        what = section == "header" ? "headline matches" : "headlines match"
-        UI.message("#{language} shows #{parent}'s #{noun}: its #{what}. " \
+        UI.message("#{language} shows #{parent}'s #{noun}: its copy matches. " \
                    "Run lang:#{parent} to refresh #{section == 'screenshots' ? 'them' : 'it'}.")
       end
     end
     if still_languages.empty?
-      UI.success("Nothing to make: #{languages.join(', ')} show#{languages.length == 1 ? 's' : ''} another locale's assets.")
+      kinds = [("search" if makes_search), ("header" if makes_header)].compact
+      if frames.include?("01_Walk") && kinds.any?
+        make_creative_assets!(root, languages: languages, kinds: kinds, borrow: borrow)
+      else
+        UI.success("Nothing to make: #{languages.join(', ')} show#{languages.length == 1 ? 's' : ''} another locale's assets.")
+      end
       next
     end
     # The decks a run touches: each device's, and the watch's with the iPad, which its frames are
@@ -486,10 +482,9 @@ platform :ios do
 
       # The render's own selection: the frames the run names - each watch frame under its name in
       # the watch deck - and everything when nothing is narrowed. The creative assets ride with the
-      # stills whenever 01_Walk is in the run, unless the locale borrows them: the header carries
-      # its headline over the reef backdrop, and the search asset draws its second screen into the
-      # park photograph. The languages are rendered in groups by which of those they make: one
-      # studio run each, usually just the one.
+      # stills whenever 01_Walk is in the run, unless the locale borrows them. Both use the goldfish
+      # companion and dedicated creative copy. Group languages by the assets they make:
+      # one studio run each, usually just the one.
       header_frame = frames.include?("01_Walk")
       groups = still_languages.group_by do |language|
         [makes_search && header_frame && search_languages.include?(language),
@@ -511,6 +506,12 @@ platform :ios do
           render_arguments += ["--frame", queries.join(",")]
         end
         studio!(root, *render_arguments)
+      end
+      # A regional locale can share its parent's screenshots while having distinct creative copy.
+      remaining = (search_languages | header_languages) - still_languages
+      kinds = [("search" if makes_search), ("header" if makes_header)].compact
+      if header_frame && remaining.any? && kinds.any?
+        make_creative_assets!(root, languages: remaining, kinds: kinds, borrow: borrow)
       end
     ensure
       # snapshot leaves its last pass's simulator booted.
@@ -1749,8 +1750,8 @@ def studio_decks
   decks
 end
 
-# The locale whose screenshots (`section` "screenshots"), search asset ("search", which borrows
-# with the screenshots) or header ("header", on screenshot 1's headline) `locale` shows: its
+# The locale whose screenshots (`section` "screenshots"), search asset ("search") or header
+# ("header") `locale` shows: its
 # parent in REGIONAL_ASSET_PARENTS when the two say the same thing in the store copy
 # (marketing/studio/copy/<locale>.json), and nil when it makes its own. Anything that can't be
 # read counts as different: making a locale's own assets is never wrong, only slower.
@@ -1769,9 +1770,7 @@ def resolved_store_copy(root, locale, section)
   return nil unless File.exist?(path)
 
   parsed = JSON.parse(File.read(path, encoding: "UTF-8"))
-  # The search asset borrows with the screenshots, whose capture it draws, and the header's one
-  # line is screenshot 1's headline.
-  copy = section == "header" ? parsed["screenshots"]&.slice("01_Walk") : parsed["screenshots"]
+  copy = %w[search header].include?(section) ? parsed["creative"] : parsed["screenshots"]
   copy.is_a?(Hash) && !copy.empty? ? copy : nil
 end
 
@@ -2092,11 +2091,10 @@ def creative_file_name(root, kind)
   name
 end
 
-# `fastlane screenshots creative_only:true`: the creative assets alone. On the iPhone, 01_Walk,
-# whose second screen (Lucky's tank) the search asset draws into its photographed phone; then both
-# rendered. The header needs no capture: it is the locale's copy over the reef backdrop. A regional
+# `fastlane screenshots creative_only:true`: render the creative assets alone, without captures,
+# builds or a simulator. Both use the app's original goldfish sprite and dedicated copy. A regional
 # locale that borrows an asset makes nothing of its own for it.
-def make_creative_assets!(root, languages:, kinds:, skip_capture:, borrow:)
+def make_creative_assets!(root, languages:, kinds:, borrow:)
   own = kinds.to_h do |kind|
     made = languages.reject do |language|
       parent = borrow && borrowed_asset_locale(root, language, kind)
@@ -2112,32 +2110,12 @@ def make_creative_assets!(root, languages:, kinds:, skip_capture:, borrow:)
     return
   end
 
-  # The one test the creative assets need, on the iPhone: 01_Walk, whose second screen is the
-  # search asset's (its words, so in each search locale).
-  phone = SCREENSHOT_DEVICES.keys.find { |device| SCREENSHOT_DEVICES[device][:folder] == "iPhone" }
-  walk_test = screenshot_test_index.find { |entry| entry[:frame] == "01_Walk" }
-  UI.user_error!("No 01_Walk test in #{SCREENSHOT_TEST_SOURCE}, whose second screen the search asset draws") if walk_test.nil?
-  plan = []
-  plan << "capture #{walk_test[:method]} on #{phone} in #{search_languages.join(', ')}" if !skip_capture && search_languages.any?
-  plan << "render #{[('the search asset' if search_languages.any?), ('the header' if header_languages.any?)].compact.join(' and ')}"
-  UI.message("Creative assets for #{(search_languages | header_languages).join(', ')}: #{plan.join(', then ')}.")
-  captures = !skip_capture && search_languages.any?
-
-  begin
-    if captures
-      capture_with_snapshot!(devices: [phone], languages: search_languages,
-                             only_testing: ["#{SCREENSHOT_TEST_SUITE}/#{walk_test[:method]}"])
-      organize_screenshots!(File.join(root, "fastlane", "screenshots"), water_dir: File.join(root, "fastlane", "water"), expect_watch: false)
-    end
-
-    (search_languages | header_languages).group_by { |language| [search_languages.include?(language), header_languages.include?(language)] }
-                                         .each do |(search, header), group|
-      frames = [("search" if search), ("header" if header)].compact
-      studio!(root, "render", "--lang", group.join(","), "--frame", frames.join(","),
-              "--creative-out", File.join(root, STORE_CREATIVE_DIR))
-    end
-  ensure
-    shut_down_screenshot_simulators! if captures
+  UI.message("Rendering creative assets for #{(search_languages | header_languages).join(', ')} from the goldfish artwork and localized copy.")
+  (search_languages | header_languages).group_by { |language| [search_languages.include?(language), header_languages.include?(language)] }
+                                       .each do |(search, header), group|
+    frames = [("search" if search), ("header" if header)].compact
+    studio!(root, "render", "--lang", group.join(","), "--frame", frames.join(","),
+            "--creative-out", File.join(root, STORE_CREATIVE_DIR))
   end
   UI.success("🎨 The creative assets for #{(search_languages | header_languages).join(', ')} are in #{STORE_CREATIVE_DIR}/")
 end

@@ -6,16 +6,16 @@
 //                                      marketing/screenshots/<locale>/<deck>/NN_Name.png: the set
 //                                      `fastlane metadata` uploads.
 //                                      And the App Store search asset, a still, into
-//                                      marketing/creative/<locale>/search-results.png: Lucky's tank
-//                                      (01_Walk's second screen) in the phone of backgrounds/search.png.
+//                                      marketing/creative/<locale>/search-results.png: the goldfish
+//                                      companion, with dedicated localized headline and caption.
 //                                      And the App Store product page header, a still, into
-//                                      marketing/creative/<locale>/header.png: three reef creatures and
-//                                      screenshot 1's headline over backgrounds/header.png.
+//                                      marketing/creative/<locale>/header.png: the same companion
+//                                      concept, composed inside the header's safe area.
 //   npm run web -- [selectors]         Render the landing pages' screenshots, the phone alone, into
 //                                      the site's repo: <site>/public/apps/pixfin/img/<page>/nn_name.webp,
 //                                      the set `fastlane web_screenshots` commits.
 //   npm run check                      Check every locale's copy, what every design asks for, the
-//                                      search asset's plate and the header's art.
+//                                      creative assets' companion artwork.
 //
 // Selectors, as the fastlane lanes take them, each a comma-separated list:
 //   --lang en-US,ja       a locale by its App Store Connect code or its language half
@@ -35,7 +35,7 @@ import { SCREENSHOT_DESIGNS } from "../src/designs.ts";
 import { loadCopy } from "./copy.ts";
 import { CAPTURES, CREATIVE_OUT, DEFAULT_SITE, OUT, REPO, STAGE, STUDIO } from "./paths.ts";
 import { render } from "./render.ts";
-import { loadDecks, localesIn, snapfileLocales, StudioError } from "./repo.ts";
+import { loadDecks, snapfileLocales, StudioError } from "./repo.ts";
 import { selectDecks, selectLocales, splitList } from "./select.ts";
 import { designProblems, headerProblems, searchProblems, stage } from "./stage.ts";
 import { renderWeb } from "./web.ts";
@@ -93,10 +93,9 @@ async function main() {
     }
 
     case "studio": {
-      const onDisk = new Set(localesIn(captures));
       const staged = stage({
         mode: "studio",
-        locales: locales.filter((locale) => onDisk.has(locale)),
+        locales,
         decks,
         frameQueries,
         captures,
@@ -146,9 +145,8 @@ async function main() {
       for (const design of SCREENSHOT_DESIGNS) {
         problems.push(...designProblems(design).map((problem) => `${design.frame}: ${problem}`));
       }
-      // The search asset's plate. Its capture is checked as it's staged, like the screenshots'.
+      // Both creative placements use the app's own goldfish artwork, with no capture needed.
       problems.push(...searchProblems().map((problem) => `the search asset: ${problem}`));
-      // The header's creatures and backdrop.
       problems.push(...headerProblems().map((problem) => `the header: ${problem}`));
       if (problems.length > 0) {
         throw new StudioError([`${problems.length} problem(s):`, ...problems.map((problem) => `  x ${problem}`)].join("\n"));

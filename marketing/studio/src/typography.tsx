@@ -1,4 +1,4 @@
-// The display type the studio sets: the screenshots' headlines, and the header's.
+// The display type the studio sets: the screenshot and creative headlines.
 
 import type React from "react";
 import type { TextLine } from "./types";
