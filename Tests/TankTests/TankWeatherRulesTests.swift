@@ -59,7 +59,8 @@ struct TankWeatherRulesTests {
 
     @Test("Missing hours, invalid probability and tomorrow cannot promise a dry window today")
     func noWindow() {
-        for chances in [[(12, 1.0), (13, 0.3)], [], [(24, 0.0)], [(12, Double.nan)], [(12, -0.1)]] {
+        let cases: [[(Double, Double)]] = [[(12, 1.0), (13, 0.3)], [], [(24, 0.0)], [(12, Double.nan)], [(12, -0.1)]]
+        for chances in cases {
             let forecast = Self.forecast(chances: chances)
             #expect(forecast.dryOutlook(at: Self.at(12), calendar: Self.calendar) == nil)
         }

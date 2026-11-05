@@ -1232,10 +1232,13 @@ struct SettingsFeatureTests {
     @Test("weatherToggled flips the shared weatherEnabled flag both directions and tracks the state each tap lands on")
     func weatherToggleFlips() async {
         let recorder = RecordingAnalyticsProvider()
+        let location = SettingsLocationStub()
+        location.status.setValue(.allowed)
         let weather = Shared(value: true)
         let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: weather)) {
             SettingsFeature()
         } withDependencies: {
+            $0.locationService = location
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
         store.exhaustivity = .off
@@ -1244,7 +1247,9 @@ struct SettingsFeatureTests {
         #expect(weather.wrappedValue == false)
 
         await store.send(.weatherToggled)
+        await store.receive(\.weatherEnableAuthorizationResolved)
         #expect(weather.wrappedValue == true)
+        await store.receive(\.delegate.weatherTurnedOn)
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -1448,6 +1453,111 @@ extension SettingsFeatureTests {
         ])
     }
 
+    /// Everybody updating lands here: the tour's weather page is the only other place that
+    /// asks, and iOS Settings lists no Location row for an app that has never asked.
+    @Test("Weather switch, never asked: the prompt's grant turns weather on and has the tank fetch")
+    func weatherSwitchPromptsAndGrants() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = SettingsLocationStub()
+        location.status.setValue(.notDetermined)
+        location.promptAnswer.setValue(.allowed)
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: Shared(value: false))) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.weatherToggled) { $0.isCheckingWeatherAuthorization = true }
+        await store.receive(\.weatherEnableAuthorizationResolved)
+        await store.receive(\.weatherLocationPromptAnswered) {
+            $0.isCheckingWeatherAuthorization = false
+            $0.locationAllowed = true
+            $0.$weatherEnabled.withLock { $0 = true }
+        }
+        await store.receive(\.delegate.weatherTurnedOn)
+
+        await store.finish()
+        #expect(location.promptCount.value == 1)
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsWeatherLocationResolved, properties: [.granted: .bool(true)])),
+            .track(.init(id: .settingsWeatherToggled, properties: [.enabled: .bool(true)])),
+        ])
+    }
+
+    @Test("Weather switch, never asked: declining the prompt leaves it off, with no alert after it")
+    func weatherSwitchPromptDeclined() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = SettingsLocationStub()
+        location.status.setValue(.notDetermined)
+        location.promptAnswer.setValue(.denied)
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: Shared(value: false))) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.weatherToggled) { $0.isCheckingWeatherAuthorization = true }
+        await store.receive(\.weatherEnableAuthorizationResolved)
+        await store.receive(\.weatherLocationPromptAnswered) {
+            $0.isCheckingWeatherAuthorization = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsWeatherLocationResolved, properties: [.granted: .bool(false)])),
+        ])
+    }
+
+    @Test("Weather switch, never asked: a prompt that cannot be shown raises the Settings alert")
+    func weatherSwitchPromptUnavailable() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = SettingsLocationStub()
+        location.status.setValue(.notDetermined)
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: Shared(value: false))) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.weatherToggled) { $0.isCheckingWeatherAuthorization = true }
+        await store.receive(\.weatherEnableAuthorizationResolved)
+        await store.receive(\.weatherLocationPromptAnswered) {
+            $0.isCheckingWeatherAuthorization = false
+            $0.weatherLocationAlert = SettingsFeature.weatherLocationAlertState
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsWeatherLocationResolved, properties: [.granted: .bool(false)])),
+        ])
+    }
+
+    @Test(arguments: [LocationAuthorization.denied, .restricted])
+    func weatherSwitchDecidedLocationShowsAlertWithoutPrompting(authorization: LocationAuthorization) async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = SettingsLocationStub()
+        location.status.setValue(authorization)
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: Shared(value: false))) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.weatherToggled) { $0.isCheckingWeatherAuthorization = true }
+        await store.receive(\.weatherEnableAuthorizationResolved) {
+            $0.isCheckingWeatherAuthorization = false
+            $0.weatherLocationAlert = SettingsFeature.weatherLocationAlertState
+        }
+
+        await store.finish()
+        #expect(location.promptCount.value == 0)
+        #expect(await recorder.commands == [])
+    }
+
     @Test("Returning from Settings re-reads location independently of Health and notifications")
     func refreshLocationAfterSettings() async {
         let recorder = RecordingAnalyticsProvider()
@@ -1489,13 +1599,20 @@ extension SettingsFeatureTests {
 
 private struct SettingsLocationStub: LocationService {
     let status = LockIsolated<LocationAuthorization>(.denied)
+    /// What the prompt answers; `nil` means it could not be shown.
+    let promptAnswer = LockIsolated<LocationAuthorization?>(nil)
+    let promptCount = LockIsolated(0)
     func authorizationStatus() async -> LocationAuthorization { status.value }
     func approximateLocation() async throws -> ApproximateLocation {
         Issue.record("Settings must never read a location")
         throw LocationServiceError.unavailable
     }
     func requestWhenInUseAuthorization() async throws -> LocationAuthorization {
-        Issue.record("Settings must never prompt for location")
-        return status.value
+        if status.value != .notDetermined {
+            Issue.record("Settings must prompt for location only when it has never been asked")
+        }
+        promptCount.withValue { $0 += 1 }
+        guard let answer = promptAnswer.value else { throw LocationServiceError.servicesDisabled }
+        return answer
     }
 }

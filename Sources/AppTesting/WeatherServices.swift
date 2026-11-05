@@ -24,7 +24,7 @@ public struct DeniedLocationService: LocationService {
     public init() {}
     public func authorizationStatus() async -> LocationAuthorization { .denied }
     public func requestWhenInUseAuthorization() async throws -> LocationAuthorization {
-        Issue.record("The tank and Settings must never prompt for location")
+        Issue.record("A location already denied must never prompt again")
         return .denied
     }
     public func approximateLocation() async throws -> ApproximateLocation {

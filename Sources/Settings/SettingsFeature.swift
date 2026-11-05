@@ -226,6 +226,8 @@ public struct SettingsFeature {
         case soundToggled
         case weatherToggled
         case weatherEnableAuthorizationResolved(LocationAuthorization)
+        /// The system prompt's answer, or `nil` when it could not be shown at all.
+        case weatherLocationPromptAnswered(LocationAuthorization?)
         case weatherLocationAlert(PresentationAction<WeatherLocationAlert>)
         case appearanceModeSelected(AppearanceMode)
         case languageRowTapped
@@ -315,6 +317,23 @@ public struct SettingsFeature {
     /// Concatenated, so the screen is announced before the parent hears of the close: the
     /// re-probe that follows can report a changed permission, and that event should be
     /// stamped `settings`, which is what is on screen, rather than `onboarding`.
+    /// Location is off in a way only iOS Settings can change: declined before, restricted, or
+    /// Location Services off for the whole device.
+    static var weatherLocationAlertState: AlertState<Action.WeatherLocationAlert> {
+        AlertState {
+            TextState("Settings.Weather.LocationAlert.Title", bundle: .module)
+        } actions: {
+            ButtonState(role: .cancel, action: .cancel) {
+                TextState("Settings.Weather.LocationAlert.Cancel", bundle: .module)
+            }
+            ButtonState(action: .openSettings) {
+                TextState("Settings.Weather.LocationAlert.Settings", bundle: .module)
+            }
+        } message: {
+            TextState("Settings.Weather.LocationAlert.Message", bundle: .module)
+        }
+    }
+
     private static func onboardingReplayClosed() -> Effect<Action> {
         .concatenate(
             .send(.screenReappeared),
@@ -487,23 +506,35 @@ public struct SettingsFeature {
 
             case let .weatherEnableAuthorizationResolved(authorization):
                 guard state.isCheckingWeatherAuthorization else { return .none }
+                if authorization == .notDetermined {
+                    // Never asked, which is everybody updating from before the tour had a
+                    // weather page. iOS lists no Location row for an app that has never asked,
+                    // so sending them to Settings would be a dead end: the system prompt is the
+                    // only way in. The switch stays disabled until it is answered.
+                    return .run { [locationService] send in
+                        let answer = try? await locationService.requestWhenInUseAuthorization()
+                        await send(.weatherLocationPromptAnswered(answer))
+                    }
+                }
                 state.isCheckingWeatherAuthorization = false
                 let allowed = authorization == .allowed
                 state.locationAllowed = allowed
                 state.$weatherEnabled.withLock { $0 = allowed }
                 guard !state.locationAllowed else { return .send(.delegate(.weatherTurnedOn)) }
-                state.weatherLocationAlert = AlertState {
-                    TextState("Settings.Weather.LocationAlert.Title", bundle: .module)
-                } actions: {
-                    ButtonState(role: .cancel, action: .cancel) {
-                        TextState("Settings.Weather.LocationAlert.Cancel", bundle: .module)
-                    }
-                    ButtonState(action: .openSettings) {
-                        TextState("Settings.Weather.LocationAlert.Settings", bundle: .module)
-                    }
-                } message: {
-                    TextState("Settings.Weather.LocationAlert.Message", bundle: .module)
-                }
+                state.weatherLocationAlert = Self.weatherLocationAlertState
+                return .none
+
+            case let .weatherLocationPromptAnswered(answer):
+                guard state.isCheckingWeatherAuthorization else { return .none }
+                state.isCheckingWeatherAuthorization = false
+                let allowed = answer == .allowed
+                state.locationAllowed = allowed
+                state.$weatherEnabled.withLock { $0 = allowed }
+                if allowed { return .send(.delegate(.weatherTurnedOn)) }
+                // Somebody who just tapped Don't Allow has answered, so the switch simply stays
+                // off. The alert is for a prompt that could not be shown (Location Services off
+                // for the whole device), where they have been told nothing yet.
+                if answer == nil { state.weatherLocationAlert = Self.weatherLocationAlertState }
                 return .none
 
             case .weatherLocationAlert:
@@ -721,6 +752,21 @@ public struct SettingsFeature {
                     id: .settingsWeatherToggled,
                     properties: [.enabled: .bool(true)]
                 ))]
+
+            case let .weatherLocationPromptAnswered(answer):
+                guard state.isCheckingWeatherAuthorization else { return [] }
+                let granted = answer == .allowed
+                var commands: [AnalyticsCommand] = [.track(.init(
+                    id: .settingsWeatherLocationResolved,
+                    properties: [.granted: .bool(granted)]
+                ))]
+                if granted {
+                    commands.append(.track(.init(
+                        id: .settingsWeatherToggled,
+                        properties: [.enabled: .bool(true)]
+                    )))
+                }
+                return commands
 
             case .replayOnboardingRowTapped:
                 return [.track(.init(id: .settingsReplayOnboardingTapped))]

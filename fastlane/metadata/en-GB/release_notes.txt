@@ -1,1 +1,9 @@
-Bug fixes and improvements.
+Pixfin 3.2 brings your weather to the tank.
+
+A sky now sits over your tank with your local weather, the temperature and the hours that stay dry for a walk. Rain and snow fall into the water, and with sound on you hear the rain and thunder. To see it, turn on “Weather on the tank” in Settings and allow your location.
+
+A new Amazon scene: Emerald Shallows. Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost.
+
+With sound on, the Freshwater, Tropical Reef and Deep Sea scenes now play quiet music alone, with no water sounds under it.
+
+The steps bar now fills smoothly, one segment after another.

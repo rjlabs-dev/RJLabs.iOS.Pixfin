@@ -47,6 +47,8 @@ public struct ApproximateLocation: Equatable, Sendable {
 public protocol LocationService: Sendable {
     /// What iOS says now. Never presents anything.
     func authorizationStatus() async -> LocationAuthorization
+    // Only an explicit ask may call `requestWhenInUseAuthorization`: the tour's weather page
+    // and the Settings weather switch. The tank never prompts.
     /// Reads once, only after authorization. Never presents a permission prompt.
     func approximateLocation() async throws -> ApproximateLocation
     /// Presents the system When In Use prompt when the answer is still `.notDetermined`, and
