@@ -632,8 +632,8 @@ struct PaywallPlanCard: View {
         .accessibilityHidden(true)
     }
 
-    /// "Yearly", "Monthly": one word, where the special offer's card keeps "Yearly Plan". On one
-    /// line, shrinking a little before it would wrap, so the two cards stay one height.
+    /// "Yearly", "Monthly": one word. On one line, shrinking a little before it would wrap, so the
+    /// two cards stay one height.
     private var title: some View {
         Text(plan == .monthly ? "Paywall.Plan.Monthly.Name" : "Paywall.Plan.Yearly.Name", bundle: .module)
             .paywallFont(.title3, weight: .bold)

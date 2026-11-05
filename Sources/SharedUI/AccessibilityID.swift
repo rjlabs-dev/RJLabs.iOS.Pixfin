@@ -311,25 +311,34 @@ public enum AccessibilityID {
         /// went up. On its scroll view, which holds its own id, so the controls inside keep
         /// theirs.
         public static let specialOffer = "paywall.special-offer"
-        /// The offer's white card, "80% OFF / FOREVER": one element whose label is both lines.
+        /// The offer's dark card, "80% off": one element whose label is its line.
         public static let specialOfferDiscount = "paywall.special-offer.discount"
-        /// The struck monthly price beside the offer's own price a month.
+        /// Twelve months of the monthly plan struck beside the offer's own price a year.
         public static let specialOfferPrice = "paywall.special-offer.price"
-        /// The offer's plan, "Lowest price ever" across its top, the discounted yearly price
-        /// under the plan's name and its price a month beside them. Not a control: it is the
-        /// only plan on the screen.
-        public static let specialOfferPlan = "paywall.special-offer.plan"
+        /// "80% less than our monthly rate!" under the offer's price.
+        public static let specialOfferSaving = "paywall.special-offer.saving"
         /// The offer's one button - buys the discounted yearly plan through Apple's sheet.
         public static let specialOfferClaim = "paywall.special-offer.claim"
         /// The offer's terms under its button: the free days and the year's price, or how it
         /// renews where the Apple ID has had a free trial already.
         public static let specialOfferTerms = "paywall.special-offer.terms"
-        /// The offer's links to the Terms and the Privacy Policy, beside its terms - pushed on
+        /// The offer's links to the Terms and the Privacy Policy, under its terms - pushed on
         /// the offer's own navigation stack.
         public static let specialOfferTermsLink = "paywall.special-offer.terms-link"
         public static let specialOfferPrivacyLink = "paywall.special-offer.privacy-link"
+        /// The offer's Restore link, beside Terms and Privacy under its terms.
+        public static let specialOfferRestore = "paywall.special-offer.restore"
+        /// "🐠 Cancel anytime" over the offer's button.
+        public static let specialOfferCancelAnytime = "paywall.special-offer.cancel-anytime"
         /// The close button at the offer's top trailing corner, back to the prices.
         public static let specialOfferClose = "paywall.special-offer.close"
+        /// The gift, "We have a gift for you", over the whole paywall after every cancel at
+        /// Apple's payment sheet, in front of the special offer.
+        public static let gift = "paywall.gift"
+        /// The gift's "Open my gift": the special offer rises over it.
+        public static let giftOpen = "paywall.gift.open"
+        /// The close button at the gift's top trailing corner, back to the prices.
+        public static let giftClose = "paywall.gift.close"
         /// Root anchor of the paywall - the container its pages are drawn in one at a time, on
         /// the guided flow and on the standard sheet alike.
         public static let guided = "paywall.guided"

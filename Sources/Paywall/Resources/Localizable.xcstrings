@@ -971,6 +971,186 @@
         }
       }
     },
+    "Paywall.Gift.Open" : {
+      "comment" : "The gift screen's one button: opens the gift, which reveals the special offer. A short call to action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein Geschenk öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open my gift"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open my gift"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open my gift"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open my gift"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open my gift"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir mi regalo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir mon cadeau"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir mon cadeau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri il mio regalo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレゼントを開ける"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir meu presente"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开礼物"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開禮物"
+          }
+        }
+      }
+    },
+    "Paywall.Gift.Title" : {
+      "comment" : "The title of the gift screen, which a cancel at Apple's payment sheet puts over the paywall; its button reveals the special offer, the yearly plan at a discounted price. Warm, short, addressed to the reader.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir haben ein Geschenk für dich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We have a gift for you"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We have a gift for you"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We have a gift for you"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We have a gift for you"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We have a gift for you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenemos un regalo para ti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous avons un cadeau pour vous"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous avons un cadeau pour vous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbiamo un regalo per te"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたにプレゼントがあります"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temos um presente para você"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们为你准备了一份礼物"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我們為你準備了一份禮物"
+          }
+        }
+      }
+    },
     "Paywall.Guided.Back" : {
       "comment" : "VoiceOver label of the back arrow in the paywall's navigation bar, on every page of its guided flow but the first: to the page before.",
       "extractionState" : "manual",
@@ -1961,186 +2141,6 @@
         }
       }
     },
-    "Paywall.Plan.Yearly.Billed %@" : {
-      "comment" : "The paywall's prices page, the small light line under the yearly plan's name: what the reader is billed, and for how long. %@ is the yearly price, already formatted by the App Store for the reader's storefront ($44.99) - never reformat it. Set as the card's design sets it in English, '12mo • $44.99': the plan's length, a bullet, the price. Spell the length out where the language has no short form readers know. Japanese uses its own middle dot (・) with no spaces, and Chinese a spaced · as elsewhere in the app. One line in a column about 127 pt wide; it shrinks a little before it would wrap.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 Monate • %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12mo • %@"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12mo • %@"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12mo • %@"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12mo • %@"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12mo • %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 meses • %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 mois • %@"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 mois • %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 mesi • %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12か月・%@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 meses • %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 个月 · %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 個月 · %@"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Yearly.Billed.Accessibility %@" : {
-      "comment" : "Spoken form of Paywall.Plan.Yearly.Billed %@, which abbreviates: the yearly price and how often it is billed, in full words. %@ is the yearly price, already formatted by the App Store. Not visible copy.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, abgerechnet alle 12 Monate"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, billed every 12 months"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, billed every 12 months"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, billed every 12 months"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, billed every 12 months"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, billed every 12 months"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, cobrado cada 12 meses"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, facturé tous les 12 mois"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, facturé tous les 12 mois"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, addebitato ogni 12 mesi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@（12か月ごとのお支払い）"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, cobrado a cada 12 meses"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@，每 12 个月扣费一次"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@，每 12 個月扣款一次"
-          }
-        }
-      }
-    },
     "Paywall.Plan.Yearly.Name" : {
       "comment" : "The yearly plan's name on its card on the prices page, beside the radio. One short word: the card's line and price say the rest.",
       "extractionState" : "manual",
@@ -2767,96 +2767,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "免費 7 天，之後每月 %@"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Yearly.Title" : {
-      "comment" : "The paywall's prices page, the name on the yearly plan's card, which is preselected and carries Paywall.Plan.Yearly.Popular across its top. Bold, on one line in a column about 127 pt wide on a small iPhone, beside the plan's price a month; it shrinks a little before it would wrap. Paywall.Plan.Monthly.Title is the other card; keep the two alike. Capitalised in English as the card's design has it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jahresabo"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yearly Plan"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yearly Plan"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yearly Plan"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yearly Plan"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yearly Plan"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan anual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offre annuelle"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offre annuelle"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piano annuale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "年額プラン"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plano anual"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "年度订阅"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "年繳方案"
           }
         }
       }
@@ -4571,98 +4481,98 @@
         }
       }
     },
-    "Paywall.SpecialOffer.Claim" : {
-      "comment" : "The special offer's one button, which opens Apple's payment sheet for the yearly plan at the offer's price. A short call to action, in the language's own idiom for taking up an offer.",
+    "Paywall.SpecialOffer.Claim %@" : {
+      "comment" : "The special offer's one button, which opens Apple's payment sheet for the yearly plan at the offer's price. %@ is the saving, already formatted for the language (80% in English, 80 % in German and French) - keep it as one unit. A short call to action that names the saving, in the language's own idiom for taking up a discount; it shrinks a little before it would wrap.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angebot sichern"
+            "value" : "Meine %@ Rabatt sichern"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claim my offer"
+            "value" : "Claim my %@ off"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claim my offer"
+            "value" : "Claim my %@ off"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claim my offer"
+            "value" : "Claim my %@ off"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claim my offer"
+            "value" : "Claim my %@ off"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claim my offer"
+            "value" : "Claim my %@ off"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aprovechar la oferta"
+            "value" : "Obtener mi %@ de descuento"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profiter de l’offre"
+            "value" : "Obtenir mes %@ de réduction"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profiter de l’offre"
+            "value" : "Obtenir mes %@ de réduction"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Approfitta dell’offerta"
+            "value" : "Ottieni il mio %@ di sconto"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オファーを受け取る"
+            "value" : "%@OFFを受け取る"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aproveitar a oferta"
+            "value" : "Garantir meus %@ de desconto"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "领取优惠"
+            "value" : "领取立省 %@ 优惠"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "領取優惠"
+            "value" : "領取現省%@優惠"
           }
         }
       }
     },
     "Paywall.SpecialOffer.Discount %@" : {
-      "comment" : "The special offer's card, its big first line: how much less the offer costs a month than the monthly plan. %@ is the percentage, already formatted for the language (80% in English, 80 % in German and French) - keep it as one unit and never translate the figure. Short and punchy, as a sale badge reads in the language: it is drawn very large, in capitals, on one line, and shrinks to fit rather than wrapping. The line under it says 'forever' (Paywall.SpecialOffer.Forever).",
+      "comment" : "The special offer's card, its one line: how much less the offer costs a month than the monthly plan. %@ is the percentage, already formatted for the language (80% in English, 80 % in German and French) - keep it as one unit and never translate the figure. Short and punchy, as a sale badge reads in the language: it is drawn very large, as written, on one line, and shrinks to fit rather than wrapping.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -4751,362 +4661,182 @@
         }
       }
     },
-    "Paywall.SpecialOffer.Eyebrow" : {
-      "comment" : "The special offer's title, over its card: the full-screen offer a cancel at Apple's payment sheet opens over the paywall, the yearly plan at a discounted price. It comes back after every cancel, so it must not say the offer is one-time or goes away. The app shows it in capitals in a small font, so write it in normal case.",
+    "Paywall.SpecialOffer.PerYear %@" : {
+      "comment" : "The special offer's price line, the offer's price a year, beside twelve months of the monthly plan struck through ('~~$119.88~~ $22.99/year'). %@ is the price, already formatted by the App Store - never reformat it. Written without spaces around the slash; use the shortest form the language has for 'a year'. One line; it shrinks a little before it would wrap.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonderangebot"
+            "value" : "%@/Jahr"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Special offer"
+            "value" : "%@/year"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Special offer"
+            "value" : "%@/year"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Special offer"
+            "value" : "%@/year"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Special offer"
+            "value" : "%@/year"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Special offer"
+            "value" : "%@/year"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oferta especial"
+            "value" : "%@/año"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Offre spéciale"
+            "value" : "%@/an"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Offre spéciale"
+            "value" : "%@/an"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Offerta speciale"
+            "value" : "%@/anno"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "特別オファー"
+            "value" : "%@/年"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oferta especial"
+            "value" : "%@/ano"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "特别优惠"
+            "value" : "%@/年"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "特別優惠"
-          }
-        }
-      }
-    },
-    "Paywall.SpecialOffer.Forever" : {
-      "comment" : "The special offer's card, the line under the percentage: the discount is not for the first year only, because the discounted plan renews at its own price for as long as the subscription runs. Drawn large, in capitals, on one line under Paywall.SpecialOffer.Discount, so the two read together ('80% OFF / FOREVER'). Write it in normal case.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für immer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forever"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forever"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forever"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forever"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forever"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para siempre"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À vie"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À vie"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per sempre"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ずっと"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para sempre"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "永久"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "永久"
-          }
-        }
-      }
-    },
-    "Paywall.SpecialOffer.LowestPrice" : {
-      "comment" : "The special offer, the banner across the top of its one plan card (the yearly plan at the offer's price). True: the yearly plan has never been sold cheaper. Drawn in capitals in a small bold font, on one line across the card, so keep it short; write it in normal case.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unser günstigster Preis"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lowest price ever"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lowest price ever"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lowest price ever"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lowest price ever"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lowest price ever"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuestro precio más bajo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notre prix le plus bas"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notre prix le plus bas"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il nostro prezzo più basso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "過去最安値"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nosso menor preço"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "史上最低价"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "史上最低價"
+            "value" : "%@/年"
           }
         }
       }
     },
     "Paywall.SpecialOffer.Price.Accessibility %@ %@" : {
-      "comment" : "VoiceOver's reading of the special offer's price line, where the monthly plan's price is struck through beside the offer's price a month (a strikethrough is not read aloud). %1$@ is the offer's price a month ($1.92), %2$@ the monthly plan's price ($9.99), both already formatted by the App Store.",
+      "comment" : "VoiceOver's reading of the special offer's price line, where twelve months of the monthly plan are struck through beside the offer's price a year (a strikethrough is not read aloud). %1$@ is the offer's price a year ($22.99), %2$@ twelve months of the monthly plan ($119.88), both already formatted for the App Store storefront.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ pro Monat statt %2$@"
+            "value" : "%1$@ pro Jahr statt %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ a month instead of %2$@"
+            "value" : "%1$@ a year instead of %2$@"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ a month instead of %2$@"
+            "value" : "%1$@ a year instead of %2$@"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ a month instead of %2$@"
+            "value" : "%1$@ a year instead of %2$@"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ a month instead of %2$@"
+            "value" : "%1$@ a year instead of %2$@"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ a month instead of %2$@"
+            "value" : "%1$@ a year instead of %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ al mes en lugar de %2$@"
+            "value" : "%1$@ al año en lugar de %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ par mois au lieu de %2$@"
+            "value" : "%1$@ par an au lieu de %2$@"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ par mois au lieu de %2$@"
+            "value" : "%1$@ par an au lieu de %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ al mese invece di %2$@"
+            "value" : "%1$@ all’anno invece di %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通常%2$@のところ、月あたり%1$@"
+            "value" : "通常%2$@のところ、年額%1$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ por mês em vez de %2$@"
+            "value" : "%1$@ por ano em vez de %2$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每月 %1$@，而不是 %2$@"
+            "value" : "每年 %1$@，而不是 %2$@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每月 %1$@，而非 %2$@"
+            "value" : "每年 %1$@，而非 %2$@"
           }
         }
       }
@@ -5197,6 +4927,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每年 %@，自動續訂"
+          }
+        }
+      }
+    },
+    "Paywall.SpecialOffer.Saving %@" : {
+      "comment" : "The special offer, the line under its price: how much less the offer costs than paying for the monthly plan for a year. %@ is the percentage, already formatted for the language (80% in English, 80 % in German and French) - keep it as one unit. Friendly and upbeat, as a sale line reads; may wrap to two lines.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ günstiger als unser Monatstarif!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ less than our monthly rate!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ less than our monthly rate!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ less than our monthly rate!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ less than our monthly rate!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ less than our monthly rate!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡%@ menos que nuestra tarifa mensual!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de moins que notre tarif mensuel !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de moins que notre tarif mensuel!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in meno della nostra tariffa mensile!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月額プランより%@お得！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a menos que o nosso plano mensal!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比月付方案便宜 %@！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比月付方案便宜 %@！"
           }
         }
       }

@@ -418,6 +418,11 @@ public struct PaywallFeature {
         /// not a one-off, which is why nothing on it says "one time" - and its close button
         /// takes it down, back to the prices.
         var showsSpecialOffer: Bool = false
+        /// The gift is up (`PaywallGiftScreen`): "We have a gift for you" over the whole
+        /// paywall, the moment a cancel at Apple's sheet lands, and the special offer behind it.
+        /// "Open my gift" swaps it for the offer; its close button goes back to the prices. Every
+        /// cancel that would open the offer opens the gift first (`opensSpecialOffer`).
+        var showsGift: Bool = false
         /// The purchase in flight is the special offer's own, so its outcome is the offer's: a
         /// cancel there leaves the offer up with the plain message rather than opening it again
         /// over itself, and the purchase reports the discounted plan (`purchasePlan`).
@@ -921,6 +926,10 @@ public struct PaywallFeature {
         case specialOfferClaimTapped
         /// The special offer's close button, at its top trailing corner: back to the prices.
         case specialOfferCloseTapped
+        /// The gift's "Open my gift": the gift gives way to the special offer.
+        case giftOpenTapped
+        /// The gift's close button, at its top trailing corner: back to the prices.
+        case giftCloseTapped
         case restoreTapped
         /// "Have a code? Redeem it" under Continue on the guided flow's carousel, and "Redeem a
         /// code" in the small print under the prices page's button.
@@ -1164,6 +1173,17 @@ public struct PaywallFeature {
                 state.restoreMessage = nil
                 return purchase(.yearlyDiscount)
 
+            case .giftOpenTapped:
+                guard state.showsGift, !state.isLoading else { return .none }
+                state.showsGift = false
+                state.showsSpecialOffer = true
+                return .none
+
+            case .giftCloseTapped:
+                guard state.showsGift, !state.isLoading else { return .none }
+                state.showsGift = false
+                return .none
+
             case .specialOfferCloseTapped:
                 // Not while its purchase is under way: Apple's sheet is over it then anyway.
                 guard state.showsSpecialOffer, !state.isLoading else { return .none }
@@ -1176,8 +1196,10 @@ public struct PaywallFeature {
                 }
                 state.showsSpecialOffer = false
                 state.offerLegalDocument = nil
-                // A message on the offer was about the offer's own purchase, and goes with it.
+                // A message on the offer was about the offer's own purchase or restore, and
+                // goes with it.
                 state.errorMessage = nil
+                state.restoreMessage = nil
                 return .none
 
             case .restoreTapped:
@@ -1300,10 +1322,10 @@ public struct PaywallFeature {
                 if (error as? SubscriptionError) == .pending {
                     return .send(.delegate(.dismissed))
                 }
-                // A cancel at Apple's sheet opens the special offer, every time, from
-                // either plan: the yearly plan at its discounted price over the whole
-                // paywall. It replaced an offer of the monthly plan, made once, in the
-                // timeline's place.
+                // A cancel at Apple's sheet opens the gift, every time, from either plan,
+                // and the gift opens the special offer: the yearly plan at its discounted
+                // price over the whole paywall. It replaced an offer of the monthly plan,
+                // made once, in the timeline's place.
                 //
                 // `opensSpecialOffer` keys off `.cancelled` specifically, so a
                 // `.storeKitCancelled` falls straight through to the message below - and
@@ -1311,7 +1333,7 @@ public struct PaywallFeature {
                 // buyer declined. A cancel over the offer's own purchase falls through
                 // too, to the plain message on the offer, which is already up.
                 if opensSpecialOffer {
-                    state.showsSpecialOffer = true
+                    state.showsGift = true
                     state.errorMessage = nil
                     return .none
                 }
@@ -1452,6 +1474,27 @@ public struct PaywallFeature {
                     properties: attributed([.plan: .string(SubscriptionPlan.yearlyDiscount.rawValue)])
                 ))]
 
+            // The gift is what a cancel puts up; opening it is the offer's impression, as the
+            // cancel itself was before the gift stood in front of the offer. `plan` is the
+            // plan cancelled from, which the picked card still is.
+            case .giftOpenTapped:
+                guard state.showsGift, !state.isLoading else { return [] }
+                return [
+                    .track(.init(id: .paywallGiftOpened, properties: funnel)),
+                    .screen(.paywallSpecialOffer),
+                    .track(.init(
+                        id: .paywallSpecialOfferShown,
+                        properties: attributed([.plan: .string(state.selectedPlan.rawValue)])
+                    )),
+                ]
+
+            case .giftCloseTapped:
+                guard state.showsGift, !state.isLoading else { return [] }
+                return [
+                    .track(.init(id: .paywallGiftClosed, properties: funnel)),
+                    .screen(.paywall),
+                ]
+
             // The way out of the offer, and the screen it reveals: the close is the outcome a
             // shown offer is weighed against beside its purchase, and the prices are on screen
             // again after it, which `$screen` has to say before anything else is reported.
@@ -1532,16 +1575,17 @@ public struct PaywallFeature {
                     properties[.errorCode] = .string(SubscriptionError.analyticsCode(for: error))
                 }
                 var commands: [AnalyticsCommand] = [.track(.init(id: id, properties: properties))]
-                // The impression of the offer, beside the cancel that earned it rather than
-                // instead of it: the cancel is the funnel step, the offer is what this
-                // presentation did about it. The screen first, since the offer is what is on
+                // The impression of the gift, beside the cancel that earned it rather than
+                // instead of it: the cancel is the funnel step, the gift is what this
+                // presentation did about it. The screen first, since the gift is what is on
                 // screen from here, and the cancel before it, since that happened on the
                 // prices. Pre-base state, so the same predicate the reducer is about to apply;
-                // `plan` is the plan cancelled from.
+                // `plan` is the plan cancelled from. The offer's own impression waits for
+                // "Open my gift".
                 if Self.opensSpecialOffer(after: error, state: state) {
-                    commands.append(.screen(.paywallSpecialOffer))
+                    commands.append(.screen(.paywallGift))
                     commands.append(.track(.init(
-                        id: .paywallSpecialOfferShown,
+                        id: .paywallGiftShown,
                         properties: attributed([.plan: .string(state.purchasePlan.rawValue)])
                     )))
                 }
@@ -1747,8 +1791,16 @@ public struct PaywallView: View {
         let insets = Self.windowSafeArea
         return ZStack {
             pages(insets: insets)
-                // Covered while the offer is up, so VoiceOver stays on the offer.
-                .accessibilityHidden(store.showsSpecialOffer)
+                // Covered while the gift or the offer is up, so VoiceOver stays on it.
+                .accessibilityHidden(store.showsSpecialOffer || store.showsGift)
+
+            // **The gift, in front of the offer**: what a cancel puts up first, the same way the
+            // offer goes up. "Open my gift" swaps it for the offer, which rises over it.
+            if store.showsGift {
+                PaywallGiftScreen(store: store, reduceMotion: reduceMotion)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom))
+                    .zIndex(1)
+            }
 
             // **The special offer, over everything the paywall draws**, its navigation bar
             // included: in the cover rather than presented from it, so it goes up the moment a
@@ -1757,10 +1809,11 @@ public struct PaywallView: View {
             if store.showsSpecialOffer {
                 PaywallSpecialOfferScreen(store: store, reduceMotion: reduceMotion)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom))
-                    .zIndex(1)
+                    .zIndex(2)
             }
         }
         .animation(.smooth(duration: PaywallSpecialOfferScreen.moveDuration), value: store.showsSpecialOffer)
+        .animation(.smooth(duration: PaywallSpecialOfferScreen.moveDuration), value: store.showsGift)
         // On iPad the sheet presents as a centered card; size it to a full page
         // so the prices aren't cramped. No effect on the iPhone bottom sheet,
         // which sizes via detents. Applied here (once) so all paywall entry points
@@ -2114,99 +2167,19 @@ struct PaywallLegalLink: View {
     }
 }
 
-/// The special offer's terms beside its button: what the tap costs and when, then Terms and
-/// Privacy - on one line where it fits, and the links on a line of their own where it does not.
-///
-/// **Beside the button because that is where money is asked for.** App Store Guideline 3.1.2
-/// asks the purchase flow to say what a free trial becomes and to carry working links to the
-/// Terms and the Privacy Policy, and California's automatic renewal law asks for the renewal
-/// terms in visual proximity to the consent. The resubscribe banner opens the offer on its own,
-/// so for that reader no other page of the paywall carries them. The prices page draws its own
-/// (`PaywallPlansPage.renewalTerms` over `PaywallSmallPrint`).
-struct PaywallPurchaseTerms: View {
-
-    let store: StoreOf<PaywallFeature>
-    /// What the tap costs and when: "7 days free, then $44.99 a year". `nil` until StoreKit has
-    /// priced it, which leaves the links alone.
-    let sentence: Text?
-    let sentenceIdentifier: String
-    let termsIdentifier: String
-    let privacyIdentifier: String
-    /// Over the special offer's purple, where everything is white and the links are underlined;
-    /// over the reef otherwise, in the over-water ink with the links in the accent.
-    let isOnOfferWater: Bool
-
-    @Environment(\.paywallPageScale) private var pageScale
-
-    var body: some View {
-        Group {
-            if let sentence {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6 * pageScale) {
-                        quiet(sentence)
-                            .lineLimit(1)
-                            .accessibilityIdentifier(sentenceIdentifier)
-                        separator
-                        links
-                    }
-                    VStack(spacing: 4 * pageScale) {
-                        quiet(sentence)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier(sentenceIdentifier)
-                        links
-                    }
-                }
-            } else {
-                links
-            }
-        }
-        .paywallFont(.footnote)
-    }
-
-    private var links: some View {
-        HStack(spacing: 6 * pageScale) {
-            link(.terms, termsIdentifier)
-            separator
-            link(.privacy, privacyIdentifier)
-        }
-        .lineLimit(1)
-    }
-
-    @ViewBuilder
-    private func link(_ document: LegalDocument, _ identifier: String) -> some View {
-        if isOnOfferWater {
-            PaywallLegalLink(store: store, document: document, accessibilityIdentifier: identifier, underlined: true)
-                .foregroundStyle(.white)
-        } else {
-            PaywallLegalLink(store: store, document: document, accessibilityIdentifier: identifier)
-                .foregroundStyle(.tint)
-        }
-    }
-
-    /// The catalog's, so each language gets its own mark.
-    private var separator: some View {
-        quiet(Text("Paywall.Footer.Separator", bundle: .module))
-            .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private func quiet(_ text: Text) -> some View {
-        if isOnOfferWater {
-            text.foregroundStyle(.white.opacity(0.8))
-        } else {
-            text.sceneOverlayForegroundStyle(secondary: true)
-        }
-    }
-}
-
 /// The paywall's small print: underlined, full-contrast Terms, Privacy and Restore links,
 /// on one line where they fit and two where they do not. **Under the prices page's purchase
 /// button**, below what the tap costs, where App Store Guideline 3.1.2 and California's
-/// automatic renewal law want the links. The walk page carried it until 2026-11-02.
+/// automatic renewal law want the links, and under the special offer's (2026-11-05). The walk
+/// page carried it until 2026-11-02.
 struct PaywallSmallPrint: View {
 
     let store: StoreOf<PaywallFeature>
+    /// The links' ids: the prices page's by default; the special offer passes its own, since it
+    /// is drawn over the prices page and both are in the tree while it rises.
+    var termsIdentifier: String = AccessibilityID.Paywall.terms
+    var privacyIdentifier: String = AccessibilityID.Paywall.privacy
+    var restoreIdentifier: String = AccessibilityID.Paywall.restore
 
     /// The page's scale where it is drawn larger (`paywallPageScale`): the standard sheet's
     /// prices on an iPad. The walk page's pinned bar is outside its page's scale, and keeps its
@@ -2243,11 +2216,11 @@ struct PaywallSmallPrint: View {
     }
 
     private var termsLink: some View {
-        PaywallLegalLink(store: store, document: .terms, accessibilityIdentifier: AccessibilityID.Paywall.terms, underlined: true)
+        PaywallLegalLink(store: store, document: .terms, accessibilityIdentifier: termsIdentifier, underlined: true)
     }
 
     private var privacyLink: some View {
-        PaywallLegalLink(store: store, document: .privacy, accessibilityIdentifier: AccessibilityID.Paywall.privacy, underlined: true)
+        PaywallLegalLink(store: store, document: .privacy, accessibilityIdentifier: privacyIdentifier, underlined: true)
     }
 
     private var restoreLink: some View {
@@ -2259,7 +2232,7 @@ struct PaywallSmallPrint: View {
         }
         .buttonStyle(.plain)
         .disabled(store.isLoading || store.isRestoring)
-        .accessibilityIdentifier(AccessibilityID.Paywall.restore)
+        .accessibilityIdentifier(restoreIdentifier)
     }
 }
 

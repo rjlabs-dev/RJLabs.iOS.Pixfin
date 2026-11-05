@@ -200,6 +200,26 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
+    /// The gift's close button goes back to the prices, with neither the gift nor the offer
+    /// left over them, and the next cancel puts the gift up again.
+    func testClosingTheGiftReturnsToThePrices() {
+        forEachPresentation { presentation in
+            let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
+            assertCancellationOpensGift()
+            let close = app.buttons[AccessibilityID.Paywall.giftClose]
+            XCTAssertTrue(waitUntilHittable(close), "The gift needs a close button")
+            XCTAssertGreaterThan(close.frame.midX, app.windows.firstMatch.frame.midX,
+                                 "The close button stands at the trailing end")
+            close.tap()
+            XCTAssertTrue(element(AccessibilityID.Paywall.gift).waitForNonExistence(timeout: 5),
+                          "Closing the gift should take it down")
+            XCTAssertFalse(element(AccessibilityID.Paywall.specialOffer).exists,
+                           "Closing the gift should not open the offer")
+            XCTAssertTrue(paywall.exists, "Closing the gift should leave the paywall up")
+            assertCancellationOpensGift()
+        }
+    }
+
     /// The offer's way back is its close button, at the top trailing corner where one is looked
     /// for, and the offer's only control besides its one button.
     func testTheSpecialOfferClosesFromItsTrailingCorner() {
@@ -360,13 +380,30 @@ final class PaywallUITests: PixfinUITestCase {
     }
 
     /// Taps the purchase button, which the mock answers with a cancel at Apple's sheet, and
-    /// checks the special offer is up over everything: its card, its terms and its one button,
-    /// and no error, since the offer is the answer to the cancel. The paywall under it is hidden
-    /// from the accessibility tree while it is up, so nothing here asks for the paywall.
-    private func assertCancellationOpensSpecialOffer(file: StaticString = #filePath, line: UInt = #line) {
+    /// checks the gift goes up first, with no error.
+    private func assertCancellationOpensGift(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertFalse(element(AccessibilityID.Paywall.gift).exists,
+                       "The gift should not be up before a cancel", file: file, line: line)
         XCTAssertFalse(element(AccessibilityID.Paywall.specialOffer).exists,
                        "The offer should not be up before a cancel", file: file, line: line)
         tapPaywallButton(AccessibilityID.Paywall.subscribe, file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.gift).waitForExistence(timeout: 10),
+                      "A cancel at Apple's sheet should put the gift up", file: file, line: line)
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.giftOpen]),
+                      "The gift needs its one button", file: file, line: line)
+        XCTAssertFalse(element(AccessibilityID.Paywall.specialOffer).exists,
+                       "The offer waits behind the gift", file: file, line: line)
+        XCTAssertFalse(element(AccessibilityID.Paywall.errorMessage).exists,
+                       "The gift is the answer to the cancel, not an error", file: file, line: line)
+    }
+
+    /// A cancel at Apple's sheet, then "Open my gift", and the special offer is up over
+    /// everything: its card, its terms and its one button, and no error, since the offer is the
+    /// answer to the cancel. The paywall under it is hidden from the accessibility tree while it
+    /// is up, so nothing here asks for the paywall.
+    private func assertCancellationOpensSpecialOffer(file: StaticString = #filePath, line: UInt = #line) {
+        assertCancellationOpensGift(file: file, line: line)
+        app.buttons[AccessibilityID.Paywall.giftOpen].tap()
         XCTAssertTrue(element(AccessibilityID.Paywall.specialOffer).waitForExistence(timeout: 10),
                       "A cancel at Apple's sheet should open the special offer", file: file, line: line)
         let claim = app.buttons[AccessibilityID.Paywall.specialOfferClaim]
@@ -376,6 +413,18 @@ final class PaywallUITests: PixfinUITestCase {
                       "The offer's card should state its saving", file: file, line: line)
         XCTAssertTrue(element(AccessibilityID.Paywall.specialOfferTerms).label.contains(where: \.isNumber),
                       "The offer should say what it costs", file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.specialOfferPrice).label.contains(where: \.isNumber),
+                      "The offer should state its price a year", file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.specialOfferSaving).label.contains(where: \.isNumber),
+                      "The offer should state its saving against the monthly plan", file: file, line: line)
+        let cancelAnytime = element(AccessibilityID.Paywall.specialOfferCancelAnytime)
+        XCTAssertTrue(cancelAnytime.exists, "The offer should say it can be cancelled", file: file, line: line)
+        XCTAssertLessThan(cancelAnytime.frame.midY, claim.frame.minY,
+                          "Cancel anytime stands over the offer's button", file: file, line: line)
+        let restore = app.buttons[AccessibilityID.Paywall.specialOfferRestore]
+        XCTAssertTrue(restore.exists, "The offer should carry Restore", file: file, line: line)
+        XCTAssertGreaterThan(restore.frame.minY, element(AccessibilityID.Paywall.specialOfferTerms).frame.midY,
+                             "Terms · Privacy · Restore sit under the offer's terms", file: file, line: line)
         XCTAssertFalse(element(AccessibilityID.Paywall.errorMessage).exists,
                        "The offer is the answer to the cancel, not an error", file: file, line: line)
     }

@@ -2570,16 +2570,17 @@ extension PaywallFeatureTests {
         return try #require(price.flatMap { Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) })
     }
 
-    /// A cancel at Apple's sheet opens the offer, from either plan, tracked beside the cancel
+    /// A cancel at Apple's sheet puts the gift up, from either plan, tracked beside the cancel
     /// rather than instead of it: the cancel happened on the prices, so it is reported before
-    /// the screen moves to the offer, and the offer's impression after.
+    /// the screen moves to the gift, and the gift's impression after. The offer waits behind
+    /// the gift, so nothing reports it yet.
     ///
     /// It replaced an offer of the monthly plan made from yearly alone. What this pins is the
     /// genuine, result-side cancel; `.storeKitCancelled`, the sheet that never opened, has its
     /// own test below.
-    @Test("a cancel at Apple's sheet opens the special offer, from either plan",
+    @Test("a cancel at Apple's sheet puts the gift up, from either plan",
           arguments: [SubscriptionPlan.yearly, .monthly])
-    func cancelOpensTheSpecialOffer(plan: SubscriptionPlan) async {
+    func cancelOpensTheGift(plan: SubscriptionPlan) async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.pricedState(selectedPlan: plan)) {
             PaywallFeature()
@@ -2591,8 +2592,8 @@ extension PaywallFeatureTests {
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.failure) {
             $0.isLoading = false
-            // No error line: the offer IS the response to the cancel.
-            $0.showsSpecialOffer = true
+            // No error line: the gift IS the response to the cancel.
+            $0.showsGift = true
         }
 
         await store.finish()
@@ -2601,15 +2602,85 @@ extension PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: planValue, .entryPoint: Self.entryPoint, .presentation: Self.standard])),
             .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: planValue, .entryPoint: Self.entryPoint, .presentation: Self.standard])),
-            .screen(.paywallSpecialOffer),
-            .track(.init(id: .paywallSpecialOfferShown, properties: [.plan: planValue, .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .screen(.paywallGift),
+            .track(.init(id: .paywallGiftShown, properties: [.plan: planValue, .entryPoint: Self.entryPoint, .presentation: Self.standard])),
         ])
     }
 
-    /// The offer is not a one-off: closed, it comes back on the next cancel, which is why
-    /// nothing on it says it goes away. Each showing is its own impression, and the close
-    /// between them reports the prices again.
-    @Test("every cancel opens the offer again, after a close")
+    /// "Open my gift" swaps the gift for the offer, and is where the offer's impression is
+    /// reported now, carrying the plan cancelled from - the picked card, which is unchanged.
+    @Test("opening the gift opens the special offer", arguments: [SubscriptionPlan.yearly, .monthly])
+    func openingTheGiftOpensTheOffer(plan: SubscriptionPlan) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.pricedState(selectedPlan: plan)
+        initial.showsGift = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.giftOpenTapped) {
+            $0.showsGift = false
+            $0.showsSpecialOffer = true
+        }
+
+        await store.finish()
+        let funnel: [AnalyticsParameterId: AnalyticsValue] = [.entryPoint: Self.entryPoint, .presentation: Self.standard]
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallGiftOpened, properties: funnel)),
+            .screen(.paywallSpecialOffer),
+            .track(.init(id: .paywallSpecialOfferShown, properties: funnel.merging([.plan: .string(plan.rawValue)]) { own, _ in own })),
+        ])
+    }
+
+    /// The gift's close goes back to the prices, with no offer, and reports the reveal.
+    @Test("closing the gift returns to the prices and reports the reveal")
+    func closingTheGiftReturnsToThePrices() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.pricedState()
+        initial.showsGift = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.giftCloseTapped) { $0.showsGift = false }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallGiftClosed, properties: [.entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .screen(.paywall),
+        ])
+    }
+
+    /// The gift's buttons only exist while it is up; a stale tap after it went must do nothing.
+    @Test("the gift's buttons do nothing while it is down")
+    func giftActionsOutsideTheGiftAreNoops() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.pricedState()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.giftOpenTapped)
+        await store.send(.giftCloseTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// The offer is not a one-off: closed, it comes back - behind the gift - on the next
+    /// cancel, which is why nothing on it says it goes away. Each showing is its own
+    /// impression, and the close between them reports the prices again.
+    @Test("every cancel opens the gift again, after the offer is closed")
     func everyCancelOpensTheOfferAgain() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.pricedState()) {
@@ -2622,13 +2693,17 @@ extension PaywallFeatureTests {
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.failure) {
             $0.isLoading = false
+            $0.showsGift = true
+        }
+        await store.send(.giftOpenTapped) {
+            $0.showsGift = false
             $0.showsSpecialOffer = true
         }
         await store.send(.specialOfferCloseTapped) { $0.showsSpecialOffer = false }
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.failure) {
             $0.isLoading = false
-            $0.showsSpecialOffer = true
+            $0.showsGift = true
         }
 
         await store.finish()
@@ -2638,14 +2713,17 @@ extension PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(id: .paywallSubscribeTapped,   properties: yearly)),
             .track(.init(id: .paywallPurchaseCancelled, properties: yearly)),
+            .screen(.paywallGift),
+            .track(.init(id: .paywallGiftShown, properties: yearly)),
+            .track(.init(id: .paywallGiftOpened, properties: funnel)),
             .screen(.paywallSpecialOffer),
             .track(.init(id: .paywallSpecialOfferShown, properties: yearly)),
             .track(.init(id: .paywallSpecialOfferClosed, properties: funnel)),
             .screen(.paywall),
             .track(.init(id: .paywallSubscribeTapped,   properties: yearly)),
             .track(.init(id: .paywallPurchaseCancelled, properties: yearly)),
-            .screen(.paywallSpecialOffer),
-            .track(.init(id: .paywallSpecialOfferShown, properties: yearly)),
+            .screen(.paywallGift),
+            .track(.init(id: .paywallGiftShown, properties: yearly)),
         ])
     }
 
@@ -2672,8 +2750,8 @@ extension PaywallFeatureTests {
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.failure) {
             $0.isLoading = false
-            // Exhaustive matching is the assertion that matters here: `showsSpecialOffer`
-            // stays false, where a real cancel sets it.
+            // Exhaustive matching is the assertion that matters here: `showsGift` stays
+            // false, where a real cancel sets it.
             $0.errorMessage = .purchaseFailed
         }
 
@@ -2808,14 +2886,20 @@ extension PaywallFeatureTests {
         ])
     }
 
-    /// The close goes back to the prices, taking the offer's own message with it, and reports
-    /// both: the close, the outcome a shown offer is weighed against, and the screen it reveals.
-    @Test("closing the offer returns to the prices and reports the reveal")
-    func closeReturnsToThePrices() async {
+    /// The close goes back to the prices, taking the offer's own messages with it - a cancel's
+    /// and a restore's - and reports both: the close, the outcome a shown offer is weighed
+    /// against, and the screen it reveals.
+    @Test("closing the offer returns to the prices and reports the reveal",
+          arguments: [true, false])
+    func closeReturnsToThePrices(afterRestore: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = Self.pricedState()
         initial.showsSpecialOffer = true
-        initial.errorMessage = .purchaseCancelled
+        if afterRestore {
+            initial.restoreMessage = .nothingToRestore
+        } else {
+            initial.errorMessage = .purchaseCancelled
+        }
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
@@ -2826,6 +2910,7 @@ extension PaywallFeatureTests {
         await store.send(.specialOfferCloseTapped) {
             $0.showsSpecialOffer = false
             $0.errorMessage = nil
+            $0.restoreMessage = nil
         }
 
         await store.finish()
@@ -2901,17 +2986,17 @@ extension PaywallFeatureTests {
         #expect(saving >= PaywallSpecialOffer.discount)
     }
 
-    /// The offer draws StoreKit's own strings: the offer's price billed yearly, the monthly
-    /// plan's price struck, the offer's price a month composed by the product's own style, and
-    /// StoreKit's answer about the free days.
+    /// The offer draws StoreKit's prices: the offer's price billed yearly, twelve months of the
+    /// monthly plan struck - its price times twelve, composed by that product's own style, never
+    /// parsed from its display string - and StoreKit's answer about the free days.
     @Test("the offer reads StoreKit's prices and needs both the offer's and Monthly's")
     func specialOfferReadsStoreKitsPrices() throws {
         var state = Self.pricedState()
         let offer = try #require(state.specialOffer)
         let discounted = try #require(SubscriptionProductInfo.mocksByPlan[.yearlyDiscount])
+        let monthly = try #require(SubscriptionProductInfo.mocksByPlan[.monthly])
         #expect(offer.yearlyPrice == "$22.99")
-        #expect(offer.monthlyPrice == "$9.99")
-        #expect(offer.perMonth == PaywallFeature.monthlyEquivalent(of: discounted))
+        #expect(offer.monthlyForAYear == (monthly.price * 12).formatted(monthly.priceFormatStyle))
         #expect(offer.isTrialAvailable)
 
         state.productInfos[.yearlyDiscount] = discounted.withTrialAvailable(false)

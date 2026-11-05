@@ -144,7 +144,7 @@ struct PaywallFeatureSnapshotTests {
     }
 
     /// The special offer, over the paywall after a cancel at Apple's sheet: the column drawn at the
-    /// device's size over the offer's own water, as `PaywallSpecialOfferScreen` draws it.
+    /// device's size over the paywall's Open Water, as `PaywallSpecialOfferScreen` draws it.
     ///
     /// **The navigation bar is not in these captures**, the close button included: it belongs to
     /// the navigation stack the screen builds, which is not here. The UI tests cover it. The
@@ -174,8 +174,8 @@ struct PaywallFeatureSnapshotTests {
                     rootView: PaywallSpecialOfferContent(store: store, reduceMotion: true)
                         .environment(\.paywallPageScale, pageScale)
                         .padding(.top, navigationBar)
-                        .background(PaywallSpecialOfferBackdrop(reduceMotion: true))
-                        .sceneOverlayBackdrop(journeyID: PaywallSpecialOfferBackdrop.journeyID)
+                        .background(PaywallBackdrop())
+                        .sceneOverlayBackdrop(brightInLightMode: true)
                         .snapshotLanguage(language)
                         .environment(\.displayScale, device.displayScale)
                         .preferredColorScheme(theme.colorScheme)
@@ -200,12 +200,79 @@ struct PaywallFeatureSnapshotTests {
         }
     }
 
+    /// The gift a cancel at Apple's sheet puts up in front of the special offer, drawn as
+    /// `PaywallGiftScreen` draws it over the paywall's Open Water, with the tour's jellyfish on its
+    /// button. Its close button is in the navigation bar and not in the capture, as the offer's.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotGift(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let store = withDependencies {
+                    $0.subscriptionService = InertSubscriptionService()
+                    $0.analyticsService = InertAnalyticsService()
+                } operation: {
+                    Store(initialState: Self.giftState, reducer: { PaywallFeature() })
+                }
+                let size = device.config.size ?? CGSize(width: device.width, height: 812)
+                let navigationBar: CGFloat = 44
+                let pageScale = PaywallPageScale.scale(
+                    width: size.width,
+                    room: size.height - device.config.safeArea.top - navigationBar - device.config.safeArea.bottom,
+                    referenceRoom: PaywallSpecialOfferScreen.Metrics.scaleReferenceHeight,
+                    textGrowth: 1
+                )
+                let host = UIHostingController(
+                    rootView: PaywallGiftContent(store: store, reduceMotion: true)
+                        .environment(\.paywallPageScale, pageScale)
+                        .padding(.top, navigationBar)
+                        .background(PaywallBackdrop())
+                        .sceneOverlayBackdrop(brightInLightMode: true)
+                        .snapshotLanguage(language)
+                        .environment(\.displayScale, device.displayScale)
+                        .preferredColorScheme(theme.colorScheme)
+                        .snapshotGlassDisabled()
+                        .snapshotTankParticlesDisabled()
+                        .snapshotCreatureScenesDisabled()
+                )
+                host.overrideUserInterfaceStyle = theme.uiStyle
+
+                assertSnapshot(
+                    of: host,
+                    as: .image(
+                        on: device.config,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "gift-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    /// The state a cancel at Apple's sheet leaves on the tour's paywall: prices in, the gift up.
+    static var giftState: PaywallFeature.State {
+        let jellyfish = BundledSpeciesRepository().species(id: "jellyfish")
+        var state = PaywallFeature.State(
+            entryPoint: .onboardingCompleted,
+            presentation: .guided,
+            companion: jellyfish.map {
+                .init(species: $0, journeyID: CreatureCarouselRoster.journeyID(of: $0.id), name: "Pip")
+            }
+        )
+        state.step = .plans
+        state.productInfos = SubscriptionProductInfo.mocksByPlan
+        state.priceLoadState = .loaded
+        state.showsGift = true
+        return state
+    }
+
     /// The special offer's states. Each is the state a cancel at Apple's sheet leaves: the
     /// prices fetched, the offer up.
     enum SpecialOfferVariant: String, CaseIterable, Sendable {
-        /// The tour's reader, who can still start a free trial: "80% OFF / FOREVER", $9.99
-        /// struck beside $1.92 a month, the plan under "Lowest price ever", the button with the
-        /// tour's jellyfish on it, and "3 days free, then $22.99 a year" under it.
+        /// The tour's reader, who can still start a free trial: the coral "80% off" card, $119.88
+        /// struck beside $22.99/year over "80% less than our monthly rate!", "Cancel anytime"
+        /// over the button with the tour's jellyfish on it, and "3 days free, then $22.99 a
+        /// year" over Terms · Privacy · Restore under it.
         case trial
         /// An Apple ID that has had a free trial already, and no creature chosen: the terms say
         /// how the year renews, and the button carries no disc.

@@ -357,14 +357,23 @@ public enum AnalyticsEventId: String, Sendable {
     /// and guarded on that, so it never counts a no-op.
     case paywallPricesRetryTapped          = "paywall_prices_retry_tapped"
     /// The special offer went up: a cancel at Apple's payment sheet, from either plan, was
-    /// answered with the yearly plan at its discounted price, over the whole paywall. Fires
-    /// beside `paywall_purchase_cancelled`, never instead of it, and on every such cancel -
-    /// the offer is not a one-off - so a presentation can report it more than once. `plan` is
-    /// the plan cancelled from.
+    /// answered with the yearly plan at its discounted price, over the whole paywall. From
+    /// 3.1.3 it fires on the gift's "Open my gift" (`paywall_gift_opened`), the offer being
+    /// behind the gift; rows before fired beside `paywall_purchase_cancelled`. On every
+    /// opening - the offer is not a one-off - so a presentation can report it more than once.
+    /// `plan` is the plan cancelled from.
     ///
     /// Claiming the offer reports as the funnel's own purchase steps, with
     /// `plan: yearly_discount`: `paywall_subscribe_tapped`, then the purchase's outcome.
     case paywallSpecialOfferShown          = "paywall_special_offer_shown"
+    /// The gift, "We have a gift for you", over the whole paywall after a genuine cancel at
+    /// Apple's payment sheet. Fires beside `paywall_purchase_cancelled`, never instead of it,
+    /// and on every such cancel. `plan` is the plan cancelled from.
+    case paywallGiftShown                  = "paywall_gift_shown"
+    /// The gift's "Open my gift": the special offer rises over it.
+    case paywallGiftOpened                 = "paywall_gift_opened"
+    /// The gift's close button, back to the prices.
+    case paywallGiftClosed                 = "paywall_gift_closed"
     /// The offer's close button, back to the prices. The offer is the other outcome a shown
     /// offer is weighed against, beside a purchase of it.
     case paywallSpecialOfferClosed         = "paywall_special_offer_closed"
@@ -1305,6 +1314,8 @@ public enum AnalyticsScreen: String, Sendable {
     /// The special offer, over the paywall after a cancel at Apple's payment sheet. Its
     /// close reports `paywall` again, the screen it reveals.
     case paywallSpecialOffer = "paywall_special_offer"
+    /// The gift a cancel at Apple's payment sheet puts up, in front of the special offer.
+    case paywallGift         = "paywall_gift"
     case themePicker         = "theme_picker"
     case themePickerJourney  = "theme_picker_journey"
     case themePickerSpecies  = "theme_picker_species"

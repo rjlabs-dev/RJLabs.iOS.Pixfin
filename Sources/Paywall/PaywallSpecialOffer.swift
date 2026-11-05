@@ -5,18 +5,17 @@ import Foundation
 import Models
 import SharedUI
 import SwiftUI
-import TankBackground
 
 // MARK: - What the offer says
 
 /// The numbers the special offer draws: StoreKit's prices for the reader's storefront - the
-/// discounted yearly plan's price, that price a month, the monthly plan's price struck beside
-/// it - and the saving the card claims against the monthly plan.
+/// discounted yearly plan's price, and twelve months of the monthly plan struck beside it - and
+/// the saving the card claims against the monthly plan.
 ///
-/// **The saving is measured against the monthly plan, and the struck price is the monthly
-/// plan's, so the two describe one comparison.** $22.99 a year is $1.92 a month against
-/// Monthly's $9.99: 80.8% less. Against the $44.99 yearly plan the same price is only 49% less,
-/// so "80% off" beside a struck $44.99 would be the mismatch both of the offers this one was
+/// **The saving is measured against the monthly plan, and the struck price is twelve months of
+/// it, so the two describe one comparison.** $22.99 a year against Monthly's $9.99 × 12 =
+/// $119.88: 80.8% less. Against the $44.99 yearly plan the same price is only 49% less, so
+/// "80% off" beside a struck $44.99 would be the mismatch both of the offers this one was
 /// modelled on make - a percentage off one price beside another price struck through.
 ///
 /// **Always 80%, by product call, never worked out from the prices.** It was worked out and
@@ -32,11 +31,11 @@ struct PaywallSpecialOffer: Equatable {
 
     /// The discounted yearly plan's price - "$22.99" - billed once a year.
     let yearlyPrice: String
-    /// That price over twelve months - "$1.92" - by the product's own format style
-    /// (`PaywallFeature.monthlyEquivalent(of:)`).
-    let perMonth: String
-    /// The monthly plan's price - "$9.99" - struck beside `perMonth`.
-    let monthlyPrice: String
+    /// Twelve months of the monthly plan - "$119.88", "€119,88" - struck beside `yearlyPrice`:
+    /// StoreKit's monthly price times twelve, formatted by that product's own style, so it is in
+    /// the storefront's currency and the storefront's way of writing it. Never parsed back out
+    /// of `displayPrice`.
+    let monthlyForAYear: String
     /// Whether this Apple ID can start the offer's free days. An introductory offer is spent
     /// once per subscription group, and the offer shares its group with the yearly plan, so a
     /// reader who has had the free week, or the offer's three days, has none left.
@@ -44,8 +43,7 @@ struct PaywallSpecialOffer: Equatable {
 
     init(offer: SubscriptionProductInfo, monthly: SubscriptionProductInfo) {
         self.yearlyPrice = offer.displayPrice
-        self.perMonth = PaywallFeature.monthlyEquivalent(of: offer)
-        self.monthlyPrice = monthly.displayPrice
+        self.monthlyForAYear = (monthly.price * 12).formatted(monthly.priceFormatStyle)
         self.isTrialAvailable = offer.isTrialAvailable
     }
 }
@@ -56,28 +54,27 @@ struct PaywallSpecialOffer: Equatable {
 /// every cancel at Apple's payment sheet, from either plan (`PaywallFeature.opensSpecialOffer`).
 /// Brainrot's exit offer, made Pixfin's.
 ///
-/// - **"SPECIAL OFFER"** where Brainrot says "ONE TIME OFFER", and nothing saying the offer
-///   goes away once closed: it comes back on the next cancel, so neither would be true.
-/// - **A white card, "80% OFF" over "FOREVER"**, the saving against the monthly plan
-///   (`PaywallSpecialOffer`). Forever because the discounted plan is a product of its own and
-///   renews at its own price, not a first year's discount.
-/// - **The monthly plan's price struck beside the offer's price a month**, the same comparison
-///   the percentage makes.
-/// - **The plan, Brainrot's card with "Lowest price ever" across its top** - true: the yearly
-///   plan launched at $29.99 - and no check, since there is nothing to choose between.
-/// - **One button**, the accent-tinted capsule every control that moves the paywall forward
-///   takes, the companion's disc on it as on the prices page's. Brainrot's second button, "I'd
-///   rather pay full price", is the one thing deliberately not copied: the way back is the close
-///   button at the top trailing corner, which says nothing about the reader.
+/// - **Nothing saying the offer goes away once closed**, where Brainrot says "ONE TIME OFFER":
+///   it comes back on the next cancel, so that would not be true.
+/// - **No title over it**: the card is the headline. "SPECIAL OFFER" stood over it until
+///   2026-11-05.
+/// - **A coral card, "80% off"**, with gold sparkles round it, the saving against the monthly plan
+///   (`PaywallSpecialOffer`) and nothing else, as Brainrot's "33% off" card reads.
+/// - **Twelve months of the monthly plan struck beside the offer's price a year**
+///   ("~~€119,88~~ €22,99/year"), and under it "80% less than our monthly rate!" - the same
+///   comparison the card's percentage makes, said in words.
+/// - **"🐠 Cancel anytime" over one button, "Claim my 80% off"**, the paywall's deep-blue capsule
+///   (`PaywallPrimaryButtonStyle`), the companion's disc on it as on the prices page's; an error
+///   or a restore's answer takes the line's place. Brainrot's second button, "I'd rather pay full
+///   price", is the one thing deliberately not copied: the way back is the close button at the
+///   top trailing corner, which says nothing about the reader.
 /// - **The terms under it**: the three free days and the year's price, or how it renews for an
-///   Apple ID with no free trial left, with Terms and Privacy - then "Cancel anytime", where an
-///   error takes its place.
+///   Apple ID with no free trial left, and under that Terms · Privacy · Restore
+///   (`PaywallSmallPrint`), as under the prices page's button.
 ///
-/// **Over the water of `firefly-dusk`**, Satoyama's summer dusk: purple, as Brainrot's offer is,
-/// with fireflies rising through it where Brainrot draws sparkles, and plainly a different place
-/// from the reef the prices are drawn over, so the change of screen registers. Its words are
-/// white in both appearances; the water is darkened at the top, where its light Light-mode stops
-/// would otherwise leave white type thin.
+/// **Over the paywall's own Open Water** (`PaywallBackdrop`), as the gift in front of it is: pale
+/// aqua in Light, deep navy in Dark, with the over-water ink. It was drawn over `firefly-dusk`'s
+/// purple until 2026-11-05; the resubscribe banner still is (`PaywallSpecialOfferStyle`).
 ///
 /// **Laid over the paywall rather than presented from it** (`PaywallView`), so it goes up the
 /// moment a cancel lands, whatever Apple's sheet is still doing on its way down.
@@ -130,9 +127,7 @@ struct PaywallSpecialOfferScreen: View {
                 .scrollBounceBehavior(.basedOnSize)
                 .environment(\.paywallPageScale, pageScale)
             }
-            .background {
-                PaywallSpecialOfferBackdrop(reduceMotion: reduceMotion)
-            }
+            .background(PaywallBackdrop())
             .overlay {
                 if store.isLoading {
                     ProgressView()
@@ -155,17 +150,16 @@ struct PaywallSpecialOfferScreen: View {
                     .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferClose)
                 }
             }
-            // The bar's own controls white over the purple, in both appearances.
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            // The bar's controls in the over-water ink, as on the paywall's pages.
+            .sceneOverlayNavigationBarStyle()
             // Terms and Privacy push here, on the offer's own stack, where they can be seen:
             // the paywall's stack is under the offer (`State.offerLegalDocument`).
             .navigationDestination(item: $store.offerLegalDocument) { document in
                 LegalDocumentView(document: document)
             }
         }
-        // The water is dark enough for white in both appearances, so the glass button's label
-        // is white over it too.
-        .sceneOverlayBackdrop(journeyID: PaywallSpecialOfferBackdrop.journeyID)
+        // Open Water is bright in Light, so the ink over it is dark there and white in Dark.
+        .sceneOverlayBackdrop(brightInLightMode: true)
         // A modal screen, so VoiceOver stays inside it.
         .accessibilityAddTraits(.isModal)
     }
@@ -173,7 +167,7 @@ struct PaywallSpecialOfferScreen: View {
 
 /// What the offer draws before StoreKit has priced it, when it is opened on its own from the
 /// resubscribe banner: a spinner while the fetch is out, and the paywall's own retry once it has
-/// failed. White, over the offer's water.
+/// failed. In the over-water ink.
 private struct PaywallSpecialOfferPriceWait: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
@@ -193,18 +187,17 @@ private struct PaywallSpecialOfferPriceWait: View {
                 .padding(.horizontal, 32)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.white)
+            .sceneOverlayForegroundStyle()
             .accessibilityIdentifier(AccessibilityID.Paywall.retryPrices)
         } else {
             ProgressView()
                 .controlSize(.large)
-                .tint(.white)
         }
     }
 }
 
 /// The offer's column: everything but the navigation bar and the water. `internal` so the
-/// snapshot suite can draw it at a device's size behind `PaywallSpecialOfferBackdrop`, the way
+/// snapshot suite can draw it at a device's size behind `PaywallBackdrop`, the way
 /// `PaywallSpecialOfferScreen` does.
 struct PaywallSpecialOfferContent: View {
 
@@ -214,43 +207,46 @@ struct PaywallSpecialOfferContent: View {
     @Environment(\.paywallPageScale) private var pageScale
     @AccessibilityFocusState private var isTitleFocused: Bool
 
-    /// The card's two lines at the default text size. They grow with the reader's text and
-    /// shrink to fit the card before they would wrap: "80 % RABATT" is half as long again as
-    /// "80% OFF". Not `private`, for the reason `PaywallSpecialOfferScreen.bodySize` is not:
-    /// the snapshot suite builds this column itself.
-    @ScaledMetric(relativeTo: .largeTitle) var discountSize: CGFloat = 60
-    @ScaledMetric(relativeTo: .title) var foreverSize: CGFloat = 30
+    /// The card's line at the default text size. It grows with the reader's text and shrinks to
+    /// fit the card before it would wrap: "80 % Rabatt" is half as long again as "80% off". Not
+    /// `private`, for the reason `PaywallSpecialOfferScreen.bodySize` is not: the snapshot suite
+    /// builds this column itself.
+    @ScaledMetric(relativeTo: .largeTitle) var discountSize: CGFloat = 64
 
     var body: some View {
         // The reducer only puts the offer up once it is priced, and the prices cannot change
         // under it, since a new fetch only follows a failed one. Nothing is drawn otherwise.
         if let offer = store.specialOffer {
             VStack(spacing: 0) {
-                eyebrow
-
-                card
-                    .padding(.top, 14 * pageScale)
-                    .padding(.horizontal, 24 * pageScale)
+                // The screen's title, so VoiceOver's focus lands on it as the offer rises.
+                PaywallSpecialOfferDiscountCard(size: discountSize)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($isTitleFocused)
+                    .padding(.top, 30 * pageScale)
+                    .padding(.horizontal, 36 * pageScale)
 
                 price(offer)
-                    .padding(.top, 20 * pageScale)
+                    .padding(.top, 28 * pageScale)
 
-                // The plan centred between the price line and the button, by two spacers that
-                // share the room between them equally once each has its least. In the scrolling
-                // fallback both take only their least.
+                // The room left goes between the price and the button, which stands on the
+                // page's floor. In the scrolling fallback it takes only its least.
                 Spacer(minLength: 28 * pageScale)
 
-                PaywallSpecialOfferPlanCard(offer: offer)
-
-                Spacer(minLength: 16 * pageScale)
+                reassurance
+                    .padding(.bottom, 10 * pageScale)
 
                 claimButton
 
                 terms(offer)
                     .padding(.top, 10 * pageScale)
 
-                reassurance
-                    .padding(.top, 6 * pageScale)
+                PaywallSmallPrint(
+                    store: store,
+                    termsIdentifier: AccessibilityID.Paywall.specialOfferTermsLink,
+                    privacyIdentifier: AccessibilityID.Paywall.specialOfferPrivacyLink,
+                    restoreIdentifier: AccessibilityID.Paywall.specialOfferRestore
+                )
+                .padding(.top, 6 * pageScale)
             }
             .padding(.top, 8 * pageScale)
             .padding(.bottom, 16 * pageScale)
@@ -264,67 +260,35 @@ struct PaywallSpecialOfferContent: View {
         }
     }
 
-    // MARK: The eyebrow
-
-    /// "SPECIAL OFFER", uppercased by the view so VoiceOver reads the words rather than letters.
-    /// The screen's title, so VoiceOver's focus lands on it as the offer rises.
-    private var eyebrow: some View {
-        Text("Paywall.SpecialOffer.Eyebrow", bundle: .module)
-            .paywallFont(.subheadline, weight: .semibold)
-            .textCase(.uppercase)
-            .kerning(1.5 * pageScale)
-            .foregroundStyle(.white.opacity(0.9))
-            .multilineTextAlignment(.center)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityFocused($isTitleFocused)
-    }
-
-    // MARK: The card
-
-    /// "80% OFF" over "FOREVER", black on white as Brainrot's card is. Showcase, not a control,
-    /// so it is an opaque card rather than glass, and the same white in both appearances.
-    private var card: some View {
-        VStack(spacing: 2 * pageScale) {
-            Text("Paywall.SpecialOffer.Discount \(Text(PaywallSpecialOffer.discount, format: .percent.precision(.fractionLength(0))))", bundle: .module)
-                .font(.system(size: discountSize * pageScale, weight: .black))
-            Text("Paywall.SpecialOffer.Forever", bundle: .module)
-                .font(.system(size: foreverSize * pageScale, weight: .heavy))
-        }
-        .textCase(.uppercase)
-        .lineLimit(1)
-        .minimumScaleFactor(0.4)
-        .foregroundStyle(.black)
-        .padding(.vertical, 22 * pageScale)
-        .padding(.horizontal, 16 * pageScale)
-        .frame(maxWidth: .infinity)
-        .background {
-            RoundedRectangle(cornerRadius: 24 * pageScale, style: .continuous)
-                .fill(.white)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferDiscount)
-    }
-
     // MARK: The price
 
-    /// "~~$9.99~~ $1.92/month": the monthly plan's price struck beside the offer's own price a
-    /// month, the comparison the card's percentage makes. Read to VoiceOver as one sentence,
-    /// since a strikethrough is not read at all.
+    /// "~~€119,88~~ €22,99/year": twelve months of the monthly plan struck beside the offer's
+    /// price a year, and under it "80% less than our monthly rate!", the card's saving in words.
+    /// The price line is read to VoiceOver as one sentence, since a strikethrough is not read
+    /// at all.
     private func price(_ offer: PaywallSpecialOffer) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8 * pageScale) {
-            Text(verbatim: offer.monthlyPrice)
-                .strikethrough()
-                .paywallFont(.title3, weight: .semibold)
-                .foregroundStyle(.white.opacity(0.65))
-            Text("Paywall.Plan.PerMonth \(offer.perMonth)", bundle: .module)
-                .paywallFont(.title, weight: .bold)
-                .foregroundStyle(.white)
+        VStack(spacing: 6 * pageScale) {
+            HStack(alignment: .firstTextBaseline, spacing: 8 * pageScale) {
+                Text(verbatim: offer.monthlyForAYear)
+                    .strikethrough()
+                    .paywallFont(.title2, weight: .bold)
+                Text("Paywall.SpecialOffer.PerYear \(offer.yearlyPrice)", bundle: .module)
+                    .paywallFont(.title2)
+            }
+            .sceneOverlayForegroundStyle()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Paywall.SpecialOffer.Price.Accessibility \(offer.yearlyPrice) \(offer.monthlyForAYear)", bundle: .module))
+            .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferPrice)
+
+            Text("Paywall.SpecialOffer.Saving \(Text(PaywallSpecialOffer.discount, format: .percent.precision(.fractionLength(0))))", bundle: .module)
+                .paywallFont(.body, weight: .medium)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferSaving)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Paywall.SpecialOffer.Price.Accessibility \(offer.perMonth) \(offer.monthlyPrice)", bundle: .module))
-        .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferPrice)
     }
 
     // MARK: The button
@@ -338,13 +302,13 @@ struct PaywallSpecialOfferContent: View {
         } label: {
             ChosenCreatureLabel(
                 species: store.chosenSpecies,
-                title: Text("Paywall.SpecialOffer.Claim", bundle: .module),
+                title: Text("Paywall.SpecialOffer.Claim \(Text(PaywallSpecialOffer.discount, format: .percent.precision(.fractionLength(0))))", bundle: .module),
                 reduceMotion: reduceMotion,
                 scale: pageScale
             )
             .paywallButtonLabel()
         }
-        .glassButtonStyle(tint: .accentColor)
+        .buttonStyle(PaywallPrimaryButtonStyle())
         .disabled(store.isLoading || store.isRestoring)
         // The creature the button carries, in words, for VoiceOver: the sprite is decorative.
         .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
@@ -355,119 +319,146 @@ struct PaywallSpecialOfferContent: View {
 
     /// "3 days free, then $22.99 a year", or how the plan renews for an Apple ID whose free trial
     /// is spent - StoreKit's answer, which the offer always has by the time it is up. What the
-    /// tap costs and when.
-    ///
-    /// With Terms and Privacy beside it (`PaywallPurchaseTerms`): the resubscribe banner opens
-    /// the offer on its own, so for that reader no other page of the paywall carries them.
+    /// tap costs and when, right under the button, with Terms · Privacy · Restore under it: the
+    /// resubscribe banner opens the offer on its own, so for that reader no other page of the
+    /// paywall carries them, and App Store Guideline 3.1.2 and California's renewal law want
+    /// them beside the consent.
     private func terms(_ offer: PaywallSpecialOffer) -> some View {
-        PaywallPurchaseTerms(
-            store: store,
-            sentence: offer.isTrialAvailable
-                ? Text("Paywall.SpecialOffer.Trial \(offer.yearlyPrice)", bundle: .module)
-                : Text("Paywall.SpecialOffer.Renews \(offer.yearlyPrice)", bundle: .module),
-            sentenceIdentifier: AccessibilityID.Paywall.specialOfferTerms,
-            termsIdentifier: AccessibilityID.Paywall.specialOfferTermsLink,
-            privacyIdentifier: AccessibilityID.Paywall.specialOfferPrivacyLink,
-            isOnOfferWater: true
-        )
+        (offer.isTrialAvailable
+            ? Text("Paywall.SpecialOffer.Trial \(offer.yearlyPrice)", bundle: .module)
+            : Text("Paywall.SpecialOffer.Renews \(offer.yearlyPrice)", bundle: .module))
+            // As the prices page's terms line: full-strength ink, so it reads beside the button.
+            .paywallFont(.footnote, weight: .medium)
+            .sceneOverlayForegroundStyle()
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferTerms)
     }
 
     // MARK: Cancel anytime
 
-    /// "🐠 Cancel anytime", as on the prices page, or the message a purchase of the offer left -
-    /// "Purchase canceled." after backing out of Apple's sheet again - in its place. White with a
-    /// mark rather than red: system red is thin on purple water, and the new-tank flow's lines
-    /// over the water are drawn the same way.
+    /// "🐠 Cancel anytime" over the button, as on the prices page, or in its place what the last
+    /// tap left: "Purchase canceled." after backing out of Apple's sheet again, in red as on the
+    /// prices page, or a restore's answer.
     @ViewBuilder
     private var reassurance: some View {
         if let errorMessage = store.errorMessage {
-            Label {
-                Text(errorMessage.textKey, bundle: .module)
-            } icon: {
-                Image(systemName: "exclamationmark.circle.fill")
-            }
-            .paywallFont(.footnote, weight: .semibold)
-            .foregroundStyle(.white)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier(AccessibilityID.Paywall.errorMessage)
+            Text(errorMessage.textKey, bundle: .module)
+                .paywallFont(.footnote)
+                .foregroundStyle(.red)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(AccessibilityID.Paywall.errorMessage)
+        } else if let restoreMessage = store.restoreMessage {
+            Text(restoreMessage.textKey, bundle: .module)
+                .paywallFont(.footnote)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         } else {
             HStack(spacing: 6 * pageScale) {
                 Text(verbatim: "🐠")
                     .accessibilityHidden(true)
                 Text("Paywall.Plans.CancelAnytime", bundle: .module)
-                    .foregroundStyle(.white)
+                    .sceneOverlayForegroundStyle()
             }
-            .paywallFont(.subheadline, weight: .medium)
+            .paywallFont(.body, weight: .medium)
             .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferCancelAnytime)
         }
     }
 }
 
-// MARK: - The plan
+// MARK: - The saving
 
-/// The offer's plan, Brainrot's card: "LOWEST PRICE EVER" across its top, the plan's name over
-/// "12mo • $22.99", and its price a month beside them. **No check**: it is the only plan on the
-/// screen, so there is nothing to mark as picked, and it is not a control - the button under it
-/// is.
-struct PaywallSpecialOfferPlanCard: View {
+/// "80% off" on a coral card with sparkles round it, after Brainrot's "33% off" card: the one
+/// number the offer is about, black-heavy and rounded, white on coral. Coral because it is the
+/// sale colour that stands off the paywall's blue water in both appearances, where the
+/// reference's near-black read heavy on the pale aqua and vanished into the navy, and the
+/// accent blue would melt into either; the deep end of the gradient keeps the white line above
+/// the 3:1 large-text floor. The sparkles are gold.
+///
+/// The card carries a deeper bottom edge, the same lip the prices page's plan cards have, so it
+/// reads as a solid thing rather than a label. Not a control, so one element for VoiceOver, read
+/// as the line it shows - and the screen's heading, now that "Special offer" is gone.
+struct PaywallSpecialOfferDiscountCard: View {
 
-    let offer: PaywallSpecialOffer
+    /// The line's size at the reader's text size, before the page's scale.
+    let size: CGFloat
 
     @Environment(\.paywallPageScale) private var pageScale
 
-    private var radius: CGFloat { 18 * pageScale }
+    /// The card's corner at the page's phone size.
+    static let cornerRadius: CGFloat = 30
+    /// How much deeper the card's bottom edge is than the card.
+    static let lipDepth: CGFloat = 6
+
+    /// Coral, lighter at the top. The same in both appearances: a sale colour that flipped with
+    /// the theme would stop being one.
+    static let top = Color(red: 0.98, green: 0.38, blue: 0.30)
+    static let bottom = Color(red: 0.90, green: 0.25, blue: 0.22)
+    /// The deeper bottom edge, a shade under the card.
+    static let lip = Color(red: 0.66, green: 0.14, blue: 0.13)
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text("Paywall.SpecialOffer.LowestPrice", bundle: .module)
-                .paywallFont(.footnote, weight: .bold)
-                .textCase(.uppercase)
-                .kerning(0.6 * pageScale)
-                .foregroundStyle(.black)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .padding(.vertical, 6 * pageScale)
-                .padding(.horizontal, 16 * pageScale)
-                .frame(maxWidth: .infinity)
-                .background(.white)
-
-            HStack(spacing: 12 * pageScale) {
-                VStack(alignment: .leading, spacing: 2 * pageScale) {
-                    Text("Paywall.Plan.Yearly.Title", bundle: .module)
-                        .paywallFont(.headline, weight: .bold)
-                    Text("Paywall.Plan.Yearly.Billed \(offer.yearlyPrice)", bundle: .module)
-                        .paywallFont(.subheadline, weight: .light)
-                        .opacity(0.8)
-                        .accessibilityLabel(Text("Paywall.Plan.Yearly.Billed.Accessibility \(offer.yearlyPrice)", bundle: .module))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Text("Paywall.Plan.PerMonth \(offer.perMonth)", bundle: .module)
-                    .paywallFont(.headline, weight: .bold)
-                    .accessibilityLabel(Text("Paywall.Plan.PerMonth.Accessibility \(offer.perMonth)", bundle: .module))
-            }
+        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius * pageScale, style: .continuous)
+        Text("Paywall.SpecialOffer.Discount \(Text(PaywallSpecialOffer.discount, format: .percent.precision(.fractionLength(0))))", bundle: .module)
+            .font(.system(size: size * pageScale, weight: .black, design: .rounded))
             .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .minimumScaleFactor(0.4)
             .foregroundStyle(.white)
-            .padding(.horizontal, 16 * pageScale)
-            .padding(.vertical, 14 * pageScale)
+            .padding(.vertical, 30 * pageScale)
+            .padding(.horizontal, 24 * pageScale)
+            .frame(maxWidth: .infinity)
+            .background {
+                shape.fill(LinearGradient(colors: [Self.top, Self.bottom], startPoint: .top, endPoint: .bottom))
+            }
+            .background {
+                shape.fill(Self.lip).offset(y: Self.lipDepth * pageScale)
+            }
+            .padding(.bottom, Self.lipDepth * pageScale)
+            .shadow(color: Self.lip.opacity(0.3), radius: 18 * pageScale, y: 8 * pageScale)
+            .overlay { sparkles }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferDiscount)
+    }
+
+    /// Four sparkles round the card's corners and edges: a large one over the top-left corner,
+    /// a small one off the left edge, one over the bottom-right corner, and a small one off the
+    /// right edge. Gold, the colour of a sparkle and warm beside the coral, with the small right
+    /// one a paler gold, where black read as a hole in the water and vanished on the navy.
+    /// Decorative.
+    private var sparkles: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width
+            let h = proxy.size.height
+            ZStack {
+                sparkle(36).position(x: w * 0.02, y: h * 0.02)
+                sparkle(20).position(x: -w * 0.09, y: h * 0.48)
+                sparkle(30).position(x: w * 1.0, y: h * 0.92)
+                sparkle(22, color: Self.paleGold).position(x: w * 1.07, y: h * 0.25)
+            }
         }
-        .background(.white.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(.white, lineWidth: 2 * pageScale)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferPlan)
+        .accessibilityHidden(true)
+    }
+
+    /// The sparkles' gold and its paler partner, the same in both appearances.
+    static let gold = Color(red: 1.0, green: 0.72, blue: 0.16)
+    static let paleGold = Color(red: 1.0, green: 0.84, blue: 0.42)
+
+    private func sparkle(_ pointSize: CGFloat, color: Color = gold) -> some View {
+        Image(systemName: "sparkle")
+            .font(.system(size: pointSize * pageScale, weight: .bold))
+            .foregroundStyle(color)
+            // A soft glow, so the gold holds its edge against the pale aqua.
+            .shadow(color: Self.gold.opacity(0.45), radius: 4 * pageScale)
     }
 }
 
 // MARK: - The water
 
-/// What the tank's resubscribe banner borrows from the offer it opens: the water, so the screen
-/// it opens is recognisably the one it promised, and the saving, so the two never claim
+/// What the tank's resubscribe banner borrows from the offer it opens: the water the offer was
+/// drawn over until 2026-11-05, which the banner keeps, and the saving, so the two never claim
 /// different numbers.
 public enum PaywallSpecialOfferStyle {
 
@@ -476,9 +467,7 @@ public enum PaywallSpecialOfferStyle {
 
     /// The journey the offer's water is drawn from, `firefly-dusk`.
     ///
-    /// Defined here rather than on `PaywallSpecialOfferBackdrop`, which is a view and so
-    /// main-actor isolated: a static there could not be read from this nonisolated enum. A
-    /// `Journey` is `Sendable`, so the one value serves both.
+    /// A `Journey` is `Sendable`, so a nonisolated static serves the banner's view.
     public static let journey: Journey = {
         let repository = BundledJourneyRepository()
         return repository.journey(id: journeyID) ?? repository.defaultJourney(for: .satoyama)
@@ -489,33 +478,4 @@ public enum PaywallSpecialOfferStyle {
     /// The keyframe's point in the journey the offer draws: the paywall's own and the new-tank
     /// pickers'.
     public static let progress: Double = 0.6
-}
-
-/// The offer's water: `firefly-dusk`, Satoyama's summer dusk - purple, with fireflies rising
-/// through it - darkened at the top. Its Light-mode stops open on a pale lavender, under the
-/// offer's white title, and the shade there keeps that legible; further down the water is dark
-/// enough on its own, in both appearances. Decorative, so hidden from VoiceOver.
-struct PaywallSpecialOfferBackdrop: View {
-
-    /// The journey the water is drawn from (`PaywallSpecialOfferStyle.journey`).
-    static let journeyID = PaywallSpecialOfferStyle.journeyID
-
-    static var journey: Journey { PaywallSpecialOfferStyle.journey }
-
-    let reduceMotion: Bool
-
-    var body: some View {
-        // Progress 0.6, the keyframe the paywall's own water and the new-tank pickers draw; the
-        // particles are the standard at any progress.
-        TankBackgroundView(journey: Self.journey, progress: PaywallSpecialOfferStyle.progress, reduceMotion: reduceMotion)
-            .overlay {
-                LinearGradient(
-                    colors: [.black.opacity(0.3), .clear],
-                    startPoint: .top,
-                    endPoint: .center
-                )
-            }
-            .ignoresSafeArea()
-            .accessibilityHidden(true)
-    }
 }
