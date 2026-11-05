@@ -672,18 +672,41 @@ private struct WalkStoryCard: View {
         let grownHeight = min(156, minimumHeight * 0.45)
         let grownIsRevealed = reduceMotion || selected
 
-        return VStack(spacing: 4) {
-            if let species {
-                let laterStages = species.growthStages.dropFirst().dropLast()
-                let youngStage = laterStages.first { $0.id == "ephyra" || $0.id == "juvenile" }
-                    ?? laterStages.first
+        // Each caption lives in its picture's column, centred under it, so it
+        // stays under its own creature whatever the language or text size. The
+        // young column is wider than its sprite so a long caption can wrap
+        // under it; both sprites sit in a box of the grown one's height, so
+        // the two captions start on the same line.
+        let youngSide = grownHeight * 0.52
+        let youngColumnWidth = grownHeight * 0.78
+        let laterStages = species.map { Array($0.growthStages.dropFirst().dropLast()) } ?? []
+        let youngStage = laterStages.first { $0.id == "ephyra" || $0.id == "juvenile" }
+            ?? laterStages.first
 
-                HStack(spacing: 8) {
-                    sprite(species, stage: youngStage)
-                        .frame(width: grownHeight * 0.52, height: grownHeight * 0.52)
-                    Image(systemName: "arrow.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color(red: 0.61, green: 0.80, blue: 0.85))
+        return HStack(alignment: .top, spacing: 8) {
+            VStack(spacing: 4) {
+                Group {
+                    if let species {
+                        sprite(species, stage: youngStage)
+                            .frame(width: youngSide, height: youngSide)
+                    }
+                }
+                .frame(height: species == nil ? 0 : grownHeight)
+                .accessibilityHidden(true)
+                Text("Small beginnings", bundle: .module)
+            }
+            .frame(width: youngColumnWidth)
+
+            if species != nil {
+                Image(systemName: "arrow.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color(red: 0.61, green: 0.80, blue: 0.85))
+                    .frame(height: grownHeight)
+                    .accessibilityHidden(true)
+            }
+
+            VStack(spacing: 4) {
+                if let species {
                     sprite(species, stage: species.growthStages.last)
                         .frame(height: grownHeight)
                         .frame(maxWidth: .infinity)
@@ -695,18 +718,14 @@ private struct WalkStoryCard: View {
                             reduceMotion || !selected ? nil : .timingCurve(0.1, 0.5, 0.2, 1, duration: 1.4),
                             value: selected
                         )
+                        .accessibilityHidden(true)
                 }
-                .accessibilityHidden(true)
-            }
-            HStack(alignment: .top, spacing: 8) {
-                Text("Small beginnings", bundle: .module)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text("Grows with your walks", bundle: .module)
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .font(.caption.weight(.medium))
+            .frame(maxWidth: .infinity)
         }
+        .font(.caption.weight(.medium))
+        .multilineTextAlignment(.center)
         .padding(.vertical, 4)
     }
 
