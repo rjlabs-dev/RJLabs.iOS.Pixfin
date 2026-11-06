@@ -43,9 +43,9 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    /// Picking Monthly moves the selection and leaves the button saying Continue: the cards and
-    /// the timeline say what each plan costs, not the button.
-    func testSelectingMonthlyPlanMovesSelectionAndKeepsCTA() {
+    /// Picking Monthly moves the selection and changes the button's words: it promises a free
+    /// trial only while the tap can start one, and Monthly has none.
+    func testSelectingMonthlyPlanMovesSelectionAndChangesCTA() {
         forEachPresentation { assertSelecting(.monthly, presentation: $0) }
     }
 
@@ -252,7 +252,6 @@ final class PaywallUITests: PixfinUITestCase {
                 ("restore", app.buttons[AccessibilityID.Paywall.restore]),
                 ("terms", app.buttons[AccessibilityID.Paywall.terms]),
                 ("privacy", app.buttons[AccessibilityID.Paywall.privacy]),
-                ("redeem", app.buttons[AccessibilityID.Paywall.redeemCode]),
             ]
             for (name, item) in onScreen {
                 XCTAssertTrue(item.waitForExistence(timeout: 5), "\(name) missing")
@@ -323,7 +322,7 @@ final class PaywallUITests: PixfinUITestCase {
                       "Continue buys nothing: the gate is still up")
     }
 
-    /// The walk page carries no small print: Terms, Privacy and a code are under the prices'
+    /// The walk page carries no small print: Terms, Privacy and Restore are under the prices'
     /// button, where money is asked for.
     func testTheWalkPageHasNoSmallPrint() {
         launch(onboardingSeen: true, freeTierSubscription: true)
@@ -331,7 +330,7 @@ final class PaywallUITests: PixfinUITestCase {
                       "The gate did not shut")
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]))
 
-        for id in [AccessibilityID.Paywall.terms, AccessibilityID.Paywall.privacy, AccessibilityID.Paywall.redeemCode] {
+        for id in [AccessibilityID.Paywall.terms, AccessibilityID.Paywall.privacy, AccessibilityID.Paywall.restore] {
             XCTAssertFalse(app.buttons[id].exists, "\(id) is the prices page's, not the walk page's")
         }
     }
@@ -380,10 +379,10 @@ final class PaywallUITests: PixfinUITestCase {
         tapPaywallButton(AccessibilityID.Paywall.plan(plan), file: file, line: line)
         assertSelected(plan, file: file, line: line)
         XCTAssertFalse(yearly.isSelected, file: file, line: line)
-        // The button says Continue whichever plan is picked. Read once the selection has
-        // moved, so the page has redrawn for the new plan.
-        XCTAssertEqual(subscribe.label, yearlyCTA, "The button's words should not follow the plan",
-                       file: file, line: line)
+        // Compared rather than spelled out, since the words follow the simulator's language.
+        // Read once the selection has moved, so the page has redrawn for the new plan.
+        XCTAssertNotEqual(subscribe.label, yearlyCTA, "A plan with no free trial must not promise one",
+                          file: file, line: line)
     }
 
     /// Taps the purchase button, which the mock answers with a cancel at Apple's sheet, and

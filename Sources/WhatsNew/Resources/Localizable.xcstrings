@@ -1539,7 +1539,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neue Amazonas-Szene: Smaragdgrüne Untiefen"
+            "value" : "Neue Amazonas-Szene: Smaragdgrünes Flachwasser"
           }
         },
         "en" : {
@@ -4011,19 +4011,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec le son activé, les scènes d’Eau douce, de Récif tropical et d’Abysses ne diffusent plus qu’une musique calme, sans bruit d’eau en fond."
+            "value" : "Avec le son activé, les scènes d’Eau douce, de Récif tropical et d’Abysses ne diffusent plus qu’une musique calme, sans bruit d’eau en fond sonore."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec le son activé, les scènes d’Eau douce, de Récif tropical et d’Abysses ne diffusent plus qu’une musique calme, sans bruit d’eau en fond."
+            "value" : "Avec le son activé, les scènes d’Eau douce, de Récif tropical et d’Abysses ne diffusent plus qu’une musique calme, sans bruit d’eau en fond sonore."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con il suono attivo, le scene di Acqua dolce, Barriera corallina e Abissi ora hanno solo una musica tranquilla, senza rumori d’acqua in sottofondo."
+            "value" : "Con il suono attivo, le scene di Acqua dolce, Barriera corallina e Abissi ora hanno solo musica tranquilla, senza rumori d’acqua in sottofondo."
           }
         },
         "ja" : {
@@ -4035,7 +4035,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com o som ligado, os cenários de Água Doce, Recife Tropical e Mar Profundo agora tocam só uma música tranquila, sem sons de água de fundo."
+            "value" : "Com o som ligado, os cenários de Água Doce, Recife Tropical e Mar Profundo agora só tocam música tranquila, sem sons de água de fundo."
           }
         },
         "zh-Hans" : {
@@ -7455,7 +7455,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agora há um céu sobre o seu aquário, com o clima da sua região, a temperatura e as horas sem chuva para caminhar. A chuva e a neve caem na água e, com o som ligado, você ouve a chuva e os trovões. Para ver, ative “Clima no aquário” em Ajustes."
+            "value" : "Agora há um céu sobre o seu aquário, com o clima da sua região, a temperatura e as horas sem chuva para caminhar. A chuva e a neve caem na água e, com o som ligado, você ouve a chuva e os trovões. Para ver o céu, ative “Clima no aquário” em Ajustes."
           }
         },
         "zh-Hans" : {

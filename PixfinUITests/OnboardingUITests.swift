@@ -448,9 +448,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
         answerOtherApps(.yes)
         waitForOtherAppsReasonPage()
-        // "Step 10 of 20": the page joins the count with the yes. The numbers are read rather
+        // "Step 10 of 19": the page joins the count with the yes. The numbers are read rather
         // than the words, which follow the simulator's language.
-        assertLabel(progress, contains: "20")
+        assertLabel(progress, contains: "19")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let streak = otherAppsReasonRow(.streak)
@@ -483,12 +483,12 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(otherAppsReasonPage.waitForNonExistence(timeout: 5), "The reason page did not leave")
 
         // A no takes the page off the reader's path: Continue leads straight on to the different
-        // page, and the bar's count loses the page - "Step 10 of 19".
+        // page, and the bar's count loses the page - "Step 10 of 18".
         answerOtherApps(.no)
         XCTAssertTrue(differentPage.waitForExistence(timeout: 5), "A no should lead straight on to the different page")
         XCTAssertFalse(otherAppsReasonPage.exists, "A no must not ask what made the reader stop")
-        assertLabel(progress, contains: "19")
-        XCTAssertFalse(progress.label.contains("20"), "The bar should no longer count the page asked after a yes")
+        assertLabel(progress, contains: "18")
+        XCTAssertFalse(progress.label.contains("19"), "The bar should no longer count the page asked after a yes")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5),
@@ -522,8 +522,8 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 11 of 20": after a yes, the reason page counts as well.
-        assertLabel(progress, contains: "20")
+        // "Step 11 of 19": after a yes, the reason page counts as well.
+        assertLabel(progress, contains: "19")
         XCTAssertTrue(continueButton.isEnabled, "The page asks for nothing, so its Continue never waits")
 
         continueButton.tap()
@@ -552,9 +552,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 12 of 20": after a yes and a reason, every page before it counts.
+        // "Step 12 of 19": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "12")
-        assertLabel(progress, contains: "20")
+        assertLabel(progress, contains: "19")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let tiktok = sourceRow(.tiktok)
@@ -598,9 +598,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 13 of 20": after a yes and a reason, every page before it counts.
+        // "Step 13 of 19": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "13")
-        assertLabel(progress, contains: "20")
+        assertLabel(progress, contains: "19")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is ticked for the reader, so Continue must wait")
 
         let home = placementRow(.homeScreen)
@@ -655,9 +655,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The Health page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The Health page should draw the progress bar")
-        // "Step 14 of 20": after a yes and a reason, every page before it counts.
+        // "Step 14 of 19": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "14")
-        assertLabel(progress, contains: "20")
+        assertLabel(progress, contains: "19")
 
         healthKitConnect.tap()
         XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5),
@@ -681,9 +681,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 15 of 20": after a yes and a reason, every page before it counts.
+        // "Step 15 of 19": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "15")
-        assertLabel(progress, contains: "20")
+        assertLabel(progress, contains: "19")
         let subtitle = walkTimePage.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
         XCTAssertTrue(subtitle.waitForExistence(timeout: 5), "The page should say the companion's name")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
@@ -727,7 +727,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// own text, so the same in any language - over the companion's tank with a sky above it.
     /// Never asked, its one control is Continue, which presents the system location prompt (mocked
     /// in DEBUG, which grants without a dialog) with nothing in front of it, and the tour leads on
-    /// to the reminders page. It counts as "Step 16 of 21", with the back arrow drawn.
+    /// to the reminders page. It counts as "Step 16 of 20", with the back arrow drawn.
     func testWeatherPageAsksThenLeadsOn() {
         launch(onboardingSeen: false)
         walkToWalkTimePage(name: "Pip")
@@ -740,7 +740,7 @@ final class OnboardingUITests: PixfinUITestCase {
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
         assertLabel(progress, contains: "16")
-        assertLabel(progress, contains: "21")
+        assertLabel(progress, contains: "20")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.weatherNotNow].exists,
                        "Nothing may stand in front of the location prompt, Not now included")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.weatherOpenSettings].exists,
@@ -775,7 +775,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// so the same in any language - over the reminder as it lands on the Lock Screen. Never asked,
     /// its one control is Continue, which presents Apple's prompt (mocked in DEBUG, which grants
     /// without a dialog) with nothing in front of it, and the tour leads on through the loader to
-    /// the plan page. The time kept puts the page on the path, so it counts as "Step 17 of 21",
+    /// the plan page. The time kept puts the page on the path, so it counts as "Step 17 of 20",
     /// with the back arrow drawn: back is the weather page, location allowed, whose Continue
     /// returns.
     func testRemindersPageAsksThenLeadsOn() {
@@ -790,7 +790,7 @@ final class OnboardingUITests: PixfinUITestCase {
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
         assertLabel(progress, contains: "17")
-        assertLabel(progress, contains: "21")
+        assertLabel(progress, contains: "20")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.remindersNotNow].exists,
                        "Nothing may stand in front of Apple's prompt, Not now included")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.remindersOpenSettings].exists,

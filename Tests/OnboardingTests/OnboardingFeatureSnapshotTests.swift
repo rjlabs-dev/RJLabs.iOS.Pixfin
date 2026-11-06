@@ -1547,7 +1547,7 @@ private enum OtherAppsReasonVariant: CaseIterable, Sendable {
         // cases of a parameterized test share one store for a persisted key, and the water
         // written here must not reach the pages drawn beside it. The obstacles kept put the page
         // answering them on the path, and the yes kept puts this page on it, which is what the
-        // progress bar counts: "Step 10 of 17". The page does not say the name.
+        // progress bar counts: "Step 10 of 19". The page does not say the name.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1631,7 +1631,7 @@ private enum DifferentVariant: CaseIterable, Sendable {
         // test share one store for a persisted key, and the water, the name and the answers
         // written here must not reach the pages drawn beside it. The obstacles kept put the page
         // answering them on the path, and a yes the reason page as well, which is what the
-        // progress bar counts: "Step 11 of 17" after a yes, "Step 10 of 16" after the no.
+        // progress bar counts: "Step 11 of 19" after a yes, "Step 10 of 18" after the no.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1691,7 +1691,7 @@ private enum SourceVariant: CaseIterable, Sendable {
         // streak: the cases of a parameterized test share one store for a persisted key, and the
         // water written here must not reach the pages drawn beside it. The obstacles kept put the
         // page answering them on the path, and the yes kept the reason page, which is what the
-        // progress bar counts: "Step 12 of 17". The page does not say the name.
+        // progress bar counts: "Step 12 of 19". The page does not say the name.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1769,7 +1769,7 @@ private enum PlacementVariant: CaseIterable, Sendable {
         // streak: the cases of a parameterized test share one store for a persisted key, and the
         // water, the name and the answers written here must not reach the pages drawn beside it.
         // The obstacles kept put the page answering them on the path, and the yes kept the reason
-        // page, which is what the progress bar counts: "Step 13 of 17".
+        // page, which is what the progress bar counts: "Step 13 of 19".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1834,7 +1834,7 @@ private enum HealthKitVariant: CaseIterable, Sendable {
         // streak and a source: the cases of a parameterized test share one store for a persisted
         // key, and the water, the name and the answers written here must not reach the pages
         // drawn beside it. The obstacles kept put the page answering them on the path, and the
-        // yes kept the reason page, which is what the progress bar counts: "Step 14 of 17".
+        // yes kept the reason page, which is what the progress bar counts: "Step 14 of 19".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1914,7 +1914,7 @@ private enum WalkTimeVariant: CaseIterable, Sendable {
         // and a place: the cases of a parameterized test share one store for a persisted key, and
         // the water, the name and the answers written here must not reach the pages drawn beside
         // it. The obstacles kept put the page answering them on the path, and the yes kept the
-        // reason page, which is what the progress bar counts: "Step 15 of 17".
+        // reason page, which is what the progress bar counts: "Step 15 of 19".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -2089,7 +2089,7 @@ private enum RemindersVariant: CaseIterable, Sendable {
         // streak, a source, a place, Health's yes and a time: the cases of a parameterized test
         // share one store for a persisted key, and the water, the name and the answers written
         // here must not reach the pages drawn beside it. The time kept puts this page on the
-        // path, which is what the progress bar counts: "Step 17 of 21".
+        // path, which is what the progress bar counts: "Step 17 of 20".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -2190,7 +2190,7 @@ private enum BuildingVariant: CaseIterable, Sendable {
         // day", would have left it after a yes, the streak, a source and a place: the cases of a
         // parameterized test share one store for a persisted key, and the water, the name and the
         // answers written here must not reach the pages drawn beside it. The page draws no
-        // progress bar, but counts as "Step 17 of 18" after a reminders page and "Step 16 of 17"
+        // progress bar, but counts as "Step 18 of 20" after a reminders page and "Step 17 of 19"
         // without one.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,

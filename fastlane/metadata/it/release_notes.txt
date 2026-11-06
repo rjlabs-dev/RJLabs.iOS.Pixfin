@@ -4,6 +4,4 @@ Sopra il tuo acquario ora c’è un cielo con il meteo della tua zona, la temper
 
 Nuova scena dell’Amazzonia: Secche smeraldo. Piccoli gamberetti traslucidi nuotano in tranquille acque verde giungla. Sostituisce la Tempesta sul fiume, e un acquario in quella scena passa a questa senza perdere nulla.
 
-Con il suono attivo, le scene di Acqua dolce, Barriera corallina e Abissi ora hanno solo una musica tranquilla, senza rumori d’acqua in sottofondo.
-
-La barra dei passi ora si riempie in modo fluido, un segmento dopo l’altro.
+Con il suono attivo, le scene di Acqua dolce, Barriera corallina e Abissi ora hanno solo musica tranquilla, senza rumori d’acqua in sottofondo.

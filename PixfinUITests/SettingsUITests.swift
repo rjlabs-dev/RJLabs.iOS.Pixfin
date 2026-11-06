@@ -37,7 +37,7 @@ final class SettingsUITests: PixfinUITestCase {
 
         // The row embeds a read-only Toggle, so it surfaces as a switch — read the switch's 0/1
         // value, and tap the id-bearing row type-agnostically (it isn't a plain button).
-        let soundSwitch = app.switches.firstMatch   // the sound row holds the only switch on screen
+        let soundSwitch = app.switches.element(boundBy: 1)   // the weather row's switch comes first
         XCTAssertTrue(soundSwitch.waitForExistence(timeout: 5), "Sound toggle switch not found")
         XCTAssertEqual(soundSwitch.value as? String, "0", "Sound should start off")
 

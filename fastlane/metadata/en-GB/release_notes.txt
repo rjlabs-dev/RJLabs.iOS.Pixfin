@@ -5,5 +5,3 @@ A sky now sits over your tank with your local weather, the temperature and the h
 A new Amazon scene: Emerald Shallows. Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost.
 
 With sound on, the Freshwater, Tropical Reef and Deep Sea scenes now play quiet music alone, with no water sounds under it.
-
-The steps bar now fills smoothly, one segment after another.
