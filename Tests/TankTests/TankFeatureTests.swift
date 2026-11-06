@@ -771,6 +771,7 @@ struct TankFeatureTests {
                     .creatureStage:      .string("juvenile"),
                     .creatureStageIndex: .int(2),
                     .hasSky:             .bool(false),
+                    .weatherUnavailable: .bool(false),
                     .soundEnabled:       .bool(false),
                     .isPremium:          .bool(false),
                     .stepsSegment:       .int(2),
@@ -879,15 +880,15 @@ struct TankFeatureTests {
         // the property has to stay present for the stage columns beside it to be
         // readable at all.)
         //
-        // Sound is the exception and stays: the preference has a value whether
-        // or not a tank does.
+        // Weather, sound and entitlement are reported even on the empty screen.
         #expect(await recorder.commands == [
             .screen(.tank),
             .track(.init(
                 id: .tankViewed,
                 properties: [
                     .hasSky:             .bool(false),
-                    .soundEnabled: .bool(false),
+                    .weatherUnavailable: .bool(false),
+                    .soundEnabled:       .bool(false),
                     // Carried with no tank at all, exactly like sound and unlike
                     // the bar segments: an entitlement always has a value, and it
                     // is what splits every tank-tab number by tier.
@@ -1007,6 +1008,7 @@ struct TankFeatureTests {
                     .creatureStage:      .string("hatchling"),
                     .creatureStageIndex: .int(0),
                     .hasSky:             .bool(false),
+                    .weatherUnavailable: .bool(false),
                     .soundEnabled:       .bool(false),
                     .isPremium:          .bool(false),
                     .stepsSegment:       .int(0),
@@ -3148,8 +3150,19 @@ struct TankFeatureTests {
         WeatherClock.epoch.addingTimeInterval(elapsed)
     }
 
-    private static func stormTank() -> Tank {
-        Self.activeTank(journeyID: BundledJourneyRepository.JourneyID.riverStorm)
+    private static func seedThunderstorm(_ state: inout TankFeature.State) {
+        state.$weatherEnabled.withLock { $0 = true }
+        state.locationAuthorization = .allowed
+        state.forecast = TankForecast(
+            fetchedAt: stormNow(elapsed: 0),
+            condition: .thunderstorm,
+            temperature: .init(value: 18, unit: .celsius),
+            sunrise: nil,
+            sunset: nil,
+            isDaylight: true,
+            hours: [],
+            attribution: .init(legalURL: URL(string: "https://weatherkit.apple.com/legal-attribution.html")!)
+        )
     }
 
     @Test("a storm tank with sound on fires the scheduled cue at strike + lag")
@@ -3158,12 +3171,13 @@ struct TankFeatureTests {
         let sfx = RecordingSoundEffectService()
         let strike = StormFlashView.nextStrike(after: 0)
         let store = Self.makeStore(
-            currentTank: Self.stormTank(),
+            currentTank: Self.activeTank(),
             soundEnabled: true,
             now: Self.stormNow(elapsed: 0),
             ambientAudioService: RecordingAmbientAudioService(),
             soundEffectService: sfx,
-            continuousClock: clock
+            continuousClock: clock,
+            configureState: Self.seedThunderstorm
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -3189,12 +3203,13 @@ struct TankFeatureTests {
         let first = StormFlashView.nextStrike(after: 0)
         let second = StormFlashView.nextStrike(after: first.time)
         let store = Self.makeStore(
-            currentTank: Self.stormTank(),
+            currentTank: Self.activeTank(),
             soundEnabled: true,
             now: Self.stormNow(elapsed: 0),
             ambientAudioService: RecordingAmbientAudioService(),
             soundEffectService: sfx,
-            continuousClock: clock
+            continuousClock: clock,
+            configureState: Self.seedThunderstorm
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
         await store.send(.sceneVisibilityChanged(true))
@@ -3214,8 +3229,8 @@ struct TankFeatureTests {
         await store.finish()
     }
 
-    @Test("a non-storm journey never schedules thunder")
-    func noThunderWithoutAFallingBand() async {
+    @Test("a tank without a storm never schedules thunder")
+    func noThunderWithoutAStorm() async {
         let clock = TestClock()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
@@ -3252,12 +3267,13 @@ struct TankFeatureTests {
         let clock = TestClock()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
-            currentTank: Self.stormTank(),
+            currentTank: Self.activeTank(),
             soundEnabled: true,
             now: Self.stormNow(elapsed: 0),
             ambientAudioService: RecordingAmbientAudioService(),
             soundEffectService: sfx,
-            continuousClock: clock
+            continuousClock: clock,
+            configureState: Self.seedThunderstorm
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -3283,16 +3299,18 @@ struct TankFeatureTests {
         let clock = TestClock()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
-            currentTank: Self.stormTank(),
+            currentTank: Self.activeTank(),
             soundEnabled: true,
             now: Self.stormNow(elapsed: 0),
             ambientAudioService: RecordingAmbientAudioService(),
             soundEffectService: sfx,
-            continuousClock: clock
+            continuousClock: clock,
+            configureState: Self.seedThunderstorm
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.isThunderAudible)
         await store.send(.foregroundChanged(false))
         #expect(!store.state.isThunderAudible)
         await clock.advance(by: .seconds(120))
@@ -3305,16 +3323,18 @@ struct TankFeatureTests {
         let clock = TestClock()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
-            currentTank: Self.stormTank(),
+            currentTank: Self.activeTank(),
             soundEnabled: true,
             now: Self.stormNow(elapsed: 0),
             ambientAudioService: RecordingAmbientAudioService(),
             soundEffectService: sfx,
-            continuousClock: clock
+            continuousClock: clock,
+            configureState: Self.seedThunderstorm
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.isThunderAudible)
         await store.send(.soundToggled)
         #expect(!store.state.isThunderAudible)
         await clock.advance(by: .seconds(120))
@@ -3329,10 +3349,8 @@ struct TankFeatureTests {
         await store.finish()
     }
 
-    /// The one place the picture and the sound part company on purpose: the
-    /// flash keeps going on the finished-tank screen (it shares the active
-    /// tank's backdrop), but the bed has switched to the celebration loop and
-    /// thunder over *"Tank complete!"* would trample the payoff.
+    /// Completing the tank leaves the weather sky and switches to the
+    /// celebration loop. Any scheduled thunder has to stop at that transition.
     ///
     /// Completed through the real archive action, because the scheduler is
     /// cancelled by a change handler that only sees a transition happening inside
@@ -3344,13 +3362,14 @@ struct TankFeatureTests {
         let clock = TestClock()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
-            currentTank: Self.stormTank(),
+            currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             soundEnabled: true,
             now: Self.stormNow(elapsed: 0),
             ambientAudioService: RecordingAmbientAudioService(),
             soundEffectService: sfx,
-            continuousClock: clock
+            continuousClock: clock,
+            configureState: Self.seedThunderstorm
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -4624,6 +4643,7 @@ extension TankFeatureTests {
             daysActive: Shared(value: daysActive),
             reminderSchedule: Shared(value: reminderSchedule),
             soundEnabled: Shared(value: soundEnabled),
+            weatherEnabled: Shared(value: false),
             entitlement: Shared(value: entitlement),
             subscriptionEnding: Shared(value: subscriptionEnding),
             dailyWalk: dailyWalkShared ?? Shared(value: dailyWalk),

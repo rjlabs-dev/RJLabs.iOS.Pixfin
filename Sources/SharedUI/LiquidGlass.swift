@@ -1,3 +1,4 @@
+import Models
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
@@ -231,8 +232,8 @@ public extension EnvironmentValues {
 /// Satoyama's five, and Amazon's two daylight scenes of four); every other
 /// journey is a dark palette that reads
 /// white in both appearances. Kept next to the chrome helpers that consume it
-/// so the light/dark text decision lives in one spot. Ids are the stable,
-/// permanent journey ids.
+/// so the light/dark text decision lives in one spot. The set uses canonical
+/// journey IDs, and the lookup resolves legacy aliases.
 ///
 /// **The night scenes are deliberate omissions, and there are now three.**
 /// `firefly-dusk` is the one Satoyama scene dark enough in Light mode to want
@@ -256,12 +257,10 @@ public enum SceneOverlay {
         // territory alongside freshwater-drift and quiet-pond.
         "flooded-forest",
         "emerald-shallows",
-        // Retain the legacy id for callers holding an older scene reference.
-        "river-storm",
     ]
 
     public static func isBrightInLightMode(journeyID: String) -> Bool {
-        brightInLightJourneyIDs.contains(journeyID)
+        brightInLightJourneyIDs.contains(Journey.canonicalID(journeyID))
     }
 
     /// Whether over-water words take the system's adaptive `.primary` / `.secondary` rather than

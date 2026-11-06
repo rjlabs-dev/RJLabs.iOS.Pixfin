@@ -57,13 +57,16 @@ struct TankWeatherRulesTests {
         #expect(forecast.dryOutlook(at: Self.at(12.5), calendar: Self.calendar) == .from(Self.at(13)))
     }
 
-    @Test("Missing hours, invalid probability and tomorrow cannot promise a dry window today")
+    @Test("Missing hours and invalid probabilities cannot promise a dry window within 24 hours")
     func noWindow() {
-        let cases: [[(Double, Double)]] = [[(12, 1.0), (13, 0.3)], [], [(24, 0.0)], [(12, Double.nan)], [(12, -0.1)]]
+        let cases: [[(Double, Double)]] = [[(12, 1.0), (13, 0.3)], [], [(36, 0.0)], [(12, Double.nan)], [(12, -0.1)]]
         for chances in cases {
             let forecast = Self.forecast(chances: chances)
             #expect(forecast.dryOutlook(at: Self.at(12), calendar: Self.calendar) == nil)
         }
+        let afterMidnight = Self.forecast(chances: [(24, 0.0)])
+        #expect(afterMidnight.dryOutlook(at: Self.at(12), calendar: Self.calendar) == .from(Self.at(24)))
+
         let gaps = Self.forecast(chances: [(12, 0), (14, 0), (15, 0)])
         #expect(gaps.bestWalkingWindow(at: Self.at(12), calendar: Self.calendar) == DateInterval(start: Self.at(14), end: Self.at(16)))
     }

@@ -89,16 +89,21 @@ struct RootFeatureTests {
             initial.onboardingGift?.isRestoring = isRestore
             let store = TestStore(initialState: initial) { RootFeature() }
 
-            if isRestore {
-                await store.send(.onboardingGift(.presented(.restoreComplete(.success(entitlement))))) {
-                    $0.onboardingGift?.isRestoring = false
-                    $0.onboardingGift?.entitlement = entitlement
-                }
-            } else {
-                await store.send(.onboardingGift(.presented(.purchaseComplete(.success(entitlement))))) {
-                    $0.onboardingGift?.isLoading = false
-                    $0.onboardingGift?.isPurchasingSpecialOffer = false
-                    $0.onboardingGift?.entitlement = entitlement
+            // The subscribed delegate can write the shared onboarding flag before
+            // TestStore finishes asserting the child action. Assert the flag with
+            // the delegate and check only the paywall fields on completion.
+            _ = await store.withExhaustivity(.off(showSkippedAssertions: false)) {
+                if isRestore {
+                    await store.send(.onboardingGift(.presented(.restoreComplete(.success(entitlement))))) {
+                        $0.onboardingGift?.isRestoring = false
+                        $0.onboardingGift?.entitlement = entitlement
+                    }
+                } else {
+                    await store.send(.onboardingGift(.presented(.purchaseComplete(.success(entitlement))))) {
+                        $0.onboardingGift?.isLoading = false
+                        $0.onboardingGift?.isPurchasingSpecialOffer = false
+                        $0.onboardingGift?.entitlement = entitlement
+                    }
                 }
             }
             await store.receive(\.onboardingGift.presented.delegate.subscribed) {

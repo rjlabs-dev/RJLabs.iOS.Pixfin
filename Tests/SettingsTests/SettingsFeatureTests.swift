@@ -25,7 +25,7 @@ struct SettingsFeatureTests {
     @Test("onLoad → free user, both perms off resolves status without touching StoreKit; tracks viewed with isPremium=false")
     func onLoadFreeUserNoPerms() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: SettingsFeature.State()) {
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: Shared(value: false))) {
             SettingsFeature()
         } withDependencies: {
             // onLoad must NOT read the subscription service: Settings shows no
@@ -57,7 +57,7 @@ struct SettingsFeatureTests {
     @Test("onLoad → premium user (seeded shared slice), both perms on; viewed records isPremium=true")
     func onLoadPremiumUserAllPerms() async {
         let recorder = RecordingAnalyticsProvider()
-        let initial = SettingsFeature.State()
+        let initial = SettingsFeature.State(weatherEnabled: Shared(value: false))
         initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             SettingsFeature()
@@ -94,7 +94,7 @@ struct SettingsFeatureTests {
     @Test("onLoad → steps readable, notifications off: the Health row connects on steps alone")
     func onLoadStepsReadableNotificationsOff() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: SettingsFeature.State()) {
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: Shared(value: false))) {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -127,7 +127,7 @@ struct SettingsFeatureTests {
     @Test("refreshStatus re-reads both permission rows on return; tracks nothing")
     func refreshStatusReReadsBothRows() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: SettingsFeature.State()) {
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: Shared(value: false))) {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -159,7 +159,7 @@ struct SettingsFeatureTests {
     @Test("refreshStatus on a locked device keeps the Health answer it had and updates the notifications row")
     func refreshStatusWithHealthLockedKeepsStepsAnswer() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = SettingsFeature.State()
+        var initial = SettingsFeature.State(weatherEnabled: Shared(value: false))
         initial.reduce(stepsAccessible: true)
         let store = TestStore(initialState: initial) {
             SettingsFeature()
@@ -186,7 +186,7 @@ struct SettingsFeatureTests {
     @Test("onLoad on a locked device with no known answer leaves the Health row unknown")
     func onLoadWithHealthLockedLeavesStepsUnknown() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: SettingsFeature.State()) {
+        let store = TestStore(initialState: SettingsFeature.State(weatherEnabled: Shared(value: false))) {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -225,7 +225,7 @@ struct SettingsFeatureTests {
     )
     func statusResolvedDrivesTheHealthRow(prior: Bool?, answer: StepsReadAccess) async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = SettingsFeature.State()
+        var initial = SettingsFeature.State(weatherEnabled: Shared(value: false))
         initial.stepsAccessible = prior
         let store = TestStore(initialState: initial) {
             SettingsFeature()
@@ -1478,16 +1478,18 @@ enum SettingsSheetDismissal: CaseIterable, Sendable {
 }
 
 extension SettingsFeatureTests {
-    @Test(arguments: [LocationAuthorization.notDetermined, .denied, .restricted, .allowed])
+    @Test("the Location row reflects access and weather switches off without it",
+          arguments: [LocationAuthorization.notDetermined, .denied, .restricted, .allowed])
     func locationRowFollowsAuthorization(authorization: LocationAuthorization) async {
         let recorder = RecordingAnalyticsProvider()
-        var state = SettingsFeature.State()
+        var state = SettingsFeature.State(weatherEnabled: Shared(value: true))
         state.locationAllowed = authorization != .allowed
         let store = TestStore(initialState: state) { SettingsFeature() } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
         await store.send(.statusResolved(stepsAccess: .unknown, notifications: false, location: authorization)) {
             $0.locationAllowed = authorization == .allowed
+            $0.$weatherEnabled.withLock { $0 = authorization == .allowed }
         }
         await store.finish()
         #expect(await recorder.commands == [])
@@ -1534,8 +1536,12 @@ extension SettingsFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.weatherToggled) { $0.isCheckingWeatherAuthorization = true }
-        await store.receive(\.weatherEnableAuthorizationResolved)
+        // The stub can grant access before TestStore checks the earlier action.
+        // Assert the shared weather setting with the prompt answer below.
+        await store.withExhaustivity(.off(showSkippedAssertions: false)) {
+            await store.send(.weatherToggled) { $0.isCheckingWeatherAuthorization = true }
+            await store.receive(\.weatherEnableAuthorizationResolved, .notDetermined)
+        }
         await store.receive(\.weatherLocationPromptAnswered) {
             $0.isCheckingWeatherAuthorization = false
             $0.locationAllowed = true
@@ -1628,21 +1634,32 @@ extension SettingsFeatureTests {
     func refreshLocationAfterSettings() async {
         let recorder = RecordingAnalyticsProvider()
         let location = SettingsLocationStub()
-        let store = TestStore(initialState: SettingsFeature.State()) { SettingsFeature() } withDependencies: {
+        location.status.setValue(.allowed)
+        let initial = SettingsFeature.State(weatherEnabled: Shared(value: true))
+        let store = TestStore(initialState: initial) { SettingsFeature() } withDependencies: {
             $0.locationService = location
             $0.healthKitService = StubHealthKitService(lifetimeSteps: 0)
             $0.notificationsService = StubNotificationsService(authorized: false)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
         await store.send(.refreshStatus)
-        await store.receive(\.statusResolved) { $0.stepsAccessible = false }
+        await store.receive(\.statusResolved) {
+            $0.stepsAccessible = false
+            $0.locationAllowed = true
+        }
+        location.status.setValue(.denied)
+        _ = await store.withExhaustivity(.off(showSkippedAssertions: false)) {
+            await store.send(.refreshStatus)
+        }
+        await store.receive(\.statusResolved) {
+            $0.locationAllowed = false
+            $0.$weatherEnabled.withLock { $0 = false }
+        }
         location.status.setValue(.allowed)
         await store.send(.refreshStatus)
         await store.receive(\.statusResolved) { $0.locationAllowed = true }
-        location.status.setValue(.denied)
-        await store.send(.refreshStatus)
-        await store.receive(\.statusResolved) { $0.locationAllowed = false }
         await store.finish()
+        #expect(!store.state.weatherEnabled)
         #expect(await recorder.commands == [])
     }
 
@@ -1681,8 +1698,10 @@ extension SettingsFeatureTests {
             $0.openURL = OpenURLEffect { url in opened.withValue { $0.append(url) }; return true }
         }
 
-        await store.send(.locationRowTapped) { $0.isCheckingWeatherAuthorization = true }
-        await store.receive(\.locationRowAuthorizationResolved)
+        await store.withExhaustivity(.off(showSkippedAssertions: false)) {
+            await store.send(.locationRowTapped) { $0.isCheckingWeatherAuthorization = true }
+            await store.receive(\.locationRowAuthorizationResolved, .notDetermined)
+        }
         await store.receive(\.weatherLocationPromptAnswered) {
             $0.isCheckingWeatherAuthorization = false
             $0.locationAllowed = true

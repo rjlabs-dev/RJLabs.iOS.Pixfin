@@ -21,9 +21,8 @@ import Testing
 @testable import Tank
 @testable import ThemePicker
 
-/// Covers AppFeature's app-global wiring: widget adoption + tap-through
-/// analytics and the deep-link routing. These actions don't fan into the tab
-/// subtrees, so the store only needs the analytics + widget-info dependencies.
+/// Covers AppFeature's app-global wiring, including widget analytics, deep-link
+/// routing, and lifecycle actions forwarded to the tabs.
 ///
 /// Serialized because the gameplay slices these cases seed (`currentTank` above all)
 /// are file-backed and therefore process-global, not per-store: one case nilling the
@@ -80,6 +79,10 @@ struct AppFeatureTests {
                 // renew. The inert service answers that with nothing, which is all these
                 // cases need; the cases about the banner itself are the tank's.
                 $0.subscriptionService = InertSubscriptionService()
+                // Settings refreshes location authorization alongside the other permissions.
+                $0.locationService = DeniedLocationService()
+                // Let the denied location response cancel the weather timeout without firing it.
+                $0.continuousClock = TestClock()
                 dependencies(&$0)
             }
             store.exhaustivity = .off(showSkippedAssertions: false)

@@ -1,5 +1,4 @@
 import Models
-import SharedUI
 import Testing
 
 @testable import AppDependencies
@@ -181,9 +180,15 @@ struct AmazonCatalogTests {
     // MARK: - Journey catalog
 
     @Test("Amazon ships exactly the four expected journey ids")
-    func journeyRosterIsTheFourFrozenIDs() {
+    func journeyRosterMatchesCatalog() {
         let ids = journeys.journeys(in: .amazon).map(\.id).sorted()
-        #expect(ids == ["blackwater-night", "flooded-forest", "night-lilies", "river-storm"])
+        #expect(ids == ["blackwater-night", "emerald-shallows", "flooded-forest", "night-lilies"])
+    }
+
+    @Test("the legacy river-storm id still resolves to Emerald Shallows")
+    func legacyRiverStormResolvesToEmeraldShallows() throws {
+        let shallows = try #require(journeys.journey(id: "emerald-shallows"))
+        #expect(journeys.journey(id: "river-storm") == shallows)
     }
 
     @Test("flooded-forest is the theme default, and every Amazon journey has five segments")
@@ -196,57 +201,28 @@ struct AmazonCatalogTests {
         }
     }
 
-    /// Each journey's particle kind is distinct — the thing that stops four
-    /// scenes on two gradients reading as hue variants of one another. All four
-    /// kinds are new to this theme, which is deliberate: with the hue ramps as
-    /// flat as they are, the particles are carrying almost the whole difference.
-    @Test("the four Amazon journeys each paint a different, brand-new particle kind")
-    func journeysUseDistinctNewKinds() throws {
+    @Test("each Amazon journey paints its own particle kind at every keyframe")
+    func journeysUseDistinctParticleKinds() throws {
         let expected: [String: ParticleKind] = [
-            "flooded-forest":   .seedfall,
-            "river-storm":      .rainstrike,
+            "flooded-forest": .seedfall,
+            "emerald-shallows": .shrimp,
             "blackwater-night": .eyeshine,
-            "night-lilies":     .lilypetal,
+            "night-lilies": .lilypetal,
         ]
         for (id, kind) in expected {
             let journey = try #require(journeys.journey(id: id))
-            let kinds = Set(journey.keyframes.compactMap { $0.particleConfig?.kind })
-            #expect(kinds == [kind], "\(id) should paint only \(kind)")
-        }
-    }
-
-    /// **Every Amazon journey paints a kind authored for this theme.** Repointing
-    /// one at an older kind would look like a harmless one-word change and would
-    /// quietly cost the theme its visual identity.
-    ///
-    /// This used to be justified as "Amazon is the first theme where no journey
-    /// draws a round particle". That stopped being true when `river-storm` became
-    /// a real raindrop, whose `.rainstrike` is the round **bubble** of its wake.
-    /// (Its falling drop is a teardrop, but that is a sprite rather than a
-    /// particle, so it is not a `ParticleKind` at all.) What actually separates
-    /// the set is behaviour: a seed that
-    /// autorotates, rain that is braked and leaves a wake, eyes that blink and
-    /// hold position, and a petal that rocks in the flower's two colours.
-    @Test("no Amazon journey reuses a pre-existing particle kind")
-    func noAmazonJourneyReusesAnOlderKind() {
-        let amazonKinds: Set<ParticleKind> = [.seedfall, .rainstrike, .eyeshine, .lilypetal]
-        for journey in journeys.journeys(in: .amazon) {
             for keyframe in journey.keyframes {
-                guard let kind = keyframe.particleConfig?.kind else {
-                    Issue.record("\(journey.id) has a keyframe with no particle layer")
-                    continue
-                }
-                #expect(amazonKinds.contains(kind), "\(journey.id) paints \(kind)")
+                #expect(keyframe.particleConfig?.kind == kind,
+                        "\(id) should paint \(kind) at segment \(keyframe.segment)")
             }
         }
     }
 
-    /// The two daylight journeys share the theme gradient — the Freshwater
-    /// arrangement, not Satoyama's where every journey ships its own stops —
-    /// and the two night scenes each get a dedicated palette.
-    @Test("Amazon's daylight journeys wear the theme stops; its night scenes do not")
+    /// The daylight journeys share the theme gradient. The two night scenes
+    /// each get a dedicated palette.
+    @Test("Amazon's daylight journeys share a palette and its night scenes have their own")
     func paletteAssignment() throws {
-        for id in ["flooded-forest", "river-storm"] {
+        for id in ["flooded-forest", "emerald-shallows"] {
             let journey = try #require(journeys.journey(id: id))
             for keyframe in journey.keyframes {
                 #expect(keyframe.gradientColorIDs.count == 4)
@@ -268,13 +244,8 @@ struct AmazonCatalogTests {
         }
     }
 
-    /// **The flat ramps are the point, not an omission.** The usable green
-    /// window is about 31° wide and the theme gradient already spends 10 of it,
-    /// so a Satoyama-sized rotation walks Stop1 into `dragon-gate`'s green or
-    /// Stop4 into the Kelp Garden scene's. Amazon differentiates on particles
-    /// and rays instead — which is exactly why all four kinds are new. Anyone
-    /// widening these to "give the journeys more progression" has to break this
-    /// test first.
+    /// The narrow hue ramps keep the Amazon greens distinct from Dragon Gate
+    /// and Kelp Garden. Emerald Shallows holds the theme's unrotated green.
     @Test("Amazon's hue ramps stay inside a narrow band")
     func hueRampsStayFlat() throws {
         for journey in journeys.journeys(in: .amazon) {
@@ -282,12 +253,8 @@ struct AmazonCatalogTests {
             let travel = (ramp.max() ?? 0) - (ramp.min() ?? 0)
             #expect(travel <= 10, "\(journey.id) rotates \(travel)°, which is not flat")
         }
-        // river-storm is the one that crosses zero: pre-storm light is warm and
-        // the squall cools it. That sign change is what keeps it distinct from
-        // flooded-forest, which shares its gradient.
-        let storm = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.riverStorm))
-        let ramp = storm.keyframes.map(\.hueShiftDegrees)
-        #expect(ramp == [4, 2, 0, -2, -4, -6])
+        let shallows = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.emeraldShallows))
+        #expect(shallows.keyframes.allSatisfy { $0.hueShiftDegrees == 0 })
     }
 
     /// Pace is not a per-journey property: every scene moves at the renderer's
@@ -300,11 +267,6 @@ struct AmazonCatalogTests {
     /// `ParticleConfig` carries none, so every journey inks the standard
     /// coverage by construction. `blackwater-night`'s 0.81 used to be the one
     /// recorded trim, and it lives in the standard itself now.
-    ///
-    /// `river-storm` does hold a pace no other journey has, but it gets there
-    /// through `ParticleMotion.fallingBand` rather than this trim - the rain
-    /// has its own pace in the renderer, which is a different thing and is
-    /// guarded separately below.
     @Test("no journey authors its own particle speed")
     func noJourneyAuthorsSpeed() {
         for journey in journeys.allJourneys() {
@@ -315,62 +277,17 @@ struct AmazonCatalogTests {
         }
     }
 
-    /// The ambient field is the shared animation, and leaving it is a much
-    /// larger step than any trim: a falling band spawns somewhere else, has its
-    /// lifetime solved rather than authored, and is drawn off the particle
-    /// standard at the rain's own pace and density. So it is an allowlist - a
-    /// second journey doing this is an accident until somebody writes down why
-    /// here.
-    ///
-    /// `river-storm` is the only one, and the reason is that its layer is
-    /// weather rather than water: at the ambient standard its rain would take
-    /// ten seconds to fall a third of the screen and thin to a few drops.
-    @Test("only river-storm leaves the shared ambient field")
-    func onlyRiverStormLeavesTheAmbientField() {
+    /// Storms now come from live weather. Bundled journey layers use the
+    /// shared ambient field.
+    @Test("every bundled journey uses ambient particle motion")
+    func journeysUseAmbientMotion() {
         for journey in journeys.allJourneys() {
             for keyframe in journey.keyframes {
                 guard let particle = keyframe.particleConfig else { continue }
-                if journey.id == BundledJourneyRepository.JourneyID.riverStorm {
-                    #expect(
-                        particle.motion == .fallingBand(travelFraction: 1.0 / 3.0),
-                        "river-storm's rain changed shape without a note here"
-                    )
-                } else {
-                    #expect(particle.motion == .ambient,
-                            "\(journey.id) left the ambient field with no recorded reason")
-                }
+                #expect(particle.motion == .ambient, "\(journey.id) left the ambient field")
             }
         }
     }
-
-    #if os(iOS)
-    /// A falling-band journey's `ParticleKind` describes the **wake**, not the
-    /// drop — one emitter rides each falling drop and deposits its particles
-    /// into the scene, so what it emits has to be something that stays put.
-    ///
-    /// A kind with real travel here would be the exact bug the split was made to
-    /// fix: the shed particles would stream away instead of marking the path the
-    /// drop took, which is what every single-texture cut of this rain did.
-    ///
-    /// Guarded and main-actor-isolated because it is the only test here that
-    /// reaches out of the catalog into `SharedUI`'s emitter factory, which is
-    /// iOS-only and `@MainActor`. The rest of this suite is plain data.
-    @MainActor
-    @Test("a falling-band kind emits a wake that stays where it is shed")
-    func fallingBandKindsEmitAStationaryWake() {
-        for journey in journeys.allJourneys() {
-            for keyframe in journey.keyframes {
-                guard let particle = keyframe.particleConfig,
-                      case .fallingBand = particle.motion else { continue }
-                let emitter = ParticleEmitterFactory.make(kind: particle.kind)
-                #expect(emitter.particleSpeed < 10, "\(particle.kind) travels; a wake must not")
-                #expect(emitter.xAcceleration == 0, "\(particle.kind) drifts sideways")
-                #expect(emitter.targetNode == nil,
-                        "the target is set per drop by the renderer, not by the factory")
-            }
-        }
-    }
-    #endif
 
     // MARK: - Light rays
 
@@ -380,7 +297,7 @@ struct AmazonCatalogTests {
     /// has a sky over it, while `night-lilies` has none — the flowers open at
     /// night, and shafts from above would contradict the one fact the scene is
     /// about.
-    @Test("only flooded-forest uses canopy rays, and the lily field uses none")
+    @Test("only flooded-forest uses canopy rays, and Emerald Shallows and Night Lilies use none")
     func lightRaysAssignment() throws {
         let forest = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.floodedForest))
         #expect(forest.keyframes.allSatisfy { $0.lightRays == .canopy })
@@ -388,12 +305,12 @@ struct AmazonCatalogTests {
         let lilies = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.nightLilies))
         #expect(lilies.keyframes.allSatisfy { $0.lightRays == nil })
 
-        let storm = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.riverStorm))
-        #expect(storm.keyframes.allSatisfy { $0.lightRays == nil }, "a storm has closed the sky")
+        let shallows = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.emeraldShallows))
+        #expect(shallows.keyframes.allSatisfy { $0.lightRays == nil })
 
         // No other journey in the app should quietly pick up canopy rays: it is
         // a warm gold dapple, wrong over every palette but the jungle green.
-        for journey in journeys.allJourneys() where journey.theme != .amazon {
+        for journey in journeys.allJourneys() where journey.id != forest.id {
             #expect(journey.keyframes.allSatisfy { $0.lightRays != .canopy },
                     "\(journey.id) should not use canopy rays")
         }

@@ -34,9 +34,14 @@ struct SceneOverlayTests {
 
     @Test("Amazon's two daylight journeys take dark chrome in Light mode")
     func amazonDaylightJourneysAreBright() {
-        for id in ["flooded-forest", "river-storm"] {
+        for id in ["flooded-forest", "emerald-shallows"] {
             #expect(SceneOverlay.isBrightInLightMode(journeyID: id), "\(id) should be bright")
         }
+    }
+
+    @Test("the legacy River Storm id uses Emerald Shallows' bright backdrop")
+    func legacyRiverStormIsBright() {
+        #expect(SceneOverlay.isBrightInLightMode(journeyID: "river-storm"))
     }
 
     /// **The deliberate omissions, and there are three.** Each is a night scene

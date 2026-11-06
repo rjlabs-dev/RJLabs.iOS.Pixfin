@@ -4830,7 +4830,7 @@ struct OnboardingFeatureTests {
         }
         let onThePage = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
         #expect(onThePage.position == 10)
-        #expect(onThePage.count == 20)
+        #expect(onThePage.count == 19)
 
         await store.send(.backTapped) {
             $0.step = .otherApps
@@ -4848,7 +4848,7 @@ struct OnboardingFeatureTests {
         #expect(!store.state.path.contains(.otherAppsReason))
         let pastIt = try #require(OnboardingFlow.progress(of: .different, on: store.state.path))
         #expect(pastIt.position == 10)
-        #expect(pastIt.count == 19)
+        #expect(pastIt.count == 18)
         #expect(store.state.profile.otherAppsReasons == [.meaning])
         // The reason kept before the no does not lead the page after it.
         #expect(store.state.keptOtherAppsReasons == [])
@@ -4870,7 +4870,7 @@ struct OnboardingFeatureTests {
         #expect(store.state.otherAppsReason.chosen == [.meaning])
         let backOnIt = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
         #expect(backOnIt.position == 10)
-        #expect(backOnIt.count == 20)
+        #expect(backOnIt.count == 19)
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -5030,17 +5030,17 @@ struct OnboardingFeatureTests {
         #expect(Self.differentPage(name: nil).keptCompanionName == nil)
     }
 
-    /// Every new reader walks the page, and the bar counts it: "Step 11 of 20" after a yes and a
-    /// reason, "Step 10 of 19" after a no.
+    /// The progress bar shows "Step 11 of 19" after a yes and a reason and
+    /// "Step 10 of 18" after a no.
     @Test("the different page is on the path after a yes and after a no, and the bar counts it")
     func differentIsOnEveryPath() throws {
         let afterAYes = try #require(OnboardingFlow.progress(of: .different, on: Self.differentPage().path))
         #expect(afterAYes.position == 11)
-        #expect(afterAYes.count == 20)
+        #expect(afterAYes.count == 19)
 
         let afterANo = try #require(OnboardingFlow.progress(of: .different, on: Self.differentPageAfterANo().path))
         #expect(afterANo.position == 10)
-        #expect(afterANo.count == 19)
+        #expect(afterANo.count == 18)
     }
 
     /// The page draws the back arrow, which leads to the question before it on the reader's own
@@ -5233,22 +5233,21 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// Every new reader is asked, and the bar counts the page: "Step 12 of 20" after a yes and a
-    /// reason, "Step 11 of 19" after a no. The Settings replay and a returning subscriber are asked
-    /// nothing, so it is on neither of their paths.
+    /// The progress bar shows "Step 12 of 19" after a yes and a reason and
+    /// "Step 11 of 18" after a no. Only the first-run tour asks this question.
     @Test("the source page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func sourceIsOnEveryNewReadersPath() throws {
         var afterAYes = Self.differentPage()
         afterAYes.step = .source
         let yes = try #require(OnboardingFlow.progress(of: .source, on: afterAYes.path))
         #expect(yes.position == 12)
-        #expect(yes.count == 20)
+        #expect(yes.count == 19)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .source
         let no = try #require(OnboardingFlow.progress(of: .source, on: afterANo.path))
         #expect(no.position == 11)
-        #expect(no.count == 19)
+        #expect(no.count == 18)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.source))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.source))
@@ -5652,21 +5651,20 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// Every new reader is asked, and the bar counts the page: "Step 13 of 20" after a yes and a
-    /// reason, "Step 12 of 19" after a no. The Settings replay and a returning subscriber are asked
-    /// nothing, so it is on neither of their paths.
+    /// The progress bar shows "Step 13 of 19" after a yes and a reason and
+    /// "Step 12 of 18" after a no. Only the first-run tour asks about placement.
     @Test("the placement page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func placementIsOnEveryNewReadersPath() throws {
         let afterAYes = Self.placementPage()
         let yes = try #require(OnboardingFlow.progress(of: .placement, on: afterAYes.path))
         #expect(yes.position == 13)
-        #expect(yes.count == 20)
+        #expect(yes.count == 19)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .placement
         let no = try #require(OnboardingFlow.progress(of: .placement, on: afterANo.path))
         #expect(no.position == 12)
-        #expect(no.count == 19)
+        #expect(no.count == 18)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.placement))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.placement))
@@ -6164,24 +6162,21 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// Every new reader is asked, whatever Health answered, and the bar counts the page: "Step 15
-    /// of 20" after a yes and a reason, "Step 14 of 19" after a no - one more on each once a time
-    /// is kept, for the reminders page it puts on the path (`remindersIsOnThePathAfterATime`).
-    /// The Settings replay and a returning subscriber are asked nothing, so it is on neither of
-    /// their paths: the replay's plan follows Health directly, and Health is a subscriber's last
-    /// page.
+    /// The first-run tour asks about walk time regardless of Health access. The
+    /// progress bar shows "Step 15 of 19" after a yes and a reason and "Step 14 of 18"
+    /// after a no. Keeping a time adds the reminders page to the count.
     @Test("the walk-time page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func walkTimeIsOnEveryNewReadersPath() throws {
         let afterAYes = Self.walkTimePage()
         let yes = try #require(OnboardingFlow.progress(of: .walkTime, on: afterAYes.path))
         #expect(yes.position == 15)
-        #expect(yes.count == 20)
+        #expect(yes.count == 19)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .walkTime
         let no = try #require(OnboardingFlow.progress(of: .walkTime, on: afterANo.path))
         #expect(no.position == 14)
-        #expect(no.count == 19)
+        #expect(no.count == 18)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.walkTime))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.walkTime))
@@ -7298,24 +7293,22 @@ struct OnboardingFeatureTests {
         #expect(OnboardingFeature.schedule([own, earlierRun], withTourReminderAt: 13, 0) == [own, Self.tourReminder])
     }
 
-    /// A reminder needs a time to be at, so the page joins the reader's path once the walk-time
-    /// page has kept one, and the bar counts it: "Step 17 of 21" after a yes and a reason, "Step 16
-    /// of 20" after a no. "It changes day to day" keeps none and takes the page off again; the
-    /// Settings replay and a returning subscriber are asked nothing, so it is on neither of their
-    /// paths.
+    /// Keeping a time adds the reminders page to the first-run tour. The progress
+    /// bar shows "Step 17 of 20" after a yes and a reason and "Step 16 of 19" after
+    /// a no. Choosing "It changes day to day" skips reminders.
     @Test("the reminders page is on the path once a time is kept, after a yes and after a no, and the bar counts it; not after \"It changes day to day\", nor on the replay's or a subscriber's")
     func remindersIsOnThePathAfterATime() throws {
         let afterAYes = Self.remindersPage()
         let yes = try #require(OnboardingFlow.progress(of: .reminders, on: afterAYes.path))
         #expect(yes.position == 17)
-        #expect(yes.count == 21)
+        #expect(yes.count == 20)
 
         var afterANo = Self.differentPageAfterANo()
         reseat(&afterANo.$profile) { $0.walkTime = OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 30) }
         afterANo.step = .reminders
         let no = try #require(OnboardingFlow.progress(of: .reminders, on: afterANo.path))
         #expect(no.position == 16)
-        #expect(no.count == 20)
+        #expect(no.count == 19)
 
         let varies = Self.remindersPage()
         reseat(&varies.$profile) { $0.walkTime = .suggested(.varies) }
@@ -7747,24 +7740,21 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// Every new reader's plan is built, whatever they answered, so the loader is on every new
-    /// reader's path, between the last question and the plan, and the bar counts it - "Step 18 of
-    /// 21" after a time and a reminders page, "Step 17 of 20" after "It changes day to day". The
-    /// Settings replay asks for nothing the loader builds from, and a returning subscriber gets no
-    /// plan, so it is on neither of their paths.
+    /// The first-run tour always builds a plan. The loader counts as "Step 18 of 20"
+    /// when reminders are included and "Step 17 of 19" after "It changes day to day".
     @Test("the loader is on every new reader's path, just before the plan, and the bar counts it; not on the replay's or a subscriber's")
     func buildingIsOnEveryNewReadersPath() throws {
         let afterATime = Self.remindersPage()
         let withReminders = try #require(OnboardingFlow.progress(of: .building, on: afterATime.path))
         #expect(withReminders.position == 18)
-        #expect(withReminders.count == 21)
+        #expect(withReminders.count == 20)
         #expect(OnboardingFlow.page(after: .reminders, on: afterATime.path) == .building)
         #expect(OnboardingFlow.page(after: .building, on: afterATime.path) == .plan)
 
         let afterVaries = Self.buildingPage()
         let withoutReminders = try #require(OnboardingFlow.progress(of: .building, on: afterVaries.path))
         #expect(withoutReminders.position == 17)
-        #expect(withoutReminders.count == 20)
+        #expect(withoutReminders.count == 19)
         #expect(OnboardingFlow.page(after: .walkTime, on: afterVaries.path) == .weather)
         #expect(OnboardingFlow.page(after: .weather, on: afterVaries.path) == .building)
 

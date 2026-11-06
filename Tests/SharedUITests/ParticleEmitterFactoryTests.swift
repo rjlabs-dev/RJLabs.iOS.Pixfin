@@ -38,27 +38,17 @@ struct ParticleEmitterFactoryTests {
         }
     }
 
-    // MARK: - Baitfish
-
-    /// The tail-beat. `particleAction` is what separates this kind from every
-    /// other one — without it the school is a drift of static silhouettes,
-    /// which is the whole thing it exists not to be.
-    @Test("baitfish carry a looping tail-beat action")
-    func baitfishAnimate() {
-        let emitter = ParticleEmitterFactory.make(kind: .baitfish)
-        #expect(emitter.particleAction != nil, "baitfish should run a per-particle action")
-        // Exactly two kinds animate, and both had to argue for it: the school's
-        // tail-beat, and the lily petal's rock (a 25 pt strap planes if you give
-        // it the constant spin every other falling kind takes). A third starting
-        // to animate should be a deliberate choice, not a copy-paste.
-        let animating: Set<ParticleKind> = [.baitfish, .lilypetal]
-        for kind in ParticleKind.allCases where !animating.contains(kind) {
-            #expect(
-                ParticleEmitterFactory.make(kind: kind).particleAction == nil,
-                "\(kind) unexpectedly animates"
-            )
+    /// Baitfish beat their tails, lily petals rock, and shrimp paddle.
+    @Test("only baitfish, lily petals and shrimp use per-particle actions")
+    func onlyExpectedKindsHaveParticleActions() {
+        let animating: Set<ParticleKind> = [.baitfish, .lilypetal, .shrimp]
+        for kind in ParticleKind.allCases {
+            let hasAction = ParticleEmitterFactory.make(kind: kind).particleAction != nil
+            #expect(hasAction == animating.contains(kind), "\(kind) has an unexpected animation configuration")
         }
     }
+
+    // MARK: - Baitfish
 
     /// **Heading is baked into the texture**, because `SKEmitterNode` never
     /// orients a particle to its velocity. The silhouette faces left, so both
@@ -162,19 +152,11 @@ struct ParticleEmitterFactoryTests {
     /// Every Amazon kind draws its **own** texture rather than falling back to
     /// one of the two shared ones, which would be invisible in a diff and would
     /// leave the emitter working perfectly with the wrong sprite.
-    ///
-    /// Note this is no longer a claim about *shape*. An earlier version of this
-    /// doc said Amazon was the first theme where no journey draws a round
-    /// particle; that stopped being true when `river-storm` became a real
-    /// raindrop, whose `.rainstrike` is the round **bubble** of its wake.
-    /// `.rainstrike` is round on purpose and still owns its texture, which is
-    /// what this actually guards. (The falling drop is a teardrop, but it is a
-    /// sprite rather than a particle, so it is not a `ParticleKind` at all.)
     @Test("no Amazon kind falls back to either shared texture")
     func amazonKindsOwnTheirTextures() {
         let dot = ParticleEmitterFactory.make(kind: .bubbles).particleTexture
         let glow = ParticleEmitterFactory.make(kind: .fireflies).particleTexture
-        for kind in [ParticleKind.seedfall, .rainstrike, .eyeshine, .lilypetal] {
+        for kind in [ParticleKind.seedfall, .shrimp, .eyeshine, .lilypetal] {
             let texture = ParticleEmitterFactory.make(kind: kind).particleTexture
             #expect(texture !== dot, "\(kind) fell back to the shared dot")
             #expect(texture !== glow, "\(kind) fell back to the shared glow")
@@ -467,9 +449,8 @@ struct ParticleEmitterFactoryTests {
         #expect(eyes.particleAlphaSequence != nil, "the blink needs a sequence")
     }
 
-    /// The lily petal rocks; it does not tumble. A constant spin on a 25 pt
-    /// strap makes it plane like a thrown card, which is why this kind reaches
-    /// for `particleAction` instead — the second and only other kind that does.
+    /// The lily petal rocks through `particleAction`. A constant spin on a
+    /// 25 pt strap would make it plane like a thrown card.
     @Test("lilypetal rocks on an action instead of taking a constant spin")
     func lilyPetalRocksRatherThanTumbling() {
         let petal = ParticleEmitterFactory.make(kind: .lilypetal)
@@ -533,9 +514,7 @@ struct ParticleEmitterFactoryTests {
         #expect(spark.particleTexture !== dot, "fell back to the shared dot")
         #expect(spark.particleTexture !== glow, "fell back to the shared glow")
 
-        // Exactly two kinds animate and both had to argue for it. A spark is
-        // over in a third of a second, which is not long enough for an action to
-        // play through — checked here because that sweep only walks the enum.
+        // A spark is over in a third of a second. Its alpha sequence carries the flash.
         #expect(spark.particleAction == nil, "a spark is too brief to animate")
     }
 

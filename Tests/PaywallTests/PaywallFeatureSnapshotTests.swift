@@ -336,11 +336,13 @@ struct PaywallFeatureSnapshotTests {
     func snapshotGuided(variant: GuidedVariant, language: SnapshotLanguage) {
         for theme in language.themes {
             for device in language.devices(for: theme) {
-                let store = withDependencies {
+                let (store, snapshotDependencies) = withDependencies {
                     $0.subscriptionService = InertSubscriptionService()
                     $0.analyticsService = InertAnalyticsService()
+                    $0.date = .constant(Self.parkNow)
                 } operation: {
-                    Store(initialState: variant.state, reducer: { PaywallFeature() })
+                    @Dependency(\.self) var dependencies
+                    return (Store(initialState: variant.state, reducer: { PaywallFeature() }), dependencies)
                 }
                 let host = UIHostingController(
                     rootView: PaywallGuidedContent(
@@ -357,6 +359,8 @@ struct PaywallFeatureSnapshotTests {
                     .snapshotGlassDisabled()
                     .snapshotTankParticlesDisabled()
                     .snapshotCreatureScenesDisabled()
+                    // Pass the configured values so SwiftUI can install them during rendering.
+                    .environment(\.dependencies, snapshotDependencies)
                     // The park in autumn, whatever the season the suite runs in.
                     .environment(\.paywallParkNow, Self.parkNow)
                 )

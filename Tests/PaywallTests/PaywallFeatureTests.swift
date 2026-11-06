@@ -227,6 +227,7 @@ struct PaywallFeatureTests {
         #expect(initial.chosenSpecies == nil)
         let store = TestStore(initialState: initial) { PaywallFeature() } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
+            $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }

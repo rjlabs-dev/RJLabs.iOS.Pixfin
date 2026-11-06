@@ -5,10 +5,9 @@ import Models
 import SharedUI
 import SnapshotTesting
 import SwiftUI
+import TankBackground
 import Testing
 import UIKit
-
-@testable import TankBackground
 
 /// Snapshot coverage for the reusable water background's **pure-SwiftUI** pieces:
 /// the themed gradient (`TankWaterGradient`) and the celebration aura
@@ -91,33 +90,21 @@ struct TankBackgroundSnapshotTests {
 
     // MARK: Surface shimmer
 
-    /// The disturbed surface `river-storm` hammers into, over the water it
-    /// actually ships against.
-    ///
-    /// Worth a baseline for the same reason the rays are: it is pure SwiftUI, so
-    /// unlike the particle field beside it it *does* render through the
-    /// offscreen path, and the alternative to a baseline is no coverage at all.
-    /// Captured at the frozen frame — the one a share card and Reduce Motion
-    /// both draw — which is also the only frame that is reproducible, since the
-    /// live layer takes its clock from the caller.
-    ///
-    /// The depth comes from the shipped journey rather than a literal, so a
-    /// catalog edit that flattened the storm would fail here rather than
-    /// quietly rendering calm water.
+    /// A falling rain band and the Amazon gradient reproduce the former River
+    /// Storm's final frame. The frozen shimmer matches what share cards and
+    /// Reduce Motion render.
     @Test(arguments: Theme.allCases)
     func surfaceShimmer(theme: Theme) throws {
-        let journey = try #require(
-            BundledJourneyRepository().journey(id: BundledJourneyRepository.JourneyID.riverStorm)
+        let rainBand = ParticleConfig(
+            kind: .rainstrike,
+            motion: .fallingBand(travelFraction: 1.0 / 3.0)
         )
-        let keyframe = journey.keyframe(atProgress: 1.0)
-        let depth = try #require(SurfaceShimmerView.depthFraction(for: keyframe.particleConfig))
+        let depth = try #require(SurfaceShimmerView.depthFraction(for: rainBand))
+        let palette = SpeciesTheme.amazon.galleryGradientColors
 
         for device in DeviceConfig.allCases {
             let view = ZStack {
-                TankWaterGradient(
-                    palette: TankBackgroundView.resolvePalette(keyframe.gradientColorIDs),
-                    hueShiftDegrees: keyframe.hueShiftDegrees
-                )
+                TankWaterGradient(palette: palette, hueShiftDegrees: -6)
                 SurfaceShimmerView(depthFraction: depth)
             }
             .frame(width: device.width, height: 600)
@@ -189,14 +176,10 @@ struct TankBackgroundSnapshotTests {
         case petalRaft
         case mapleFall
         case snowViewing
-        // Amazon. Only the two night journeys ship dedicated palettes; the two
-        // daylight ones render over the theme stops and are separated by their
-        // hue ramps alone, which is why `river-storm` is sampled at *both* ends
-        // — it starts warm and crosses zero as the squall lands, and that
-        // travel is the whole of what distinguishes it from `flooded-forest`.
+        // Amazon's daylight journeys share the theme palette. Emerald Shallows
+        // holds it at zero hue shift throughout the journey.
         case floodedForest
-        case riverStormWarm
-        case riverStormCool
+        case emeraldShallows
         case blackwaterNight
         case nightLilies
 
@@ -216,8 +199,7 @@ struct TankBackgroundSnapshotTests {
             case .mapleFall:        return BundledJourneyRepository.JourneyID.mapleFall
             case .snowViewing:      return BundledJourneyRepository.JourneyID.snowViewing
             case .floodedForest:    return BundledJourneyRepository.JourneyID.floodedForest
-            case .riverStormWarm, .riverStormCool:
-                return BundledJourneyRepository.JourneyID.riverStorm
+            case .emeraldShallows:  return BundledJourneyRepository.JourneyID.emeraldShallows
             case .blackwaterNight:  return BundledJourneyRepository.JourneyID.blackwaterNight
             case .nightLilies:      return BundledJourneyRepository.JourneyID.nightLilies
             }
@@ -227,10 +209,8 @@ struct TankBackgroundSnapshotTests {
             switch self {
             case .freshwaterStart:  return 0.0
             case .dragonGateStart:  return 0.0
-            case .riverStormWarm:   return 0.0
             case .freshwaterFull:   return 1.0
             case .dragonGateCrest:  return 1.0
-            case .riverStormCool:   return 1.0
             default:                return 0.5
             }
         }

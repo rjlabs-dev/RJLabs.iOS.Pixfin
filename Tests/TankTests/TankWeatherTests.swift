@@ -65,7 +65,7 @@ struct TankWeatherTests {
 
     @Test("Weather turned off in Settings hides a loaded sky and keeps the original layout")
     func weatherOffHidesTheSky() {
-        var state = Self.skyState()
+        let state = Self.skyState()
         #expect(state.showsSky)
         state.$weatherEnabled.withLock { $0 = false }
         #expect(!state.showsSky)
@@ -78,7 +78,7 @@ struct TankWeatherTests {
     func weatherOffNeverRefreshes() async {
         let recorder = RecordingAnalyticsProvider()
         let location = WeatherLocationStub(.allowed)
-        var state = Self.state()
+        let state = Self.state()
         state.$weatherEnabled.withLock { $0 = false }
         let store = Self.store(state: state, location: location, recorder: recorder)
         await store.send(.refreshWeather)
@@ -92,14 +92,18 @@ struct TankWeatherTests {
     func noPermissionNeverReadsLocation(authorization: LocationAuthorization) async {
         let recorder = RecordingAnalyticsProvider()
         let location = WeatherLocationStub(authorization)
-        let store = Self.store(location: location, recorder: recorder)
-        await store.send(.refreshWeather) {
-            $0.weatherRequestSequence = 1
-            $0.weatherRequestID = 1
+        let store = Self.store(location: location, clock: TestClock(), recorder: recorder)
+        // The fast permission response can update shared weather while the send is asserted.
+        _ = await store.withExhaustivity(.off(showSkippedAssertions: false)) {
+            await store.send(.refreshWeather) {
+                $0.weatherRequestSequence = 1
+                $0.weatherRequestID = 1
+            }
         }
         await store.receive(\.weatherAuthorizationResolved) {
             $0.locationAuthorization = authorization
             $0.weatherRequestID = nil
+            $0.$weatherEnabled.withLock { $0 = false }
         }
         await store.finish()
         #expect(!store.state.showsSky)
@@ -272,21 +276,42 @@ struct TankWeatherTests {
         #expect(service.requests.value == (age >= 1800 ? 1 : 0))
     }
 
-    @Test("The foreground re-probe can grant access or revoke a cached sky without a relaunch")
+    @Test("Losing location permission clears the sky and weather stays off until re-enabled")
     func authorizationChanges() async {
         let location = WeatherLocationStub(.denied)
         let service = WeatherStub(.success(Self.forecast))
-        let store = Self.store(location: location, weather: service)
-        await store.send(.refreshWeather) { $0.weatherRequestSequence = 1; $0.weatherRequestID = 1 }
-        await store.receive(\.weatherAuthorizationResolved) { $0.locationAuthorization = .denied; $0.weatherRequestID = nil }
+        let store = Self.store(location: location, weather: service, clock: TestClock())
+        _ = await store.withExhaustivity(.off(showSkippedAssertions: false)) {
+            await store.send(.refreshWeather) { $0.weatherRequestSequence = 1; $0.weatherRequestID = 1 }
+        }
+        await store.receive(\.weatherAuthorizationResolved) {
+            $0.locationAuthorization = .denied
+            $0.weatherRequestID = nil
+            $0.$weatherEnabled.withLock { $0 = false }
+        }
+
         location.status.setValue(.allowed)
+        await store.send(.refreshWeather)
+        #expect(location.checks.value == 1)
+        #expect(!store.state.showsSky)
+
+        // Settings enables weather again and asks the tank to refresh.
+        store.state.$weatherEnabled.withLock { $0 = true }
         await store.send(.refreshWeather) { $0.weatherRequestSequence = 2; $0.weatherRequestID = 2 }
         await store.receive(\.weatherAuthorizationResolved) { $0.locationAuthorization = .allowed }
         await store.receive(\.forecastLoaded) { $0.forecast = Self.forecast; $0.weatherRequestID = nil }
         #expect(store.state.showsSky)
+
         location.status.setValue(.denied)
-        await store.send(.refreshWeather) { $0.weatherRequestSequence = 3; $0.weatherRequestID = 3 }
-        await store.receive(\.weatherAuthorizationResolved) { $0.locationAuthorization = .denied; $0.forecast = nil; $0.weatherRequestID = nil }
+        _ = await store.withExhaustivity(.off(showSkippedAssertions: false)) {
+            await store.send(.refreshWeather) { $0.weatherRequestSequence = 3; $0.weatherRequestID = 3 }
+        }
+        await store.receive(\.weatherAuthorizationResolved) {
+            $0.locationAuthorization = .denied
+            $0.forecast = nil
+            $0.weatherRequestID = nil
+            $0.$weatherEnabled.withLock { $0 = false }
+        }
         await store.finish()
         #expect(!store.state.showsSky)
         #expect(service.requests.value == 1)
@@ -412,7 +437,7 @@ struct TankWeatherTests {
     @Test("Turning weather on lets the next refresh fetch")
     func weatherTurnedOnFetches() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = Self.state()
+        let state = Self.state()
         state.$weatherEnabled.withLock { $0 = false }
         let location = WeatherLocationStub(.allowed)
         let service = WeatherStub([.succeed(Self.forecast)])
@@ -613,7 +638,7 @@ struct TankWeatherTests {
         #expect(state.isThunderAudible == storm)
 
         // Off whenever the sky's lightning is not being drawn, or sound is off.
-        var muted = state
+        let muted = state
         muted.$soundEnabled.withLock { $0 = false }
         #expect(!muted.isThunderAudible)
         var still = state
@@ -657,8 +682,10 @@ struct TankWeatherTests {
             $0.weatherAudioLoop = AmbientAudioID.weatherRain
             $0.weatherAudioSequence = 1
         }
+        await store.finish()
         await store.send(.sceneVisibilityChanged(false)) {
             $0.isSceneVisible = false
+            $0.simulation.reduce(visible: false)
             $0.weatherAudioLoop = nil
             $0.weatherAudioSequence = 2
         }
