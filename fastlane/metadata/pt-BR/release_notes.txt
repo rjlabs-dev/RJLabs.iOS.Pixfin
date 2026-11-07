@@ -3,5 +3,3 @@ O Pixfin 3.2 leva o clima da sua região para o aquário.
 Agora há um céu sobre o seu aquário, com o clima da sua região, a temperatura e as horas sem chuva para caminhar. A chuva e a neve caem na água e, com o som ligado, você ouve a chuva e os trovões. Para ver o céu, ative “Clima no aquário” em Ajustes e permita o acesso à sua localização.
 
 Novo cenário da Amazônia: Rasos dourados. Pequenos camarões translúcidos nadam sobre a areia dourada em águas rasas, claras e tranquilas.
-
-Com o som ligado, os cenários de Água Doce, Recife Tropical e Mar Profundo agora só tocam música tranquila, sem sons de água de fundo.
