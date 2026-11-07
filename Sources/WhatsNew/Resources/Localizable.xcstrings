@@ -1442,186 +1442,6 @@
         }
       }
     },
-    "Changelog.emerald-shallows.Description" : {
-      "comment" : "Changelog entry description: a new Amazon scene, Emerald Shallows, replaces the River Storm scene; a tank in River Storm moves to it and keeps its progress. Use each language's own name for both scenes",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Winzige, durchscheinende Garnelen gleiten durch ruhiges, dschungelgrünes Wasser."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pequeños camarones translúcidos nadan por aguas tranquilas de un verde selvático."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piccoli gamberetti traslucidi nuotano in tranquille acque verde giungla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小さな半透明のエビが、ジャングルの緑を映す穏やかな水の中を泳ぎます。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pequenos camarões translúcidos nadam pelas tranquilas águas verdes da floresta."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小小的半透明河虾，轻轻划过静谧的丛林绿水。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小小的半透明河蝦，輕輕划過靜謐的叢林綠水。"
-          }
-        }
-      }
-    },
-    "Changelog.emerald-shallows.Title" : {
-      "comment" : "Changelog entry title: a new Amazon scene, Emerald Shallows, replaces the River Storm scene; a tank in River Storm moves to it and keeps its progress. Use each language's own name for both scenes",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Amazonas-Szene: Smaragdgrünes Flachwasser"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new Amazon scene: Emerald Shallows"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new Amazon scene: Emerald Shallows"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new Amazon scene: Emerald Shallows"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new Amazon scene: Emerald Shallows"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new Amazon scene: Emerald Shallows"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nueva escena del Amazonas: Bajíos esmeralda"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvelle scène d’Amazonie : Hauts-fonds émeraude"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvelle scène d’Amazonie : Hauts-fonds émeraude"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuova scena dell’Amazzonia: Secche smeraldo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アマゾンの新しいシーン「エメラルドの浅瀬」"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novo cenário da Amazônia: Rasos de Esmeralda"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "亚马逊新场景：翡翠浅滩"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "亞馬遜新場景：翡翠淺灘"
-          }
-        }
-      }
-    },
     "Changelog.every-species-illustrated.Description" : {
       "comment" : "Changelog entry description: all 32 species gained hand-drawn art at every growth stage",
       "extractionState" : "manual",
@@ -2878,6 +2698,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一眼看到你魚缸裡的那片水"
+          }
+        }
+      }
+    },
+    "Changelog.golden-shallows.Description" : {
+      "comment" : "Changelog entry description: a new Amazon scene, Golden Shallows, where translucent shrimp swim over golden sand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winzige, durchscheinende Garnelen gleiten über goldenen Sand in klarem, ruhigem Flachwasser."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny translucent shrimp paddle over golden sand in clear, quiet shallows."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny translucent shrimp paddle over golden sand in clear, quiet shallows."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny translucent shrimp paddle over golden sand in clear, quiet shallows."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny translucent shrimp paddle over golden sand in clear, quiet shallows."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny translucent shrimp paddle over golden sand in clear, quiet shallows."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeños camarones translúcidos nadan sobre arena dorada en aguas claras y tranquilas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De petites crevettes translucides nagent au-dessus du sable doré, dans des eaux claires et calmes."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De petites crevettes translucides nagent au-dessus du sable doré, dans des eaux claires et calmes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piccoli gamberetti traslucidi nuotano sopra la sabbia dorata, in acque basse limpide e tranquille."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小さな半透明のエビが、澄んだ穏やかな浅瀬で金色の砂の上を泳ぎます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequenos camarões translúcidos nadam sobre a areia dourada em águas rasas, claras e tranquilas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小小的半透明河虾，在清澈静谧的浅滩上划过金色沙底。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小小的半透明河蝦，在清澈靜謐的淺灘上划過金色沙底。"
+          }
+        }
+      }
+    },
+    "Changelog.golden-shallows.Title" : {
+      "comment" : "Changelog entry title: a new Amazon scene, Golden Shallows. Use each language's own name for the scene",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Amazonas-Szene: Goldenes Flachwasser"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Amazon scene: Golden Shallows"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Amazon scene: Golden Shallows"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Amazon scene: Golden Shallows"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Amazon scene: Golden Shallows"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Amazon scene: Golden Shallows"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva escena del Amazonas: Bajíos dorados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle scène d’Amazonie : Hauts-fonds dorés"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle scène d’Amazonie : Hauts-fonds dorés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova scena dell’Amazzonia: Secche dorate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アマゾンの新しいシーン「黄金の浅瀬」"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo cenário da Amazônia: Rasos dourados"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亚马逊新场景：金沙浅滩"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亞馬遜新場景：金沙淺灘"
           }
         }
       }

@@ -7635,186 +7635,6 @@
         }
       }
     },
-    "Journey.EmeraldShallows.Description": {
-      "comment": "Journey card description — translucent shrimp swimming through steady jungle-green water",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Winzige, durchscheinende Garnelen gleiten durch ruhiges, dschungelgrünes Wasser."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiny translucent shrimp paddle through quiet jungle-green water."
-          }
-        },
-        "en-AU": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiny translucent shrimp paddle through quiet jungle-green water."
-          }
-        },
-        "en-CA": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiny translucent shrimp paddle through quiet jungle-green water."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiny translucent shrimp paddle through quiet jungle-green water."
-          }
-        },
-        "en-NZ": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiny translucent shrimp paddle through quiet jungle-green water."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pequeños camarones translúcidos nadan entre tranquilas aguas del verde de la selva."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Piccoli gamberetti traslucidi nuotano in tranquille acque verde giungla."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "小さな半透明のエビが、ジャングルの緑を映す穏やかな水の中を泳ぎます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pequenos camarões translúcidos nadam pelas tranquilas águas verdes da floresta."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "小小的半透明河虾，轻轻划过静谧的丛林绿水。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "小小的半透明河蝦，輕輕划過靜謐的叢林綠水。"
-          }
-        }
-      }
-    },
-    "Journey.EmeraldShallows.Name": {
-      "comment": "Journey card name — Emerald Shallows, replacing River Storm",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smaragdgrünes Flachwasser"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Emerald Shallows"
-          }
-        },
-        "en-AU": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Emerald Shallows"
-          }
-        },
-        "en-CA": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Emerald Shallows"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Emerald Shallows"
-          }
-        },
-        "en-NZ": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Emerald Shallows"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bajíos esmeralda"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hauts-fonds émeraude"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hauts-fonds émeraude"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Secche smeraldo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "エメラルドの浅瀬"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rasos de Esmeralda"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "翡翠浅滩"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "翡翠淺灘"
-          }
-        }
-      }
-    },
     "Journey.FireflyDusk.Description": {
       "comment": "Description shown on the Firefly Dusk journey card",
       "extractionState": "manual",
@@ -8351,6 +8171,186 @@
           "stringUnit": {
             "state": "translated",
             "value": "淡水漂流"
+          }
+        }
+      }
+    },
+    "Journey.GoldenShallows.Description": {
+      "comment": "Journey card description — translucent shrimp swimming through clear shallows over golden sand",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winzige, durchscheinende Garnelen gleiten über goldenen Sand in klarem, ruhigem Flachwasser."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiny translucent shrimp paddle over golden sand in clear, quiet shallows."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiny translucent shrimp paddle over golden sand in clear, quiet shallows."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiny translucent shrimp paddle over golden sand in clear, quiet shallows."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiny translucent shrimp paddle over golden sand in clear, quiet shallows."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiny translucent shrimp paddle over golden sand in clear, quiet shallows."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pequeños camarones translúcidos nadan sobre arena dorada en aguas claras y tranquilas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De petites crevettes translucides nagent au-dessus du sable doré, dans des eaux claires et calmes."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De petites crevettes translucides nagent au-dessus du sable doré, dans des eaux claires et calmes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piccoli gamberetti traslucidi nuotano sopra la sabbia dorata, in acque basse limpide e tranquille."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小さな半透明のエビが、澄んだ穏やかな浅瀬で金色の砂の上を泳ぎます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pequenos camarões translúcidos nadam sobre a areia dourada em águas rasas, claras e tranquilas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小小的半透明河虾，在清澈静谧的浅滩上划过金色沙底。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小小的半透明河蝦，在清澈靜謐的淺灘上划過金色沙底。"
+          }
+        }
+      }
+    },
+    "Journey.GoldenShallows.Name": {
+      "comment": "Journey card name — Golden Shallows, an Amazon scene of shrimp over sunlit sand",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goldenes Flachwasser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golden Shallows"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golden Shallows"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golden Shallows"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golden Shallows"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golden Shallows"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajíos dorados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauts-fonds dorés"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauts-fonds dorés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secche dorate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黄金の浅瀬"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rasos dourados"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金沙浅滩"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金沙淺灘"
           }
         }
       }

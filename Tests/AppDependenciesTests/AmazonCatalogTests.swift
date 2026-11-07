@@ -182,7 +182,7 @@ struct AmazonCatalogTests {
     @Test("Amazon ships exactly the five expected journey ids")
     func journeyRosterMatchesCatalog() {
         let ids = journeys.journeys(in: .amazon).map(\.id).sorted()
-        #expect(ids == ["blackwater-night", "emerald-shallows", "flooded-forest", "night-lilies", "river-storm"])
+        #expect(ids == ["blackwater-night", "flooded-forest", "golden-shallows", "night-lilies", "river-storm"])
     }
 
     @Test("River Storm is its own journey, and the only one that excludes weather")
@@ -208,7 +208,7 @@ struct AmazonCatalogTests {
     func journeysUseDistinctParticleKinds() throws {
         let expected: [String: ParticleKind] = [
             "flooded-forest": .seedfall,
-            "emerald-shallows": .shrimp,
+            "golden-shallows": .shrimp,
             "river-storm": .rainstrike,
             "blackwater-night": .eyeshine,
             "night-lilies": .lilypetal,
@@ -222,11 +222,12 @@ struct AmazonCatalogTests {
         }
     }
 
-    /// The daylight journeys share the theme gradient. The two night scenes
-    /// each get a dedicated palette.
-    @Test("Amazon's daylight journeys share a palette and its night scenes have their own")
+    /// Two daylight journeys share the theme gradient. Golden Shallows and the
+    /// two night scenes each get a dedicated palette, so the theme draws two
+    /// green scenes rather than three.
+    @Test("two Amazon journeys share the theme palette and the other three have their own")
     func paletteAssignment() throws {
-        for id in ["flooded-forest", "emerald-shallows", "river-storm"] {
+        for id in ["flooded-forest", "river-storm"] {
             let journey = try #require(journeys.journey(id: id))
             for keyframe in journey.keyframes {
                 #expect(keyframe.gradientColorIDs.count == 4)
@@ -235,7 +236,8 @@ struct AmazonCatalogTests {
                 }
             }
         }
-        let dedicated = ["blackwater-night": "Journey.BlackwaterNight",
+        let dedicated = ["golden-shallows": "Journey.GoldenShallows",
+                         "blackwater-night": "Journey.BlackwaterNight",
                          "night-lilies": "Journey.NightLilies"]
         for (id, prefix) in dedicated {
             let journey = try #require(journeys.journey(id: id))
@@ -249,7 +251,7 @@ struct AmazonCatalogTests {
     }
 
     /// The narrow hue ramps keep the Amazon greens distinct from Dragon Gate
-    /// and Kelp Garden. Emerald Shallows holds the theme's unrotated green.
+    /// and Kelp Garden. Golden Shallows holds its own sand unrotated.
     @Test("Amazon's hue ramps stay inside a narrow band")
     func hueRampsStayFlat() throws {
         for journey in journeys.journeys(in: .amazon) {
@@ -257,7 +259,7 @@ struct AmazonCatalogTests {
             let travel = (ramp.max() ?? 0) - (ramp.min() ?? 0)
             #expect(travel <= 10, "\(journey.id) rotates \(travel)°, which is not flat")
         }
-        let shallows = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.emeraldShallows))
+        let shallows = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.goldenShallows))
         #expect(shallows.keyframes.allSatisfy { $0.hueShiftDegrees == 0 })
     }
 
@@ -304,7 +306,7 @@ struct AmazonCatalogTests {
     /// has a sky over it, while `night-lilies` has none — the flowers open at
     /// night, and shafts from above would contradict the one fact the scene is
     /// about.
-    @Test("only flooded-forest uses canopy rays, and Emerald Shallows and Night Lilies use none")
+    @Test("only flooded-forest uses canopy rays, and Golden Shallows and Night Lilies use none")
     func lightRaysAssignment() throws {
         let forest = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.floodedForest))
         #expect(forest.keyframes.allSatisfy { $0.lightRays == .canopy })
@@ -312,7 +314,7 @@ struct AmazonCatalogTests {
         let lilies = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.nightLilies))
         #expect(lilies.keyframes.allSatisfy { $0.lightRays == nil })
 
-        let shallows = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.emeraldShallows))
+        let shallows = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.goldenShallows))
         #expect(shallows.keyframes.allSatisfy { $0.lightRays == nil })
 
         // No other journey in the app should quietly pick up canopy rays: it is

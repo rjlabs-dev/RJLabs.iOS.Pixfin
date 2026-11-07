@@ -221,7 +221,7 @@ public actor AmbientAudioServiceImpl: AmbientAudioService {
         // Storm plays the rain bed a thunderstorm sky uses, the file it shipped with.
         // The two storms never meet: River Storm keeps the weather sky off.
         let resourceID = switch journeyID {
-        case "emerald-shallows": "flooded-forest"
+        case "golden-shallows": "flooded-forest"
         case "river-storm": "thunderstorm"
         default: journeyID
         }

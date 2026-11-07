@@ -176,10 +176,10 @@ struct TankBackgroundSnapshotTests {
         case petalRaft
         case mapleFall
         case snowViewing
-        // Amazon's daylight journeys share the theme palette. Emerald Shallows
-        // holds it at zero hue shift throughout the journey.
+        // Flooded Forest renders over the theme palette; Golden Shallows over
+        // its own sand, at zero hue shift throughout the journey.
         case floodedForest
-        case emeraldShallows
+        case goldenShallows
         case blackwaterNight
         case nightLilies
 
@@ -199,7 +199,7 @@ struct TankBackgroundSnapshotTests {
             case .mapleFall:        return BundledJourneyRepository.JourneyID.mapleFall
             case .snowViewing:      return BundledJourneyRepository.JourneyID.snowViewing
             case .floodedForest:    return BundledJourneyRepository.JourneyID.floodedForest
-            case .emeraldShallows:  return BundledJourneyRepository.JourneyID.emeraldShallows
+            case .goldenShallows:   return BundledJourneyRepository.JourneyID.goldenShallows
             case .blackwaterNight:  return BundledJourneyRepository.JourneyID.blackwaterNight
             case .nightLilies:      return BundledJourneyRepository.JourneyID.nightLilies
             }

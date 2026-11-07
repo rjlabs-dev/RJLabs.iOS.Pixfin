@@ -410,6 +410,48 @@ struct ParticleEmitterFactoryTests {
                 "the bulb must sit below centre — widest row \(widest) vs centre \(centre)")
     }
 
+    /// Golden Shallows is pale straw in Light mode and deep amber in Dark mode,
+    /// so a shrimp drawn in one tone vanishes into one of them: the first cut,
+    /// ivory for green water, disappeared into the sand. **It has to carry
+    /// both dark and light opaque ink** - a dark halo under a pale shell - and
+    /// this reads the texture back to check it does, since the shape lives
+    /// entirely in pixels and particles are absent from every snapshot.
+    @Test("the shrimp carry dark and light ink, so they read on sand and on amber")
+    func shrimpReadOnPaleAndDarkWater() throws {
+        let texture = try #require(ShrimpParticleTextures.frames.first)
+        let image = texture.cgImage()
+        let w = image.width, h = image.height
+        try #require(w > 0 && h > 0)
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        let counts: (dark: Int, light: Int) = pixels.withUnsafeMutableBytes { buffer in
+            guard let base = buffer.baseAddress,
+                  let context = CGContext(
+                      data: base, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                      space: CGColorSpaceCreateDeviceRGB(),
+                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                  )
+            else { return (0, 0) }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            let raw = buffer.bindMemory(to: UInt8.self)
+            var dark = 0, light = 0
+            for i in 0..<(w * h) {
+                let a = Double(raw[i * 4 + 3])
+                guard a > 140 else { continue }
+                // Un-premultiply, then Rec. 709 luma.
+                let luma = (0.2126 * Double(raw[i * 4]) + 0.7152 * Double(raw[i * 4 + 1])
+                    + 0.0722 * Double(raw[i * 4 + 2])) / a
+                if luma < 0.35 { dark += 1 }
+                if luma > 0.85 { light += 1 }
+            }
+            return (dark, light)
+        }
+        // A few stray antialiased edge pixels would clear zero; a real halo and
+        // a real shell each cover more than 2% of the canvas.
+        let floor = w * h / 50
+        #expect(counts.dark > floor, "no dark halo to read on the pale sand: \(counts.dark)")
+        #expect(counts.light > floor, "no pale shell to read on the amber: \(counts.light)")
+    }
+
     /// Autorotation is the one thing everybody knows about a winged seed, and it
     /// comes from two halves that only work together: a spin faster than any
     /// other falling kind, and a texture whose mass sits off the canvas centre

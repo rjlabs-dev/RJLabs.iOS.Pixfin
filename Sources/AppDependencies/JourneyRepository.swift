@@ -125,7 +125,7 @@ extension BundledJourneyRepository {
         public static let mapleFall              = "maple-fall"
         public static let snowViewing            = "snow-viewing"
         public static let floodedForest          = "flooded-forest"
-        public static let emeraldShallows        = "emerald-shallows"
+        public static let goldenShallows         = "golden-shallows"
         public static let riverStorm             = "river-storm"
         public static let blackwaterNight        = "blackwater-night"
         public static let nightLilies            = "night-lilies"
@@ -422,8 +422,9 @@ extension BundledJourneyRepository {
         // Satoyama-sized rotation would walk Stop1 down into `dragon-gate`'s
         // 93° or Stop4 up into the Kelp Garden scene's 140°. Amazon's journeys
         // differentiate on **particles and rays**, not on hue travel — which is
-        // why each has a distinct particle kind. Emerald Shallows holds the
-        // unrotated green at every keyframe, independent of steps.
+        // why each has a distinct particle kind. Golden Shallows is not on the
+        // green at all: it has a sandy-gold palette of its own, so the theme
+        // shows two greens rather than three.
         Journey(
             id: JourneyID.floodedForest,
             theme: .amazon,
@@ -437,18 +438,19 @@ extension BundledJourneyRepository {
             descriptionKey: "Journey.FloodedForest.Description"
         ),
         Journey(
-            id: JourneyID.emeraldShallows,
+            id: JourneyID.goldenShallows,
             theme: .amazon,
             keyframes: Self.makeKeyframes(
-                gradientColorIDs: Self.amazonStops,
-                // The environment stays identical at every step count. The
-                // shrimp distinguish it from Flooded Forest on the same green
-                // water; rain, lightning and thunder belong to live weather.
+                gradientColorIDs: Self.goldenShallowsStops,
+                // The environment stays identical at every step count. Sunlit
+                // sand under clear shallow water, its own palette: on the theme
+                // green it was a third green scene beside Flooded Forest and
+                // River Storm. Rain, lightning and thunder belong to live weather.
                 hueRamp: { _ in 0 },
                 particle: .shrimp
             ),
-            displayNameKey: "Journey.EmeraldShallows.Name",
-            descriptionKey: "Journey.EmeraldShallows.Description"
+            displayNameKey: "Journey.GoldenShallows.Name",
+            descriptionKey: "Journey.GoldenShallows.Description"
         ),
         Journey(
             id: JourneyID.blackwaterNight,
@@ -670,15 +672,12 @@ extension BundledJourneyRepository {
 
     // MARK: Amazon palettes
     //
-    // Only two, because Amazon's daylight journeys render over the theme's own
-    // stops — the Freshwater arrangement rather than Satoyama's, where all five
-    // journeys ship dedicated palettes. Measured at Stop2 the three Amazon
-    // palettes sit at 124° / 250° / 295°, each clearing its nearest
-    // already-shipped neighbour by at least 18°.
+    // Three: Flooded Forest and River Storm render over the theme's own stops,
+    // and the other three journeys ship dedicated palettes. Measured at Stop2
+    // the four Amazon palettes sit at 124° / 47° / 250° / 295°.
 
     /// The theme's jungle green, doing double duty: the gallery / picker
-    /// identity **and** the water `flooded-forest`, `emerald-shallows` and
-    /// `river-storm` render
+    /// identity **and** the water `flooded-forest` and `river-storm` render
     /// over. It is 18° off the Kelp Garden scene, 31° off `dragon-gate` and 47°
     /// off Satoyama's moss, so the app's four green-ish palettes stay separable.
     private static let amazonStops = [
@@ -686,6 +685,19 @@ extension BundledJourneyRepository {
         "Theme.Amazon.Stop2",
         "Theme.Amazon.Stop3",
         "Theme.Amazon.Stop4",
+    ]
+
+    /// Golden Shallows: sunlit sand under clear shallow water, pale straw at
+    /// the surface deepening to amber. It sits in the chartreuse-to-gold window
+    /// the ocean themes leave empty: 47° at Stop2, beside `snow-viewing`'s 45°
+    /// but at five times its saturation (38% against 7%), and 17° short of
+    /// `maple-fall`'s 30°, which is persimmon and runs the other way, toward
+    /// red. Light in Light mode, so it keeps dark over-water chrome.
+    private static let goldenShallowsStops = [
+        "Journey.GoldenShallows.Stop1",
+        "Journey.GoldenShallows.Stop2",
+        "Journey.GoldenShallows.Stop3",
+        "Journey.GoldenShallows.Stop4",
     ]
 
     /// Blackwater Night: indigo, and **dark even in its Light variant** — the

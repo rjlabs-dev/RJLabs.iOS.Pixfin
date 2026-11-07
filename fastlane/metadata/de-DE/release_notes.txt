@@ -2,6 +2,6 @@ Pixfin 3.2 bringt dein Wetter über das Becken.
 
 Über deinem Becken liegt jetzt ein Himmel mit dem Wetter bei dir, der Temperatur und den trockenen Stunden für einen Spaziergang. Regen und Schnee fallen ins Wasser, und bei eingeschaltetem Ton hörst du Regen und Donner. Um den Himmel zu sehen, schalte in den Einstellungen „Wetter über dem Becken“ ein und erlaube den Zugriff auf deinen Standort.
 
-Neue Amazonas-Szene: Smaragdgrünes Flachwasser. Winzige, durchscheinende Garnelen gleiten durch ruhiges, dschungelgrünes Wasser.
+Neue Amazonas-Szene: Goldenes Flachwasser. Winzige, durchscheinende Garnelen gleiten über goldenen Sand in klarem, ruhigem Flachwasser.
 
 Bei eingeschaltetem Ton läuft in den Szenen von „Süßwasser“, „Tropisches Riff“ und „Tiefsee“ jetzt nur noch ruhige Musik, ohne Wassergeräusche im Hintergrund.

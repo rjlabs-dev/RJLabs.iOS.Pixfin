@@ -2,6 +2,6 @@ Pixfin 3.2 lleva el tiempo de tu zona a tu acuario.
 
 Sobre tu acuario hay ahora un cielo con el tiempo de tu zona, la temperatura y las horas sin lluvia para caminar. La lluvia y la nieve caen al agua y, con el sonido activado, oyes la lluvia y los truenos. Para verlo, activa «Tiempo sobre el acuario» en Ajustes y permite el acceso a tu ubicación.
 
-Nueva escena del Amazonas: Bajíos esmeralda. Pequeños camarones translúcidos nadan por aguas tranquilas de un verde selvático.
+Nueva escena del Amazonas: Bajíos dorados. Pequeños camarones translúcidos nadan sobre arena dorada en aguas claras y tranquilas.
 
 Con el sonido activado, las escenas de Agua dulce, Arrecife tropical y Abismo ahora solo tienen música tranquila, sin sonidos de agua de fondo.

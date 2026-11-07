@@ -255,7 +255,7 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// surface, which is why it reads without explanation.
     case rainstrike
 
-    /// Translucent freshwater shrimp swimming right through Emerald Shallows.
+    /// Translucent freshwater shrimp swimming right through Golden Shallows.
     /// Ivory shell edges, darker eyes and animated swimmerets keep the small
     /// animals readable against both appearances of the jungle-green water.
     case shrimp

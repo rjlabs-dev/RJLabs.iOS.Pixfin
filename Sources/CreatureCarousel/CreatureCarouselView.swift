@@ -120,7 +120,7 @@ public enum CreatureCarouselRoster {
         ("japanese-pond-turtle", JourneyID.petalRaft),
         ("giant-salamander",     JourneyID.mapleFall),
         ("giant-squid",          JourneyID.bioluminescentDrift),
-        ("electric-eel",         JourneyID.emeraldShallows),
+        ("electric-eel",         JourneyID.goldenShallows),
         ("blue-tang",            JourneyID.sunsetReef),
         ("koi",                  JourneyID.dragonGate),
         ("viperfish",            JourneyID.deepSeaDescent),
@@ -134,7 +134,7 @@ public enum CreatureCarouselRoster {
         ("arapaima",             JourneyID.blackwaterNight),
         ("medaka",               JourneyID.mapleFall),
         ("anglerfish",           JourneyID.deepSeaDescent),
-        ("angelfish",            JourneyID.emeraldShallows),
+        ("angelfish",            JourneyID.goldenShallows),
     ]
 
     private typealias JourneyID = BundledJourneyRepository.JourneyID

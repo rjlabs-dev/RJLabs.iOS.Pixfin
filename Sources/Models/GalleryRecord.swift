@@ -130,8 +130,6 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// reject older entries. Raw values are the stored JSON keys and never
     /// change, which is why the growth segment count still reads
     /// `waterSegmentsPerBar`.
-    /// Replaced journey ids normalize here too, so an archived River Storm
-    /// restored from iCloud opens in Emerald Shallows without changing its stats.
     private enum CodingKeys: String, CodingKey {
         case id
         case tankID

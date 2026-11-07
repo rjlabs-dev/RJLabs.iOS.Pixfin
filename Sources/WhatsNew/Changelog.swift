@@ -147,7 +147,7 @@ public enum Changelog {
                     isIllustrated: true,
                     settingsSwitchIcon: "cloud.sun.fill"
                 ),
-                ChangelogEntry(id: "emerald-shallows", kind: .feature),
+                ChangelogEntry(id: "golden-shallows", kind: .feature),
                 ChangelogEntry(id: "music-only-scenes", kind: .improvement),
             ]
         ),

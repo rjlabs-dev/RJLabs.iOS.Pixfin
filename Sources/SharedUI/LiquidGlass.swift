@@ -252,11 +252,13 @@ public enum SceneOverlay {
         "petal-raft",
         "maple-fall",
         "snow-viewing",
-        // Amazon's three daylight scenes. All render over the jungle-green theme
-        // stops, which open at V88 in Light appearance — squarely in pale-scene
-        // territory alongside freshwater-drift and quiet-pond.
+        // Amazon's three daylight scenes. Flooded Forest and River Storm render
+        // over the jungle-green theme stops, which open at V88 in Light
+        // appearance, and Golden Shallows over its sand, which opens at V96 —
+        // squarely in pale-scene territory alongside freshwater-drift and
+        // quiet-pond.
         "flooded-forest",
-        "emerald-shallows",
+        "golden-shallows",
         "river-storm",
     ]
 

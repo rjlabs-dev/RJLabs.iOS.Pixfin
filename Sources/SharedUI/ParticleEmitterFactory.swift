@@ -1538,15 +1538,18 @@ public enum ParticleEmitterFactory {
     // MARK: Amazon kinds
 
     /// Glassy shrimp with a paddling cycle, swimming right without tumbling.
-    /// The texture retains its ivory shell and olive details: tinting the whole
-    /// sprite would erase the eyes that keep it readable over pale green water.
+    /// The texture keeps its own colours - an ivory shell over a dark halo, a
+    /// coral body and dark eyes - because tinting the whole sprite would flatten
+    /// the halo that lets it read on both the pale sand and the amber depths of
+    /// Golden Shallows. Held near full opacity for the same reason: at 0.7 the
+    /// first cut, drawn for green water, disappeared into the sand.
     private static func configureShrimp(_ e: SKEmitterNode) {
         e.particleTexture = ShrimpParticleTextures.frames.first
         e.particleColor = .white
         e.particleColorBlendFactor = 0
         e.particleBlendMode = .alpha
         e.particleAlphaSequence = SKKeyframeSequence(
-            keyframeValues: [0.0, 0.7, 0.7, 0.0],
+            keyframeValues: [0.0, 0.95, 0.95, 0.0],
             times: [0.0, 0.16, 0.78, 1.0]
         )
         e.particleScale = 0.8
