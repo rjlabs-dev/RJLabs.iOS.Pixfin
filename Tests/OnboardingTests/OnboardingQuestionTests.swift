@@ -249,6 +249,47 @@ struct OnboardingQuestionTests {
         ])
     }
 
+    /// Every goal hands back a line on the plan page saying what the plan does for it, which is
+    /// the reason the goal page is asked at all. A missing key draws itself, so each line has to
+    /// be in every shipped language; the fitness line carries the weekly rise and the target.
+    @Test("every goal has a plan-page line in every language")
+    func goalPlanLines() throws {
+        let keys = [
+            "Onboarding.Plan.Goal.Energy",
+            "Onboarding.Plan.Goal.Mood",
+            "Onboarding.Plan.Goal.Weight",
+            "Onboarding.Plan.Goal.Fitness %@ %@",
+            "Onboarding.Plan.Goal.Fitness.PastTarget",
+            "Onboarding.Plan.Goal.Habit",
+            "Onboarding.Plan.Goal.Outside",
+        ]
+        #expect(keys.count == OnboardingProfile.Goal.allCases.count + 1)
+        for localization in OnboardingOneOClockTests.localizations {
+            for key in keys {
+                let value = try OnboardingOneOClockTests.string(key, in: localization)
+                if key.hasSuffix("%@ %@") {
+                    #expect(value.contains("%1$@") && value.contains("%2$@"), "\(key) in \(localization) drops a number")
+                }
+            }
+        }
+    }
+
+    /// iOS does not fall back from a regional English table to `en` key by key, so a regional
+    /// table holding a few keys draws every other onboarding string as its raw key. Either the
+    /// table holds every key or it does not exist.
+    @Test("a regional English table in the onboarding bundle holds every key or is absent")
+    func regionalEnglishIsCompleteOrAbsent() throws {
+        func table(_ localization: String) -> [String: Any]? {
+            guard let path = Bundle.module.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: localization) else { return nil }
+            return NSDictionary(contentsOfFile: path) as? [String: Any]
+        }
+        let english = try #require(table("en"))
+        for regional in ["en-GB", "en-AU", "en-CA", "en-NZ"] {
+            guard let keys = table(regional)?.keys else { continue }
+            #expect(Set(keys) == Set(english.keys), "\(regional) holds \(keys.count) of \(english.count) keys")
+        }
+    }
+
     /// However many goals were ticked, and whichever, the answer reports only the question.
     @Test("a goal answer reports the question, never which goals or how many")
     func goalAnswerStaysOnTheDevice() {

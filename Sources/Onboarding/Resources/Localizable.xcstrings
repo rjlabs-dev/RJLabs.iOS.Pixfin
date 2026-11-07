@@ -5324,30 +5324,6 @@
             "value" : "Clear · dry until %@"
           }
         },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear · dry until %@"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear · dry until %@"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear · dry until %@"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear · dry until %@"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5409,30 +5385,6 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunny · dry until %@"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunny · dry until %@"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunny · dry until %@"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunny · dry until %@"
-          }
-        },
-        "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sunny · dry until %@"
@@ -12732,6 +12684,468 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "前 3 隻夥伴大約 %lld 週就能養大"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Goal.Energy" : {
+      "comment" : "The plan page, under 'Your answers': the line beneath one goal the reader ticked on the goal page (More energy), saying what the plan does for that goal. Plain and honest, no health promises. At most two lines on a small iPhone. The daily goal is worked out from the reader's own last week, so it never asks a day for much more than they already walk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A goal set from your own week, so no day asks too much."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ziel aus deiner eigenen Woche, damit kein Tag zu viel verlangt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objetivo basado en tu propia semana, para que ningún día te pida demasiado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objectif tiré de votre propre semaine, pour qu’aucun jour ne vous en demande trop."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objectif tiré de votre propre semaine, pour qu’aucun jour ne vous en demande trop."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un obiettivo basato sulla tua settimana, così nessun giorno ti chiede troppo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標はあなた自身の1週間から決まるので、無理な日がありません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma meta baseada na sua própria semana, para nenhum dia pedir demais."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目标根据你自己的一周设定，每天都不会要求过多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標根據你自己的一週設定，每天都不會要求過多。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Goal.Fitness %@ %@" : {
+      "comment" : "The plan page, under 'Your answers': the line beneath one goal the reader ticked on the goal page (Get fitter), saying what the plan does for that goal. Plain and honest, no health promises. At most two lines on a small iPhone. The first %@ is how many steps a day the goal rises each week (500), the second the daily target it rises to (8,000), both already formatted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your goal rises about %1$@ steps a week, up to %2$@ a day."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Ziel steigt um etwa %1$@ Schritte pro Woche, bis auf %2$@ am Tag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu objetivo sube unos %1$@ pasos por semana, hasta %2$@ al día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre objectif augmente d’environ %1$@ pas par semaine, jusqu’à %2$@ par jour."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre objectif augmente d’environ %1$@ pas par semaine, jusqu’à %2$@ par jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo obiettivo sale di circa %1$@ passi a settimana, fino a %2$@ al giorno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標は1週間に約%1$@歩ずつ上がり、1日%2$@歩まで増えます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua meta sobe cerca de %1$@ passos por semana, até %2$@ por dia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的目标每周增加约 %1$@ 步，直到每天 %2$@ 步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的目標每週增加約 %1$@ 步，直到每天 %2$@ 步。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Goal.Fitness.PastTarget" : {
+      "comment" : "The plan page, under 'Your answers': the line beneath the 'Get fitter' goal when the reader's plan is already at or past 8,000 steps a day, so there is no rise left to promise. The daily goal is the reader's own last-week average plus about 500 steps, so it stays a little ahead of what they walk. Plain and honest, no health promises. At most two lines on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your goal comes from your own week, always a little ahead of it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Ziel kommt aus deiner eigenen Woche, immer ein kleines Stück voraus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu objetivo sale de tu propia semana, siempre un poco por delante."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre objectif vient de votre propre semaine, toujours un peu en avance sur elle."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre objectif vient de votre propre semaine, toujours un peu en avance sur elle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo obiettivo nasce dalla tua settimana, sempre un passo più in là."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標はあなた自身の1週間から決まり、いつも少しだけ先を行きます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua meta vem da sua própria semana, sempre um pouco à frente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的目标来自你自己的一周，总是比它稍微多一点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的目標來自你自己的一週，總是比它稍微多一點。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Goal.Habit" : {
+      "comment" : "The plan page, under 'Your answers': the line beneath one goal the reader ticked on the goal page (A healthy daily habit), saying what the plan does for that goal. Plain and honest, no health promises. At most two lines on a small iPhone. 'Companion' is the creature the reader chose and named; use the tour's own word for it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A daily goal and a companion that grows each time you walk."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tagesziel und ein Begleiter, der mit jedem Spaziergang wächst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objetivo diario y un compañero que crece cada vez que caminas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objectif quotidien et un compagnon qui grandit à chaque marche."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objectif quotidien et un compagnon qui grandit à chaque marche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un obiettivo giornaliero e un compagno che cresce a ogni camminata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日の目標と、歩くたびに育つ相棒。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma meta diária e um companheiro que cresce a cada caminhada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日目标，和一个你每走一次就长大一点的伙伴。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日目標，和一個你每走一次就長大一點的夥伴。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Goal.Mood" : {
+      "comment" : "The plan page, under 'Your answers': the line beneath one goal the reader ticked on the goal page (A better mood), saying what the plan does for that goal. Plain and honest, no health promises. At most two lines on a small iPhone. Pixfin has no streaks: a day without a walk loses nothing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A walk most days, and missing one costs nothing."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast jeden Tag ein Spaziergang, und ein verpasster Tag kostet nichts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un paseo casi cada día, y saltarte uno no te cuesta nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une marche presque chaque jour, et en manquer une ne coûte rien."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une marche presque chaque jour, et en manquer une ne coûte rien."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una camminata quasi ogni giorno, e saltarne una non costa nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほぼ毎日の散歩。1日休んでも何も失いません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma caminhada quase todo dia, e pular uma não custa nada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "几乎每天走一走，错过一天也不会失去什么。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幾乎每天走一走，錯過一天也不會失去什麼。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Goal.Outside" : {
+      "comment" : "The plan page, under 'Your answers': the line beneath one goal the reader ticked on the goal page (More time outside), saying what the plan does for that goal. Plain and honest, no health promises. At most two lines on a small iPhone. The tank draws a sky above the water with today's forecast, which says how long it stays dry. 'Can' because it needs location to be allowed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tank’s sky can show when it’s dry enough to head out."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Himmel über deinem Becken kann dir zeigen, wann es trocken genug zum Rausgehen ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cielo de tu acuario puede avisarte de cuándo no llueve para salir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le ciel de votre aquarium peut vous indiquer quand il fait assez sec pour sortir."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le ciel de votre aquarium peut vous indiquer quand il fait assez sec pour sortir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il cielo del tuo acquario può mostrarti quando non piove e puoi uscire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽の空が、雨の心配なく出かけられる時間を教えてくれます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O céu do seu aquário pode mostrar quando não vai chover para você sair."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸上方的天空会告诉你什么时候不下雨，适合出门。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸上方的天空會告訴你什麼時候不下雨，適合出門。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Goal.Weight" : {
+      "comment" : "The plan page, under 'Your answers': the line beneath one goal the reader ticked on the goal page (Lose weight), saying what the plan does for that goal. Plain and honest, no health promises. At most two lines on a small iPhone. Say nothing about calories, dieting or body shape: only that the walking is steady and sustainable.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steady walking most days, at a pace you can keep for good."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast jeden Tag regelmäßig gehen, in einem Tempo, das du auf Dauer durchhältst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar con constancia casi cada día, a un ritmo que puedas mantener siempre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcher régulièrement presque chaque jour, à un rythme que vous pouvez tenir dans la durée."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcher régulièrement presque chaque jour, à un rythme que vous pouvez tenir dans la durée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camminare con costanza quasi ogni giorno, a un ritmo che puoi mantenere nel tempo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほぼ毎日、無理なく続けられるペースで歩きます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhar com constância quase todo dia, num ritmo que você consegue manter."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "几乎每天稳定地走，节奏让你能一直坚持下去。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幾乎每天穩定地走，節奏讓你能一直堅持下去。"
           }
         }
       }

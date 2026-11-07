@@ -390,7 +390,7 @@ struct OnboardingPlanScreen: View {
                     }
 
                     ForEach(plan.goals, id: \.self) { goal in
-                        row(symbol: goal.symbol, text: goal.label)
+                        row(symbol: goal.symbol, text: goal.label, detail: goal.planLine(dailyGoal: plan.dailyGoal))
                     }
 
                     if let reminder = plan.reminderTime {
@@ -433,18 +433,27 @@ struct OnboardingPlanScreen: View {
         }
     }
 
-    /// One row on the answers card: its symbol, then its words. One element to VoiceOver, the
-    /// words alone: the symbol is decorative.
-    private func row(symbol: String, text: Text) -> some View {
+    /// One row on the answers card: its symbol, then its words, and under them what the plan
+    /// does for that answer where it has a `detail` (a goal's `planLine`). One element to
+    /// VoiceOver, the words alone: the symbol is decorative.
+    private func row(symbol: String, text: Text, detail: Text? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: symbol)
                 .font(.body)
                 .symbolRenderingMode(.hierarchical)
                 .frame(width: rowSymbolWidth)
                 .accessibilityHidden(true)
-            text
-                .font(.body)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 2) {
+                text
+                    .font(detail == nil ? .body : .body.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                if let detail {
+                    detail
+                        .font(.subheadline)
+                        .sceneOverlayForegroundStyle(secondary: true)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

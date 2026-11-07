@@ -98,6 +98,115 @@ struct PaywallWalkPageTests {
         let own: CGFloat = 1
         #expect(Self.isClose(PaywallWalkPage.pageScale(width: 1032, room: 1240, textGrowth: 40.0 / 17.0), own))
     }
+
+    // MARK: The languages
+
+    /// The walk page's words are English keys, so a string nobody translated still draws, in
+    /// English, inside a German or Japanese paywall. Every language's table has to hold every key
+    /// English has, the regional ones included, since iOS does not fall back from them key by key.
+    @Test("every paywall string is in every shipped language")
+    func everyStringIsTranslated() throws {
+        func table(_ localization: String) -> [String: Any]? {
+            guard let path = Bundle.module.path(
+                forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: localization
+            ) else { return nil }
+            return NSDictionary(contentsOfFile: path) as? [String: Any]
+        }
+        let english = try #require(table("en"))
+        for localization in ["de", "es", "fr", "fr-CA", "it", "ja", "pt", "zh-Hans", "zh-Hant", "en-GB", "en-AU", "en-CA", "en-NZ"] {
+            let keys = try #require(table(localization), "\(localization) has no table").keys
+            let missing = Set(english.keys).subtracting(keys)
+            #expect(missing.isEmpty, "\(localization) is missing \(missing.sorted())")
+        }
+    }
+
+    // MARK: The weather card's forecast
+
+    private static func forecast(fetchedAt: Date) -> TankForecast {
+        TankForecast(
+            fetchedAt: fetchedAt,
+            condition: .clear,
+            temperature: .init(value: 15, unit: .celsius),
+            sunrise: nil,
+            sunset: nil,
+            isDaylight: true,
+            hours: [],
+            attribution: .init(legalURL: URL(string: "https://weatherkit.apple.com/legal-attribution.html")!)
+        )
+    }
+
+    /// The card drops a stale forecast's window, so a page left open would otherwise fall back
+    /// for good: before this, a paywall open past midnight lost its "Find your window" panel.
+    @Test("the page fetches again when its forecast goes stale, at half an hour or at midnight")
+    func forecastRefetchesWhenStale() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Vilnius"))
+        let noon = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 7, hour: 12)))
+        let halfHour: TimeInterval = 30 * 60
+        #expect(PaywallWalkPage.forecastRefreshDelay(after: Self.forecast(fetchedAt: noon), now: noon, calendar: calendar) == halfHour)
+
+        // Fetched at 23:50, it goes stale at midnight, ten minutes on.
+        let late = noon.addingTimeInterval(11 * 3600 + 50 * 60)
+        let tenMinutes: TimeInterval = 10 * 60
+        #expect(PaywallWalkPage.forecastRefreshDelay(after: Self.forecast(fetchedAt: late), now: late, calendar: calendar) == tenMinutes)
+
+        // A fetch that brought nothing back is tried again in five minutes.
+        let fiveMinutes: TimeInterval = 5 * 60
+        #expect(PaywallWalkPage.forecastRefreshDelay(after: nil, now: noon, calendar: calendar) == fiveMinutes)
+    }
+
+    /// The panel used to print full dates ("07/11/2026, 22:00 – 08/11/2026, 22:00").
+    @Test("the dry window reads as times, with weekdays only when it runs into tomorrow")
+    func windowReadsAsTimes() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Vilnius"))
+        let locale = Locale(identifier: "en_GB")
+        func at(_ day: Int, _ hour: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour)))
+        }
+
+        let evening = PaywallWalkPage.windowText(DateInterval(start: try at(7, 18), end: try at(7, 21)), calendar: calendar, locale: locale)
+        #expect(evening.contains("18:00") && evening.contains("21:00"))
+        #expect(!evening.contains("2026") && !evening.contains("Sat"))
+
+        let toMidnight = PaywallWalkPage.windowText(DateInterval(start: try at(7, 22), end: try at(8, 0)), calendar: calendar, locale: locale)
+        #expect(!toMidnight.contains("2026") && !toMidnight.contains("Sun"))
+
+        let overnight = PaywallWalkPage.windowText(DateInterval(start: try at(7, 22), end: try at(8, 22)), calendar: calendar, locale: locale)
+        #expect(overnight.contains("Sat") && overnight.contains("Sun"))
+        #expect(!overnight.contains("2026") && !overnight.contains("/"))
+    }
+
+    // MARK: The goals
+
+    @Test("without goals the evidence cards keep their order and name no goal")
+    func noGoalsKeepTheOrder() {
+        let stories = WalkStories(obstacles: [.weather], prior: [])
+        #expect(stories.cards == [.weather, .growth([]), .mind, .longevity, .outdoors])
+        #expect(WalkStories.evidence.allSatisfy { stories.goal(answering: $0) == nil })
+    }
+
+    @Test("a card answering a ticked goal moves ahead and names it")
+    func goalsOrderTheCards() {
+        let outside = WalkStories(obstacles: [.weather], prior: [], goals: [.outside])
+        #expect(outside.cards == [.weather, .growth([]), .outdoors, .mind, .longevity])
+        #expect(outside.goal(answering: .outdoors) == .outside)
+        #expect(outside.goal(answering: .mind) == nil)
+
+        let habitAndFitness = WalkStories(obstacles: [.weather], prior: [], goals: [.habit, .fitness])
+        // Get fitter comes before a daily habit on the goal page, so its card leads.
+        #expect(habitAndFitness.cards == [.weather, .growth([]), .outdoors, .longevity, .mind])
+    }
+
+    @Test("with every goal ticked each card names the first goal it answers")
+    func everyGoalNamesTheFirst() {
+        let stories = WalkStories(obstacles: [], prior: [], goals: Set(OnboardingProfile.Goal.allCases))
+        #expect(stories.cards == [.flexible, .growth([]), .mind, .outdoors, .longevity])
+        #expect(stories.goal(answering: .mind) == .energy)
+        #expect(stories.goal(answering: .outdoors) == .weight)
+        #expect(stories.goal(answering: .longevity) == .habit)
+        #expect(stories.goal(answering: .flexible) == nil)
+    }
 }
 
 /// A week of step counts, oldest first, ending just before a fixed moment. Only the counts

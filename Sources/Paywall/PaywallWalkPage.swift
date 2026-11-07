@@ -41,8 +41,14 @@ public struct PaywallWeek: Hashable, Sendable {
 
 /// Multi-select answers do not carry a rank. Specific current barriers get the first
 /// slot. The second compares corroborating signals for forgetting and for a reward.
-private struct WalkStories {
-    enum Story: Equatable {
+///
+/// **The last three are the evidence cards, and the reader's goals order them.** Each answers
+/// goals from the tour's goal page (`goal(answering:from:)`): the mind card more energy and a
+/// better mood, the longevity card a healthy daily habit, the outdoors card losing weight, getting
+/// fitter and time outside. A card that answers a ticked goal moves ahead of one that does not, in
+/// the goal page's order, and names that goal at its top. Without goals they keep their old order.
+struct WalkStories {
+    enum Story: Hashable {
         case weather, busy, start, scrolling, effort, flexible
         case reminder, growth(Set<RewardReason>), mind, longevity, outdoors
     }
@@ -61,8 +67,32 @@ private struct WalkStories {
     }
 
     let cards: [Story]
+    let goals: Set<OnboardingProfile.Goal>
 
-    init(obstacles: Set<OnboardingProfile.Obstacle>, prior: Set<OnboardingProfile.OtherAppsReason>) {
+    /// The evidence cards, in the order they stand without goals.
+    static let evidence: [Story] = [.mind, .longevity, .outdoors]
+
+    /// The first goal the reader ticked, in the goal page's order, that `story` answers, or nil.
+    static func goal(answering story: Story, from goals: Set<OnboardingProfile.Goal>) -> OnboardingProfile.Goal? {
+        let answers: Set<OnboardingProfile.Goal> = switch story {
+        case .mind: [.energy, .mood]
+        case .longevity: [.habit]
+        case .outdoors: [.weight, .fitness, .outside]
+        default: []
+        }
+        return OnboardingProfile.Goal.allCases.first { answers.contains($0) && goals.contains($0) }
+    }
+
+    func goal(answering story: Story) -> OnboardingProfile.Goal? {
+        Self.goal(answering: story, from: goals)
+    }
+
+    init(
+        obstacles: Set<OnboardingProfile.Obstacle>,
+        prior: Set<OnboardingProfile.OtherAppsReason>,
+        goals: Set<OnboardingProfile.Goal> = []
+    ) {
+        self.goals = goals
         let forget = (obstacles.contains(.forget) ? 2 : 0) + (prior.contains(.forgot) ? 1 : 0)
         let boredom = (obstacles.contains(.boring) ? 2 : 0) + (prior.contains(.boring) ? 1 : 0)
         let motivation = obstacles.contains(.motivation) ? 2 : 0
@@ -84,7 +114,15 @@ private struct WalkStories {
         else { .flexible }
 
         let second: Story = first != .reminder && forget > rewardStrength ? .reminder : .growth(rewardReasons)
-        cards = [first, second, .mind, .longevity, .outdoors]
+        let order = OnboardingProfile.Goal.allCases
+        let rank: (Story) -> Int = { story in
+            Self.goal(answering: story, from: goals).flatMap { order.firstIndex(of: $0) } ?? order.count
+        }
+        // A stable sort: cards answering no goal keep their old order behind the rest.
+        let evidence = Self.evidence.enumerated()
+            .sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }
+            .map(\.element)
+        cards = [first, second] + evidence
     }
 }
 
@@ -121,12 +159,15 @@ struct PaywallWalkPage: View {
     @State private var forecast: TankForecast?
     @State private var reminderScheduled = false
 
-    private var stories: [WalkStories.Story] {
+    private var walkStories: WalkStories {
         WalkStories(
             obstacles: profile.obstacles ?? [],
-            prior: profile.triedOtherApps == .yes ? profile.otherAppsReasons ?? [] : []
-        ).cards
+            prior: profile.triedOtherApps == .yes ? profile.otherAppsReasons ?? [] : [],
+            goals: profile.goals ?? []
+        )
     }
+
+    private var stories: [WalkStories.Story] { walkStories.cards }
 
     private var companionName: String? {
         store.chosenName ?? store.chosenSpecies?.defaultCompanionName
@@ -179,8 +220,15 @@ struct PaywallWalkPage: View {
         .task(id: scenePhase) {
             forecast = nil
             guard scenePhase == .active else { return }
-            let result = await loadForecast()
-            if !Task.isCancelled { forecast = result }
+            // A forecast goes stale after half an hour and at midnight, and the card then stops
+            // showing its window, so the page fetches again rather than falling back for good.
+            while !Task.isCancelled {
+                let result = await loadForecast()
+                if Task.isCancelled { return }
+                forecast = result
+                guard stories.first == .weather else { return }
+                try? await Task.sleep(for: .seconds(Self.forecastRefreshDelay(after: result, now: .now)))
+            }
         }
     }
 
@@ -280,12 +328,14 @@ struct PaywallWalkPage: View {
 
     private func carousel(width: CGFloat, minimumHeight: CGFloat, scale: CGFloat) -> some View {
         let peek: CGFloat = 20 * scale
-        let cards = stories
+        let walkStories = walkStories
+        let cards = walkStories.cards
         return ScrollView(.horizontal) {
             HStack(spacing: 8 * scale) {
                 ForEach(cards.indices, id: \.self) { index in
                     WalkStoryCard(
                         story: cards[index],
+                        goal: walkStories.goal(answering: cards[index]),
                         species: store.drawnCompanion,
                         name: companionName,
                         time: profile.walkTime,
@@ -335,6 +385,34 @@ struct PaywallWalkPage: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
+    }
+
+    /// The dry window as times, never dates: "22:00 – 23:00" within a day, and with the weekday
+    /// on both ends when it runs into tomorrow ("Sat 22:00 – Sun 06:00"), since the forecast
+    /// looks a day ahead. A window ending at midnight stays a same-day range ("22:00 – 00:00").
+    static func windowText(_ window: DateInterval, calendar: Calendar, locale: Locale) -> String {
+        let formatter = DateIntervalFormatter()
+        formatter.calendar = calendar
+        formatter.locale = locale
+        formatter.timeZone = calendar.timeZone
+        let lastMoment = window.end.addingTimeInterval(-1)
+        let sameDay = window.end <= window.start || calendar.isDate(window.start, inSameDayAs: lastMoment)
+        formatter.dateTemplate = sameDay ? "jm" : "EEEjm"
+        return formatter.string(from: window.start, to: window.end)
+    }
+
+    /// How long the page waits before fetching again: until the forecast it has goes stale (half
+    /// an hour after it was fetched, or midnight if that comes first), or five minutes after a
+    /// fetch that brought nothing back.
+    static func forecastRefreshDelay(
+        after forecast: TankForecast?, now: Date, calendar: Calendar = .current
+    ) -> TimeInterval {
+        guard let forecast else { return 5 * 60 }
+        var stale = forecast.fetchedAt.addingTimeInterval(TankForecast.cacheLifetime)
+        if let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: forecast.fetchedAt)) {
+            stale = min(stale, midnight)
+        }
+        return max(1, stale.timeIntervalSince(now))
     }
 
     private func loadForecast() async -> TankForecast? {
@@ -511,6 +589,8 @@ private struct PaywallPlanGraph: View {
 
 private struct WalkStoryCard: View {
     let story: WalkStories.Story
+    /// The goal from the tour this card answers, named at its top, or nil.
+    let goal: OnboardingProfile.Goal?
     let species: Species?
     let name: String?
     let time: OnboardingProfile.WalkTime?
@@ -524,6 +604,8 @@ private struct WalkStoryCard: View {
     let isFirst: Bool
 
     @Environment(\.paywallPageScale) private var scale
+    @Environment(\.calendar) private var calendar
+    @Environment(\.locale) private var locale
     @State private var showsStudyInfo = false
     @State private var showsStudy = false
     @AccessibilityFocusState private var studyFocus: StudyFocus?
@@ -585,9 +667,15 @@ private struct WalkStoryCard: View {
     private func storyContent(walkingWindow: DateInterval? = nil) -> some View {
         VStack(alignment: .leading, spacing: 7 * scale) {
             if story == .longevity {
-                Text("Walking and longevity", bundle: .module)
-                    .paywallFont(.caption, weight: .semibold)
-                    .foregroundStyle(Color(red: 0.91, green: 0.91, blue: 0.79))
+                Group {
+                    if let goal {
+                        goalLine(goal)
+                    } else {
+                        Text("Walking and longevity", bundle: .module)
+                    }
+                }
+                .paywallFont(.caption, weight: .semibold)
+                .foregroundStyle(Color(red: 0.91, green: 0.91, blue: 0.79))
             } else if isFirst, let reason = obstacleReason {
                 Text(reason, bundle: .module)
                     .paywallFont(.caption, weight: .semibold)
@@ -598,12 +686,16 @@ private struct WalkStoryCard: View {
                     .foregroundStyle(Color(red: 0.68, green: 0.86, blue: 0.91))
             }
             if story != .outdoors {
-                Text(storyTitle(hasWalkingWindow: walkingWindow != nil), bundle: .module)
+                Text(storyTitle, bundle: .module)
                     .paywallFont(.title2, weight: .bold)
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 0)
             if story == .outdoors {
+                if let goal {
+                    goalLine(goal)
+                        .paywallFont(.caption, weight: .semibold)
+                }
                 Text("Your workout. No gym required.", bundle: .module)
                     .paywallFont(.title2, weight: .bold)
                     .accessibilityAddTraits(.isHeader)
@@ -626,6 +718,12 @@ private struct WalkStoryCard: View {
         .padding(15 * scale)
     }
 
+    /// "Your goal: More energy": the goal from the tour this card answers, at its top, so the
+    /// page says which of the reader's answers each card is for.
+    private func goalLine(_ goal: OnboardingProfile.Goal) -> Text {
+        Text("Your goal: \(goal.label)", bundle: .module)
+    }
+
     private var obstacleReason: LocalizedStringKey? {
         switch story {
         case .weather: "Weather"
@@ -638,10 +736,12 @@ private struct WalkStoryCard: View {
         }
     }
 
-    private func storyTitle(hasWalkingWindow: Bool) -> LocalizedStringKey {
+    /// The weather card always sells the dry-window readout, the one thing Pixfin does about
+    /// the weather, whether or not a forecast could be read here.
+    private var storyTitle: LocalizedStringKey {
         switch story {
         case .weather:
-            return hasWalkingWindow ? "Find your window." : "Rain can’t stop your progress."
+            return "Find your window."
         case .busy:
             return "A little space in your day."
         case .start:
@@ -674,7 +774,7 @@ private struct WalkStoryCard: View {
             if let forecast, let walkingWindow {
                 weatherWindow(walkingWindow, attribution: forecast.attribution)
             } else {
-                badge("Indoor steps count", icon: "figure.walk")
+                badge("Know when it’s dry", icon: "cloud.sun.fill")
             }
         case .effort:
             badge("Automatic step counting", icon: "shoeprints.fill")
@@ -689,7 +789,7 @@ private struct WalkStoryCard: View {
     private var caption: some View {
         switch story {
         case .weather:
-            Text("A lap indoors counts toward your plan, too.", bundle: .module)
+            Text("Your tank’s sky can show when it’s dry enough to head out.", bundle: .module)
         case .busy, .flexible:
             if let time = preferredWalkingTime {
                 Text("Your usual walking time · \(time.bold())", bundle: .module)
@@ -862,9 +962,15 @@ private struct WalkStoryCard: View {
     private var mindCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 7 * scale) {
-                Text("Walking and attention", bundle: .module)
-                    .paywallFont(.caption, weight: .semibold)
-                    .foregroundStyle(mindSecondary)
+                Group {
+                    if let goal {
+                        goalLine(goal)
+                    } else {
+                        Text("Walking and attention", bundle: .module)
+                    }
+                }
+                .paywallFont(.caption, weight: .semibold)
+                .foregroundStyle(mindSecondary)
                 Text("A walk for your mind.", bundle: .module)
                     .paywallFont(.title2, weight: .bold)
                     .accessibilityAddTraits(.isHeader)
@@ -1023,12 +1129,6 @@ private struct WalkStoryCard: View {
         .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14 * scale))
     }
 
-    private static let windowFormatter: DateIntervalFormatter = {
-        let formatter = DateIntervalFormatter()
-        formatter.dateStyle = .short
-        formatter.timeStyle = .short
-        return formatter
-    }()
 
     private func weatherWindow(_ window: DateInterval, attribution: TankForecast.Attribution) -> some View {
         VStack(alignment: .leading, spacing: 3 * scale) {
@@ -1038,7 +1138,7 @@ private struct WalkStoryCard: View {
                 Image(systemName: "cloud.sun")
             }
             .paywallFont(.caption, weight: .semibold)
-            Text(Self.windowFormatter.string(from: window.start, to: window.end))
+            Text(PaywallWalkPage.windowText(window, calendar: calendar, locale: locale))
                 .paywallFont(.subheadline, weight: .bold)
             Link(destination: attribution.legalURL) {
                 if let data = attribution.darkMark, let image = UIImage(data: data) {
