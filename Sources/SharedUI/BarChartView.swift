@@ -121,8 +121,8 @@ public struct BarChartView: View {
     private var chart: some View {
         Chart(items) { item in
             BarMark(
-                x: .value("Bar", item.categoryKey),
-                y: .value("Value", item.value),
+                x: .value(Text("BarChart.Bar", bundle: .module), item.categoryKey),
+                y: .value(Text("BarChart.Value", bundle: .module), item.value),
                 width: barWidth
             )
             .foregroundStyle(color(for: item))
@@ -138,8 +138,8 @@ public struct BarChartView: View {
             // above one that did not - where the value's label moves to, over the tick.
             if let goal = item.goal {
                 RectangleMark(
-                    x: .value("Bar", item.categoryKey),
-                    y: .value("Goal", goal),
+                    x: .value(Text("BarChart.Bar", bundle: .module), item.categoryKey),
+                    y: .value(Text("BarChart.Goal", bundle: .module), goal),
                     width: .ratio(Self.goalTickWidth),
                     height: .fixed(Self.goalTickHeight)
                 )

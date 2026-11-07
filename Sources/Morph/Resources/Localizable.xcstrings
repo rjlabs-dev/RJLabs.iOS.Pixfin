@@ -53,6 +53,12 @@
             "value": "Élever cette variété"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élever cette variété"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -137,6 +143,12 @@
             "value": "Garder l’aspect habituel"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder l’aspect habituel"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -215,6 +227,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas maintenant"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Pas maintenant"
@@ -304,6 +322,12 @@
             "value": "Adopter cet aspect"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adopter cet aspect"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -383,6 +407,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La coloration propre à l’espèce, sans aucune variété de couleur."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "La coloration propre à l’espèce, sans aucune variété de couleur."
@@ -472,6 +502,12 @@
             "value": "Rien n’est perdu. Vous pouvez remettre une variété de couleur quand vous voulez."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n’est perdu. Vous pouvez remettre une variété de couleur quand vous voulez."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -556,6 +592,12 @@
             "value": "C’est l’apparence de l’espèce à l’état sauvage. Chaque variété de couleur a été sélectionnée par des éleveurs."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est l’apparence de l’espèce à l’état sauvage. Chaque variété de couleur a été sélectionnée par des éleveurs."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -635,6 +677,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez changer les couleurs de votre créature jusqu’à ce que l’aquarium soit terminé. Ensuite, elle est archivée telle quelle."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Vous pouvez changer les couleurs de votre créature jusqu’à ce que l’aquarium soit terminé. Ensuite, elle est archivée telle quelle."

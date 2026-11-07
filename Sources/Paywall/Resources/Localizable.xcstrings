@@ -11997,6 +11997,12 @@
       "comment" : "The paywall's walk page, the small line at the top of a story card that answers one of the goals the reader ticked in the onboarding tour. %@ is that goal's own words from the goal page, e.g. 'More energy', 'A better mood', 'Lose weight'. Keep it short: a one-line caption.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Ziel: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12025,12 +12031,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your goal: %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Ziel: %@"
           }
         },
         "es" : {

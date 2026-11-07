@@ -53,6 +53,12 @@
             "value": "Continuer"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -132,6 +138,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez la scène que votre créature va traverser."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez la scène que votre créature va traverser."
@@ -221,6 +233,12 @@
             "value": "Choisir une scène"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir une scène"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -300,6 +318,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez une scène pour continuer."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez une scène pour continuer."
@@ -479,6 +503,12 @@
             "value": "Démarrer l’aquarium"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer l’aquarium"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -558,6 +588,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Continuer"
@@ -647,6 +683,12 @@
             "value": "Continuer"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -726,6 +768,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variété de couleur"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Variété de couleur"
@@ -911,6 +959,24 @@
             }
           }
         },
+        "fr-CA": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld au choix"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld au choix"
+                }
+              }
+            }
+          }
+        },
         "it": {
           "variations": {
             "plural": {
@@ -1037,6 +1103,12 @@
             "value": "Nommez votre créature"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nommez votre créature"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1094,7 +1166,7 @@
         "en-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Give your new companion a name. You can rename them any time before the tank completes."
+            "value": "Give your new companion a name. You can rename them anytime before the tank completes."
           }
         },
         "en-GB": {
@@ -1116,6 +1188,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donnez un nom à votre nouveau compagnon. Vous pourrez le changer à tout moment avant la fin de l’aquarium."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Donnez un nom à votre nouveau compagnon. Vous pourrez le changer à tout moment avant la fin de l’aquarium."
@@ -1205,6 +1283,12 @@
             "value": "Nommer la créature"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nommer la créature"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1284,6 +1368,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donnez un nom à votre créature pour démarrer l’aquarium."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Donnez un nom à votre créature pour démarrer l’aquarium."
@@ -1373,6 +1463,12 @@
             "value": "Choisissez la créature qui sera la vedette de votre aquarium."
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez la créature qui sera la vedette de votre aquarium."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1457,6 +1553,12 @@
             "value": "Choisir une créature"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir une créature"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1536,6 +1638,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez une créature pour continuer."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez une créature pour continuer."
@@ -1720,6 +1828,24 @@
             }
           }
         },
+        "fr-CA": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld thème pour l’instant. Vous pourrez en changer à chaque nouvel aquarium."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Choisissez l’un des %lld thèmes pour votre prochain aquarium. Vous pourrez en changer à chaque nouvel aquarium."
+                }
+              }
+            }
+          }
+        },
         "it": {
           "variations": {
             "plural": {
@@ -1828,6 +1954,12 @@
             "value": "Amazonie"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonie"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1907,6 +2039,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forêt inondée et eaux noires - piranha, dauphin rose, arapaïma et plus"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Forêt inondée et eaux noires - piranha, dauphin rose, arapaïma et plus"
@@ -1996,6 +2134,12 @@
             "value": "Abysses"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abysses"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2075,6 +2219,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curiosités bioluminescentes - baudroie, méduse, calmar géant et plus"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Curiosités bioluminescentes - baudroie, méduse, calmar géant et plus"
@@ -2164,6 +2314,12 @@
             "value": "Eau douce"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau douce"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2243,6 +2399,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poissons de rivière paisibles - poisson rouge, betta, guppy"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Poissons de rivière paisibles - poisson rouge, betta, guppy"
@@ -2332,6 +2494,12 @@
             "value": "Satoyama 里山"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2411,6 +2579,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les eaux de la campagne japonaise - koï, luciole, salamandre géante et plus"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Les eaux de la campagne japonaise - koï, luciole, salamandre géante et plus"
@@ -2500,6 +2674,12 @@
             "value": "Récif tropical"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récif tropical"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2579,6 +2759,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vie récifale éclatante - poisson-clown, poulpe, hippocampe et plus"
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Vie récifale éclatante - poisson-clown, poulpe, hippocampe et plus"
@@ -2668,6 +2854,12 @@
             "value": "Choisir un thème"
           }
         },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un thème"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2747,6 +2939,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un thème pour continuer."
+          }
+        },
+        "fr-CA": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez un thème pour continuer."

@@ -1,7 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {},
+    "" : {
+      "shouldTranslate" : false
+    },
     "Feedback.CTA.Send" : {
       "comment" : "Primary button that opens the mail composer with the typed feedback",
       "extractionState" : "manual",

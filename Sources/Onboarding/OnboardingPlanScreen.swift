@@ -570,9 +570,9 @@ struct OnboardingPlanChart: View {
         Chart {
             ForEach(line, id: \.day) { point in
                 AreaMark(
-                    x: .value("Day", point.day),
-                    yStart: .value("Floor", bottom),
-                    yEnd: .value("Steps", point.steps)
+                    x: .value(WalkPlanWords.chartDay, point.day),
+                    yStart: .value(WalkPlanWords.chartFloor, bottom),
+                    yEnd: .value(WalkPlanWords.chartSteps, point.steps)
                 )
                 .foregroundStyle(
                     LinearGradient(
@@ -583,14 +583,14 @@ struct OnboardingPlanChart: View {
                 )
 
                 LineMark(
-                    x: .value("Day", point.day),
-                    y: .value("Steps", point.steps)
+                    x: .value(WalkPlanWords.chartDay, point.day),
+                    y: .value(WalkPlanWords.chartSteps, point.steps)
                 )
                 .foregroundStyle(Color.accentColor)
                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             }
 
-            RuleMark(y: .value("Target", Double(target)))
+            RuleMark(y: .value(WalkPlanWords.chartTarget, Double(target)))
                 .foregroundStyle(.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .annotation(position: isPastTarget ? .bottom : .top, alignment: .trailing, spacing: 4) {
@@ -602,8 +602,8 @@ struct OnboardingPlanChart: View {
             // in where it will stay.
             if let first = points.first {
                 PointMark(
-                    x: .value("Day", Double(first.day)),
-                    y: .value("Steps", Double(first.steps))
+                    x: .value(WalkPlanWords.chartDay, Double(first.day)),
+                    y: .value(WalkPlanWords.chartSteps, Double(first.steps))
                 )
                 .foregroundStyle(Color.accentColor)
                 .symbolSize(Self.symbolSize(popped: frame.start))
@@ -617,8 +617,8 @@ struct OnboardingPlanChart: View {
 
             if !isPastTarget, let last = points.last {
                 PointMark(
-                    x: .value("Day", Double(last.day)),
-                    y: .value("Steps", Double(last.steps))
+                    x: .value(WalkPlanWords.chartDay, Double(last.day)),
+                    y: .value(WalkPlanWords.chartSteps, Double(last.steps))
                 )
                 .foregroundStyle(Color.accentColor)
                 .symbolSize(Self.symbolSize(popped: frame.end))

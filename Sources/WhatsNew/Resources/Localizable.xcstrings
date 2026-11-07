@@ -1,7 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {},
+    "" : {
+      "shouldTranslate" : false
+    },
     "Changelog.bars-bounded.Description" : {
       "comment" : "Changelog entry description: the steps bar no longer prints a count above its target",
       "extractionState" : "manual",
@@ -207,7 +209,7 @@
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The goldfish, betta and guppy each come in five real bred varieties, free with Pixfin Premium. Pick one when you start a tank, or change it any time before that tank finishes."
+            "value" : "The goldfish, betta and guppy each come in five real bred varieties, free with Pixfin Premium. Pick one when you start a tank, or change it anytime before that tank finishes."
           }
         },
         "en-GB" : {

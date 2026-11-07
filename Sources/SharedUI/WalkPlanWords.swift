@@ -15,6 +15,13 @@ import SwiftUI
 /// words and the arithmetic in step.
 public enum WalkPlanWords {
 
+    // Labels shared by the walking-plan charts in Onboarding and Progress.
+    public static var chartDay: Text { Text("WalkPlan.Chart.Day", bundle: .module) }
+    public static var chartFloor: Text { Text("WalkPlan.Chart.Floor", bundle: .module) }
+    public static var chartPlan: Text { Text("WalkPlan.Chart.Plan", bundle: .module) }
+    public static var chartSteps: Text { Text("WalkPlan.Chart.Steps", bundle: .module) }
+    public static var chartTarget: Text { Text("WalkPlan.Chart.Target", bundle: .module) }
+
     /// "5,300 steps a day": a day's goal, with `number` - the goal, formatted by the caller and set
     /// in its own font - inside its phrase, so the words keep their own order around it in every
     /// language ("1日5,300歩", "每天 5,300 步"). Your plan's big line, and the share card's.

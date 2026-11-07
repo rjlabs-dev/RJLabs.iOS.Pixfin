@@ -991,9 +991,9 @@ private struct OnboardingConceptPlanChart: View {
         Chart {
             ForEach(walked, id: \.day) { point in
                 AreaMark(
-                    x: .value("Day", point.day),
-                    yStart: .value("Floor", bottom),
-                    yEnd: .value("Steps", point.steps)
+                    x: .value(WalkPlanWords.chartDay, point.day),
+                    yStart: .value(WalkPlanWords.chartFloor, bottom),
+                    yEnd: .value(WalkPlanWords.chartSteps, point.steps)
                 )
                 .foregroundStyle(
                     LinearGradient(
@@ -1004,9 +1004,9 @@ private struct OnboardingConceptPlanChart: View {
                 )
 
                 LineMark(
-                    x: .value("Day", point.day),
-                    y: .value("Steps", point.steps),
-                    series: .value("Plan", "walked")
+                    x: .value(WalkPlanWords.chartDay, point.day),
+                    y: .value(WalkPlanWords.chartSteps, point.steps),
+                    series: .value(WalkPlanWords.chartPlan, "walked")
                 )
                 .foregroundStyle(Color.accentColor)
                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
@@ -1014,15 +1014,15 @@ private struct OnboardingConceptPlanChart: View {
 
             ForEach(rise, id: \.day) { point in
                 LineMark(
-                    x: .value("Day", point.day),
-                    y: .value("Steps", point.steps),
-                    series: .value("Plan", "rise")
+                    x: .value(WalkPlanWords.chartDay, point.day),
+                    y: .value(WalkPlanWords.chartSteps, point.steps),
+                    series: .value(WalkPlanWords.chartPlan, "rise")
                 )
                 .foregroundStyle(Color.accentColor.opacity(0.6))
                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [5, 6]))
             }
 
-            RuleMark(y: .value("Target", target))
+            RuleMark(y: .value(WalkPlanWords.chartTarget, target))
                 .foregroundStyle(.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .annotation(position: endsOnTheRule ? .bottom : .top, alignment: .trailing, spacing: 4) {
@@ -1032,8 +1032,8 @@ private struct OnboardingConceptPlanChart: View {
 
             if let start {
                 PointMark(
-                    x: .value("Day", start.day),
-                    y: .value("Steps", start.steps)
+                    x: .value(WalkPlanWords.chartDay, start.day),
+                    y: .value(WalkPlanWords.chartSteps, start.steps)
                 )
                 .foregroundStyle(Color.accentColor)
                 .symbolSize(Self.pointSize)
@@ -1045,8 +1045,8 @@ private struct OnboardingConceptPlanChart: View {
 
             if let today, today.day != start?.day {
                 PointMark(
-                    x: .value("Day", today.day),
-                    y: .value("Steps", today.steps)
+                    x: .value(WalkPlanWords.chartDay, today.day),
+                    y: .value(WalkPlanWords.chartSteps, today.steps)
                 )
                 .foregroundStyle(Color.accentColor)
                 .symbolSize(Self.pointSize)

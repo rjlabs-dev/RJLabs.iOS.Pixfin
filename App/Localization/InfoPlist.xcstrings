@@ -3,7 +3,6 @@
   "strings" : {
     "CFBundleDisplayName" : {
       "comment" : "Bundle display name",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13,7 +12,31 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Pixfin"
           }
         },
@@ -24,6 +47,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin"
@@ -63,7 +92,6 @@
     },
     "CFBundleName" : {
       "comment" : "Bundle name",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -73,7 +101,31 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Pixfin"
           }
         },
@@ -84,6 +136,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin"
@@ -137,6 +195,30 @@
             "value" : "Pixfin reads your daily step count to set your step plan and grow your creature."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin reads your daily step count to set your step plan and grow your creature."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin reads your daily step count to set your step plan and grow your creature."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin reads your daily step count to set your step plan and grow your creature."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin reads your daily step count to set your step plan and grow your creature."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +226,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin lit votre nombre de pas quotidien pour établir votre plan de pas et faire grandir votre créature."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin lit votre nombre de pas quotidien pour établir votre plan de pas et faire grandir votre créature."
@@ -197,6 +285,30 @@
             "value" : "Pixfin only reads your steps from Apple Health and doesn't save anything to it."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin only reads your steps from Apple Health and doesn't save anything to it."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin only reads your steps from Apple Health and doesn't save anything to it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin only reads your steps from Apple Health and doesn't save anything to it."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin only reads your steps from Apple Health and doesn't save anything to it."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -204,6 +316,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin lit uniquement vos pas dans Apple Santé et n’y enregistre rien."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin lit uniquement vos pas dans Apple Santé et n’y enregistre rien."
@@ -257,6 +375,30 @@
             "value" : "Pixfin uses your location to check the forecast for the time you walk. It stays on your device and is shared only with Apple to get the forecast."
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin uses your location to check the forecast for the time you walk. It stays on your device and is shared only with Apple to get the forecast."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin uses your location to check the forecast for the time you walk. It stays on your device and is shared only with Apple to get the forecast."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin uses your location to check the forecast for the time you walk. It stays on your device and is shared only with Apple to get the forecast."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin uses your location to check the forecast for the time you walk. It stays on your device and is shared only with Apple to get the forecast."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +406,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin utilise votre position pour consulter la météo à l’heure où vous marchez. Elle reste sur votre appareil et n’est partagée qu’avec Apple pour obtenir les prévisions."
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin utilise votre position pour consulter la météo à l’heure où vous marchez. Elle reste sur votre appareil et n’est partagée qu’avec Apple pour obtenir les prévisions."
