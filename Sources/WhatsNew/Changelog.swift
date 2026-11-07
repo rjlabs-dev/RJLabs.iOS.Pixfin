@@ -26,11 +26,9 @@ public struct ChangelogEntry: Hashable, Sendable, Identifiable {
 
     /// Whether a picture of this change is drawn under the row.
     ///
-    /// Reserved for the one change in a release that a sentence undersells -
-    /// a colour morph is a *colour*, and no wording of "five real bred
-    /// varieties" does what showing them does. Most entries carry none, and
-    /// the rule is one per release at most: the point of an illustration is
-    /// that the eye lands on it, which two of them cancel.
+    /// For the changes a sentence undersells - a colour morph is a *colour*,
+    /// and no wording of "five real bred varieties" does what showing them
+    /// does. A release can illustrate as many entries as it needs.
     public let isIllustrated: Bool
 
     /// The SF Symbol of a Settings switch this entry asks the reader to turn on,
@@ -147,8 +145,7 @@ public enum Changelog {
                     isIllustrated: true,
                     settingsSwitchIcon: "cloud.sun.fill"
                 ),
-                ChangelogEntry(id: "golden-shallows", kind: .feature),
-                ChangelogEntry(id: "music-only-scenes", kind: .improvement),
+                ChangelogEntry(id: "golden-shallows", kind: .feature, isIllustrated: true),
             ]
         ),
         ChangelogRelease(

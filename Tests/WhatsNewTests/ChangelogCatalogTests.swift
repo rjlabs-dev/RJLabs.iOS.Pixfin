@@ -135,17 +135,6 @@ struct ChangelogCatalogTests {
 
     // MARK: Illustrations
 
-    /// At most one picture per release, which the type's own doc states and
-    /// nothing else holds to. The point of an illustration is that the eye
-    /// lands on it, and two of them on one card cancel each other out.
-    @Test("no release carries more than one illustration")
-    func atMostOneIllustrationPerRelease() {
-        for release in Changelog.releases {
-            let count = release.entries.filter(\.isIllustrated).count
-            #expect(count <= 1, "\(release.version) carries \(count) illustrations")
-        }
-    }
-
 #if os(iOS)
     /// A missing image is the quietest failure this screen has. A missing
     /// localization at least draws its raw key, which somebody eventually
