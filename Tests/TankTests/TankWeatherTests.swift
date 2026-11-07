@@ -74,6 +74,45 @@ struct TankWeatherTests {
         #expect(state.showsSky)
     }
 
+    private static func riverStormTank(completedAt: Date? = nil) -> Tank {
+        let species = BundledSpeciesRepository().species(id: "goldfish")!
+        return Tank(id: UUID(uuidString: "11111111-0000-0000-0000-000000000001")!, startedAt: now,
+                    tankStartStepsSnapshot: 0, tankOrdinal: 1, companionSpecies: species,
+                    journeyID: "river-storm", growthSegmentsPerBar: max(1, species.stageCount - 1),
+                    stepsSegmentsPerBar: 5, companionName: "Goldie", completedAt: completedAt)
+    }
+
+    /// The flag can be on under River Storm: a tank restored from iCloud, or carried over
+    /// an update. Neither gets a forecast's sky, weather audio or lightning over the storm.
+    @Test("River Storm running keeps the sky off even with the weather flag on")
+    func riverStormHidesTheSky() {
+        let state = Self.skyState()
+        #expect(state.showsSky)
+        state.$currentTank.withLock { $0 = Self.riverStormTank() }
+        #expect(state.weatherEnabled)
+        #expect(!state.isWeatherWanted)
+        #expect(!state.showsSky)
+        #expect(state.loadedForecast == nil)
+        #expect(state.desiredWeatherLoop == nil)
+        #expect(!state.showsWeatherLightning)
+        state.$currentTank.withLock { $0 = Self.riverStormTank(completedAt: Self.now) }
+        #expect(state.isWeatherWanted)
+    }
+
+    @Test("River Storm running: a refresh reads no permission, no location and no forecast")
+    func riverStormNeverRefreshes() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = WeatherLocationStub(.allowed)
+        let state = Self.state()
+        state.$currentTank.withLock { $0 = Self.riverStormTank() }
+        let store = Self.store(state: state, location: location, recorder: recorder)
+        await store.send(.refreshWeather)
+        await store.finish()
+        #expect(store.state.weatherRequestID == nil)
+        #expect(location.reads.value == 0)
+        #expect(await recorder.commands == [])
+    }
+
     @Test("Weather turned off: a refresh reads no permission, no location and no forecast")
     func weatherOffNeverRefreshes() async {
         let recorder = RecordingAnalyticsProvider()

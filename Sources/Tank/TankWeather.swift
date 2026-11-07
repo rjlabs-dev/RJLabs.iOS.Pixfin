@@ -16,7 +16,7 @@ extension TankFeature {
     func refreshWeather(state: inout State) -> Effect<Action> {
         // Turned off in Settings: no location read and no forecast. Turning it back on
         // fetches straight away, through the app root.
-        guard state.weatherEnabled, state.phase == .active, state.weatherRequestID == nil else { return .none }
+        guard state.isWeatherWanted, state.phase == .active, state.weatherRequestID == nil else { return .none }
         state.weatherRequestSequence += 1
         let id = state.weatherRequestSequence
         state.weatherRequestID = id
@@ -82,7 +82,7 @@ extension TankFeature {
             if authorization != .allowed {
                 state.$weatherEnabled.withLock { $0 = false }
             }
-            guard authorization == .allowed, state.weatherEnabled, state.phase == .active else {
+            guard authorization == .allowed, state.isWeatherWanted, state.phase == .active else {
                 state.forecast = nil
                 state.weatherUnavailable = false
                 state.showsForecast = false
@@ -127,7 +127,7 @@ extension TankFeature {
         case let .forecastLoaded(result, id):
             guard state.weatherRequestID == id else { return .none }
             state.weatherRequestID = nil
-            guard state.weatherEnabled, state.locationAuthorization == .allowed, state.phase == .active else {
+            guard state.isWeatherWanted, state.locationAuthorization == .allowed, state.phase == .active else {
                 return .merge(.cancel(id: CancelID.weatherTimeout), finishWeatherRetryIfReady(state: &state))
             }
             switch result {

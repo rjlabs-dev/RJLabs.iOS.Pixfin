@@ -107,7 +107,7 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.creatureName = creatureName
         self.species = species
         self.theme = theme
-        self.journeyID = Journey.canonicalID(journeyID)
+        self.journeyID = journeyID
         self.growthSegmentsPerBar = max(1, growthSegmentsPerBar)
         self.stepsSegmentsPerBar = max(1, stepsSegmentsPerBar)
         self.startedAt = startedAt
@@ -160,9 +160,7 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.creatureName = try c.decode(String.self, forKey: .creatureName)
         self.species = try c.decode(Species.self, forKey: .species)
         self.theme = try c.decode(SpeciesTheme.self, forKey: .theme)
-        self.journeyID = Journey.canonicalID(
-            try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
-        )
+        self.journeyID = try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
         self.growthSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .growthSegmentsPerBar) ?? 5)
         self.stepsSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .stepsSegmentsPerBar) ?? 5)
         self.startedAt = try c.decode(Date.self, forKey: .startedAt)

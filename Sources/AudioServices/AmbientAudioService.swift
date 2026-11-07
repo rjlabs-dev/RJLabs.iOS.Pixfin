@@ -217,9 +217,14 @@ public actor AmbientAudioServiceImpl: AmbientAudioService {
     /// Returns `nil` (→ silence) when the file is absent or unreadable, so an
     /// unshipped journey degrades to no audio rather than a crash.
     private static func loop(journeyID: String) -> AVAudioPCMBuffer? {
-        // The shallows share Flooded Forest's quiet Amazon music bed. Weather
-        // remains a separate layer, rather than the former journey's rain.
-        let resourceID = journeyID == "emerald-shallows" ? "flooded-forest" : journeyID
+        // The shallows share Flooded Forest's quiet Amazon music bed, and River
+        // Storm plays the rain bed a thunderstorm sky uses, the file it shipped with.
+        // The two storms never meet: River Storm keeps the weather sky off.
+        let resourceID = switch journeyID {
+        case "emerald-shallows": "flooded-forest"
+        case "river-storm": "thunderstorm"
+        default: journeyID
+        }
         guard
             let url = Bundle.module.url(forResource: resourceID, withExtension: "m4a"),
             let file = try? AVAudioFile(forReading: url),

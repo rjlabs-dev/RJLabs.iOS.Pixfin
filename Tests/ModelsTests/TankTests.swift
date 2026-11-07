@@ -67,6 +67,33 @@ struct TankTests {
         #expect(Tank.allowsNewTank(currentTank: completed))
     }
 
+    // MARK: - Weather
+
+    private static func riverStormTank(completedAt: Date?) -> Tank {
+        Tank(
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: species,
+            journeyID: "river-storm",
+            companionName: "Goldie",
+            completedAt: completedAt
+        )
+    }
+
+    @Test("a running River Storm tank blocks weather, a finished one and any other journey do not")
+    func blocksWeatherOnlyWhileRiverStormRuns() {
+        #expect(Self.riverStormTank(completedAt: nil).blocksWeather)
+        #expect(!Self.riverStormTank(completedAt: Date(timeIntervalSince1970: 86_400)).blocksWeather)
+        #expect(!Self.tank(completedAt: nil).blocksWeather)
+    }
+
+    @Test("a saved River Storm tank decodes as River Storm rather than moving to another journey")
+    func riverStormSurvivesARoundTrip() throws {
+        let data = try JSONEncoder().encode(Self.riverStormTank(completedAt: nil))
+        #expect(try JSONDecoder().decode(Tank.self, from: data).journeyID == "river-storm")
+    }
+
     // MARK: - Drawn stage
 
     /// The creature is drawn at exactly the stage its steps have earned - it follows the

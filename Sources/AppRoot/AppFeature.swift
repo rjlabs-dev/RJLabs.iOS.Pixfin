@@ -124,7 +124,7 @@ public struct AppFeature {
         /// completed attempt it can mean unavailable weather, which must let the app open.
         var isWaitingForLaunchWeather: Bool {
             tank.tank.phase == .active
-                && tank.tank.weatherEnabled
+                && tank.tank.isWeatherWanted
                 && tank.tank.forecast == nil
                 && (tank.tank.weatherRequestSequence == 0 || tank.tank.weatherRequestID != nil)
         }

@@ -9435,6 +9435,186 @@
         }
       }
     },
+    "Journey.RiverStorm.Description": {
+      "comment": "Journey card description - the hue ramp starts warm and cools as the squall lands, which the copy mirrors",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Licht kippt, bevor die Bö einfällt und der Regen aufs Wasser trifft."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The light turns before the squall lands and the rain starts hitting the water."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The light turns before the squall lands and the rain starts hitting the water."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The light turns before the squall lands and the rain starts hitting the water."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The light turns before the squall lands and the rain starts hitting the water."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The light turns before the squall lands and the rain starts hitting the water."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La luz cambia antes de que llegue el chubasco y la lluvia empiece a golpear el agua."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lumière vire avant que la bourrasque n’arrive et que la pluie ne frappe l’eau."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lumière vire avant que la bourrasque n’arrive et que la pluie ne frappe l’eau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La luce cambia prima che arrivi la burrasca e la pioggia inizi a battere sull’acqua."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スコールが来る前に光が変わり、雨が水面を打ちはじめます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A luz muda antes de a rajada chegar e a chuva começar a bater na água."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飑线未至，天光先变，随后雨点开始敲打水面。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颮線未至，天光先變，隨後雨點開始敲打水面。"
+          }
+        }
+      }
+    },
+    "Journey.RiverStorm.Name": {
+      "comment": "Journey card title. pt keeps the Brazilian term rios voadores, the atmospheric moisture rivers that feed these storms",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flussgewitter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "River Storm"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "River Storm"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "River Storm"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "River Storm"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "River Storm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tormenta de río"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orage sur le fleuve"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orage sur le fleuve"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempesta sul fiume"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "川の嵐"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rios Voadores"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "江上风暴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "江上風暴"
+          }
+        }
+      }
+    },
     "Journey.SnowViewing.Description": {
       "comment": "Description shown on the Snow Viewing journey card",
       "extractionState": "manual",

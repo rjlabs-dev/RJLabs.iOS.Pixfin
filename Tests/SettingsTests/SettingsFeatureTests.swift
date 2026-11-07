@@ -1785,3 +1785,124 @@ private struct SettingsLocationStub: LocationService {
         return answer
     }
 }
+
+/// A running River Storm tank keeps weather off, and the switch says why.
+@MainActor
+struct SettingsWeatherJourneyTests {
+
+    init() { uncheckedUseMainSerialExecutor = true }
+
+    private static func tank(journeyID: String, completedAt: Date? = nil) -> Tank {
+        let species = BundledSpeciesRepository().species(id: "goldfish")!
+        return Tank(
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: species,
+            journeyID: journeyID,
+            companionName: "Goldie",
+            completedAt: completedAt
+        )
+    }
+
+    private static func state(weatherEnabled: Bool, tank: Tank?) -> SettingsFeature.State {
+        var state = SettingsFeature.State(weatherEnabled: Shared(value: weatherEnabled))
+        state.$currentTank = SharedReader(value: tank)
+        return state
+    }
+
+    @Test("weather tapped on with River Storm running: the alert goes up and weather stays off, with no location read")
+    func riverStormRaisesTheAlert() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = SettingsLocationStub()
+        location.status.setValue(.allowed)
+        let store = TestStore(
+            initialState: Self.state(weatherEnabled: false, tank: Self.tank(journeyID: "river-storm"))
+        ) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.weatherToggled) {
+            $0.weatherJourneyAlert = SettingsFeature.weatherJourneyAlertState
+        }
+        await store.send(.weatherJourneyAlert(.presented(.ok))) {
+            $0.weatherJourneyAlert = nil
+        }
+
+        await store.finish()
+        #expect(!store.state.weatherEnabled)
+        #expect(location.promptCount.value == 0)
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .settingsWeatherBlockedByJourney,
+                properties: [.journeyId: .string("river-storm")]
+            )),
+        ])
+    }
+
+    /// The flag can be on under River Storm: a tank restored from iCloud, or carried over
+    /// an update. The switch reads off with the sky, so a tap is a tap to turn it on.
+    @Test("the flag on under River Storm: the switch reads off, and a tap alerts without clearing the flag")
+    func flagOnUnderRiverStorm() async {
+        let initial = Self.state(weatherEnabled: true, tank: Self.tank(journeyID: "river-storm"))
+        #expect(!initial.weatherSwitchIsOn)
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.locationService = SettingsLocationStub()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+        }
+
+        await store.send(.weatherToggled) {
+            $0.weatherJourneyAlert = SettingsFeature.weatherJourneyAlertState
+        }
+        await store.finish()
+        #expect(store.state.weatherEnabled)
+    }
+
+    @Test("a finished River Storm tank and any other journey leave the switch alone")
+    func otherTanksDoNotBlock() {
+        let finished = Self.tank(journeyID: "river-storm", completedAt: Date(timeIntervalSince1970: 86_400))
+        #expect(!Self.state(weatherEnabled: true, tank: finished).isWeatherBlockedByJourney)
+        #expect(Self.state(weatherEnabled: true, tank: finished).weatherSwitchIsOn)
+        #expect(!Self.state(weatherEnabled: true, tank: Self.tank(journeyID: "flooded-forest")).isWeatherBlockedByJourney)
+        #expect(!Self.state(weatherEnabled: true, tank: nil).isWeatherBlockedByJourney)
+    }
+
+    /// Everywhere else a grant from the Location row turns weather on. With River Storm
+    /// running it answers for location alone.
+    @Test("a location grant from the Location row with River Storm running does not turn weather on")
+    func locationGrantLeavesWeatherOff() async {
+        let recorder = RecordingAnalyticsProvider()
+        let location = SettingsLocationStub()
+        location.status.setValue(.notDetermined)
+        location.promptAnswer.setValue(.allowed)
+        let store = TestStore(
+            initialState: Self.state(weatherEnabled: false, tank: Self.tank(journeyID: "river-storm"))
+        ) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.locationService = location
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.withExhaustivity(.off(showSkippedAssertions: false)) {
+            await store.send(.locationRowTapped) { $0.isCheckingWeatherAuthorization = true }
+            await store.receive(\.locationRowAuthorizationResolved, .notDetermined)
+        }
+        await store.receive(\.weatherLocationPromptAnswered) {
+            $0.isCheckingWeatherAuthorization = false
+            $0.locationAllowed = true
+        }
+
+        await store.finish()
+        #expect(!store.state.weatherEnabled)
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsLocationTapped, properties: [.granted: .bool(false)])),
+            .track(.init(id: .settingsWeatherLocationResolved, properties: [.granted: .bool(true)])),
+        ])
+    }
+}

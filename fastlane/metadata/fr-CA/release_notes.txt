@@ -2,6 +2,6 @@ Pixfin 3.2 affiche votre météo au-dessus de l’aquarium.
 
 Un ciel surplombe désormais votre aquarium, avec la météo de chez vous, la température et les heures sans pluie pour marcher. La pluie et la neige tombent dans l’eau et, avec le son activé, vous entendez la pluie et le tonnerre. Pour voir ce ciel, activez « Météo sur l’aquarium » dans Réglages et autorisez l’accès à votre position.
 
-Nouvelle scène d’Amazonie : Hauts-fonds émeraude. De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle. Cette scène remplace l’Orage sur le fleuve, et les aquariums de l’ancienne scène passent à la nouvelle sans rien perdre.
+Nouvelle scène d’Amazonie : Hauts-fonds émeraude. De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle.
 
 Avec le son activé, les scènes d’Eau douce, de Récif tropical et d’Abysses ne diffusent plus qu’une musique calme, sans bruit d’eau en fond sonore.

@@ -337,6 +337,96 @@
         }
       }
     },
+    "JourneyPicker.WeatherHint": {
+      "comment": "Hint on a greyed-out scene that cannot run under the weather sky (River Storm), shown while weather is on. Settings is the app tab holding the Weather on the tank switch.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte das Wetter in den Einstellungen aus, um diese Szene zu wählen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off weather in Settings to choose this scene."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off weather in Settings to choose this scene."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off weather in Settings to choose this scene."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off weather in Settings to choose this scene."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off weather in Settings to choose this scene."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva el tiempo en Ajustes para elegir esta escena."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivez la météo dans Réglages pour choisir cette scène."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivez la météo dans Réglages pour choisir cette scène."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva il meteo nelle Impostazioni per scegliere questa scena."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このシーンを選ぶには、設定で天気をオフにしてください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desative o clima em Ajustes para escolher este cenário."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在设置中关闭天气后即可选择此场景。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在設定中關閉天氣後即可選擇此場景。"
+          }
+        }
+      }
+    },
     "ThemePicker.CTA.Confirm": {
       "comment": "Final CTA on the naming step - emits .delegate(.confirmed(...))",
       "extractionState": "manual",

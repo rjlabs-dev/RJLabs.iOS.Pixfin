@@ -73,9 +73,18 @@ struct JourneyPickerFeatureSnapshotTests {
         /// pinned bar, which is the half of this screen these suites compose back
         /// in by hand.
         case freshwaterPremiumSelectionMissing
+        /// Weather on: River Storm is listed greyed out, with the hint saying how to
+        /// get it, and no radio. The only row in the flow that is not selectable.
+        case amazonWeatherOnRiverStormGreyed
 
         var state: JourneyPickerFeature.State {
             switch self {
+            case .amazonWeatherOnRiverStormGreyed:
+                var state = JourneyPickerFeature.State(theme: .amazon)
+                state.availableJourneys = BundledJourneyRepository().journeys(in: .amazon)
+                state.$entitlement.withLock { $0 = .lifetime }
+                state.$weatherEnabled = SharedReader(value: true)
+                return state
             case .freshwaterPremiumSelectionMissing:
                 var state = JourneyPickerFeature.State(theme: .freshwater)
                 state.availableJourneys = BundledJourneyRepository().journeys(in: .freshwater)

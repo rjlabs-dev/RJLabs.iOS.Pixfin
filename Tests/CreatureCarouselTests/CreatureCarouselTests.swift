@@ -56,9 +56,12 @@ struct CreatureCarouselTests {
         }
     }
 
-    @Test("every journey in the catalog appears")
-    func usesEveryJourney() {
-        #expect(Set(Self.entries.map(\.journeyID)) == Set(Self.journeys.allJourneys().map(\.id)))
+    /// Choosing a tank here starts its journey, whatever the weather switch says, so
+    /// River Storm stays out: it is offered only with weather off.
+    @Test("every journey open to everyone appears, and none that excludes weather")
+    func usesEveryJourneyOpenToEveryone() {
+        let open = Self.journeys.allJourneys().filter { !$0.excludesWeather }
+        #expect(Set(Self.entries.map(\.journeyID)) == Set(open.map(\.id)))
     }
 
     @Test("no two neighbours share a journey, across the loop's seam included")

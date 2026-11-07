@@ -89,8 +89,10 @@ public enum CreatureCarouselRoster {
     /// - A creature swims in a journey of **its own biome**. The picture is a tank
     ///   the reader could actually raise, and a poison frog in deep-sea water is not
     ///   one.
-    /// - **All eighteen journeys appear**, so the carousel is the whole catalog of
-    ///   scenes as well as the whole roster of creatures.
+    /// - **All eighteen journeys open to everyone appear**, so the carousel is the
+    ///   whole catalog of scenes as well as the whole roster of creatures. River Storm
+    ///   does not: choosing a tank here starts that journey, and it can be chosen only
+    ///   with weather off, which the new-tank flow's scene step decides.
     /// - **No two neighbours share a journey, across the seam included.** Two runs
     ///   the product order asks for put three reef creatures and three Satoyama
     ///   creatures side by side, and each run takes a different scene per creature.

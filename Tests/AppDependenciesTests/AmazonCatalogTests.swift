@@ -179,16 +179,19 @@ struct AmazonCatalogTests {
 
     // MARK: - Journey catalog
 
-    @Test("Amazon ships exactly the four expected journey ids")
+    @Test("Amazon ships exactly the five expected journey ids")
     func journeyRosterMatchesCatalog() {
         let ids = journeys.journeys(in: .amazon).map(\.id).sorted()
-        #expect(ids == ["blackwater-night", "emerald-shallows", "flooded-forest", "night-lilies"])
+        #expect(ids == ["blackwater-night", "emerald-shallows", "flooded-forest", "night-lilies", "river-storm"])
     }
 
-    @Test("the legacy river-storm id still resolves to Emerald Shallows")
-    func legacyRiverStormResolvesToEmeraldShallows() throws {
-        let shallows = try #require(journeys.journey(id: "emerald-shallows"))
-        #expect(journeys.journey(id: "river-storm") == shallows)
+    @Test("River Storm is its own journey, and the only one that excludes weather")
+    func riverStormExcludesWeather() throws {
+        let storm = try #require(journeys.journey(id: "river-storm"))
+        #expect(storm.id == "river-storm")
+        #expect(journeys.allJourneys().filter(\.excludesWeather).map(\.id) == ["river-storm"])
+        // Last, so a row greyed out while weather is on never sits between two choices.
+        #expect(journeys.journeys(in: .amazon).last == storm)
     }
 
     @Test("flooded-forest is the theme default, and every Amazon journey has five segments")
@@ -206,6 +209,7 @@ struct AmazonCatalogTests {
         let expected: [String: ParticleKind] = [
             "flooded-forest": .seedfall,
             "emerald-shallows": .shrimp,
+            "river-storm": .rainstrike,
             "blackwater-night": .eyeshine,
             "night-lilies": .lilypetal,
         ]
@@ -222,7 +226,7 @@ struct AmazonCatalogTests {
     /// each get a dedicated palette.
     @Test("Amazon's daylight journeys share a palette and its night scenes have their own")
     func paletteAssignment() throws {
-        for id in ["flooded-forest", "emerald-shallows"] {
+        for id in ["flooded-forest", "emerald-shallows", "river-storm"] {
             let journey = try #require(journeys.journey(id: id))
             for keyframe in journey.keyframes {
                 #expect(keyframe.gradientColorIDs.count == 4)
@@ -277,14 +281,17 @@ struct AmazonCatalogTests {
         }
     }
 
-    /// Storms now come from live weather. Bundled journey layers use the
-    /// shared ambient field.
-    @Test("every bundled journey uses ambient particle motion")
+    /// River Storm's falling band is the one layer off the shared ambient field. A
+    /// second journey doing this is an accident until someone records why.
+    @Test("every bundled journey but River Storm uses ambient particle motion")
     func journeysUseAmbientMotion() {
         for journey in journeys.allJourneys() {
+            let expected: ParticleMotion = journey.id == "river-storm"
+                ? .fallingBand(travelFraction: 1.0 / 3.0)
+                : .ambient
             for keyframe in journey.keyframes {
                 guard let particle = keyframe.particleConfig else { continue }
-                #expect(particle.motion == .ambient, "\(journey.id) left the ambient field")
+                #expect(particle.motion == expected, "\(journey.id) is on the wrong particle motion")
             }
         }
     }

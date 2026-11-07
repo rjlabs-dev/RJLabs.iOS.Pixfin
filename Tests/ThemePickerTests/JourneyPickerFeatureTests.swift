@@ -355,3 +355,89 @@ struct JourneyPickerFeatureTests {
         await store.finish()
     }
 }
+
+/// River Storm brings its own weather, so with weather on this step lists it greyed
+/// out, and only weather off lets it be chosen.
+@MainActor
+struct JourneyPickerWeatherTests {
+
+    init() { uncheckedUseMainSerialExecutor = true }
+
+    private static let amazon = BundledJourneyRepository().journeys(in: .amazon)
+    private static let riverStorm = amazon.first { $0.id == "river-storm" }!
+
+    private static func state(weatherEnabled: Bool, selecting journey: Journey? = nil) -> JourneyPickerFeature.State {
+        var state = JourneyPickerFeature.State(theme: .amazon, selectedJourney: journey)
+        state.availableJourneys = amazon
+        state.$weatherEnabled = SharedReader(value: weatherEnabled)
+        return state
+    }
+
+    @Test("weather on holds back River Storm alone, and weather off holds back nothing")
+    func riverStormFollowsTheSwitch() {
+        let on = Self.state(weatherEnabled: true)
+        #expect(Self.amazon.filter(on.isHeldBack) == [Self.riverStorm])
+        #expect(Self.amazon.filter(Self.state(weatherEnabled: false).isHeldBack).isEmpty)
+    }
+
+    /// The greyed row is no button in the view, and the reducer refuses too: weather can go on
+    /// in the Settings tab between the render and the tap.
+    @Test("weather on: a tap on River Storm selects nothing and tracks nothing")
+    func tapOnHeldBackRowDoesNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.state(weatherEnabled: true)) {
+            JourneyPickerFeature()
+        } withDependencies: {
+            $0.journeyRepository = UnimplementedJourneyRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await store.send(.journeyTapped(Self.riverStorm))
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("weather off: a tap on River Storm selects it")
+    func tapOnRiverStormSelects() async {
+        let store = TestStore(initialState: Self.state(weatherEnabled: false)) {
+            JourneyPickerFeature()
+        } withDependencies: {
+            $0.journeyRepository = UnimplementedJourneyRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+        }
+        await store.send(.journeyTapped(Self.riverStorm)) { $0.selectedJourney = Self.riverStorm }
+        await store.finish()
+    }
+
+    @Test("weather off: Continue carries River Storm forward")
+    func continueWithRiverStorm() async {
+        let store = TestStore(initialState: Self.state(weatherEnabled: false, selecting: Self.riverStorm)) {
+            JourneyPickerFeature()
+        } withDependencies: {
+            $0.journeyRepository = UnimplementedJourneyRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+        }
+        await store.send(.continueTapped)
+        await store.receive(\.delegate.journeySelected)
+        await store.finish()
+    }
+
+    /// Weather turned on in the Settings tab with River Storm already chosen here.
+    @Test("weather turned on after choosing River Storm: Continue asks for another scene")
+    func weatherTurnedOnTakesTheChoiceAway() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.state(weatherEnabled: true, selecting: Self.riverStorm)) {
+            JourneyPickerFeature()
+        } withDependencies: {
+            $0.journeyRepository = UnimplementedJourneyRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await store.send(.continueTapped) { $0.selectionMissing = true }
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.count == 1)
+        #expect(recorded.first.map { command in
+            if case let .track(event) = command { return event.id == .themePickerJourneyContinueBlocked }
+            return false
+        } == true)
+    }
+}

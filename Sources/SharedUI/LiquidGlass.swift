@@ -252,15 +252,16 @@ public enum SceneOverlay {
         "petal-raft",
         "maple-fall",
         "snow-viewing",
-        // Amazon's two daylight scenes. Both render over the jungle-green theme
+        // Amazon's three daylight scenes. All render over the jungle-green theme
         // stops, which open at V88 in Light appearance — squarely in pale-scene
         // territory alongside freshwater-drift and quiet-pond.
         "flooded-forest",
         "emerald-shallows",
+        "river-storm",
     ]
 
     public static func isBrightInLightMode(journeyID: String) -> Bool {
-        brightInLightJourneyIDs.contains(Journey.canonicalID(journeyID))
+        brightInLightJourneyIDs.contains(journeyID)
     }
 
     /// Whether over-water words take the system's adaptive `.primary` / `.secondary` rather than

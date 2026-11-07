@@ -34,6 +34,10 @@ public struct JourneyPickerFeature {
         /// launch reconcile / renewal updates). Read for analytics only, where
         /// `is_premium` means the standing tier.
         @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// Whether weather is on, which holds back any journey that brings its own
+        /// (`Journey.excludesWeather`). Observed, since the reader can change it in the
+        /// Settings tab with this step still on the stack behind them.
+        @SharedReader(.weatherEnabled) var weatherEnabled: Bool
 
         /// Set when Continue is tapped with no scene chosen, cleared by the next
         /// choice. See `ThemePickerFeature.State.selectionMissing` for why this
@@ -49,6 +53,19 @@ public struct JourneyPickerFeature {
             self.selectedJourney = selectedJourney
         }
 
+        /// Whether this scene is greyed out, with a hint saying why, rather than
+        /// selectable: it brings its own weather and weather is on. Listed rather than
+        /// hidden, so the reader can see it exists and how to get it.
+        func isHeldBack(_ journey: Journey) -> Bool {
+            weatherEnabled && journey.excludesWeather
+        }
+
+        /// The chosen scene, while it can still be chosen. Weather turned on after River
+        /// Storm was chosen takes the choice away and Continue asks for another.
+        var offeredSelection: Journey? {
+            selectedJourney.flatMap { isHeldBack($0) ? nil : $0 }
+        }
+
         // `@Shared` isn't `Hashable`, so the compiler can't synthesize
         // `Hashable` through the wrapper. Hash the wrapped entitlement value
         // (what the synthesized `==` already compares) with the rest.
@@ -58,6 +75,7 @@ public struct JourneyPickerFeature {
             hasher.combine(selectedJourney)
             hasher.combine(selectionMissing)
             hasher.combine(entitlement)
+            hasher.combine(weatherEnabled)
         }
     }
 
@@ -91,12 +109,13 @@ public struct JourneyPickerFeature {
                 return .none
 
             case let .journeyTapped(journey):
+                guard !state.isHeldBack(journey) else { return .none }
                 state.selectedJourney = journey
                 state.selectionMissing = false
                 return .none
 
             case .continueTapped:
-                guard let journey = state.selectedJourney else {
+                guard let journey = state.offeredSelection else {
                     state.selectionMissing = true
                     return .none
                 }
@@ -125,6 +144,7 @@ public struct JourneyPickerFeature {
                 ]
 
             case let .journeyTapped(journey):
+                guard !state.isHeldBack(journey) else { return [] }
                 return [.track(.init(
                     id: .themePickerJourneySelected,
                     properties: [
@@ -135,7 +155,7 @@ public struct JourneyPickerFeature {
                 ))]
 
             case .continueTapped:
-                guard let journey = state.selectedJourney else {
+                guard let journey = state.offeredSelection else {
                     // The price of dropping this step's seed, counted - see the
                     // theme step's own blocked event. It carries `theme` because
                     // that is the one thing already decided when it fires, and
@@ -195,7 +215,7 @@ public struct JourneyPickerView: View {
         // keeps the flow reading as one continuous journey. The rows still
         // preview each scene individually; the backdrop says which biome you are
         // in, and the rows say which part of it.
-        let journey = store.selectedJourney ?? NewTankFlowScene.journey(forTheme: store.theme)
+        let journey = store.offeredSelection ?? NewTankFlowScene.journey(forTheme: store.theme)
         return VStack(spacing: 0) {
             ScrollView {
                 JourneyPickerScreenContent(store: store)
@@ -249,7 +269,8 @@ struct JourneyPickerScreenContent: View {
             ForEach(store.availableJourneys, id: \.id) { journey in
                 JourneyCell(
                     journey: journey,
-                    isSelected: store.selectedJourney?.id == journey.id,
+                    isSelected: store.offeredSelection?.id == journey.id,
+                    isHeldBack: store.state.isHeldBack(journey),
                     onTap: { store.send(.journeyTapped(journey)) }
                 )
             }
@@ -308,6 +329,11 @@ private struct JourneyCell: View {
 
     let journey: Journey
     let isSelected: Bool
+    /// Greyed out and untappable, with `JourneyPicker.WeatherHint` saying why. The hint
+    /// alone stays at full strength, since it is the one thing on the row to read, which
+    /// is why this row is not a disabled button: SwiftUI dims a disabled button's whole
+    /// label, the hint included.
+    let isHeldBack: Bool
     let onTap: () -> Void
 
     /// Read here rather than inherited through `sceneOverlayForegroundStyle`,
@@ -316,82 +342,107 @@ private struct JourneyCell: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        if isHeldBack {
+            card
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier(AccessibilityID.CreateTank.journey(journey.id))
+        } else {
+            Button(action: onTap) { card }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityIdentifier(AccessibilityID.CreateTank.journey(journey.id))
+        }
+    }
+
+    private var card: some View {
         // This scene's own water, at the same fixed progress the flow's backdrop
         // renders - so the row previews what picking it produces. The theme step
         // does the same thing one level up; here the journey is the row, so
         // there is nothing to resolve.
         let keyframe = journey.keyframe(atProgress: NewTankFlowScene.progress)
 
-        return Button(action: onTap) {
-            HStack(spacing: 16) {
-                journeyIcon
-                    .frame(width: 56, height: 56)
-                    // The scene swatch. It matters more here than on the theme
-                    // step: within one theme the rows differ *only* by scene, and
-                    // two of them can share a palette outright - Freshwater's
-                    // `freshwater-drift` and `quiet-pond` both draw the theme
-                    // gradient and are told apart by their hue ramp alone, which
-                    // is why the keyframe's `hueShiftDegrees` rides along rather
-                    // than being dropped as decoration. Without it those two
-                    // tiles would be identical.
-                    .background {
-                        TankWaterGradient(
-                            palette: NewTankFlowScene.swatchPalette(keyframe),
-                            hueShiftDegrees: keyframe.hueShiftDegrees
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(LocalizedStringKey(journey.displayNameKey), bundle: .sharedUI)
-                        .font(.headline)
-                        .sceneOverlayForegroundStyle()
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(LocalizedStringKey(journey.descriptionKey), bundle: .sharedUI)
-                        .font(.subheadline)
-                        .sceneOverlayForegroundStyle(secondary: true)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+        return HStack(spacing: 16) {
+            journeyIcon
+                .frame(width: 56, height: 56)
+                // The scene swatch. It matters more here than on the theme
+                // step: within one theme the rows differ *only* by scene, and
+                // two of them can share a palette outright - Freshwater's
+                // `freshwater-drift` and `quiet-pond` both draw the theme
+                // gradient and are told apart by their hue ramp alone, which
+                // is why the keyframe's `hueShiftDegrees` rides along rather
+                // than being dropped as decoration. Without it those two
+                // tiles would be identical.
+                .background {
+                    TankWaterGradient(
+                        palette: NewTankFlowScene.swatchPalette(keyframe),
+                        hueShiftDegrees: keyframe.hueShiftDegrees
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
+                .saturation(isHeldBack ? 0 : 1)
+                .opacity(isHeldBack ? 0.5 : 1)
 
-                // The radio lives in the outer HStack (not the title row) so
-                // it's vertically centered against the whole card rather than
-                // pinned to the title. The description's `maxWidth: .infinity`
-                // keeps the text column filling the width, pushing this to the
-                // trailing edge; the HStack's default `.center` alignment centers it.
-                trailingIndicator
-                    .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(LocalizedStringKey(journey.displayNameKey), bundle: .sharedUI)
+                    .font(.headline)
+                    .sceneOverlayForegroundStyle()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .opacity(isHeldBack ? 0.5 : 1)
+                Text(LocalizedStringKey(journey.descriptionKey), bundle: .sharedUI)
+                    .font(.subheadline)
+                    .sceneOverlayForegroundStyle(secondary: true)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .opacity(isHeldBack ? 0.5 : 1)
+                if isHeldBack {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Image(systemName: "cloud.sun.fill")
+                            .accessibilityHidden(true)
+                        Text("JourneyPicker.WeatherHint", bundle: .module)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .sceneOverlayForegroundStyle()
+                    .padding(.top, 4)
+                }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // The same water as the tile, at wash strength. The card carries its
-            // label on the tint and the tile does not, which is the whole reason
-            // one is a wash and the other is the scene at full strength - see
-            // `SpeciesTheme.underTextTintOpacity`.
-            .background {
-                TankWaterGradient(
-                    palette: NewTankFlowScene.swatchPalette(keyframe),
-                    hueShiftDegrees: keyframe.hueShiftDegrees
-                )
-                .opacity(SpeciesTheme.underTextTintOpacity)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
-            // Translucent clear Liquid Glass (iOS 26) over the water — matches
-            // the tank's bars/pills so the scene reads through the card; the
-            // selection stroke overlay below still marks the chosen scene.
-            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true, clear: true)
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(strokeColor, lineWidth: strokeWidth)
-            }
-            // Full-card hit region — the glass fill (unlike the old opaque
-            // material background) isn't hit-testable across the empty part of
-            // the full-width frame, so a tap off the text would otherwise miss.
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+            // The radio lives in the outer HStack (not the title row) so
+            // it's vertically centered against the whole card rather than
+            // pinned to the title. The description's `maxWidth: .infinity`
+            // keeps the text column filling the width, pushing this to the
+            // trailing edge; the HStack's default `.center` alignment centers it.
+            trailingIndicator
+                .accessibilityHidden(true)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier(AccessibilityID.CreateTank.journey(journey.id))
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // The same water as the tile, at wash strength. The card carries its
+        // label on the tint and the tile does not, which is the whole reason
+        // one is a wash and the other is the scene at full strength - see
+        // `SpeciesTheme.underTextTintOpacity`.
+        .background {
+            TankWaterGradient(
+                palette: NewTankFlowScene.swatchPalette(keyframe),
+                hueShiftDegrees: keyframe.hueShiftDegrees
+            )
+            .saturation(isHeldBack ? 0 : 1)
+            .opacity(SpeciesTheme.underTextTintOpacity)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        // Translucent clear Liquid Glass (iOS 26) over the water — matches
+        // the tank's bars/pills so the scene reads through the card; the
+        // selection stroke overlay below still marks the chosen scene.
+        .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: !isHeldBack, clear: true)
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(strokeColor, lineWidth: strokeWidth)
+        }
+        // Full-card hit region — the glass fill (unlike the old opaque
+        // material background) isn't hit-testable across the empty part of
+        // the full-width frame, so a tap off the text would otherwise miss.
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var journeyIcon: some View {
@@ -408,7 +459,11 @@ private struct JourneyCell: View {
 
     @ViewBuilder
     private var trailingIndicator: some View {
-        if isSelected {
+        // No radio on a row that cannot be chosen: an empty one offers what the hint
+        // beside it says is not on offer.
+        if isHeldBack {
+            EmptyView()
+        } else if isSelected {
             Image(systemName: "circle.inset.filled")
                 .font(.title2)
                 .foregroundStyle(Color.accentColor)

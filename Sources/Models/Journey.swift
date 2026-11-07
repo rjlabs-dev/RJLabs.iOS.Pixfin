@@ -23,10 +23,12 @@ import Foundation
 ///      layers, and lighting at each segment — not just a hue shift.
 ///
 /// **Permanent registry rule.** Once a journey ships and a tank has been
-/// created with its `id`, that id must remain resolvable forever, even if we
-/// discontinue selling it. Retired journeys keep their catalog entry; replaced
-/// journeys keep a permanent mapping in `canonicalID(_:)`. Both saved models
-/// and catalog lookup apply that mapping, including on later iCloud restores.
+/// created with its `id`, that journey's catalog entry must remain in the
+/// bundle forever, even if we discontinue selling it. Existing tanks
+/// (in-progress and archived) reference journeys by id; a missing journey
+/// would break the scene rendering of every tank that referenced it. To
+/// retire a journey without breaking history, make it un-selectable in the
+/// picker but keep the entry in the bundle.
 ///
 /// **Codable schema is additive-only.** All non-essential keyframe fields
 /// are optional or default-empty so that a `Tank` archived in an older app
@@ -36,16 +38,18 @@ import Foundation
 /// ignore it at render time.
 public struct Journey: Identifiable, Hashable, Codable, Sendable {
 
-    /// Permanent replacements for journey ids already on disk or in iCloud.
-    /// Unknown ids pass through so renderers can use their theme fallback.
-    /// Keep this at the model layer: the phone, widgets and watch all decode
-    /// the same saved Tank, and an old cloud payload can arrive at any time.
-    public static func canonicalID(_ id: String) -> String {
-        switch id {
-        case "river-storm": return "emerald-shallows"
-        default: return id
-        }
-    }
+    /// Whether this journey brings its own weather, so it cannot run under the
+    /// weather sky: River Storm's rain, broken surface and lightning fill the same
+    /// water, and its storm would contradict the forecast above it.
+    ///
+    /// It decides both directions of the rule. The new-tank flow offers such a
+    /// journey only while weather is off, and weather cannot be turned on while a
+    /// tank is running one (`Tank.blocksWeather`).
+    public var excludesWeather: Bool { Self.excludesWeather(id: id) }
+
+    /// `excludesWeather` by id, for a caller holding a saved tank rather than a
+    /// resolved journey.
+    public static func excludesWeather(id: String) -> Bool { id == "river-storm" }
 
     /// Stable kebab-case identifier (matches the `Species.id` convention).
     /// Captured into `Tank.journeyID` at tank

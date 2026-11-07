@@ -1449,85 +1449,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Winzige, durchscheinende Garnelen gleiten durch ruhiges, dschungelgrünes Wasser. Die Szene ersetzt das Flussgewitter, und ein Becken im Flussgewitter zieht ohne Verlust dorthin um."
+            "value" : "Winzige, durchscheinende Garnelen gleiten durch ruhiges, dschungelgrünes Wasser."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost."
+            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost."
+            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost."
+            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost."
+            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water. It replaces River Storm, and a tank in River Storm moves there with nothing lost."
+            "value" : "Tiny translucent shrimp paddle through quiet jungle-green water."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pequeños camarones translúcidos nadan por aguas tranquilas de un verde selvático. Sustituye a la Tormenta de río, y los acuarios de esa escena pasan a esta sin perder nada."
+            "value" : "Pequeños camarones translúcidos nadan por aguas tranquilas de un verde selvático."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle. Cette scène remplace l’Orage sur le fleuve, et les aquariums de l’ancienne scène passent à la nouvelle sans rien perdre."
+            "value" : "De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle. Cette scène remplace l’Orage sur le fleuve, et les aquariums de l’ancienne scène passent à la nouvelle sans rien perdre."
+            "value" : "De petites crevettes translucides nagent doucement dans les eaux vertes de la jungle."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piccoli gamberetti traslucidi nuotano in tranquille acque verde giungla. Sostituisce la Tempesta sul fiume, e un acquario in quella scena passa a questa senza perdere nulla."
+            "value" : "Piccoli gamberetti traslucidi nuotano in tranquille acque verde giungla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小さな半透明のエビが、ジャングルの緑を映す穏やかな水の中を泳ぎます。「川の嵐」に代わるシーンで、「川の嵐」の水槽は何も失わずにこちらへ移ります。"
+            "value" : "小さな半透明のエビが、ジャングルの緑を映す穏やかな水の中を泳ぎます。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pequenos camarões translúcidos nadam pelas tranquilas águas verdes da floresta. Este cenário substitui Rios Voadores, e um aquário em Rios Voadores passa para este sem perder nada."
+            "value" : "Pequenos camarões translúcidos nadam pelas tranquilas águas verdes da floresta."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小小的半透明河虾，轻轻划过静谧的丛林绿水。这个场景取代了「江上风暴」，原来在「江上风暴」中的鱼缸会移到这里，不会丢失任何进度。"
+            "value" : "小小的半透明河虾，轻轻划过静谧的丛林绿水。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小小的半透明河蝦，輕輕划過靜謐的叢林綠水。這個場景取代了「江上風暴」，原本在「江上風暴」中的魚缸會移到這裡，不會遺失任何進度。"
+            "value" : "小小的半透明河蝦，輕輕划過靜謐的叢林綠水。"
           }
         }
       }

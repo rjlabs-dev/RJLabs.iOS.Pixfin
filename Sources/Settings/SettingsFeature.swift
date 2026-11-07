@@ -59,6 +59,7 @@ public struct SettingsFeature {
         var isCheckingWeatherAuthorization = false
         var isCheckingNotificationAuthorization = false
         @Presents var weatherLocationAlert: AlertState<Action.WeatherLocationAlert>?
+        @Presents var weatherJourneyAlert: AlertState<Action.WeatherJourneyAlert>?
         /// The app-wide Light/Dark override. `.system` (the default) follows the
         /// device Appearance; `.light` / `.dark` force a scheme. Shared through
         /// the `.appearanceMode` key so the write here reaches `RootFeature`,
@@ -140,6 +141,19 @@ public struct SettingsFeature {
             self.websitePresented = false
             self.whatsNewPresented = false
             self.whatsNewSeenUpTo = ""
+        }
+
+        /// Whether the running tank's journey brings its own weather, which keeps the
+        /// weather switch off and answers a tap on it with an alert.
+        var isWeatherBlockedByJourney: Bool {
+            currentTank?.blocksWeather == true
+        }
+
+        /// What the weather switch draws. The flag can be on under a tank that blocks
+        /// weather (one restored from iCloud, or carried over an update), and the sky
+        /// stays off there, so the switch says what the tank is doing.
+        var weatherSwitchIsOn: Bool {
+            weatherEnabled && !isWeatherBlockedByJourney
         }
 
         /// Whether the changelog has a release the reader has not been shown.
@@ -234,8 +248,14 @@ public struct SettingsFeature {
         /// The system prompt's answer, or `nil` when it could not be shown at all.
         case weatherLocationPromptAnswered(LocationAuthorization?)
         case weatherLocationAlert(PresentationAction<WeatherLocationAlert>)
+        case weatherJourneyAlert(PresentationAction<WeatherJourneyAlert>)
         case appearanceModeSelected(AppearanceMode)
         case languageRowTapped
+
+        @CasePathable
+        public enum WeatherJourneyAlert: Equatable, Sendable {
+            case ok
+        }
 
         @CasePathable
         public enum WeatherLocationAlert: Equatable, Sendable {
@@ -336,6 +356,20 @@ public struct SettingsFeature {
             }
         } message: {
             TextState("Settings.Weather.LocationAlert.Message", bundle: .module)
+        }
+    }
+
+    /// Weather was tapped on while River Storm runs. It names that journey rather than
+    /// reading the running one because River Storm is the only journey that blocks weather.
+    static var weatherJourneyAlertState: AlertState<Action.WeatherJourneyAlert> {
+        AlertState {
+            TextState("Settings.Weather.JourneyAlert.Title", bundle: .module)
+        } actions: {
+            ButtonState(role: .cancel, action: .ok) {
+                ErrorAlert.okTitle
+            }
+        } message: {
+            TextState("Settings.Weather.JourneyAlert.Message", bundle: .module)
         }
     }
 
@@ -545,6 +579,10 @@ public struct SettingsFeature {
                 return .none
 
             case .weatherToggled:
+                if state.isWeatherBlockedByJourney {
+                    state.weatherJourneyAlert = Self.weatherJourneyAlertState
+                    return .none
+                }
                 if state.weatherEnabled {
                     state.$weatherEnabled.withLock { $0 = false }
                     return .none
@@ -580,8 +618,12 @@ public struct SettingsFeature {
                 state.isCheckingWeatherAuthorization = false
                 let allowed = answer == .allowed
                 state.locationAllowed = allowed
-                state.$weatherEnabled.withLock { $0 = allowed }
-                if allowed { return .send(.delegate(.weatherTurnedOn)) }
+                // The Location row can ask while River Storm runs. The answer is still
+                // location's, but it decides nothing about weather until that tank is done.
+                if !state.isWeatherBlockedByJourney {
+                    state.$weatherEnabled.withLock { $0 = allowed }
+                    if allowed { return .send(.delegate(.weatherTurnedOn)) }
+                }
                 // Somebody who just tapped Don't Allow has answered, so the switch simply stays
                 // off. The alert is for a prompt that could not be shown (Location Services off
                 // for the whole device), where they have been told nothing yet.
@@ -590,6 +632,10 @@ public struct SettingsFeature {
 
             case .weatherLocationAlert:
                 state.weatherLocationAlert = nil
+                return .none
+
+            case .weatherJourneyAlert:
+                state.weatherJourneyAlert = nil
                 return .none
 
             case let .appearanceModeSelected(mode):
@@ -620,6 +666,7 @@ public struct SettingsFeature {
                 state.widgetGuidePresented = false
                 state.healthAccessGuidePresented = false
                 state.weatherLocationAlert = nil
+                state.weatherJourneyAlert = nil
                 state.isCheckingWeatherAuthorization = false
                 state.isCheckingNotificationAuthorization = false
                 return closesReplay ? .send(.delegate(.onboardingReplayClosed)) : .none
@@ -683,6 +730,7 @@ public struct SettingsFeature {
         .ifLet(\.$onboarding, action: \.onboarding) { OnboardingFeature() }
         .ifLet(\.$feedback, action: \.feedback) { FeedbackFeature() }
         .ifLet(\.$weatherLocationAlert, action: \.weatherLocationAlert)
+        .ifLet(\.$weatherJourneyAlert, action: \.weatherJourneyAlert)
         .analytics { state, action in
             switch action {
             case .onLoad:
@@ -800,6 +848,12 @@ public struct SettingsFeature {
                 ))]
 
             case .weatherToggled:
+                if let tank = state.currentTank, tank.blocksWeather {
+                    return [.track(.init(
+                        id: .settingsWeatherBlockedByJourney,
+                        properties: [.journeyId: .string(tank.journeyID)]
+                    ))]
+                }
                 // Turning on is reported only after the permission check succeeds.
                 guard state.weatherEnabled else { return [] }
                 return [.track(.init(
@@ -821,7 +875,7 @@ public struct SettingsFeature {
                     id: .settingsWeatherLocationResolved,
                     properties: [.granted: .bool(granted)]
                 ))]
-                if granted {
+                if granted, !state.isWeatherBlockedByJourney {
                     commands.append(.track(.init(
                         id: .settingsWeatherToggled,
                         properties: [.enabled: .bool(true)]
@@ -1013,6 +1067,7 @@ public struct SettingsView: View {
         }
         .onLoad { store.send(.onLoad) }
         .alert($store.scope(\.weatherLocationAlert, action: \.weatherLocationAlert))
+        .alert($store.scope(\.weatherJourneyAlert, action: \.weatherJourneyAlert))
         .sheet(item: $store.scope(\.onboarding, action: \.onboarding)) { childStore in
             OnboardingView(store: childStore)
         }
@@ -1170,7 +1225,7 @@ struct SettingsScreenContent: View {
             SettingsToggleRow(
                 icon: "cloud.sun.fill",
                 titleKey: "Settings.Weather.Row.Title",
-                isOn: store.weatherEnabled,
+                isOn: store.weatherSwitchIsOn,
                 onToggle: { store.send(.weatherToggled) }
             )
             .accessibilityIdentifier(AccessibilityID.Settings.weatherToggle)

@@ -161,7 +161,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.tankStartStepsSnapshot = tankStartStepsSnapshot
         self.tankOrdinal = tankOrdinal
         self.companionSpecies = companionSpecies
-        self.journeyID = Journey.canonicalID(journeyID)
+        self.journeyID = journeyID
         self.growthSegmentsPerBar = max(1, growthSegmentsPerBar)
         self.stepsSegmentsPerBar = max(1, stepsSegmentsPerBar)
         self.companionName = companionName
@@ -197,6 +197,12 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     /// (`@Shared(.fileStorage) Tank?`) stays single-blob without a parallel
     /// state field.
     public var isCompleted: Bool { completedAt != nil }
+
+    /// Whether this tank is running a journey that brings its own weather, which
+    /// keeps the weather sky off until it completes. A completed tank blocks
+    /// nothing: it draws no sky either way, and it should not stop the reader
+    /// turning weather on for the next one.
+    public var blocksWeather: Bool { !isCompleted && Journey.excludesWeather(id: journeyID) }
 
     // MARK: Codable
 
@@ -244,9 +250,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.tankStartStepsSnapshot = try c.decode(Int.self, forKey: .tankStartStepsSnapshot)
         self.tankOrdinal = try c.decode(Int.self, forKey: .tankOrdinal)
         self.companionSpecies = try c.decode(Species.self, forKey: .companionSpecies)
-        self.journeyID = Journey.canonicalID(
-            try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
-        )
+        self.journeyID = try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
         self.growthSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .growthSegmentsPerBar) ?? 5)
         self.stepsSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .stepsSegmentsPerBar) ?? 5)
         self.companionName = try c.decode(String.self, forKey: .companionName)

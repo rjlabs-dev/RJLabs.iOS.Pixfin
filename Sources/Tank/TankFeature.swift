@@ -119,6 +119,14 @@ public struct TankFeature {
         /// by default; off, `showsSky` is false and no location is read.
         @Shared public var weatherEnabled: Bool
 
+        /// Whether this tank may draw the weather sky: the reader's choice, unless the
+        /// running journey brings its own weather (`Tank.blocksWeather`). Read this rather
+        /// than the flag, which can be on under such a tank: one restored from iCloud, or
+        /// carried over an update from before weather existed.
+        public var isWeatherWanted: Bool {
+            weatherEnabled && currentTank?.blocksWeather != true
+        }
+
         public var progression: ProgressionFeature.State
         public var simulation: CreatureSimulationFeature.State
 
@@ -261,7 +269,7 @@ public struct TankFeature {
         }
 
         public var weatherSky: WeatherSky {
-            guard weatherEnabled, phase == .active, locationAuthorization == .allowed else { return .none }
+            guard isWeatherWanted, phase == .active, locationAuthorization == .allowed else { return .none }
             // Held through the spinner's minimum even when the retry already succeeded,
             // so "Updating…" never flickers.
             if isRetryingWeather { return .unavailable(updating: true) }
@@ -404,9 +412,10 @@ public struct TankFeature {
         ///   Thunder belongs to the journey's soundscape, and on that screen the
         ///   soundscape has moved on.
         ///
-        /// Current journeys get storms from the weather sky. The falling-band
-        /// renderer from the former River Storm scene remains supported; both
-        /// paths share the same flash schedule and never double the thunder.
+        /// The scene is a storm either way it can be: the `river-storm` journey,
+        /// or a thunderstorm in the weather sky (`showsWeatherLightning`), whose
+        /// lightning reads the same `StormFlashView` schedule, so one scheduler
+        /// serves both.
         public var isThunderAudible: Bool {
             guard soundEnabled, isSceneVisible, isForeground, !reduceMotion,
                   currentTank?.isCompleted == false
@@ -414,8 +423,8 @@ public struct TankFeature {
             return isStormJourney || showsWeatherLightning
         }
 
-        /// Whether a falling-band backdrop already draws lightning over the
-        /// water. No current catalog journey uses this legacy storm renderer.
+        /// Whether the journey itself is the storm, so its backdrop already
+        /// draws the lightning over the water.
         var isStormJourney: Bool {
             SurfaceShimmerView.depthFraction(
                 for: simulation.activeKeyframe?.particleConfig

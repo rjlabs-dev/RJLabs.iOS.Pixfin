@@ -6,9 +6,9 @@ import Models
 ///
 /// Like `SpeciesRepository`, this is a bundled-content provider: the live
 /// implementation reads a hard-coded catalog at process boot, and there's
-/// no write path. Tanks reference journeys by `id` (string), so every shipped
-/// id must remain resolvable through its entry or a permanent replacement —
-/// see `Journey`'s "permanent registry rule" comment for the rationale.
+/// no write path. Tanks reference journeys by `id` (string), so the catalog
+/// must be permanent — see `Journey`'s "permanent registry rule" comment
+/// for the rationale.
 ///
 /// Lookup contract:
 ///  - `journey(id:)` returns the matching catalog entry or `nil` if the id
@@ -25,13 +25,13 @@ public protocol JourneyRepository: Sendable {
     /// Every journey bundled with this build, in stable display order.
     func allJourneys() -> [Journey]
 
-    /// All journeys whose `theme` matches. Used by the future "Pick a scene"
-    /// step to populate the picker grid for the user-selected theme.
+    /// All journeys whose `theme` matches, including any the "Pick a scene" step
+    /// greys out while weather is on (`Journey.excludesWeather`): that rule depends
+    /// on a setting, and this catalog is read-only.
     func journeys(in theme: SpeciesTheme) -> [Journey]
 
-    /// Looks up a journey by id, including permanent replacement mappings,
-    /// returning `nil` if not found. Render paths should fall back to
-    /// `defaultJourney(for:)` on miss.
+    /// Looks up a journey by id, returning `nil` if not found. Render paths
+    /// should fall back to `defaultJourney(for:)` on miss.
     func journey(id: Journey.ID) -> Journey?
 
     /// The canonical first-pick journey for a theme. Always returns a value
@@ -39,7 +39,7 @@ public protocol JourneyRepository: Sendable {
     /// `freshwater-drift`, `tropical-reef-swim`, `deep-sea-descent`,
     /// `dragon-gate`, `flooded-forest` — every other journey in a theme
     /// (`quiet-pond`, `still-water`, `sunset-reef`, `moonlit-reef`, `bioluminescent-drift`,
-    /// `marine-snow`, Satoyama's other four and Amazon's other three) is
+    /// `marine-snow`, Satoyama's other four and Amazon's other four) is
     /// reachable only via the "Pick a scene" step at tank creation.
     func defaultJourney(for theme: SpeciesTheme) -> Journey
 }
@@ -72,8 +72,7 @@ public struct BundledJourneyRepository: JourneyRepository {
     }
 
     public func journey(id: Journey.ID) -> Journey? {
-        let canonicalID = Journey.canonicalID(id)
-        return Self.catalog.first { $0.id == canonicalID }
+        Self.catalog.first { $0.id == id }
     }
 
     public func defaultJourney(for theme: SpeciesTheme) -> Journey {
@@ -127,8 +126,6 @@ extension BundledJourneyRepository {
         public static let snowViewing            = "snow-viewing"
         public static let floodedForest          = "flooded-forest"
         public static let emeraldShallows        = "emerald-shallows"
-        /// Legacy persisted id. Lookup and saved-model decoding permanently
-        /// redirect it to Emerald Shallows; never offer it as a new choice.
         public static let riverStorm             = "river-storm"
         public static let blackwaterNight        = "blackwater-night"
         public static let nightLilies            = "night-lilies"
@@ -483,6 +480,40 @@ extension BundledJourneyRepository {
             displayNameKey: "Journey.NightLilies.Name",
             descriptionKey: "Journey.NightLilies.Description"
         ),
+        // Last in its theme, so a scene that is greyed out while weather is on never
+        // sits between two that can be chosen. Selectable only while weather is off, and
+        // it keeps weather off while it runs
+        // (`Journey.excludesWeather`): the storm here and the one a forecast would
+        // draw above it fill the same water.
+        Journey(
+            id: JourneyID.riverStorm,
+            theme: .amazon,
+            keyframes: Self.makeKeyframes(
+                gradientColorIDs: Self.amazonStops,
+                // Starts offset **warm** and crosses zero as the storm lands —
+                // quiet-pond's shape, and the reason this journey can share the
+                // theme gradient without reading as Flooded Forest: the two travel
+                // through it in opposite directions from different starting
+                // points. Pre-storm light is warm; the squall cools it.
+                hueRamp: { 4.0 - Double($0) * 2.0 },       // +4/+2/0/−2/−4/−6
+                particle: .rainstrike,
+                // The one journey whose particle layer is not the shared ambient
+                // field, and the one drawn off the particle standard. Rain enters
+                // at the top edge and dies a third of the way down, at its own
+                // pace and density (`TankParticleDriver.rainSpeed` /
+                // `rainCoverage`): at the standard a third of the screen takes
+                // ten seconds to fall and buys two or three drops, which is slow
+                // bubbles rather than a storm. Like every layer it holds the same
+                // from the first step to the last.
+                //
+                // The journey still progresses; it just does it in light rather
+                // than in weather. The hue ramp above is the whole arc, warm
+                // pre-storm light crossing to cold as the squall lands.
+                motion: .fallingBand(travelFraction: 1.0 / 3.0)
+            ),
+            displayNameKey: "Journey.RiverStorm.Name",
+            descriptionKey: "Journey.RiverStorm.Description"
+        ),
     ]
 
     private static let freshwaterStops = [
@@ -646,7 +677,8 @@ extension BundledJourneyRepository {
     // already-shipped neighbour by at least 18°.
 
     /// The theme's jungle green, doing double duty: the gallery / picker
-    /// identity **and** the water `flooded-forest` and `emerald-shallows` render
+    /// identity **and** the water `flooded-forest`, `emerald-shallows` and
+    /// `river-storm` render
     /// over. It is 18° off the Kelp Garden scene, 31° off `dragon-gate` and 47°
     /// off Satoyama's moss, so the app's four green-ish palettes stay separable.
     private static let amazonStops = [
