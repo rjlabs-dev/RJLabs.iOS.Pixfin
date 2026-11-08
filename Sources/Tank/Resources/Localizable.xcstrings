@@ -1418,13 +1418,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@OFF"
+            "value": "%@割引"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ OFF"
+            "value": "-%@"
           }
         },
         "zh-Hans": {
