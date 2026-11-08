@@ -21,6 +21,9 @@ struct TankWeatherTests {
 
     static let now = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_777_809_600)).addingTimeInterval(12 * 3600)
     static let forecast = MockWeatherService.forecast(condition: .clear, daylight: .day, now: now)
+    private static let riverStormJourney = BundledJourneyRepository().journey(
+        id: BundledJourneyRepository.JourneyID.riverStorm
+    )!
 
     enum FetchState: CaseIterable, Sendable { case notAnswered, loaded, failed }
 
@@ -74,28 +77,18 @@ struct TankWeatherTests {
         #expect(state.showsSky)
     }
 
-    private static func riverStormTank(completedAt: Date? = nil) -> Tank {
-        let species = BundledSpeciesRepository().species(id: "goldfish")!
-        return Tank(id: UUID(uuidString: "11111111-0000-0000-0000-000000000001")!, startedAt: now,
-                    tankStartStepsSnapshot: 0, tankOrdinal: 1, companionSpecies: species,
-                    journeyID: "river-storm", growthSegmentsPerBar: max(1, species.stageCount - 1),
-                    stepsSegmentsPerBar: 5, companionName: "Goldie", completedAt: completedAt)
-    }
-
     /// The flag can be on under River Storm: a tank restored from iCloud, or carried over
     /// an update. Neither gets a forecast's sky, weather audio or lightning over the storm.
     @Test("River Storm running keeps the sky off even with the weather flag on")
     func riverStormHidesTheSky() {
-        let state = Self.skyState()
-        #expect(state.showsSky)
-        state.$currentTank.withLock { $0 = Self.riverStormTank() }
+        let state = Self.skyState(journey: Self.riverStormJourney)
         #expect(state.weatherEnabled)
         #expect(!state.isWeatherWanted)
         #expect(!state.showsSky)
         #expect(state.loadedForecast == nil)
         #expect(state.desiredWeatherLoop == nil)
         #expect(!state.showsWeatherLightning)
-        state.$currentTank.withLock { $0 = Self.riverStormTank(completedAt: Self.now) }
+        state.$currentTank.withLock { $0?.completedAt = Self.now }
         #expect(state.isWeatherWanted)
     }
 
@@ -103,12 +96,12 @@ struct TankWeatherTests {
     func riverStormNeverRefreshes() async {
         let recorder = RecordingAnalyticsProvider()
         let location = WeatherLocationStub(.allowed)
-        let state = Self.state()
-        state.$currentTank.withLock { $0 = Self.riverStormTank() }
+        let state = Self.state(journey: Self.riverStormJourney)
         let store = Self.store(state: state, location: location, recorder: recorder)
         await store.send(.refreshWeather)
         await store.finish()
         #expect(store.state.weatherRequestID == nil)
+        #expect(location.checks.value == 0)
         #expect(location.reads.value == 0)
         #expect(await recorder.commands == [])
     }
@@ -626,9 +619,9 @@ struct TankWeatherTests {
             == [.track(.init(id: .tankWeatherRetryTapped, properties: [.succeeded: .bool(true)]))])
     }
 
-    static func state() -> TankFeature.State {
+    static func state(journey: Journey? = nil) -> TankFeature.State {
         let species = BundledSpeciesRepository().species(id: "goldfish")!
-        let journey = BundledJourneyRepository().defaultJourney(for: species.theme)
+        let journey = journey ?? BundledJourneyRepository().defaultJourney(for: species.theme)
         let tank = Tank(id: UUID(uuidString: "11111111-0000-0000-0000-000000000001")!, startedAt: now,
                         tankStartStepsSnapshot: 0, tankOrdinal: 1, companionSpecies: species,
                         journeyID: journey.id, growthSegmentsPerBar: max(1, species.stageCount - 1),
@@ -740,8 +733,8 @@ struct TankWeatherTests {
         return state
     }
 
-    static func skyState() -> TankFeature.State {
-        var state = state()
+    static func skyState(journey: Journey? = nil) -> TankFeature.State {
+        var state = state(journey: journey)
         state.locationAuthorization = .allowed; state.forecast = forecast
         state.isSceneVisible = true; state.chromeNow = now
         return state

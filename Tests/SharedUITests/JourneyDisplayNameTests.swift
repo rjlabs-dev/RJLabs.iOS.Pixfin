@@ -37,7 +37,7 @@ struct JourneyDisplayNameTests {
 
     @Test("every bundled journey resolves a display name from SharedUI's catalog")
     func everyJourneyHasADisplayName() {
-        #expect(journeys.count == 18)
+        #expect(journeys.count == 19)
         let missing = journeys.filter { !resolves($0.displayNameKey) }.map(\.id)
         #expect(missing.isEmpty, "journeys with no display name in SharedUI: \(missing)")
     }

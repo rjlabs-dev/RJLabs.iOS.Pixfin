@@ -1806,7 +1806,7 @@ struct SettingsWeatherJourneyTests {
     }
 
     private static func state(weatherEnabled: Bool, tank: Tank?) -> SettingsFeature.State {
-        var state = SettingsFeature.State(weatherEnabled: Shared(value: weatherEnabled))
+        let state = SettingsFeature.State(weatherEnabled: Shared(value: weatherEnabled))
         state.$currentTank = SharedReader(value: tank)
         return state
     }

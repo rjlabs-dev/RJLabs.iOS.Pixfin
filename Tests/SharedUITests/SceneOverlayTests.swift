@@ -73,7 +73,7 @@ struct SceneOverlayTests {
     func everyJourneyIsClassified() {
         let bright = SceneOverlay.brightInLightJourneyIDs
         let dark = Set(journeys.allJourneys().map(\.id)).subtracting(bright)
-        #expect(bright.count == 10, "10 pale scenes")
+        #expect(bright.count == 11, "11 pale scenes: 4 marine + 4 Satoyama + 3 Amazon")
         #expect(dark.count == 8, "8 dark scenes: 4 marine + still-water + the 3 night journeys")
         for id in ["firefly-dusk", "blackwater-night", "night-lilies"] {
             #expect(dark.contains(id))

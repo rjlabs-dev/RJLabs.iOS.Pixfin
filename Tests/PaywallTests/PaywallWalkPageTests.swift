@@ -170,10 +170,11 @@ struct PaywallWalkPageTests {
         #expect(!evening.contains("2026") && !evening.contains("Sat"))
 
         let toMidnight = PaywallWalkPage.windowText(DateInterval(start: try at(7, 22), end: try at(8, 0)), calendar: calendar, locale: locale)
-        #expect(!toMidnight.contains("2026") && !toMidnight.contains("Sun"))
+        #expect(toMidnight == "22:00 – 00:00")
 
-        let overnight = PaywallWalkPage.windowText(DateInterval(start: try at(7, 22), end: try at(8, 22)), calendar: calendar, locale: locale)
+        let overnight = PaywallWalkPage.windowText(DateInterval(start: try at(7, 22), end: try at(8, 6)), calendar: calendar, locale: locale)
         #expect(overnight.contains("Sat") && overnight.contains("Sun"))
+        #expect(overnight.contains("22:00") && overnight.contains("06:00"))
         #expect(!overnight.contains("2026") && !overnight.contains("/"))
     }
 

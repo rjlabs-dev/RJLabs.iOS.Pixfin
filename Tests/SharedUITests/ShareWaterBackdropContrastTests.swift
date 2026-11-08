@@ -15,9 +15,8 @@ import UIKit
 /// dark brown card. What replaced it is an adaptive *ink* (`ShareCardInk`,
 /// measured off the palette) paired with a wash in that ink's own direction
 /// behind the bands that carry text. Neither alone reaches the floor; together
-/// they clear it at **4.75:1** worst across all seventeen journeys in both
-/// appearances, and a bright scene only ever takes a *white* wash, so it is
-/// never pushed back toward the dark card this replaced.
+/// they clear it across all bundled journeys in both appearances. A bright
+/// scene only ever takes a *white* wash, so it keeps its light appearance.
 ///
 /// That makes the floor a two-appearance question, and this suite asks it in
 /// both. A stop is a gradient *endpoint*, so no pixel between two of them is
@@ -56,7 +55,7 @@ struct ShareWaterBackdropContrastTests {
     @Test("bare card text clears 4.5:1 on the top three stops, in both appearances")
     func bareTextClearsTheFloor() {
         let palettes = Self.palettesByJourney
-        #expect(palettes.count == 18, "expected every shipped journey, got \(palettes.count)")
+        #expect(palettes.count == 19, "expected every shipped journey, got \(palettes.count)")
 
         for (journeyID, stopIDs) in palettes {
             for scheme in [ColorScheme.light, .dark] {

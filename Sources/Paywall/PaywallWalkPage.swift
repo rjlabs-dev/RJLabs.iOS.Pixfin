@@ -391,14 +391,23 @@ struct PaywallWalkPage: View {
     /// on both ends when it runs into tomorrow ("Sat 22:00 – Sun 06:00"), since the forecast
     /// looks a day ahead. A window ending at midnight stays a same-day range ("22:00 – 00:00").
     static func windowText(_ window: DateInterval, calendar: Calendar, locale: Locale) -> String {
-        let formatter = DateIntervalFormatter()
-        formatter.calendar = calendar
+        if calendar.isDate(window.start, inSameDayAs: window.end) {
+            let formatter = DateIntervalFormatter()
+            formatter.locale = locale
+            formatter.calendar = calendar
+            formatter.timeZone = calendar.timeZone
+            formatter.dateTemplate = "jm"
+            return formatter.string(from: window.start, to: window.end)
+        }
+
+        // Interval formatting can add calendar dates when the endpoints fall on different days.
+        let formatter = DateFormatter()
         formatter.locale = locale
+        formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
-        let lastMoment = window.end.addingTimeInterval(-1)
-        let sameDay = window.end <= window.start || calendar.isDate(window.start, inSameDayAs: lastMoment)
-        formatter.dateTemplate = sameDay ? "jm" : "EEEjm"
-        return formatter.string(from: window.start, to: window.end)
+        let endsAtMidnight = calendar.dateInterval(of: .day, for: window.start)?.end == window.end
+        formatter.setLocalizedDateFormatFromTemplate(endsAtMidnight ? "jm" : "EEEjm")
+        return "\(formatter.string(from: window.start)) – \(formatter.string(from: window.end))"
     }
 
     /// How long the page waits before fetching again: until the forecast it has goes stale (half
