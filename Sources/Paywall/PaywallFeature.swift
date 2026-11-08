@@ -1773,6 +1773,8 @@ public struct PaywallView: View {
 
     private var gatedBody: some View {
         let insets = Self.windowSafeArea
+        let overlayTransition: AnyTransition = reduceMotion ? .opacity : .move(edge: .bottom)
+        let animatedOverlayTransition = overlayTransition.animation(.smooth(duration: PaywallSpecialOfferScreen.moveDuration))
         return ZStack {
             pages(insets: insets)
                 // Covered while the gift or the offer is up, so VoiceOver stays on it.
@@ -1782,7 +1784,9 @@ public struct PaywallView: View {
             // offer goes up. "Open my gift" swaps it for the offer, which rises over it.
             if store.showsGift {
                 PaywallGiftScreen(store: store, reduceMotion: reduceMotion)
-                    .transition(reduceMotion ? .opacity : .move(edge: .bottom))
+                    // Move the whole screen together, including its scroll layout.
+                    .geometryGroup()
+                    .transition(animatedOverlayTransition)
                     .zIndex(1)
             }
 
@@ -1792,12 +1796,11 @@ public struct PaywallView: View {
             // bottom as a modal screen does, and fades under Reduce Motion.
             if store.showsSpecialOffer {
                 PaywallSpecialOfferScreen(store: store, reduceMotion: reduceMotion)
-                    .transition(reduceMotion ? .opacity : .move(edge: .bottom))
+                    .geometryGroup()
+                    .transition(animatedOverlayTransition)
                     .zIndex(2)
             }
         }
-        .animation(.smooth(duration: PaywallSpecialOfferScreen.moveDuration), value: store.showsSpecialOffer)
-        .animation(.smooth(duration: PaywallSpecialOfferScreen.moveDuration), value: store.showsGift)
         // On iPad the sheet presents as a centered card; size it to a full page
         // so the prices aren't cramped. No effect on the iPhone bottom sheet,
         // which sizes via detents. Applied here (once) so all paywall entry points
