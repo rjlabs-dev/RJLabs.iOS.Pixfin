@@ -271,11 +271,10 @@ platform :ios do
         scheme: SCHEME,
         configuration: "Release",
         export_method: "app-store",
+        # Let automatic signing refresh the App Store profile if its entitlements are stale.
+        export_xcargs: "-allowProvisioningUpdates",
         clean: true,
         output_directory: "build"
-        # Uses the project's signing settings (team X7M6HT33YR). If gym can't find a
-        # distribution profile under automatic signing, add an export_options:
-        # block here or adopt `match`.
       )
 
       upload_to_testflight(
