@@ -25,23 +25,87 @@ public protocol SoundEffectService: Sendable {
     func play(_ name: String) async
 }
 
-/// Bundled one-shot effect names that aren't per-reaction. Reaction cues resolve
+/// Bundled effect names that aren't per-reaction. Reaction cues resolve
 /// their own file from `Reaction.soundEffectName`; these constants name the rest.
 public enum SoundEffectID {
     /// Growth-stage transition flourish (`stage-up.m4a`), played when the
     /// creature advances a growth stage — and on the completion bloom, which
     /// reuses the same transition.
     public static let stageUp = "stage-up"
+    public static let bubbleStream = "bubble-stream"
+}
+
+/// Follows a view interaction while keeping audio setup and playback off the main thread.
+@MainActor
+public final class SustainedSoundEffectPlayer {
+    private let playback: Playback
+    private var pendingCommand: Task<Void, Never>?
+
+    public init(_ name: String) {
+        playback = Playback(name)
+    }
+
+    public func start() {
+        setPlaying(true)
+    }
+
+    public func stop() {
+        setPlaying(false)
+    }
+
+    private func setPlaying(_ isPlaying: Bool) {
+        let previous = pendingCommand
+        previous?.cancel()
+        pendingCommand = Task { [playback] in
+            // Keep commands in input order so a release cannot stop the next press.
+            await previous?.value
+            if isPlaying {
+                await playback.start()
+            } else {
+                await playback.stop()
+            }
+        }
+    }
+
+    private actor Playback {
+        private let name: String
+        private var player: AVAudioPlayer?
+
+        init(_ name: String) {
+            self.name = name
+        }
+
+        func start() {
+            guard !Task.isCancelled, player == nil,
+                  let url = Bundle.module.url(forResource: name, withExtension: "m4a"),
+                  let player = try? AVAudioPlayer(contentsOf: url),
+                  !Task.isCancelled
+            else { return }
+            configureSoundEffectSession()
+            guard !Task.isCancelled else { return }
+            player.volume = effectVolume
+            if player.play() { self.player = player }
+        }
+
+        func stop() {
+            player?.stop()
+            player = nil
+        }
+    }
+}
+
+/// Effects sit a little under unity so they read clearly over the ambient bed.
+private let effectVolume: Float = 0.6
+
+private func configureSoundEffectSession() {
+    #if os(iOS)
+    let session = AVAudioSession.sharedInstance()
+    try? session.setCategory(.ambient, options: [.mixWithOthers])
+    try? session.setActive(true)
+    #endif
 }
 
 public actor SoundEffectServiceImpl: SoundEffectService {
-
-    /// Playback level for one-shots. The reaction cues are mastered hotter than
-    /// the ambient loops (≈−20 LUFS vs ≈−29) so a tap reads clearly, and they
-    /// play *on top of* the ambient bed (itself ~−6 dB) — so a touch under unity
-    /// keeps them noticeable without startling. Tune here, once, like
-    /// `AmbientAudioServiceImpl.ambientVolume`.
-    private static let effectVolume: Float = 0.6
 
     /// A few voices so a new reaction can start while a previous cue's tail is
     /// still ringing. Reactions are gated one-at-a-time in the reducer, so
@@ -82,7 +146,7 @@ public actor SoundEffectServiceImpl: SoundEffectService {
         let voice = voices[nextVoice]
         nextVoice = (nextVoice + 1) % voices.count
         voice.stop()                       // reset this voice's queue + render clock
-        voice.volume = Self.effectVolume
+        voice.volume = effectVolume
         voice.scheduleBuffer(buffer, at: nil, completionHandler: nil)
         voice.play()
     }
@@ -130,11 +194,7 @@ public actor SoundEffectServiceImpl: SoundEffectService {
     private func configureSession() {
         guard !sessionConfigured else { return }
         sessionConfigured = true
-        #if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.ambient, options: [.mixWithOthers])
-        try? session.setActive(true)
-        #endif
+        configureSoundEffectSession()
     }
 }
 

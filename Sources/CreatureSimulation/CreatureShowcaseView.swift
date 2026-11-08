@@ -42,14 +42,12 @@ import UIKit
 /// `CreatureReactionAnimation` a tap runs, and reports no gesture: nobody touched it. It
 /// waits for creatures laid out to play on, so a cue handed in before the scene's first
 /// frame plays on it, and one arriving while a creature reacts or grows is dropped for that
-/// creature, as a tap would be. Onboarding's commit page plays its tricks with it, one
-/// at every fifth of the reader's hold.
+/// creature, as a tap would be. The commit page uses a continuous bubble emitter for its hold.
 ///
 /// **What the tank has that this does not.** No reducer: the reaction lifecycle is
 /// scene-local, because nothing here is state anything else reads - the stage it is
 /// handed is the caller's. No far-plane depth layer and no long-press detail sheet.
-/// No sound either - the tank's reaction cues play only once someone has turned
-/// sound on.
+/// The caller handles any sound for its cues.
 ///
 /// **It has no pause, deliberately.** It had one, and a scene paused before it had
 /// drawn stayed blank: onboarding paused its pages more than one from the screen, and
@@ -121,6 +119,7 @@ public struct CreatureShowcaseView: View {
     private let reduceMotion: Bool
     private let stageTransitionTimeScale: Double
     private let cue: Cue?
+    private let emitsBubbles: Bool
     private let clip: SceneClip?
     private let onReady: @MainActor () -> Void
     private let onGesture: @MainActor (Creature, Gesture) -> Void
@@ -143,6 +142,7 @@ public struct CreatureShowcaseView: View {
     ///   - cue: A reaction to play once on every creature, again whenever its id
     ///     changes. `nil` plays nothing. Ignored on the snapshot path, which draws the
     ///     creatures at rest.
+    ///   - emitsBubbles: Whether every creature is releasing a continuous stream of bubbles.
     ///   - clip: Where the view is cut off (`SceneClip`), in unit coordinates of the
     ///     whole view, insets included. `nil` cuts nothing off. For a clip that moves,
     ///     hand it here rather than putting a `clipShape` round this view.
@@ -160,6 +160,7 @@ public struct CreatureShowcaseView: View {
         reduceMotion: Bool,
         stageTransitionTimeScale: Double = 1,
         cue: Cue? = nil,
+        emitsBubbles: Bool = false,
         clip: SceneClip? = nil,
         onReady: @escaping @MainActor () -> Void = {},
         onGesture: @escaping @MainActor (Creature, Gesture) -> Void = { _, _ in }
@@ -169,6 +170,7 @@ public struct CreatureShowcaseView: View {
         self.reduceMotion = reduceMotion
         self.stageTransitionTimeScale = stageTransitionTimeScale
         self.cue = cue
+        self.emitsBubbles = emitsBubbles
         self.clip = clip
         self.onReady = onReady
         self.onGesture = onGesture
@@ -186,6 +188,7 @@ public struct CreatureShowcaseView: View {
             .onAppear {
                 configureScene()
                 scene.clip = clip
+                scene.emitsBubbles = emitsBubbles
             }
             .onChange(of: creatures) { configureScene() }
             // A caller can size the room from its own layout, as onboarding's growth
@@ -193,6 +196,7 @@ public struct CreatureShowcaseView: View {
             .onChange(of: contentInsets) { configureScene() }
             .onChange(of: reduceMotion) { configureScene() }
             .onChange(of: cue) { configureScene() }
+            .onChange(of: emitsBubbles) { scene.emitsBubbles = emitsBubbles }
             // Straight onto the scene's view, in the pass that moved it, so the creature
             // is cut off where the SwiftUI drawing beside it is on the same frame.
             .onChange(of: clip) { scene.clip = clip }
@@ -372,6 +376,7 @@ final class CreatureShowcaseScene: SKScene {
 
     private var swimmers: [Swimmer] = []
     private var needsRebuild = false
+    var emitsBubbles = false
 
     /// The scene size the creatures were last laid out for, so a resize re-lays them
     /// and an ordinary frame does not.
@@ -394,6 +399,7 @@ final class CreatureShowcaseScene: SKScene {
         /// A scene child rather than the node's, as in the tank, so it never takes on
         /// the swim's rotation or its scale pulse.
         let aura: SKEmitterNode?
+        var bubbleStream: SKEmitterNode?
         /// The current stage's sprite size, and where that sprite vents its plume.
         /// Both change when the creature grows.
         var imageSize: CGSize
@@ -589,6 +595,7 @@ final class CreatureShowcaseScene: SKScene {
             // frame's position, and keeps tracking through a reaction, while an
             // `SKAction` moves the creature and the swim math is frozen.
             pinElectricAura(of: swimmer)
+            updateBubbleStream(for: swimmer)
         }
         // After the layout and the swim, so a cue plays from where each creature is this frame:
         // a creature built this frame has no position until its first swim frame places it, and
@@ -622,6 +629,7 @@ final class CreatureShowcaseScene: SKScene {
             // Sparks already shed live in the scene rather than on the emitter, so
             // they finish their short lives instead of vanishing mid-arc.
             swimmer.aura?.removeFromParent()
+            stopBubbleStream(for: swimmer)
         }
         swimmers = creatures.enumerated().compactMap { index, creature in
             guard let sprite = CreatureSpriteAtlas.spriteImage(for: creature.species, stage: creature.stage) else {
@@ -647,6 +655,30 @@ final class CreatureShowcaseScene: SKScene {
             )
         }
         laidOutSize = .zero
+    }
+
+    private func updateBubbleStream(for swimmer: Swimmer) {
+        guard emitsBubbles, !reduceMotion else {
+            stopBubbleStream(for: swimmer)
+            return
+        }
+        let stream: SKEmitterNode
+        if let existingStream = swimmer.bubbleStream {
+            stream = existingStream
+        } else {
+            stream = CreatureReactionAnimation.makeBubbleStream(vent: swimmer.vent)
+            swimmer.bubbleStream = stream
+            stream.targetNode = self
+            addChild(stream)
+        }
+        CreatureReactionAnimation.positionBubbleEmitter(stream, beside: swimmer.node, vent: swimmer.vent)
+    }
+
+    private func stopBubbleStream(for swimmer: Swimmer) {
+        guard let stream = swimmer.bubbleStream else { return }
+        stream.particleBirthRate = 0
+        CreatureReactionAnimation.retireBubbleEmitter(stream)
+        swimmer.bubbleStream = nil
     }
 
     /// A creature's swim: the tank's idle for its species. `CreatureShowcaseView.floatReach`

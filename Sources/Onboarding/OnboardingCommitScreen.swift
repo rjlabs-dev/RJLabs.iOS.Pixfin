@@ -9,18 +9,14 @@ import TankBackground
 
 /// How far the commit page's hold has got, and which way it is going: 0 a hold not begun, 1 a
 /// hold complete. Named for the water the page's tank used to fill with; the page draws no tank
-/// now, and the hold fills only the ring round its button, while the companion does a trick at
-/// every fifth of it (`tricks`).
+/// now, and the hold fills only the ring around its button while the companion releases bubbles.
 ///
 /// **A line through time rather than an animation.** It keeps the level it had when it last
-/// changed course, the moment it did, and how it is moving since, and works out the level at any
-/// moment from those. So the ring and the tricks read one level on every frame, and a hold let
-/// go runs back from wherever it had got to - something an animation cannot say, since it only
-/// knows where it is heading.
+/// changed course, the moment it did, and how it is moving since. The ring reads its current
+/// level on every frame, so releasing the button drains it from wherever it had reached.
 ///
 /// **The page's, not the reducer's**: the shell holds it, the hold button moves it, and the
-/// reducer learns only that the button went down, came up, and that the hold is complete
-/// (`OnboardingFeature.CommitHold`).
+/// reducer handles presses, releases, and completion.
 struct OnboardingCommitWater: Hashable, Sendable {
 
     /// How the hold is moving.
@@ -36,10 +32,7 @@ struct OnboardingCommitWater: Hashable, Sendable {
         case draining
     }
 
-    /// Holding completes the hold in seven seconds: 1.4 for each trick before the finale, the
-    /// longest of which takes under a second to play (`Reaction.duration`), so each lands and the
-    /// companion swims a moment before the next is due. It was five seconds first, a trick a
-    /// second, which felt too fast, then ten and nine.
+    /// The time it takes to fill the ring from empty.
     static let fillSeconds = 7.0
     /// Letting go runs it back twice as fast as it rose.
     static let drainSeconds = fillSeconds / 2
@@ -123,78 +116,22 @@ struct OnboardingCommitWater: Hashable, Sendable {
     }
 }
 
-// MARK: - The tricks
-
-/// What the companion does while the hold button is down: a trick at every fifth of the ring,
-/// each bigger than the last, and a heavy haptic under each, building to
-/// the finale the complete hold plays - the loop-the-loop the tank plays for a met daily goal,
-/// with the tank's completion haptic (`OnboardingFeature`'s `commitFilled`).
-///
-/// **They have to climb**, or the hold is a row of random wiggles with no peak for the rating
-/// dialog that follows it to land on: a wiggle, a boop, a burst of bubbles, a flip, a leap, then
-/// the loop. Picked from the tap reactions for reading clearly at the companion's size: the dart
-/// and the startle read as alarm, and the tilt and the bob are too calm to build.
-///
-/// **Only under a hold.** A hold let go plays nothing as it runs back, and neither does the
-/// default action's rise to the end, which is not a hold and would run five tricks into half a
-/// second: it plays the finale alone.
-///
-/// Worked out here, on the hold, rather than on the button, whose statics are the main actor's;
-/// these are anyone's, and the tests read them.
-extension OnboardingCommitWater {
-
-    /// The tricks a hold plays before the finale, in order: the first as the finger lands, then
-    /// one each time the ring passes another fifth.
-    static let tricks: [Reaction] = [.wiggle, .boop, .fart, .flip, .leap]
-
-    /// The trick a complete hold plays.
-    static let finale: Reaction = .loop
-
-    /// The trick the hold at `level` has reached: 0 at the start, one more at each fifth, and
-    /// never past the last before the finale.
-    static func trick(forLevel level: Double) -> Int {
-        let level = min(1, max(0, level))
-        return min(tricks.count - 1, Int((level * Double(tricks.count)).rounded(.down)))
-    }
-
-    /// The trick to play as the one reached goes from `old` to `new`, with the hold moving as
-    /// `motion` says: the new one when a hold has carried the ring past a fifth, and nothing
-    /// otherwise.
-    static func trickToPlay(from old: Int, to new: Int, motion: Motion) -> Int? {
-        guard motion == .rising, new > old, tricks.indices.contains(new) else { return nil }
-        return new
-    }
-
-    /// The haptic under trick `index`: a heavy impact at full strength under every trick, by
-    /// product call, the tour's own weight for its taps. They climbed from soft taps to heavy ones
-    /// at first. The finale's is the reducer's, the tank's completion pattern, which adds the
-    /// success pattern on top of the same heavy hit.
-    static func trickFeedback(_ index: Int) -> SensoryFeedback {
-        .impact(weight: .heavy, intensity: 1)
-    }
-}
-
 // MARK: - The ticks
 
 /// What the phone plays under the finger between the tricks: a tick each time the ring passes
 /// another hundredth of the hold, 0.07 seconds apart, each a heavy impact firmer than the
-/// last, from half strength as the hold begins to full at its end. So the hold is felt all the
-/// way through, building to every trick, rather than only at the tricks.
+/// last, from half strength as the hold begins to full at its end.
 ///
-/// **A trick's own hit takes its tick's place**: a fifth of the hold is a mark too, and the two
-/// on one frame would be one buzz drowned in another (`holdFeedback`).
+/// A full-strength hit replaces the regular tick at each fifth of the hold.
 ///
-/// **Only under a hold**, as the tricks are: running back plays nothing, and neither does the
-/// default action's rise, which would run a hundred ticks into half a second. **Not at the end**:
-/// the last mark is short of it, where the complete hold plays the tank's completion pattern.
-///
-/// It was the hold's only haptic while the page filled a tank, twenty ticks over two seconds; it
-/// went with the tricks' arrival, and came back on product call.
+/// Ticks play during a physical hold. At the end the tank's completion pattern takes over.
 extension OnboardingCommitWater {
 
     /// How many marks the hold passes from its start to its end: 0.07 seconds apart under
     /// a hold of `fillSeconds`.
     static let ticksPerHold = 100
+
+    static var milestoneFeedback: SensoryFeedback { .impact(weight: .heavy, intensity: 1) }
 
     /// How firm a tick is as the hold begins, as an impact's intensity. They firm up from here to
     /// full at its end: soft enough to build from, and never so soft that a finger misses it.
@@ -215,14 +152,13 @@ extension OnboardingCommitWater {
     }
 
     /// What the phone plays as the last mark passed goes from `old` to `new`, with the hold at
-    /// `level` and moving as `motion` says: the trick's own hit where the mark starts a trick, a
-    /// tick at the hold's firmness otherwise, and nothing unless a hold has carried the ring past
-    /// a mark.
+    /// `level` and moving as `motion` says. Each fifth gets the milestone hit and other marks
+    /// get a tick at the hold's current firmness.
     static func holdFeedback(from old: Int, to new: Int, motion: Motion, level: Double) -> SensoryFeedback? {
         guard motion == .rising, new > old else { return nil }
-        let ticksPerTrick = ticksPerHold / tricks.count
-        if new / ticksPerTrick > old / ticksPerTrick {
-            return trickFeedback(new / ticksPerTrick)
+        let ticksPerMilestone = ticksPerHold / 5
+        if new / ticksPerMilestone > old / ticksPerMilestone {
+            return milestoneFeedback
         }
         return .impact(weight: .heavy, intensity: tickIntensity(atLevel: level))
     }
@@ -231,8 +167,8 @@ extension OnboardingCommitWater {
 // MARK: - The page
 
 /// The tour's last page for a new reader: "Ready to walk with Pip?" under the companion grown up,
-/// floating in the page's water, with a round button in the pinned bar the reader holds down to watch it do
-/// tricks. Held to the end, the companion loops the loop, the phone plays the tank's completion
+/// floating in the page's water, with a round button the reader holds down to release a stream
+/// of bubbles. Held to the end, the phone plays the tank's completion
 /// haptic, the page says "Pip loves walking with you", and a second later Apple's own rating
 /// dialog is asked for. Let's go then takes the button's place and finishes the tour - into the
 /// paywall, whose walk page carries the companion in its tank on its card.
@@ -244,17 +180,13 @@ extension OnboardingCommitWater {
 ///
 /// **No tank around it.** The companion floats in the page's water, which is the water of its
 /// carousel tank, in the square the carousel's tank would take (`CreatureCarouselTankLayout`),
-/// resting in the middle of it (`creatureFrame`), and its tricks spill past the square by the room
+/// resting in the middle of it (`creatureFrame`), and its bubbles spill past the square by the room
 /// they need (`OnboardingMeetLayout.motionRoom`), as the meet page's do. The page drew the carousel's tank
 /// round it at first, which boxed the companion in and cut its leaps and flips off at the glass.
-/// Grown up rather than at its first stage, because the tricks read best at full size, and the
-/// meet page has already shown it growing.
+/// The companion is grown up because the meet page has already shown it growing.
 ///
-/// **The tricks are the shell's to hand in** (`cue`), sent as the hold button reaches each one
-/// (`OnboardingCommitWater`'s tricks), so the showcase plays them through the same
-/// `CreatureReactionAnimation` a tap on the tank runs. None under Reduce Motion: they leap, flip
-/// and loop, which is motion for its own sake. The haptics still climb there, and the copy still
-/// changes.
+/// With Reduce Motion, the animation is hidden and the sound, haptics, and copy still accompany
+/// the hold.
 ///
 /// **One small act of commitment just before the price**, taken from the second reference app,
 /// whose last page is a button held down to the same end. It is optional in all but name: the
@@ -267,9 +199,8 @@ struct OnboardingCommitScreen: View {
     let companion: Species?
     /// The name the tour kept, or `nil` for the page's no-name copy.
     let name: String?
-    /// The trick the companion is playing, handed in as the hold reaches it; `nil` before the
-    /// first.
-    let cue: CreatureShowcaseView.Cue?
+    /// Whether the companion is releasing bubbles during the hold.
+    let emitsBubbles: Bool
     /// Whether the hold is complete, the reducer's word: the page says "Pip loves walking with
     /// you".
     let isFull: Bool
@@ -289,7 +220,7 @@ struct OnboardingCommitScreen: View {
         GeometryReader { viewport in
             // A scroll view for the largest text sizes, where the copy alone outgrows the page,
             // and everywhere else a layout that reports exactly the page's height, so nothing
-            // scrolls. It does not clip: the companion's tricks spill past its square.
+            // scrolls. The companion's bubbles can drift past its square.
             ScrollView {
                 CreatureCarouselTankLayout(
                     pageHeight: viewport.size.height,
@@ -315,10 +246,7 @@ struct OnboardingCommitScreen: View {
 
     // MARK: The picture
 
-    /// Where the companion rests in its square: the middle seven tenths of it, so the bubbles of
-    /// its third trick, which leave its rear and drift off, have water around it to show in.
-    /// Filling the square, a long creature reached nearly across the page, and the burst was hard
-    /// to see.
+    /// The middle seven tenths of the square, leaving room for the bubbles to drift.
     static let creatureFrame = CGRect(x: 0.15, y: 0.15, width: 0.7, height: 0.7)
 
     /// How large the celebration aura is drawn as the hold completes, as a share of the
@@ -326,9 +254,8 @@ struct OnboardingCommitScreen: View {
     /// to spare, centred on the square rather than on the page.
     static let auraScale: CGFloat = 1.5
 
-    /// The companion grown up, in the middle of the square the layout gives it, doing the trick it
-    /// is handed, with the room its tricks need past the square's edges. Always a view, never an
-    /// empty one: the layout places its two children by position.
+    /// The companion grown up, with room for its bubbles to drift past the square's edges.
+    /// The layout always needs a view here because it places its two children by position.
     @ViewBuilder
     private var picture: some View {
         if let companion, let stage = companion.growthStages.last {
@@ -344,7 +271,7 @@ struct OnboardingCommitScreen: View {
                         ],
                         room: OnboardingMeetLayout.motionRoom(forCreature: proxy.size),
                         reduceMotion: reduceMotion,
-                        cue: reduceMotion ? nil : cue,
+                        emitsBubbles: emitsBubbles && !reduceMotion,
                         onGesture: { _, _ in }
                     )
                     .overlay {
@@ -486,8 +413,6 @@ struct OnboardingCommitControls: View {
     var species: Species? = nil
     let onPressBegan: () -> Void
     let onPressEnded: () -> Void
-    /// The hold reached trick `index` (`OnboardingCommitWater.tricks`).
-    let onTrick: (Int) -> Void
     let onFilled: () -> Void
     let onLetsGo: () -> Void
 
@@ -512,7 +437,6 @@ struct OnboardingCommitControls: View {
                     water: $water,
                     onPressBegan: onPressBegan,
                     onPressEnded: onPressEnded,
-                    onTrick: onTrick,
                     onFilled: onFilled
                 )
                 .transition(swap)
@@ -532,7 +456,7 @@ struct OnboardingCommitControls: View {
 
 /// The commit page's hold button: a 64 pt glass circle, accent-tinted like every forward control
 /// in the tour, with the chosen creature on it and a ring that fills as the hold goes on. Held
-/// down, the ring fills and the companion does a trick at every fifth of it; let go, the ring
+/// down, the ring fills and the companion releases bubbles. Let go and the ring
 /// runs back, twice as fast; held again, it fills from wherever it got to. When the ring is full
 /// the hold is complete, and the page's Let's go takes the button's place.
 ///
@@ -541,12 +465,12 @@ struct OnboardingCommitControls: View {
 ///
 /// **The phone ticks under the finger for as long as the ring fills**: a heavy impact as the
 /// finger lands, then a tick every 0.07 seconds, firmer as the hold goes on
-/// (`OnboardingCommitWater`'s ticks), and a full-strength hit under each trick, up to the
+/// (`OnboardingCommitWater`'s ticks), and a full-strength hit at each fifth, up to the
 /// completion pattern the complete hold plays. Running back is silent.
 ///
 /// **Nothing is a lock.** Its default action completes the hold at once, the ring filling over
 /// about half a second, and that is what VoiceOver's double tap, Switch Control, Voice Control and
-/// a keyboard use. It is not a press, so it counts none, and plays no tricks before the finale.
+/// a keyboard use. The default action plays the completion haptic without a hold.
 ///
 /// **A backgrounded app counts as a release**, and so does any move away from the foreground: a
 /// hold does not go on playing to a page nobody is looking at.
@@ -560,9 +484,6 @@ struct OnboardingCommitHoldButton: View {
     let onPressBegan: () -> Void
     /// The finger came up, or the app left the foreground, and the ring started running back.
     let onPressEnded: () -> Void
-    /// The hold reached trick `index`: as the finger lands, and each time the ring passes a fifth
-    /// under a hold.
-    let onTrick: (Int) -> Void
     /// The ring is full: the hold is complete. The default action's rise ends here too, and is not
     /// reported before: it is not a press.
     let onFilled: () -> Void
@@ -571,8 +492,7 @@ struct OnboardingCommitHoldButton: View {
     /// cancelled, which is what makes a release reliable.
     @GestureState private var isPressed = false
 
-    /// Counts the presses that set the ring filling, each of which plays the trick it lands on, and
-    /// its haptic, so the hold answers at once rather than at the first fifth.
+    /// Counts the presses that set the ring filling so each gets an immediate haptic.
     @State private var holds = 0
 
     @Environment(\.scenePhase) private var scenePhase
@@ -601,7 +521,6 @@ struct OnboardingCommitHoldButton: View {
         water: Binding<OnboardingCommitWater>,
         onPressBegan: @escaping () -> Void,
         onPressEnded: @escaping () -> Void,
-        onTrick: @escaping (Int) -> Void = { _ in },
         onFilled: @escaping () -> Void
     ) {
         self.name = name
@@ -610,33 +529,21 @@ struct OnboardingCommitHoldButton: View {
         self._water = water
         self.onPressBegan = onPressBegan
         self.onPressEnded = onPressEnded
-        self.onTrick = onTrick
         self.onFilled = onFilled
     }
 
     var body: some View {
         TimelineView(.animation(paused: !water.isMoving)) { context in
             let level = water.level(at: context.date)
-            let trick = OnboardingCommitWater.trick(forLevel: level)
             face(level: level)
                 // A tick each time the held ring passes another hundredth, on the frame it does,
-                // firmer as the hold goes on, and a trick's full-strength hit at every fifth
+                // firmer as the hold goes on, with a full-strength hit at every fifth
                 // (`OnboardingCommitWater`'s ticks).
                 .sensoryFeedback(trigger: OnboardingCommitWater.tick(forLevel: level)) { old, new in
                     OnboardingCommitWater.holdFeedback(from: old, to: new, motion: water.motion, level: level)
                 }
-                // And the next trick each time it passes another fifth.
-                .onChange(of: trick) { old, new in
-                    if let index = OnboardingCommitWater.trickToPlay(from: old, to: new, motion: water.motion) {
-                        onTrick(index)
-                    }
-                }
         }
-        // And the trick the finger lands on, as the ring starts to fill: the first on a hold not
-        // begun, or the one a hold let go had got back to.
-        .sensoryFeedback(trigger: holds) { _, _ in
-            OnboardingCommitWater.trickFeedback(OnboardingCommitWater.trick(forLevel: water.level(at: .now)))
-        }
+        .sensoryFeedback(OnboardingCommitWater.milestoneFeedback, trigger: holds)
         .frame(width: Metrics.outerDiameter, height: Metrics.outerDiameter)
         // The whole control takes the touch, ring included: a thumb that lands a little wide
         // still holds it.
@@ -702,15 +609,12 @@ struct OnboardingCommitHoldButton: View {
         .sceneOverlayForegroundStyle()
     }
 
-    /// A finger came down: the ring fills from wherever it is, and the companion does the trick it
-    /// lands on. Not while it already fills - under the default action, or a press already
-    /// counted.
+    /// A foreground press starts filling from the ring's current level.
     private func press() {
-        guard water.motion == .still || water.motion == .draining else { return }
+        guard scenePhase == .active, water.motion == .still || water.motion == .draining else { return }
         water.rise(at: .now)
         holds += 1
         onPressBegan()
-        onTrick(OnboardingCommitWater.trick(forLevel: water.level(at: .now)))
     }
 
     /// The finger came up, or the app left the foreground: the ring runs back from wherever it got

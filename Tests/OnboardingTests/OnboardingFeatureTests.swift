@@ -1,6 +1,7 @@
 import Analytics
 import AppDependencies
 import AppTesting
+import AudioServices
 import ComposableArchitecture
 import CreatureCarousel
 import CreatureSimulation
@@ -7838,7 +7839,7 @@ struct OnboardingFeatureTests {
         }
 
         await Self.fillTheTank(store)
-        // Not yet: the finale plays first.
+        // The completion celebration gets a moment before the dialog.
         await clock.advance(by: OnboardingFeature.reviewPromptDelay - .milliseconds(1))
         #expect(await reviewPrompt.requests == 0)
         await clock.advance(by: .milliseconds(1))
@@ -7916,7 +7917,7 @@ struct OnboardingFeatureTests {
     /// The reducer learns three things of the page's hold - its button going down, coming up, and
     /// the ring filling - and counts every press, the one that completes the hold included. The
     /// first press on the page reports the hold started; the hold completing plays the completion
-    /// haptic once and reports the presses it took. The ring and the tricks are the page's.
+    /// haptic once and reports the presses it took. The view handles the ring and bubble stream.
     @Test("a press, a release and a press that completes the hold: the presses counted, the completion haptic played once; tracks commit_started on the first press and commit_completed with the presses")
     func holdingCompletesTheHold() async {
         let recorder = RecordingAnalyticsProvider()
@@ -7986,17 +7987,18 @@ struct OnboardingFeatureTests {
     /// VoiceOver, Switch Control, Voice Control and a keyboard complete the hold through its
     /// button's default action, which the page plays as a quick fill of the ring and reports once
     /// it is full. No press was made, so the hold is not reported started, and it took no
-    /// attempts. It is complete all the same: the completion haptic plays, and Let's go finishes
-    /// the tour.
-    @Test("the default action completes the hold with no press: the completion haptic plays; tracks commit_completed with no attempts, and no commit_started")
+    /// attempts. The completion haptic and chime play, and Let's go finishes the tour.
+    @Test("the default action plays the completion haptic and chime with zero attempts and no commit_started event")
     func theDefaultActionCompletesTheHold() async {
         let recorder = RecordingAnalyticsProvider()
         let haptics = RecordingHapticsService()
+        let soundEffects = RecordingSoundEffectService()
         let store = TestStore(initialState: Self.commitPage()) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.hapticsService = haptics
+            $0.soundEffectService = soundEffects
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -8009,6 +8011,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(store.state.commitHold.presses == 0)
         #expect(await haptics.calls == [.celebrate])
+        #expect(await soundEffects.calls == [.play(name: "stage-up")])
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(0), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [
@@ -8018,16 +8021,17 @@ struct OnboardingFeatureTests {
     }
 
     /// The hold stays complete, and its button is gone once it is, so a second report of it
-    /// completing, or a press or a release arriving after it, is stale: no second haptic, no
-    /// second event, and no press counted.
-    @Test("once the hold is complete, another completion, a press or a release changes nothing: the haptic and the events once")
+    /// completing, or a press or release arriving after it, leaves the effects and count alone.
+    @Test("a completed hold plays the haptic and chime once and ignores stale actions")
     func aCompleteHoldCompletesOnce() async {
         let recorder = RecordingAnalyticsProvider()
         let haptics = RecordingHapticsService()
+        let soundEffects = RecordingSoundEffectService()
         let store = TestStore(initialState: Self.commitPage()) {
             OnboardingFeature()
         } withDependencies: {
             $0.hapticsService = haptics
+            $0.soundEffectService = soundEffects
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -8039,6 +8043,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(store.state.commitHold == OnboardingFeature.CommitHold(presses: 1, isHolding: false, isFull: true))
         #expect(await haptics.calls == [.celebrate])
+        #expect(await soundEffects.calls == [.play(name: "stage-up")])
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
@@ -8048,13 +8053,14 @@ struct OnboardingFeatureTests {
     /// One press reported twice - the button coming down twice in the page's eyes, or the app
     /// leaving the foreground as the finger lifts - is one press and one release: the count moves
     /// once, and the hold is reported started once.
-    @Test("a press reported twice counts once, and a release reported twice changes nothing more; tracks commit_started once")
+    @Test("a repeated press counts once and releasing early plays no celebration chime")
     func aPressReportedTwiceCountsOnce() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.commitPage()) {
             OnboardingFeature()
         } withDependencies: {
             $0.hapticsService = UnimplementedHapticsService()
+            $0.soundEffectService = UnimplementedSoundEffectService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -8085,6 +8091,7 @@ struct OnboardingFeatureTests {
         } withDependencies: {
             $0.hapticsService = UnimplementedHapticsService()
             $0.reviewPromptService = UnimplementedReviewPromptService()
+            $0.soundEffectService = UnimplementedSoundEffectService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 

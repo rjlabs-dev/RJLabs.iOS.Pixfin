@@ -156,6 +156,19 @@ enum CreatureReactionAnimation {
         scale: CGFloat = 1
     ) {
         let burst = makeFartBurst(vent: vent, scale: scale)
+        positionBubbleEmitter(burst, beside: creature, vent: vent)
+        parent.addChild(burst)
+        retireBubbleEmitter(burst)
+    }
+
+    static func makeBubbleStream(vent: TankScene.FartVent) -> SKEmitterNode {
+        let stream = makeFartBurst(vent: vent, scale: 1)
+        stream.numParticlesToEmit = 0
+        stream.particleBirthRate = 20
+        return stream
+    }
+
+    static func positionBubbleEmitter(_ emitter: SKEmitterNode, beside creature: SKSpriteNode, vent: TankScene.FartVent) {
         let extent = creature.size
         let origin: CGPoint
         switch vent {
@@ -166,14 +179,17 @@ enum CreatureReactionAnimation {
         case .below:
             origin = CGPoint(x: 0, y: -extent.height * 0.60)
         }
-        burst.position = CGPoint(
+        emitter.position = CGPoint(
             x: creature.position.x + origin.x,
             y: creature.position.y + origin.y
         )
-        burst.zPosition = creature.zPosition - 1
-        parent.addChild(burst)
-        let life = Double(burst.particleLifetime + burst.particleLifetimeRange) + 0.3
-        burst.run(.sequence([.wait(forDuration: life), .removeFromParent()]))
+        emitter.zPosition = creature.zPosition - 1
+    }
+
+    /// Lets the bubbles already in the water finish drifting before removing the emitter.
+    static func retireBubbleEmitter(_ emitter: SKEmitterNode) {
+        let life = Double(emitter.particleLifetime + emitter.particleLifetimeRange) + 0.3
+        emitter.run(.sequence([.wait(forDuration: life), .removeFromParent()]))
     }
 
     /// The shove the creature takes as the gas expels: opposite to where the plume

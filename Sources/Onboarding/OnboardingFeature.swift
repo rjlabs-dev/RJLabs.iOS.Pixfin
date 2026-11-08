@@ -1,5 +1,6 @@
 import Analytics
 import AppDependencies
+import AudioServices
 import ComposableArchitecture
 import CreatureCarousel
 import CreatureSimulation
@@ -104,9 +105,8 @@ public struct OnboardingFeature {
     ///
     /// `commit` follows `plan`, and is a new reader's last page: "Ready to walk with Pip?" over the
     /// companion grown up in the tank the paywall's free week then opens on, and a button the
-    /// reader holds down while it does a trick at every fifth of the hold, each bigger than the
-    /// last (`CommitHold`). Held to the end, it loops the loop, and a second later Apple's own
-    /// rating dialog is asked for, never by a control (`askForRating`). One small act of
+    /// reader holds down while the companion releases a stream of bubbles (`CommitHold`).
+    /// A second after completion, the app asks for Apple's rating dialog (`askForRating`). One small act of
     /// commitment just before the price, and the tour's rating moment: both from a second
     /// reference app, a screen-time app whose rating comes after its payoff and before its
     /// paywall, and whose own last page is a button held down. Its Let's go finishes the tour, and
@@ -526,17 +526,15 @@ public struct OnboardingFeature {
         /// The introduction page's optional Share action. It opens the system sheet without
         /// advancing the tour; sharing and cancelling both leave Continue available.
         case shareCompanionTapped
-        /// The commit page's hold button went down: its ring starts filling, and the companion does
-        /// its first trick. Counted
-        /// (`CommitHold.presses`), and the first press on the page is reported
-        /// (`onboarding_commit_started`).
+        /// The commit page's hold button went down. The ring fills and the companion releases
+        /// bubbles. The reducer counts the press and reports the first one on the page.
         case commitHoldBegan
         /// The hold button came up, or the app left the foreground with it down: the ring runs back,
-        /// twice as fast as it filled, and the tricks stop.
+        /// twice as fast as it filled, and the bubble stream stops.
         case commitHoldEnded
         /// The commit page's hold is complete: its ring filled under a hold, or through the hold
         /// button's default action, which VoiceOver, Switch Control, Voice Control and a keyboard
-        /// use, and the companion plays its finale. Sent by the page once the ring has filled.
+        /// use. Sent by the page once the ring has filled.
         /// Enables Let's go, plays the tank's completion haptic, asks for Apple's rating dialog a
         /// second later (`askForRating`), and is reported with the presses it took
         /// (`onboarding_commit_completed`). Named for the tank the hold used to fill.
@@ -694,6 +692,7 @@ public struct OnboardingFeature {
     @Dependency(\.openURL)              var openURL
     @Dependency(\.continuousClock)      var clock
     @Dependency(\.hapticsService)       var hapticsService
+    @Dependency(\.soundEffectService)   var soundEffectService
     @Dependency(\.date.now)             var now
 
     /// Builds every onboarding event, so `is_replay` is stamped in ONE place rather than at
@@ -936,11 +935,10 @@ public struct OnboardingFeature {
                 guard state.step == .commit, !state.commitHold.isFull else { return .none }
                 state.commitHold.isFull = true
                 state.commitHold.isHolding = false
-                // The tank's completion haptic, the heavy hit under the success pattern: the
-                // finale is the top of a climb the tricks' own haptics built, so it lands hardest.
-                // Then the rating, at the peak.
+                // Play the tank's completion haptic and bloom sound as the rings appear.
                 return .merge(
                     .run { [hapticsService] _ in await hapticsService.celebrate() },
+                    .run { [soundEffectService] _ in await soundEffectService.play(SoundEffectID.stageUp) },
                     askForRating(&state)
                 )
 
@@ -2262,17 +2260,12 @@ public struct OnboardingFeature {
     /// Asks for Apple's rating dialog a second after the commit page's hold completes -
     /// `AppStore.requestReview(in:)`, the only prompt App Store Guideline 5.6.1 allows.
     ///
-    /// **After a peak the reader has just made happen.** The hold's tricks climb to a finale, and
-    /// the dialog lands on that. It had a page of its own through 3.1.3, asked a second after the
-    /// page arrived, so the dialog covered a page on which nothing had happened yet.
-    ///
     /// **Asked by the hold completing, never from a control**, and never waited for: the system
     /// may show nothing - at most three times a year, never if the reader turned the requests
     /// off, never in TestFlight - so the page works the same either way, and its Let's go is
     /// enabled from the moment the hold completes.
     ///
-    /// **A second**, `reviewPromptDelay`, lets the finale's loop play out before the dialog covers
-    /// the tank.
+    /// `reviewPromptDelay` gives the completion animation time to play before the dialog appears.
     ///
     /// **Once per run** (`State.reviewPromptRequested`), and **cancelled by leaving first**
     /// (`CancelID.reviewPrompt`): a reader who taps Let's go inside the second, on their way to

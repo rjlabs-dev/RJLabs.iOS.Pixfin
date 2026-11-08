@@ -1,4 +1,5 @@
 import AppDependencies
+import AudioServices
 import ComposableArchitecture
 import CreatureCarousel
 import CreatureSimulation
@@ -52,18 +53,13 @@ struct OnboardingScreenContent: View {
     let forcedPlanScrollAnchor: UnitPoint?
 
     /// The commit page's hold: how far the ring round its button has filled, and which way it is
-    /// going. Held here, beside the tricks it sets off, because the button in the pinned bar moves
-    /// it and the tank on the page plays what it reaches. The reducer learns only that the button
-    /// went down, came up, and that the hold is complete.
+    /// going. The button moves it, and the companion's bubbles follow the hold.
     ///
     /// Opened still at `forcedFillFraction` in snapshots, as the plan page pins its day, and
     /// not begun otherwise.
     @State private var commitWater: OnboardingCommitWater
 
-    /// The trick the commit page's companion is playing, handed to its tank as the hold reaches
-    /// each one, and the finale as it completes (`OnboardingCommitWater`'s tricks). Its id counts
-    /// up, so a trick played again after a hold let go plays again. `nil` before the first.
-    @State private var commitCue: CreatureShowcaseView.Cue?
+    @State private var commitBubbleSound = SustainedSoundEffectPlayer(SoundEffectID.bubbleStream)
 
     /// Moves VoiceOver focus to the arriving page's title, so a move announces the new
     /// page instead of leaving focus behind on the old one.
@@ -89,6 +85,11 @@ struct OnboardingScreenContent: View {
     /// back from the notification settings the reminders page sent them to is led on, as is a
     /// reader back from Settings with location turned on for the weather page.
     @Environment(\.scenePhase) private var scenePhase
+
+    private var isCommitHolding: Bool {
+        store.step == .commit && !store.commitHold.isFull
+            && scenePhase == .active && commitWater.motion == .rising
+    }
 
     /// How long a move between pages takes: the push, or the cross-fade under Reduce Motion.
     /// What the companion page waits out before its words type in (`OnboardingTypewriter.leadIn`).
@@ -163,8 +164,7 @@ struct OnboardingScreenContent: View {
                     OnboardingStepControls(
                         store: store,
                         reduceMotion: reduceMotion,
-                        commitWater: $commitWater,
-                        commitCue: $commitCue
+                        commitWater: $commitWater
                     )
                 }
             )
@@ -200,6 +200,10 @@ struct OnboardingScreenContent: View {
             store.send(.stepAppeared(from: oldStep, to: newStep))
         }
         .task(id: store.step) { await focusNameField() }
+        .onChange(of: isCommitHolding, initial: true) { _, isHolding in
+            if isHolding { commitBubbleSound.start() } else { commitBubbleSound.stop() }
+        }
+        .onDisappear { commitBubbleSound.stop() }
         .onChange(of: scenePhase) { _, newPhase in
             // Returning from the Health app (e.g. the reader turned Steps on there)
             // re-reads permission status so the page reflects it, and returning from the
@@ -513,12 +517,12 @@ struct OnboardingScreenContent: View {
         case .commit:
             // The companion and its name as the tour kept them, grown up in the tank the
             // paywall's free week opens on, at that page's size: a third of the whole screen at
-            // most, as the carousel's tanks are. Its tricks are this shell's, set off by the hold
-            // button in the pinned bar, and the reducer says when the hold is complete.
+            // most, as the carousel's tanks are. The bubbles follow the hold button, and the
+            // reducer says when the hold is complete.
             OnboardingCommitScreen(
                 companion: store.keptCompanion,
                 name: store.keptCompanionName,
-                cue: commitCue,
+                emitsBubbles: isCommitHolding,
                 isFull: store.commitHold.isFull,
                 reduceMotion: reduceMotion,
                 screenHeight: fullScreenHeight,
@@ -1019,8 +1023,6 @@ struct OnboardingStepControls: View {
     let reduceMotion: Bool
     /// The commit page's hold, which its hold button moves (`OnboardingScreenContent`).
     @Binding var commitWater: OnboardingCommitWater
-    /// The trick the commit page's companion is playing, which its hold button sets off.
-    @Binding var commitCue: CreatureShowcaseView.Cue?
 
     /// What Get started, every Continue and the meet page's Let's go play, together: iOS's success
     /// pattern with a heavy impact under it, the pair a tank plays as it completes
@@ -1037,13 +1039,11 @@ struct OnboardingStepControls: View {
     init(
         store: StoreOf<OnboardingFeature>,
         reduceMotion: Bool,
-        commitWater: Binding<OnboardingCommitWater>,
-        commitCue: Binding<CreatureShowcaseView.Cue?>
+        commitWater: Binding<OnboardingCommitWater>
     ) {
         self.store = store
         self.reduceMotion = reduceMotion
         self._commitWater = commitWater
-        self._commitCue = commitCue
     }
 
     var body: some View {
@@ -1252,9 +1252,7 @@ struct OnboardingStepControls: View {
             planControls
         case .commit:
             // The hold button until the hold is complete, and Let's go in its place once it is,
-            // which finishes the tour. The hold reports its press and its release, sets off a
-            // trick at every fifth of its ring, and reports itself complete as the ring fills,
-            // where the companion plays the finale.
+            // which finishes the tour. The hold reports its press, release, and completion.
             OnboardingCommitControls(
                 isFull: store.commitHold.isFull,
                 name: store.keptCompanionName,
@@ -1263,20 +1261,10 @@ struct OnboardingStepControls: View {
                 species: store.companion,
                 onPressBegan: { store.send(.commitHoldBegan) },
                 onPressEnded: { store.send(.commitHoldEnded) },
-                onTrick: { playCommitTrick(OnboardingCommitWater.tricks[$0]) },
-                onFilled: {
-                    playCommitTrick(OnboardingCommitWater.finale)
-                    store.send(.commitFilled)
-                },
+                onFilled: { store.send(.commitFilled) },
                 onLetsGo: { store.send(.nextTapped) }
             )
         }
-    }
-
-    /// Hands the commit page's companion `reaction` to play, under a fresh id so a trick played
-    /// again after a hold let go plays again.
-    private func playCommitTrick(_ reaction: Reaction) {
-        commitCue = CreatureShowcaseView.Cue(id: (commitCue?.id ?? 0) + 1, reaction: reaction)
     }
 
     /// The weather page's controls: Continue, which presents the system location prompt or, with

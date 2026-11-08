@@ -401,8 +401,7 @@ struct OnboardingCreatureCanvas: View {
     let creatures: [CreatureShowcaseView.Creature]
     var room: EdgeInsets = OnboardingPitchArt.Metrics.motionRoom
     let reduceMotion: Bool
-    /// A reaction handed to the creatures rather than tapped for: the commit page's tricks.
-    var cue: CreatureShowcaseView.Cue?
+    var emitsBubbles = false
     let onGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
 
     var body: some View {
@@ -412,7 +411,7 @@ struct OnboardingCreatureCanvas: View {
                     creatures: creatures,
                     contentInsets: room,
                     reduceMotion: reduceMotion,
-                    cue: cue,
+                    emitsBubbles: emitsBubbles,
                     onGesture: onGesture
                 )
                 .padding(EdgeInsets(top: -room.top, leading: -room.leading, bottom: -room.bottom, trailing: -room.trailing))

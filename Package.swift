@@ -98,8 +98,8 @@ let package = Package(
         // Per-journey ambient loops + creature one-shot sound effects, isolated
         // in their own target so the watch / widget / complication (which link
         // AppDependencies but never play audio) don't bundle the ~8MB of `.m4a`.
-        // Leaf — only `Tank` consumes the services; depends on swift-dependencies
-        // alone, resolves its audio via `Bundle.module`.
+        // Tank uses the ambient and reaction sounds. Onboarding plays the sustained bubble sound.
+        // The target depends only on swift-dependencies and resolves audio via `Bundle.module`.
         .target(
             name: "AudioServices",
             dependencies: [
@@ -151,6 +151,7 @@ let package = Package(
                 "Models",
                 "SharedUI",
                 "AppDependencies",
+                "AudioServices",
                 "Analytics",
                 "TankBackground",
                 // The placement page draws the shipped widget view through
@@ -711,6 +712,7 @@ let package = Package(
             name: "OnboardingTests",
             dependencies: [
                 "Onboarding",
+                "AudioServices",
                 // The reducer's creature-touch action carries the showcase's gesture.
                 "CreatureSimulation",
                 // The home-screen page's watch is sized against the mock-up's glance.

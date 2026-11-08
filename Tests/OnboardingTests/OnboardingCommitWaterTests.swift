@@ -1,4 +1,3 @@
-import CreatureSimulation
 import Foundation
 import SwiftUI
 import Testing
@@ -8,8 +7,8 @@ import Testing
 /// The commit page's hold (`OnboardingCommitWater`, named for the water it used to fill): held,
 /// it completes in seven seconds; let go, it runs back twice as fast, from wherever it got to; held
 /// again, it rises from wherever that is. The hold button's default action completes it in about
-/// half a second from anywhere. And the companion does a trick at every fifth of it while it is
-/// held, each with its own haptic, before the finale the complete hold plays.
+/// half a second from anywhere. During a physical hold the reader feels a full-strength haptic
+/// at each fifth of the ring.
 ///
 /// Levels are compared within a hair, since they are worked out from times.
 struct OnboardingCommitWaterTests {
@@ -120,69 +119,6 @@ struct OnboardingCommitWaterTests {
         #expect(hold.level(at: Self.at(-3)) == 0.0)
     }
 
-    // MARK: The tricks
-
-    @Test("five tricks, all different, none of them the finale, which is the loop-the-loop")
-    func fiveTricksBeforeTheFinale() {
-        let tricks = OnboardingCommitWater.tricks
-        #expect(tricks.count == 5)
-        #expect(Set(tricks).count == tricks.count)
-        #expect(!tricks.contains(OnboardingCommitWater.finale))
-        #expect(OnboardingCommitWater.finale == .loop)
-    }
-
-    @Test("a trick is reached at every fifth of the hold, and the end of it is left to the finale")
-    func tricksFallAtEveryFifth() {
-        #expect(OnboardingCommitWater.trick(forLevel: 0) == 0)
-        #expect(OnboardingCommitWater.trick(forLevel: 0.19) == 0)
-        #expect(OnboardingCommitWater.trick(forLevel: 0.21) == 1)
-        #expect(OnboardingCommitWater.trick(forLevel: 0.5) == 2)
-        #expect(OnboardingCommitWater.trick(forLevel: 0.81) == 4)
-        #expect(OnboardingCommitWater.trick(forLevel: 1) == 4)
-        // Past either end the level reads as that end.
-        #expect(OnboardingCommitWater.trick(forLevel: -0.3) == 0)
-        #expect(OnboardingCommitWater.trick(forLevel: 1.4) == 4)
-    }
-
-    /// Drawn frame by frame at 120 a second, as a ProMotion screen draws the hold button, a hold
-    /// held to the end passes each fifth once and in order. The first trick plays as the finger
-    /// lands, which is the button's press rather than a fifth passed.
-    @Test("a hold held to the end plays the tricks after the first once each, in order")
-    func aHoldPlaysEachTrickInOrder() {
-        var hold = OnboardingCommitWater.empty
-        hold.rise(at: Self.start)
-        var played: [Int] = []
-        var last = OnboardingCommitWater.trick(forLevel: hold.level(at: Self.start))
-        for frame in 1...1_200 {
-            let trick = OnboardingCommitWater.trick(forLevel: hold.level(at: Self.at(Double(frame) / 120)))
-            if let index = OnboardingCommitWater.trickToPlay(from: last, to: trick, motion: hold.motion) {
-                played.append(index)
-            }
-            last = trick
-        }
-        #expect(played == [1, 2, 3, 4])
-    }
-
-    @Test("only a hold plays a trick: not one running back, not the default action's rise, not a still hold")
-    func onlyAHoldPlaysATrick() {
-        #expect(OnboardingCommitWater.trickToPlay(from: 1, to: 2, motion: .rising) == 2)
-        #expect(OnboardingCommitWater.trickToPlay(from: 2, to: 1, motion: .draining) == nil)
-        #expect(OnboardingCommitWater.trickToPlay(from: 1, to: 2, motion: .risingQuickly) == nil)
-        #expect(OnboardingCommitWater.trickToPlay(from: 1, to: 2, motion: .still) == nil)
-        // The same trick again is no fifth passed, and there is no trick past the last.
-        #expect(OnboardingCommitWater.trickToPlay(from: 2, to: 2, motion: .rising) == nil)
-        #expect(OnboardingCommitWater.trickToPlay(from: 4, to: 5, motion: .rising) == nil)
-    }
-
-    @Test("every trick has played out before the next is due, and the rating waits for the finale")
-    func eachTrickHasTimeToPlay() {
-        let interval = Duration.milliseconds(Int(OnboardingCommitWater.fillSeconds / Double(OnboardingCommitWater.tricks.count) * 1_000))
-        for trick in OnboardingCommitWater.tricks {
-            #expect(trick.duration < interval, "\(trick)")
-        }
-        #expect(OnboardingFeature.reviewPromptDelay >= OnboardingCommitWater.finale.duration)
-    }
-
     // MARK: The ticks
 
     @Test("the marks fall at every hundredth of the hold, and the end is none of them")
@@ -199,26 +135,25 @@ struct OnboardingCommitWaterTests {
     }
 
     /// Drawn frame by frame at 120 a second, a hold held to the end plays a haptic at every mark
-    /// but the end, once and in order: the trick's own hit at the four fifths after the first,
-    /// whose hit is the press's, and a tick at every other mark.
-    @Test("a hold held to the end plays one haptic at every mark but the end: a trick's hit at the fifths, a tick at the rest")
+    /// but the end, once and in order, with a milestone hit at each fifth of the ring.
+    @Test("a hold plays one haptic per mark with a milestone hit at each fifth")
     func aHoldPlaysAHapticAtEveryMark() {
         var hold = OnboardingCommitWater.empty
         hold.rise(at: Self.start)
         var marks: [Int] = []
-        var trickMarks: [Int] = []
+        var milestoneMarks: [Int] = []
         var last = OnboardingCommitWater.tick(forLevel: hold.level(at: Self.start))
         for frame in 1...1_200 {
             let level = hold.level(at: Self.at(Double(frame) / 120))
             let tick = OnboardingCommitWater.tick(forLevel: level)
             if let feedback = OnboardingCommitWater.holdFeedback(from: last, to: tick, motion: hold.motion, level: level) {
                 marks.append(tick)
-                if feedback == OnboardingCommitWater.trickFeedback(tick / 20) { trickMarks.append(tick) }
+                if feedback == OnboardingCommitWater.milestoneFeedback { milestoneMarks.append(tick) }
             }
             last = tick
         }
         #expect(marks == Array(1...99))
-        #expect(trickMarks == [20, 40, 60, 80])
+        #expect(milestoneMarks == [20, 40, 60, 80])
     }
 
     @Test("only a hold ticks: not one running back, not the default action's rise, not a still hold")
@@ -247,10 +182,8 @@ struct OnboardingCommitWaterTests {
         #expect(halfway < 1)
     }
 
-    @Test("the haptic under every trick is a full-strength heavy impact")
-    func trickHapticsClimb() {
-        for index in OnboardingCommitWater.tricks.indices {
-            #expect(OnboardingCommitWater.trickFeedback(index) == .impact(weight: .heavy, intensity: 1), "\(index)")
-        }
+    @Test("the milestone haptic is a full-strength heavy impact")
+    func milestoneHapticIsFullStrength() {
+        #expect(OnboardingCommitWater.milestoneFeedback == .impact(weight: .heavy, intensity: 1))
     }
 }
