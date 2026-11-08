@@ -68,8 +68,9 @@ struct WeatherSkyView: View {
     }
 
     private func sky(_ forecast: TankForecast) -> some View {
-        TimelineView(.animation(minimumInterval: StormFlashView.tickInterval,
-                                paused: reduceMotion || !isActive || !particlesEnabled)) { context in
+        let snowCrystal = forecast.condition == .snow ? WeatherSnowflake.crystalImage : nil
+        return TimelineView(.animation(minimumInterval: StormFlashView.tickInterval,
+                                       paused: reduceMotion || !isActive || !particlesEnabled)) { context in
             let moving = !reduceMotion && isActive && particlesEnabled
             let time = moving ? WeatherClock.elapsed(at: context.date) : 0
             let daylight = forecast.daylight(at: forecast.previewDate ?? context.date)
@@ -106,7 +107,7 @@ struct WeatherSkyView: View {
                             context.fill(Path(ellipseIn: orb), with: .color(color("Sun")))
                         }
                     }
-                    if night {
+                    if night, forecast.condition != .snow {
                         for index in 0..<18 {
                             let x = CGFloat((index * 71 + 14) % 307) / 307 * size.width
                             let y = CGFloat((index * 43 + 9) % 101) / 101 * size.height
@@ -125,20 +126,18 @@ struct WeatherSkyView: View {
                             context.fill(cloud, with: .color(color("Cloud").opacity(night ? 0.22 : 0.68)))
                         }
                     }
-                    if WeatherPrecipitation.falls(forecast.condition) {
-                        let snow = forecast.condition == .snow
+                    if let snowCrystal {
+                        WeatherSnowflake.draw(in: context, size: size, time: time, crystal: snowCrystal,
+                                              bandHeight: size.height)
+                    } else if WeatherPrecipitation.falls(forecast.condition) {
                         for index in 0..<WeatherPrecipitation.count {
                             let x = WeatherPrecipitation.x(index, width: size.width)
-                            let travel = WeatherPrecipitation.travel(index, time: time, snow: snow, skyHeight: size.height)
-                            let point = CGPoint(x: x + WeatherPrecipitation.sway(index, time: time, snow: snow), y: CGFloat(travel) - 10)
-                            if snow {
-                                context.fill(Path(ellipseIn: CGRect(x: point.x, y: point.y, width: 3, height: 3)), with: .color(.white.opacity(0.85)))
-                            } else {
-                                var drop = Path()
-                                drop.move(to: point)
-                                drop.addLine(to: CGPoint(x: point.x - 3, y: point.y + 11))
-                                context.stroke(drop, with: .color(.white.opacity(0.5)), lineWidth: 1)
-                            }
+                            let travel = WeatherPrecipitation.travel(index, time: time, skyHeight: size.height)
+                            let point = CGPoint(x: x, y: CGFloat(travel) - 10)
+                            var drop = Path()
+                            drop.move(to: point)
+                            drop.addLine(to: CGPoint(x: point.x - 3, y: point.y + 11))
+                            context.stroke(drop, with: .color(.white.opacity(0.5)), lineWidth: 1)
                         }
                     }
                     if forecast.condition == .fog {
@@ -163,12 +162,10 @@ struct WeatherSkyView: View {
     }
 }
 
-/// The one schedule the sky's drops and their continuation in the water share,
-/// so a drop leaving the sky is the drop that enters the water below it.
+/// Falling conditions and the rain schedule shared by the sky and water.
 enum WeatherPrecipitation {
     static let count = 42
     static let rainSpeed: Double = 105
-    static let snowSpeed: Double = 14
 
     static func falls(_ condition: SkyCondition) -> Bool {
         [.rain, .thunderstorm, .snow].contains(condition)
@@ -178,25 +175,87 @@ enum WeatherPrecipitation {
         CGFloat((index * 79 + 11) % 397) / 397 * width
     }
 
-    static func sway(_ index: Int, time: Double, snow: Bool) -> CGFloat {
-        snow ? CGFloat(sin(time / 3 + Double(index))) * 5 : 0
-    }
-
     /// The drop's head in sky coordinates, before its 10pt lead-in.
-    static func travel(_ index: Int, time: Double, snow: Bool, skyHeight: CGFloat) -> Double {
-        (Double(index * 37) + time * (snow ? snowSpeed : rainSpeed))
+    static func travel(_ index: Int, time: Double, skyHeight: CGFloat) -> Double {
+        (Double(index * 37) + time * rainSpeed)
             .truncatingRemainder(dividingBy: Double(skyHeight + 20))
     }
 
     /// Seconds since the drop crossed the surface line, on the sky's own cycle.
-    static func ageInWater(_ index: Int, time: Double, snow: Bool,
-                           bandHeight: CGFloat = WeatherSkyBand.height) -> Double {
+    static func ageInWater(_ index: Int, time: Double, bandHeight: CGFloat) -> Double {
         let cycle = Double(bandHeight + 20)
         // The surface sits midway down the waterline at the foot of the band.
         let entry = Double(bandHeight - WeatherWaterline.height / 2) + 10
-        let past = travel(index, time: time, snow: snow, skyHeight: bandHeight) - entry
+        let past = travel(index, time: time, skyHeight: bandHeight) - entry
         let wrapped = (past.truncatingRemainder(dividingBy: cycle) + cycle).truncatingRemainder(dividingBy: cycle)
-        return wrapped / (snow ? snowSpeed : rainSpeed)
+        return wrapped / rainSpeed
+    }
+}
+
+/// Seeded once so snow stays scattered, including when Reduce Motion freezes it.
+private struct WeatherSnowflake {
+    @MainActor static let crystalImage = Image(uiImage: ParticleEmitterFactory.snowCrystalImage)
+    private static let flakes = (1...60).map { WeatherSnowflake(index: $0) }
+        .sorted { $0.diameter < $1.diameter }
+    private static let minimumCrystalDiameter: CGFloat = 9
+    private static let waterLife = 2.5
+
+    private let xFraction: CGFloat
+    private let fallPhase: Double
+    private let flutterPhase: Double
+    private let diameter: CGFloat
+    private let speed: Double
+    private let opacity: Double
+
+    private init(index: Int) {
+        func sample(_ offset: Int) -> Double { StormFlashView.hash(UInt64(index * 6 + offset)) }
+        xFraction = CGFloat(sample(0))
+        fallPhase = sample(1)
+        flutterPhase = sample(2) * 2 * .pi
+        let size = CGFloat(sample(3))
+        diameter = index.isMultiple(of: 8) ? Self.minimumCrystalDiameter + 3 * size : 1.8 + 3.2 * size
+        speed = 10 + Double(diameter) * 1.5 + 10 * sample(4)
+        opacity = 0.45 + 0.47 * sample(5)
+    }
+
+    /// Negative in the air, zero at the surface and positive as the flake dissolves.
+    private func ageFromSurface(at time: Double, surface: CGFloat) -> Double {
+        let fallDuration = (Double(surface) + 12) / speed
+        let cycle = fallDuration + Self.waterLife
+        let age = (time + fallPhase * cycle).truncatingRemainder(dividingBy: cycle)
+        return (age < 0 ? age + cycle : age) - fallDuration
+    }
+
+    /// Both canvases draw the same positions. The sky's mask lets each flake
+    /// cross the moving waterline before slowing down and fading in the water.
+    static func draw(in context: GraphicsContext, size: CGSize, time: Double, crystal: Image,
+                     bandHeight: CGFloat, verticalOffset: CGFloat = 0) {
+        let surface = bandHeight - WeatherWaterline.height / 2
+        let wind = CGFloat(12 * sin(time * 0.3))
+        let resolvedCrystal = context.resolve(crystal)
+        let sideMargin: CGFloat = 16
+        for flake in flakes {
+            let age = flake.ageFromSurface(at: time, surface: surface)
+            let travel = age < 0 ? age : (1 - exp(-2 * age)) / 2
+            let y = surface + CGFloat(travel * flake.speed) - verticalOffset
+            let radius = flake.diameter / 2
+            guard y > -radius, y < size.height + radius else { continue }
+
+            let flutter = CGFloat(sin(time * (0.5 + flake.fallPhase * 0.9) + flake.flutterPhase))
+                * (5 + flake.diameter)
+            let x = flake.xFraction * (size.width + 2 * sideMargin) - sideMargin + wind + flutter
+            let alpha = flake.opacity * (1 - max(0, age) / waterLife)
+            let bounds = CGRect(x: -radius, y: -radius, width: flake.diameter, height: flake.diameter)
+            if flake.diameter >= minimumCrystalDiameter {
+                var rotated = context
+                rotated.opacity = alpha
+                rotated.translateBy(x: x, y: y)
+                rotated.rotate(by: .radians(flake.flutterPhase + time * 0.24))
+                rotated.draw(resolvedCrystal, in: bounds)
+            } else {
+                context.fill(Path(ellipseIn: bounds.offsetBy(dx: x, dy: y)), with: .color(.white.opacity(alpha)))
+            }
+        }
     }
 }
 
@@ -286,8 +345,7 @@ struct WeatherWaterLightning: View {
     }
 }
 
-/// Rain and snow carried on below the surface: each drop rings a small ripple
-/// where it lands and brakes to a stop a short way down, fading as it goes.
+/// Precipitation continues below the surface. Rain makes ripples and snow dissolves.
 /// Drawn in water coordinates, its origin at the band's water top.
 struct WeatherWaterPrecipitation: View {
     let condition: SkyCondition
@@ -298,31 +356,23 @@ struct WeatherWaterPrecipitation: View {
     private static let rainLife = 0.9
     private static let rainDepth: CGFloat = 70
     private static let rippleLife = 0.5
-    private static let snowLife = 5.0
-    private static let snowDepth: CGFloat = 46
     @Environment(\.weatherSkyMetrics) private var metrics
 
     var body: some View {
         let moving = !reduceMotion && isActive && particlesEnabled
+        let snowCrystal = condition == .snow ? WeatherSnowflake.crystalImage : nil
         TimelineView(.animation(minimumInterval: StormFlashView.tickInterval, paused: !moving)) { context in
             let time = moving ? WeatherClock.elapsed(at: context.date) : 0
             Canvas { context, size in
-                let snow = condition == .snow
+                if let snowCrystal {
+                    WeatherSnowflake.draw(in: context, size: size, time: time, crystal: snowCrystal,
+                                          bandHeight: metrics.bandHeight, verticalOffset: metrics.waterTop)
+                    return
+                }
                 let surface = WeatherSkyBand.height - WeatherSkyBand.waterTop - WeatherWaterline.height / 2
                 for index in 0..<WeatherPrecipitation.count {
-                    let age = WeatherPrecipitation.ageInWater(index, time: time, snow: snow,
-                                                              bandHeight: metrics.bandHeight)
+                    let age = WeatherPrecipitation.ageInWater(index, time: time, bandHeight: metrics.bandHeight)
                     let x = WeatherPrecipitation.x(index, width: size.width)
-                        + WeatherPrecipitation.sway(index, time: time, snow: snow)
-                    if snow {
-                        guard age < Self.snowLife else { continue }
-                        let progress = age / Self.snowLife
-                        let y = surface + Self.snowDepth * CGFloat(1 - exp(-3 * progress)) / CGFloat(1 - exp(-3.0))
-                        let opacity = 0.75 * (1 - progress)
-                        context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 3, height: 3)),
-                                     with: .color(.white.opacity(opacity)))
-                        continue
-                    }
                     // The streak's foot, where the sky drew the drop's lower end.
                     let entryX = x - 3
                     if age < Self.rippleLife {

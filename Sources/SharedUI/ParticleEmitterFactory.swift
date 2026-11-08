@@ -2290,18 +2290,18 @@ public enum ParticleEmitterFactory {
         return texture
     }()
 
-    // MARK: Maple
+    // MARK: Snow crystal
 
     /// A white 6-fold dendrite: six arms, each carrying three pairs of side
-    /// branches that shorten toward the tip.
+    /// branches that shorten toward the tip. Shared with the weather canvas.
     ///
     /// **Stroked, not filled** — a dendrite is linear, and a filled hexagram
     /// reads as a star rather than as ice. That makes `crystalLineWidth` the
     /// number to watch: the crystal renders at roughly 14 pt, so the strokes
     /// are close to a point wide and thinning them loses the branches entirely.
-    private static let snowCrystalTexture: SKTexture = {
+    package static let snowCrystalImage: UIImage = {
         let size = ShapeMetrics.textureSize
-        let image = ProceduralImage.draw(size: size) { _ in
+        return ProceduralImage.draw(size: size) { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let arm = ShapeMetrics.crystalArmLength
             let path = UIBezierPath()
@@ -2339,7 +2339,10 @@ public enum ParticleEmitterFactory {
             UIColor.white.setStroke()
             path.stroke()
         }
-        let texture = SKTexture(image: image)
+    }()
+
+    private static let snowCrystalTexture: SKTexture = {
+        let texture = SKTexture(image: snowCrystalImage)
         texture.filteringMode = .linear
         return texture
     }()
