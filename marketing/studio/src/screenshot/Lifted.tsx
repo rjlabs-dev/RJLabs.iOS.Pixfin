@@ -25,16 +25,9 @@ const LIFT_SHADOW = "0 26px 64px rgba(0, 0, 0, 0.42), 0 6px 18px rgba(0, 0, 0, 0
  */
 const LIFT_DROP_SHADOW = "drop-shadow(0 26px 32px rgba(0, 0, 0, 0.42)) drop-shadow(0 6px 9px rgba(0, 0, 0, 0.28))";
 
-/**
- * A zoom-out: a region of a capture - the frame's own, or a second screen's - cut on the
- * element's own corners, or by the artwork the app drew it with, and drawn at its own pixel size
- * or under it (so it stays sharp) over its spot on the phone's screen, with a soft shadow. It is
- * larger than its spot, so it grows past it: from its centre both ways, or from the edge it is
- * pinned by. A piece pinned by its bottom under a ceiling grows up at most to it, drawn smaller
- * where its words make it taller than the room.
- */
-export const Cutout: React.FC<{ cutout: StagedCutout; map: CaptureToCanvas }> = ({ cutout, map }) => {
-  const { image, imageSize, rect, cornerRadius, rotate, spot, pin, across, offset, mask, ceiling } = cutout;
+/** Where a lifted piece lands, including any space it needs for wrapped copy. */
+export function cutoutPlacement(cutout: StagedCutout, map: CaptureToCanvas) {
+  const { rect, spot, pin, across, offset, ceiling } = cutout;
   // The spot as the phone draws it, on the canvas.
   const spotLeft = map.left + (spot.x + offset[0]) * map.scale;
   const spotTop = map.top + (spot.y + offset[1]) * map.scale;
@@ -57,7 +50,17 @@ export const Cutout: React.FC<{ cutout: StagedCutout; map: CaptureToCanvas }> = 
   }[pin];
   // A whole-pixel corner, so a piece drawn pixel for pixel lands on the canvas's own grid.
   const left = Math.round(centerX - width / 2);
-  const roundedTop = Math.round(top);
+  return { left, top: Math.round(top), width, height, scale };
+}
+
+/**
+ * A zoom-out: a region of a capture - the frame's own, or a second screen's - cut on the
+ * element's own corners, or by the artwork the app drew it with, and drawn over its spot
+ * on the phone's screen with a soft shadow.
+ */
+export const Cutout: React.FC<{ cutout: StagedCutout; map: CaptureToCanvas }> = ({ cutout, map }) => {
+  const { image, imageSize, rect, cornerRadius, rotate, mask } = cutout;
+  const { left, top, width, height, scale } = cutoutPlacement(cutout, map);
   const capture = (
     <Img
       src={staticFile(image)}
@@ -74,7 +77,7 @@ export const Cutout: React.FC<{ cutout: StagedCutout; map: CaptureToCanvas }> = 
   const box: React.CSSProperties = {
     position: "absolute",
     left,
-    top: roundedTop,
+    top,
     width,
     height,
     transform: rotate === 0 ? undefined : `rotate(${rotate}deg)`,

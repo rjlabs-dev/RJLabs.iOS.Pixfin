@@ -4,7 +4,7 @@ import { capturePlacement, DeviceFrame, frameHeight } from "../devices/DeviceFra
 import type { DeviceFrameKind, ScreenshotProps, StagedWalkProgress } from "../types";
 import { FONT_STACK } from "../typography";
 import { Headline, type HeadlineStyle } from "./Headline";
-import { Breakout, type CaptureToCanvas, Cutout } from "./Lifted";
+import { Breakout, type CaptureToCanvas, Cutout, cutoutPlacement } from "./Lifted";
 
 /**
  * Where the headline and the device sit, as shares of the canvas. The iPhone is whole on the
@@ -59,14 +59,24 @@ const WALK_PROGRESS_LAYOUT = {
 // Today's count in the 01_Walk capture's fixed HealthKit demo history.
 const WALK_DEMO_STEPS_TODAY = 6968;
 
-const WalkProgress: React.FC<{ progress: StagedWalkProgress; device: DeviceFrameKind; locale: string }> = ({
+const WalkProgress: React.FC<{
+  progress: StagedWalkProgress;
+  device: DeviceFrameKind;
+  locale: string;
+  stepsPanelTop?: number;
+}> = ({
   progress,
   device,
   locale,
+  stepsPanelTop,
 }) => {
   const canvas = useVideoConfig();
   const layout = WALK_PROGRESS_LAYOUT[device];
-  const height = canvas.height * layout.height;
+  const top = canvas.height * layout.top;
+  // The Duo card sits immediately above the live steps panel, which can grow in translation.
+  const bottom = stepsPanelTop === undefined ? canvas.height : stepsPanelTop - canvas.height * 0.004;
+  const height = Math.min(canvas.height * layout.height, bottom - top);
+  if (height <= 0) return null;
   const width = canvas.width * layout.width;
   const { labels } = progress;
   const stage = (sprite: string, label: string) => (
@@ -80,7 +90,7 @@ const WalkProgress: React.FC<{ progress: StagedWalkProgress; device: DeviceFrame
     <div
       style={{
         position: "absolute",
-        top: canvas.height * layout.top,
+        top,
         left: (canvas.width - width) / 2,
         width,
         height,
@@ -137,6 +147,9 @@ export const Screenshot: React.FC<ScreenshotProps> = ({
     fontSize: width * layout.fontSize,
     maxWidth: width * layout.textWidth,
   };
+  const stepsPanelTop = walkProgress && device === "duo" && cutouts[0]
+    ? cutoutPlacement(cutouts[0], map).top
+    : undefined;
 
   return (
     <AbsoluteFill lang={locale} style={{ fontFamily: FONT_STACK, background: "#000" }}>
@@ -173,7 +186,7 @@ export const Screenshot: React.FC<ScreenshotProps> = ({
         <DeviceFrame kind={device} capture={capture} captureSize={captureSize} width={deviceWidth} />
       </div>
       {creature && <Breakout creature={creature} canvasWidth={width} map={map} />}
-      {walkProgress && <WalkProgress progress={walkProgress} device={device} locale={locale} />}
+      {walkProgress && <WalkProgress progress={walkProgress} device={device} locale={locale} stepsPanelTop={stepsPanelTop} />}
       {cutouts.map((cutout, index) => (
         <Cutout key={index} cutout={cutout} map={map} />
       ))}

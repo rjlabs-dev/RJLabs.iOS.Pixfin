@@ -1,1 +1,1 @@
-Podómetro y un pez que crece
+Contador de pasos con acuario

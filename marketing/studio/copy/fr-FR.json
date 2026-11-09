@@ -1,6 +1,7 @@
 {
   "_comment": "Store copy for fr-FR, in the shape en-US.json describes. Vous, as the app speaks, the typographic apostrophe, and a no-break space before ? ! : and ;.",
   "screenshots": {
+    "_walkProgress": ["Jour 1", "Pas du jour", "Jour 4"],
     "01_Walk": "Votre poisson\n**grandit pas à pas**",
     "02_Plan": "Un peu plus loin\n**chaque semaine**",
     "03_Collect": "Élevez-les tous :\n**32 animaux réels**",
@@ -10,7 +11,8 @@
     "07_Facts": "De vrais animaux,\n**de vrais faits**"
   },
   "creative": {
-    "headline": "Un petit poisson.\n**Une raison de marcher.**",
-    "caption": "Vos pas\n**le font grandir.**"
+    "headline": "Votre poisson\n**grandit pas à pas**",
+    "caption": "Comptez vos pas.\n**Élevez votre poisson.**",
+    "showGrowth": true
   }
 }
