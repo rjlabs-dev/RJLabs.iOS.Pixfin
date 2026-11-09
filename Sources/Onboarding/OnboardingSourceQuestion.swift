@@ -18,8 +18,8 @@ import SwiftUI
 ///
 /// **The four platforms are named verbatim**, the different page's rule for Pixfin's own name:
 /// X, Facebook, Instagram and TikTok are the same words in every language the app speaks, so
-/// there is nothing for a translator to do with them. The other four rows are catalog strings,
-/// the AI row naming ChatGPT and Gemini as examples.
+/// there is nothing for a translator to do with them. The other rows are catalog strings,
+/// with Google as an example of web search and ChatGPT and Gemini as examples of AI.
 extension OnboardingProfile.Source: OnboardingQuestion {
 
     static let questionID = "source"
@@ -29,6 +29,7 @@ extension OnboardingProfile.Source: OnboardingQuestion {
     var symbol: String {
         switch self {
         case .appStore:  "magnifyingglass"
+        case .webSearch: "globe"
         case .x:         "at"
         case .facebook:  "person.3.fill"
         case .instagram: "camera.fill"
@@ -42,6 +43,7 @@ extension OnboardingProfile.Source: OnboardingQuestion {
     @MainActor var label: Text {
         switch self {
         case .appStore:  Text("Onboarding.Source.Option.AppStore", bundle: .module)
+        case .webSearch: Text("Onboarding.Source.Option.WebSearch", bundle: .module)
         case .x:         Text(verbatim: "X")
         case .facebook:  Text(verbatim: "Facebook")
         case .instagram: Text(verbatim: "Instagram")

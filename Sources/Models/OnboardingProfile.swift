@@ -185,6 +185,7 @@ extension OnboardingProfile {
     /// `acquisition_source` row hold, so a case may move but is never renamed.
     public enum Source: String, Codable, CaseIterable, Hashable, Sendable {
         case appStore = "app_store"
+        case webSearch = "web_search"
         case x
         case facebook
         case instagram

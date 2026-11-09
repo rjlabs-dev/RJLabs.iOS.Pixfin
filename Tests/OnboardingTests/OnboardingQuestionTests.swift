@@ -514,6 +514,7 @@ struct OnboardingQuestionTests {
         #expect(Source.answersLeaveTheDevice)
         #expect(Source.allCases.map(\.accessibilityID) == [
             "onboarding.source.option.app-store",
+            "onboarding.source.option.web-search",
             "onboarding.source.option.x",
             "onboarding.source.option.facebook",
             "onboarding.source.option.instagram",
@@ -523,7 +524,7 @@ struct OnboardingQuestionTests {
             "onboarding.source.option.other",
         ])
         #expect(Source.allCases.map(\.symbol) == [
-            "magnifyingglass", "at", "person.3.fill", "camera.fill", "music.note", "wand.and.sparkles",
+            "magnifyingglass", "globe", "at", "person.3.fill", "camera.fill", "music.note", "wand.and.sparkles",
             "person.2.fill", "ellipsis.circle.fill",
         ])
     }

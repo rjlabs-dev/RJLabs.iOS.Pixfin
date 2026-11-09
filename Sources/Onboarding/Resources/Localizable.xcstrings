@@ -19878,7 +19878,7 @@
       }
     },
     "Onboarding.Source.Option.AI" : {
-      "comment" : "Onboarding, the source page - one of the eight answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone. It must not use an adjective or participle that agrees with the reader's gender. This one: an AI assistant recommended Pixfin to the reader. ChatGPT and Gemini are product names and are never translated; use your language's usual word or abbreviation for AI.",
+      "comment" : "Onboarding, the source page - an answer to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone. It must not use an adjective or participle that agrees with the reader's gender. This one: an AI assistant recommended Pixfin to the reader. ChatGPT and Gemini are product names and are never translated; use your language's usual word or abbreviation for AI.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -19968,7 +19968,7 @@
       }
     },
     "Onboarding.Source.Option.AppStore" : {
-      "comment" : "Onboarding, the source page - one of the eight answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: the reader found Pixfin by searching the App Store. Use Apple's own name for the store, App Store, with the article and preposition your language uses with it, and keep a no-break space between App and Store, as the English does, so the name never splits across two lines.",
+      "comment" : "Onboarding, the source page - an answer to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: the reader found Pixfin by searching the App Store. Use Apple's own name for the store, App Store, with the article and preposition your language uses with it, and keep a no-break space between App and Store, as the English does, so the name never splits across two lines.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -20058,7 +20058,7 @@
       }
     },
     "Onboarding.Source.Option.Friend" : {
-      "comment" : "Onboarding, the source page - one of the eight answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: a friend or somebody in the reader's family told them about Pixfin. Whoever it was, their gender is unknown: use your language's generic form, or a word that has none.",
+      "comment" : "Onboarding, the source page - an answer to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: a friend or somebody in the reader's family told them about Pixfin. Whoever it was, their gender is unknown: use your language's generic form, or a word that has none.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -20148,7 +20148,7 @@
       }
     },
     "Onboarding.Source.Option.Other" : {
-      "comment" : "Onboarding, the source page - one of the eight answers to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: somewhere not on the list. Where your language answers a 'where' question with a word for elsewhere, use it; where a list like this usually ends on a word for 'other', that word.",
+      "comment" : "Onboarding, the source page - an answer to 'Where did you hear about Pixfin?' (Onboarding.Source.Title); the reader picks one. Four of the other rows are the platforms' own names - X (formerly Twitter), Facebook, Instagram and TikTok - which are never translated. A row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. It must not use an adjective or participle that agrees with the reader's gender. This one: somewhere not on the list. Where your language answers a 'where' question with a word for elsewhere, use it; where a list like this usually ends on a word for 'other', that word.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -20237,8 +20237,98 @@
         }
       }
     },
+    "Onboarding.Source.Option.WebSearch" : {
+      "comment" : "Onboarding, the source page. The reader found Pixfin through a web search, for example on Google, and may have visited the Pixfin website before opening the App Store. Keep the label short and keep Google as an example.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websuche (z. B. Google)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web search (e.g. Google)"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web search (e.g. Google)"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web search (e.g. Google)"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web search (e.g. Google)"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web search (e.g. Google)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Búsqueda web (p. ej., Google)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche web (ex. Google)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche web (ex. Google)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca sul web (es. Google)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウェブ検索（Google など）"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca na web (ex.: Google)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网页搜索（如 Google）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網路搜尋（如 Google）"
+          }
+        }
+      }
+    },
     "Onboarding.Source.Subtitle" : {
-      "comment" : "Onboarding, the source page - the line under 'Where did you hear about Pixfin?' (Onboarding.Source.Title), above eight rows of which the reader picks one. It says why the app asks: Pixfin is made by a small independent studio, and knowing where its readers come from shows it which channels work. Warm and plain, never pleading, and never making the reader feel they owe an answer. One short sentence, one line on a small iPhone.",
+      "comment" : "Onboarding, the source page - the line under 'Where did you hear about Pixfin?' (Onboarding.Source.Title), above the answer choices, of which the reader picks one. It says why the app asks: Pixfin is made by a small independent studio, and knowing where its readers come from shows it which channels work. Warm and plain, never pleading, and never making the reader feel they owe an answer. One short sentence, one line on a small iPhone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -20328,7 +20418,7 @@
       }
     },
     "Onboarding.Source.Title" : {
-      "comment" : "Onboarding, the source page - the tour's question straight after the page on how Pixfin works differently: where did the reader hear about Pixfin? They pick one of six sources: TikTok, Instagram, X (formerly Twitter), searching the App Store, a friend or family, or somewhere else. It is the one question in the tour whose answer is not handed back to the reader: it tells the small studio that makes Pixfin which of those brought them. A direct, friendly question to the reader in the register the tour uses. It must not use an adjective or participle that agrees with the reader's gender. Keep the app's name, Pixfin, as the English does, with the article your language gives an app's name where it needs one. It is a large title: keep it to two lines on a small iPhone. In Japanese and Chinese keep it to nine characters or fewer, so it stays on one line there rather than splitting a word across two; where the name does not fit beside the question, leave it to the context.",
+      "comment" : "Onboarding, the source page - the tour's question straight after the page on how Pixfin works differently: where did the reader hear about Pixfin? They pick one source. It is the one question in the tour whose answer is not handed back to the reader: it tells the small studio that makes Pixfin which of those brought them. A direct, friendly question to the reader in the register the tour uses. It must not use an adjective or participle that agrees with the reader's gender. Keep the app's name, Pixfin, as the English does, with the article your language gives an app's name where it needs one. It is a large title: keep it to two lines on a small iPhone. In Japanese and Chinese keep it to nine characters or fewer, so it stays on one line there rather than splitting a word across two; where the name does not fit beside the question, leave it to the context.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
