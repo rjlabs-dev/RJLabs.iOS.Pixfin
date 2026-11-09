@@ -305,6 +305,7 @@ function webShots({ locales, decks, frameQueries, captures }: WebShotsInput): { 
   const wanted = (frame: string) => frameQueries === null || frameQueries.some((query) => frameMatches(query, frame));
   const shots: StagedWebShot[] = [];
   const uncaptured = new Map<string, number>();
+  const missingWebPoses = new Map<string, number>();
   const standIns = new Map<string, number>();
   const tally = (counts: Map<string, number>, key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
   for (const locale of locales) {
@@ -319,8 +320,14 @@ function webShots({ locales, decks, frameQueries, captures }: WebShotsInput): { 
       }
       // A page names the frame, so a stand-in goes up under the frame's own name: say so.
       if (capture !== design.frame) tally(standIns, `${design.frame} draws the stand-in capture ${capture}`);
-      const source = path.join(deckDir, `${capture}.png`);
-      const image = `captures/${locale}/${deck.name}/${capture}.png`;
+      const webFile = `${capture}/web.png`;
+      const hasWebPose = existsSync(path.join(deckDir, webFile));
+      if (!hasWebPose && (capture === "01_Walk" || capture === "06_Glance")) {
+        tally(missingWebPoses, capture);
+      }
+      const file = hasWebPose ? webFile : `${capture}.png`;
+      const source = path.join(deckDir, file);
+      const image = `captures/${locale}/${deck.name}/${file}`;
       shots.push({
         locale,
         files: [{ public: image, source }],
@@ -336,6 +343,9 @@ function webShots({ locales, decks, frameQueries, captures }: WebShotsInput): { 
   const notes: string[] = [];
   if (standIns.size > 0) notes.push(`Stand-ins on the landing pages: ${counted(standIns)}`);
   if (uncaptured.size > 0) notes.push(`No ${deck.name} capture for the landing pages yet: ${counted(uncaptured)}`);
+  if (missingWebPoses.size > 0) {
+    notes.push(`Using the original captures for ${counted(missingWebPoses)}. Recapture the iPhone frames to center the fish on the web.`);
+  }
   return { shots, notes };
 }
 

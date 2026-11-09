@@ -523,18 +523,15 @@ platform :ios do
 
   desc "Render the landing pages' screenshots into the rjlabs.app repo through the studio, and commit them (push:true to publish)"
   lane :web_screenshots do |options|
-    # Second consumer of the same captures. `screenshots` renders them for App Store Connect;
-    # this renders them for the nine localized landing pages at rjlabs.app/apps/pixfin/, which
-    # live in a separate repo, through the studio's web render (`npm run web` in marketing/studio):
+    # Renders iPhone captures from `screenshots` for the nine localized landing pages at
+    # rjlabs.app/apps/pixfin/ through the studio's web render (`npm run web` in marketing/studio).
     #
-    #   in   fastlane/screenshots/<locale>/iPhone/NN_Name.png
+    #   in   fastlane/screenshots/<locale>/iPhone/NN_Name.png (or NN_Name/web.png for active tanks)
     #   out  <web repo>/public/apps/pixfin/img/<webLocale>/nn_name.webp
     #
-    # The same capture in the same gold bezel as the store deck, so the site and the listing show
-    # the same phone. What differs is everything a store slot needs and a web page does not: no
-    # headline (the page writes its own in real, translatable, selectable text beside the image),
-    # no water and no zoom-outs, transparency round the phone so the page's section colour shows
-    # through, and WebP at the size the pages draw it rather than PNG at a store size. The studio
+    # The active tank variants center the fish in the visible water. The phone uses the store
+    # deck's gold bezel. The web render draws it on transparency with no headline or zoom-outs
+    # and writes WebP at the size the pages draw it. The studio
     # reads which pages there are, and the locale each shows, from the web repo's own
     # tools/pixfin/storefronts.mjs, and checks the size it renders against the one the pages
     # declare (SHOT_W and SHOT_H in tools/pixfin/build-pages.mjs).

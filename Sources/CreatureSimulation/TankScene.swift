@@ -185,6 +185,7 @@ final class TankScene: SKScene {
     /// deterministic rather than a random swim phase. Cached once in `didMove` — the flag
     /// can't change mid-run.
     private var poseForScreenshot = false
+    private var centerScreenshotInWater = false
 
     /// Where the posed creature is drawn, reported to the wrapper view so it can lay an
     /// accessibility element over it: the App Store capture records the creature's frame,
@@ -221,6 +222,7 @@ final class TankScene: SKScene {
         // Cache the screenshot-pose flag once — a captured hero frame pins the creature to a
         // resting centered pose (see `applyCreature`) instead of a random swim phase.
         poseForScreenshot = UITestLaunchArgument.screenshotPose.isEnabled
+        centerScreenshotInWater = poseForScreenshot && UITestLaunchArgument.screenshotWebTank.isEnabled
         #endif
 
         // All three creature gestures are UIKit recognizers on the SKView
@@ -425,7 +427,10 @@ final class TankScene: SKScene {
                 : state.sceneMidY - (band.lowerBound + band.upperBound) / 2
         }
         #if DEBUG
-        reportPosedCreatureFrame()
+        // The web capture waits on this marker, so report it once both layout measurements exist.
+        if !centerScreenshotInWater || (state.sceneMidY > 0 && state.bandCenterY != nil) {
+            reportPosedCreatureFrame()
+        }
         #endif
         // After `applyCreature`, so the glow ring and the bubble burst frame this
         // frame's creature rather than last frame's.
@@ -583,7 +588,7 @@ final class TankScene: SKScene {
         // pose — centered, upright, resting scale — so a grabbed frame is deterministic instead
         // of a random point in the perpetual swim. Render-side only; no reducer surface.
         if poseForScreenshot {
-            creatureNode.position = .zero
+            creatureNode.position = CGPoint(x: 0, y: centerScreenshotInWater ? state.creatureVerticalOffset : 0)
             creatureNode.zRotation = 0
             // A stage transition's action owns scale while it plays.
             if owner.swimWritesScale {

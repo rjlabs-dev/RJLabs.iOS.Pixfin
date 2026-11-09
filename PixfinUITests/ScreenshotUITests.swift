@@ -22,6 +22,8 @@ import XCTest
 ///   screen in the same test, as a part of the frame rather than a frame of its own, filed as
 ///   `<frame>/<part>.png` with its regions beside it. In a folder, because every PNG directly
 ///   in a deck folder is a frame to the upload, the pruning and the studio.
+/// - **Web tank variants** (`captureWebTank`): the iPhone's active tank frames captured with the
+///   creature centered in the visible water. The web render uses the nested `<frame>/web.png`.
 /// - **The water behind it** (`captureWater`): the frame's background, the app's own water
 ///   drawn alone, filed as `fastlane/water/<deck>/<frame>.png`. Once per device in a run, not
 ///   once per language: water has no words.
@@ -112,6 +114,7 @@ final class ScreenshotUITests: PixfinUITestCase {
             "weather": AccessibilityID.Tank.weatherReadout,
         ])
 
+        captureWebTank("01_Walk", waitingFor: AccessibilityID.Tank.weatherReadout)
         captureWater(.walk)
     }
 
@@ -307,6 +310,8 @@ final class ScreenshotUITests: PixfinUITestCase {
             "stepsBar": AccessibilityID.Tank.stepsBar,
             "dailyWalk": AccessibilityID.Tank.dailyWalk,
         ])
+
+        captureWebTank("06_Glance")
 
         // The widget and the watch are another process and another device, so the app draws
         // them on a screen of their own, relaunched into it.
@@ -559,6 +564,32 @@ final class ScreenshotUITests: PixfinUITestCase {
             CaptureExtras.write(screen.pngRepresentation, to: CaptureExtras.languageFile("\(frame)+\(part).png"))
         }
         recordRegions(of: "\(frame)+\(part)", elements)
+    }
+
+    /// Relaunches the same tank with the web pose and files it beside the App Store capture.
+    private func captureWebTank(_ frame: String, waitingFor additionalID: String? = nil) {
+        let target = MainActor.assumeIsolated {
+            // Match the iPhone deck in the Snapfile. The website uses this device's bezel.
+            CaptureExtras.device == "iPhone 18 Pro Max" ? CaptureExtras.languageFile("\(frame)+web.png") : nil
+        }
+        guard let target else { return }
+
+        let originalArguments = app.launchArguments
+        defer { app.launchArguments = originalArguments }
+        app.launchArguments += UITestLaunchArgument.screenshotWebTank.launchArguments
+        app.launch()
+        XCTAssertTrue(element(AccessibilityID.Tank.dailyWalk).waitForExistence(timeout: 15),
+                      "today's walk never appeared for the web capture of \(frame)")
+        if let additionalID {
+            XCTAssertTrue(element(additionalID).waitForExistence(timeout: 15),
+                          "\(additionalID) never appeared for the web capture of \(frame)")
+        }
+        XCTAssertTrue(element(AccessibilityID.Tank.creature).waitForExistence(timeout: 15),
+                      "the creature never reported its centered web pose for \(frame)")
+        // Give the screen the same settle time as snapshot.
+        sleep(1)
+        let screen = XCUIScreen.main.screenshot()
+        MainActor.assumeIsolated { CaptureExtras.write(screen.pngRepresentation, to: target) }
     }
 
     /// Captures `water`, the background behind its frame, drawn alone by the app

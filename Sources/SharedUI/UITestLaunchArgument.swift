@@ -241,6 +241,10 @@ public enum UITestLaunchArgument: String {
     /// records the creature's frame for the studio to draw it swimming out of the phone.
     case screenshotPose = "uitest-screenshot-pose"
 
+    /// With `screenshotPose`, center the creature in the active tank's visible water band
+    /// for the web capture. The App Store capture uses the scene-centered pose.
+    case screenshotWebTank = "uitest-screenshot-web-tank"
+
     /// The second screen of 06_Glance: the home-screen widget and an Apple Watch on black, both
     /// starring the tank the frame's phone shows (`GlanceShowcaseFixture`), for the studio to cut
     /// out and lay over that phone. The widget takes the family the device actually offers -
