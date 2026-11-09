@@ -90,6 +90,18 @@ export type StagedCreature = {
   readonly offset: readonly [number, number];
 };
 
+export type WalkProgressLabels = {
+  readonly before: string;
+  readonly steps: string;
+  readonly after: string;
+};
+
+export type StagedWalkProgress = {
+  readonly hatchling: string;
+  readonly subAdult: string;
+  readonly labels: WalkProgressLabels;
+};
+
 export type ScreenshotProps = {
   readonly locale: string;
   readonly deck: string;
@@ -104,6 +116,7 @@ export type ScreenshotProps = {
   /** Drawn over the creature, in this order. */
   readonly cutouts: readonly StagedCutout[];
   readonly creature: StagedCreature | null;
+  readonly walkProgress: StagedWalkProgress | null;
 };
 
 export type ScreenshotStill = {
@@ -139,6 +152,7 @@ export type CreativeProps = {
     readonly sprite: string;
     readonly spriteSize: PixelSize;
   };
+  readonly hatchling?: string;
   readonly headline: readonly TextLine[];
   readonly caption: readonly TextLine[];
 };

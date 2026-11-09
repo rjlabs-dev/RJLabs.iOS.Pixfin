@@ -144,11 +144,13 @@ export function stage(options: StageOptions): Stage {
   const wantsSearch = frameQueries === null || frameQueries.some((query) => frameMatches(query, SEARCH_ASSET));
   const wantsScreenshots = frameQueries === null || frameQueries.some((query) => !isCreative(query));
 
-  // Both placements use the same right-facing app sprite; neither needs an app capture.
+  // Both placements use the same right-facing app art and need no app capture.
   let companion: Sprite | null = null;
+  let hatchling: Sprite | null = null;
   if (wantsSearch || wantsHeader) {
     try {
       companion = creatureSprite(CREATIVE_CREATURE.species, CREATIVE_CREATURE.stage);
+      hatchling = creatureSprite(CREATIVE_CREATURE.species, CREATIVE_CREATURE.earlyStage);
     } catch (error) {
       if (!(error instanceof StudioError)) throw error;
       (mode === "render" ? problems : notes).push(`the creative assets: ${error.message}`);
@@ -176,12 +178,15 @@ export function stage(options: StageOptions): Stage {
       return copy;
     };
 
-    if (companion !== null && (wantsSearch || wantsHeader)) {
+    if (companion !== null && hatchling !== null && (wantsSearch || wantsHeader)) {
       const creative = copyOnce()?.creative;
       if (creative !== undefined) {
+        const { showGrowth, headline, caption } = creative;
         const sprite = `art/${path.basename(companion.file)}`;
         const files = [{ public: sprite, source: companion.file }];
-        const props = { locale, creature: { sprite, spriteSize: companion.size }, ...creative };
+        const earlySprite = showGrowth ? `art/${path.basename(hatchling.file)}` : undefined;
+        if (earlySprite) files.push({ public: earlySprite, source: hatchling.file });
+        const props = { locale, creature: { sprite, spriteSize: companion.size }, hatchling: earlySprite, headline, caption };
         if (wantsSearch) search.push({
           locale,
           files,
@@ -224,15 +229,18 @@ export function stage(options: StageOptions): Stage {
           continue;
         }
         used.add(capture);
-        const lines = copyOnce()?.headlines.get(design.frame);
-        if (lines === undefined) continue;
+        const localeCopy = copyOnce();
+        const lines = localeCopy?.headlines.get(design.frame);
+        if (!localeCopy || lines === undefined) continue;
         keep.add(design.frame);
         if (!wanted(design.frame) || broken.has(design.frame)) continue;
         if (capture !== design.frame) tally(standIns, `${design.frame} draws the stand-in capture ${capture}`);
 
         const label = `${locale}/${deck.name}/${design.frame}`;
         try {
-          const drawn = resolveScreenshot({ design, deck, deckDir, capture, locale });
+          const drawn = resolveScreenshot({
+            design, deck, deckDir, capture, locale, walkProgressLabels: localeCopy.walkProgress,
+          });
           const [width, height] = deck.screenshot;
           screenshots.push({
             locale,
@@ -432,6 +440,7 @@ type ResolveInput = {
   /** The capture drawn: the frame's own, or its stand-in's. */
   readonly capture: string;
   readonly locale: string;
+  readonly walkProgressLabels: LocaleCopy["walkProgress"];
 };
 
 /** An image a cutout is cut from: where it sits in the staged public folder, its size, its regions. */
@@ -446,7 +455,7 @@ type Resolved = {
  * One screenshot's images and geometry: its capture, the deck's backdrop behind it, its zoom-outs
  * cut by its regions file, and its creature art. Throws a StudioError naming what's missing.
  */
-function resolveScreenshot({ design, deck, deckDir, capture, locale }: ResolveInput): Resolved {
+function resolveScreenshot({ design, deck, deckDir, capture, locale, walkProgressLabels }: ResolveInput): Resolved {
   const device = deck.frame;
   if (device === null) throw new StudioError(`the ${deck.name} deck has no device frame to draw in`);
   const captureFile = path.join(deckDir, `${capture}.png`);
@@ -522,6 +531,7 @@ function resolveScreenshot({ design, deck, deckDir, capture, locale }: ResolveIn
   });
 
   let creature: StagedCreature | null = null;
+  let walkProgress: ScreenshotProps["walkProgress"] = null;
   if (layout.creature) {
     const { species, stage, region, width, offset = [0, 0] } = layout.creature;
     const sprite = creatureSprite(species, stage);
@@ -540,6 +550,12 @@ function resolveScreenshot({ design, deck, deckDir, capture, locale }: ResolveIn
       width,
       offset: [offset[0] * perPoint, offset[1] * perPoint],
     };
+    if (design.frame === "01_Walk" && walkProgressLabels) {
+      const hatchling = creatureSprite(species, "hatchling");
+      const hatchlingPath = `art/${path.basename(hatchling.file)}`;
+      files.push({ public: hatchlingPath, source: hatchling.file });
+      walkProgress = { hatchling: hatchlingPath, subAdult: publicPath, labels: walkProgressLabels };
+    }
   }
 
   return {
@@ -551,6 +567,7 @@ function resolveScreenshot({ design, deck, deckDir, capture, locale }: ResolveIn
       backdrop: files[1]!.public,
       cutouts,
       creature,
+      walkProgress,
     },
   };
 }
@@ -572,10 +589,11 @@ function backdropFile(deck: Deck): string {
   return file;
 }
 
-/** What either creative placement requires from the repo: the companion's original sprite. */
+/** What either creative placement requires from the repo: the companion's original sprites. */
 export function headerProblems(): string[] {
   try {
     creatureSprite(CREATIVE_CREATURE.species, CREATIVE_CREATURE.stage);
+    creatureSprite(CREATIVE_CREATURE.species, CREATIVE_CREATURE.earlyStage);
     return [];
   } catch (error) {
     if (!(error instanceof StudioError)) throw error;

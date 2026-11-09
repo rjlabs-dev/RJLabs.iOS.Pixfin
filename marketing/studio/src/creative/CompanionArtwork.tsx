@@ -8,13 +8,14 @@ import type { CreativeProps } from "../types";
 
 /** The approved companion concept, composed separately for search and the header's safe area. */
 export const CompanionArtwork: React.FC<CreativeProps & { placement: "header" | "search" }> = ({
-  locale, creature, headline, caption, placement,
+  locale, creature, hatchling, headline, caption, placement,
 }) => {
   const { width, height } = useVideoConfig();
   const header = placement === "header";
   const area = header ? HEADER_SAFE_AREA : { x: 0, y: 0, width, height };
   const fishWidth = Math.min(header ? 830 : width * 0.53, creature.spriteSize[0]);
   const fishHeight = fishWidth * creature.spriteSize[1] / creature.spriteSize[0];
+  const fishRight = header ? 0 : width * 0.04;
   const ripple = width * 50 / 580;
 
   return (
@@ -48,9 +49,32 @@ export const CompanionArtwork: React.FC<CreativeProps & { placement: "header" | 
         }}>
           {caption.map((line, index) => <div key={index}><Runs line={line} highlight={CREATIVE_COLORS.highlight} /></div>)}
         </div>
+        {hatchling && (
+          <div style={{
+            position: "absolute",
+            right: fishRight + fishWidth + 20,
+            bottom: header ? 320 : height * 0.30,
+            display: "flex",
+            gap: 22,
+            alignItems: "center",
+          }}>
+            <Img src={staticFile(hatchling)} style={{ display: "block", width: header ? 225 : width * 0.145 }} />
+            <svg width={52} height={30} viewBox="0 0 52 30" aria-hidden="true">
+              <path
+                d="M3 15h43m-12-11 12 11-12 11"
+                fill="none"
+                stroke={CREATIVE_COLORS.text}
+                strokeOpacity={0.62}
+                strokeWidth={4}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+        )}
         <Img src={staticFile(creature.sprite)} style={{
           position: "absolute",
-          right: header ? 0 : width * 0.04,
+          right: fishRight,
           bottom: header ? 130 : height * 0.07,
           width: fishWidth,
           height: fishHeight,

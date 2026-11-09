@@ -1,1 +1,1 @@
-gamified,habit,widget,tank,walk,reminder,steps,pedometer,cute,virtual,aquarium,self,care,betta,buddy
+counter,pedometer,walk,tank,virtual,self care,goal,habit,widget,cozy,gamified,reminder,collect

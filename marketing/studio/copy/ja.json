@@ -1,6 +1,7 @@
 {
   "_comment": "Store copy for ja, in the shape en-US.json describes. The app's words: 生き物, 相棒, 成魚, 豆知識. No full-width mark (。、！？) at a line's end, as in subtitles and display type: its em box leaves blank after its ink, so it pulls a centred line off centre, and the line break already says it.",
   "screenshots": {
+    "_walkProgress": ["1日目", "今日の歩数", "4日目"],
     "01_Walk": "歩くたびに\n**魚が育つ**",
     "02_Plan": "もっと歩こう\n**毎週少しずつ**",
     "03_Collect": "育てて集めよう\n**実在する32種**",
@@ -10,7 +11,8 @@
     "07_Facts": "本物の生き物\n**本物の豆知識**"
   },
   "creative": {
-    "headline": "小さな魚が\n**歩くきっかけに**",
-    "caption": "あなたの歩みで\n**魚が育つ**"
+    "headline": "歩くたびに\n**魚が育つ**",
+    "caption": "毎日の歩数で\n**水槽の相棒を育てよう**",
+    "showGrowth": true
   }
 }

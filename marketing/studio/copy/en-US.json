@@ -1,6 +1,7 @@
 {
   "_comment": "Store copy for en-US. `screenshots` holds each screenshot's headline, keyed by frame name: at most two lines (\\n breaks them, the browser never does), with exactly one phrase highlighted between **. Every locale carries every key; nothing falls back to English. Spaced hyphens, never em dashes. This copy is the store's: it never goes into the app's String Catalogs. `creative` holds the dedicated header/search headline and caption, each at most two lines with one highlighted phrase; both placements share the goldfish companion design.",
   "screenshots": {
+    "_walkProgress": ["Day 1", "Steps today", "Day 4"],
     "01_Walk": "Every walk\n**grows your fish**",
     "02_Plan": "Walk a little more\n**every week**",
     "03_Collect": "Raise and collect\n**32 real creatures**",
@@ -10,7 +11,8 @@
     "07_Facts": "Real animals,\n**real facts**"
   },
   "creative": {
-    "headline": "A little fish.\n**A reason to walk.**",
-    "caption": "Your steps\n**help it grow.**"
+    "headline": "Every walk\n**grows your fish**",
+    "caption": "Track your steps.\n**Raise an aquarium pet.**",
+    "showGrowth": true
   }
 }

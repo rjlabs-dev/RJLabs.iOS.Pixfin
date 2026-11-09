@@ -14,7 +14,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import type { TextLine, TextRun } from "../src/types.ts";
+import type { TextLine, TextRun, WalkProgressLabels } from "../src/types.ts";
 import { COPY } from "./paths.ts";
 
 type CopyFile = {
@@ -24,7 +24,8 @@ type CopyFile = {
 
 export type LocaleCopy = {
   readonly headlines: ReadonlyMap<string, TextLine[]>;
-  readonly creative: { readonly headline: TextLine[]; readonly caption: TextLine[] };
+  readonly creative: { readonly headline: TextLine[]; readonly caption: TextLine[]; readonly showGrowth: boolean };
+  readonly walkProgress: WalkProgressLabels | null;
 };
 
 export type CopyResult = { copy: LocaleCopy | null; problems: string[] };
@@ -62,6 +63,20 @@ export function loadCopy(locale: string, frames: readonly string[]): CopyResult 
 
   const headlines = new Map<string, TextLine[]>();
   const screenshots = parsed.screenshots ?? {};
+  const progressLabels = screenshots._walkProgress;
+  let walkProgress: WalkProgressLabels | null = null;
+  if (progressLabels !== undefined) {
+    if (
+      Array.isArray(progressLabels) &&
+      progressLabels.length === 3 &&
+      progressLabels.every((label) => typeof label === "string" && label.trim() !== "" && !label.includes("\n"))
+    ) {
+      const [before, steps, after] = progressLabels;
+      walkProgress = { before, steps, after };
+    } else {
+      problem("screenshots._walkProgress: expected three single-line labels for the first day, steps today, and the current day");
+    }
+  }
   for (const [frame, value] of Object.entries(screenshots)) {
     if (frame.startsWith("_")) continue;
     if (!/^\d{2}_[A-Za-z0-9]+$/.test(frame)) {
@@ -88,7 +103,12 @@ export function loadCopy(locale: string, frames: readonly string[]): CopyResult 
 
   const creative = parsed.creative ?? {};
   for (const key of Object.keys(creative)) {
-    if (!key.startsWith("_") && key !== "headline" && key !== "caption") problem(`creative: unknown key "${key}"`);
+    if (!key.startsWith("_") && key !== "headline" && key !== "caption" && key !== "showGrowth") {
+      problem(`creative: unknown key "${key}"`);
+    }
+  }
+  if (creative.showGrowth !== undefined && typeof creative.showGrowth !== "boolean") {
+    problem("creative.showGrowth: expected true or false");
   }
   const readCreative = (key: "headline" | "caption") => {
     const value = creative[key];
@@ -102,7 +122,7 @@ export function loadCopy(locale: string, frames: readonly string[]): CopyResult 
   const caption = readCreative("caption");
   return {
     copy: problems.length === 0 && headline !== null && caption !== null
-      ? { headlines, creative: { headline, caption } }
+      ? { headlines, creative: { headline, caption, showGrowth: creative.showGrowth === true }, walkProgress }
       : null,
     problems,
   };

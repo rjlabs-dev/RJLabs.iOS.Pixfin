@@ -1,7 +1,7 @@
 import type React from "react";
 import { AbsoluteFill, Img, staticFile, useVideoConfig } from "remotion";
 import { capturePlacement, DeviceFrame, frameHeight } from "../devices/DeviceFrame";
-import type { DeviceFrameKind, ScreenshotProps } from "../types";
+import type { DeviceFrameKind, ScreenshotProps, StagedWalkProgress } from "../types";
 import { FONT_STACK } from "../typography";
 import { Headline, type HeadlineStyle } from "./Headline";
 import { Breakout, type CaptureToCanvas, Cutout } from "./Lifted";
@@ -49,6 +49,66 @@ export const HEADLINE_COLORS = {
   shadow: "0 0.02em 0.22em rgba(255, 255, 255, 0.55)",
 } as const;
 
+// Room between the sky controls and the hero fish on the tall screens, or below it on the Duo.
+const WALK_PROGRESS_LAYOUT = {
+  iphone: { top: 0.377, height: 0.108, width: 0.77 },
+  ipad: { top: 0.345, height: 0.133, width: 0.61 },
+  duo: { top: 0.642, height: 0.109, width: 0.74 },
+} satisfies Record<DeviceFrameKind, { top: number; height: number; width: number }>;
+
+// Today's count in the 01_Walk capture's fixed HealthKit demo history.
+const WALK_DEMO_STEPS_TODAY = 6968;
+
+const WalkProgress: React.FC<{ progress: StagedWalkProgress; device: DeviceFrameKind; locale: string }> = ({
+  progress,
+  device,
+  locale,
+}) => {
+  const canvas = useVideoConfig();
+  const layout = WALK_PROGRESS_LAYOUT[device];
+  const height = canvas.height * layout.height;
+  const width = canvas.width * layout.width;
+  const { labels } = progress;
+  const stage = (sprite: string, label: string) => (
+    <div style={{ display: "grid", justifyItems: "center", gap: height * 0.03 }}>
+      <Img src={staticFile(sprite)} style={{ width: "90%", height: height * 0.46, objectFit: "contain" }} />
+      <span>{label}</span>
+    </div>
+  );
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: canvas.height * layout.top,
+        left: (canvas.width - width) / 2,
+        width,
+        height,
+        display: "grid",
+        gridTemplateColumns: "1fr 1.12fr 1fr",
+        alignItems: "center",
+        textAlign: "center",
+        borderRadius: height * 0.19,
+        background: "#EAF9F8",
+        color: HEADLINE_COLORS.color,
+        boxShadow: "0 18px 48px rgba(11, 37, 69, 0.35)",
+        fontSize: height * 0.18,
+        fontWeight: 700,
+        lineHeight: 1.15,
+      }}
+    >
+      {stage(progress.hatchling, labels.before)}
+      <div>
+        <div style={{ fontSize: height * 0.39, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+          {new Intl.NumberFormat(locale).format(WALK_DEMO_STEPS_TODAY)}
+        </div>
+        <div style={{ marginTop: height * 0.05 }}>{labels.steps}</div>
+      </div>
+      {stage(progress.subAdult, labels.after)}
+    </div>
+  );
+};
+
 export const Screenshot: React.FC<ScreenshotProps> = ({
   locale,
   device,
@@ -58,6 +118,7 @@ export const Screenshot: React.FC<ScreenshotProps> = ({
   backdrop,
   cutouts,
   creature,
+  walkProgress,
 }) => {
   const { width, height } = useVideoConfig();
   const layout = LAYOUTS[device];
@@ -112,6 +173,7 @@ export const Screenshot: React.FC<ScreenshotProps> = ({
         <DeviceFrame kind={device} capture={capture} captureSize={captureSize} width={deviceWidth} />
       </div>
       {creature && <Breakout creature={creature} canvasWidth={width} map={map} />}
+      {walkProgress && <WalkProgress progress={walkProgress} device={device} locale={locale} />}
       {cutouts.map((cutout, index) => (
         <Cutout key={index} cutout={cutout} map={map} />
       ))}
