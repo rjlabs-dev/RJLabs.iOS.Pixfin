@@ -1,2 +1,6 @@
 [mcp_servers.posthog]
 url = "https://mcp.posthog.com/mcp"
+
+[mcp_servers.apptweak]
+url = "https://developers.apptweak.com/mcp"
+env_http_headers = { "X-Apptweak-Key" = "APPTWEAK_API_KEY" }
