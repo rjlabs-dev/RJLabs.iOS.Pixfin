@@ -7,6 +7,7 @@ import Onboarding
 import Progression
 import SharedUI
 import SwiftUI
+import WidgetKit
 import Widgets
 import WidgetGuideUI
 
@@ -19,10 +20,12 @@ import WidgetGuideUI
 /// rises in on the companion's tank on its first day; a walk closes today's ring and the creature
 /// takes its first stage-up; the camera pushes into the ring, Cal AI's zoom, and back out; the
 /// phone turns to a resting Home Screen with the medium widget and the camera pushes into that;
-/// the phone slides away for the wrist, the same tank on the watch; it comes back with the walk
-/// reminder landing at the reader's own walk time; and the creature grows up. The order puts the
-/// watch first for a reader who said on the tour that the companion should live there and not on
-/// the Home Screen.
+/// the camera pulls back out as the Home Screen's widget grows to the large one, then the
+/// extra-large one, each under a sunny sky (on an iPad or a Duo, whose Home Screens hold one
+/// size, the phone fades and each stands alone in its place); the phone slides away for the wrist, the same tank on the watch; it
+/// comes back with the walk reminder landing at the reader's own walk time; and the creature
+/// grows up. The order puts the watch first for a reader who said on the tour that the companion
+/// should live there and not on the Home Screen.
 ///
 /// **Every picture is one the app already draws**, from one snapshot of one tank: the tank tab
 /// as page one and the prices page's phone draw it (`CompanionTankPhoneScreen`), the widget as
@@ -72,7 +75,10 @@ struct PaywallShowcasePage: View {
     private var dailyGoal: Int { store.stepPace?.dailyGoal ?? store.starterGoal }
 
     private var sequence: [PaywallShowcaseBeat] {
-        PaywallShowcaseBeat.sequence(placements: store.tourPlacements ?? profile.placements ?? [])
+        PaywallShowcaseBeat.sequence(
+            placements: store.tourPlacements ?? profile.placements ?? [],
+            hasExtraLargeWidget: PaywallShowcaseStage.extraLargeWidget(on: device) != nil
+        )
     }
 
     var body: some View {
@@ -257,6 +263,11 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     case widget
     /// The zoom into the widget.
     case zoomWidget
+    /// The large widget on the Home Screen in the medium one's place.
+    case widgetLarge
+    /// The extra-large widget in the large one's place: iOS 27's portrait tile on an iPhone,
+    /// the wide one on an iPad.
+    case widgetExtraLarge
     /// The phone away to the left, the watch in its place.
     case watch
     /// The phone back on the tank, the walk reminder landing over it.
@@ -266,11 +277,18 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
 
     /// The loop, in order. The watch leads the widget for a reader who put the companion on
     /// their wrist and not on their Home Screen, so the place they chose is the first they see.
-    static func sequence(placements: Set<OnboardingProfile.Placement>) -> [PaywallShowcaseBeat] {
+    /// The widgets run medium, large, extra-large; the last is left out on a device whose
+    /// system has no extra-large tile (an iPhone before iOS 27).
+    static func sequence(
+        placements: Set<OnboardingProfile.Placement>,
+        hasExtraLargeWidget: Bool = true
+    ) -> [PaywallShowcaseBeat] {
         let watchFirst = placements.contains(.watch) && !placements.contains(.homeScreen)
+        let widgets: [PaywallShowcaseBeat] = [.widget, .zoomWidget, .widgetLarge]
+            + (hasExtraLargeWidget ? [.widgetExtraLarge] : [])
         let glances: [PaywallShowcaseBeat] = watchFirst
-            ? [.watch, .widget, .zoomWidget]
-            : [.widget, .zoomWidget, .watch]
+            ? [.watch] + widgets
+            : widgets + [.watch]
         return [.arrive, .walk, .zoomGoal, .daysLater] + glances + [.reminder, .grownUp]
     }
 
@@ -284,6 +302,8 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         case .daysLater:  1.8
         case .widget:     1.2
         case .zoomWidget: 2.2
+        case .widgetLarge: 2.4
+        case .widgetExtraLarge: 2.6
         case .watch:      2.6
         case .reminder:   2.8
         case .grownUp:    3.0
@@ -294,13 +314,15 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     var moveDuration: Double {
         switch self {
         case .zoomGoal, .zoomWidget: 0.9
-        case .watch, .reminder:      0.75
+        case .watch, .reminder, .widgetLarge, .widgetExtraLarge: 0.75
         default:                     0.6
         }
     }
 
     /// Which screen the phone shows.
-    var showsHomeScreen: Bool { self == .widget || self == .zoomWidget }
+    var showsHomeScreen: Bool {
+        self == .widget || self == .zoomWidget || self == .widgetLarge || self == .widgetExtraLarge
+    }
 
     /// Where the tank has got, as a share of the first tank's budget, and today's walk as a
     /// share of its goal, and which day of the tank it is.
@@ -315,7 +337,7 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
             return .init(tankSteps: 0, walkSteps: 0, walkGoal: goal, dayNumber: 1)
         case .walk, .zoomGoal:
             return .init(tankSteps: past(1), walkSteps: goal, walkGoal: goal, dayNumber: 1)
-        case .daysLater, .widget, .zoomWidget, .watch:
+        case .daysLater, .widget, .zoomWidget, .widgetLarge, .widgetExtraLarge, .watch:
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal * 3 / 4, walkGoal: goal, dayNumber: 4)
         case .reminder:
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal / 5, walkGoal: goal, dayNumber: 5)
@@ -346,7 +368,24 @@ struct PaywallShowcaseStage: View {
     /// What each zoom fills the stage with, in points of `device.screen`: the steps panel with
     /// today's ring, and the widget.
     private var goalFocus: CGRect { CompanionTankPhoneScreen.walkPanelFrame(on: device) }
-    private var widgetFocus: CGRect { HomeScreenWidgetPicture.widgetFrame(on: device) }
+    private var widgetFocus: CGRect {
+        HomeScreenWidgetPicture.widgetFrame(on: device, size: homeScreenWidgetSize)
+    }
+
+    /// Whether the larger widgets are placed on the Home Screen: on an iPhone, whose Home
+    /// Screen the app draws at every size. An iPad's and a Duo's hold one size, so there the
+    /// larger ones stand alone on the stage instead.
+    private var placesLargerWidgets: Bool { device == .iPhone }
+
+    /// The size the Home Screen holds the widget at on this beat.
+    private var homeScreenWidgetSize: HomeScreenWidgetPicture.Size {
+        guard placesLargerWidgets else { return .medium }
+        switch beat {
+        case .widgetLarge:      return .large
+        case .widgetExtraLarge: return .extraLarge
+        default:                return .medium
+        }
+    }
 
     var body: some View {
         if let species {
@@ -358,14 +397,26 @@ struct PaywallShowcaseStage: View {
                 progress: progress,
                 now: now
             )
+            // Every widget the loop shows is drawn under a sunny sky, whatever the reader's.
+            let widget = TankWidgetEntry.illustrativeSunny(date: now, snapshot: snapshot)
             let width = phoneWidth
             let shot = camera(phoneWidth: width)
             ZStack {
-                phone(species: species, progress: progress, snapshot: snapshot)
+                phone(species: species, progress: progress, widget: widget)
                     .frame(width: width, height: width / aspect)
                     .scaleEffect(shot.phoneScale)
                     .offset(shot.phoneOffset)
                     .opacity(shot.phoneOpacity)
+
+                if placesLargerWidgets {
+                    // On the Home Screen instead.
+                } else if beat == .widgetLarge {
+                    widgetTile(widget, family: .systemLarge, canvas: TankWidgetShowcase.largeCanvas)
+                        .transition(tileTransition)
+                } else if beat == .widgetExtraLarge, let extraLarge = Self.extraLargeWidget(on: device) {
+                    widgetTile(widget, family: extraLarge.family, canvas: extraLarge.canvas)
+                        .transition(tileTransition)
+                }
 
                 WatchGlanceMockup(snapshot: snapshot, width: watchWidth)
                     .offset(x: shot.watchOffsetX)
@@ -384,7 +435,7 @@ struct PaywallShowcaseStage: View {
     // MARK: The pictures
 
     @ViewBuilder
-    private func phone(species: Species, progress: CompanionTankProgress, snapshot: WatchTankSnapshot) -> some View {
+    private func phone(species: Species, progress: CompanionTankProgress, widget: TankWidgetEntry) -> some View {
         DeviceMockup(device) {
             ZStack {
                 CompanionTankPhoneScreen(
@@ -399,12 +450,53 @@ struct PaywallShowcaseStage: View {
                 .opacity(beat.showsHomeScreen ? 0 : 1)
 
                 if beat.showsHomeScreen {
-                    HomeScreenWidgetPicture(device: device, widget: TankWidgetEntry(date: now, snapshot: snapshot))
+                    // A new size is a new Home Screen, which cross-fades in as the camera moves.
+                    HomeScreenWidgetPicture(device: device, widget: widget, size: homeScreenWidgetSize)
+                        .id(homeScreenWidgetSize)
                         .transition(.opacity)
                 }
             }
             .frame(width: device.screen.width, height: device.screen.height)
         }
+    }
+
+    /// The extra-large tile `device` has, with its canvas: iOS 27's portrait tile on an
+    /// iPhone (a Duo included), the wide one on an iPad, and none on an iPhone before iOS 27.
+    static func extraLargeWidget(on device: MockupDevice) -> (family: WidgetFamily, canvas: CGSize)? {
+        if device == .iPad {
+            return (.systemExtraLarge, TankWidgetShowcase.extraLargeCanvas)
+        }
+        if #available(iOS 27.0, *) {
+            return (.systemExtraLargePortrait, TankWidgetShowcase.extraLargePortraitCanvas)
+        }
+        return nil
+    }
+
+    /// A widget alone on the stage: the shipped widget at its family's canvas, cut to a
+    /// widget's corners, as large as the stage holds it.
+    private func widgetTile(_ entry: TankWidgetEntry, family: WidgetFamily, canvas: CGSize) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        let fit = min(
+            (size.width - 32) / canvas.width,
+            (size.height - 24) / canvas.height,
+            1.5
+        )
+        return TankWidgetShowcase(entry: entry, family: family)
+            // The widget's own look whatever the screen's, as on the Home Screen: its type is
+            // white over its journey's dark palette.
+            .environment(\.colorScheme, .dark)
+            // Held to the default text size, as the canvas does not grow with the words.
+            .dynamicTypeSize(...DynamicTypeSize.large)
+            .frame(width: canvas.width, height: canvas.height)
+            .clipShape(shape)
+            .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
+            .scaleEffect(fit)
+            .frame(width: size.width, height: size.height)
+    }
+
+    /// The widgets come and go in place; outside Reduce Motion each rises a little as it comes.
+    private var tileTransition: AnyTransition {
+        reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.9))
     }
 
     // MARK: The camera
@@ -452,10 +544,21 @@ struct PaywallShowcaseStage: View {
             zoom(&camera, on: goalFocus, phoneWidth: phoneWidth, toWidth: size.width * 1.05)
         case .zoomWidget:
             zoom(&camera, on: widgetFocus, phoneWidth: phoneWidth, toWidth: size.width * 0.96)
+        case .widgetLarge, .widgetExtraLarge:
+            if placesLargerWidgets {
+                // The camera pulls back out: a large or extra-large widget is big enough to read
+                // on the whole phone, and the phone around it shows it is on the Home Screen.
+                break
+            }
+            // The phone fades where the zoom left it, so the larger widget takes the medium
+            // one's place rather than the phone's.
+            zoom(&camera, on: widgetFocus, phoneWidth: phoneWidth, toWidth: size.width * 0.96)
+            camera.phoneOpacity = 0
         case .watch:
-            if reduceMotion {
-                camera.phoneOpacity = 0
-            } else {
+            // Out of sight before it moves, so a phone faded behind the widgets never shows
+            // sliding away.
+            camera.phoneOpacity = 0
+            if !reduceMotion {
                 camera.phoneOffset = CGSize(width: -offstageX, height: 0)
             }
             camera.watchOffsetX = 0

@@ -35,6 +35,12 @@ public struct TankWidgetShowcase: View {
     /// a `View`'s statics are otherwise the main actor's.
     nonisolated public static let extraLargeCanvas = CGSize(width: 752, height: 364)
 
+    /// The large and extra-large portrait canvases on an iPhone, as the widget's snapshot
+    /// suite draws them. The portrait tile's is the large tile's width at visionOS's portrait
+    /// proportions until it is measured on a device.
+    nonisolated public static let largeCanvas = CGSize(width: 354, height: 382)
+    nonisolated public static let extraLargePortraitCanvas = CGSize(width: 354, height: 472)
+
     /// Today's walk as both mounts draw it, on `day`: 4,800 steps of a 6,400-step goal.
     ///
     /// **Three quarters of the way, not met.** An open ring is the point of a ring you can

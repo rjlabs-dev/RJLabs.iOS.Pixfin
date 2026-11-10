@@ -3,6 +3,7 @@ import CoreLocation
 import Foundation
 import Models
 import OSLog
+import UIKit
 import WeatherKit
 
 enum TankWidgetWeatherState: Sendable {
@@ -27,6 +28,9 @@ struct TankWidgetWeather: Sendable {
     let isDaylight: Bool
     let sunrise: Date?
     let sunset: Date?
+    /// A made-up reading for a picture of the widget (the paywall's showcase), not Apple's
+    /// data, so it draws its readout with no Apple Weather mark, which it has none of.
+    var isIllustrative = false
 
     /// The tank's own forecast type, so the widget's sky is the tank's `WeatherSkyBand`.
     /// Held at `date`, the entry's instant: a widget is a still, and the sky has to
@@ -42,6 +46,41 @@ struct TankWidgetWeather: Sendable {
             isDaylight: isDaylight,
             hours: [],
             attribution: .init(legalURL: attributionURL, darkMark: attributionMark, lightMark: attributionMarkLight)
+        )
+    }
+}
+
+extension TankWidgetWeather {
+    /// A clear, sunny day at `date`: the sun up three hours before it and setting six after,
+    /// so the sky is a day's whatever the hour it is drawn at.
+    static func illustrativeClearDay(at date: Date) -> TankWidgetWeather {
+        TankWidgetWeather(
+            temperature: Measurement(value: 22, unit: .celsius),
+            condition: String(localized: "Widget.Weather.Illustrative.Clear", bundle: .module),
+            symbolName: SkyCondition.clear.symbol,
+            expiresAt: date.addingTimeInterval(TankForecast.cacheLifetime),
+            attributionURL: URL(string: "https://weatherkit.apple.com/legal-attribution.html")!,
+            attributionMark: Data(),
+            attributionMarkLight: Data(),
+            sky: .clear,
+            isDaylight: true,
+            sunrise: date.addingTimeInterval(-3 * 3600),
+            sunset: date.addingTimeInterval(6 * 3600),
+            isIllustrative: true
+        )
+    }
+}
+
+extension TankWidgetEntry {
+    /// The widget as a picture of it draws it, under a sunny sky: a made-up clear day rather
+    /// than the reader's forecast, which a picture has no business fetching. The large tile
+    /// shows it in its readout and the extra-large portrait tile as the tank's sky.
+    public static func illustrativeSunny(date: Date, snapshot: WatchTankSnapshot, sprite: UIImage? = nil) -> TankWidgetEntry {
+        TankWidgetEntry(
+            date: date,
+            snapshot: snapshot,
+            sprite: sprite,
+            weather: .current(.illustrativeClearDay(at: date))
         )
     }
 }

@@ -87,10 +87,9 @@ struct HomeScreenMockup: View {
             }
         }
 
-        /// How many rows the apps sit below their places: two once the widget has taken the
-        /// top of the Home Screen, which is two rows of apps tall.
-        var gridRowOffset: Int {
-            self == .widgetAdded || self == .widgetResting ? 2 : 0
+        /// Whether Pixfin's widget takes the top of the Home Screen, pushing the apps down.
+        var placesWidget: Bool {
+            self == .widgetAdded || self == .widgetResting
         }
 
         /// The apps on the grid: the Home Screen at rest is full to its fourth row, with the
@@ -113,6 +112,24 @@ struct HomeScreenMockup: View {
     /// What Pixfin's widget draws right now, for the moment its sheet is open. `nil` until the
     /// how-to has read it, when the sheet draws a plain card where the widget goes.
     var widget: TankWidgetEntry? = nil
+
+    /// The size the widget is placed at: the medium one in the how-to, any of the three on the
+    /// Home Screen at rest, the paywall's showcase.
+    var placedSize: HomeScreenWidgetPicture.Size = .medium
+
+    /// Where the placed widget sits.
+    private var placedFrame: CGRect { Metrics.placedFrame(for: placedSize) }
+
+    /// How many rows the apps sit below their places: as many as the widget is rows tall once
+    /// it has taken the top of the Home Screen.
+    private var gridRowOffset: Int {
+        moment.placesWidget ? Metrics.widgetRows(placedSize) : 0
+    }
+
+    /// The apps that still fit above the page dots once the widget has pushed them down.
+    private var shownGrid: [Metrics.PlacedIcon] {
+        moment.grid.filter { $0.row + gridRowOffset <= Metrics.lastRow }
+    }
 
     var body: some View {
         let animates = jiggles && moment.showsJiggle
@@ -170,16 +187,16 @@ struct HomeScreenMockup: View {
                     .position(x: Metrics.pageDots.midX, y: Metrics.pageDots.midY)
             }
 
-            ForEach(Array(moment.grid.enumerated()), id: \.offset) { _, placed in
+            ForEach(Array(shownGrid.enumerated()), id: \.offset) { _, placed in
                 label(for: placed)
-                    .position(Metrics.labelCentre(column: placed.column, row: placed.row + moment.gridRowOffset))
+                    .position(Metrics.labelCentre(column: placed.column, row: placed.row + gridRowOffset))
             }
 
             if moment == .widgetAdded {
                 // A widget carries its app's name under it, as an app does. Not in the paywall's
                 // resting picture, where the name only clutters the widget it is showing off.
                 pixfinLabel
-                    .position(x: Metrics.placedWidgetFrame.midX, y: Metrics.placedWidgetFrame.maxY + Metrics.placedWidgetLabelDrop)
+                    .position(x: placedFrame.midX, y: placedFrame.maxY + Metrics.placedWidgetLabelDrop)
             }
         }
     }
@@ -188,10 +205,10 @@ struct HomeScreenMockup: View {
     /// when there is no time, and Pixfin's widget above them once it has been added.
     private func icons(turnedAt time: TimeInterval?) -> some View {
         ZStack(alignment: .topLeading) {
-            ForEach(Array(moment.grid.enumerated()), id: \.offset) { index, placed in
+            ForEach(Array(shownGrid.enumerated()), id: \.offset) { index, placed in
                 HomeScreenIcon(icon: placed.icon, badged: moment.isEditing)
                     .rotationEffect(jiggle(index, at: time))
-                    .position(Metrics.iconCentre(column: placed.column, row: placed.row + moment.gridRowOffset))
+                    .position(Metrics.iconCentre(column: placed.column, row: placed.row + gridRowOffset))
             }
             ForEach(Array(Metrics.dockIcons.enumerated()), id: \.offset) { index, icon in
                 HomeScreenIcon(icon: icon, badged: moment.isEditing)
@@ -204,10 +221,10 @@ struct HomeScreenMockup: View {
                         jiggle(
                             moment.grid.count + Metrics.dockIcons.count,
                             at: time,
-                            scale: Metrics.iconSize / Metrics.placedWidgetFrame.width
+                            scale: Metrics.iconSize / placedFrame.width
                         )
                     )
-                    .position(x: Metrics.placedWidgetFrame.midX, y: Metrics.placedWidgetFrame.midY)
+                    .position(x: placedFrame.midX, y: placedFrame.midY)
             }
         }
     }
@@ -217,8 +234,8 @@ struct HomeScreenMockup: View {
     /// bottom-right one to resize it.
     private var placedWidget: some View {
         let shape = RoundedRectangle(cornerRadius: Metrics.widgetCornerRadius, style: .continuous)
-        return widgetContent(.systemMedium)
-            .frame(width: Metrics.placedWidgetFrame.width, height: Metrics.placedWidgetFrame.height)
+        return widgetContent(placedSize.family)
+            .frame(width: placedFrame.width, height: placedFrame.height)
             .clipShape(shape)
             .overlay { shape.strokeBorder(.white.opacity(0.22), lineWidth: 1) }
             .overlay {
@@ -703,6 +720,9 @@ struct HomeScreenMockup: View {
         static let smallWidget = CGSize(width: 175, height: 175)
         static let mediumWidget = CGSize(width: 372, height: 175)
         static let largeWidget = CGSize(width: 372, height: 389)
+        /// iOS 27's extra-large portrait tile: the large one's width and six rows tall, measured
+        /// off a screenshot of it on this iPhone.
+        static let extraLargePortraitWidget = CGSize(width: 372, height: 603)
         static let widgetCornerRadius: CGFloat = 24
         static let previewScale: CGFloat = 0.935
         static let neighbourScale: CGFloat = 0.9
@@ -734,6 +754,28 @@ struct HomeScreenMockup: View {
             height: mediumWidget.height
         )
         static let placedWidgetLabelDrop: CGFloat = 11
+
+        /// The widget placed at `size`, from the same top-left corner as the medium one.
+        static func placedFrame(for size: HomeScreenWidgetPicture.Size) -> CGRect {
+            let canvas = switch size {
+            case .medium:     mediumWidget
+            case .large:      largeWidget
+            case .extraLarge: extraLargePortraitWidget
+            }
+            return CGRect(x: (screen.width - canvas.width) / 2, y: gridOrigin.y, width: canvas.width, height: canvas.height)
+        }
+
+        /// How many rows of apps a widget at `size` takes.
+        static func widgetRows(_ size: HomeScreenWidgetPicture.Size) -> Int {
+            switch size {
+            case .medium:     2
+            case .large:      4
+            case .extraLarge: 6
+            }
+        }
+
+        /// The last row an app fits on above the page dots.
+        static let lastRow = 5
         static let placedWidgetBadgeCentre = CGPoint(x: 6.4, y: 8.5)
 
         /// The jiggle: a little wider than a real one, since the picture draws the Home Screen
@@ -1088,7 +1130,8 @@ struct MockGlass<S: InsettableShape>: View {
 }
 
 /// The Home Screen at rest with Pixfin's widget placed at its top, drawn from `widget` on
-/// `device`'s own Home Screen: the phone's medium widget across its top two rows, the iPad's
+/// `device`'s own Home Screen: the phone's widget at `size` across its top rows (iOS 27's
+/// portrait tile for the extra-large one, so a caller offers it only there), the iPad's
 /// extra-large one, and the Duo's medium one in the posture it is held in. The paywall's showcase
 /// puts it inside a `DeviceMockup` of the same device. Laid out at `device.screen`. Still, since
 /// nothing on a resting Home Screen moves.
@@ -1096,27 +1139,46 @@ public struct HomeScreenWidgetPicture: View {
 
     /// Where the widget sits on `device`'s screen, in points of `device.screen`: what a caller
     /// zooms in on.
-    public static func widgetFrame(on device: MockupDevice) -> CGRect {
+    public static func widgetFrame(on device: MockupDevice, size: Size = .medium) -> CGRect {
         switch device {
-        case .iPhone:          HomeScreenMockup.Metrics.placedWidgetFrame
+        case .iPhone:          HomeScreenMockup.Metrics.placedFrame(for: size)
         case .iPad:            PadHomeScreenMockup.Metrics.placedWidgetFrame
         case .iPhoneDuoFolded: DuoHomeScreenMockup.Metrics.layout(.folded).placedWidgetFrame
         case .iPhoneDuoOpen:   DuoHomeScreenMockup.Metrics.layout(.open).placedWidgetFrame
         }
     }
 
+    /// The sizes the phone's Home Screen can hold the widget at.
+    public enum Size: Hashable, Sendable {
+        case medium, large, extraLarge
+
+        /// The family drawn: the portrait tile for the extra-large one where the system has
+        /// it, the large one before iOS 27, which has none.
+        var family: WidgetFamily {
+            switch self {
+            case .medium: return .systemMedium
+            case .large:  return .systemLarge
+            case .extraLarge:
+                if #available(iOS 27.0, *) { return .systemExtraLargePortrait }
+                return .systemLarge
+            }
+        }
+    }
+
     private let device: MockupDevice
     private let widget: TankWidgetEntry
+    private let size: Size
 
-    public init(device: MockupDevice, widget: TankWidgetEntry) {
+    public init(device: MockupDevice, widget: TankWidgetEntry, size: Size = .medium) {
         self.device = device
         self.widget = widget
+        self.size = size
     }
 
     public var body: some View {
         switch device {
         case .iPhone:
-            HomeScreenMockup(moment: .widgetResting, jiggles: false, widget: widget)
+            HomeScreenMockup(moment: .widgetResting, jiggles: false, widget: widget, placedSize: size)
         case .iPad:
             PadHomeScreenMockup(moment: .widgetAdded, jiggles: false, widget: widget, atRest: true)
         case .iPhoneDuoFolded:

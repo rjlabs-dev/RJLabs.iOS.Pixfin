@@ -22,4 +22,24 @@ struct TankWidgetShowcaseTests {
         #expect(walk.fraction == 0.75)
         #expect(walk.minutesLeft > 0)
     }
+
+    /// The paywall's showcase draws every widget under a made-up sunny day, whatever the hour:
+    /// a clear sky in daylight, bright enough for the sky's dark ink, and marked as a picture so
+    /// the large tile shows its readout without the Apple Weather mark it has none of.
+    @Test("the illustrative entry is a sunny day at any hour")
+    func illustrativeEntryIsSunny() throws {
+        for hour in [3, 12, 22] {
+            let date = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 10, hour: hour)))
+            let entry = TankWidgetEntry.illustrativeSunny(date: date, snapshot: .empty)
+            guard case let .current(weather) = entry.weather else {
+                Issue.record("no weather at \(hour):00")
+                continue
+            }
+            let forecast = weather.forecast(at: date)
+            #expect(weather.isIllustrative)
+            #expect(forecast.condition == .clear)
+            #expect(forecast.daylight(at: date) == .day, "\(hour):00")
+            #expect(forecast.skyIsBright(at: date))
+        }
+    }
 }

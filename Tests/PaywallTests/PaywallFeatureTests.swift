@@ -2404,12 +2404,15 @@ extension PaywallFeatureTests {
         #expect(!state.showcaseOffersTrial)
     }
 
-    /// The showcase zooms into the steps panel and the widget on whichever device it draws, so
-    /// both have to be on that device's screen and of a size worth filling the stage with.
+    /// The showcase zooms into the steps panel and the widget, at each size it places it, on
+    /// whichever device it draws, so all have to be on that device's screen and of a size worth filling the stage with.
     @Test("the showcase's zoom targets are on every device's screen", arguments: MockupDevice.allCases)
     func showcaseZoomTargetsAreOnScreen(device: MockupDevice) {
         let screen = CGRect(origin: .zero, size: device.screen)
-        for target in [CompanionTankPhoneScreen.walkPanelFrame(on: device), HomeScreenWidgetPicture.widgetFrame(on: device)] {
+        let widgets = [HomeScreenWidgetPicture.Size.medium, .large, .extraLarge].map {
+            HomeScreenWidgetPicture.widgetFrame(on: device, size: $0)
+        }
+        for target in [CompanionTankPhoneScreen.walkPanelFrame(on: device)] + widgets {
             #expect(screen.contains(target), "\(device) \(target)")
             #expect(target.width > 100 && target.height > 50, "\(device) \(target)")
         }
@@ -2425,6 +2428,20 @@ extension PaywallFeatureTests {
         #expect(watchFirst.firstIndex(of: .watch)! < watchFirst.firstIndex(of: .widget)!)
         #expect(PaywallShowcaseBeat.sequence(placements: []).first == .arrive)
         #expect(!PaywallShowcaseBeat.sequence(placements: []).contains(.offstage))
+    }
+
+    /// The widgets run medium (on the Home Screen), large, extra-large, one after another, and
+    /// the extra-large one is left out where the system has none.
+    @Test("the showcase shows the medium, large and extra-large widgets in turn")
+    func showcaseRunsTheWidgetSizes() {
+        for placements: Set<OnboardingProfile.Placement> in [[.homeScreen], [.watch]] {
+            let beats = PaywallShowcaseBeat.sequence(placements: placements)
+            let start = beats.firstIndex(of: .widget)!
+            #expect(Array(beats[start..<start + 4]) == [.widget, .zoomWidget, .widgetLarge, .widgetExtraLarge])
+        }
+        let withoutExtraLarge = PaywallShowcaseBeat.sequence(placements: [], hasExtraLargeWidget: false)
+        #expect(withoutExtraLarge.contains(.widgetLarge))
+        #expect(!withoutExtraLarge.contains(.widgetExtraLarge))
     }
 
     @Test("after a tour that chose nothing, the paywall the tour opens still opens on the walk page")

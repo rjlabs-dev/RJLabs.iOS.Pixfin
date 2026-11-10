@@ -245,8 +245,13 @@ struct TankWidgetView: View {
                         .font(.subheadline)
                     switch entry.weather {
                     case let .current(weather):
+                        // Apple's data only ever shows with Apple's mark; a picture's made-up
+                        // reading has none to show.
                         if let mark = UIImage(data: weather.attributionMark) {
                             weatherReadout(weather, mark: mark)
+                                .padding(.top, 4)
+                        } else if weather.isIllustrative {
+                            weatherReadout(weather, mark: nil)
                                 .padding(.top, 4)
                         }
                     case .unavailable:
@@ -259,6 +264,7 @@ struct TankWidgetView: View {
                 }
                 .widgetParticleExclusion()
                 sprite(metrics)
+                    .padding(.horizontal, Self.tallSpriteInset)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 tankProgress(metrics, style: .compact)
                     .widgetParticleExclusion()
@@ -269,7 +275,7 @@ struct TankWidgetView: View {
         }
     }
 
-    private func weatherReadout(_ weather: TankWidgetWeather, mark: UIImage) -> some View {
+    private func weatherReadout(_ weather: TankWidgetWeather, mark: UIImage?) -> some View {
         HStack(spacing: 8) {
             HStack(spacing: 4) {
                 Image(systemName: weather.symbolName)
@@ -285,14 +291,16 @@ struct TankWidgetView: View {
             .minimumScaleFactor(0.7)
             .accessibilityElement(children: .combine)
 
-            Link(destination: weather.attributionURL) {
-                Image(uiImage: mark)
-                    .renderingMode(.original)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 62, height: 12)
+            if let mark {
+                Link(destination: weather.attributionURL) {
+                    Image(uiImage: mark)
+                        .renderingMode(.original)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 62, height: 12)
+                }
+                .accessibilityLabel(Text(verbatim: "Apple Weather"))
             }
-            .accessibilityLabel(Text(verbatim: "Apple Weather"))
         }
     }
 
@@ -356,6 +364,7 @@ struct TankWidgetView: View {
                 }
                 .widgetParticleExclusion()
                 sprite(metrics)
+                    .padding(.horizontal, Self.tallSpriteInset)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 tankProgress(metrics, style: .compact)
                     .widgetParticleExclusion()
@@ -368,6 +377,11 @@ struct TankWidgetView: View {
 
     /// Between the readout's foot and the waterline: the tank's 26 pt.
     private static let skyReadoutBottomGap: CGFloat = 26
+
+    /// Room either side of the creature on the large and extra-large portrait tiles, inside
+    /// the content margin. A fish is about three times as long as it is tall, so on these
+    /// tiles it is held by their width, and without this it ran almost to the tile's edges.
+    private static let tallSpriteInset: CGFloat = 28
 
     /// The sky the tile draws, or `nil` for none: weather off, a finished tank, River
     /// Storm, or a family that does not fetch it. `.some(nil)` is the neutral sky of
