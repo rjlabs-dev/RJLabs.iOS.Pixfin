@@ -41,8 +41,8 @@ public final class SustainedSoundEffectPlayer {
     private let playback: Playback
     private var pendingCommand: Task<Void, Never>?
 
-    public init(_ name: String) {
-        playback = Playback(name)
+    public init(_ name: String, loops: Bool = false) {
+        playback = Playback(name, loops: loops)
     }
 
     public func start() {
@@ -69,10 +69,12 @@ public final class SustainedSoundEffectPlayer {
 
     private actor Playback {
         private let name: String
+        private let loops: Bool
         private var player: AVAudioPlayer?
 
-        init(_ name: String) {
+        init(_ name: String, loops: Bool) {
             self.name = name
+            self.loops = loops
         }
 
         func start() {
@@ -84,6 +86,7 @@ public final class SustainedSoundEffectPlayer {
             configureSoundEffectSession()
             guard !Task.isCancelled else { return }
             player.volume = effectVolume
+            player.numberOfLoops = loops ? -1 : 0
             if player.play() { self.player = player }
         }
 

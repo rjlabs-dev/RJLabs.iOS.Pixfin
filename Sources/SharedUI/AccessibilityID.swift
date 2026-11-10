@@ -479,11 +479,7 @@ public enum AccessibilityID {
         /// scene, so this is how a capture learns the creature's frame on screen.
         public static let creature = "tank.creature"
         #endif
-        /// The creature's name on the active tank's top row - a Button opening the same detail
-        /// sheet the long-press does. Distinct from `creatureScene` so a test (and the
-        /// analytics) can tell the two entry points apart, and because this one is the only
-        /// route VoiceOver has: the scene above is an `.isImage` element with no action, so
-        /// before this button existed the detail sheet was unreachable with VoiceOver on.
+        /// The creature's name button opens the detail sheet.
         public static let creatureName = "tank.creature-name"
 
         /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
@@ -643,7 +639,7 @@ public enum AccessibilityID {
     }
 
     /// `GalleryEntryFeature` — the archived-creature detail pushed when a gallery cell is tapped.
-    /// (Distinct from `CreatureDetail`, the Tank long-press sheet for the *active* creature.)
+    /// (Distinct from `CreatureDetail`, the sheet for the creature in the current tank.)
     public enum GalleryEntry {
         /// Root anchor (on the detail `ScrollView`); assert visible to confirm the push landed.
         public static let root = "gallery-entry"
@@ -709,7 +705,7 @@ public enum AccessibilityID {
         public static let morphWearStatus = "encyclopedia.morph-detail.wear-status"
     }
 
-    /// `CreatureDetailFeature` — the "Your creature" long-press detail sheet.
+    /// `CreatureDetailFeature` — the "Your creature" detail sheet.
     public enum CreatureDetail {
         /// Root anchor: assert visible to confirm the detail sheet is presented.
         public static let root = "creature-detail"

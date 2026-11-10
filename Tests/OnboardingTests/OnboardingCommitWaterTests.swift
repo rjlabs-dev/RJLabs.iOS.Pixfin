@@ -1,3 +1,4 @@
+import CreatureSimulation
 import Foundation
 import SwiftUI
 import Testing
@@ -123,15 +124,15 @@ struct OnboardingCommitWaterTests {
 
     @Test("the marks fall at every hundredth of the hold, and the end is none of them")
     func marksFallAtEveryHundredth() {
-        #expect(OnboardingCommitWater.ticksPerHold == 100)
-        #expect(OnboardingCommitWater.tick(forLevel: 0) == 0)
-        #expect(OnboardingCommitWater.tick(forLevel: 0.009) == 0)
-        #expect(OnboardingCommitWater.tick(forLevel: 0.011) == 1)
-        #expect(OnboardingCommitWater.tick(forLevel: 0.5) == 50)
+        #expect(BubbleHoldFeedback.ticksPerHold == 100)
+        #expect(BubbleHoldFeedback.tick(forLevel: 0) == 0)
+        #expect(BubbleHoldFeedback.tick(forLevel: 0.009) == 0)
+        #expect(BubbleHoldFeedback.tick(forLevel: 0.011) == 1)
+        #expect(BubbleHoldFeedback.tick(forLevel: 0.5) == 50)
         // The end is left to the complete hold's pattern.
-        #expect(OnboardingCommitWater.tick(forLevel: 1) == 99)
-        #expect(OnboardingCommitWater.tick(forLevel: -0.3) == 0)
-        #expect(OnboardingCommitWater.tick(forLevel: 1.4) == 99)
+        #expect(BubbleHoldFeedback.tick(forLevel: 1) == 99)
+        #expect(BubbleHoldFeedback.tick(forLevel: -0.3) == 0)
+        #expect(BubbleHoldFeedback.tick(forLevel: 1.4) == 99)
     }
 
     /// Drawn frame by frame at 120 a second, a hold held to the end plays a haptic at every mark
@@ -142,13 +143,13 @@ struct OnboardingCommitWaterTests {
         hold.rise(at: Self.start)
         var marks: [Int] = []
         var milestoneMarks: [Int] = []
-        var last = OnboardingCommitWater.tick(forLevel: hold.level(at: Self.start))
+        var last = BubbleHoldFeedback.tick(forLevel: hold.level(at: Self.start))
         for frame in 1...1_200 {
             let level = hold.level(at: Self.at(Double(frame) / 120))
-            let tick = OnboardingCommitWater.tick(forLevel: level)
+            let tick = BubbleHoldFeedback.tick(forLevel: level)
             if let feedback = OnboardingCommitWater.holdFeedback(from: last, to: tick, motion: hold.motion, level: level) {
                 marks.append(tick)
-                if feedback == OnboardingCommitWater.milestoneFeedback { milestoneMarks.append(tick) }
+                if feedback == BubbleHoldFeedback.milestoneFeedback { milestoneMarks.append(tick) }
             }
             last = tick
         }
@@ -167,23 +168,23 @@ struct OnboardingCommitWaterTests {
 
     @Test("the ticks firm up evenly as the hold goes on, from the floor's firmness to full at its end")
     func ticksFirmUpAsTheHoldGoesOn() {
-        let floor = OnboardingCommitWater.floorTickIntensity
-        #expect(OnboardingCommitWater.tickIntensity(atLevel: 0) == floor)
-        #expect(Self.close(OnboardingCommitWater.tickIntensity(atLevel: 0.5), floor + (1 - floor) / 2))
-        #expect(OnboardingCommitWater.tickIntensity(atLevel: 1) == 1.0)
-        #expect(OnboardingCommitWater.tickIntensity(atLevel: -0.3) == floor)
-        #expect(OnboardingCommitWater.tickIntensity(atLevel: 1.4) == 1.0)
+        let floor = BubbleHoldFeedback.floorTickIntensity
+        #expect(BubbleHoldFeedback.tickIntensity(atLevel: 0) == floor)
+        #expect(Self.close(BubbleHoldFeedback.tickIntensity(atLevel: 0.5), floor + (1 - floor) / 2))
+        #expect(BubbleHoldFeedback.tickIntensity(atLevel: 1) == 1.0)
+        #expect(BubbleHoldFeedback.tickIntensity(atLevel: -0.3) == floor)
+        #expect(BubbleHoldFeedback.tickIntensity(atLevel: 1.4) == 1.0)
 
-        let halfway = OnboardingCommitWater.tickIntensity(atLevel: 0.5)
+        let halfway = BubbleHoldFeedback.tickIntensity(atLevel: 0.5)
         #expect(
             OnboardingCommitWater.holdFeedback(from: 49, to: 51, motion: .rising, level: 0.51)
-                == .impact(weight: .heavy, intensity: OnboardingCommitWater.tickIntensity(atLevel: 0.51))
+                == .impact(weight: .heavy, intensity: BubbleHoldFeedback.tickIntensity(atLevel: 0.51))
         )
         #expect(halfway < 1)
     }
 
     @Test("the milestone haptic is a full-strength heavy impact")
     func milestoneHapticIsFullStrength() {
-        #expect(OnboardingCommitWater.milestoneFeedback == .impact(weight: .heavy, intensity: 1))
+        #expect(BubbleHoldFeedback.milestoneFeedback == .impact(weight: .heavy, intensity: 1))
     }
 }

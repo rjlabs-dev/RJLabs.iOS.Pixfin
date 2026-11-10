@@ -715,10 +715,11 @@ struct CreatureSimulationFeatureTests {
 
     // MARK: - .creatureLongPressed
 
-    @Test("creatureLongPressed (tank present) presents CreatureDetailFeature with the active tank")
-    func longPressPresentsDetail() async {
+    @Test("Long-pressing the creature starts a bubble hold until release")
+    func longPressReleasesBubblesUntilLifted() async {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.activeTank(species: Self.goldfish)
+        let startedAt = Date(timeIntervalSince1970: 100)
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: tank,
@@ -729,14 +730,15 @@ struct CreatureSimulationFeatureTests {
             CreatureSimulationFeature()
         } withDependencies: {
             $0.continuousClock = ImmediateClock()
+            $0.date.now = startedAt
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.creatureLongPressed) {
-            // Test setup runs `reduce(growthSegment: 0)`, so `state.stageIndex`
-            // is 0 at the moment of presentation — the reducer passes that
-            // through to the sheet so the hero sprite matches the scene.
-            $0.creatureDetail = CreatureDetailFeature.State(tank: tank, stageIndex: 0)
+            $0.bubbleHoldStartedAt = startedAt
+        }
+        await store.send(.creatureLongPressEnded) {
+            $0.bubbleHoldStartedAt = nil
         }
 
         await store.finish()
@@ -763,7 +765,7 @@ struct CreatureSimulationFeatureTests {
         }
 
         await store.send(.creatureLongPressed)
-        // No state change — currentTank is nil so the present-sheet path bails.
+        // No state change because there is no creature to release bubbles.
 
         await store.finish()
         // The analytics modifier still observes the action — same rationale
@@ -786,7 +788,7 @@ struct CreatureSimulationFeatureTests {
 
     // MARK: - .creatureNameTapped
 
-    @Test("creatureNameTapped presents the same detail sheet the long-press does")
+    @Test("creatureNameTapped presents the creature detail sheet")
     func nameTapPresentsDetail() async {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.activeTank(species: Self.goldfish)
@@ -804,18 +806,12 @@ struct CreatureSimulationFeatureTests {
         }
 
         await store.send(.creatureNameTapped) {
-            // Same presentation as the long-press, including passing the
-            // canonical stage index through so the sheet's hero sprite matches
-            // the scene. Seeded at growth segment 2 rather than 0 precisely so a
-            // hardcoded stage index would fail this.
+            // Pass the canonical stage index so the sheet's sprite matches the scene.
             $0.creatureDetail = CreatureDetailFeature.State(tank: tank, stageIndex: 2)
         }
 
         await store.finish()
         let recorded = await recorder.commands
-        // Its OWN id, never `tank_creature_long_pressed` with a source: the
-        // question this door exists to answer is how many visits it produces
-        // that the gesture never did, and one merged count cannot report that.
         #expect(recorded == [.track(.init(
             id: .tankCreatureNameTapped,
             properties: [

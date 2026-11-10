@@ -30,9 +30,8 @@ import WidgetGuideUI
 /// exposes `confirmNewTank(theme:journey:species:name:)` so the parent can
 /// commit the result of the final step. `WalkRemindersFeature`,
 /// `PaywallFeature` and `MorphFeature` are presented as
-/// sheets on this feature; the long-press
-/// `CreatureDetailFeature` sheet is owned by the simulation feature so the
-/// scene's interaction lifecycle stays self-contained.
+/// sheets on this feature. The simulation feature owns the `CreatureDetailFeature`
+/// sheet so the scene's interaction lifecycle stays self-contained.
 ///
 /// View phases are derived from `currentTank`:
 ///  - `nil` → empty state, primary CTA opens the new-tank flow
@@ -3827,8 +3826,10 @@ private struct TankSceneLayer: View {
     let store: StoreOf<TankFeature>
     @Environment(\.pixfinTankIsNight) private var isNight
     @Environment(\.weatherSkyMetrics) private var skyMetrics
+    @State private var bubbleSound = SustainedSoundEffectPlayer(SoundEffectID.bubbleStream, loops: true)
 
     var body: some View {
+        let playsBubbleSound = store.soundEnabled && store.canAnimateScene && store.simulation.isHoldingForBubbles
         GeometryReader { geometry in
             let inset: CGFloat = store.showsSky ? skyMetrics.waterTop : 0
             ZStack(alignment: .top) {
@@ -3895,6 +3896,10 @@ private struct TankSceneLayer: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
+        .onChange(of: playsBubbleSound, initial: true) { _, isPlaying in
+            if isPlaying { bubbleSound.start() } else { bubbleSound.stop() }
+        }
+        .onDisappear { bubbleSound.stop() }
     }
 
 }
@@ -4308,35 +4313,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The creature's name, and the second door onto its detail sheet.
-    ///
-    /// The sheet's only other entry is a long-press on the SpriteKit creature,
-    /// and over 90 days that gesture fired 8 times from 4 people - every one of
-    /// them a developer device - while 9 real users tapped the creature ~70
-    /// times between them and got a leap animation. The creature was never hard
-    /// to find; a long-press has no affordance, so nobody guessed it was a door.
-    ///
-    /// A name is the affordance that gesture lacked: it is a proper noun the
-    /// user typed, it sits directly above the animal, and the sheet it opens is
-    /// where that name is edited. It is also the only route VoiceOver has - the
-    /// scene beneath is an `.isImage` element with no custom action, so until
-    /// this button existed the sheet was unreachable with VoiceOver on.
-    ///
-    /// A further quick-stat pill was the other candidate and was rejected twice
-    /// over. It points away from where the intent demonstrably is - those 70
-    /// taps landed on the creature, not in the corner - and the row could not
-    /// carry both: on the narrowest phone still in the field (375 pt) it had
-    /// 335 pt, the five pills of the time took 258, and a sixth circle plus its
-    /// gap would have taken 48 of the 77 left, leaving the name and its chevron
-    /// 29.
-    ///
-    /// A pill for the Premium crown shipped anyway, and went with the hard
-    /// paywall, and the Stats pill has gone to a tab of its own. The row is gated
-    /// on the pills fitting inside half of it (`HalvedPillRow`), and its three
-    /// pills now do on every phone, so the name has the rest of the line beside
-    /// them; under large type it steps down to the grid, which leaves the name
-    /// 225 pt on the narrowest phone. `QuickStatPillsView.splitIndex` carries that
-    /// half of it.
+    /// Opens the creature's detail sheet, where the user can edit its name.
     private var creatureNameButton: some View {
         Button {
             store.send(.simulation(.creatureNameTapped))
@@ -4760,20 +4737,19 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 // single Text leaf, so the id lands on it alone (can't leak onto
                 // the pills / stats / CTA). Replaces the old ScrollView anchor.
                 .accessibilityIdentifier(AccessibilityID.Tank.completedRoot)
-            Text(verbatim: tank.companionName)
-                .font(.title2.weight(.semibold))
-                // Was `.tint` (blue) — unreadable over blue water; white reads.
-                .sceneOverlayForegroundStyle()
-                // Two lines that shrink to fit, matching the gallery entry's
-                // hero. Names are bounded at 32 Characters now, but 32 of them
-                // at `.title2` still wraps to three lines on a narrow phone -
-                // and this header sits above a stats grid and a CTA on a screen
-                // that does not scroll, so an unbounded one pushes the celebration
-                // out from under itself. Shrinking rather than truncating,
-                // because this is the one screen whose entire subject is the
-                // creature the user named.
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
+            Button {
+                store.send(.simulation(.creatureNameTapped))
+            } label: {
+                Text(verbatim: tank.companionName)
+                    .font(.title2.weight(.semibold))
+                    .sceneOverlayForegroundStyle()
+                    // Fit long names above the stats and CTA on this non-scrolling screen.
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Tank.CreatureName.Hint", bundle: .module))
+            .accessibilityIdentifier(AccessibilityID.Tank.creatureName)
             Text("Tank.Completion.Subtitle \(speciesDisplayName)", bundle: .module)
                 .font(.subheadline)
                 .sceneOverlayForegroundStyle(secondary: true)

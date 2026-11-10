@@ -6,8 +6,7 @@ import SharedUI
 import Sharing
 import SwiftUI
 
-/// The per-tank creature-detail sheet — opened on long-press of the central
-/// creature in the tank scene.
+/// The per-tank creature detail sheet, opened by tapping the creature's name.
 ///
 /// Renders the active tank's creature at its current growth stage, lets the
 /// user rename it in place (renames write through to `currentTank` and are

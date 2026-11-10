@@ -82,9 +82,7 @@ public enum UITestLaunchArgument: String {
     /// its last stage and the tank complete.
     case fillCurrentTank = "uitest-fill-tank"
 
-    /// DEBUG: make a long-press *anywhere* on the creature scene present the creature-detail
-    /// sheet. The scene's normal hit-test requires landing on the drifting creature node, which a
-    /// fixed-coordinate UI-test press can't reliably hit; this flag relaxes it for the test.
+    /// DEBUG: let UI tests start a bubble hold without hitting the moving creature node.
     case creatureLongPressAnywhere = "uitest-creature-long-press-anywhere"
 
     /// Skip the DEBUG gallery seed so the Gallery tab opens onto its empty-roster state. The

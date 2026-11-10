@@ -86,32 +86,21 @@ final class TankUITests: PixfinUITestCase {
         assertLabelChanges(toggle, from: before)
     }
 
-    /// Long-pressing the creature opens the "Your creature" detail sheet; Close dismisses it.
+    /// A bubble hold leaves the user on the tank.
     /// The scene's hit-test is relaxed (`longPressAnywhere`) so the press needn't land on the
     /// drifting creature node.
-    func testLongPressCreatureOpensDetailAndCloses() {
+    func testLongPressCreatureKeepsTankVisible() {
         launchActiveTank(longPressAnywhere: true)
 
         let scene = element(AccessibilityID.Tank.creatureScene)
         XCTAssertTrue(scene.waitForExistence(timeout: 5), "Creature scene missing")
         scene.press(forDuration: 0.8)   // longer than the scene's 0.4s long-press threshold
 
-        let detail = element(AccessibilityID.CreatureDetail.root)
-        XCTAssertTrue(detail.waitForExistence(timeout: 5),
-                      "Long-press did not present the creature detail")
-
-        app.buttons[AccessibilityID.CreatureDetail.close].tap()
-        XCTAssertTrue(detail.waitForNonExistence(timeout: 5),
-                      "Close did not dismiss the creature detail")
+        XCTAssertTrue(scene.isHittable, "The tank should still be interactive after the hold")
+        XCTAssertFalse(element(AccessibilityID.CreatureDetail.root).exists)
     }
 
-    /// Tapping the creature's NAME on the top row opens the same detail sheet the long-press
-    /// does. This is the door that matters: over 90 days of production the long-press was
-    /// never once used by a real user, while the creature itself was tapped constantly.
-    ///
-    /// Note what this test does NOT need - `longPressAnywhere`. The gesture test above only
-    /// passes because a DEBUG flag relaxes the scene's hit-test onto the drifting creature
-    /// node. A labelled control needs no such help, which is most of the argument for it.
+    /// Tapping the creature's name opens its detail sheet.
     func testTapCreatureNameOpensDetailAndCloses() {
         launchActiveTank()
 
@@ -130,11 +119,9 @@ final class TankUITests: PixfinUITestCase {
     /// renaming it and tapping the X (which commits the edit to `currentTank.companionName` —
     /// swipe-down would discard it) then reopening shows the new name in the field.
     func testRenameCreaturePersists() {
-        launchActiveTank(longPressAnywhere: true)
-        let scene = element(AccessibilityID.Tank.creatureScene)
-        XCTAssertTrue(scene.waitForExistence(timeout: 5), "Creature scene missing")
+        launchActiveTank()
 
-        scene.press(forDuration: 0.8)
+        tapAny(AccessibilityID.Tank.creatureName)
         let field = app.textFields[AccessibilityID.CreatureDetail.nameField]
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Name field missing in the detail sheet")
         // Double-tap selects the current single-word name ("Goldie"); typing replaces it — robust
@@ -148,7 +135,7 @@ final class TankUITests: PixfinUITestCase {
                       "Close did not dismiss the detail")
 
         // Reopen — the committed name should be reflected in the field.
-        scene.press(forDuration: 0.8)
+        tapAny(AccessibilityID.Tank.creatureName)
         let renamed = app.textFields[AccessibilityID.CreatureDetail.nameField]
         XCTAssertTrue(renamed.waitForExistence(timeout: 5), "Name field missing on reopen")
         let showsNewName = NSPredicate(format: "value == %@", "Bubbles")

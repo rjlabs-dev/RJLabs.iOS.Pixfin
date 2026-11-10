@@ -19,7 +19,7 @@ import SwiftUI
 /// produced rotation/flicker artifacts; that gradient now lives in the shared
 /// `TankBackgroundView` component.)
 ///
-/// Owns the long-press detail sheet presentation — `.sheet(item:)` scopes
+/// Owns the creature detail sheet presentation. `.sheet(item:)` scopes
 /// through `state.creatureDetail`, the `@Presents` slot inside the
 /// simulation reducer.
 public struct CreatureSimulationView: View {
@@ -44,6 +44,7 @@ public struct CreatureSimulationView: View {
     }
 
     public var body: some View {
+        let bubbleHoldStartedAt = store.bubbleHoldStartedAt
         SpriteView(
             scene: scene,
             preferredFramesPerSecond: 60,
@@ -67,6 +68,13 @@ public struct CreatureSimulationView: View {
         }
         .onChange(of: isNight) { _, isNight in
             scene.farPlaneOpacity = isNight ? 0.25 : 1
+        }
+        .sensoryFeedback(trigger: store.activeReaction) { _, reaction in
+            guard reaction != nil, store.isVisible else { return nil }
+            return BubbleHoldFeedback.milestoneFeedback
+        }
+        .background {
+            bubbleHoldFeedback(startedAt: bubbleHoldStartedAt)
         }
         // The scene reports its OWN rect for the creature's vertical centring.
         // The Tank screen used to report this from an invisible slot standing
@@ -96,6 +104,22 @@ public struct CreatureSimulationView: View {
         ) { childStore in
             CreatureDetailView(store: childStore)
         }
+    }
+
+    private func bubbleHoldFeedback(startedAt: Date?) -> some View {
+        TimelineView(.animation(paused: startedAt == nil)) { context in
+            let elapsed = startedAt.map { context.date.timeIntervalSince($0) } ?? 0
+            let level = elapsed / BubbleHoldFeedback.duration
+            Color.clear
+                .sensoryFeedback(trigger: BubbleHoldFeedback.tick(forLevel: level)) { old, new in
+                    new > old ? BubbleHoldFeedback.milestoneFeedback : nil
+                }
+        }
+        .sensoryFeedback(trigger: startedAt) { _, startedAt in
+            startedAt.map { _ in BubbleHoldFeedback.milestoneFeedback }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// Compose a meaningful accessibility label from the active tank's

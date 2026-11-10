@@ -18,16 +18,9 @@ import Models
 /// action so the scene always renders the latest derived values.
 ///
 /// Touch dispatch flows the other way: the SKScene receives touch events and
-/// dispatches `.creatureTapped` / `.creatureLongPressed` to a weak `Store`
-/// reference. Tap fires a reaction effect that holds the flag for the
-/// reaction's duration and then clears it; long-press presents
-/// `CreatureDetailFeature` as a sheet directly from this feature.
-///
-/// That sheet has a second door the scene knows nothing about: the Tank view
-/// sends `.creatureNameTapped` when the creature's name on the top row is
-/// tapped, which presents exactly the same sheet. Two actions rather than one
-/// so analytics can separate a visible, labelled control from a gesture with
-/// no affordance.
+/// dispatches gesture actions to a weak `Store` reference. Taps trigger timed
+/// reactions, and a long press releases bubbles until the gesture ends.
+/// Tapping the creature's name presents `CreatureDetailFeature`.
 @Reducer
 public struct CreatureSimulationFeature {
 
@@ -127,6 +120,10 @@ public struct CreatureSimulationFeature {
         /// next tap can fire.
         public var activeReaction: Reaction?
 
+        /// Set while a recognized long press is releasing bubbles.
+        var bubbleHoldStartedAt: Date?
+        package var isHoldingForBubbles: Bool { bubbleHoldStartedAt != nil }
+
         // MARK: Stage-transition lifecycle
 
         /// Non-nil while the per-stage transformation is playing. Set when
@@ -169,11 +166,8 @@ public struct CreatureSimulationFeature {
 
         // MARK: Detail sheet presentation
 
-        /// Presented by either door onto the creature - the scene's long-press
-        /// or the name button on the tank's top row. Owned here (not on Tank)
-        /// so the simulation feature is self-contained — a SwiftUI `.sheet`
-        /// modifier on the simulation view scopes through this presentation
-        /// state directly.
+        /// Presented by the creature's name button. The simulation view scopes
+        /// its sheet through this presentation state.
         @Presents public var creatureDetail: CreatureDetailFeature.State?
 
         public init() {
@@ -244,6 +238,7 @@ public struct CreatureSimulationFeature {
         /// explicitly via `stageTransitionResumed`.
         public mutating func reduce(visible: Bool) {
             isVisible = visible
+            if !visible { bubbleHoldStartedAt = nil }
         }
 
         /// Tank's core reducer calls this to push the latest rendering inputs
@@ -260,6 +255,7 @@ public struct CreatureSimulationFeature {
             journey: Journey?,
             reduceMotion: Bool
         ) {
+            if currentTank?.id != tank?.id { bubbleHoldStartedAt = nil }
             self.currentTank = tank
             self.growthSegment = growthSegment
             self.stepsSegment = stepsSegment
@@ -315,20 +311,13 @@ public struct CreatureSimulationFeature {
         /// timer — the creature farts a bubble burst.
         case creatureDoubleTapped
 
-        /// Dispatched by the SKScene's `UILongPressGestureRecognizer` when
-        /// the user long-presses the creature. Presents `CreatureDetailFeature`.
+        /// The scene recognized a long press on the creature. Start the bubble hold.
         case creatureLongPressed
 
-        /// Sent by the Tank view when the creature's NAME on the top row is
-        /// tapped. Presents the same `CreatureDetailFeature` the long-press
-        /// does - a second, visible door to one sheet, kept as its own action
-        /// only so the two can be told apart in analytics.
-        ///
-        /// It exists because the gesture had no affordance: over 90 days the
-        /// long-press fired 8 times from 4 people and all four were developer
-        /// devices, while 9 real users tapped the creature ~70 times between
-        /// them and got a leap animation. The creature was never hard to find;
-        /// the door on it was.
+        /// The long press ended or was cancelled. Let the emitted bubbles drift away.
+        case creatureLongPressEnded
+
+        /// Tapping the creature's name opens its detail sheet.
         case creatureNameTapped
 
         /// Internal — dispatched after `reaction.duration` has elapsed to
@@ -404,7 +393,7 @@ public struct CreatureSimulationFeature {
         case bandCenterChanged(CGFloat?)
         case waterBandChanged(top: CGFloat, bottom: CGFloat)
 
-        /// Sheet plumbing for the creature detail (long-press or name tap).
+        /// Sheet plumbing for the creature detail.
         case creatureDetail(PresentationAction<CreatureDetailFeature.Action>)
     }
 
@@ -419,6 +408,7 @@ public struct CreatureSimulationFeature {
     // MARK: Dependencies
 
     @Dependency(\.continuousClock) var clock
+    @Dependency(\.date.now) var now
     @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
 
     /// Starts the countdown that clears `activeStageTransition` - but only once
@@ -629,12 +619,18 @@ public struct CreatureSimulationFeature {
                 state.recomputeCreatureVerticalOffset()
                 return .none
 
-            case .creatureLongPressed, .creatureNameTapped:
-                // Defensive: neither door should be reachable without an active
-                // tank (the scene only attaches the recognizer after
-                // `currentTank` is non-nil, and the name button only renders on
-                // the active screen), but guard anyway so a stray action during
-                // a state transition can't crash.
+            case .creatureLongPressed:
+                guard state.currentTank != nil, state.isVisible, state.bubbleHoldStartedAt == nil else {
+                    return .none
+                }
+                state.bubbleHoldStartedAt = now
+                return .none
+
+            case .creatureLongPressEnded:
+                state.bubbleHoldStartedAt = nil
+                return .none
+
+            case .creatureNameTapped:
                 guard let tank = state.currentTank else { return .none }
                 // Pass the canonical stage index down so the detail sheet's
                 // hero sprite matches the scene's. `stageIndex` is recomputed
@@ -687,10 +683,6 @@ public struct CreatureSimulationFeature {
             case .creatureLongPressed:
                 return [.track(.init(id: .tankCreatureLongPressed, properties: creatureProperties))]
             case .creatureNameTapped:
-                // A separate id, not a `source` on the long-press event: the whole
-                // question this door was added to answer is how many visits it
-                // produces that the gesture never did, and one merged count cannot
-                // report that. Same split as the two Reminders entry points.
                 return [.track(.init(id: .tankCreatureNameTapped, properties: creatureProperties))]
             default:
                 return []

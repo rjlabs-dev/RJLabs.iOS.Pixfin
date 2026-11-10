@@ -33,7 +33,7 @@ struct OnboardingCommitWater: Hashable, Sendable {
     }
 
     /// The time it takes to fill the ring from empty.
-    static let fillSeconds = 7.0
+    static let fillSeconds = BubbleHoldFeedback.duration
     /// Letting go runs it back twice as fast as it rose.
     static let drainSeconds = fillSeconds / 2
     /// The rise the hold button's default action plays, from wherever the hold is: about half a
@@ -116,51 +116,12 @@ struct OnboardingCommitWater: Hashable, Sendable {
     }
 }
 
-// MARK: - The ticks
-
-/// What the phone plays under the finger between the tricks: a tick each time the ring passes
-/// another hundredth of the hold, 0.07 seconds apart, each a heavy impact firmer than the
-/// last, from half strength as the hold begins to full at its end.
-///
-/// A full-strength hit replaces the regular tick at each fifth of the hold.
-///
-/// Ticks play during a physical hold. At the end the tank's completion pattern takes over.
 extension OnboardingCommitWater {
 
-    /// How many marks the hold passes from its start to its end: 0.07 seconds apart under
-    /// a hold of `fillSeconds`.
-    static let ticksPerHold = 100
-
-    static var milestoneFeedback: SensoryFeedback { .impact(weight: .heavy, intensity: 1) }
-
-    /// How firm a tick is as the hold begins, as an impact's intensity. They firm up from here to
-    /// full at its end: soft enough to build from, and never so soft that a finger misses it.
-    static let floorTickIntensity = 0.5
-
-    /// The last mark the hold at `level` has passed: 0 at the start, one more at each hundredth,
-    /// and never the end.
-    static func tick(forLevel level: Double) -> Int {
-        let level = min(1, max(0, level))
-        return min(ticksPerHold - 1, Int((level * Double(ticksPerHold)).rounded(.down)))
-    }
-
-    /// How firm a tick is with the hold at `level`: `floorTickIntensity` at the start, rising
-    /// evenly to full at the end.
-    static func tickIntensity(atLevel level: Double) -> Double {
-        let level = min(1, max(0, level))
-        return floorTickIntensity + (1 - floorTickIntensity) * level
-    }
-
-    /// What the phone plays as the last mark passed goes from `old` to `new`, with the hold at
-    /// `level` and moving as `motion` says. Each fifth gets the milestone hit and other marks
-    /// get a tick at the hold's current firmness.
+    /// Only the physical hold plays the bubble ticks.
     static func holdFeedback(from old: Int, to new: Int, motion: Motion, level: Double) -> SensoryFeedback? {
-        guard motion == .rising, new > old else { return nil }
-        let ticksPerMilestone = ticksPerHold / 5
-        if new / ticksPerMilestone > old / ticksPerMilestone {
-            return milestoneFeedback
-        }
-        return .impact(weight: .heavy, intensity: tickIntensity(atLevel: level))
+        guard motion == .rising else { return nil }
+        return BubbleHoldFeedback.feedback(from: old, to: new, level: level)
     }
 }
 
@@ -465,7 +426,7 @@ struct OnboardingCommitControls: View {
 ///
 /// **The phone ticks under the finger for as long as the ring fills**: a heavy impact as the
 /// finger lands, then a tick every 0.07 seconds, firmer as the hold goes on
-/// (`OnboardingCommitWater`'s ticks), and a full-strength hit at each fifth, up to the
+/// (`BubbleHoldFeedback`), and a full-strength hit at each fifth, up to the
 /// completion pattern the complete hold plays. Running back is silent.
 ///
 /// **Nothing is a lock.** Its default action completes the hold at once, the ring filling over
@@ -538,12 +499,12 @@ struct OnboardingCommitHoldButton: View {
             face(level: level)
                 // A tick each time the held ring passes another hundredth, on the frame it does,
                 // firmer as the hold goes on, with a full-strength hit at every fifth
-                // (`OnboardingCommitWater`'s ticks).
-                .sensoryFeedback(trigger: OnboardingCommitWater.tick(forLevel: level)) { old, new in
+                // (`BubbleHoldFeedback`).
+                .sensoryFeedback(trigger: BubbleHoldFeedback.tick(forLevel: level)) { old, new in
                     OnboardingCommitWater.holdFeedback(from: old, to: new, motion: water.motion, level: level)
                 }
         }
-        .sensoryFeedback(OnboardingCommitWater.milestoneFeedback, trigger: holds)
+        .sensoryFeedback(BubbleHoldFeedback.milestoneFeedback, trigger: holds)
         .frame(width: Metrics.outerDiameter, height: Metrics.outerDiameter)
         // The whole control takes the touch, ring included: a thumb that lands a little wide
         // still holds it.

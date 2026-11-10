@@ -46,7 +46,7 @@ import UIKit
 ///
 /// **What the tank has that this does not.** No reducer: the reaction lifecycle is
 /// scene-local, because nothing here is state anything else reads - the stage it is
-/// handed is the caller's. No far-plane depth layer and no long-press detail sheet.
+/// handed is the caller's. No far-plane depth layer or creature detail sheet.
 /// The caller handles any sound for its cues.
 ///
 /// **It has no pause, deliberately.** It had one, and a scene paused before it had

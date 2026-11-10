@@ -98,7 +98,7 @@ let package = Package(
         // Per-journey ambient loops + creature one-shot sound effects, isolated
         // in their own target so the watch / widget / complication (which link
         // AppDependencies but never play audio) don't bundle the ~8MB of `.m4a`.
-        // Tank uses the ambient and reaction sounds. Onboarding plays the sustained bubble sound.
+        // Tank uses the ambient and reaction sounds. Tank and Onboarding both play the bubble sound.
         // The target depends only on swift-dependencies and resolves audio via `Bundle.module`.
         .target(
             name: "AudioServices",

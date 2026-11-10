@@ -168,6 +168,8 @@ final class TankScene: SKScene {
     private weak var transitionGlowNode: SKNode?
     private weak var transitionBurstNode: SKEmitterNode?
 
+    private var bubbleStream: (vent: FartVent, emitter: SKEmitterNode)?
+
     /// Reaction key used to schedule the visual `SKAction` exactly once
     /// per non-nil edge of `state.activeReaction`. Cleared on
     /// `reactionFinished` so the next tap can fire.
@@ -443,14 +445,15 @@ final class TankScene: SKScene {
             species: state.currentTank?.companionSpecies,
             reduceMotion: state.reduceMotion
         )
-        applyReaction(state.activeReaction, vent: currentFartVent(state))
+        let vent = currentFartVent(state)
+        applyReaction(state.activeReaction, vent: vent)
+        updateBubbleStream(isHolding: state.isHoldingForBubbles && !state.reduceMotion, vent: vent)
         lastTransformOwner = owner
 
         // The gradient backdrop and the journey's ambient particle field are
         // rendered by `TankBackgroundView`, composited behind this creature scene
         // by the Tank feature. This scene renders only the far-plane depth layer,
-        // the central creature, the one-shot stage-transition / fart bursts, and
-        // the electric aura of the one species that carries one.
+        // the central creature, its bubble effects, and its electric aura.
     }
 
     // MARK: - Apply helpers
@@ -1265,6 +1268,27 @@ final class TankScene: SKScene {
         transitionBurstNode = flourish.burst
     }
 
+    // MARK: - Bubble hold
+
+    private func updateBubbleStream(isHolding: Bool, vent: FartVent) {
+        if let stream = bubbleStream, !isHolding || stream.vent != vent {
+            stream.emitter.particleBirthRate = 0
+            CreatureReactionAnimation.retireBubbleEmitter(stream.emitter)
+            bubbleStream = nil
+        }
+        guard isHolding else { return }
+
+        if bubbleStream == nil {
+            let emitter = CreatureReactionAnimation.makeBubbleStream(vent: vent)
+            emitter.targetNode = self
+            addChild(emitter)
+            bubbleStream = (vent, emitter)
+        }
+        if let stream = bubbleStream {
+            CreatureReactionAnimation.positionBubbleEmitter(stream.emitter, beside: creatureNode, vent: vent)
+        }
+    }
+
     // MARK: - Touch dispatch
 
     /// True when a recognizer's touch landed on the creature. Generous hit
@@ -1293,17 +1317,23 @@ final class TankScene: SKScene {
     }
 
     @objc private func handleLongPress(_ gr: UILongPressGestureRecognizer) {
-        guard gr.state == .began else { return }
-        #if DEBUG
-        // UI tests can't reliably land a press on the drifting creature node, so this flag lets a
-        // long-press anywhere on the scene stand in for hitting the creature.
-        if UITestLaunchArgument.creatureLongPressAnywhere.isEnabled {
+        switch gr.state {
+        case .began:
+            #if DEBUG
+            // Let UI tests press the scene without having to catch the moving creature.
+            if UITestLaunchArgument.creatureLongPressAnywhere.isEnabled {
+                store?.send(.creatureLongPressed)
+                return
+            }
+            #endif
+            guard touchHitsCreature(gr) else { return }
             store?.send(.creatureLongPressed)
-            return
+        case .ended, .cancelled:
+            guard store?.state.isHoldingForBubbles == true else { return }
+            store?.send(.creatureLongPressEnded)
+        default:
+            break
         }
-        #endif
-        guard touchHitsCreature(gr) else { return }
-        store?.send(.creatureLongPressed)
     }
 
     // MARK: - Helpers
