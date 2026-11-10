@@ -224,6 +224,19 @@ struct TankWidgetView: View {
                     nameLabel(metrics, font: .title3.weight(.bold), alignment: .center)
                     caption(metrics)
                         .font(.subheadline)
+                    switch entry.weather {
+                    case let .current(weather):
+                        if let mark = UIImage(data: weather.attributionMark) {
+                            weatherReadout(weather, mark: mark)
+                                .padding(.top, 4)
+                        }
+                    case .unavailable:
+                        Text("Tank.Weather.Unavailable", bundle: .sharedUI)
+                            .font(.caption)
+                            .padding(.top, 4)
+                    case .hidden:
+                        EmptyView()
+                    }
                 }
                 .widgetParticleExclusion()
                 sprite(metrics)
@@ -234,6 +247,33 @@ struct TankWidgetView: View {
             .foregroundStyle(.white)
         } else {
             emptySystem()
+        }
+    }
+
+    private func weatherReadout(_ weather: TankWidgetWeather, mark: UIImage) -> some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 4) {
+                Image(systemName: weather.symbolName)
+                    .accessibilityHidden(true)
+                Text(weather.temperature, format: .measurement(
+                    width: .narrow, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))
+                ))
+                .fontWeight(.semibold)
+                Text(verbatim: weather.condition)
+            }
+            .font(.caption)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityElement(children: .combine)
+
+            Link(destination: weather.attributionURL) {
+                Image(uiImage: mark)
+                    .renderingMode(.original)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 62, height: 12)
+            }
+            .accessibilityLabel(Text(verbatim: "Apple Weather"))
         }
     }
 

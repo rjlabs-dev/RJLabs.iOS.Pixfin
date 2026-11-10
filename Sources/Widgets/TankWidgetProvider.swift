@@ -23,11 +23,17 @@ public struct TankWidgetEntry: TimelineEntry, Sendable {
     ///
     /// `nil` in tests and previews, which is what makes them deterministic.
     public let sprite: UIImage?
+    let weather: TankWidgetWeatherState
 
     public init(date: Date, snapshot: WatchTankSnapshot, sprite: UIImage? = nil) {
+        self.init(date: date, snapshot: snapshot, sprite: sprite, weather: .hidden)
+    }
+
+    init(date: Date, snapshot: WatchTankSnapshot, sprite: UIImage?, weather: TankWidgetWeatherState) {
         self.date = date
         self.snapshot = snapshot
         self.sprite = sprite
+        self.weather = weather
     }
 }
 
@@ -41,12 +47,11 @@ public struct TankWidgetEntry: TimelineEntry, Sendable {
 /// glance surfaces can't drift. The app writes it to the App Group container on
 /// every change; the widget process reads it.
 ///
-/// The timeline is two entries — now and the next local midnight — so the day
+/// The timeline includes now and the next local midnight so the day
 /// counter rolls over without a push; the app reloads on every change, so the
-/// common case is reload-driven with the midnight entry as the only scheduled
-/// fallback. Each entry recomputes `dayNumber` for its date and carries today's
-/// walk onto it (no steps yet against the last goal, once past midnight); the tank
-/// and its step count (the bar) are carried forward unchanged.
+/// common case is reload-driven. Large widgets with weather also schedule a
+/// refresh while keeping the last reading visible. Each entry projects the day counter
+/// and walk onto its date. The tank and its step count carry forward unchanged.
 public struct TankWidgetProvider: TimelineProvider {
 
     public init() {}
@@ -149,13 +154,65 @@ public struct TankWidgetProvider: TimelineProvider {
 
     public func getTimeline(
         in context: Context,
-        completion: @escaping (Timeline<TankWidgetEntry>) -> Void
+        completion: @escaping @Sendable (Timeline<TankWidgetEntry>) -> Void
     ) {
-        let now = Date()
-        let nextMidnight = Self.nextLocalMidnight(after: now)
-        // Entry now + one at the next local midnight so "Day N" and today's
-        // count advance on the day rollover even with no intervening reload.
-        let entries = [entry(at: now), entry(at: nextMidnight)]
-        completion(Timeline(entries: entries, policy: .after(nextMidnight)))
+        let current = entry(at: Date())
+        guard context.family == .systemLarge, !context.isPreview, Self.wantsWeather(in: current) else {
+            completion(Self.timeline(for: current))
+            return
+        }
+
+        Task {
+            guard await TankWidgetWeatherSource.isLocationAuthorized() else {
+                completion(Self.timeline(for: current))
+                return
+            }
+            let weather = await TankWidgetWeatherSource.shared.current()
+            // Settings, location permission or the tank can change during the fetch.
+            let locationAuthorized = await TankWidgetWeatherSource.isLocationAuthorized()
+            let latest = Self.currentEntry()
+            let showsWeather = locationAuthorized && Self.wantsWeather(in: latest)
+            completion(Self.timeline(
+                for: latest, weather: showsWeather ? weather : nil, refreshesWeather: showsWeather
+            ))
+        }
+    }
+
+    private static func wantsWeather(in entry: TankWidgetEntry) -> Bool {
+        guard let tank = entry.snapshot.tank else { return false }
+        return !tank.isCompleted && !tank.blocksWeather && WidgetSnapshotStore.weatherEnabled
+    }
+
+    private static func timeline(
+        for current: TankWidgetEntry,
+        weather: TankWidgetWeather? = nil,
+        refreshesWeather: Bool = false
+    ) -> Timeline<TankWidgetEntry> {
+        let midnight = nextLocalMidnight(after: current.date)
+        let fallback: TankWidgetWeatherState = refreshesWeather ? .unavailable : .hidden
+        // Like the Tank screen, keep the last reading until a refresh answers.
+        // Midnight rolls the walk and day counter forward independently of weather.
+        let weatherState = weather.map(TankWidgetWeatherState.current) ?? fallback
+        let entries = [
+            TankWidgetEntry(
+                date: current.date,
+                snapshot: current.snapshot,
+                sprite: current.sprite,
+                weather: weatherState
+            ),
+            TankWidgetEntry(
+                date: midnight,
+                snapshot: snapshot(from: current.snapshot, at: midnight),
+                sprite: current.sprite,
+                weather: weatherState
+            ),
+        ]
+        // A transient location or network failure should be retried sooner than
+        // a successful refresh. WidgetKit decides when the retry can run.
+        let retry = current.date.addingTimeInterval(5 * 60)
+        let refresh = refreshesWeather
+            ? min(midnight, weather?.expiresAt ?? retry)
+            : midnight
+        return Timeline(entries: entries, policy: .after(refresh))
     }
 }

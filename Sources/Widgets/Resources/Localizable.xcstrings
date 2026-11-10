@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Tank.Weather.Unavailable" : {
+
+    },
     "Widget.Complete" : {
       "comment" : "Caption shown on the widget once the tank is finished.",
       "localizations" : {

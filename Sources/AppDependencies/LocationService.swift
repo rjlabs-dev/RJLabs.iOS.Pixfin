@@ -72,7 +72,17 @@ public struct LocationServiceImpl: LocationService {
     @MainActor
     public func approximateLocation() async throws -> ApproximateLocation {
         guard await Self.locationServicesEnabled() else { throw LocationServiceError.servicesDisabled }
-        let request = ApproximateLocationRequest()
+        return try await approximateLocation(forWidget: false)
+    }
+
+    @MainActor
+    package func approximateWidgetLocation() async throws -> ApproximateLocation {
+        try await approximateLocation(forWidget: true)
+    }
+
+    @MainActor
+    private func approximateLocation(forWidget: Bool) async throws -> ApproximateLocation {
+        let request = ApproximateLocationRequest(forWidget: forWidget)
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
             return try await withCheckedThrowingContinuation { request.start($0) }
@@ -157,14 +167,25 @@ private final class LocationAuthorizationRequest: NSObject, CLLocationManagerDel
 @MainActor
 private final class ApproximateLocationRequest: NSObject, @preconcurrency CLLocationManagerDelegate {
     private let manager = CLLocationManager()
+    private let forWidget: Bool
     private var continuation: CheckedContinuation<ApproximateLocation, Error>?
     private var timeout: Task<Void, Never>?
     private var selfRetain: ApproximateLocationRequest?
     private var cancelled = false
 
+    init(forWidget: Bool) {
+        self.forWidget = forWidget
+        super.init()
+    }
+
+    private var isAuthorized: Bool {
+        if forWidget { return manager.isAuthorizedForWidgetUpdates }
+        return LocationAuthorization(manager.authorizationStatus) == .allowed
+    }
+
     func start(_ continuation: CheckedContinuation<ApproximateLocation, Error>) {
         guard !cancelled else { continuation.resume(throwing: CancellationError()); return }
-        guard LocationAuthorization(manager.authorizationStatus) == .allowed else {
+        guard isAuthorized else {
             continuation.resume(throwing: LocationServiceError.notAuthorized)
             return
         }
@@ -172,8 +193,9 @@ private final class ApproximateLocationRequest: NSObject, @preconcurrency CLLoca
         selfRetain = self
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
+        let timeoutDuration = Duration.seconds(forWidget ? 8 : 15)
         timeout = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(15)) } catch { return }
+            do { try await Task.sleep(for: timeoutDuration) } catch { return }
             self?.finish(.failure(LocationServiceError.unavailable))
         }
         manager.requestLocation()
@@ -197,7 +219,7 @@ private final class ApproximateLocationRequest: NSObject, @preconcurrency CLLoca
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        if LocationAuthorization(manager.authorizationStatus) != .allowed {
+        if !isAuthorized {
             finish(.failure(LocationServiceError.notAuthorized))
         }
     }

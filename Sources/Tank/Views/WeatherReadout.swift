@@ -98,7 +98,7 @@ struct WeatherUnavailableReadout: View {
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .trailing, spacing: 3) {
-                Text("Tank.Weather.Unavailable", bundle: .module)
+                Text("Tank.Weather.Unavailable", bundle: .sharedUI)
                     .font(.title3.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -125,7 +125,7 @@ struct WeatherUnavailableReadout: View {
         // Taps are ignored while a retry runs; the reducer guards it too.
         .allowsHitTesting(!updating)
         .foregroundStyle(Color("Weather.Sky.Ink", bundle: .module))
-        .accessibilityLabel(Text(verbatim: String(localized: "Tank.Weather.Unavailable", bundle: .module)))
+        .accessibilityLabel(Text(verbatim: String(localized: "Tank.Weather.Unavailable", bundle: .sharedUI)))
         .accessibilityHint(updating
             ? Text(verbatim: "")
             : Text(verbatim: String(localized: "Tank.Weather.RetryHint", bundle: .module)))

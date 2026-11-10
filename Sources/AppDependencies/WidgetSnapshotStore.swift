@@ -15,6 +15,24 @@ public enum WidgetSnapshotStore {
 
     public static let url = AppGroup.containerURL.appending(path: "widget-snapshot.json")
 
+    private static let weatherPreferenceURL = AppGroup.containerURL.appending(path: "widget-weather-enabled")
+
+    /// The widget treats weather as off until the app shares its preference.
+    package static var weatherEnabled: Bool {
+        (try? Data(contentsOf: weatherPreferenceURL)) == Data([1])
+    }
+
+    /// Returns whether WidgetKit needs to reload for a changed preference.
+    package static func updateWeatherEnabled(_ enabled: Bool) -> Bool {
+        guard enabled != weatherEnabled else { return false }
+        do {
+            try Data([enabled ? 1 : 0]).write(to: weatherPreferenceURL, options: .atomic)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     public static func load() -> WatchTankSnapshot? {
         guard let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(WatchTankSnapshot.self, from: data)

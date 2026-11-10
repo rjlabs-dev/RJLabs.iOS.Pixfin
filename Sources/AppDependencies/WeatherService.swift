@@ -20,16 +20,10 @@ public struct WeatherServiceImpl: WeatherService {
         let attribution = try await service.attribution
         // Keep the supplied marks in memory with the data. If attribution cannot load,
         // do not display unattributed weather. Nothing is written to a Pixfin store.
-        async let darkRequest = URLSession.shared.data(from: attribution.combinedMarkDarkURL)
-        async let lightRequest = URLSession.shared.data(from: attribution.combinedMarkLightURL)
+        async let darkRequest = Self.attributionMark(at: attribution.combinedMarkDarkURL)
+        async let lightRequest = Self.attributionMark(at: attribution.combinedMarkLightURL)
         let (current, hourly, daily) = try await weatherRequest
-        let (dark, darkResponse) = try await darkRequest
-        let (light, lightResponse) = try await lightRequest
-        guard (darkResponse as? HTTPURLResponse)?.statusCode == 200,
-              (lightResponse as? HTTPURLResponse)?.statusCode == 200,
-              UIImage(data: dark) != nil, UIImage(data: light) != nil else {
-            throw WeatherServiceError.unavailable
-        }
+        let (dark, light) = try await (darkRequest, lightRequest)
         let now = Date()
         let today = daily.first { Calendar.current.isDate($0.date, inSameDayAs: now) }
         return TankForecast(
@@ -48,6 +42,14 @@ public struct WeatherServiceImpl: WeatherService {
             },
             attribution: .init(legalURL: attribution.legalPageURL, darkMark: dark, lightMark: light)
         )
+    }
+
+    package static func attributionMark(at url: URL) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200, UIImage(data: data) != nil else {
+            throw WeatherServiceError.unavailable
+        }
+        return data
     }
 }
 

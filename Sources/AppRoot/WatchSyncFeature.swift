@@ -43,6 +43,7 @@ public struct WatchSyncFeature {
         /// Today's walk as the tank last read it. The tank is its one writer; this only
         /// carries it to the glance surfaces, which cannot read Health themselves.
         @Shared var dailyWalk: DailyWalk?
+        @SharedReader(.weatherEnabled) var weatherEnabled: Bool
 
         public init(
             currentLifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
@@ -60,6 +61,7 @@ public struct WatchSyncFeature {
         /// window (see `.start`).
         case beginSync
         case sharedStateChanged
+        case widgetWeatherPreferenceChanged
         case watchEvent(WatchSyncEvent)
     }
 
@@ -235,7 +237,8 @@ public struct WatchSyncFeature {
                         gallery = state.$galleryRecords,
                         days = state.$daysActive,
                         steps = state.$currentLifetimeSteps,
-                        walk = state.$dailyWalk
+                        walk = state.$dailyWalk,
+                        weather = state.$weatherEnabled
                     ] in
                         Publishers.MergeMany([
                             tank.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
@@ -243,6 +246,8 @@ public struct WatchSyncFeature {
                             days.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             steps.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             walk.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
+                            weather.publisher.removeDuplicates()
+                                .map { _ in Action.widgetWeatherPreferenceChanged }.eraseToAnyPublisher(),
                         ])
                     }
                     .cancellable(id: CancelID.observation, cancelInFlight: true)
@@ -250,6 +255,10 @@ public struct WatchSyncFeature {
 
             case .sharedStateChanged:
                 return distribute(state.makeSnapshot(now: now))
+
+            case .widgetWeatherPreferenceChanged:
+                guard WidgetSnapshotStore.updateWeatherEnabled(state.weatherEnabled) else { return .none }
+                return .run { _ in WidgetCenter.shared.reloadAllTimelines() }
 
             case .watchEvent(.reachabilityChanged):
                 // Activation (or a watch reconnect) just completed — re-push
