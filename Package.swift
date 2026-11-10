@@ -58,10 +58,10 @@ let package = Package(
         .package(path: "Packages/CreatureArt"),
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.2"),
         .package(url: "https://github.com/pointfreeco/swift-sharing",                 from: "2.10.1"),
-        .package(url: "https://github.com/pointfreeco/swift-dependencies",            from: "1.17.1"),
-        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing",        from: "1.19.6"),
-        .package(url: "https://github.com/PostHog/posthog-ios",                       from: "3.81.0"),
-        .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.29.0"),
+        .package(url: "https://github.com/pointfreeco/swift-dependencies",            from: "1.17.2"),
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing",        from: "1.19.7"),
+        .package(url: "https://github.com/PostHog/posthog-ios",                       from: "3.94.3"),
+        .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.33.0"),
     ],
     targets: [
         // MARK: Foundation
