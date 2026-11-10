@@ -183,6 +183,66 @@ struct TankWidgetSnapshotTests {
         )
     }
 
+    /// The extra-large portrait tile draws the tank's weather sky over its water
+    /// whenever weather is on: each sky the tank draws (clear, cloud, rain, snow,
+    /// fog, a storm) across day, dusk and night, so the readout's ink is seen on
+    /// light and dark skies, and the neutral sky of a reading that could not be had.
+    /// English and one theme: the widget's water is always the dark palette, and the
+    /// sky does not follow the appearance either.
+    @Test("the portrait tile draws the weather sky", arguments: SkyFixture.allCases)
+    func portraitSky(sky: SkyFixture) {
+        assertWidget(
+            Variant.early.snapshot,
+            weather: sky.weather,
+            family: .extraLargePortrait,
+            theme: .light,
+            language: .en,
+            named: "extraLargePortrait-\(sky.rawValue)-\(Theme.light.label)"
+        )
+    }
+
+    enum SkyFixture: String, CaseIterable, Sendable {
+        case clearDay, partlyCloudyDusk, cloudyDay, rainDay, snowNight, fogDay, thunderstorm, clearNight, unavailable
+
+        var weather: TankWidgetWeatherState {
+            switch self {
+            case .clearDay:         return .current(Self.weather(.clear, .day))
+            case .partlyCloudyDusk: return .current(Self.weather(.partlyCloudy, .dusk))
+            case .cloudyDay:        return .current(Self.weather(.cloudy, .day))
+            case .rainDay:          return .current(Self.weather(.rain, .day))
+            case .snowNight:        return .current(Self.weather(.snow, .night))
+            case .fogDay:           return .current(Self.weather(.fog, .day))
+            case .thunderstorm:     return .current(Self.weather(.thunderstorm, .day))
+            case .clearNight:       return .current(Self.weather(.clear, .night))
+            case .unavailable:      return .unavailable
+            }
+        }
+
+        /// Sun events placed around the entry's instant so it falls in `daylight`.
+        /// No attribution marks: a test has none of Apple's images to draw.
+        private static func weather(_ sky: SkyCondition, _ daylight: TankForecast.Daylight) -> TankWidgetWeather {
+            let now = TankWidgetSnapshotTests.entryDate
+            let (sunrise, sunset): (TimeInterval, TimeInterval) = switch daylight {
+            case .day:   (-3 * 3600, 6 * 3600)
+            case .dusk:  (-10 * 3600, 10 * 60)
+            case .night: (3 * 3600, 12 * 3600)
+            }
+            return TankWidgetWeather(
+                temperature: Measurement(value: 18, unit: .celsius),
+                condition: sky.rawValue,
+                symbolName: sky.symbol,
+                expiresAt: now.addingTimeInterval(1800),
+                attributionURL: URL(string: "https://weatherkit.apple.com/legal-attribution.html")!,
+                attributionMark: Data(),
+                attributionMarkLight: Data(),
+                sky: sky,
+                isDaylight: daylight != .night,
+                sunrise: now.addingTimeInterval(sunrise),
+                sunset: now.addingTimeInterval(sunset)
+            )
+        }
+    }
+
     /// Renders one family the way WidgetKit's container would - the background
     /// under the content - into the language's baseline directory. Source
     /// location is forwarded so a failure points at the calling test, and so the
@@ -192,6 +252,7 @@ struct TankWidgetSnapshotTests {
     /// which is what the committed baselines were recorded against.
     private func assertWidget(
         _ snapshot: WatchTankSnapshot,
+        weather: TankWidgetWeatherState = .hidden,
         family: Family,
         size: CGSize? = nil,
         contentMargin: CGFloat = 0,
@@ -205,7 +266,9 @@ struct TankWidgetSnapshotTests {
         column: UInt = #column
     ) {
         let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
-        let widget = TankWidgetView(entry: Self.entry(snapshot))
+        let widget = TankWidgetView(entry: TankWidgetEntry(
+            date: Self.entryDate, snapshot: snapshot, sprite: nil, weather: weather
+        ))
         let view = ZStack {
             widget.widgetBackground(for: family.widgetFamily)
             widget.content(for: family.widgetFamily)
@@ -243,7 +306,7 @@ struct TankWidgetSnapshotTests {
     }
 
     enum Family: String, CaseIterable, Sendable {
-        case small, medium, large, extraLarge, circular, rectangular, inline
+        case small, medium, large, extraLarge, extraLargePortrait, circular, rectangular, inline
 
         var widgetFamily: WidgetFamily {
             switch self {
@@ -251,6 +314,10 @@ struct TankWidgetSnapshotTests {
             case .medium:      return .systemMedium
             case .large:       return .systemLarge
             case .extraLarge:  return .systemExtraLarge
+            case .extraLargePortrait:
+                // iOS 27 only; the suite runs on an iOS 27 simulator.
+                if #available(iOS 27.0, *) { return .systemExtraLargePortrait }
+                return .systemLarge
             case .circular:    return .accessoryCircular
             case .rectangular: return .accessoryRectangular
             case .inline:      return .accessoryInline
@@ -268,6 +335,10 @@ struct TankWidgetSnapshotTests {
             case .medium:      return CGSize(width: 338, height: 158)
             case .large:       return CGSize(width: 354, height: 382)
             case .extraLarge:  return CGSize(width: 752, height: 364)
+            // The large tile's width at visionOS's portrait proportions (338 x 450),
+            // which is all WidgetKit's documentation gives for the family: Apple
+            // publishes no iPhone size for it yet. Re-measure on a device.
+            case .extraLargePortrait: return CGSize(width: 354, height: 472)
             case .circular:    return CGSize(width: 76, height: 76)
             case .rectangular: return CGSize(width: 172, height: 76)
             case .inline:      return CGSize(width: 172, height: 26)

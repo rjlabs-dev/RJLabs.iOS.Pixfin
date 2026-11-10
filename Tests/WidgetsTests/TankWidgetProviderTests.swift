@@ -1,6 +1,7 @@
 import Foundation
 import Models
 import Testing
+import WidgetKit
 
 @testable import Widgets
 
@@ -196,5 +197,22 @@ struct TankWidgetProviderTests {
         #expect(boundary.timeIntervalSince(evening) == 3_600)
         #expect(!santiago.isDate(boundary, inSameDayAs: evening))
         #expect(santiago.isDate(boundary.addingTimeInterval(-1), inSameDayAs: evening))
+    }
+
+    /// Only the large tile, with its line of type, and the extra-large portrait
+    /// tile, with its sky, spend a location fix and a WeatherKit request; and only
+    /// the portrait tile draws the sky.
+    @Test("weather is fetched for the large and portrait tiles, the sky drawn on the portrait one")
+    func weatherFamilies() {
+        #expect(TankWidgetProvider.fetchesWeather(for: .systemLarge))
+        #expect(!TankWidgetProvider.drawsSky(for: .systemLarge))
+        for family in [WidgetFamily.systemSmall, .systemMedium, .systemExtraLarge, .accessoryRectangular] {
+            #expect(!TankWidgetProvider.fetchesWeather(for: family))
+            #expect(!TankWidgetProvider.drawsSky(for: family))
+        }
+        if #available(iOS 27.0, *) {
+            #expect(TankWidgetProvider.fetchesWeather(for: .systemExtraLargePortrait))
+            #expect(TankWidgetProvider.drawsSky(for: .systemExtraLargePortrait))
+        }
     }
 }

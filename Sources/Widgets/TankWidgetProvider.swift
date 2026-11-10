@@ -49,8 +49,8 @@ public struct TankWidgetEntry: TimelineEntry, Sendable {
 ///
 /// The timeline includes now and the next local midnight so the day
 /// counter rolls over without a push; the app reloads on every change, so the
-/// common case is reload-driven. Large widgets with weather also schedule a
-/// refresh while keeping the last reading visible. Each entry projects the day counter
+/// common case is reload-driven. The large and extra-large portrait widgets with
+/// weather also schedule a refresh while keeping the last reading visible. Each entry projects the day counter
 /// and walk onto its date. The tank and its step count carry forward unchanged.
 public struct TankWidgetProvider: TimelineProvider {
 
@@ -157,14 +157,18 @@ public struct TankWidgetProvider: TimelineProvider {
         completion: @escaping @Sendable (Timeline<TankWidgetEntry>) -> Void
     ) {
         let current = entry(at: Date())
-        guard context.family == .systemLarge, !context.isPreview, Self.wantsWeather(in: current) else {
+        let family = context.family
+        guard Self.fetchesWeather(for: family), !context.isPreview, Self.wantsWeather(in: current) else {
             completion(Self.timeline(for: current))
             return
         }
 
         Task {
             guard await TankWidgetWeatherSource.isLocationAuthorized() else {
-                completion(Self.timeline(for: current))
+                // Weather is on, so the tall tile still draws its sky: the neutral one
+                // of a failed fetch, with no readout claiming any weather. The large
+                // tile has only a line of type to give, and gives nothing.
+                completion(Self.timeline(for: current, fallback: Self.drawsSky(for: family) ? .unavailable : .hidden))
                 return
             }
             let weather = await TankWidgetWeatherSource.shared.current()
@@ -173,9 +177,24 @@ public struct TankWidgetProvider: TimelineProvider {
             let latest = Self.currentEntry()
             let showsWeather = locationAuthorized && Self.wantsWeather(in: latest)
             completion(Self.timeline(
-                for: latest, weather: showsWeather ? weather : nil, refreshesWeather: showsWeather
+                for: latest,
+                weather: showsWeather ? weather : nil,
+                refreshesWeather: showsWeather,
+                fallback: !locationAuthorized && Self.wantsWeather(in: latest) && Self.drawsSky(for: family)
+                    ? .unavailable : nil
             ))
         }
+    }
+
+    /// The families that fetch weather: the large tile's line of type and the
+    /// extra-large portrait tile's sky. The others have no room for either.
+    static func fetchesWeather(for family: WidgetFamily) -> Bool {
+        family == .systemLarge || drawsSky(for: family)
+    }
+
+    /// The families that draw the tank's weather sky over their water.
+    static func drawsSky(for family: WidgetFamily) -> Bool {
+        family.isExtraLargePortrait
     }
 
     private static func wantsWeather(in entry: TankWidgetEntry) -> Bool {
@@ -183,13 +202,16 @@ public struct TankWidgetProvider: TimelineProvider {
         return !tank.isCompleted && !tank.blocksWeather && WidgetSnapshotStore.weatherEnabled
     }
 
+    /// `fallback` overrides what the timeline draws with no reading: by default the
+    /// unavailable state while weather is being refreshed and nothing otherwise.
     private static func timeline(
         for current: TankWidgetEntry,
         weather: TankWidgetWeather? = nil,
-        refreshesWeather: Bool = false
+        refreshesWeather: Bool = false,
+        fallback override: TankWidgetWeatherState? = nil
     ) -> Timeline<TankWidgetEntry> {
         let midnight = nextLocalMidnight(after: current.date)
-        let fallback: TankWidgetWeatherState = refreshesWeather ? .unavailable : .hidden
+        let fallback: TankWidgetWeatherState = override ?? (refreshesWeather ? .unavailable : .hidden)
         // Like the Tank screen, keep the last reading until a refresh answers.
         // Midnight rolls the walk and day counter forward independently of weather.
         let weatherState = weather.map(TankWidgetWeatherState.current) ?? fallback

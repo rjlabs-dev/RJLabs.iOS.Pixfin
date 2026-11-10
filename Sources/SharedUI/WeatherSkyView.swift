@@ -1,6 +1,6 @@
+#if os(iOS)
 import Foundation
 import Models
-import SharedUI
 import SwiftUI
 
 /// How tall the sky is on this screen. A value rather than a constant, because one
@@ -17,32 +17,39 @@ import SwiftUI
 ///
 /// `TankView` reads the hinge and the screen's shape and puts the answer in the
 /// environment, so the sky, the water under it and the chrome over it agree.
-struct WeatherSkyMetrics: Equatable, Sendable {
-    let skyHeight: CGFloat
+///
+/// Lives in SharedUI because the home-screen widget draws the same sky over its
+/// own tank, and the widget cannot link the Tank target.
+public struct WeatherSkyMetrics: Equatable, Sendable {
+    public let skyHeight: CGFloat
     /// Where the journey's water starts, under the waterline's middle.
-    var waterTop: CGFloat { skyHeight - 6 }
+    public var waterTop: CGFloat { skyHeight - 6 }
     /// The band the sky and its waterline are drawn in.
-    var bandHeight: CGFloat { waterTop + WeatherWaterline.height }
+    public var bandHeight: CGFloat { waterTop + WeatherWaterline.height }
 
-    static let standard = WeatherSkyMetrics(skyHeight: WeatherSkyView.height)
-    static let openDuoPortrait = WeatherSkyMetrics(skyHeight: 196)
+    public init(skyHeight: CGFloat) {
+        self.skyHeight = skyHeight
+    }
+
+    public static let standard = WeatherSkyMetrics(skyHeight: WeatherSkyView.height)
+    public static let openDuoPortrait = WeatherSkyMetrics(skyHeight: 196)
 
     @MainActor
-    static func current(hinge: DuoPosture?, size: CGSize) -> WeatherSkyMetrics {
+    public static func current(hinge: DuoPosture?, size: CGSize) -> WeatherSkyMetrics {
         hinge == .open && size.height > size.width ? .openDuoPortrait : .standard
     }
 }
 
 extension EnvironmentValues {
-    @Entry var weatherSkyMetrics: WeatherSkyMetrics = .standard
+    @Entry public var weatherSkyMetrics: WeatherSkyMetrics = .standard
 }
 
 /// The sky is independent of journey, appearance and control visibility.
-struct WeatherSkyView: View {
-    nonisolated static let height: CGFloat = 150
+public struct WeatherSkyView: View {
+    public nonisolated static let height: CGFloat = 150
 
     /// Shared with the underwater beam so its entry point follows the moon.
-    static func orbFrame(in size: CGSize) -> CGRect {
+    public static func orbFrame(in size: CGSize) -> CGRect {
         CGRect(x: 40, y: max(42, size.height * 0.43), width: 46, height: 46)
     }
 
@@ -53,7 +60,13 @@ struct WeatherSkyView: View {
     let isActive: Bool
     @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
 
-    var body: some View {
+    public init(forecast: TankForecast?, reduceMotion: Bool, isActive: Bool) {
+        self.forecast = forecast
+        self.reduceMotion = reduceMotion
+        self.isActive = isActive
+    }
+
+    public var body: some View {
         Group {
             if let forecast {
                 sky(forecast)
@@ -69,11 +82,10 @@ struct WeatherSkyView: View {
 
     private func sky(_ forecast: TankForecast) -> some View {
         let snowCrystal = forecast.condition == .snow ? WeatherSnowflake.crystalImage : nil
-        return TimelineView(.animation(minimumInterval: StormFlashView.tickInterval,
-                                       paused: reduceMotion || !isActive || !particlesEnabled)) { context in
-            let moving = !reduceMotion && isActive && particlesEnabled
-            let time = moving ? WeatherClock.elapsed(at: context.date) : 0
-            let daylight = forecast.daylight(at: forecast.previewDate ?? context.date)
+        let moving = !reduceMotion && isActive && particlesEnabled
+        return WeatherTimeline(interval: StormFlashView.tickInterval, moving: moving) { date in
+            let time = moving ? WeatherClock.elapsed(at: date) : 0
+            let daylight = forecast.daylight(at: forecast.previewDate ?? date)
             ZStack {
                 LinearGradient(colors: colors(daylight, forecast: forecast), startPoint: .top, endPoint: .bottom)
                 Canvas { context, size in
@@ -163,11 +175,11 @@ struct WeatherSkyView: View {
 }
 
 /// Falling conditions and the rain schedule shared by the sky and water.
-enum WeatherPrecipitation {
+public enum WeatherPrecipitation {
     static let count = 42
     static let rainSpeed: Double = 105
 
-    static func falls(_ condition: SkyCondition) -> Bool {
+    public static func falls(_ condition: SkyCondition) -> Bool {
         [.rain, .thunderstorm, .snow].contains(condition)
     }
 
@@ -267,13 +279,17 @@ private struct WeatherSnowflake {
 /// drawn for the strike's first half second. Still one flash per strike, about
 /// every eight seconds: far under the 3 Hz flash threshold. Frozen time (Reduce
 /// Motion, snapshots) is between strikes and draws nothing.
-struct WeatherSkyLightning: View {
+public struct WeatherSkyLightning: View {
     let time: Double
+
+    public init(time: Double) {
+        self.time = time
+    }
 
     private static let washOpacity = 0.55
     private static let boltFade = 0.4
 
-    var body: some View {
+    public var body: some View {
         Canvas { context, size in
             guard let strike = StormFlashView.currentStrike(at: time),
                   size.width > 0, size.height > 0 else { return }
@@ -299,7 +315,7 @@ struct WeatherSkyLightning: View {
 
     /// A jagged bolt from the top of the sky to just above the water, with one
     /// fork, its shape and place seeded by the strike's slot.
-    static func bolt(slot: Double, in size: CGSize) -> Path {
+    public static func bolt(slot: Double, in size: CGSize) -> Path {
         let seed = UInt64(max(0, slot)) &* 31
         func draw(_ k: UInt64) -> CGFloat { CGFloat(StormFlashView.hash(seed &+ k)) }
         let segments = 7
@@ -330,12 +346,17 @@ struct WeatherSkyLightning: View {
 
 /// The weather storm's strikes reaching the water below the sky: the shared
 /// underwater flash, on the same clock as the sky's bolt and the thunder.
-struct WeatherWaterLightning: View {
+public struct WeatherWaterLightning: View {
     let reduceMotion: Bool
     let isActive: Bool
     @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
 
-    var body: some View {
+    public init(reduceMotion: Bool, isActive: Bool) {
+        self.reduceMotion = reduceMotion
+        self.isActive = isActive
+    }
+
+    public var body: some View {
         let moving = !reduceMotion && isActive && particlesEnabled
         TimelineView(.animation(minimumInterval: StormFlashView.tickInterval, paused: !moving)) { context in
             StormFlashView(time: moving ? WeatherClock.elapsed(at: context.date) : 0)
@@ -347,18 +368,24 @@ struct WeatherWaterLightning: View {
 
 /// Precipitation continues below the surface. Rain makes ripples and snow dissolves.
 /// Drawn in water coordinates, its origin at the band's water top.
-struct WeatherWaterPrecipitation: View {
+public struct WeatherWaterPrecipitation: View {
     let condition: SkyCondition
     let reduceMotion: Bool
     let isActive: Bool
     @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
+
+    public init(condition: SkyCondition, reduceMotion: Bool, isActive: Bool) {
+        self.condition = condition
+        self.reduceMotion = reduceMotion
+        self.isActive = isActive
+    }
 
     private static let rainLife = 0.9
     private static let rainDepth: CGFloat = 70
     private static let rippleLife = 0.5
     @Environment(\.weatherSkyMetrics) private var metrics
 
-    var body: some View {
+    public var body: some View {
         let moving = !reduceMotion && isActive && particlesEnabled
         let snowCrystal = condition == .snow ? WeatherSnowflake.crystalImage : nil
         TimelineView(.animation(minimumInterval: StormFlashView.tickInterval, paused: !moving)) { context in
@@ -407,9 +434,9 @@ struct WeatherWaterPrecipitation: View {
 
 /// The sky covers the water above the moving surface. Only SwiftUI drawing is
 /// masked: SpriteKit stays below it in its stable, rectangular scene view.
-struct WeatherSkyBand: View {
-    nonisolated static let waterTop = WeatherSkyView.height - 6
-    nonisolated static let height = waterTop + WeatherWaterline.height
+public struct WeatherSkyBand: View {
+    public nonisolated static let waterTop = WeatherSkyView.height - 6
+    public nonisolated static let height = waterTop + WeatherWaterline.height
 
     /// Nil draws the neutral sky of a failed fetch; the waterline stays either way.
     let forecast: TankForecast?
@@ -417,15 +444,21 @@ struct WeatherSkyBand: View {
     let isActive: Bool
     @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
 
+    public init(forecast: TankForecast?, reduceMotion: Bool, isActive: Bool) {
+        self.forecast = forecast
+        self.reduceMotion = reduceMotion
+        self.isActive = isActive
+    }
+
     private var animatesSurface: Bool {
         isActive && !reduceMotion && particlesEnabled
     }
 
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animatesSurface)) { context in
-            let isNight = forecast.map { $0.daylight(at: $0.previewDate ?? context.date) == .night } ?? false
+    public var body: some View {
+        WeatherTimeline(interval: 1.0 / 30, moving: animatesSurface) { date in
+            let isNight = forecast.map { $0.daylight(at: $0.previewDate ?? date) == .night } ?? false
             let phase = animatesSurface
-                ? -WeatherClock.elapsed(at: context.date) * .pi * 2 / 4
+                ? -WeatherClock.elapsed(at: date) * .pi * 2 / 4
                 : 0
             WeatherSkyView(forecast: forecast, reduceMotion: reduceMotion, isActive: isActive)
                 .mask(WeatherSkyClip(phase: phase))
@@ -442,11 +475,15 @@ struct WeatherSkyBand: View {
 }
 
 /// One surface path shared by the sky's mask and the bright waterline.
-struct WeatherWaterline: Shape {
-    static let height: CGFloat = 10
+public struct WeatherWaterline: Shape {
+    public static let height: CGFloat = 10
     var phase: Double = 0
 
-    func path(in rect: CGRect) -> Path {
+    public init(phase: Double = 0) {
+        self.phase = phase
+    }
+
+    public func path(in rect: CGRect) -> Path {
         var path = Path()
         for step in 0...100 {
             let fraction = CGFloat(step) / 100
@@ -475,11 +512,15 @@ private struct WeatherSkyClip: Shape {
 }
 
 /// A single still shaft, softer than sunlight, fading around the creature's depth.
-struct WeatherMoonbeam: View {
+public struct WeatherMoonbeam: View {
     let isPartlyCloudy: Bool
     @Environment(\.weatherSkyMetrics) private var metrics
 
-    var body: some View {
+    public init(isPartlyCloudy: Bool) {
+        self.isPartlyCloudy = isPartlyCloudy
+    }
+
+    public var body: some View {
         Canvas { context, size in
             let orb = WeatherSkyView.orbFrame(in: CGSize(width: size.width, height: metrics.skyHeight))
             let slant: CGFloat = 0.32
@@ -513,7 +554,7 @@ struct WeatherMoonbeam: View {
     }
 }
 
-struct WeatherSunRays: View {
+public struct WeatherSunRays: View {
     private let rays: [(start: CGFloat, width: CGFloat, end: CGFloat, reach: CGFloat, opacity: Double)] = [
         (0.025, 0.025, 0.26, 0.56, 0.11),
         (0.085, 0.068, 0.43, 0.84, 0.29),
@@ -522,7 +563,9 @@ struct WeatherSunRays: View {
         (0.338, 0.021, 0.72, 0.70, 0.10),
     ]
 
-    var body: some View {
+    public init() {}
+
+    public var body: some View {
         Canvas { context, size in
             let tint = Color("Weather.Sky.Rays", bundle: .module)
             // Two stronger shafts and three lighter rays sit at uneven intervals.
@@ -552,3 +595,24 @@ struct WeatherSunRays: View {
         .allowsHitTesting(false)
     }
 }
+
+/// A `TimelineView` only while the weather moves. A still sky - Reduce Motion, a
+/// snapshot, or the home-screen widget, which WidgetKit renders once for its
+/// timeline entry - is drawn straight, at the instant it is asked for, rather than
+/// through a paused animation timeline that a widget's renderer gives no clock.
+struct WeatherTimeline<Content: View>: View {
+    let interval: TimeInterval
+    let moving: Bool
+    @ViewBuilder let content: (Date) -> Content
+
+    var body: some View {
+        if moving {
+            TimelineView(.animation(minimumInterval: interval)) { context in
+                content(context.date)
+            }
+        } else {
+            content(Date())
+        }
+    }
+}
+#endif

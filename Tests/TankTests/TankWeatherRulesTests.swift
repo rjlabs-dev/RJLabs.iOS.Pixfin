@@ -37,6 +37,16 @@ struct TankWeatherRulesTests {
         #expect(forecast.daylight(at: Self.at(hour)) == expected)
     }
 
+    /// The tank's readout and the widget's sky both take their ink from this: dark
+    /// over a day or dusk sky, white at night and under a storm's dark sky.
+    @Test(arguments: [(12.0, SkyCondition.clear, true), (20, .rain, true), (23, .clear, false),
+                      (12, .thunderstorm, false)])
+    func skyIsBrightByDay(hour: Double, condition: SkyCondition, expected: Bool) {
+        var forecast = Self.forecast()
+        forecast.condition = condition
+        #expect(forecast.skyIsBright(at: Self.at(hour)) == expected)
+    }
+
     @Test(arguments: [false, true])
     func polarDaylight(isDaylight: Bool) {
         var forecast = Self.forecast()

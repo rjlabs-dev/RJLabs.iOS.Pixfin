@@ -42,19 +42,41 @@ public struct TankWidget: Widget {
     /// tile selectable in iPadOS's resize picker - without it that option is
     /// dimmed on a device with room for it.
     ///
+    /// `systemExtraLargePortrait` is iOS 27's extra-large tile for iPhone: the
+    /// large tile's width and taller, the one family that draws the tank's weather
+    /// sky. Declared only where the system has it, so iOS 26 offers what it did.
+    ///
     /// Hoisted out of the configuration so `TankWidgetSnapshotTests` can assert
     /// it has a baseline for every entry. That is the check this list needed:
     /// `TankWidgetView` had been handling `systemExtraLarge` in its background
     /// switch for a while, and nothing noticed the configuration never offered
     /// it - a family can only be *declared* here, so no compiler error follows
     /// from adding a layout and forgetting the declaration.
-    public static let supportedFamilies: [WidgetFamily] = [
-        .systemSmall,
-        .systemMedium,
-        .systemLarge,
-        .systemExtraLarge,
-        .accessoryCircular,
-        .accessoryRectangular,
-        .accessoryInline,
-    ]
+    public static var supportedFamilies: [WidgetFamily] {
+        var families: [WidgetFamily] = [
+            .systemSmall,
+            .systemMedium,
+            .systemLarge,
+            .systemExtraLarge,
+            .accessoryCircular,
+            .accessoryRectangular,
+            .accessoryInline,
+        ]
+        if #available(iOS 27.0, *) {
+            families.insert(.systemExtraLargePortrait, at: 4)
+        }
+        return families
+    }
+}
+
+extension WidgetFamily {
+    /// iOS 27's extra-large portrait tile. A property rather than a `case` in the
+    /// layouts' switches, because the family does not exist on iOS 26, which the
+    /// widget still runs on.
+    var isExtraLargePortrait: Bool {
+        if #available(iOS 27.0, *) {
+            return self == .systemExtraLargePortrait
+        }
+        return false
+    }
 }

@@ -3847,8 +3847,8 @@ private struct TankSceneLayer: View {
                             // biome color, with deeper water taking less light.
                             LinearGradient(
                                 colors: [
-                                    Color("Weather.Sky.NightTop", bundle: .module).opacity(0.18),
-                                    Color("Weather.Sky.NightTop", bundle: .module).opacity(0.32),
+                                    Color("Weather.Sky.NightTop", bundle: .sharedUI).opacity(0.18),
+                                    Color("Weather.Sky.NightTop", bundle: .sharedUI).opacity(0.32),
                                 ],
                                 startPoint: .top,
                                 endPoint: .bottom

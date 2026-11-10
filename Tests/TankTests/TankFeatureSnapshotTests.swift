@@ -6,6 +6,7 @@ import AudioServices
 import ComposableArchitecture
 import Models
 import Progression
+import SharedUI
 import SnapshotTesting
 import Sharing
 import SwiftUI

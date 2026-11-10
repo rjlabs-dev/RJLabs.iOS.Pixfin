@@ -7,8 +7,8 @@ import UIKit
 import WidgetKit
 
 /// Renders the home-screen tank widget for whichever family the system asks
-/// for. System families (small/medium/large, plus the iPad-only extra-large)
-/// draw the creature sprite over the tank's own water (`GlanceWaterBackdrop`)
+/// for. System families (small/medium/large, the iPad-only extra-large and
+/// iOS 27's extra-large portrait for iPhone) draw the creature sprite over the tank's own water (`GlanceWaterBackdrop`)
 /// with the tank's steps bar, today's walk under it, and a "Day N · stage"
 /// caption; accessory families (lock-screen) lean on gauges + text, which
 /// survive the system monochrome tint (a full-colour sprite would desaturate
@@ -62,7 +62,12 @@ struct TankWidgetView: View {
             case .accessoryCircular:    circular
             case .accessoryRectangular: rectangular
             case .accessoryInline:      inline
-            default:                    small
+            default:
+                if family.isExtraLargePortrait {
+                    extraLargePortrait(topInset: particleInsets.top)
+                } else {
+                    small
+                }
             }
         }
         .backgroundPreferenceValue(WidgetParticleExclusionsKey.self) { exclusions in
@@ -94,14 +99,27 @@ struct TankWidgetView: View {
     func widgetBackground(for family: WidgetFamily) -> some View {
         switch family {
         case .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge:
-            GlanceWaterBackdrop(
-                water: entry.snapshot.glanceWater,
-                textZones: textZone(for: family).zones,
-                drawsParticles: false
-            )
+            water(for: family)
         default:
-            Color.clear
+            if family.isExtraLargePortrait {
+                ZStack(alignment: .top) {
+                    water(for: family)
+                    if let sky = skyState {
+                        skyBackground(sky)
+                    }
+                }
+            } else {
+                Color.clear
+            }
         }
+    }
+
+    private func water(for family: WidgetFamily) -> some View {
+        GlanceWaterBackdrop(
+            water: entry.snapshot.glanceWater,
+            textZones: textZone(for: family).zones,
+            drawsParticles: false
+        )
     }
 
     /// Where a system family draws its type, used to soften surface texture.
@@ -115,25 +133,26 @@ struct TankWidgetView: View {
         case .systemMedium, .systemExtraLarge:
             return .trailingColumn
         default:
-            return .bands
+            return family.isExtraLargePortrait && skyState != nil ? .belowSky : .bands
         }
     }
 
     private func particleLayer(for family: WidgetFamily) -> (config: ParticleConfig, seed: UInt64)? {
         switch family {
         case .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge:
-            switch entry.snapshot.glanceWater {
-            case let .journey(scene, _):
-                guard let config = scene.keyframe.particleConfig else { return nil }
-                return (config, StaticParticleField.seed(for: scene.journeyID))
-            case .stillWater:
-                return (
-                    AmbientScene.stillWater.particle,
-                    StaticParticleField.seed(for: GlanceWaterBackdrop.stillWaterSeedKey)
-                )
-            }
+            break
         default:
-            return nil
+            guard family.isExtraLargePortrait else { return nil }
+        }
+        switch entry.snapshot.glanceWater {
+        case let .journey(scene, _):
+            guard let config = scene.keyframe.particleConfig else { return nil }
+            return (config, StaticParticleField.seed(for: scene.journeyID))
+        case .stillWater:
+            return (
+                AmbientScene.stillWater.particle,
+                StaticParticleField.seed(for: GlanceWaterBackdrop.stillWaterSeedKey)
+            )
         }
     }
 
@@ -303,6 +322,142 @@ struct TankWidgetView: View {
             .foregroundStyle(.white)
         } else {
             emptySystem(symbolFont: .system(size: 64), textFont: .title2)
+        }
+    }
+
+    /// iOS 27's extra-large tile for iPhone: the large tile's width, taller. With
+    /// weather on, the extra height is the tank's own sky (`WeatherSkyBand`, drawn
+    /// in the container background so it runs to the tile's edges), and the
+    /// readout stands in its right-hand corner as it does over the tank: the
+    /// temperature, the condition and Apple's mark. Under the waterline the tile is
+    /// the large one's: the name and the day, the creature, the bar and today's walk.
+    /// With weather off it is the large tile with room to spare, taken by the creature.
+    ///
+    /// `topInset` is WidgetKit's content margin, which the content sits inside and
+    /// the sky does not: the readout's slot ends at the sky's waterline either way.
+    @ViewBuilder
+    private func extraLargePortrait(topInset: CGFloat) -> some View {
+        if let metrics {
+            VStack(spacing: 12) {
+                if let sky = skyState {
+                    skyReadout(sky)
+                        // Clear of the sun or moon, which the sky draws at its left.
+                        .padding(.leading, 100)
+                        .padding(.bottom, Self.skyReadoutBottomGap)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .frame(height: max(0, WeatherSkyMetrics.standard.waterTop - topInset), alignment: .bottom)
+                        // No particles over the sky, the content margin above it included.
+                        .widgetParticleExclusion(clearance: topInset + 6)
+                }
+                VStack(spacing: 2) {
+                    nameLabel(metrics, font: .title2.weight(.bold), alignment: .center)
+                    caption(metrics)
+                        .font(.subheadline)
+                }
+                .widgetParticleExclusion()
+                sprite(metrics)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                tankProgress(metrics, style: .compact)
+                    .widgetParticleExclusion()
+            }
+            .foregroundStyle(.white)
+        } else {
+            emptySystem(symbolFont: .system(size: 56), textFont: .title3)
+        }
+    }
+
+    /// Between the readout's foot and the waterline: the tank's 26 pt.
+    private static let skyReadoutBottomGap: CGFloat = 26
+
+    /// The sky the tile draws, or `nil` for none: weather off, a finished tank, River
+    /// Storm, or a family that does not fetch it. `.some(nil)` is the neutral sky of
+    /// a weather reading that could not be had, which keeps its place so nothing
+    /// under it moves.
+    private var skyState: TankForecast?? {
+        guard entry.snapshot.tank != nil else { return nil }
+        switch entry.weather {
+        case let .current(weather): return .some(weather.forecast(at: entry.date))
+        case .unavailable: return .some(nil)
+        case .hidden: return nil
+        }
+    }
+
+    /// The tank's sky over the top of the water, with the light it lets in below
+    /// the surface: sun rays on a clear or partly cloudy day, the moonbeam at night,
+    /// and at night the cool wash the tank lays over its water. Still: a widget is
+    /// one frame, so nothing moves and no lightning strikes.
+    @ViewBuilder
+    private func skyBackground(_ forecast: TankForecast?) -> some View {
+        let skyMetrics = WeatherSkyMetrics.standard
+        let night = forecast?.daylight(at: entry.date) == .night
+        ZStack(alignment: .top) {
+            Group {
+                if night {
+                    LinearGradient(
+                        colors: [
+                            Color("Weather.Sky.NightTop", bundle: .sharedUI).opacity(0.18),
+                            Color("Weather.Sky.NightTop", bundle: .sharedUI).opacity(0.32),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                }
+                if let forecast, forecast.condition == .clear || forecast.condition == .partlyCloudy {
+                    if night {
+                        WeatherMoonbeam(isPartlyCloudy: forecast.condition == .partlyCloudy)
+                    } else {
+                        WeatherSunRays()
+                    }
+                }
+            }
+            .padding(.top, skyMetrics.waterTop)
+            WeatherSkyBand(forecast: forecast, reduceMotion: true, isActive: false)
+                .frame(height: skyMetrics.bandHeight)
+        }
+        .environment(\.weatherSkyMetrics, skyMetrics)
+    }
+
+    /// The readout in the sky's corner: the tank's own sizes, its ink chosen by how
+    /// bright the sky is, as the tank chooses it. "Weather unavailable" over the
+    /// neutral sky, with no mark, since no Apple data is shown.
+    @ViewBuilder
+    private func skyReadout(_ forecast: TankForecast?) -> some View {
+        let ink = Color("Weather.Sky.Ink", bundle: .sharedUI)
+        if let forecast, case let .current(weather) = entry.weather {
+            let bright = forecast.skyIsBright(at: entry.date)
+            VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(weather.temperature, format: .measurement(
+                        width: .narrow, usage: .weather, hidesScaleName: true,
+                        numberFormatStyle: .number.precision(.fractionLength(0))
+                    ))
+                    .font(.system(size: 34, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                    Text(verbatim: weather.condition)
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .accessibilityElement(children: .combine)
+                if let mark = UIImage(data: bright ? weather.attributionMarkLight : weather.attributionMark) {
+                    // Apple's variants name the ground, not the ink.
+                    Link(destination: weather.attributionURL) {
+                        Image(uiImage: mark)
+                            .renderingMode(.original)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 62, height: 12)
+                    }
+                    .accessibilityLabel(Text(verbatim: "Apple Weather"))
+                }
+            }
+            .foregroundStyle(bright ? ink : .white)
+        } else {
+            Text("Tank.Weather.Unavailable", bundle: .sharedUI)
+                .font(.title3.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(ink)
         }
     }
 

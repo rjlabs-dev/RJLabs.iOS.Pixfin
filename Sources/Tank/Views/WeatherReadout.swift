@@ -59,7 +59,7 @@ struct WeatherReadout: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
-            let bright = forecast.daylight(at: forecast.previewDate ?? context.date) != .night && forecast.condition != .thunderstorm
+            let bright = forecast.skyIsBright(at: forecast.previewDate ?? context.date)
             VStack(alignment: .trailing, spacing: 2) {
                 Button(action: onTap) {
                     VStack(alignment: .trailing, spacing: 1) {
@@ -80,7 +80,7 @@ struct WeatherReadout: View {
                 .accessibilityIdentifier(AccessibilityID.Tank.weatherReadout)
                 WeatherAttributionView(attribution: forecast.attribution, bright: bright, compact: true)
             }
-            .foregroundStyle(bright ? Color("Weather.Sky.Ink", bundle: .module) : .white)
+            .foregroundStyle(bright ? Color("Weather.Sky.Ink", bundle: .sharedUI) : .white)
         }
         // A suspended timeline can retain its last date. Start it again on return
         // so an expired dry window is not drawn while waiting for the next tick.
@@ -106,7 +106,7 @@ struct WeatherUnavailableReadout: View {
                     HStack(spacing: 6) {
                         ProgressView()
                             .controlSize(.small)
-                            .tint(Color("Weather.Sky.Ink", bundle: .module))
+                            .tint(Color("Weather.Sky.Ink", bundle: .sharedUI))
                         Text("Tank.Weather.Updating", bundle: .module)
                     }
                     .font(.subheadline.weight(.medium))
@@ -124,7 +124,7 @@ struct WeatherUnavailableReadout: View {
         .buttonStyle(.plain)
         // Taps are ignored while a retry runs; the reducer guards it too.
         .allowsHitTesting(!updating)
-        .foregroundStyle(Color("Weather.Sky.Ink", bundle: .module))
+        .foregroundStyle(Color("Weather.Sky.Ink", bundle: .sharedUI))
         .accessibilityLabel(Text(verbatim: String(localized: "Tank.Weather.Unavailable", bundle: .sharedUI)))
         .accessibilityHint(updating
             ? Text(verbatim: "")

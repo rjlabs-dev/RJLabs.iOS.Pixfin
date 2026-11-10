@@ -32,6 +32,22 @@ struct TankWidgetTextZoneTests {
         }
     }
 
+    /// The extra-large portrait tile is the large one's layout under a sky, so its
+    /// words are in the large tile's bands with no sky, and under the waterline with
+    /// one - the neutral sky of a reading that could not be had included.
+    @Test("the portrait tile's words move under the sky when it draws one")
+    func portraitTextZoneFollowsTheSky() {
+        guard #available(iOS 27.0, *) else { return }
+        let plain = TankWidgetView(entry: TankWidgetEntry(date: Self.date, snapshot: Self.runningSnapshot))
+        #expect(plain.textZone(for: .systemExtraLargePortrait) == .bands)
+        let sky = TankWidgetView(entry: TankWidgetEntry(
+            date: Self.date, snapshot: Self.runningSnapshot, sprite: nil, weather: .unavailable
+        ))
+        #expect(sky.textZone(for: .systemExtraLargePortrait) == .belowSky)
+        // The other families keep their zones whatever the weather.
+        #expect(sky.textZone(for: .systemLarge) == .bands)
+    }
+
     /// The particles are born where the words are not, so a fresh tank's handful
     /// cannot all land under them: beside the column on the medium and
     /// extra-large tiles, between the bands on the small and large, and above
@@ -46,6 +62,10 @@ struct TankWidgetTextZoneTests {
         #expect(Self.matches(
             TankWidgetTextZone.bands.zones.openWater,
             [CGRect(x: 0, y: 0.28, width: 1, height: 0.46)]
+        ))
+        #expect(Self.matches(
+            TankWidgetTextZone.belowSky.zones.openWater,
+            [CGRect(x: 0, y: 0.51, width: 1, height: 0.24)]
         ))
         #expect(Self.matches(
             TankWidgetTextZone.center.zones.openWater,

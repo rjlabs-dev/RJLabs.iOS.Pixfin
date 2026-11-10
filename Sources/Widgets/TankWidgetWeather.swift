@@ -17,7 +17,33 @@ struct TankWidgetWeather: Sendable {
     let symbolName: String
     let expiresAt: Date
     let attributionURL: URL
+    /// Apple's mark for dark grounds: the large tile's readout over the water, and
+    /// the sky at night or in a storm.
     let attributionMark: Data
+    /// Apple's mark for light grounds, for a readout over a day or dusk sky.
+    let attributionMarkLight: Data
+    /// What the sky draws, mapped as the tank maps it.
+    let sky: SkyCondition
+    let isDaylight: Bool
+    let sunrise: Date?
+    let sunset: Date?
+
+    /// The tank's own forecast type, so the widget's sky is the tank's `WeatherSkyBand`.
+    /// Held at `date`, the entry's instant: a widget is a still, and the sky has to
+    /// be the one for the moment the entry stands for, not for when it was rendered.
+    func forecast(at date: Date) -> TankForecast {
+        TankForecast(
+            fetchedAt: date,
+            previewDate: date,
+            condition: sky,
+            temperature: temperature,
+            sunrise: sunrise,
+            sunset: sunset,
+            isDaylight: isDaylight,
+            hours: [],
+            attribution: .init(legalURL: attributionURL, darkMark: attributionMark, lightMark: attributionMarkLight)
+        )
+    }
 }
 
 /// Coalesces reloads caused by step updates in the same extension process.
@@ -75,17 +101,21 @@ actor TankWidgetWeatherSource {
         var stage = "attribution metadata"
         do {
             let service = WeatherKit.WeatherService.shared
+            // Today's sunrise and sunset come with the daily forecast, so the sky can
+            // turn to dusk as the tank's does rather than only day or night.
             async let conditions = service.weather(
                 for: CLLocation(latitude: location.latitude, longitude: location.longitude),
-                including: .current
+                including: .current, .daily
             )
             let attribution = try await service.attribution
             async let mark = WeatherServiceImpl.attributionMark(at: attribution.combinedMarkDarkURL)
+            async let lightMark = WeatherServiceImpl.attributionMark(at: attribution.combinedMarkLightURL)
             stage = "current conditions"
-            let current = try await conditions
+            let (current, daily) = try await conditions
             stage = "attribution mark"
-            let attributionMark = try await mark
+            let (attributionMark, attributionMarkLight) = try await (mark, lightMark)
             let now = Date()
+            let today = daily.first { Calendar.current.isDate($0.date, inSameDayAs: now) }
             let expiresAt = min(current.metadata.expirationDate, now.addingTimeInterval(TankForecast.cacheLifetime))
             guard expiresAt > now else {
                 logger.notice("WeatherKit returned expired conditions for the widget")
@@ -98,7 +128,12 @@ actor TankWidgetWeatherSource {
                 symbolName: current.symbolName,
                 expiresAt: expiresAt,
                 attributionURL: attribution.legalPageURL,
-                attributionMark: attributionMark
+                attributionMark: attributionMark,
+                attributionMarkLight: attributionMarkLight,
+                sky: WeatherConditionMapper.sky(current.condition),
+                isDaylight: current.isDaylight,
+                sunrise: today?.sun.sunrise,
+                sunset: today?.sun.sunset
             )
         } catch {
             if !Task.isCancelled {

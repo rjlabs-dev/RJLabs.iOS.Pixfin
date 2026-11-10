@@ -3,7 +3,9 @@ import Foundation
 /// Weather kept in memory on the phone. No location, persistence or analytics payload.
 public struct TankForecast: Equatable, Sendable {
     public var fetchedAt: Date
-    /// DEBUG previews hold their clock here; live forecasts always follow the real clock.
+    /// DEBUG previews hold their clock here, and so does the home-screen widget, which
+    /// draws one still for each timeline entry's instant. The tank's live forecasts
+    /// always follow the real clock.
     public var previewDate: Date?
     public var condition: SkyCondition
     public var temperature: Measurement<UnitTemperature>
@@ -79,6 +81,13 @@ public struct TankForecast: Equatable, Sendable {
         if date >= sunrise && date < sunset.addingTimeInterval(-twilight) { return .day }
         if date >= sunset.addingTimeInterval(-twilight) && date < sunset.addingTimeInterval(twilight) { return .dusk }
         return .night
+    }
+
+    /// Whether the sky drawn for `date` is light enough to take dark ink: a day or
+    /// dusk sky, unless a thunderstorm darkens it. The tank's readout and the
+    /// widget's both read it, so the type over the sky changes at the same moment.
+    public func skyIsBright(at date: Date) -> Bool {
+        daylight(at: date) != .night && condition != .thunderstorm
     }
 
     /// Only the current hour and the next 24 hours can describe an upcoming walk.
