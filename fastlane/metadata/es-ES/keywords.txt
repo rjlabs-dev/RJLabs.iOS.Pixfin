@@ -1,1 +1,1 @@
-podómetro,caminar,virtual,peces,criar,meta,diario,seguimiento,relajante,actividad,pecera
+pedometer,podómetro,cuenta,caminar,virtual,peces,criar,meta,diario,seguimiento,relajante,actividad

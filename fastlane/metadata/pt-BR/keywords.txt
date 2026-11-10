@@ -1,1 +1,1 @@
-atividade,física,pet,virtual,bichinho,cuidar,fofo,cozy,exercício,caminhar,caminhada,contador,passos
+pedômetro,caminhada,bichinho,virtual,peixe,criar,meta,atividade,widget,hábitos,diário,colecionar

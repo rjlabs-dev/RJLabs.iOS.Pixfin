@@ -1,6 +1,7 @@
 {
   "_comment": "Store copy for it, in the shape en-US.json describes. Informal tu, as the app speaks, and the typographic apostrophe. No line ends on a word that agrees with the creature's gender.",
   "screenshots": {
+    "_walkProgress": ["Giorno 1", "Passi di oggi", "Giorno 4"],
     "01_Walk": "A ogni tuo passo\n**il pesce cresce**",
     "02_Plan": "Ogni settimana\n**un passo in più**",
     "03_Collect": "Allevale tutte:\n**32 creature vere**",
@@ -10,7 +11,8 @@
     "07_Facts": "Animali veri,\n**fatti veri**"
   },
   "creative": {
-    "headline": "Un pesciolino.\n**Un motivo per camminare.**",
-    "caption": "I tuoi passi\n**lo fanno crescere.**"
+    "headline": "A ogni tuo passo\n**il pesce cresce**",
+    "caption": "Conta i tuoi passi.\n**Alleva il tuo pesce.**",
+    "showGrowth": true
   }
 }

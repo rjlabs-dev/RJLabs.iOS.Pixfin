@@ -1,1 +1,1 @@
-nombre,pas,activité,physique,santé,marcher,rappel,cosy,poisson,kawaii,bouger,collection
+pedometer,fish tank,compteur,nombre,pas,animal,virtuel,poisson,objectif,rappel,collection,widget

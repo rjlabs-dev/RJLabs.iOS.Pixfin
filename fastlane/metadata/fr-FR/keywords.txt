@@ -1,1 +1,1 @@
-podomètre,marche,animal,virtuel,poisson,suivi,activité,habitudes,quotidien,plan,détente
+nombre,podomètre,marche,animal,virtuel,poisson,suivi,activité,habitudes,quotidien,plan,détente

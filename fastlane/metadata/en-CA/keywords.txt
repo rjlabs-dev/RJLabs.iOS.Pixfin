@@ -1,1 +1,1 @@
-tank,aquarium,self,care,widget,goldfish,betta,pocket,challenge,daily,steps,exercise,reminder
+counter,count,walking,tank,game,plan,goal,habit,widget,cozy,reminder,collect,self care,daily

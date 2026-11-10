@@ -1,6 +1,7 @@
 {
   "_comment": "Store copy for pt-BR, in the shape en-US.json describes. Brazilian Portuguese with você, as the app speaks.",
   "screenshots": {
+    "_walkProgress": ["Dia 1", "Passos hoje", "Dia 4"],
     "01_Walk": "A cada passo,\n**seu peixe cresce**",
     "02_Plan": "Um pouco mais\n**a cada semana**",
     "03_Collect": "Crie e colecione\n**32 criaturas reais**",
@@ -10,7 +11,8 @@
     "07_Facts": "Animais reais,\n**fatos reais**"
   },
   "creative": {
-    "headline": "Um peixinho.\n**Um motivo para caminhar.**",
-    "caption": "Seus passos\n**fazem ele crescer.**"
+    "headline": "A cada passo,\n**seu peixe cresce**",
+    "caption": "Conte seus passos.\n**Cuide do seu peixe.**",
+    "showGrowth": true
   }
 }

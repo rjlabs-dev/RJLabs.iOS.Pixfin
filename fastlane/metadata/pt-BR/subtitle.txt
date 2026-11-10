@@ -1,1 +1,1 @@
-Pedômetro: seu peixe cresce
+Contador de passos com seu pet
