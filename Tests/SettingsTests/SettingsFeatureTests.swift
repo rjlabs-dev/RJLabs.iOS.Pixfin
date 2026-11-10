@@ -271,13 +271,14 @@ struct SettingsFeatureTests {
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.locationService = DeniedLocationService()
-            $0.healthKitService = UnimplementedHealthKitService()
+            $0.healthKitService = StubHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             $0.openURL = OpenURLEffect { _ in true }
         }
 
-        await store.send(.healthKitRowTapped)
+        await store.send(.healthKitRowTapped) { $0.isCheckingHealthAuthorization = true }
+        await store.receive(\.healthKitRowRequestStatusResolved) { $0.isCheckingHealthAuthorization = false }
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -459,7 +460,7 @@ struct SettingsFeatureTests {
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.locationService = DeniedLocationService()
-            $0.healthKitService = UnimplementedHealthKitService()
+            $0.healthKitService = StubHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             $0.openURL = OpenURLEffect { url in
@@ -468,7 +469,9 @@ struct SettingsFeatureTests {
             }
         }
 
-        await store.send(.healthKitRowTapped) {
+        await store.send(.healthKitRowTapped) { $0.isCheckingHealthAuthorization = true }
+        await store.receive(\.healthKitRowRequestStatusResolved) {
+            $0.isCheckingHealthAuthorization = false
             $0.healthAccessGuidePresented = true
         }
 
@@ -490,7 +493,7 @@ struct SettingsFeatureTests {
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.locationService = DeniedLocationService()
-            $0.healthKitService = UnimplementedHealthKitService()
+            $0.healthKitService = StubHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             $0.openURL = OpenURLEffect { url in
@@ -499,13 +502,111 @@ struct SettingsFeatureTests {
             }
         }
 
-        await store.send(.healthKitRowTapped)
+        await store.send(.healthKitRowTapped) { $0.isCheckingHealthAuthorization = true }
+        await store.receive(\.healthKitRowRequestStatusResolved) { $0.isCheckingHealthAuthorization = false }
 
         await store.finish()
         #expect(captured.value == [URL(string: "x-apple-health://")!])
         #expect(await recorder.commands == [
             .track(.init(id: .settingsHealthKitTapped, properties: [.granted: .bool(true)])),
         ])
+    }
+
+    /// Never asked: Health lists no Pixfin entry and Settings has no switch, so the row puts up
+    /// Apple's sheet, as the Notifications and Location rows put up theirs. The answer is read
+    /// back from steps, and the parent is told so the observer arms without a return from the
+    /// background.
+    @Test("healthKitRowTapped when Health was never asked puts up Apple's sheet and reads steps after it",
+          arguments: [true, false])
+    func healthKitRowPromptsWhenNeverAsked(readable: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let captured = LockIsolated<[URL]>([])
+        var initial = SettingsFeature.State()
+        initial.stepsAccessible = false
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
+            $0.healthKitService = StubHealthKitService(
+                lifetimeSteps: readable ? 5_000 : 0,
+                requestStatus: .shouldRequest,
+                request: .success(true)
+            )
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in
+                captured.withValue { $0.append(url) }
+                return true
+            }
+        }
+
+        await store.send(.healthKitRowTapped) { $0.isCheckingHealthAuthorization = true }
+        await store.receive(\.healthKitRowRequestStatusResolved)
+        await store.receive(\.healthKitPromptAnswered) {
+            $0.isCheckingHealthAuthorization = false
+            $0.stepsAccessible = readable
+        }
+        await store.receive(\.delegate.healthAccessRequested)
+
+        await store.finish()
+        // No guide and no trip out of the app: Apple's sheet was the way in.
+        #expect(captured.value == [])
+        #expect(store.state.healthAccessGuidePresented == false)
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsHealthKitTapped, properties: [.granted: .bool(false)])),
+            .track(.init(id: .settingsHealthKitResolved, properties: [.granted: .bool(readable)])),
+        ])
+    }
+
+    @Test("healthKitRowTapped when Apple's sheet cannot be shown leaves the row as it was and tells nobody")
+    func healthKitRowPromptUnavailableChangesNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.stepsAccessible = false
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
+            $0.healthKitService = StubHealthKitService(requestStatus: .shouldRequest, request: .failure(.boom))
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { _ in
+                Issue.record("nothing opens when the sheet could not be shown")
+                return true
+            }
+        }
+
+        await store.send(.healthKitRowTapped) { $0.isCheckingHealthAuthorization = true }
+        await store.receive(\.healthKitRowRequestStatusResolved)
+        await store.receive(\.healthKitPromptAnswered) { $0.isCheckingHealthAuthorization = false }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsHealthKitTapped, properties: [.granted: .bool(false)])),
+        ])
+    }
+
+    @Test("a second tap on the Apple Health row while HealthKit is answering does nothing and tracks nothing")
+    func healthKitRowIgnoresATapWhileChecking() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.isCheckingHealthAuthorization = true
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.healthKitRowTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
     }
 
     @Test("the Health access guide's Go to Settings takes it down, opens Pixfin's page in Settings and tracks the tap")
@@ -1359,11 +1460,21 @@ private struct StubHealthKitService: HealthKitService {
     /// Every steps read fails the way it does on a locked device, where Health's store can't
     /// be opened.
     var healthLocked = false
+    /// Whether Apple's sheet would show. Already asked by default, the state of every reader
+    /// who reached Health's page in the tour.
+    var requestStatus: HealthAuthorizationRequestStatus = .unnecessary
+    /// What putting up the sheet does: `nil` records an issue, since only the never-asked
+    /// tests expect it; an error stands for a sheet that could not be shown.
+    var request: Result<Bool, StubError>?
 
     func requestAuthorization() async throws -> Bool {
-        Issue.record("HealthKitService.requestAuthorization should not be called in Settings tests")
-        return false
+        guard let request else {
+            Issue.record("HealthKitService.requestAuthorization should not be called in this test")
+            return false
+        }
+        return try request.get()
     }
+    func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus { requestStatus }
     // `stepsReadAccess()` (the protocol's default) reads this.
     func cumulativeSteps(since startDate: Date) async throws -> Int {
         if healthLocked { throw HKError(.errorDatabaseInaccessible) }

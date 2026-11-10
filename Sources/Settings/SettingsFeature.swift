@@ -58,6 +58,9 @@ public struct SettingsFeature {
         @Shared var weatherEnabled: Bool
         var isCheckingWeatherAuthorization = false
         var isCheckingNotificationAuthorization = false
+        /// A tap on the Apple Health row is waiting on HealthKit: whether the sheet would
+        /// show, then the sheet itself. Holds off a second tap meanwhile.
+        var isCheckingHealthAuthorization = false
         @Presents var weatherLocationAlert: AlertState<Action.WeatherLocationAlert>?
         @Presents var weatherJourneyAlert: AlertState<Action.WeatherJourneyAlert>?
         /// The app-wide Light/Dark override. `.system` (the default) follows the
@@ -210,6 +213,10 @@ public struct SettingsFeature {
         case hardGateShut
 
         case healthKitRowTapped
+        /// Whether Apple's Health sheet would show for Pixfin, read on a row tap.
+        case healthKitRowRequestStatusResolved(HealthAuthorizationRequestStatus)
+        /// The Health sheet was answered, or could not be shown (`nil`); the steps read after it.
+        case healthKitPromptAnswered(StepsReadAccess?)
         /// The guide's Go to Settings: takes it down and opens Pixfin's page in Settings.
         /// `refreshStatus` on the return re-reads the Apple Health row.
         case healthAccessGuideGoToSettingsTapped
@@ -299,14 +306,19 @@ public struct SettingsFeature {
         /// connect prompt up and this screen's rows reading the old answer until the app
         /// was next backgrounded.
         ///
-        /// For that same person it is also the only route to the Health sheet at all. The
-        /// tank's prompt, the Progress tab's and the Health row here all open the Health app, which
-        /// has no Pixfin entry to toggle until the app has asked once.
+        /// For that same person the tank's prompt and the Progress tab's open the Health app,
+        /// which has no Pixfin entry to toggle until the app has asked once; the replay and the
+        /// Health row here are the two ways to Apple's sheet.
         ///
         /// Reported on every close rather than only on a completed tour with a grant in
         /// it: the tour can be closed from the notifications page after granting Health,
         /// and a re-read that finds nothing new costs one read and changes nothing.
         case onboardingReplayClosed
+
+        /// The Apple Health row put up Apple's Health sheet, and it has been answered. Like
+        /// the replay's, that sheet is presented over the app, so no return from the
+        /// background follows to re-read access and arm the step observer: the parent does.
+        case healthAccessRequested
 
         /// Weather was switched on, location allowed, so the tank fetches a forecast now
         /// rather than at the next return from the background.
@@ -451,11 +463,33 @@ public struct SettingsFeature {
                 return .none
 
             case .healthKitRowTapped:
-                // With steps known to be unreadable, the Health access guide: the
-                // switch is six taps into iOS Settings, and the guide shows each one
-                // before sending the user there. Otherwise the Health app, as it
-                // always has - where a connected user manages what Pixfin reads,
-                // and where an unknown answer (a locked store) is best checked.
+                guard !state.isCheckingHealthAuthorization else { return .none }
+                state.isCheckingHealthAuthorization = true
+                return .run { [healthKitService] send in
+                    await send(.healthKitRowRequestStatusResolved(await healthKitService.requestStatusForAuthorization()))
+                }
+
+            case let .healthKitRowRequestStatusResolved(status):
+                guard state.isCheckingHealthAuthorization else { return .none }
+                // Never asked - somebody who swiped past the tour's Health page, or an install
+                // from before it asked - Health lists no Pixfin entry to turn on and Settings
+                // has no switch, so Apple's sheet is the only way in, as the Notifications and
+                // Location rows put up theirs.
+                if status == .shouldRequest {
+                    return .run { [healthKitService] send in
+                        guard (try? await healthKitService.requestAuthorization()) != nil else {
+                            await send(.healthKitPromptAnswered(nil))
+                            return
+                        }
+                        await send(.healthKitPromptAnswered(await healthKitService.stepsReadAccess()))
+                    }
+                }
+                state.isCheckingHealthAuthorization = false
+                // Already asked: with steps known to be unreadable, the Health access
+                // guide - the switch is six taps into iOS Settings, and the guide shows
+                // each one before sending the user there. Otherwise the Health app, as it
+                // always has - where a connected user manages what Pixfin reads, and
+                // where an unknown answer (a locked store) is best checked.
                 if state.stepsAccessible == false {
                     state.healthAccessGuidePresented = true
                     return .none
@@ -464,6 +498,18 @@ public struct SettingsFeature {
                     guard let url = URL(string: "x-apple-health://") else { return }
                     _ = await openURL(url)
                 }
+
+            case let .healthKitPromptAnswered(access):
+                guard state.isCheckingHealthAuthorization else { return .none }
+                state.isCheckingHealthAuthorization = false
+                // A sheet that could not be shown leaves the row as it was: nothing was decided.
+                guard let access else { return .none }
+                switch access {
+                case .readable:    state.stepsAccessible = true
+                case .notReadable: state.stepsAccessible = false
+                case .unknown:     break
+                }
+                return .send(.delegate(.healthAccessRequested))
 
             case .healthAccessGuideGoToSettingsTapped:
                 state.healthAccessGuidePresented = false
@@ -669,6 +715,7 @@ public struct SettingsFeature {
                 state.weatherJourneyAlert = nil
                 state.isCheckingWeatherAuthorization = false
                 state.isCheckingNotificationAuthorization = false
+                state.isCheckingHealthAuthorization = false
                 return closesReplay ? .send(.delegate(.onboardingReplayClosed)) : .none
 
             case .screenReappeared, .tabReappeared:
@@ -754,6 +801,7 @@ public struct SettingsFeature {
                 ))]
 
             case .healthKitRowTapped:
+                guard !state.isCheckingHealthAuthorization else { return [] }
                 // `granted` reports steps access - the one thing Pixfin asks Health
                 // for. Absent rather than `false` while the answer is unknown:
                 // the row said "Checking…", and reporting a denial nobody saw would
@@ -766,6 +814,16 @@ public struct SettingsFeature {
 
             case .healthAccessGuideGoToSettingsTapped:
                 return [.track(.init(id: .settingsHealthGuideSettingsTapped))]
+
+            case let .healthKitPromptAnswered(access):
+                // Whether steps read after Apple's sheet: the only answer Health gives for a
+                // read-only type. Nothing when the sheet could not be shown, or the store was
+                // locked - neither says anything about the reader's choice.
+                guard state.isCheckingHealthAuthorization, let access, access != .unknown else { return [] }
+                return [.track(.init(
+                    id: .settingsHealthKitResolved,
+                    properties: [.granted: .bool(access == .readable)]
+                ))]
 
             case .locationRowTapped:
                 guard !state.isCheckingWeatherAuthorization else { return [] }

@@ -924,6 +924,11 @@ public struct AppFeature {
             case .settings(.delegate(.onboardingReplayClosed)):
                 return Self.reprobePermissions()
 
+            // Settings → HealthSync + Settings: the Apple Health row put up Apple's Health
+            // sheet. It is presented over the app, as the replay's is, so the same re-read.
+            case .settings(.delegate(.healthAccessRequested)):
+                return Self.reprobePermissions()
+
             // Weather switched on in Settings: the tank fetches now, not at the next return.
             case .settings(.delegate(.weatherTurnedOn)):
                 return .send(.tank(.tank(.refreshWeather)))

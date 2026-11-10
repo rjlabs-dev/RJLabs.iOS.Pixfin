@@ -439,6 +439,7 @@ public enum AnalyticsEventId: String, Sendable {
 
     case settingsLocationTapped            = "settings_location_tapped"
     case settingsHealthKitTapped           = "settings_health_kit_tapped"
+    case settingsHealthKitResolved         = "settings_health_kit_resolved"
     /// Go to Settings in the Health access guide the Apple Health row puts up while steps
     /// cannot be read. Read over `settings_health_kit_tapped` with `granted: false`.
     case settingsHealthGuideSettingsTapped = "settings_health_guide_settings_tapped"

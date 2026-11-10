@@ -1131,8 +1131,11 @@ struct AppFeatureTests {
     /// background and no return to re-probe on. Before this, that person came back to Settings
     /// reading "Not connected", a tank still asking them to connect Health, and an unarmed step
     /// observer, until the app next left the foreground.
-    @Test("closing the onboarding replay re-probes Health access and refreshes the Settings rows")
-    func onboardingReplayCloseReprobesAccess() async {
+    ///
+    /// Settings' Apple Health row is the third: never asked, it puts the same sheet up itself.
+    @Test("closing the onboarding replay, or answering the Health row's sheet, re-probes Health access and refreshes the Settings rows",
+          arguments: [SettingsFeature.Delegate.onboardingReplayClosed, .healthAccessRequested])
+    func onboardingReplayCloseReprobesAccess(delegate: SettingsFeature.Delegate) async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder, configure: { state in
             // What the app believed before the replay: no step access.
@@ -1145,7 +1148,7 @@ struct AppFeatureTests {
             $0.notificationsService = StubNotificationsService(authorized: true)
         })
 
-        await store.send(.settings(.delegate(.onboardingReplayClosed)))
+        await store.send(.settings(.delegate(delegate)))
         await store.receive(\.healthSync.refreshAccess)
         await store.receive(\.settings.refreshStatus)
         await store.receive(\.progress.refreshStepsAccess)
@@ -1779,6 +1782,10 @@ struct AppFeatureTests {
         })
 
         await store.send(sheet.opening)
+        if sheet == .settingsHealthGuide {
+            // The row asks HealthKit whether its sheet would show before routing to the guide.
+            await store.receive(\.settings.healthKitRowRequestStatusResolved)
+        }
         #expect(sheet.isUp(in: store.state), "the precondition: \(sheet) is up")
         #expect(
             store.state.selectedTab == sheet.tab,
@@ -2549,6 +2556,8 @@ private struct StubHealthKitService: HealthKitService {
         Issue.record("AppFeature must not request HealthKit authorization")
         return false
     }
+    // Already asked, so Settings' Apple Health row routes rather than putting up Apple's sheet.
+    func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus { .unnecessary }
     func cumulativeSteps(since startDate: Date) async throws -> Int { stepsInWindow }
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
