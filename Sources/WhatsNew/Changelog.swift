@@ -137,6 +137,15 @@ public enum Changelog {
     /// not reach the screen.
     public static let releases: [ChangelogRelease] = [
         ChangelogRelease(
+            version: "3.3.0",
+            entries: [
+                ChangelogEntry(id: "bubble-hold", kind: .feature),
+                ChangelogEntry(id: "extra-large-widget", kind: .feature),
+                ChangelogEntry(id: "large-widget-weather", kind: .improvement),
+                ChangelogEntry(id: "health-settings-prompt", kind: .improvement),
+            ]
+        ),
+        ChangelogRelease(
             version: "3.2.0",
             entries: [
                 ChangelogEntry(
