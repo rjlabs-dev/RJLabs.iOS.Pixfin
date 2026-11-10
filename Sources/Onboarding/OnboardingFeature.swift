@@ -417,17 +417,15 @@ public struct OnboardingFeature {
         /// what walks a reader down the replay's shorter path (`OnboardingFlow.replayPages`).
         let showsCloseButton: Bool
         /// The reader's answers (`OnboardingProfile`). Each question page writes its own
-        /// field when its Continue is tapped, and the shell's backdrop reads the companion's
-        /// journey. The Settings replay reads it and never writes it.
+        /// field when its Continue is tapped, and the first-run backdrop reads the companion's
+        /// journey. The Settings replay reads the profile for the plan.
         @Shared(.onboardingProfile) var profile: OnboardingProfile
         /// The app-wide entitlement, read and never written. It shows page one's Skip ahead
         /// link once StoreKit has said the reader pays, whether that answer came before the
         /// page or while it was up. `SubscriptionService` is its one writer.
         @Shared(.iapEntitlements) var entitlement: Entitlement
-        /// The app's tank, read and never written. The Settings replay keeps no answers of its
-        /// own, so a page there that says the companion's name says the running tank's
-        /// (`readersCompanionName`). A first launch has none: a reinstall's tank comes back
-        /// through CloudKit only once the tour is over.
+        /// The app's tank, read for the Settings replay's companion and backdrop. A reinstall's
+        /// tank comes back through CloudKit only once the first-run tour is over.
         @Shared(.currentTank) var currentTank: Tank?
         /// How many tanks the reader has started, read and never written: which tank the plan
         /// page projects onto - the next one's budget, and only on a first run the first three
@@ -2935,6 +2933,17 @@ extension OnboardingFeature.State {
         profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
     }
 
+    /// The running tank the Settings replay uses for its companion and plan.
+    var replayTank: Tank? {
+        guard showsCloseButton, let currentTank, !currentTank.isCompleted else { return nil }
+        return currentTank
+    }
+
+    /// The creature drawn on forward buttons shared by the first-run tour and the replay.
+    var forwardButtonCompanion: Species? {
+        showsCloseButton ? readersCompanion : companion
+    }
+
     /// The water the tour draws behind its pages (`OnboardingBackdrop`), `nil` for Still Water:
     /// the chosen companion's. So it changes with each tank tapped on the companion page, and
     /// page one shows the same water if the reader goes back to it, since the choice is still
@@ -2945,7 +2954,9 @@ extension OnboardingFeature.State {
     /// the purchase starts swims in, even if a later release draws that creature's carousel tank
     /// in another. A choice not kept yet takes its carousel tank's water, and Continue keeps that
     /// same water, so the move on to naming the creature changes nothing behind it.
+    /// The Settings replay uses the running tank's journey.
     var backdropJourneyID: String? {
+        if showsCloseButton { return replayTank?.journeyID }
         guard let companion, companion.id != profile.companionSpeciesID else {
             return profile.companionJourneyID
         }
@@ -2990,7 +3001,7 @@ extension OnboardingFeature.State {
     /// replay with no tank running takes the no-name copy too.
     var readersCompanionName: String? {
         guard showsCloseButton else { return keptCompanionName }
-        guard let tank = currentTank, !tank.isCompleted else { return nil }
+        guard let tank = replayTank else { return nil }
         let name = tank.companionName.trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? nil : name
     }

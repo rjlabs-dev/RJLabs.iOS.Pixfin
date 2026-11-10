@@ -599,8 +599,8 @@ struct OnboardingScreenContent: View {
 /// at every point of a journey.
 struct OnboardingBackdrop: View {
 
-    /// The companion's journey (`OnboardingProfile.companionJourneyID`), `nil` before one
-    /// is chosen.
+    /// The chosen companion's journey on first run or the running tank's in the replay.
+    /// `nil` draws Still Water.
     let journeyID: String?
     let reduceMotion: Bool
 
@@ -1288,7 +1288,7 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Weather.OpenSettings",
                 accessibilityID: AccessibilityID.Onboarding.weatherOpenSettings,
-                species: store.companion,
+                species: store.forwardButtonCompanion,
                 reduceMotion: reduceMotion
             ) {
                 store.send(.openLocationSettingsTapped)
@@ -1307,7 +1307,7 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
-                species: store.companion,
+                species: store.forwardButtonCompanion,
                 reduceMotion: reduceMotion,
                 isBusy: store.isBusy
             ) {
@@ -1401,7 +1401,7 @@ struct OnboardingStepControls: View {
                 statusKey: "Onboarding.HealthKit.Connected",
                 continueKey: "Onboarding.Common.Continue",
                 continueID: AccessibilityID.Onboarding.healthKitContinue,
-                species: store.companion,
+                species: store.forwardButtonCompanion,
                 reduceMotion: reduceMotion,
                 // The request too: a foreground re-probe can report the grant while Apple's
                 // sheet is still answering, and this button must not start a second read on
@@ -1434,7 +1434,7 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.HealthKit.OpenHealth",
                 accessibilityID: AccessibilityID.Onboarding.healthKitOpenHealth,
-                species: store.companion,
+                species: store.forwardButtonCompanion,
                 reduceMotion: reduceMotion
             ) {
                 store.send(.openHealthSettingsTapped)
@@ -1471,7 +1471,7 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.healthKitConnect,
-                species: store.companion,
+                species: store.forwardButtonCompanion,
                 reduceMotion: reduceMotion,
                 isBusy: store.isBusy
             ) {
@@ -1491,7 +1491,7 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.planContinue,
-                species: store.companion,
+                species: store.forwardButtonCompanion,
                 reduceMotion: reduceMotion
             ) {
                 forwardTaps += 1
@@ -1506,7 +1506,7 @@ struct OnboardingStepControls: View {
             OnboardingForwardButton(
                 titleKey: "Onboarding.HealthKit.OpenHealth",
                 accessibilityID: AccessibilityID.Onboarding.planOpenHealth,
-                species: store.companion,
+                species: store.forwardButtonCompanion,
                 reduceMotion: reduceMotion
             ) {
                 store.send(.openHealthSettingsTapped)

@@ -796,7 +796,7 @@ extension OnboardingFeature.State {
     /// Settings replay with a tank running, what that tank has left; otherwise a whole tank, the
     /// one the reader starts next - the tank `loadPace` projects the week onto too.
     var planStepsToGrowUp: Int {
-        if showsCloseButton, let tank = currentTank, !tank.isCompleted {
+        if let tank = replayTank {
             let walked = ProgressionBudgets.creditedStepDelta(
                 stepDelta: currentLifetimeSteps - tank.tankStartStepsSnapshot,
                 tankOrdinal: tank.tankOrdinal
@@ -828,11 +828,10 @@ extension OnboardingFeature.State {
 
     /// The creature the plan page names: the one the tour kept, and in the Settings replay the
     /// running tank's, whose name the page says there (`readersCompanionName`). `nil` in a replay
-    /// with no tank running, which takes the page's no-name copy. The weather page draws its tank
-    /// from it too, so the picture and the name agree.
+    /// with no tank running, which takes the page's no-name copy. The weather picture and the
+    /// replay's buttons draw the same creature.
     var readersCompanion: Species? {
         guard showsCloseButton else { return keptCompanion }
-        guard let tank = currentTank, !tank.isCompleted else { return nil }
-        return tank.companionSpecies
+        return replayTank?.companionSpecies
     }
 }

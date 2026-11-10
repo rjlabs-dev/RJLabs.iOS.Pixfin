@@ -1261,7 +1261,7 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    // MARK: - The Health page's name
+    // MARK: - Companion in the first-run tour and replay
 
     /// A tank the Settings replay can find running, or finished, under `name`.
     fileprivate static func tank(named name: String, completed: Bool = false) -> Tank {
@@ -1270,6 +1270,7 @@ struct OnboardingFeatureTests {
             tankStartStepsSnapshot: 0,
             tankOrdinal: 2,
             companionSpecies: Self.betta,
+            journeyID: "night-lilies",
             companionName: name,
             completedAt: completed ? Date(timeIntervalSince1970: 86_400) : nil
         )
@@ -1293,33 +1294,40 @@ struct OnboardingFeatureTests {
         #expect(state.readersCompanionName == nil)
     }
 
-    /// The Settings replay keeps no answers of its own, so its Health page says the name of the
-    /// creature in the running tank - the one the steps would grow - and never the tour's,
-    /// which may be months and several creatures old. A finished tank's creature has grown up
-    /// already, so the page promises to grow nobody by name, nor with no tank at all.
-    @Test("in the Settings replay the Health page says the running tank's name, and none with no tank running")
-    func replaySaysTheRunningTanksName() {
+    @Test("the Settings replay uses the active tank's name, creature, and backdrop")
+    func replayUsesTheActiveTank() {
         var replay = OnboardingFeature.State(showsCloseButton: true)
         replay.step = .healthKit
-        replay.$profile = Shared(value: OnboardingProfile(companionSpeciesID: "jellyfish", companionName: "Pip"))
+        replay.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: "jellyfish",
+            companionJourneyID: "bioluminescent-drift",
+            companionName: "Pip"
+        ))
+        replay.companion = Self.jellyfish
 
         replay.$currentTank = Shared<Tank?>(value: Self.tank(named: "Sunny"))
         #expect(replay.readersCompanionName == "Sunny")
-        // The weather page draws the same creature's tank, never the tour's jellyfish.
-        #expect(replay.readersCompanion?.id == Self.betta.id)
+        #expect(replay.readersCompanion == Self.betta)
+        #expect(replay.forwardButtonCompanion == Self.betta)
+        #expect(replay.backdropJourneyID == "night-lilies")
 
         replay.$currentTank = Shared<Tank?>(value: Self.tank(named: "  Sunny  "))
         #expect(replay.readersCompanionName == "Sunny")
 
+        replay.$currentTank = Shared<Tank?>(value: Self.tank(named: " "))
+        #expect(replay.readersCompanionName == nil)
+        #expect(replay.forwardButtonCompanion == Self.betta)
+
         replay.$currentTank = Shared<Tank?>(value: Self.tank(named: "Sunny", completed: true))
         #expect(replay.readersCompanionName == nil)
         #expect(replay.readersCompanion == nil)
-
-        replay.$currentTank = Shared<Tank?>(value: Self.tank(named: " "))
-        #expect(replay.readersCompanionName == nil)
+        #expect(replay.forwardButtonCompanion == nil)
+        #expect(replay.backdropJourneyID == nil)
 
         replay.$currentTank = Shared<Tank?>(value: nil)
         #expect(replay.readersCompanionName == nil)
+        #expect(replay.forwardButtonCompanion == nil)
+        #expect(replay.backdropJourneyID == nil)
     }
 
     // MARK: - View lifecycle
@@ -2796,9 +2804,11 @@ struct OnboardingFeatureTests {
         state.companion = Self.betta
         #expect(CreatureCarouselRoster.journeyID(of: "betta") != "night-lilies")
         #expect(state.backdropJourneyID == "night-lilies")
+        #expect(state.forwardButtonCompanion == Self.betta)
 
         state.companion = Self.jellyfish
         #expect(state.backdropJourneyID == CreatureCarouselRoster.journeyID(of: "jellyfish"))
+        #expect(state.forwardButtonCompanion == Self.jellyfish)
     }
 
     /// A reader who goes back finds the choice they made, ready to keep or change, rather
