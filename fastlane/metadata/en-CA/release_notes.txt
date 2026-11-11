@@ -1,5 +1,7 @@
-Pixfin 3.2 brings your weather to the tank.
+Pixfin 3.3 lets your creature blow bubbles and brings the sky to your widgets.
 
-A sky now sits over your tank with your local weather, the temperature and the hours that stay dry for a walk. Rain and snow fall into the water, and with sound on you hear the rain and thunder. To see it, turn on “Weather on the tank” in Settings and allow your location.
+Press and hold your creature and it blows bubbles for as long as you keep holding, with vibrations that grow stronger. Its details now open when you tap its name.
 
-A new Amazon scene: Golden Shallows. Tiny translucent shrimp paddle over golden sand in clear, quiet shallows.
+On iOS 27, a new extra-large iPhone widget shows your tank with the sky above it: the weather where you are, from sunrise to night. With weather turned on, the large widget now shows the temperature and conditions beside your tank too.
+
+If Pixfin has never asked to read your steps, tapping the Apple Health row in Settings now asks right away.

@@ -1,5 +1,7 @@
-Pixfin 3.2 bringt dein Wetter über das Becken.
+Mit Pixfin 3.3 pustet dein Tier Blasen, und der Himmel kommt auf deine Widgets.
 
-Über deinem Becken liegt jetzt ein Himmel mit dem Wetter bei dir, der Temperatur und den trockenen Stunden für einen Spaziergang. Regen und Schnee fallen ins Wasser, und bei eingeschaltetem Ton hörst du Regen und Donner. Um den Himmel zu sehen, schalte in den Einstellungen „Wetter über dem Becken“ ein und erlaube den Zugriff auf deinen Standort.
+Halte dein Tier gedrückt, und es pustet Blasen, solange du hältst, mit Vibrationen, die immer stärker werden. Seine Details öffnest du jetzt mit einem Tippen auf seinen Namen.
 
-Neue Amazonas-Szene: Goldenes Flachwasser. Winzige, durchscheinende Garnelen gleiten über goldenen Sand in klarem, ruhigem Flachwasser.
+Unter iOS 27 zeigt ein neues extragroßes iPhone-Widget dein Becken mit dem Himmel darüber: das Wetter bei dir, vom Sonnenaufgang bis in die Nacht. Ist das Wetter eingeschaltet, zeigt auch das große Widget jetzt neben deinem Becken die Temperatur und das Wetter bei dir.
+
+Hat Pixfin noch nie um Zugriff auf deine Schritte gebeten, fragt es jetzt direkt, wenn du in den Einstellungen auf die Zeile „Apple Health“ tippst.

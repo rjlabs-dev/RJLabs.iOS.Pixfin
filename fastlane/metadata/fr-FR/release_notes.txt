@@ -1,5 +1,7 @@
-Pixfin 3.2 affiche votre météo au-dessus de l’aquarium.
+Avec Pixfin 3.3, votre créature fait des bulles et le ciel arrive sur vos widgets.
 
-Un ciel surplombe désormais votre aquarium, avec la météo de chez vous, la température et les heures sans pluie pour marcher. La pluie et la neige tombent dans l’eau et, avec le son activé, vous entendez la pluie et le tonnerre. Pour voir ce ciel, activez « Météo sur l’aquarium » dans Réglages et autorisez l’accès à votre position.
+Maintenez le doigt sur votre créature et elle fait des bulles tant que vous appuyez, avec des vibrations de plus en plus fortes. Ses détails s’ouvrent désormais en touchant son nom.
 
-Nouvelle scène d’Amazonie : Hauts-fonds dorés. De petites crevettes translucides nagent au-dessus du sable doré, dans des eaux claires et calmes.
+Sous iOS 27, un nouveau très grand widget pour l’iPhone montre votre aquarium avec le ciel au-dessus : la météo de chez vous, du lever du soleil à la nuit. Quand la météo est activée, le grand widget affiche aussi la température et le temps qu’il fait chez vous, à côté de votre aquarium.
+
+Si Pixfin ne vous a jamais demandé l’accès à vos pas, il le demande maintenant dès que vous touchez la ligne Apple Santé dans les Réglages.

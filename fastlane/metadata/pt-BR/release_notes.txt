@@ -1,5 +1,7 @@
-O Pixfin 3.2 leva o clima da sua região para o aquário.
+No Pixfin 3.3, sua criatura solta bolhas e o céu chega aos seus widgets.
 
-Agora há um céu sobre o seu aquário, com o clima da sua região, a temperatura e as horas sem chuva para caminhar. A chuva e a neve caem na água e, com o som ligado, você ouve a chuva e os trovões. Para ver o céu, ative “Clima no aquário” em Ajustes e permita o acesso à sua localização.
+Toque e segure sua criatura e ela solta bolhas enquanto você segurar, com vibrações cada vez mais fortes. Os detalhes dela agora abrem ao tocar no nome.
 
-Novo cenário da Amazônia: Rasos dourados. Pequenos camarões translúcidos nadam sobre a areia dourada em águas rasas, claras e tranquilas.
+No iOS 27, um novo widget extragrande para iPhone mostra seu aquário com o céu acima: o clima da sua região, do nascer do sol à noite. Com o clima ativado, o widget grande agora também mostra a temperatura e o tempo da sua região ao lado do seu aquário.
+
+Se o Pixfin nunca pediu acesso aos seus passos, ele agora pede assim que você toca na linha Apple Saúde nos Ajustes.

@@ -1,5 +1,7 @@
-Pixfin 3.2 porta il tuo meteo sopra l’acquario.
+Con Pixfin 3.3 la tua creatura fa le bolle e il cielo arriva sui tuoi widget.
 
-Sopra il tuo acquario ora c’è un cielo con il meteo della tua zona, la temperatura e le ore senza pioggia per camminare. Pioggia e neve cadono nell’acqua e, con il suono attivo, senti la pioggia e i tuoni. Per vederlo, attiva «Meteo sull’acquario» in Impostazioni e consenti l’accesso alla tua posizione.
+Tieni premuta la tua creatura e farà le bolle finché continui a premere, con vibrazioni sempre più forti. Ora i suoi dettagli si aprono toccando il suo nome.
 
-Nuova scena dell’Amazzonia: Secche dorate. Piccoli gamberetti traslucidi nuotano sopra la sabbia dorata, in acque basse limpide e tranquille.
+Su iOS 27, un nuovo widget extra large per iPhone mostra il tuo acquario con il cielo sopra: il meteo dove ti trovi, dall’alba alla notte. Con il meteo attivo, anche il widget grande ora mostra accanto al tuo acquario la temperatura e il tempo dove ti trovi.
+
+Se Pixfin non ti ha mai chiesto l’accesso ai tuoi passi, ora te lo chiede subito quando tocchi la riga App Salute in Impostazioni.

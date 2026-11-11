@@ -191,55 +191,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte dein Tier gedrückt, und es pustet Blasen, solange du hältst, mit einem Tippen, das du spürst und das immer kräftiger wird. Seine Details öffnest du jetzt mit einem Tippen auf seinen Namen."
+            "value" : "Halte dein Tier gedrückt, und es pustet Blasen, solange du hältst, mit Vibrationen, die immer stärker werden. Seine Details öffnest du jetzt mit einem Tippen auf seinen Namen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press and hold your creature and it blows bubbles for as long as you keep holding, with taps you can feel growing stronger. Its details now open when you tap its name."
+            "value" : "Press and hold your creature and it blows bubbles for as long as you keep holding, with vibrations that grow stronger. Its details now open when you tap its name."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press and hold your creature and it blows bubbles for as long as you keep holding, with taps you can feel growing stronger. Its details now open when you tap its name."
+            "value" : "Press and hold your creature and it blows bubbles for as long as you keep holding, with vibrations that grow stronger. Its details now open when you tap its name."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press and hold your creature and it blows bubbles for as long as you keep holding, with taps you can feel growing stronger. Its details now open when you tap its name."
+            "value" : "Press and hold your creature and it blows bubbles for as long as you keep holding, with vibrations that grow stronger. Its details now open when you tap its name."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press and hold your creature and it blows bubbles for as long as you keep holding, with taps you can feel growing stronger. Its details now open when you tap its name."
+            "value" : "Press and hold your creature and it blows bubbles for as long as you keep holding, with vibrations that grow stronger. Its details now open when you tap its name."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press and hold your creature and it blows bubbles for as long as you keep holding, with taps you can feel growing stronger. Its details now open when you tap its name."
+            "value" : "Press and hold your creature and it blows bubbles for as long as you keep holding, with vibrations that grow stronger. Its details now open when you tap its name."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén pulsada tu criatura y soltará burbujas mientras sigas pulsando, con toques que notarás cada vez más fuertes. Sus detalles se abren ahora al tocar su nombre."
+            "value" : "Mantén pulsada tu criatura y soltará burbujas mientras sigas pulsando, con una vibración cada vez más fuerte. Sus detalles se abren ahora al tocar su nombre."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez votre créature et elle fait des bulles tant que vous gardez le doigt dessus, avec des vibrations de plus en plus fortes. Ses détails s’ouvrent désormais en touchant son nom."
+            "value" : "Maintenez le doigt sur votre créature et elle fait des bulles tant que vous appuyez, avec des vibrations de plus en plus fortes. Ses détails s’ouvrent désormais en touchant son nom."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez votre créature et elle fait des bulles tant que vous gardez le doigt dessus, avec des vibrations de plus en plus fortes. Ses détails s’ouvrent désormais en touchant son nom."
+            "value" : "Maintenez le doigt sur votre créature et elle fait des bulles tant que vous appuyez, avec des vibrations de plus en plus fortes. Ses détails s’ouvrent désormais en touchant son nom."
           }
         },
         "it" : {
@@ -251,7 +251,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "生き物を長押ししているあいだ泡を吹き続け、だんだん強くなる振動が指に伝わります。詳細は名前をタップすると開くようになりました。"
+            "value" : "生き物を長押ししているあいだ、泡を吹き続けます。指には、だんだん強くなる振動が伝わります。詳細は名前をタップすると開くようになりました。"
           }
         },
         "pt" : {
@@ -287,31 +287,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold your creature to blow bubbles"
+            "value" : "Hold your creature and it blows bubbles"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold your creature to blow bubbles"
+            "value" : "Hold your creature and it blows bubbles"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold your creature to blow bubbles"
+            "value" : "Hold your creature and it blows bubbles"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold your creature to blow bubbles"
+            "value" : "Hold your creature and it blows bubbles"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold your creature to blow bubbles"
+            "value" : "Hold your creature and it blows bubbles"
           }
         },
         "es" : {
@@ -323,13 +323,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez votre créature pour qu’elle fasse des bulles"
+            "value" : "Maintenez le doigt sur votre créature : elle fait des bulles"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez votre créature pour qu’elle fasse des bulles"
+            "value" : "Maintenez le doigt sur votre créature : elle fait des bulles"
           }
         },
         "it" : {
@@ -1889,7 +1889,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iOS 27 上，新的直式小工具會顯示你的魚缸和上方的天空：你那裡的天氣，從日出到夜晚。"
+            "value" : "在 iOS 27 上，新的直式特大型小工具會顯示你的魚缸和上方的天空：你那裡的天氣，從日出到夜晚。"
           }
         }
       }
@@ -1979,7 +1979,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 特大小工具"
+            "value" : "iPhone 特大型小工具"
           }
         }
       }
@@ -3791,61 +3791,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hat Pixfin noch nie nach deinen Schritten gefragt, fragt es jetzt direkt, wenn du in den Einstellungen auf die Zeile „Apple Health“ tippst."
+            "value" : "Hat Pixfin noch nie um Zugriff auf deine Schritte gebeten, fragt es jetzt direkt, wenn du in den Einstellungen auf die Zeile „Apple Health“ tippst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If Pixfin has never asked for your steps, tapping the Apple Health row in Settings now asks right away."
+            "value" : "If Pixfin has never asked to read your steps, tapping the Apple Health row in Settings now asks right away."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If Pixfin has never asked for your steps, tapping the Apple Health row in Settings now asks right away."
+            "value" : "If Pixfin has never asked to read your steps, tapping the Apple Health row in Settings now asks right away."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If Pixfin has never asked for your steps, tapping the Apple Health row in Settings now asks right away."
+            "value" : "If Pixfin has never asked to read your steps, tapping the Apple Health row in Settings now asks right away."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If Pixfin has never asked for your steps, tapping the Apple Health row in Settings now asks right away."
+            "value" : "If Pixfin has never asked to read your steps, tapping the Apple Health row in Settings now asks right away."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If Pixfin has never asked for your steps, tapping the Apple Health row in Settings now asks right away."
+            "value" : "If Pixfin has never asked to read your steps, tapping the Apple Health row in Settings now asks right away."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si Pixfin nunca te ha pedido tus pasos, ahora te los pide en cuanto tocas la fila Salud en Ajustes."
+            "value" : "Si Pixfin nunca te ha pedido acceso a tus pasos, ahora te lo pide en cuanto tocas la fila Salud en Ajustes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si Pixfin ne vous a jamais demandé l’accès à vos pas, toucher la ligne Apple Santé dans les Réglages le demande maintenant tout de suite."
+            "value" : "Si Pixfin ne vous a jamais demandé l’accès à vos pas, il le demande maintenant dès que vous touchez la ligne Apple Santé dans les Réglages."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si Pixfin ne vous a jamais demandé l’accès à vos pas, toucher la ligne Apple Santé dans les Réglages le demande maintenant tout de suite."
+            "value" : "Si Pixfin ne vous a jamais demandé l’accès à vos pas, il le demande maintenant dès que vous touchez la ligne Apple Santé dans les Réglages."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se Pixfin non ti ha mai chiesto i tuoi passi, ora te li chiede subito quando tocchi la riga App Salute in Impostazioni."
+            "value" : "Se Pixfin non ti ha mai chiesto l’accesso ai tuoi passi, ora te lo chiede subito quando tocchi la riga App Salute in Impostazioni."
           }
         },
         "ja" : {
@@ -3857,7 +3857,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se o Pixfin nunca pediu seus passos, tocar na linha Apple Saúde nos Ajustes agora pede na hora."
+            "value" : "Se o Pixfin nunca pediu acesso aos seus passos, ele agora pede assim que você toca na linha Apple Saúde nos Ajustes."
           }
         },
         "zh-Hans" : {
@@ -4367,7 +4367,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el tiempo activado, el widget grande muestra junto a tu acuario la temperatura y el tiempo de tu zona."
+            "value" : "Con la información del tiempo activada, el widget grande muestra junto a tu acuario la temperatura y el tiempo de tu zona."
           }
         },
         "fr" : {
@@ -4391,7 +4391,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "天気をオンにしていると、大きいウィジェットの水槽の横に、今いる場所の気温と天気が表示されます。"
+            "value" : "天気をオンにしていると、大サイズのウィジェットの水槽の横に、今いる場所の気温と天気が表示されます。"
           }
         },
         "pt" : {
@@ -4481,7 +4481,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大きいウィジェットに天気"
+            "value" : "大サイズのウィジェットに天気"
           }
         },
         "pt" : {
