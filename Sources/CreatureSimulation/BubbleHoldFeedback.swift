@@ -8,6 +8,15 @@ package enum BubbleHoldFeedback {
 
     package static var milestoneFeedback: SensoryFeedback { .impact(weight: .heavy, intensity: 1) }
 
+    /// Seconds between two ticks: the onboarding hold's 100 ticks over its 7 seconds.
+    package static var tickInterval: TimeInterval { duration / Double(ticksPerHold) }
+
+    /// The tank's hold has no end, so its ticks keep counting for as long as the
+    /// creature is held, at the onboarding hold's pace.
+    package static func tick(afterElapsed elapsed: TimeInterval) -> Int {
+        Int((max(0, elapsed) / tickInterval).rounded(.down))
+    }
+
     /// The last mark passed, excluding the end of the hold.
     package static func tick(forLevel level: Double) -> Int {
         let level = min(1, max(0, level))

@@ -109,9 +109,8 @@ public struct CreatureSimulationView: View {
     private func bubbleHoldFeedback(startedAt: Date?) -> some View {
         TimelineView(.animation(paused: startedAt == nil)) { context in
             let elapsed = startedAt.map { context.date.timeIntervalSince($0) } ?? 0
-            let level = elapsed / BubbleHoldFeedback.duration
             Color.clear
-                .sensoryFeedback(trigger: BubbleHoldFeedback.tick(forLevel: level)) { old, new in
+                .sensoryFeedback(trigger: BubbleHoldFeedback.tick(afterElapsed: elapsed)) { old, new in
                     new > old ? BubbleHoldFeedback.milestoneFeedback : nil
                 }
         }
