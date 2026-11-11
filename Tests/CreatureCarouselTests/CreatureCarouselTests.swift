@@ -208,8 +208,9 @@ struct CreatureCarouselTests {
 
     /// The schedule's first `count` redraws from `start`, in seconds after step zero.
     private func redraws(from start: TimeInterval, mode: TimelineScheduleMode, count: Int) -> [TimeInterval] {
-        CreatureCarouselMorphSchedule(origin: Self.scheduleOrigin)
-            .entries(from: Self.scheduleOrigin.addingTimeInterval(start), mode: mode)
+        let startDate = Self.scheduleOrigin.addingTimeInterval(start)
+        return CreatureCarouselMorphSchedule(origin: Self.scheduleOrigin)
+            .entries(from: startDate, mode: mode, present: startDate)
             .prefix(count)
             .map { $0.timeIntervalSince(Self.scheduleOrigin) }
     }
@@ -246,6 +247,33 @@ struct CreatureCarouselTests {
         #expect(zip(times, settled).allSatisfy { abs($0 - $1) < 0.000_01 }, "\(times)")
     }
 
+    /// SwiftUI walks a schedule from the timeline's start up to now, so a schedule
+    /// that made it step through every frame of every fade since then froze a
+    /// carousel left on screen long enough (Sentry PIXFIN-C).
+    @Test("a schedule asked for long after its start skips straight to the present, then steps on as before")
+    func scheduleSkipsToThePresent() {
+        let schedule = CreatureCarouselMorphSchedule(origin: Self.scheduleOrigin)
+        let start = Self.scheduleOrigin.addingTimeInterval(0.5)
+        // A day later, halfway through a fade.
+        let present = Self.scheduleOrigin.addingTimeInterval(86_400 + 0.3)
+        let dates = Array(schedule.entries(from: start, mode: .normal, present: present).prefix(5))
+        #expect(dates[0] == start)
+        #expect(dates[1] == present)
+        // From the present on, the same redraws a schedule started there gives.
+        let fromPresent = Array(schedule.entries(from: present, mode: .normal, present: present).prefix(4))
+        #expect(Array(dates.dropFirst()) == fromPresent)
+        #expect(zip(dates, dates.dropFirst()).allSatisfy { $0 < $1 })
+    }
+
+    @Test("a redraw already later than the present is left alone")
+    func scheduleKeepsRedrawsAfterThePresent() {
+        let schedule = CreatureCarouselMorphSchedule(origin: Self.scheduleOrigin)
+        let start = Self.scheduleOrigin.addingTimeInterval(0.5)
+        let behind = Array(schedule.entries(from: start, mode: .normal, present: start).prefix(6))
+        let ahead = Array(schedule.entries(from: start, mode: .normal, present: Self.scheduleOrigin).prefix(6))
+        #expect(behind == ahead)
+    }
+
     /// What a cell shows between two changes is whatever its last redraw drew, so a
     /// fade whose last frame still counted as mid-fade would leave the colouring it
     /// left in the cell for the whole hold.
@@ -255,7 +283,7 @@ struct CreatureCarouselTests {
         for entry in Self.entries where entry.morphs.count > 1 {
             let id = entry.species.id
             let schedule = CreatureCarouselMorphSchedule(origin: epoch.addingTimeInterval(-entry.morphLead))
-            let dates = Array(schedule.entries(from: epoch, mode: .normal).prefix(400))
+            let dates = Array(schedule.entries(from: epoch, mode: .normal, present: epoch).prefix(400))
             // Each gap longer than a frame is a hold: the redraw before it ends a
             // fade, or is the carousel's first, and the one after it is a change.
             let holds = zip(dates, dates.dropFirst()).filter {

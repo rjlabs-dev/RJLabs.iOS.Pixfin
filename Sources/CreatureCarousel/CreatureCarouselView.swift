@@ -610,7 +610,21 @@ struct CreatureCarouselMorphSchedule: TimelineSchedule, Sendable {
     static let frameInterval: TimeInterval = 1.0 / 60
 
     func entries(from startDate: Date, mode: TimelineScheduleMode) -> Entries {
-        Entries(schedule: self, mode: mode, upcoming: startDate)
+        entries(from: startDate, mode: mode, present: .now)
+    }
+
+    /// The entries, skipping every redraw that falls before `present` in one step.
+    ///
+    /// SwiftUI walks a schedule from the date the timeline started up to now, one
+    /// entry at a time, and a fade is sixty entries a second. Walked from the start
+    /// a carousel left on screen costs more on every update the longer it has been
+    /// up, and a slow device left on the page froze for 22 seconds doing nothing
+    /// else (Sentry PIXFIN-C, an App Review VM on 3.3.0). Nothing before `present`
+    /// is ever drawn, since a redraw shows what the date says rather than what the
+    /// redraws before it drew, so the walk goes straight from the first entry to
+    /// `present` and steps on from there.
+    func entries(from startDate: Date, mode: TimelineScheduleMode, present: Date) -> Entries {
+        Entries(schedule: self, mode: mode, upcoming: startDate, present: present)
     }
 
     /// The redraw after `date`, always strictly later: a repeated date would stall
@@ -638,9 +652,15 @@ struct CreatureCarouselMorphSchedule: TimelineSchedule, Sendable {
         let mode: TimelineScheduleMode
         var upcoming: Date
 
+        /// When the entries were asked for. A redraw that would land before it is
+        /// replaced by `present` itself, which is still strictly later than the
+        /// entry before it.
+        let present: Date
+
         mutating func next() -> Date? {
             let date = upcoming
-            upcoming = schedule.redraw(after: date, mode: mode)
+            let redraw = schedule.redraw(after: date, mode: mode)
+            upcoming = redraw < present ? present : redraw
             return date
         }
     }
