@@ -16,7 +16,7 @@ import Foundation
 /// most people use it was not quiet, it was *absent*. All three cues here clear
 /// the rain by +13 / +10 / +8 dB in the same measurement. A future variant that
 /// sounds lovely on headphones and disappears on a speaker is the one failure
-/// this set exists to prevent - see the mastering note in `README` Part II §3.5.
+/// this set exists to prevent - see the mastering note in `docs/Stack.md` §3.5.
 public enum ThunderCue: String, CaseIterable, Sendable {
 
     /// A close strike: a sharp splitting crack with a hard attack, then a short

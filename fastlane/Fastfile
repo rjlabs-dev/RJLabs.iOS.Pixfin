@@ -342,7 +342,7 @@ platform :ios do
     #   fastlane screenshots creative_only:true lang:en-US      # the creative assets alone, no capture
     #   fastlane screenshots creative:false                     # everything but the creative assets
     #
-    # **The creative assets** (the search asset and the product page header, README Part IV §3)
+    # **The creative assets** (the search asset and the product page header, docs/Marketing.md §3)
     # ride with 01_Walk by default, using dedicated copy and the goldfish sprite. `creative:false` leaves them out.
     # `kind:search` or `kind:header` narrows them to one. `creative_only:true` makes them alone:
     # no capture or simulator is needed. It honours lang:, kind: and borrow:.
@@ -2032,7 +2032,7 @@ end
 
 # --- Creative assets ----------------------------------------------------------
 #
-# The App Store creative assets (README Part IV §3): the search asset App Store search shows in
+# The App Store creative assets (docs/Marketing.md §3): the search asset App Store search shows in
 # place of the screenshots, and the product page header. They are not part of an app version:
 # they live in the app's Asset Library, are reviewed on their own, and are placed into a slot per
 # localization once approved. fastlane has no support for them, so these helpers talk to the App
