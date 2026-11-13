@@ -16,7 +16,6 @@ struct TankWidgetWeather: Sendable {
     let temperature: Measurement<UnitTemperature>
     let condition: String
     let symbolName: String
-    let expiresAt: Date
     let attributionURL: URL
     /// Apple's mark for dark grounds: the large tile's readout over the water, and
     /// the sky at night or in a storm.
@@ -58,7 +57,6 @@ extension TankWidgetWeather {
             temperature: Measurement(value: 22, unit: .celsius),
             condition: String(localized: "Widget.Weather.Illustrative.Clear", bundle: .module),
             symbolName: SkyCondition.clear.symbol,
-            expiresAt: date.addingTimeInterval(TankForecast.cacheLifetime),
             attributionURL: URL(string: "https://weatherkit.apple.com/legal-attribution.html")!,
             attributionMark: Data(),
             attributionMarkLight: Data(),
@@ -85,35 +83,41 @@ extension TankWidgetEntry {
     }
 }
 
-/// Coalesces reloads caused by step updates in the same extension process.
-/// The display values are cached in memory and reused only while current.
+
+/// Hands the provider a forecast: the saved one while it is under an hour old, otherwise a
+/// fresh fetch, saved for the reloads after it. A fetch that fails returns the saved
+/// forecast, whatever its age, and the provider draws whatever of it still covers its
+/// entries. Concurrent reloads in one extension process share one fetch.
 actor TankWidgetWeatherSource {
     static let shared = TankWidgetWeatherSource()
     private static let logger = Logger(subsystem: "app.rjlabs.pixfin", category: "WidgetWeather")
 
-    private var cached: TankWidgetWeather?
-    private var request: Task<TankWidgetWeather?, Never>?
+    private var request: Task<TankWidgetForecast?, Never>?
 
     @MainActor
     static func isLocationAuthorized() -> Bool {
         CLLocationManager().isAuthorizedForWidgetUpdates
     }
 
-    func current() async -> TankWidgetWeather? {
-        if let cached, cached.expiresAt > Date() { return cached }
-        if let request { return await request.value }
+    func forecast(now: Date = Date()) async -> TankWidgetForecast? {
+        let saved = TankWidgetForecastStore.load()
+        if let saved, !saved.needsRefetch(at: now) { return saved }
 
-        cached = nil
-        let request = Task { await Self.fetchWithinDeadline() }
-        self.request = request
-        let weather = await request.value
-        cached = weather
-        self.request = nil
-        return weather
+        let fetched: TankWidgetForecast?
+        if let request {
+            fetched = await request.value
+        } else {
+            let request = Task { await Self.fetchWithinDeadline() }
+            self.request = request
+            fetched = await request.value
+            self.request = nil
+            if let fetched { TankWidgetForecastStore.save(fetched) }
+        }
+        return fetched ?? saved
     }
 
-    private static func fetchWithinDeadline() async -> TankWidgetWeather? {
-        await withTaskGroup(of: TankWidgetWeather?.self) { group in
+    private static func fetchWithinDeadline() async -> TankWidgetForecast? {
+        await withTaskGroup(of: TankWidgetForecast?.self) { group in
             group.addTask { await Self.fetch() }
             group.addTask {
                 do { try await Task.sleep(for: .seconds(15)) } catch { return nil }
@@ -126,7 +130,7 @@ actor TankWidgetWeatherSource {
         }
     }
 
-    private static func fetch() async -> TankWidgetWeather? {
+    private static func fetch() async -> TankWidgetForecast? {
         let location: ApproximateLocation
         do {
             location = try await LocationServiceImpl().approximateWidgetLocation()
@@ -140,39 +144,51 @@ actor TankWidgetWeatherSource {
         var stage = "attribution metadata"
         do {
             let service = WeatherKit.WeatherService.shared
-            // Today's sunrise and sunset come with the daily forecast, so the sky can
-            // turn to dusk as the tank's does rather than only day or night.
+            // The hours draw the timeline's later entries; the days carry each one's sunrise
+            // and sunset, so the sky turns to dusk as the tank's does, tomorrow morning too.
             async let conditions = service.weather(
                 for: CLLocation(latitude: location.latitude, longitude: location.longitude),
-                including: .current, .daily
+                including: .current, .hourly, .daily
             )
             let attribution = try await service.attribution
             async let mark = WeatherServiceImpl.attributionMark(at: attribution.combinedMarkDarkURL)
             async let lightMark = WeatherServiceImpl.attributionMark(at: attribution.combinedMarkLightURL)
-            stage = "current conditions"
-            let (current, daily) = try await conditions
+            stage = "conditions"
+            let (current, hourly, daily) = try await conditions
             stage = "attribution mark"
             let (attributionMark, attributionMarkLight) = try await (mark, lightMark)
-            let now = Date()
-            let today = daily.first { Calendar.current.isDate($0.date, inSameDayAs: now) }
-            let expiresAt = min(current.metadata.expirationDate, now.addingTimeInterval(TankForecast.cacheLifetime))
-            guard expiresAt > now else {
-                logger.notice("WeatherKit returned expired conditions for the widget")
-                return nil
-            }
 
-            return TankWidgetWeather(
-                temperature: current.temperature,
-                condition: current.condition.description,
-                symbolName: current.symbolName,
-                expiresAt: expiresAt,
+            let now = Date()
+            let calendar = Calendar.current
+            let fetchHourEnd = calendar.dateInterval(of: .hour, for: now)?.end ?? now
+            let horizonEnd = now.addingTimeInterval(TankWidgetForecast.horizon)
+            return TankWidgetForecast(
+                fetchedAt: now,
+                current: .init(
+                    date: now,
+                    celsius: current.temperature.converted(to: .celsius).value,
+                    condition: current.condition.description,
+                    symbolName: current.symbolName,
+                    sky: WeatherConditionMapper.sky(current.condition).rawValue,
+                    isDaylight: current.isDaylight
+                ),
+                hours: hourly
+                    .filter { $0.date >= fetchHourEnd && $0.date < horizonEnd }
+                    .map { hour in
+                        .init(
+                            date: hour.date,
+                            celsius: hour.temperature.converted(to: .celsius).value,
+                            condition: hour.condition.description,
+                            symbolName: hour.symbolName,
+                            sky: WeatherConditionMapper.sky(hour.condition).rawValue,
+                            isDaylight: hour.isDaylight
+                        )
+                    }
+                    .sorted { $0.date < $1.date },
+                days: daily.prefix(3).map { .init(date: $0.date, sunrise: $0.sun.sunrise, sunset: $0.sun.sunset) },
                 attributionURL: attribution.legalPageURL,
                 attributionMark: attributionMark,
-                attributionMarkLight: attributionMarkLight,
-                sky: WeatherConditionMapper.sky(current.condition),
-                isDaylight: current.isDaylight,
-                sunrise: today?.sun.sunrise,
-                sunset: today?.sun.sunset
+                attributionMarkLight: attributionMarkLight
             )
         } catch {
             if !Task.isCancelled {

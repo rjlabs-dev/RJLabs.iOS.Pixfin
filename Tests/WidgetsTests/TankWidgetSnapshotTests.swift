@@ -231,7 +231,6 @@ struct TankWidgetSnapshotTests {
                 temperature: Measurement(value: 18, unit: .celsius),
                 condition: sky.rawValue,
                 symbolName: sky.symbol,
-                expiresAt: now.addingTimeInterval(1800),
                 attributionURL: URL(string: "https://weatherkit.apple.com/legal-attribution.html")!,
                 attributionMark: Data(),
                 attributionMarkLight: Data(),

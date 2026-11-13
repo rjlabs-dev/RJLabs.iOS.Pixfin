@@ -50,7 +50,7 @@ public struct TankWidgetEntry: TimelineEntry, Sendable {
 /// The timeline includes now and the next local midnight so the day
 /// counter rolls over without a push; the app reloads on every change, so the
 /// common case is reload-driven. The large and extra-large portrait widgets with
-/// weather also schedule a refresh while keeping the last reading visible. Each entry projects the day counter
+/// weather add an entry for every hour their saved forecast covers (`plan`). Each entry projects the day counter
 /// and walk onto its date. The tank and its step count carry forward unchanged.
 public struct TankWidgetProvider: TimelineProvider {
 
@@ -171,14 +171,14 @@ public struct TankWidgetProvider: TimelineProvider {
                 completion(Self.timeline(for: current, fallback: Self.drawsSky(for: family) ? .unavailable : .hidden))
                 return
             }
-            let weather = await TankWidgetWeatherSource.shared.current()
+            let forecast = await TankWidgetWeatherSource.shared.forecast()
             // Settings, location permission or the tank can change during the fetch.
             let locationAuthorized = await TankWidgetWeatherSource.isLocationAuthorized()
             let latest = Self.currentEntry()
             let showsWeather = locationAuthorized && Self.wantsWeather(in: latest)
             completion(Self.timeline(
                 for: latest,
-                weather: showsWeather ? weather : nil,
+                forecast: showsWeather ? forecast : nil,
                 refreshesWeather: showsWeather,
                 fallback: !locationAuthorized && Self.wantsWeather(in: latest) && Self.drawsSky(for: family)
                     ? .unavailable : nil
@@ -204,37 +204,72 @@ public struct TankWidgetProvider: TimelineProvider {
 
     /// `fallback` overrides what the timeline draws with no reading: by default the
     /// unavailable state while weather is being refreshed and nothing otherwise.
-    private static func timeline(
+    static func timeline(
         for current: TankWidgetEntry,
-        weather: TankWidgetWeather? = nil,
+        forecast: TankWidgetForecast? = nil,
         refreshesWeather: Bool = false,
-        fallback override: TankWidgetWeatherState? = nil
+        fallback override: TankWidgetWeatherState? = nil,
+        calendar: Calendar = .current
     ) -> Timeline<TankWidgetEntry> {
-        let midnight = nextLocalMidnight(after: current.date)
+        let plan = Self.plan(
+            for: current,
+            forecast: forecast,
+            refreshesWeather: refreshesWeather,
+            fallback: override,
+            calendar: calendar
+        )
+        return Timeline(entries: plan.entries, policy: .after(plan.reloadAfter))
+    }
+
+    /// The entries a timeline draws and the earliest it asks to be reloaded, split out of
+    /// `timeline` so a test can read both (`Timeline`'s policy cannot be compared).
+    ///
+    /// Without weather, now and the next midnight, where the walk and the day counter
+    /// roll over, reloaded after midnight. With weather, an entry at the top of every hour
+    /// the forecast covers as well, each drawing that hour's forecast, so the sky keeps time
+    /// without a reload. Where the forecast runs out before midnight an entry draws the
+    /// unavailable state, and the timeline asks to be reloaded from then on. When WidgetKit
+    /// does reload is its decision, against its daily budget: nothing here asks for sooner.
+    /// With no forecast at all it asks again an hour on.
+    static func plan(
+        for current: TankWidgetEntry,
+        forecast: TankWidgetForecast?,
+        refreshesWeather: Bool,
+        fallback override: TankWidgetWeatherState?,
+        calendar: Calendar = .current
+    ) -> (entries: [TankWidgetEntry], reloadAfter: Date) {
+        let now = current.date
+        let midnight = nextLocalMidnight(after: now, calendar: calendar)
         let fallback: TankWidgetWeatherState = override ?? (refreshesWeather ? .unavailable : .hidden)
-        // Like the Tank screen, keep the last reading until a refresh answers.
-        // Midnight rolls the walk and day counter forward independently of weather.
-        let weatherState = weather.map(TankWidgetWeatherState.current) ?? fallback
-        let entries = [
-            TankWidgetEntry(
-                date: current.date,
-                snapshot: current.snapshot,
+
+        var dates: [Date] = [now, midnight]
+        var reloadAfter = midnight
+        if refreshesWeather {
+            if let forecast {
+                let end = forecast.coverageEnd(calendar: calendar)
+                var hour = calendar.dateInterval(of: .hour, for: now)?.end ?? midnight
+                while hour < min(end, midnight) {
+                    dates.append(hour)
+                    hour = calendar.date(byAdding: .hour, value: 1, to: hour) ?? midnight
+                }
+                if end > now, end < midnight { dates.append(end) }
+                reloadAfter = min(max(end, now), midnight)
+            } else {
+                reloadAfter = min(now.addingTimeInterval(3600), midnight)
+            }
+        }
+
+        let entries = Set(dates).sorted().map { date in
+            let weather = refreshesWeather
+                ? forecast?.weather(at: date, calendar: calendar).map(TankWidgetWeatherState.current) ?? fallback
+                : fallback
+            return TankWidgetEntry(
+                date: date,
+                snapshot: date == now ? current.snapshot : snapshot(from: current.snapshot, at: date, calendar: calendar),
                 sprite: current.sprite,
-                weather: weatherState
-            ),
-            TankWidgetEntry(
-                date: midnight,
-                snapshot: snapshot(from: current.snapshot, at: midnight),
-                sprite: current.sprite,
-                weather: weatherState
-            ),
-        ]
-        // A transient location or network failure should be retried sooner than
-        // a successful refresh. WidgetKit decides when the retry can run.
-        let retry = current.date.addingTimeInterval(5 * 60)
-        let refresh = refreshesWeather
-            ? min(midnight, weather?.expiresAt ?? retry)
-            : midnight
-        return Timeline(entries: entries, policy: .after(refresh))
+                weather: weather
+            )
+        }
+        return (entries, reloadAfter)
     }
 }

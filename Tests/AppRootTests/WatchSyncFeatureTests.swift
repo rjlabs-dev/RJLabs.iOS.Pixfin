@@ -39,6 +39,7 @@ struct WatchSyncFeatureTests {
             WatchSyncFeature()
         } withDependencies: {
             $0.watchSyncService = sync
+            $0.applicationStateService = FixedApplicationStateService(background: true)
             $0.date.now = now
         }
     }
@@ -205,6 +206,7 @@ struct WatchSyncFeatureTests {
             WalkWriter()
         } withDependencies: {
             $0.watchSyncService = sync
+            $0.applicationStateService = FixedApplicationStateService(background: true)
             $0.date.now = now
         }
         store.exhaustivity = .off
@@ -323,6 +325,7 @@ struct WatchSyncFeatureTests {
             WatchSyncFeature()
         } withDependencies: {
             $0.watchSyncService = sync
+            $0.applicationStateService = FixedApplicationStateService(background: true)
             $0.date.now = Date(timeIntervalSince1970: 1000)
             $0.continuousClock = clock
         }

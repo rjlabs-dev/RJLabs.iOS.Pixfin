@@ -66,6 +66,7 @@ public struct WatchSyncFeature {
     }
 
     @Dependency(\.watchSyncService) var watchSyncService
+    @Dependency(\.applicationStateService) var applicationStateService
     @Dependency(\.date.now) var now
     @Dependency(\.continuousClock) var clock
 
@@ -76,12 +77,16 @@ public struct WatchSyncFeature {
     /// snapshot to the App Group file the widget reads, then ask WidgetKit to
     /// re-render). A single gameplay change updates both from the same
     /// `WatchTankSnapshot`, so they can't drift. The file write runs off the
-    /// main thread inside the effect; `reloadAllTimelines()` is cheap and
-    /// coalesced by WidgetKit.
+    /// main thread inside the effect. The file is written every time, but in the
+    /// background the reload is asked for only as `WidgetReloadThrottle` allows,
+    /// since those reloads come out of the widget's daily budget.
     private func distribute(_ snapshot: WatchTankSnapshot) -> Effect<Action> {
-        .run { [watchSyncService] _ in
+        .run { [watchSyncService, applicationStateService, now] _ in
             WidgetSnapshotStore.save(snapshot)
-            WidgetCenter.shared.reloadAllTimelines()
+            let isBackground = await applicationStateService.isBackground()
+            if Self.widgetReloads.withValue({ $0.shouldReload(snapshot, isBackground: isBackground, now: now) }) {
+                WidgetCenter.shared.reloadAllTimelines()
+            }
             await watchSyncService.pushSnapshot(snapshot)
             // Sprite work runs last, after both glance surfaces already have
             // the fresh snapshot: it decodes and re-encodes a PNG, and the
@@ -109,6 +114,10 @@ public struct WatchSyncFeature {
         // result - worth fixing with a claim of its own if it ever shows up in a trace,
         // not worth trading determinism for.
     }
+
+    /// The process's record of widget reloads, shared by every distribution: the budget
+    /// it rations is the widget's, not any one store's.
+    private static let widgetReloads = LockIsolated(WidgetReloadThrottle())
 
     /// Cache the creature's current sprite for the home-screen widget, which
     /// does not ship the art catalog.

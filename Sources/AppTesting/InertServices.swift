@@ -249,6 +249,14 @@ public struct InertApplicationStateService: ApplicationStateService {
     }
 }
 
+/// Answers at once, always the same: for a reducer that reads the app's state on a path a
+/// test runs to the end, where the inert service's never-answering would stall it.
+public struct FixedApplicationStateService: ApplicationStateService {
+    public let background: Bool
+    public init(background: Bool) { self.background = background }
+    public func isBackground() async -> Bool { background }
+}
+
 public struct InertProtectedDataService: ProtectedDataService {
     public init() {}
     // Never yields and never finishes: the device is never unlocked, so a reducer waiting on

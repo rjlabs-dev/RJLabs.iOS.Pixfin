@@ -4,7 +4,6 @@ import ComposableArchitecture
 import Foundation
 import Models
 import Sharing
-import WidgetKit
 
 /// Background coordinator. No UI surface — mounted by the parent (eventually
 /// AppRoot) and runs invisibly for the lifetime of the app.
@@ -269,8 +268,11 @@ public struct HealthSyncFeature {
 
             case .stepCountReceived(let count):
                 let previous = state.lifetimeSteps
+                // No widget reload here: the count lands in a slice `WatchSyncFeature`
+                // observes, which writes the widget's snapshot and then reloads it. A
+                // reload from here ran before that write, so it only ever drew the old
+                // count, and in the background it spent the widget's reload budget.
                 state.$lifetimeSteps.withLock { $0 = count }
-                WidgetCenter.shared.reloadAllTimelines()
                 return previous == count
                     ? .none
                     : .send(.delegate(.stepsUpdated(count)))
