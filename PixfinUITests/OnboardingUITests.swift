@@ -860,7 +860,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// reader holds for its tricks. A tap is a press let go at once, which completes nothing - the
     /// ring runs back as soon as the finger lifts - so Let's go stays away; held for the five
     /// seconds a hold takes, it is complete, Let's go takes the button's place, and it finishes the
-    /// tour into the gate, which opens on the free week in that very tank.
+    /// tour into the gate, which opens on the free trial in that very tank.
     func testCommitPageCompletesTheHoldThenLetsGo() {
         launch(onboardingSeen: false, premium: false)
         walkToTheCommitPage(name: "Pip")

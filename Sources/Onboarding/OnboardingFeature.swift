@@ -104,7 +104,7 @@ public struct OnboardingFeature {
     /// read; `pace` is retired as a case rather than reused. It is the Settings replay's last page.
     ///
     /// `commit` follows `plan`, and is a new reader's last page: "Ready to walk with Pip?" over the
-    /// companion grown up in the tank the paywall's free week then opens on, and a button the
+    /// companion grown up in the tank the paywall's free trial then opens on, and a button the
     /// reader holds down while the companion releases a stream of bubbles (`CommitHold`).
     /// A second after completion, the app asks for Apple's rating dialog (`askForRating`). One small act of
     /// commitment just before the price, and the tour's rating moment: both from a second

@@ -129,7 +129,7 @@ public enum UITestLaunchArgument: String {
     /// control appears, the tap reloads the prices, the control disappears).
     case failingProductLoadSubscriptionMock = "uitest-failing-product-load-subscription-mock"
 
-    /// A free week the reader has cancelled, 55 hours from its end: premium, with the tank's
+    /// A free trial the reader has cancelled, 55 hours from its end: premium, with the tank's
     /// resubscribe banner up. Claiming the special offer resubscribes in-process and takes the
     /// banner down; every other purchase is cancelled.
     case cancelledTrialSubscriptionMock = "uitest-cancelled-trial-subscription-mock"

@@ -859,7 +859,7 @@ public struct MockSubscriptionServiceFailingPurchase: SubscriptionService {
     }
 }
 
-/// A free week the reader has cancelled, still running, 55 hours from its end - the state the
+/// A free trial the reader has cancelled, still running, 55 hours from its end - the state the
 /// tank's resubscribe banner is drawn in. Claiming the special offer resubscribes: the
 /// subscription renews from then on and nothing is ending. Every other purchase is cancelled.
 /// XCUITest-only (the `cancelledTrialSubscriptionMock` launch flag).

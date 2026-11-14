@@ -189,7 +189,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 
 ## Monetization (Features §4, §3.16)
 
-- **Hard paywall, no free tier.** Yearly $44.99 with a 7-day trial (default), Monthly
+- **Hard paywall, no free tier.** Yearly $44.99 with a 14-day trial (default; 7 days until 2026-11-14), Monthly
   $9.99; special offer yearly $22.99 with 3 days free, sold only after a genuine cancel
   at Apple's sheet (behind the "gift" page), the Home Screen gift quick action, or the
   resubscribe banner. Lifetime ($79.99) is off sale but still restored.

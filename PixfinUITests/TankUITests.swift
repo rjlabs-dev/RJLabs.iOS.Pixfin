@@ -147,7 +147,7 @@ final class TankUITests: PixfinUITestCase {
 
     // MARK: - Resubscribe banner
 
-    /// A cancelled free week puts the banner on the tank; Resubscribe opens the special offer
+    /// A cancelled free trial puts the banner on the tank; Resubscribe opens the special offer
     /// on its own, and its close comes back to the tank with the banner still up.
     func testResubscribeBannerOpensTheOfferAndCloses() {
         launch(onboardingSeen: true, cancelledTrial: true, seedActiveTank: true)

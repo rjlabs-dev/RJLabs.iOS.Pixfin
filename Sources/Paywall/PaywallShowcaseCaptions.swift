@@ -79,10 +79,13 @@ struct WalkObstacles: Equatable {
 /// - `sky` over the push into the tank's sunny sky, for a reader whose obstacle is the weather.
 /// - `homeScreen` over the widgets, `wrist` over the watch.
 /// - `reminder` over the reminder landing, worded for forgetting where that is the reader's.
-/// - `grownUp` over the tank turning into its completed screen, where the creature grows and
-///   spins: how soon the plan grows the creature.
 /// - `outcome` last, the reader's plan drawn as a line: where they will be, and what for -
-///   the goal they ticked on the tour. The video ends on the reader, not on the creature.
+///   the goal they ticked on the tour. The grown creature lands at its end, comes out of it,
+///   wiggles and fades into the free trial's offer.
+///
+/// A `grownUp` scene before the end, the tank turning into its completed screen where the
+/// creature grew and spun (`grown_up`), was cut on 2026-11-14: the opening plays that same
+/// celebration, and the video showed it twice.
 ///
 /// It replaced a card of three lines per beat (2026-11-14), which was too much to read while
 /// the picture moved; one large sentence across the top is read at a glance.
@@ -97,7 +100,6 @@ enum PaywallShowcaseCaption: Hashable {
     case wrist
     /// `forgetting` is whether forgetting is one of the reader's reasons, which the line answers.
     case reminder(forgetting: Bool)
-    case grownUp
     /// The end: the reader's outcome, from today's goal to the plan's, for the goal they ticked.
     /// Never drawn: the picture says it without words (`showsWords`). VoiceOver reads it.
     case outcome
@@ -108,7 +110,8 @@ enum PaywallShowcaseCaption: Hashable {
     var showsWords: Bool { self != .outcome }
 
     /// The scene's id on `paywall_showcase_scene_viewed`. Frozen once shipped: the obstacle's
-    /// wording of the first sentence and the reminder's are one scene each.
+    /// wording of the first sentence and the reminder's are one scene each. `grown_up`, the
+    /// completed-screen scene cut on 2026-11-14, is retired and never reused.
     var analyticsID: String {
         switch self {
         case .teaser:         "teaser"
@@ -119,7 +122,6 @@ enum PaywallShowcaseCaption: Hashable {
         case .homeScreen:     "home_screen"
         case .wrist:          "wrist"
         case .reminder:       "reminder"
-        case .grownUp:        "grown_up"
         case .outcome:        "outcome"
         }
     }
@@ -155,9 +157,7 @@ enum PaywallShowcaseCaption: Hashable {
             return .wrist
         case .reminder:
             return .reminder(forgetting: obstacles.forgets)
-        case .nearlyGrown, .celebrating, .grownUp, .spin:
-            return .grownUp
-        case .outcome:
+        case .outcome, .release, .wiggle, .offer:
             return .outcome
         }
     }

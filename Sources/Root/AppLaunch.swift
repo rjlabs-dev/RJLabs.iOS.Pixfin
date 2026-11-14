@@ -183,7 +183,7 @@ public enum AppLaunch {
             } else if UITestLaunchArgument.specialOfferPurchaseSubscriptionMock.isEnabled {
                 $0.subscriptionService = MockSubscriptionServiceCancelledPurchase(specialOfferPurchaseSucceeds: true)
             } else if UITestLaunchArgument.cancelledTrialSubscriptionMock.isEnabled {
-                // A cancelled free week - the resubscribe banner's state.
+                // A cancelled free trial - the resubscribe banner's state.
                 $0.subscriptionService = MockSubscriptionServiceCancelledTrial()
             } else if UITestLaunchArgument.failingProductLoadSubscriptionMock.isEnabled {
                 // Mock whose price fetch fails once then recovers — the paywall price-load

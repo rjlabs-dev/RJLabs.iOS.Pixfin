@@ -396,10 +396,11 @@ public enum AnalyticsEventId: String, Sendable {
     /// the values are retired and never reused.
     case paywallStepViewed                 = "paywall_step_viewed"
     /// A scene of the guided paywall's showcase started - cutting in with its sentence over its
-    /// picture, or for the wordless end its picture alone - with `scene` naming it (frozen
-    /// ids: `teaser`, the opening on the grown companion, since 2026-11-14; `grows_with_steps`,
-    /// `daily_goal`, `plan_target`, `sky`, `home_screen`, `wrist`, `reminder`, `grown_up`,
-    /// `outcome`), `position` its 1-based place in this reader's run of scenes (the sky is
+    /// picture - with `scene` naming it (frozen ids: `teaser`, the opening on the grown
+    /// companion, since 2026-11-14; `grows_with_steps`, `daily_goal`, `plan_target`, `sky`,
+    /// `home_screen`, `wrist`, `reminder`, `outcome`, the last, the reader's plan ending on the
+    /// free trial's offer; `grown_up`, the completed-screen scene before it, is retired and never
+    /// reused), `position` its 1-based place in this reader's run of scenes (the sky is
     /// only a weather reader's, so the same scene can sit at different positions), `direction`
     /// whether the reader moved on (`forward`) or tapped back (`back`), and `trigger` whether
     /// the video played on by itself (`autoplay`) or the reader tapped (`tap`). The showcase's

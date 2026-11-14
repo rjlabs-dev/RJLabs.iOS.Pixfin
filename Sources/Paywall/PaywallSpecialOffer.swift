@@ -38,7 +38,7 @@ struct PaywallSpecialOffer: Equatable {
     let monthlyForAYear: String
     /// Whether this Apple ID can start the offer's free days. An introductory offer is spent
     /// once per subscription group, and the offer shares its group with the yearly plan, so a
-    /// reader who has had the free week, or the offer's three days, has none left.
+    /// reader who has had the free trial, or the offer's three days, has none left.
     let isTrialAvailable: Bool
 
     init(offer: SubscriptionProductInfo, monthly: SubscriptionProductInfo) {

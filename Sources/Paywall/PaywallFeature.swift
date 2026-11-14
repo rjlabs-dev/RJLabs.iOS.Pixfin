@@ -276,7 +276,7 @@ public struct PaywallFeature {
     /// series mean two things.
     ///
     /// **Four ids are retired and never reused**: `trial`, a Today / Days 1-6 / Day 7
-    /// timeline of the free week; `trial_offer` and `trial_reminder`, the free week's offer
+    /// timeline of the free trial; `trial_offer` and `trial_reminder`, the free trial's offer
     /// and the promise of a reminder before it ends, which sat between the walk page and the
     /// prices in the 3.0.0 TestFlight builds; and `walk`, the walk page itself, "Your plan
     /// with {name}" over the plan's chart and five story cards, which was folded into the
@@ -511,7 +511,7 @@ public struct PaywallFeature {
             return percent > 0 ? percent : nil
         }
 
-        /// Whether this Apple ID can still start the yearly plan's free week. `false` until
+        /// Whether this Apple ID can still start the yearly plan's free trial. `false` until
         /// StoreKit has answered, so nothing promises a trial it has not confirmed.
         var isYearlyTrialAvailable: Bool {
             productInfos[.yearly]?.isTrialAvailable ?? false
@@ -547,7 +547,7 @@ public struct PaywallFeature {
             }
         }
 
-        /// What "Try for $0.00" says the free week costs: nothing, in the yearly product's own
+        /// What "Try for $0.00" says the free trial costs: nothing, in the yearly product's own
         /// currency and the storefront's conventions once StoreKit has priced it, and in the
         /// device locale's currency before then.
         var trialStartPrice: String {
@@ -558,7 +558,7 @@ public struct PaywallFeature {
             return Decimal.zero.formatted(Decimal.FormatStyle.Currency(code: currency, locale: .current))
         }
 
-        /// Whether the showcase page promises the free week: until StoreKit says this Apple ID
+        /// Whether the showcase page promises the free trial: until StoreKit says this Apple ID
         /// has none left. Nothing is charged on that page, so the promise is only ever withdrawn,
         /// never guessed in: its button leads to the prices, which say exactly what a tap costs.
         var showcaseOffersTrial: Bool {
@@ -679,7 +679,7 @@ public struct PaywallFeature {
         }
 
         /// The line beside the prices page's purchase button saying what the tap costs and
-        /// when, for the plan picked: the free week and the year's price, or what the plan
+        /// when, for the plan picked: the free trial and the year's price, or what the plan
         /// renews at where no free trial is left. `nil` until StoreKit has priced the plan.
         var renewalTerms: RenewalTerms? {
             guard let info = productInfos[selectedPlan] else { return nil }
@@ -865,7 +865,7 @@ public struct PaywallFeature {
     /// carries the plan's price as StoreKit formatted it for the reader's storefront, and the
     /// view words it, so the sentence follows the environment's language.
     public enum RenewalTerms: Equatable, Sendable {
-        /// "7 days free, then $44.99 a year".
+        /// "14 days free, then $44.99 a year".
         case yearlyTrial(String)
         /// "$44.99 a year, renews automatically": an Apple ID whose free trial is spent.
         case yearly(String)
@@ -2241,7 +2241,7 @@ struct PaywallSmallPrint: View {
 /// the mechanic and a trial line. Everyone who reaches this page has been through
 /// onboarding or has raised a creature already, so the mechanic was news to
 /// nobody, and the fewer words there are, the more of them get read. Apple's sheet states
-/// the free week.
+/// the free trial.
 ///
 /// **The second line is not a subtitle creeping back.** The tanks became choices -
 /// tap one and it is the creature the purchase brings home - and a control nobody

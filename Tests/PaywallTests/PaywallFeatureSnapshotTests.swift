@@ -317,7 +317,7 @@ struct PaywallFeatureSnapshotTests {
     /// The guided flow's pages are viewport-sized, drawn one at a time as in onboarding, so
     /// they render through a hosting controller at device size, composed behind the same
     /// backdrop `PaywallView` uses. The carousel and the showcase are here, and the prices page
-    /// twice, as the tour's reader reaches it: with the free week and with it used up. Nothing
+    /// twice, as the tour's reader reaches it: with the free trial and with it used up. Nothing
     /// here sends `.onLoad` - `PaywallView` does, and it is not in these captures - so the
     /// seeded prices, week and notification answer drive the pages.
     ///
@@ -413,7 +413,7 @@ struct PaywallFeatureSnapshotTests {
         case showcaseGate
         /// The paywall the tour opens once its companion page has chosen, for an account
         /// that has used its trial: the prices, and the tour's
-        /// creature on the purchase button. With no free week to offer, nothing on the page
+        /// creature on the purchase button. With no free trial to offer, nothing on the page
         /// changes but Apple's sheet.
         case tourPlans
         /// The paywall the tour opens, on its first page: "Your days with Pip" over the

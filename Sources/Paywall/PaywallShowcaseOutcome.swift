@@ -20,9 +20,16 @@ import TankBackground
 /// sit evenly along the line - the creature growing as the reader's walking does - rather than on
 /// the days a first tank would grow, which come long before the plan's end.
 ///
+/// **Then the creature comes out of it** (2026-11-14): once landed, the card fades and the grown
+/// creature leaves the line's tip for the middle of the stage, growing to most of it (`released`),
+/// does the tank's wiggle (`cue`), and fades into the free trial's offer, "14-day free trial" over
+/// an arrow bouncing down at "Try for $0.00" (`showsOffer`). It is one creature from the ride to
+/// the end, drawn over the card at the size it ends at and scaled down to ride the tip, so it is
+/// never swapped for another and never drawn soft.
+///
 /// **Under Reduce Motion** nothing travels: the line is drawn, the numbers are final, the adult
-/// stands at the end, and the stage-up sounds once. VoiceOver reads the closing sentence instead
-/// (the page's).
+/// stands at the end, and the stage-up sounds once; the release and the offer cross-fade.
+/// VoiceOver reads the closing sentence instead (the page's).
 struct PaywallShowcaseOutcome: View {
 
     /// The plan's goal today, where the line starts.
@@ -33,6 +40,12 @@ struct PaywallShowcaseOutcome: View {
     let reduceMotion: Bool
     /// Whether the picture is in sight: the ride starts when it comes into sight.
     let revealed: Bool
+    /// Whether the grown creature has come out of the card, to the middle of the stage.
+    var released = false
+    /// A reaction for the freed creature to play, once each time its id changes.
+    var cue: CreatureShowcaseView.Cue? = nil
+    /// Whether the creature has faded into the free trial's offer.
+    var showsOffer = false
     /// Told on every stage the rider grows into, so the page plays the stage-up's sound. The
     /// haptics are this view's own.
     var onStageUp: @MainActor () -> Void = {}
@@ -64,11 +77,56 @@ struct PaywallShowcaseOutcome: View {
     private var stages: [GrowthStage] { species?.growthStages ?? [] }
 
     private var creatureSide: CGFloat { 64 * scale }
-    /// The rider's square, with room round the creature for its stage-up rings.
-    private var riderSide: CGFloat { creatureSide * 2.2 }
     private static let dayRings = 10
 
     var body: some View {
+        GeometryReader { stage in
+            let freeSide = min(stage.size.width * 0.86, stage.size.height * 0.62)
+            ZStack {
+                card
+                    .opacity(released ? 0 : 1)
+                if showsOffer {
+                    PaywallShowcaseOffer(reduceMotion: reduceMotion)
+                        .transition(.opacity)
+                }
+            }
+            .frame(width: stage.size.width, height: stage.size.height)
+            // The rider, over the card: following the tip through the ride, then out to the
+            // middle of the stage.
+            .overlayPreferenceValue(RiderTipKey.self) { anchor in
+                GeometryReader { proxy in
+                    if let anchor {
+                        let tip = proxy[anchor]
+                        // The landing's aura behind the creature, in the creature's own layer, so
+                        // its glow and bubbles go with it when it comes out of the card rather than
+                        // fading with the card. Drawn at the size it ends at and scaled down with the
+                        // creature, as the creature is.
+                        ZStack {
+                            if landed, !reduceMotion, let species {
+                                TankAuraView(palette: species.theme.galleryGradientColors, reduceMotion: false, fillsScreen: false)
+                                    .frame(width: freeSide * Self.auraShare, height: freeSide * Self.auraShare)
+                                    .transition(.opacity)
+                            }
+                            rider(side: freeSide)
+                        }
+                            .scaleEffect(released ? 1 : creatureSide / max(1, freeSide * Self.freeCreatureShare))
+                            .position(released ? CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2) : tip)
+                            .opacity(showsOffer ? 0 : 1)
+                    }
+                }
+            }
+        }
+        .sensoryFeedback(.impact(weight: .heavy), trigger: stageIndex) { old, new in new > old }
+        .sensoryFeedback(.success, trigger: landed) { _, landed in landed }
+        .task(id: revealed) { await ride() }
+        .onChange(of: landed) { _, landed in
+            if landed { celebration.start() } else { celebration.stop() }
+        }
+        .onDisappear { celebration.stop() }
+    }
+
+    /// The card: the plan's line, the numbers under it and the day rings, on clear glass.
+    private var card: some View {
         TimelineView(.animation(paused: startedAt == nil || landed)) { timeline in
             let progress = progress(at: timeline.date)
             VStack(spacing: 14 * scale) {
@@ -82,14 +140,13 @@ struct PaywallShowcaseOutcome: View {
         .glassSurface(in: RoundedRectangle(cornerRadius: 28 * scale, style: .continuous), clear: true)
         .frame(maxWidth: 420 * scale)
         .padding(.horizontal, 24 * scale)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: stageIndex) { old, new in new > old }
-        .sensoryFeedback(.success, trigger: landed) { _, landed in landed }
-        .task(id: revealed) { await ride() }
-        .onChange(of: landed) { _, landed in
-            if landed { celebration.start() } else { celebration.stop() }
-        }
-        .onDisappear { celebration.stop() }
     }
+
+    /// How much of the freed creature's square the creature takes.
+    private static let freeCreatureShare: CGFloat = 0.8
+    /// The aura's square against the freed creature's: about twice the creature's longest edge,
+    /// round it on the tip and out in the middle of the stage alike.
+    private static let auraShare: CGFloat = 1.6
 
     // MARK: The ride
 
@@ -103,7 +160,9 @@ struct PaywallShowcaseOutcome: View {
     }
 
     /// Starts the ride as the picture comes into sight and grows the rider at each stage point,
-    /// evenly along the line, the last at the end, where it lands. Resets when it goes.
+    /// evenly along the line, the last at the end, where it lands. Each growth starts a fade-out
+    /// early, so its new stage swaps in on its point (`growthStart`); started on the point, the
+    /// morph landed visibly late. Resets when it goes.
     private func ride() async {
         guard revealed else {
             startedAt = nil
@@ -122,15 +181,30 @@ struct PaywallShowcaseOutcome: View {
         landed = false
         let started = Date.now
         startedAt = started
-        for next in stride(from: 1, through: last, by: 1) {
-            let at = Self.lead + Self.rideDuration * Double(next) / Double(last)
+        func wait(until at: Double) async -> Bool {
             let wait = at - Date.now.timeIntervalSince(started)
             if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
-            guard !Task.isCancelled else { return }
-            stageIndex = next
-            onStageUp()
+            return !Task.isCancelled
         }
+        for next in stride(from: 1, through: last, by: 1) {
+            let point = Self.lead + Self.rideDuration * Double(next) / Double(last)
+            let growth = Self.growthStart(atStagePoint: point)
+            // The stage-up's sound first, as everywhere on the page: it swells in, and sent with
+            // the growth it trailed the halo.
+            guard await wait(until: growth - PaywallShowcaseBeat.stageUpSoundLead) else { return }
+            onStageUp()
+            guard await wait(until: growth) else { return }
+            stageIndex = next
+        }
+        guard await wait(until: Self.lead + Self.rideDuration) else { return }
         withAnimation(.easeOut(duration: 0.4)) { landed = true }
+    }
+
+    /// When the growth for the stage point `point` seconds into the scene starts: the stage-up's
+    /// fade-out ahead of it, so the new stage swaps in on the point rather than that long after,
+    /// as the line has moved on (`StageTransition.Beat.fadeOut`). Never before the ride starts.
+    nonisolated static func growthStart(atStagePoint point: Double) -> Double {
+        max(lead, point - StageTransition.Beat.fadeOut)
     }
 
     // MARK: The chart
@@ -160,25 +234,26 @@ struct PaywallShowcaseOutcome: View {
                     .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 4 * scale, lineCap: .round, lineJoin: .round))
                     .frame(width: lineRect.width, height: lineRect.height)
                     .offset(x: lineRect.minX, y: lineRect.minY)
-                if landed, !reduceMotion, let species {
-                    TankAuraView(palette: species.theme.galleryGradientColors, reduceMotion: false, fillsScreen: false)
-                        .frame(width: riderSide * 1.3, height: riderSide * 1.3)
-                        .position(x: tip.x, y: tip.y - creatureSide / 2)
-                        .transition(.opacity)
-                }
-                rider
-                    .frame(width: riderSide, height: riderSide)
+                // Where the rider stands, which the rider over the card follows. The anchor is the
+                // marker's own centre, taken before it is positioned: `.position` makes a view fill
+                // its container, and anchored after it the rider rode the middle of the chart while
+                // the landing's aura stood at the real tip.
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .anchorPreference(key: RiderTipKey.self, value: .center) { $0 }
                     .position(x: tip.x, y: tip.y - creatureSide / 2)
             }
         }
     }
 
-    /// The creature on the line's tip, at the stage it has grown into. One scene throughout, so
-    /// each new stage plays the tank's stage-up on the same creature rather than swapping it.
+    /// The creature, at the stage it has grown into, in a square of `side`: the size it ends at
+    /// once freed, scaled down to ride the tip. One scene throughout, so each new stage plays the
+    /// tank's stage-up on the same creature rather than swapping it, and the freed creature is the
+    /// one that rode.
     @ViewBuilder
-    private var rider: some View {
+    private func rider(side: CGFloat) -> some View {
         if let species, stages.indices.contains(stageIndex) {
-            let inset = (riderSide - creatureSide) / 2 / riderSide
+            let inset = (1 - Self.freeCreatureShare) / 2
             CreatureShowcaseView(
                 creatures: [
                     CreatureShowcaseView.Creature(
@@ -187,8 +262,11 @@ struct PaywallShowcaseOutcome: View {
                         frame: CGRect(x: inset, y: inset, width: 1 - 2 * inset, height: 1 - 2 * inset)
                     ),
                 ],
-                reduceMotion: reduceMotion
+                reduceMotion: reduceMotion,
+                cue: cue
             )
+            .frame(width: side, height: side)
+            .allowsHitTesting(false)
         }
     }
 
@@ -305,5 +383,38 @@ private struct PlanLine: Shape {
         area.addLine(to: CGPoint(x: first.x, y: rect.height))
         area.closeSubpath()
         return area
+    }
+}
+
+/// Where the rider stands on the plan's line, which the rider drawn over the card follows.
+private struct RiderTipKey: PreferenceKey {
+    static var defaultValue: Anchor<CGPoint>? { nil }
+    static func reduce(value: inout Anchor<CGPoint>?, nextValue: () -> Anchor<CGPoint>?) {
+        value = nextValue() ?? value
+    }
+}
+
+/// The free trial's offer the showcase ends on: "14-day free trial", large and centred, over an
+/// arrow bouncing down at "Try for $0.00" below the stage. The arrow holds still under Reduce
+/// Motion. VoiceOver reads the offer from the page's sentences.
+struct PaywallShowcaseOffer: View {
+    let reduceMotion: Bool
+    @Environment(\.paywallPageScale) private var scale
+
+    var body: some View {
+        VStack(spacing: 18 * scale) {
+            Text("Paywall.Showcase.FreeTrial", bundle: .module)
+                .paywallFont(.largeTitle, weight: .heavy)
+                .sceneOverlayForegroundStyle()
+                .multilineTextAlignment(.center)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .fixedSize(horizontal: false, vertical: true)
+            Image(systemName: "arrow.down")
+                .paywallFont(.largeTitle, weight: .bold)
+                .foregroundStyle(Color.accentColor)
+                .symbolEffect(.bounce.down, options: .repeating, isActive: !reduceMotion)
+        }
+        .padding(.horizontal, 28 * scale)
+        .accessibilityHidden(true)
     }
 }

@@ -1258,7 +1258,7 @@
       }
     },
     "Paywall.Guided.Continue" : {
-      "comment" : "Continue: the guided flow's button on every page. On the carousel and the walk page it moves the reader on and buys nothing; on the prices page it is the purchase button whenever the tap charges today (Monthly, or no free week left), opening Apple's sheet for the picked plan, whose card above states the price. Keep it to one line.",
+      "comment" : "Continue: the guided flow's button on every page. On the carousel and the walk page it moves the reader on and buys nothing; on the prices page it is the purchase button whenever the tap charges today (Monthly, or no free trial left), opening Apple's sheet for the picked plan, whose card above states the price. Keep it to one line.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1978,181 +1978,181 @@
       }
     },
     "Paywall.Plan.Yearly.Badge.Trial" : {
-      "comment" : "Badge on the yearly plan card's top edge when the saving can't be worked out: the free week alone. Drawn uppercase.",
+      "comment" : "Badge on the yearly plan card's top edge when the saving can't be worked out: the free trial alone. Drawn uppercase.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 Tage gratis"
+            "value" : "14 Tage gratis"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free"
+            "value" : "14 days free"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free"
+            "value" : "14 days free"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free"
+            "value" : "14 days free"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free"
+            "value" : "14 days free"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free"
+            "value" : "14 days free"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 días gratis"
+            "value" : "14 días gratis"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 jours offerts"
+            "value" : "14 jours offerts"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 jours offerts"
+            "value" : "14 jours offerts"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 giorni gratis"
+            "value" : "14 giorni gratis"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7日間無料"
+            "value" : "14日間無料"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 dias grátis"
+            "value" : "14 dias grátis"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免费 7 天"
+            "value" : "免费 14 天"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費 7 天"
+            "value" : "免費 14 天"
           }
         }
       }
     },
     "Paywall.Plan.Yearly.Badge.TrialSave %lld" : {
-      "comment" : "Badge on the yearly plan card's top edge while its free week can be started: the trial, then how much the yearly plan saves against twelve months of the monthly plan. The number is a whole percentage. Drawn uppercase; keep it short, it sits on one line in a small pill.",
+      "comment" : "Badge on the yearly plan card's top edge while its free trial can be started: the trial, then how much the yearly plan saves against twelve months of the monthly plan. The number is a whole percentage. Drawn uppercase; keep it short, it sits on one line in a small pill.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 Tage gratis · %lld %% sparen"
+            "value" : "14 Tage gratis · %lld %% sparen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free · Save %lld%%"
+            "value" : "14 days free · Save %lld%%"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free · Save %lld%%"
+            "value" : "14 days free · Save %lld%%"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free · Save %lld%%"
+            "value" : "14 days free · Save %lld%%"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free · Save %lld%%"
+            "value" : "14 days free · Save %lld%%"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free · Save %lld%%"
+            "value" : "14 days free · Save %lld%%"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 días gratis · Ahorra un %lld %%"
+            "value" : "14 días gratis · Ahorra un %lld %%"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 jours offerts · %lld %% d’économie"
+            "value" : "14 jours offerts · %lld %% d’économie"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 jours offerts · %lld %% d’économie"
+            "value" : "14 jours offerts · %lld %% d’économie"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 giorni gratis · Risparmi il %lld%%"
+            "value" : "14 giorni gratis · Risparmi il %lld%%"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7日間無料・%lld%%お得"
+            "value" : "14日間無料・%lld%%お得"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 dias grátis · Economize %lld%%"
+            "value" : "14 dias grátis · Economize %lld%%"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免费 7 天 · 省 %lld%%"
+            "value" : "免费 14 天 · 省 %lld%%"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費 7 天 · 省 %lld%%"
+            "value" : "免費 14 天 · 省 %lld%%"
           }
         }
       }
@@ -2608,91 +2608,91 @@
       }
     },
     "Paywall.Plan.Yearly.Subtitle.Trial %@" : {
-      "comment" : "Under the yearly plan's name while its free week can be started. The placeholder is the yearly price over twelve months, e.g. $3.75. Keep it to one line.",
+      "comment" : "Under the yearly plan's name while its free trial can be started. The placeholder is the yearly price over twelve months, e.g. $3.75. Keep it to one line.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 Tage gratis, danach %@/Monat"
+            "value" : "14 Tage gratis, danach %@/Monat"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@/mo"
+            "value" : "14 days free, then %@/mo"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@/mo"
+            "value" : "14 days free, then %@/mo"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@/mo"
+            "value" : "14 days free, then %@/mo"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@/mo"
+            "value" : "14 days free, then %@/mo"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@/mo"
+            "value" : "14 days free, then %@/mo"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 días gratis, luego %@/mes"
+            "value" : "14 días gratis, luego %@/mes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 jours offerts, puis %@/mois"
+            "value" : "14 jours offerts, puis %@/mois"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 jours offerts, puis %@/mois"
+            "value" : "14 jours offerts, puis %@/mois"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 giorni gratis, poi %@/mese"
+            "value" : "14 giorni gratis, poi %@/mese"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7日間無料、その後は月あたり%@"
+            "value" : "14日間無料、その後は月あたり%@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 dias grátis, depois %@/mês"
+            "value" : "14 dias grátis, depois %@/mês"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免费 7 天，之后每月 %@"
+            "value" : "免费 14 天，之后每月 %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費 7 天，之後每月 %@"
+            "value" : "免費 14 天，之後每月 %@"
           }
         }
       }
@@ -2704,85 +2704,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 Tage gratis, danach %@ pro Monat"
+            "value" : "14 Tage gratis, danach %@ pro Monat"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@ per month"
+            "value" : "14 days free, then %@ per month"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@ per month"
+            "value" : "14 days free, then %@ per month"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@ per month"
+            "value" : "14 days free, then %@ per month"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@ per month"
+            "value" : "14 days free, then %@ per month"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@ per month"
+            "value" : "14 days free, then %@ per month"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 días gratis, luego %@ al mes"
+            "value" : "14 días gratis, luego %@ al mes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 jours offerts, puis %@ par mois"
+            "value" : "14 jours offerts, puis %@ par mois"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 jours offerts, puis %@ par mois"
+            "value" : "14 jours offerts, puis %@ par mois"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 giorni gratis, poi %@ al mese"
+            "value" : "14 giorni gratis, poi %@ al mese"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7日間無料、その後は月あたり%@"
+            "value" : "14日間無料、その後は月あたり%@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 dias grátis, depois %@ por mês"
+            "value" : "14 dias grátis, depois %@ por mês"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免费 7 天，之后每月 %@"
+            "value" : "免费 14 天，之后每月 %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費 7 天，之後每月 %@"
+            "value" : "免費 14 天，之後每月 %@"
           }
         }
       }
@@ -2968,7 +2968,7 @@
       }
     },
     "Paywall.Plans.Hero.Unlock %@" : {
-      "comment" : "The paywall's prices page, its headline, after Cal AI's \"Unlock Cal AI to reach your goals faster\": what unlocking the app does for the reader. %@ is Paywall.Plans.Hero.UnlockPixfin, drawn in the accent colour. Two lines, a line break after the accent part. The step goal is the reader's daily walking goal. No \"faster\": nothing on the page backs it. Address the reader as the rest of the paywall does. The same for every reader: it names no companion and no free week.",
+      "comment" : "The paywall's prices page, its headline, after Cal AI's \"Unlock Cal AI to reach your goals faster\": what unlocking the app does for the reader. %@ is Paywall.Plans.Hero.UnlockPixfin, drawn in the accent colour. Two lines, a line break after the accent part. The step goal is the reader's daily walking goal. No \"faster\": nothing on the page backs it. Address the reader as the rest of the paywall does. The same for every reader: it names no companion and no free trial.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -3148,7 +3148,7 @@
       }
     },
     "Paywall.Plans.NoPaymentDue" : {
-      "comment" : "The paywall's prices page, a line of reassurance just above the purchase button, after a fish emoji, shown only while the yearly plan's free week can still be started: nothing is charged today. Replaces 'Cancel anytime' there, which the line under the button already says. One short line.",
+      "comment" : "The paywall's prices page, a line of reassurance just above the purchase button, after a fish emoji, shown only while the yearly plan's free trial can still be started: nothing is charged today. Replaces 'Cancel anytime' there, which the line under the button already says. One short line.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -3328,7 +3328,7 @@
       }
     },
     "Paywall.Plans.StartTrial" : {
-      "comment" : "Start my free trial: the prices page's purchase button while the picked plan is the yearly one and its free week can still be started, so the tap charges nothing today. Any other plan or state keeps Continue. Keep it to one line.",
+      "comment" : "Start my free trial: the prices page's purchase button while the picked plan is the yearly one and its free trial can still be started, so the tap charges nothing today. Any other plan or state keeps Continue. Keep it to one line.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -3508,91 +3508,91 @@
       }
     },
     "Paywall.Plans.Terms.Trial %@" : {
-      "comment" : "The prices page, what the purchase button costs on the yearly plan while the reader can still start its free trial: seven free days, then the yearly price. Drawn small under the prices page's purchase button, over the Terms, Privacy and code links, and ends on the same words as 'Cancel anytime' (Paywall.Plans.CancelAnytime): keep the two in step. %@ is the price, already formatted by the App Store for the reader's storefront - never reformat it. The 7 is the yearly product's introductory offer in App Store Connect: if that changes, this changes with it.",
+      "comment" : "The prices page, what the purchase button costs on the yearly plan while the reader can still start its free trial: 14 free days, then the yearly price. Drawn small under the prices page's purchase button, over the Terms, Privacy and code links, and ends on the same words as 'Cancel anytime' (Paywall.Plans.CancelAnytime): keep the two in step. %@ is the price, already formatted by the App Store for the reader's storefront - never reformat it. The 7 is the yearly product's introductory offer in App Store Connect: if that changes, this changes with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 Tage gratis, danach %@ pro Jahr. Jederzeit kündbar."
+            "value" : "14 Tage gratis, danach %@ pro Jahr. Jederzeit kündbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@ a year. Cancel anytime."
+            "value" : "14 days free, then %@ a year. Cancel anytime."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@ a year. Cancel any time."
+            "value" : "14 days free, then %@ a year. Cancel any time."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@ a year. Cancel anytime."
+            "value" : "14 days free, then %@ a year. Cancel anytime."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@ a year. Cancel any time."
+            "value" : "14 days free, then %@ a year. Cancel any time."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then %@ a year. Cancel any time."
+            "value" : "14 days free, then %@ a year. Cancel any time."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 días gratis, después %@ al año. Cancela cuando quieras."
+            "value" : "14 días gratis, después %@ al año. Cancela cuando quieras."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 jours gratuits, puis %@ par an. Résiliable à tout moment."
+            "value" : "14 jours gratuits, puis %@ par an. Résiliable à tout moment."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 jours gratuits, puis %@ par an. Résiliable à tout moment."
+            "value" : "14 jours gratuits, puis %@ par an. Résiliable à tout moment."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 giorni gratis, poi %@ all’anno. Annulla quando vuoi."
+            "value" : "14 giorni gratis, poi %@ all’anno. Annulla quando vuoi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7日間無料、その後は年額%@。いつでも解約可能"
+            "value" : "14日間無料、その後は年額%@。いつでも解約可能"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 dias grátis, depois %@ por ano. Cancele quando quiser."
+            "value" : "14 dias grátis, depois %@ por ano. Cancele quando quiser."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免费试用 7 天，之后每年 %@。随时取消"
+            "value" : "免费试用 14 天，之后每年 %@。随时取消"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費試用 7 天，之後每年 %@。可隨時取消"
+            "value" : "免費試用 14 天，之後每年 %@。可隨時取消"
           }
         }
       }
@@ -4137,8 +4137,818 @@
         }
       }
     },
+    "From %@ to %@ steps a day by %@, for more energy." : {
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, für mehr Energie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, for more energy."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, for more energy."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, for more energy."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, for more energy."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, for more energy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, para tener más energía."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour plus d’énergie."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour plus d’énergie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, per avere più energia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。もっと元気に。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ passos por dia até %3$@, para ter mais energia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，让你更有活力。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，讓你更有活力。"
+          }
+        }
+      }
+    },
+    "From %@ to %@ steps a day by %@, for a better mood." : {
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, für bessere Laune."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, for a better mood."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, for a better mood."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, for a better mood."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, for a better mood."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, for a better mood."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, para estar de mejor humor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour une meilleure humeur."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour une meilleure humeur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, per un umore migliore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。気分も上向きに。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ passos por dia até %3$@, para ficar de melhor humor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，让你心情更好。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，讓你心情更好。"
+          }
+        }
+      }
+    },
+    "From %@ to %@ steps a day by %@, toward your weight goal." : {
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, für dein Gewichtsziel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, toward your weight goal."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, toward your weight goal."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, toward your weight goal."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, toward your weight goal."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, toward your weight goal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, hacia tu objetivo de peso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, vers votre objectif de poids."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, vers votre objectif de poids."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, verso il tuo obiettivo di peso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。目標の体重に向けて。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ passos por dia até %3$@, rumo à sua meta de peso."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，朝着你的体重目标前进。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，朝著你的體重目標前進。"
+          }
+        }
+      }
+    },
+    "From %@ to %@ steps a day by %@, to get fitter." : {
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, um fitter zu werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, to get fitter."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, to get fitter."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, to get fitter."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, to get fitter."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, to get fitter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, para ponerte en forma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour être en meilleure forme."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour être en meilleure forme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, per essere più in forma."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。もっと体力をつけて。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ passos por dia até %3$@, para ficar em melhor forma."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，让你更强健。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，讓你更強健。"
+          }
+        }
+      }
+    },
+    "From %@ to %@ steps a day by %@, as a daily habit." : {
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, als tägliche Gewohnheit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, as a daily habit."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, as a daily habit."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, as a daily habit."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, as a daily habit."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, as a daily habit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, como un hábito diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, comme une habitude quotidienne."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, comme une habitude quotidienne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, come abitudine quotidiana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。毎日の習慣に。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ passos por dia até %3$@, como um hábito diário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，养成每天的习惯。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，養成每天的習慣。"
+          }
+        }
+      }
+    },
+    "From %@ to %@ steps a day by %@, with more time outside." : {
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, mit mehr Zeit draußen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, with more time outside."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, with more time outside."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, with more time outside."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, with more time outside."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, with more time outside."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, con más tiempo al aire libre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, avec plus de temps dehors."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, avec plus de temps dehors."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, con più tempo all’aperto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。外で過ごす時間も増やして。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ passos por dia até %3$@, com mais tempo ao ar livre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，多些时间在户外。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，多些時間在戶外。"
+          }
+        }
+      }
+    },
+    "From %@ to %@ steps a day by %@, without forcing it." : {
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, ganz ohne Zwang."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, without forcing it."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, without forcing it."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, without forcing it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, without forcing it."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ steps a day by %3$@, without forcing it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, sin forzarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, sans vous forcer."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, sans vous forcer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, senza sforzarti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。無理なく。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ passos por dia até %3$@, sem se forçar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，不必勉强。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，不必勉強。"
+          }
+        }
+      }
+    },
+    "%@ steps a day, kept up without a streak to break." : {
+      "comment" : "The paywall's first page, the explainer's last sentence, for a reader already walking past the plan's 8,000 a day. %@ is their daily goal, already formatted (e.g. '11,600').",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Schritte am Tag, ganz ohne Serie, die reißen kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steps a day, kept up without a streak to break."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steps a day, kept up without a streak to break."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steps a day, kept up without a streak to break."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steps a day, kept up without a streak to break."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steps a day, kept up without a streak to break."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pasos al día, sin rachas que romper."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pas par jour, sans série à briser."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pas par jour, sans série à briser."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passi al giorno, senza serie da spezzare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日%@歩をキープ。途切れて困る連続記録もなし。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passos por dia, sem sequência para quebrar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天 %@ 步，坚持下去，没有连续纪录要守。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天 %@ 步，堅持下去，沒有連續紀錄要守。"
+          }
+        }
+      }
+    },
+    "Paywall.Showcase.FreeTrial" : {
+      "comment" : "The paywall's first page, the end of its explainer video: the grown companion fades into this, large and centred, over an arrow pointing down at the 'Try for $0.00' button. The yearly plan's free trial, which the prices page calls '14 days free'; keep the same length. Shown only while the Apple ID can still start the trial.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 Tage kostenlos testen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14-day free trial"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14-day free trial"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14-day free trial"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14-day free trial"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14-day free trial"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba gratis de 14 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai gratuit de 14 jours"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai gratuit de 14 jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova gratuita di 14 giorni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14日間の無料トライアル"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste grátis de 14 dias"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 天免费试用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 天免費試用"
+          }
+        }
+      }
+    },
     "Paywall.Showcase.NoPaymentDue" : {
-      "comment" : "The showcase page, a line of reassurance above its button, after a fish emoji: tapping it charges nothing, and the yearly plan's free week can still be started. One short line.",
+      "comment" : "The showcase page, a line of reassurance above its button, after a fish emoji: tapping it charges nothing, and the yearly plan's free trial can still be started. One short line.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -4228,7 +5038,7 @@
       }
     },
     "Paywall.Showcase.TryFor %@" : {
-      "comment" : "The showcase page's button while the yearly plan's free week can be started. %@ is zero in the storefront's currency ($0.00, 0,00 €). It leads to the prices page and charges nothing. Keep it short: it shares the button with a creature picture.",
+      "comment" : "The showcase page's button while the yearly plan's free trial can be started. %@ is zero in the storefront's currency ($0.00, 0,00 €). It leads to the prices page and charges nothing. Keep it short: it shares the button with a creature picture.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6563,1196 +7373,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "想要的時候，輕輕提醒你。"
-          }
-        }
-      }
-    },
-    "Keep walking, and %@ grows up." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. Under the creature grown up, when the plan would take more than two weeks. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geh weiter, und %@ wird groß."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep walking, and %@ grows up."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep walking, and %@ grows up."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep walking, and %@ grows up."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep walking, and %@ grows up."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep walking, and %@ grows up."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sigue caminando y %@ crecerá del todo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuez à marcher, et %@ deviendra adulte."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuez à marcher, et %@ deviendra adulte."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continua a camminare e %@ crescerà del tutto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歩き続ければ、%@は大人に。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue caminhando e %@ vai crescer por completo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "继续走下去，%@ 就会长大。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繼續走下去，%@ 就會長大。"
-          }
-        }
-      }
-    },
-    "%@ grows up in about %lld days." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. Under the creature grown up. %@ is the companion's name (a proper noun; no adjective that agrees with it); the number is the days the reader's first tank takes at their daily goal, never more than 14.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ ist in etwa %#@days@ ausgewachsen."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg Tag"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg Tagen"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ grows up in about %#@days@."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg day"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg days"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ grows up in about %#@days@."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg day"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg days"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ grows up in about %#@days@."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg day"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg days"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ grows up in about %#@days@."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg day"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg days"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ grows up in about %#@days@."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg day"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg days"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ crece del todo en unos %#@days@."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg día"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg días"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ devient adulte en %#@days@ environ."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg jour"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg jours"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ devient adulte en %#@days@ environ."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg jour"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg jours"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ cresce del tutto in circa %#@days@."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg giorno"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg giorni"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@は約%#@days@で大人に。"
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg日"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ cresce por completo em cerca de %#@days@."
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg dia"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg dias"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 大约 %#@days@就会长大。"
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg 天"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 大約 %#@days@就會長大。"
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg 天"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "From %@ to %@ steps a day by %@, for more energy." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, für mehr Energie."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, for more energy."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, for more energy."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, for more energy."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, for more energy."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, for more energy."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, para tener más energía."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour plus d’énergie."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour plus d’énergie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, per avere più energia."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。もっと元気に。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ para %2$@ passos por dia até %3$@, para ter mais energia."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，让你更有活力。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，讓你更有活力。"
-          }
-        }
-      }
-    },
-    "From %@ to %@ steps a day by %@, for a better mood." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, für bessere Laune."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, for a better mood."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, for a better mood."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, for a better mood."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, for a better mood."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, for a better mood."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, para estar de mejor humor."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour une meilleure humeur."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour une meilleure humeur."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, per un umore migliore."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。気分も上向きに。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ para %2$@ passos por dia até %3$@, para ficar de melhor humor."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，让你心情更好。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，讓你心情更好。"
-          }
-        }
-      }
-    },
-    "From %@ to %@ steps a day by %@, toward your weight goal." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, für dein Gewichtsziel."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, toward your weight goal."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, toward your weight goal."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, toward your weight goal."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, toward your weight goal."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, toward your weight goal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, hacia tu objetivo de peso."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, vers votre objectif de poids."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, vers votre objectif de poids."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, verso il tuo obiettivo di peso."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。目標の体重に向けて。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ para %2$@ passos por dia até %3$@, rumo à sua meta de peso."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，朝着你的体重目标前进。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，朝著你的體重目標前進。"
-          }
-        }
-      }
-    },
-    "From %@ to %@ steps a day by %@, to get fitter." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, um fitter zu werden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, to get fitter."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, to get fitter."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, to get fitter."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, to get fitter."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, to get fitter."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, para ponerte en forma."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour être en meilleure forme."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, pour être en meilleure forme."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, per essere più in forma."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。もっと体力をつけて。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ para %2$@ passos por dia até %3$@, para ficar em melhor forma."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，让你更强健。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，讓你更強健。"
-          }
-        }
-      }
-    },
-    "From %@ to %@ steps a day by %@, as a daily habit." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, als tägliche Gewohnheit."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, as a daily habit."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, as a daily habit."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, as a daily habit."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, as a daily habit."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, as a daily habit."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, como un hábito diario."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, comme une habitude quotidienne."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, comme une habitude quotidienne."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, come abitudine quotidiana."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。毎日の習慣に。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ para %2$@ passos por dia até %3$@, como um hábito diário."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，养成每天的习惯。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，養成每天的習慣。"
-          }
-        }
-      }
-    },
-    "From %@ to %@ steps a day by %@, with more time outside." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, mit mehr Zeit draußen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, with more time outside."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, with more time outside."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, with more time outside."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, with more time outside."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, with more time outside."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, con más tiempo al aire libre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, avec plus de temps dehors."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, avec plus de temps dehors."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, con più tempo all’aperto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。外で過ごす時間も増やして。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ para %2$@ passos por dia até %3$@, com mais tempo ao ar livre."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，多些时间在户外。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，多些時間在戶外。"
-          }
-        }
-      }
-    },
-    "From %@ to %@ steps a day by %@, without forcing it." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von %1$@ auf %2$@ Schritte am Tag bis %3$@, ganz ohne Zwang."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, without forcing it."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, without forcing it."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, without forcing it."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, without forcing it."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %1$@ to %2$@ steps a day by %3$@, without forcing it."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ a %2$@ pasos al día para el %3$@, sin forzarte."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, sans vous forcer."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@ pas par jour d’ici le %3$@, sans vous forcer."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da %1$@ a %2$@ passi al giorno entro il %3$@, senza sforzarti."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%3$@までに1日%1$@歩から%2$@歩へ。無理なく。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ para %2$@ passos por dia até %3$@, sem se forçar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，从每天 %1$@ 步增加到 %2$@ 步，不必勉强。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到 %3$@，從每天 %1$@ 步增加到 %2$@ 步，不必勉強。"
-          }
-        }
-      }
-    },
-    "%@ steps a day, kept up without a streak to break." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, for a reader already walking past the plan's 8,000 a day. %@ is their daily goal, already formatted (e.g. '11,600').",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ Schritte am Tag, ganz ohne Serie, die reißen kann."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ steps a day, kept up without a streak to break."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ steps a day, kept up without a streak to break."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ steps a day, kept up without a streak to break."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ steps a day, kept up without a streak to break."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ steps a day, kept up without a streak to break."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ pasos al día, sin rachas que romper."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ pas par jour, sans série à briser."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ pas par jour, sans série à briser."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ passi al giorno, senza serie da spezzare."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1日%@歩をキープ。途切れて困る連続記録もなし。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ passos por dia, sem sequência para quebrar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每天 %@ 步，坚持下去，没有连续纪录要守。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每天 %@ 步，堅持下去，沒有連續紀錄要守。"
           }
         }
       }

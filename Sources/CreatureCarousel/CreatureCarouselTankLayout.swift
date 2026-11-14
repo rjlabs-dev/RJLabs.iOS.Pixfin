@@ -16,7 +16,7 @@ import SwiftUI
 /// size, and the page is a scroll view, whose content is offered no height to share out. So it
 /// is handed the viewport's height, measures the copy, and gives the tank the rest.
 ///
-/// It lived in the paywall while the free week's offer page drew it too, the page the commit
+/// It lived in the paywall while the free trial's offer page drew it too, the page the commit
 /// page's tank used to open on; it stays beside the carousel it measures itself against.
 ///
 /// Two subviews, the tank and the copy.

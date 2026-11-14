@@ -4916,7 +4916,7 @@ enum TankSheetDismissal: CaseIterable, Sendable {
 
 extension TankFeatureTests {
 
-    /// A free week cancelled with 55 hours, 57 minutes and 2 seconds left - Cal AI's own
+    /// A free trial cancelled with 55 hours, 57 minutes and 2 seconds left - Cal AI's own
     /// screenshot, which reads "2 days" beside a 55:57:02 countdown.
     fileprivate static let trialEnding = SubscriptionEnding(
         endsAt: fixedNow.addingTimeInterval(55 * 3_600 + 57 * 60 + 2),

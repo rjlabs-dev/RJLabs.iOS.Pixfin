@@ -287,7 +287,7 @@ final class PaywallUITests: PixfinUITestCase {
     /// The gate opens on the reader's plan, told over their companion's tank: the goal their
     /// week sets, or the one the tour's answers set when Health has none - the development
     /// build's Health mock holds no steps - in the sentences the loop types in. It names no price
-    /// but the free week's zero, and its button buys nothing: it leads on to the prices. No
+    /// but the free trial's zero, and its button buys nothing: it leads on to the prices. No
     /// carousel: the reader chose their creature on the tour, and only the new-tank gate asks
     /// again. No back arrow either: it is the first page.
     func testTheGateOpensOnTheShowcase() {

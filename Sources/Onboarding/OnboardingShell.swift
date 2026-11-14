@@ -516,7 +516,7 @@ struct OnboardingScreenContent: View {
             )
         case .commit:
             // The companion and its name as the tour kept them, grown up in the tank the
-            // paywall's free week opens on, at that page's size: a third of the whole screen at
+            // paywall's free trial opens on, at that page's size: a third of the whole screen at
             // most, as the carousel's tanks are. The bubbles follow the hold button, and the
             // reducer says when the hold is complete.
             OnboardingCommitScreen(

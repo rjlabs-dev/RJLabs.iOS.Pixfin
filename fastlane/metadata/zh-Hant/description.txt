@@ -32,7 +32,7 @@ Pixfin 是一款溫馨的計步 App，裡面有一個小小的水族箱：一份
 
 · 我們絕不會分享你的步數。沒有廣告，沒有追蹤。
 
-Pixfin 需要訂閱。年度訂閱為新訂閱者提供 7 天免費試用。可隨時取消。
+Pixfin 需要訂閱。年度訂閱為新訂閱者提供 14 天免費試用。可隨時取消。
 
 使用條款: https://rjlabs.app/pixfin/v2/terms.html
 隱私政策: https://rjlabs.app/pixfin/v2/privacy.html

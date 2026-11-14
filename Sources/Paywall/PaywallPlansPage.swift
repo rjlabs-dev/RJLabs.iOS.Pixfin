@@ -165,7 +165,7 @@ struct PaywallPlansPage: View {
     }
 
     /// "Cancel anytime" and the purchase button, on the page's floor, the button clear of the
-    /// home indicator; under it what the tap costs - "7 days free, then $44.99 a year. Cancel
+    /// home indicator; under it what the tap costs - "14 days free, then $44.99 a year. Cancel
     /// anytime." - and under that the small print, Terms · Privacy · Restore.
     ///
     /// **The terms are where Brainrot has nothing**, and that is the one place this page parts
@@ -255,7 +255,7 @@ struct PaywallPlansPage: View {
     // MARK: Cancel anytime
 
     /// Brainrot's "🧠 Cancel anytime", with Pixfin's fish where Brainrot puts its brain, saying
-    /// "No payments due now" while the yearly plan's free week can be started - the line under
+    /// "No payments due now" while the yearly plan's free trial can be started - the line under
     /// the button already says the subscription can be cancelled. Anywhere else a payment is due
     /// on the tap, so it says "Cancel anytime" for yearly without a trial, and before StoreKit
     /// has answered. Monthly hides this line while preserving its space. When the
@@ -312,7 +312,7 @@ struct PaywallPlansPage: View {
         }
     }
 
-    /// Whether the tap charges today: anything but the yearly plan with its free week, and while
+    /// Whether the tap charges today: anything but the yearly plan with its free trial, and while
     /// StoreKit has not said, since "No payments due now" must never be guessed.
     private var isPaymentDueNow: Bool {
         if case .yearlyTrial = store.renewalTerms { return false }
@@ -322,7 +322,7 @@ struct PaywallPlansPage: View {
     // MARK: The purchase button
 
     /// **"Start my free trial" while the tap charges nothing today** - the yearly plan with its
-    /// free week still to start, the same answer that draws "No payments due now" above it - and
+    /// free trial still to start, the same answer that draws "No payments due now" above it - and
     /// **"Continue"** for any other plan or state, since a trial the tap cannot start must never be
     /// promised. The plan cards say what the tap costs, and Apple's sheet confirms it. The
     /// companion rides it as a picture (`ChosenCreatureLabel`). It does not pulse.
@@ -480,7 +480,7 @@ private struct PaywallPlansColumn: ViewModifier {
 
 /// One plan as a radio row: a radio, the plan's name over a line on what it costs, and the
 /// billed price over its period - "$44.99" over "per year". The preselected yearly card carries
-/// an orange badge on its top edge, "7 days free · Save 62%".
+/// an orange badge on its top edge, "14 days free · Save 62%".
 ///
 /// **The billed price is the big figure**, the amount Apple asks to be the most prominent; the
 /// yearly plan's price a month rides the line under its name.
@@ -500,7 +500,7 @@ struct PaywallPlanCard: View {
     let price: String?
     /// The yearly plan's price a month, for the line under its name; `nil` on the monthly card.
     let perMonth: String?
-    /// Whether the yearly plan's free week can be started, which the badge and the line under
+    /// Whether the yearly plan's free trial can be started, which the badge and the line under
     /// the name say.
     let isTrialAvailable: Bool
     /// The yearly plan's saving against twelve months of the monthly plan, for the badge.
@@ -587,7 +587,7 @@ struct PaywallPlanCard: View {
 
     // MARK: Badge
 
-    /// "7 days free · Save 62%", uppercased by the view so VoiceOver reads the words rather than
+    /// "14 days free · Save 62%", uppercased by the view so VoiceOver reads the words rather than
     /// letters. The trial or the saving alone where only one is known, and "Most popular" before
     /// StoreKit has answered, so the badge holds its place.
     private var badge: some View {
@@ -641,7 +641,7 @@ struct PaywallPlanCard: View {
             .minimumScaleFactor(0.8)
     }
 
-    /// "7 days free, then $3.75/mo" on the yearly card, "No free trial" on the monthly one,
+    /// "14 days free, then $3.75/mo" on the yearly card, "No free trial" on the monthly one,
     /// wrapping onto a second line where it does not fit beside the price.
     private var subtitle: some View {
         Group {

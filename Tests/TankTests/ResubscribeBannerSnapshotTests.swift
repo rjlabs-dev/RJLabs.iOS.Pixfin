@@ -24,7 +24,7 @@ struct ResubscribeBannerSnapshotTests {
     nonisolated private static let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     enum Variant: String, CaseIterable, Sendable {
-        /// Cal AI's own case: a cancelled free week, 55:57:02 from its end.
+        /// Cal AI's own case: a cancelled free trial, 55:57:02 from its end.
         case trialDays = "trial-days"
         /// A cancelled paid year with nine days left, past the countdown's 99 hours.
         case subscriptionDays = "subscription-days"

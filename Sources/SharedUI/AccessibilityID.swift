@@ -380,7 +380,7 @@ public enum AccessibilityID {
         /// "MOST POPULAR" across the top of the yearly plan's card. Drawn over the card's
         /// button rather than inside it, so it is an element of its own.
         public static let plansBanner = "paywall.plans.banner"
-        /// "🐠 No payments due now" over the purchase button while the yearly plan's free week
+        /// "🐠 No payments due now" over the purchase button while the yearly plan's free trial
         /// can be started, "🐠 Cancel anytime" otherwise. The error and restore messages take
         /// its place when there is one.
         public static let cancelAnytime = "paywall.plans.cancel-anytime"
@@ -401,7 +401,7 @@ public enum AccessibilityID {
         /// `Legal.root`) onto the paywall's own navigation stack.
         public static let terms = "paywall.terms"
         public static let privacy = "paywall.privacy"
-        /// What the prices page's purchase button costs for the plan picked - "7 days free, then
+        /// What the prices page's purchase button costs for the plan picked - "14 days free, then
         /// $44.99 a year. Cancel anytime." - under the button, over the small print.
         public static let renewalTerms = "paywall.renewal-terms"
 

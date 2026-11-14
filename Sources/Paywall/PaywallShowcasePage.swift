@@ -73,7 +73,7 @@ import WidgetGuideUI
 /// **Under Reduce Motion nothing slides or zooms**: the scenes and the beats cross-fade in place,
 /// held longer, with no bubbles, and each sentence is there whole. VoiceOver reads the loop as one sentence
 /// and every scene's sentence in turn, and the tap areas are hidden from it. The loop runs only while the scene is active. **It names
-/// no price** but the free week's zero.
+/// no price** but the free trial's zero.
 struct PaywallShowcasePage: View {
 
     let store: StoreOf<PaywallFeature>
@@ -360,13 +360,16 @@ struct PaywallShowcasePage: View {
 
     @ViewBuilder
     private func stagePicture(size: CGSize) -> some View {
-        if currentBeat == .outcome {
+        if currentBeat.isEnd {
             PaywallShowcaseOutcome(
                 goal: dailyGoal,
                 species: store.drawnCompanion,
                 now: now,
                 reduceMotion: reduceMotion,
                 revealed: true,
+                released: currentBeat != .outcome,
+                cue: currentBeat == .wiggle || currentBeat == .offer ? cue : nil,
+                showsOffer: currentBeat == .offer && store.showcaseOffersTrial,
                 // The stage-up's sound on every stage the rider grows into, as every growth
                 // here plays.
                 onStageUp: { if animates { store.send(.showcaseSoundCued(.stageUp)) } }
@@ -769,6 +772,10 @@ struct PaywallShowcasePage: View {
                 ForEach(scenes, id: \.caption) { scene in
                     Text(sentence(for: scene.caption))
                 }
+                // The end's offer, which the video fades into.
+                if store.showcaseOffersTrial {
+                    Text("Paywall.Showcase.FreeTrial", bundle: .module)
+                }
             }
         } else {
             Text("Loading your walking plan", bundle: .module)
@@ -822,11 +829,6 @@ struct PaywallShowcasePage: View {
             return localized("A gentle nudge, whenever you want one.")
         case .outcome:
             return outcomeSentence
-        case .grownUp:
-            if let days = daysToGrowUp {
-                return localized("\(name) grows up in about \(days) days.")
-            }
-            return localized("Keep walking, and \(name) grows up.")
         }
     }
 
@@ -884,13 +886,6 @@ struct PaywallShowcasePage: View {
         }
     }
 
-    /// How many days the tank in the loop, a first tank, takes at the plan's goal
-    /// (`StepPace.daysToGrowUp`), the number its completed screen then shows. `nil` past a
-    /// fortnight, where a number of days would tell somebody who walks very little to give up.
-    private var daysToGrowUp: Int? {
-        StepPace.daysToGrowUp(steps: ProgressionBudgets.stepsBudget(forTankOrdinal: 1), goal: dailyGoal)
-    }
-
     /// The reader's walk time from the tour, as a time of day, when it names one.
     private var clockTime: Date? {
         guard let hour = profile.walkTime?.hour, (0..<24).contains(hour),
@@ -900,7 +895,7 @@ struct PaywallShowcasePage: View {
 
     // MARK: The bar
 
-    /// "🐠 No payment due now" over "Try for $0.00", Brainrot's pair. Without a free week left
+    /// "🐠 No payment due now" over "Try for $0.00", Brainrot's pair. Without a free trial left
     /// on this Apple ID the line says the subscription can be cancelled and the button is the
     /// flow's Continue: neither may promise a trial StoreKit has said there is none of.
     private func bottomBar(scale: CGFloat) -> some View {
@@ -1064,30 +1059,22 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     case watch
     /// The phone back on the tank, the walk reminder landing over it.
     case reminder
-    /// The tank a moment before it completes: the bar a walk short of full, the creature a
-    /// stage short of grown, today's walk most of the way. What the last scene cuts in on, so the
-    /// completion that follows plays in sight, after the cut.
-    case nearlyGrown
-    /// The tank's completed screen cross-fading in, the celebration's aura arriving with its
-    /// ring and flash, "Tank complete!", the days and steps, and "Start a new tank": the
-    /// creature still a stage short of grown, about to grow. No haptic: the tank buzzes for the
-    /// growth, not for the screen.
-    case celebrating
-    /// The creature grows, once, on the completed screen: the tank's stage-up, its rings and
-    /// bubbles, with its sound and the completion's payoff, the success and a heavy tap
-    /// together.
-    case grownUp
-    /// The rings settled, the grown creature's barrel roll (`Reaction.flip`), with its sound and
-    /// the tap every tank reaction plays.
+    /// The end, the reader's plan: a line rising from today's goal to 8,000 a day on its date,
+    /// with their creature riding it and growing at every stage, the numbers and the days counting
+    /// up, and the grown creature landing at the end in the completion's aura
+    /// (`PaywallShowcaseOutcome`). Without words: the picture says it.
+    case outcome
+    /// Landed, the grown creature comes out of the plan: the card fades, and the creature leaves
+    /// the line's tip for the middle of the stage, growing to most of it.
+    case release
+    /// The freed creature does the tank's wiggle (`Reaction.wiggle`), with its sound and tap.
     /// Under Reduce Motion it holds still, as a reaction handed to a creature is never played
     /// there.
-    case spin
-    /// The end: not the tank but the reader, without words. Their plan as a line rising from
-    /// today's goal to 8,000 a day on its date, with their creature riding it and growing at
-    /// every stage, the numbers and the days counting up, and the grown creature landing at the
-    /// end in the completion's aura (`PaywallShowcaseOutcome`). The loop stops here, over the
-    /// button.
-    case outcome
+    case wiggle
+    /// The creature fades into the free trial's offer, "14-day free trial", centred, over an
+    /// arrow bouncing down at "Try for $0.00". Where this Apple ID has no free trial left the
+    /// creature stays, with no offer to make. The loop stops here, over the button.
+    case offer
 
     /// The loop, in order. The watch leads the widget for a reader who put the companion on
     /// their wrist and not on their Home Screen, so the place they chose is the first they see.
@@ -1107,7 +1094,7 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
             : widgets + [.watch]
         let sky: [PaywallShowcaseBeat] = obstacle == .weather ? [.zoomSky] : []
         return [.teaser, .teaserArriving, .teaserGrown, .arrive, .walk, .zoomGoal, .daysLater] + sky + glances
-            + [.reminder, .nearlyGrown, .celebrating, .grownUp, .spin, .outcome]
+            + [.reminder, .outcome, .release, .wiggle, .offer]
     }
 
     /// How long the beat stays on screen before the next, its sentence coming in over it: long
@@ -1129,11 +1116,10 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         case .widgetExtraLarge: 1.6
         case .watch:      2.2
         case .reminder:   2.4
-        case .nearlyGrown: 0.8
-        case .celebrating: 0.35
-        case .grownUp:    1.8
-        case .spin:       2.0
         case .outcome:    PaywallShowcaseOutcome.playTime
+        case .release:    1.1
+        case .wiggle:     1.6
+        case .offer:      2.0
         }
     }
 
@@ -1142,6 +1128,8 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         switch self {
         case .zoomGoal, .zoomWidget, .zoomSky: 0.7
         case .watch, .reminder, .widgetLarge, .widgetExtraLarge: 0.6
+        // The freed creature's way from the line's tip to the middle of the stage.
+        case .release: 0.9
         default:                     0.5
         }
     }
@@ -1156,6 +1144,12 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     /// plays the success the app plays for a met goal.
     var meetsGoal: Bool { self == .zoomGoal }
 
+    /// Whether the beat is the end's, drawn by the plan's card rather than the phone: the ride,
+    /// the creature coming out of it, its wiggle and the offer.
+    var isEnd: Bool {
+        self == .outcome || self == .release || self == .wiggle || self == .offer
+    }
+
     /// Whether its scene opens with the phone rising in from below the stage rather than cutting
     /// in: the opening's, once.
     var risesIn: Bool { self == .teaser }
@@ -1164,8 +1158,8 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     /// tank.
     var completion: CompanionTankCompletion? {
         switch self {
-        case .celebrating, .teaserArriving: .arriving
-        case .teaserGrown, .grownUp, .spin, .outcome: .grown
+        case .teaserArriving: .arriving
+        case .teaserGrown: .grown
         default:           nil
         }
     }
@@ -1180,7 +1174,7 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         switch self {
         case .teaserGrown: return .flip
         case .daysLater: return .fart
-        case .spin:      return .flip
+        case .wiggle:    return .wiggle
         default:         return nil
         }
     }
@@ -1188,11 +1182,11 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     /// Whether the creature grows as this beat arrives, in sight: its first stage-up on the
     /// first walk, and its last on the completed screen. Never the first beat of a scene, so a
     /// beat before it in the same scene is there to send its sound from.
-    var growsInSight: Bool { self == .walk || self == .grownUp || self == .teaserGrown }
+    var growsInSight: Bool { self == .walk || self == .teaserGrown }
 
     /// Whether the creature's growth on this beat also completes its tank, the final segment
     /// being both: the opening's and the end's, which play the completion's payoff haptic.
-    var completesTank: Bool { self == .grownUp || self == .teaserGrown }
+    var completesTank: Bool { self == .teaserGrown }
 
     /// Whether the stage-up's sound plays as this beat arrives: every growth in sight. Never the
     /// first beat of a scene, so a beat before it in the same scene is there to send its sound
@@ -1249,12 +1243,11 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal * 3 / 4, walkGoal: goal, dayNumber: max(1, grownUp - 1))
         case .reminder:
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal / 5, walkGoal: goal, dayNumber: grownUp)
-        case .nearlyGrown:
-            return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal * 4 / 5, walkGoal: goal, dayNumber: grownUp)
         case .teaser:
-            // As the end's tank stands before it completes: the opening is that moment.
-            return PaywallShowcaseBeat.nearlyGrown.progress(goal: goal, species: species)
-        case .teaserArriving, .teaserGrown, .celebrating, .grownUp, .spin, .outcome:
+            // The moment before the tank completes: the bar a walk short of full, the creature a
+            // stage short of grown, today's walk most of the way.
+            return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal * 4 / 5, walkGoal: goal, dayNumber: grownUp)
+        case .teaserArriving, .teaserGrown, .outcome, .release, .wiggle, .offer:
             return .init(tankSteps: budget, walkSteps: goal, walkGoal: goal, dayNumber: grownUp)
         }
     }
@@ -1280,9 +1273,9 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
 ///
 /// **Only forward, and only where a walk or days pass**: the first walk's ring filling (Day 1,
 /// nothing to the goal), the days later (Day 1 to the day before it grows up, a fresh walk under
-/// way), the reminder's day, and today's walk going on before the completion. A beat that only
-/// moves the camera counts nothing, nor one that goes back, after a skip back, nor the completed
-/// screen, whose days are its own stat.
+/// way), and the reminder's day. A beat that only moves the camera counts nothing, nor one that
+/// goes back, after a skip back, nor the completed screen, whose days are its own stat, nor the
+/// end's plan card, which counts its own numbers.
 struct PaywallShowcaseCount: Hashable {
     /// Where the counters start.
     let from: CompanionTankProgress
@@ -1300,7 +1293,8 @@ struct PaywallShowcaseCount: Hashable {
         goal: Int,
         species: Species
     ) -> CompanionTankProgress? {
-        guard previous != .offstage, next.completion == nil, previous.completion == nil else { return nil }
+        guard previous != .offstage, next.completion == nil, previous.completion == nil,
+              !next.isEnd, !previous.isEnd else { return nil }
         let before = previous.progress(goal: goal, species: species)
         let after = next.progress(goal: goal, species: species)
         if after.dayNumber > before.dayNumber {
@@ -1565,7 +1559,7 @@ struct PaywallShowcaseStage: View {
         switch beat {
         case .offstage:
             camera.phoneOffset = CGSize(width: 0, height: size.height / 2 + phoneHeight / 2 + 40)
-        case .teaser, .teaserArriving, .teaserGrown, .arrive, .walk, .daysLater, .nearlyGrown, .celebrating, .grownUp, .spin, .outcome:
+        case .teaser, .teaserArriving, .teaserGrown, .arrive, .walk, .daysLater, .outcome, .release, .wiggle, .offer:
             break
         case .zoomGoal:
             zoom(&camera, on: goalFocus, phoneWidth: phoneWidth, toWidth: size.width * 1.05)

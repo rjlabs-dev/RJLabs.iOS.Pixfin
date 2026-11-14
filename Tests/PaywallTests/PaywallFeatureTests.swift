@@ -1512,7 +1512,7 @@ struct PaywallFeatureTests {
     }
 
     /// The line beside the prices page's purchase button says what the plan picked costs: the
-    /// free week and the year's price while the Apple ID can still start it, what the year
+    /// free trial and the year's price while the Apple ID can still start it, what the year
     /// renews at once it cannot, the month's price on the monthly plan - and nothing before
     /// StoreKit has priced the plan.
     @Test("renewalTerms follows the plan picked and the trial's eligibility; nil until priced")
@@ -1650,7 +1650,7 @@ extension PaywallFeatureTests {
     ///
     /// Run with and without a trial on offer, because the pages used to depend on it: two trial
     /// pages sat between the walk page and the prices for an account that could still start the
-    /// trial. The free week is said on the prices page itself now, so the pages are the same
+    /// trial. The free trial is said on the prices page itself now, so the pages are the same
     /// either way. On the new-tank gate, whose flow is the longest: it opens on the carousel.
     @Test("guided: Continue walks the pages, then stops, whether or not the trial is on offer", arguments: [true, false])
     func guidedContinueWalksThePages(trialAvailable: Bool) async {
@@ -1760,7 +1760,7 @@ extension PaywallFeatureTests {
 
     /// The analytics `step` names are the enum's raw values, so they are frozen: the carousel
     /// keeps the `value` it reported under before it was a carousel, and the retired pages'
-    /// names stay retired - the old trial timeline's `trial`, the free week's offer and
+    /// names stay retired - the old trial timeline's `trial`, the free trial's offer and
     /// reminder, which sat before the prices in the 3.0.0 TestFlight builds, and the walk page's
     /// `walk`, folded into the showcase.
     @Test("the pages report under names of their own; the retired pages' names stay retired")
@@ -2452,7 +2452,7 @@ extension PaywallFeatureTests {
     }
 
     /// "Try for $0.00" is zero in the yearly product's own currency once StoreKit has priced it,
-    /// and the promise goes the moment StoreKit says this Apple ID has no free week left.
+    /// and the promise goes the moment StoreKit says this Apple ID has no free trial left.
     @Test("the showcase's button says zero in the yearly plan's currency, and drops the trial when there is none")
     func showcaseTrialWording() throws {
         var state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
@@ -3517,7 +3517,7 @@ extension PaywallFeatureTests {
         #expect(state.yearlySavingPercent == nil)
     }
 
-    /// The badge and the line under the yearly plan's name promise the free week only once
+    /// The badge and the line under the yearly plan's name promise the free trial only once
     /// StoreKit has said this Apple ID can still start it.
     @Test("the yearly trial is promised only on StoreKit's word")
     func yearlyTrialAvailability() {

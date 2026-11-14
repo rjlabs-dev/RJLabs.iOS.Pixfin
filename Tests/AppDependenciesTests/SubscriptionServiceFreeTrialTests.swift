@@ -27,7 +27,7 @@ struct SubscriptionServiceFreeTrialTests {
         #expect(status == Entitlement.Status.trialActive(until: Self.periodEnd))
     }
 
-    /// A free week already used, or a discounted first period, is charged from the first day,
+    /// A free trial already used, or a discounted first period, is charged from the first day,
     /// so the entitlement is a paid subscription.
     @Test("a period paid for, in full or through a paid offer, is a subscription and no trial")
     func paidPeriodIsNoTrial() {
