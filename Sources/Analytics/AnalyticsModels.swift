@@ -395,6 +395,18 @@ public enum AnalyticsEventId: String, Sendable {
     /// two pages between the walk page and the prices that went before release;
     /// the values are retired and never reused.
     case paywallStepViewed                 = "paywall_step_viewed"
+    /// A scene of the guided paywall's showcase started - its sentence typing in, or for the
+    /// wordless end its picture - with `scene` naming it (frozen ids: `grows_with_steps`,
+    /// `daily_goal`, `plan_target`, `sky`, `home_screen`, `wrist`, `reminder`, `grown_up`,
+    /// `outcome`), `position` its 1-based place in this reader's run of scenes (the sky is
+    /// only a weather reader's, so the same scene can sit at different positions), `direction`
+    /// whether the reader moved on (`forward`) or tapped back (`back`), and `trigger` whether
+    /// the video played on by itself (`autoplay`) or the reader tapped (`tap`). The showcase's
+    /// drop-off curve: the forward arrivals by position. A scene is reported each time it
+    /// starts - after a tap back, and again when the app comes back to the foreground on it -
+    /// so a curve counts a reader once per scene. Nothing of what the sentence said rides it:
+    /// the reader's goal and days are HealthKit-derived.
+    case paywallShowcaseSceneViewed        = "paywall_showcase_scene_viewed"
     /// A creature was chosen on the new-tank gate's carousel, by tapping its tank
     /// (or activating it under VoiceOver): the one paywall that opens on it, since
     /// every other follows the tour, which asked on its own page. `chosen_species_id`
@@ -1027,6 +1039,12 @@ public enum AnalyticsParameterId: String, Sendable {
     /// stage. Absent on the arrival that opens the tour, which has no previous step to
     /// have come from; the paywall's opening page reports `paywall_viewed` instead.
     case direction             = "direction"
+    /// The showcase scene an event is about, by its frozen id, on
+    /// `paywall_showcase_scene_viewed`.
+    case scene                 = "scene"
+    /// What moved the guided paywall's showcase on to a scene: `autoplay`, the video playing
+    /// on by itself, or `tap`, the reader tapping the stage to skip.
+    case trigger               = "trigger"
     // `via` is retired and never to be reused - PostHog properties are global, and older
     // `onboarding_step_viewed` rows keep it. It said whether a control or a swipe moved the
     // onboarding pager, because a swipe could cross the Health page with Apple's sheet

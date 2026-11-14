@@ -104,6 +104,22 @@ enum PaywallShowcaseCaption: Hashable {
     /// without reading, and words before it would only slow the moment down.
     var showsWords: Bool { self != .outcome }
 
+    /// The scene's id on `paywall_showcase_scene_viewed`. Frozen once shipped: the obstacle's
+    /// wording of the first sentence and the reminder's are one scene each.
+    var analyticsID: String {
+        switch self {
+        case .growsWithSteps: "grows_with_steps"
+        case .dailyGoal:      "daily_goal"
+        case .planTarget:     "plan_target"
+        case .sky:            "sky"
+        case .homeScreen:     "home_screen"
+        case .wrist:          "wrist"
+        case .reminder:       "reminder"
+        case .grownUp:        "grown_up"
+        case .outcome:        "outcome"
+        }
+    }
+
     /// How the first line is worded: for the reader's obstacle where it has a wording of its
     /// own, and plainly otherwise. The weather and forgetting have whole beats of their own.
     enum Lead: Hashable {
@@ -173,5 +189,36 @@ public enum PaywallShowcaseSound: Hashable, Sendable {
         } else {
             return nil
         }
+    }
+}
+
+// MARK: - The arrivals
+
+/// A scene of the showcase starting, as `PaywallFeature` reports it
+/// (`paywall_showcase_scene_viewed`): which scene, where it sits in the reader's run, which way
+/// the reader moved, and what moved them.
+public struct PaywallShowcaseSceneArrival: Equatable, Sendable {
+    /// The scene's frozen analytics id (`PaywallShowcaseCaption.analyticsID`).
+    public let scene: String
+    /// Its 1-based place in this reader's run of scenes.
+    public let position: Int
+    public let direction: Direction
+    public let trigger: Trigger
+
+    /// Raw values are the analytics `direction` property, the guided flow's own words.
+    public enum Direction: String, Sendable {
+        case forward, back
+    }
+
+    /// Raw values are the analytics `trigger` property.
+    public enum Trigger: String, Sendable {
+        case autoplay, tap
+    }
+
+    public init(scene: String, position: Int, direction: Direction, trigger: Trigger) {
+        self.scene = scene
+        self.position = position
+        self.direction = direction
+        self.trigger = trigger
     }
 }

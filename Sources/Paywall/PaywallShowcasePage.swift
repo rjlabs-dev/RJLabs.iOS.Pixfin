@@ -113,6 +113,9 @@ struct PaywallShowcasePage: View {
     /// - a scene changing, the words coming up, a skip - can make it look new and play it again.
     @State private var reactionCue: CreatureShowcaseView.Cue?
     @State private var reactionsStarted = 0
+    /// How the reader reached the scene about to start, for its report: the video playing on,
+    /// unless a tap on the stage skipped to it.
+    @State private var pendingMove: (direction: PaywallShowcaseSceneArrival.Direction, trigger: PaywallShowcaseSceneArrival.Trigger) = (.forward, .autoplay)
 
     /// The height under the status bar the page wants at its phone size, which an iPad's height
     /// is measured against to draw it larger (`PaywallPageScale`).
@@ -396,6 +399,14 @@ struct PaywallShowcasePage: View {
     private func play(_ scene: PaywallShowcaseScene) async {
         let slow = reduceMotion ? PaywallShowcaseScene.reduceMotionHold : 1
         sceneStartedAt = .now
+        // The scene's arrival, for the showcase's drop-off curve.
+        store.send(.showcaseSceneAppeared(PaywallShowcaseSceneArrival(
+            scene: scene.caption.analyticsID,
+            position: sceneIndex + 1,
+            direction: pendingMove.direction,
+            trigger: pendingMove.trigger
+        )))
+        pendingMove = (.forward, .autoplay)
         // The last scene's reaction is over: nothing reacts until this scene starts its own.
         reactionCue = nil
         var still = Transaction()
@@ -464,6 +475,7 @@ struct PaywallShowcasePage: View {
         let scenes = scenes
         guard !scenes.isEmpty, store.planIsReady, animates else { return }
         sceneNumber = (sceneIndex + offset + scenes.count) % scenes.count
+        pendingMove = (offset < 0 ? .back : .forward, .tap)
         skips += 1
     }
 

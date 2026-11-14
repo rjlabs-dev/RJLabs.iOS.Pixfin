@@ -931,6 +931,9 @@ public struct PaywallFeature {
         /// Guided flow only: the showcase reached a beat with a sound of its own - a stage-up,
         /// or a reaction the creature plays. Untracked: a sound is not a step of the funnel.
         case showcaseSoundCued(PaywallShowcaseSound)
+        /// Guided flow only: a scene of the showcase started, by itself or on the reader's
+        /// tap. Analytics only: where in the video readers leave.
+        case showcaseSceneAppeared(PaywallShowcaseSceneArrival)
         /// The new-tank gate only: a tank on its carousel was tapped, or activated
         /// under VoiceOver, choosing its creature. Tapping another changes the
         /// choice; tapping the chosen one again changes nothing.
@@ -1259,6 +1262,9 @@ public struct PaywallFeature {
                 return .none
 
             case .stepAppeared:
+                return .none
+
+            case .showcaseSceneAppeared:
                 return .none
 
             case let .showcaseSoundCued(sound):
@@ -1607,6 +1613,19 @@ public struct PaywallFeature {
                     properties: attributed([
                         .step:      .string(step.rawValue),
                         .direction: .string(state.moveDirection.rawValue),
+                    ])
+                ))]
+
+            // The showcase's drop-off curve, a scene at a time, with the funnel every paywall
+            // step carries. Nothing the scene said: its numbers are the reader's walking.
+            case let .showcaseSceneAppeared(arrival):
+                return [.track(.init(
+                    id: .paywallShowcaseSceneViewed,
+                    properties: attributed([
+                        .scene:     .string(arrival.scene),
+                        .position:  .int(arrival.position),
+                        .direction: .string(arrival.direction.rawValue),
+                        .trigger:   .string(arrival.trigger.rawValue),
                     ])
                 ))]
 

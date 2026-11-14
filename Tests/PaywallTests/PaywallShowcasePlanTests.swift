@@ -343,6 +343,22 @@ extension PaywallShowcasePlanTests {
         #expect(PaywallShowcaseBeat.outcome.hold > PaywallShowcaseOutcome.lead + PaywallShowcaseOutcome.rideDuration)
     }
 
+    /// The scene ids are analytics property values, frozen once shipped: one per scene, the
+    /// obstacle's and the reminder's wordings included, never shared between two.
+    @Test("every scene reports under an id of its own, the same whatever its wording")
+    func sceneIDsAreFrozenAndDistinct() {
+        let captions: [PaywallShowcaseCaption] = [
+            .growsWithSteps(.plain), .dailyGoal, .planTarget, .sky, .homeScreen, .wrist,
+            .reminder(forgetting: false), .grownUp, .outcome,
+        ]
+        #expect(captions.map(\.analyticsID) == [
+            "grows_with_steps", "daily_goal", "plan_target", "sky", "home_screen", "wrist",
+            "reminder", "grown_up", "outcome",
+        ])
+        #expect(PaywallShowcaseCaption.growsWithSteps(.busy).analyticsID == "grows_with_steps")
+        #expect(PaywallShowcaseCaption.reminder(forgetting: true).analyticsID == "reminder")
+    }
+
     // MARK: Waiting for the week
 
     /// The guided flow draws the plan only once Health has answered, with a week or without.

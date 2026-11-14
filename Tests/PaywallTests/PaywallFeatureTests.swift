@@ -2389,6 +2389,40 @@ extension PaywallFeatureTests {
         #expect(!PaywallFeature.State(entryPoint: .onboardingCompleted).guidedSteps.contains(.showcase))
     }
 
+    /// Every scene of the showcase reports its start, with where it sits in the reader's run,
+    /// which way they moved and what moved them, and the funnel every paywall step carries -
+    /// and nothing of what the scene said, whose numbers are the reader's walking. It changes
+    /// nothing.
+    @Test("a showcase scene's start reports the scene, its place, the way and the trigger, with the funnel")
+    func showcaseSceneArrivalIsReported() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.showcaseSceneAppeared(.init(scene: "daily_goal", position: 2, direction: .forward, trigger: .autoplay)))
+        await store.send(.showcaseSceneAppeared(.init(scene: "grows_with_steps", position: 1, direction: .back, trigger: .tap)))
+
+        await store.finish()
+        let viewed = { (scene: String, position: Int, direction: String, trigger: String) in
+            AnalyticsCommand.track(.init(id: .paywallShowcaseSceneViewed, properties: [
+                .scene:        .string(scene),
+                .position:     .int(position),
+                .direction:    .string(direction),
+                .trigger:      .string(trigger),
+                .entryPoint:   .string("launch_gate"),
+                .presentation: .string("guided"),
+            ]))
+        }
+        #expect(await recorder.commands == [
+            viewed("daily_goal", 2, "forward", "autoplay"),
+            viewed("grows_with_steps", 1, "back", "tap"),
+        ])
+    }
+
     /// The showcase's growths and reactions play the tank's own sounds - the stage-up's
     /// flourish, the bubble burst's and the barrel roll's - and report nothing: a sound is not a
     /// step of the funnel.
