@@ -338,8 +338,9 @@ struct PaywallShowcasePage: View {
     /// arrives, which is not what the tank buzzes for. A reaction - the bubbles, the spin - taps
     /// as the tank's reactions do; under Reduce Motion none is played, so neither is its tap.
     ///
-    /// **Sounds.** The stage-up's and each reaction's, sent to the feature, whose sound service
-    /// plays them as the app does (`PaywallShowcaseSound`).
+    /// **Sounds.** Each reaction's, sent to the feature, whose sound service plays them as the
+    /// app does (`PaywallShowcaseSound`). The stage-up's is the scene player's, sent a moment
+    /// ahead of its growth (`PaywallShowcaseBeat.stageUpSoundLead`).
     private struct BeatCues: ViewModifier {
         let moment: PaywallShowcaseMoment
         let reduceMotion: Bool
@@ -472,6 +473,14 @@ struct PaywallShowcasePage: View {
                 reactionsStarted += 1
                 reactionCue = CreatureShowcaseView.Cue(id: reactionsStarted, reaction: reaction)
                 guard await pause(max(0, hold - next.reactionDelay)) else { return }
+            } else if scene.beats.indices.contains(offset + 1), scene.beats[offset + 1].growsInSight {
+                // The stage-up's sound swells in, peaking a few tenths of a second after it
+                // starts, so it is sent ahead of the growth it belongs to: its peak lands with
+                // the rings rather than trailing them.
+                let lead = min(hold, PaywallShowcaseBeat.stageUpSoundLead)
+                guard await pause(hold - lead) else { return }
+                store.send(.showcaseSoundCued(.stageUp))
+                guard await pause(lead) else { return }
             } else {
                 guard await pause(hold) else { return }
             }
@@ -942,7 +951,7 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         case .watch:      2.8
         case .reminder:   3.0
         case .nearlyGrown: 1.2
-        case .celebrating: 0.6
+        case .celebrating: 0.35
         case .grownUp:    2.2
         case .spin:       2.8
         case .outcome:    PaywallShowcaseOutcome.playTime
@@ -981,6 +990,17 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         default:         return nil
         }
     }
+
+    /// Whether the creature grows as this beat arrives, in sight: its first stage-up on the
+    /// first walk, and its last on the completed screen. Never the first beat of a scene, so a
+    /// beat before it in the same scene is there to send its sound from.
+    var growsInSight: Bool { self == .walk || self == .grownUp }
+
+    /// How far ahead of a growth its stage-up sound is sent. The sound swells in, quiet for its
+    /// first fifth of a second and loudest at about 0.4 s, and reaching the audio engine takes a
+    /// little more, so sent with the growth it trailed the rings it belongs to (measured off a
+    /// device recording, 2026-11-14).
+    static let stageUpSoundLead = 0.25
 
     /// How far into the reminder's beat its notification arrives: once the camera has settled on
     /// the top of the phone.

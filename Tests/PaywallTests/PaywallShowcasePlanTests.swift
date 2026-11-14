@@ -258,23 +258,19 @@ extension PaywallShowcasePlanTests {
         }
     }
 
-    /// Every growth in sight plays the stage-up's flourish - the first walk's and the completed
-    /// screen's - as its beat arrives, and each reaction its own as the reaction starts: the
-    /// bubbles a second into the tank days later, not as it fades in, and the spin after the
-    /// completed screen's rings. A reader with Reduce Motion, whose creature plays no reaction,
-    /// hears none.
-    @Test("each growth sounds as it arrives and each reaction as it starts, and no reaction sound under Reduce Motion")
+    /// Each reaction plays its own sound as it starts: the bubbles a second into the tank days
+    /// later, not as it fades in, and the spin after the completed screen's rings. The growths'
+    /// stage-up is sent ahead of them by the scene player, so no moment plays it. A reader with
+    /// Reduce Motion, whose creature plays no reaction, hears none.
+    @Test("each reaction sounds as it starts, a growth's moment sounds nothing, and no reaction sound under Reduce Motion")
     func movesStartTheirSounds() {
         typealias Moment = PaywallShowcaseMoment
         func sound(_ old: Moment, _ new: Moment, reduceMotion: Bool = false) -> PaywallShowcaseSound? {
             PaywallShowcaseSound(from: old, to: new, reduceMotion: reduceMotion)
         }
-        let arrive = Moment(beat: .arrive, inSight: true, reacting: false)
-        let walk = Moment(beat: .walk, inSight: true, reacting: false)
-        #expect(sound(arrive, walk) == .stageUp)
-        #expect(sound(Moment(beat: .celebrating, inSight: true, reacting: false), Moment(beat: .grownUp, inSight: true, reacting: false)) == .stageUp)
+        #expect(sound(Moment(beat: .arrive, inSight: true, reacting: false), Moment(beat: .walk, inSight: true, reacting: false)) == nil)
+        #expect(sound(Moment(beat: .celebrating, inSight: true, reacting: false), Moment(beat: .grownUp, inSight: true, reacting: false)) == nil)
 
-        // The bubbles: nothing as the words give way to the picture, the burst a second on.
         let hidden = Moment(beat: .daysLater, inSight: false, reacting: false)
         let shown = Moment(beat: .daysLater, inSight: true, reacting: false)
         let blowing = Moment(beat: .daysLater, inSight: true, reacting: true)
@@ -284,8 +280,24 @@ extension PaywallShowcasePlanTests {
 
         let spin = Moment(beat: .spin, inSight: true, reacting: false)
         let spinning = Moment(beat: .spin, inSight: true, reacting: true)
-        #expect(sound(Moment(beat: .grownUp, inSight: true, reacting: false), spin) == nil)
         #expect(sound(spin, spinning) == .reaction(.flip))
+    }
+
+    /// The stage-up swells in, so its sound is sent from the beat before the growth: there has
+    /// to be one, in the same scene, long enough to send it from.
+    @Test("every growth has a beat before it in its scene to send its sound ahead from")
+    func growthsSendTheirSoundAhead() {
+        let obstacles = WalkObstacles(obstacles: [.weather], prior: [])
+        let beats = PaywallShowcaseBeat.sequence(placements: [.homeScreen], obstacle: obstacles.first)
+        for scene in PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles) {
+            for (index, beat) in scene.beats.enumerated() where beat.growsInSight {
+                #expect(index > 0, "\(beat) opens its scene")
+                if index > 0 {
+                    #expect(scene.beats[index - 1].hold >= PaywallShowcaseBeat.stageUpSoundLead, "\(beat)")
+                }
+            }
+        }
+        #expect(Set(PaywallShowcaseBeat.allCases.filter(\.growsInSight)) == [.walk, .grownUp])
     }
 
     @Test("the bubbles wait a second into their beat, well inside it; the spin starts at once")

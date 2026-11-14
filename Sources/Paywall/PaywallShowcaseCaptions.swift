@@ -181,16 +181,14 @@ public enum PaywallShowcaseSound: Hashable, Sendable {
     /// The walk reminder landing on the phone, as a notification arrives.
     case notification
 
-    /// The sound the showcase plays as it goes from `old` to `new`, or `nil`: the stage-up's as a
-    /// growth beat comes into sight, a reaction's as its reaction starts.
+    /// The reaction sound the showcase plays as it goes from `old` to `new`, or `nil`: a
+    /// reaction's as its reaction starts. The stage-up's is not here: the scene player sends it
+    /// a moment ahead of its growth (`PaywallShowcaseBeat.stageUpSoundLead`).
     init?(from old: PaywallShowcaseMoment, to new: PaywallShowcaseMoment, reduceMotion: Bool) {
-        if new.reacting, !old.reacting, let reaction = new.beat.reaction(reduceMotion: reduceMotion) {
-            self = .reaction(reaction)
-        } else if new.inSight, new.beat != old.beat, new.beat == .walk || new.beat == .grownUp {
-            self = .stageUp
-        } else {
+        guard new.reacting, !old.reacting, let reaction = new.beat.reaction(reduceMotion: reduceMotion) else {
             return nil
         }
+        self = .reaction(reaction)
     }
 }
 

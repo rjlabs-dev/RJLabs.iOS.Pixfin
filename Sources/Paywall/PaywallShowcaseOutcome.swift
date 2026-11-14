@@ -1,3 +1,4 @@
+import AudioServices
 import CreatureSimulation
 import Models
 import Progression
@@ -51,6 +52,11 @@ struct PaywallShowcaseOutcome: View {
     @State private var stageIndex = 0
     /// Whether the rider has landed, grown, at the end.
     @State private var landed = false
+    /// The finished tank's celebration music (`tank-complete`, the loop the completed tank
+    /// plays), played once as the rider lands and stopped the moment the card goes. The view's
+    /// own player rather than the app's ambient service: that one orders its commands by the
+    /// tank's own count, which a second caller would put out of step.
+    @State private var celebration = SustainedSoundEffectPlayer(AmbientAudioID.tankComplete)
 
     private var points: [WalkPlanProjection.Point] { WalkPlanProjection.curve(startingAt: goal) }
     private var end: WalkPlanProjection.Point { points.last ?? .init(day: 0, steps: goal) }
@@ -78,6 +84,10 @@ struct PaywallShowcaseOutcome: View {
         .sensoryFeedback(.impact(weight: .heavy), trigger: stageIndex) { old, new in new > old }
         .sensoryFeedback(.success, trigger: landed) { _, landed in landed }
         .task(id: revealed) { await ride() }
+        .onChange(of: landed) { _, landed in
+            if landed { celebration.start() } else { celebration.stop() }
+        }
+        .onDisappear { celebration.stop() }
     }
 
     // MARK: The ride
