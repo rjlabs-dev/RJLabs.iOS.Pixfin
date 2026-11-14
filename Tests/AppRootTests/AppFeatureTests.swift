@@ -646,6 +646,8 @@ struct AppFeatureTests {
 
     // MARK: - Notification tap-through
 
+    /// Every kind, the trial reminder included: the subscription it mentions is managed in
+    /// Apple's own settings, so there is no screen in the app to send it to instead.
     @Test(
         "a notification tap surfaces the tank tab and tracks push_opened with its kind",
         arguments: PushNotificationKind.allCases
@@ -663,8 +665,9 @@ struct AppFeatureTests {
         await store.finish()
 
         // The kind stays on the event: `.other` has to stay distinguishable, a water
-        // reminder delivered before the update can still be tapped after it.
-        // The creature context is the same payload the widget tap and
+        // reminder delivered before the update can still be tapped after it, and the
+        // trial reminder - the one other kind the app queues - must not pool with the
+        // walk reminders. The creature context is the same payload the widget tap and
         // the tank view carry, so all three re-entry paths are comparable.
         var expected = Self.expectedCreatureContext
         expected[.pushKind] = .string(kind.rawValue)
@@ -693,9 +696,18 @@ struct AppFeatureTests {
         for prefix in NotificationsServiceImpl.legacyReminderIdentifierPrefixes {
             #expect(PushNotificationKind(identifier: prefix + UUID().uuidString) == .waterReminder)
         }
-        // No two active or legacy reminder prefixes may overlap.
+        // The trial reminder has a prefix of its own, which its tap is told apart by.
+        #expect(
+            PushNotificationKind(
+                identifier: NotificationsServiceImpl.trialReminderIdentifierPrefix + "yearly"
+            ) == .trialReminder
+        )
+        // No two prefixes may overlap, or one kind would swallow another - and a trial
+        // reminder under a walk-reminder prefix would also be cleared by the next walk
+        // reminder re-schedule, days before it was due.
         let prefixes = [
             NotificationsServiceImpl.reminderIdentifierPrefix,
+            NotificationsServiceImpl.trialReminderIdentifierPrefix,
         ] + NotificationsServiceImpl.legacyReminderIdentifierPrefixes
         for (index, prefix) in prefixes.enumerated() {
             for other in prefixes[(index + 1)...] {

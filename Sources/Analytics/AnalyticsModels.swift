@@ -387,7 +387,8 @@ public enum AnalyticsEventId: String, Sendable {
     // replaced it. Rows recorded before keep them.
     /// A page of the guided paywall came on screen, by its button or by the back
     /// arrow. `paywall_viewed` covers the opening page; this reports the arrivals
-    /// after it, with `step` naming the page (`value`, `walk`, `plans`) and
+    /// after it, with `step` naming the page (`value`, `showcase`, `reminder`, `plans`;
+    /// `walk` on rows before 2026-11-14, when the walk page was folded into the showcase) and
     /// `direction` saying which way the reader moved (`forward` or `back`). Rows
     /// from builds before the walk page carry no `direction`: the pages were swiped
     /// between then, and a swipe could go either way without saying which. Rows from
@@ -409,6 +410,35 @@ public enum AnalyticsEventId: String, Sendable {
     /// so a curve counts a reader once per scene. Nothing of what the sentence said rides it:
     /// the reader's goal and days are HealthKit-derived.
     case paywallShowcaseSceneViewed        = "paywall_showcase_scene_viewed"
+    /// A day was picked on the guided paywall's reminder page (`step: reminder`), "When should
+    /// we remind you before your trial ends?": `days_before` is 2 or 3. Every change of mind
+    /// fires one; re-picking the day already picked fires nothing. Never the date it names.
+    case paywallReminderDayChosen          = "paywall_reminder_day_chosen"
+    /// "Try 14 days for free" on the reminder page, which reads the notification permission
+    /// and moves on to the prices; it buys nothing. `days_before` is the day picked: 2, the
+    /// preselected one, unless the reader changed it.
+    case paywallReminderContinueTapped     = "paywall_reminder_continue_tapped"
+    /// The system notification prompt the reminder page's button put up was answered:
+    /// `granted`. The page moves on to the prices either way.
+    case paywallNotificationsAuthResolved  = "paywall_notifications_auth_resolved"
+    /// The reminder page's button found notifications declined before, and put up the friendly
+    /// word that the reminder needs them, with Open Settings and Not now.
+    case paywallNotificationsOffShown      = "paywall_notifications_off_shown"
+    /// Open Settings on that word. A later `paywall_reminder_continue_tapped` that moves on
+    /// without it going up again is a reader who turned notifications on.
+    case paywallNotificationsOpenSettingsTapped = "paywall_notifications_open_settings_tapped"
+    /// A purchase that started the yearly plan's free trial queued the reminder the reminder
+    /// page asked about, for `days_before` days before the trial ends. `authorized` says whether
+    /// notifications were allowed when it was queued, which is whether it will actually show: a
+    /// request is queued for a declined app all the same, and nothing ever appears. Read against
+    /// `paywall_purchase_succeeded` on the yearly plan, it is how many free trials the reminder
+    /// can reach. Carries the funnel like every event the paywall sends. Never the time it is
+    /// due or the name it says: the time is the reader's walk time, which never leaves the
+    /// device, and the name is their own text.
+    ///
+    /// Its own id rather than the retired `trial_reminder_scheduled`, which counted the fixed
+    /// reminder of the free week, two days before its end, from builds before 2026-10-25.
+    case trialReminderQueued               = "trial_reminder_queued"
     /// A creature was chosen on the new-tank gate's carousel, by tapping its tank
     /// (or activating it under VoiceOver): the one paywall that opens on it, since
     /// every other follows the tour, which asked on its own page. `chosen_species_id`
@@ -1077,7 +1107,11 @@ public enum AnalyticsParameterId: String, Sendable {
     /// suggestions are names people keep. Never the name itself.
     case usedSuggestion        = "used_suggestion"
     case granted               = "granted"
-    // `authorized` is retired with trial reminders; historical analytics retain its meaning.
+    /// Whether notifications were allowed when the trial reminder was queued, on
+    /// `trial_reminder_queued` (and the retired `trial_reminder_scheduled` before it, with the
+    /// same meaning). Not `granted`, which answers a permission prompt: nothing is asked there,
+    /// the standing state is only read.
+    case authorized            = "authorized"
     case enabled               = "enabled"
     /// Whether the tank impression actually displays the weather sky.
     case hasSky                = "has_sky"
@@ -1174,6 +1208,9 @@ public enum AnalyticsParameterId: String, Sendable {
     /// Whole days left before the subscription that is ending runs out, on the resubscribe
     /// banner's events: 0 on its last day.
     case daysLeft              = "days_left"
+    /// How many days before the free trial ends the reader asked to be reminded, on the
+    /// paywall's reminder page's events and `trial_reminder_queued`: 2 or 3.
+    case daysBefore            = "days_before"
     /// The reference name of a redeemed App Store offer, on `offer_code_redeemed`.
     /// Absent rather than blank when StoreKit carried none.
     case offerId               = "offer_id"

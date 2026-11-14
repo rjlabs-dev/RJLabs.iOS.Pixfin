@@ -117,15 +117,20 @@ final class TankCompletionUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilHittable(carouselContinue), "The back arrow should return to the carousel")
         XCTAssertTrue(back.waitForNonExistence(timeout: 5), "Back on the first page, the arrow goes")
 
-        // The prices go back to the showcase, and Restore stands at the bar's trailing end.
+        // The prices go back through the reminder page to the showcase, and Restore stands at
+        // the bar's trailing end.
         carouselContinue.tap()
         XCTAssertTrue(waitUntilHittable(showcaseContinue))
         showcaseContinue.tap()
+        passPaywallReminder()
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                      "The showcase should lead to the prices")
+                      "The reminder page should lead to the prices")
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.restore].isHittable,
                       "Restore should be in the navigation bar")
         XCTAssertTrue(waitUntilHittable(back), "The prices should have a way back")
+        back.tap()
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.reminderContinue]),
+                      "The back arrow should return to the reminder page")
         back.tap()
         XCTAssertTrue(waitUntilHittable(showcaseContinue), "The back arrow should return to the showcase")
     }

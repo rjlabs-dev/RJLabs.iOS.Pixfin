@@ -170,6 +170,20 @@ class PixfinUITestCase: XCTestCase {
         button.tap()
     }
 
+    /// From the paywall's reminder page to the prices: picks the day `daysBefore` days before the
+    /// trial ends (2, the preselected one, by default; tapping it again changes nothing) and taps
+    /// "Try 14 days for free". The development build's notifications mock
+    /// answers allowed, so the page moves straight on. Buys nothing.
+    func passPaywallReminder(daysBefore: Int = 2, file: StaticString = #filePath, line: UInt = #line) {
+        let option = app.buttons[AccessibilityID.Paywall.reminderOption(daysBefore: daysBefore)]
+        // Hittable rather than merely present: while the pages move, the next one is in the
+        // tree before it is on screen.
+        XCTAssertTrue(waitUntilHittable(option), "The showcase should lead to the reminder page",
+                      file: file, line: line)
+        option.tap()
+        tapButton(AccessibilityID.Paywall.reminderContinue, file: file, line: line)
+    }
+
     /// Swipes up until `element` is hittable (for rows below the fold).
     func scrollIntoView(_ element: XCUIElement, maxSwipes: Int = 6) {
         var swipes = 0

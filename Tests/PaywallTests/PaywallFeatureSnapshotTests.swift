@@ -426,6 +426,13 @@ struct PaywallFeatureSnapshotTests {
         /// plans hanging under it with the badge on the yearly one. At the device's own size, which is the point: on the 12 mini
         /// the axis models, the whole page fits with no scrolling.
         case plans
+        /// The reminder page the showcase leads to while the trial can be started: "When should
+        /// we remind you before your trial ends?" over the jellyfish with its bell, the two days
+        /// a trial started on the suite's fixed day would be reminded on, "2 days before"
+        /// preselected in the accent, and "Try 14 days for free".
+        case reminder
+        /// The same page with the reader's pick changed to three days.
+        case reminderThreeDays
 
         var state: PaywallFeature.State {
             let species = BundledSpeciesRepository()
@@ -471,6 +478,15 @@ struct PaywallFeatureSnapshotTests {
             case .plans:
                 state = Self.tourState(jellyfish, name: "Pip")
                 state.step = .plans
+            case .reminder, .reminderThreeDays:
+                state = Self.tourState(jellyfish, name: "Pip")
+                state.step = .reminder
+                // Fourteen days on from the suite's fixed day, so the rows' dates do not move
+                // with the day the suite runs.
+                state.reminderTrialEnd = Calendar.current.date(
+                    byAdding: .day, value: PaywallFeature.freeTrialDays, to: PaywallFeatureSnapshotTests.parkNow
+                )
+                state.reminderLead = self == .reminderThreeDays ? .threeDays : .twoDays
             }
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             if self == .tourPlans {

@@ -4,6 +4,8 @@ import Foundation
 // `WaterShowcaseView`, the water behind an App Store screenshot, which the seeds decide.
 import GlanceShowcase
 import Models
+// `TrialReminder`'s launch-time withdrawal.
+import Paywall
 import Progression
 import SharedUI
 import Sharing
@@ -28,7 +30,7 @@ public enum AppLaunch {
         // is on screen — a walk reminder would just never appear.
         NotificationPresenter.install()
         rescheduleWalkReminders()
-        Task { await NotificationsServiceImpl.removeRetiredTrialNotifications() }
+        withdrawObsoleteTrialReminder()
         normalizeCurrentTankStepsSnapshot()
         recordChangelogVersionIfUnrecorded()
         #if DEBUG
@@ -118,6 +120,26 @@ public enum AppLaunch {
                 companion: companion,
                 now: Date(),
                 using: notificationsService
+            )
+        }
+    }
+
+    /// Takes the free trial's reminder down once it has nothing to warn about - the trial was
+    /// cancelled, refunded or is already over - so a reader who cancelled on day two is not
+    /// told on day eleven to cancel. See `TrialReminder.withdrawIfObsolete`, which asks StoreKit
+    /// only when a reminder is queued and leaves it in place on any answer short of a "no".
+    ///
+    /// On every launch, background ones included: a queued reminder does not need the app
+    /// opened to come due, so the chance to take it down should not either. It never touches
+    /// the walk reminders, whose re-schedule above cannot touch it either - the two are kept
+    /// under different identifier prefixes for exactly that.
+    private static func withdrawObsoleteTrialReminder() {
+        @Dependency(\.notificationsService) var notificationsService
+        @Dependency(\.subscriptionService) var subscriptionService
+        Task {
+            await TrialReminder.withdrawIfObsolete(
+                notificationsService: notificationsService,
+                subscriptionService: subscriptionService
             )
         }
     }

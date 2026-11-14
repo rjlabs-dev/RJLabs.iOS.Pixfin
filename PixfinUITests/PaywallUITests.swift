@@ -265,7 +265,8 @@ final class PaywallUITests: PixfinUITestCase {
     }
 
     /// Restore stands at the navigation bar's trailing end, where a returning subscriber finds
-    /// the way out at once, and the back arrow at its leading end returns to the showcase.
+    /// the way out at once, and the back arrow at its leading end returns to the reminder page,
+    /// and from there to the showcase.
     func testThePricesHaveRestoreAndABackArrow() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
@@ -277,6 +278,10 @@ final class PaywallUITests: PixfinUITestCase {
             XCTAssertTrue(waitUntilHittable(back), "The prices should have a way back")
             XCTAssertLessThan(back.frame.midX, app.windows.firstMatch.frame.midX,
                               "The back arrow stands at the bar's leading end")
+            back.tap()
+            XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.reminderContinue]),
+                          "Back should return to the reminder page")
+            XCTAssertTrue(waitUntilHittable(back), "The reminder page should have a way back")
             back.tap()
             XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.showcaseContinue]),
                           "Back should return to the showcase")
@@ -311,9 +316,56 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertFalse(subscribe.exists && subscribe.isHittable, "The showcase names no price")
 
         showcaseContinue.tap()
-        XCTAssertTrue(waitUntilHittable(subscribe), "The showcase should lead to the prices")
+        passPaywallReminder()
+        XCTAssertTrue(waitUntilHittable(subscribe), "The reminder page should lead to the prices")
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
                       "Continue buys nothing: the gate is still up")
+    }
+
+    /// The reminder page follows the showcase: two days to pick, "2 days before" preselected,
+    /// and the other one a tap away. With notifications allowed (the development build's mock)
+    /// its button moves on to the prices, buying nothing.
+    func testTheReminderPagePreselectsTwoDaysThenMovesOn() {
+        launch(onboardingSeen: true, freeTierSubscription: true)
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
+                      "The gate did not shut")
+        tapButton(AccessibilityID.Paywall.showcaseContinue)
+
+        let twoDays = app.buttons[AccessibilityID.Paywall.reminderOption(daysBefore: 2)]
+        let threeDays = app.buttons[AccessibilityID.Paywall.reminderOption(daysBefore: 3)]
+        XCTAssertTrue(waitUntilHittable(twoDays), "The showcase should lead to the reminder page")
+        XCTAssertTrue(threeDays.isHittable, "Both days should be on screen")
+        XCTAssertTrue(twoDays.isSelected, "2 days before is preselected")
+        XCTAssertFalse(threeDays.isSelected, "...and only that one")
+        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.back].isHittable, "The reminder page has a way back")
+
+        threeDays.tap()
+        XCTAssertTrue(threeDays.isSelected, "The day tapped is picked")
+        XCTAssertFalse(twoDays.isSelected, "...in place of the preselected one")
+        app.buttons[AccessibilityID.Paywall.reminderContinue].tap()
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                      "With notifications allowed, the reminder page moves on to the prices")
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists, "The button buys nothing: the gate is still up")
+    }
+
+    /// Notifications declined before: iOS will not ask again, so the button puts up a friendly
+    /// word that the reminder needs them, and its Not now moves on to the prices.
+    func testTheReminderPageExplainsNotificationsOff() {
+        launch(onboardingSeen: true, freeTierSubscription: true, denyPermissions: true)
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
+                      "The gate did not shut")
+        tapButton(AccessibilityID.Paywall.showcaseContinue)
+        let twoDays = app.buttons[AccessibilityID.Paywall.reminderOption(daysBefore: 2)]
+        XCTAssertTrue(waitUntilHittable(twoDays))
+        twoDays.tap()
+        app.buttons[AccessibilityID.Paywall.reminderContinue].tap()
+
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "Notifications off should be explained")
+        XCTAssertEqual(alert.buttons.count, 2, "Open Settings and Not now")
+        alert.buttons["Not now"].tap()
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                      "Not now should move on to the prices")
     }
 
     /// The showcase carries no small print: Terms, Privacy and Restore are under the prices'
@@ -544,8 +596,9 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilHittable(showcaseContinue), "The gate should open on the showcase",
                       file: file, line: line)
         showcaseContinue.tap()
+        passPaywallReminder(file: file, line: line)
         // Hittable rather than merely present: while the pages move, the prices page is in
-        // the tree beside the showcase, so the purchase button exists before it arrives.
+        // the tree beside the reminder page, so the purchase button exists before it arrives.
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
                       "Paywall did not reach the plans", file: file, line: line)
         return paywall

@@ -68,7 +68,9 @@ public final class NotificationPresenter: NSObject, UNUserNotificationCenterDele
 /// Which of Pixfin's notifications a tap came from, derived from the request
 /// identifier the scheduler stamped it with.
 ///
-/// Pixfin schedules walk reminders. Historical water-reminder taps retain their kind.
+/// Pixfin schedules two kinds: the walk reminders the user sets, and the one trial reminder a
+/// free trial's purchase queues for the day the paywall's reminder page offered. Historical
+/// water-reminder taps retain their kind.
 public enum PushNotificationKind: String, Sendable, Hashable, CaseIterable {
     case walkReminder = "walk_reminder"
     /// A water reminder, which walk reminders replaced. Nothing schedules one any
@@ -77,6 +79,12 @@ public enum PushNotificationKind: String, Sendable, Hashable, CaseIterable {
     /// and it should be counted as what it was rather than as a walk reminder or
     /// as `other`. Older rows carry this value and mean exactly this.
     case waterReminder = "water_reminder"
+    /// The reminder a free trial's purchase queues for two or three days before the charge, the
+    /// day the reader picked on the paywall's reminder page. A tap on it opens the tank, like a
+    /// walk reminder's: the subscription it mentions is managed in Apple's own settings, not on
+    /// any screen in the app. Rows from before 2026-10-25 carry it too, for the free week's
+    /// reminder that came two days before its end.
+    case trialReminder = "trial_reminder"
     /// Something scheduled outside the known prefixes. Should not occur today;
     /// exists so an unrecognised identifier is visible as its own bucket rather
     /// than silently counted as a reminder.
@@ -89,6 +97,8 @@ public enum PushNotificationKind: String, Sendable, Hashable, CaseIterable {
             identifier.hasPrefix($0)
         }) {
             self = .waterReminder
+        } else if identifier.hasPrefix(NotificationsServiceImpl.trialReminderIdentifierPrefix) {
+            self = .trialReminder
         } else {
             self = .other
         }

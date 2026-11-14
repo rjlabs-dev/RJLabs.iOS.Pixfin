@@ -11,7 +11,8 @@ import SwiftUI
 /// purchase button on the page's floor, clear of the home indicator, with what the tap costs
 /// under it and Terms, Privacy and Restore under that (`PaywallSmallPrint`). The photograph's
 /// right side carries a walking-motivation caption, and the back arrow in the navigation bar
-/// returns to the showcase (`State.previousGuidedStep`).
+/// returns to the page before: the reminder, or the showcase where it is not drawn
+/// (`State.previousGuidedStep`).
 ///
 /// **It fits on the screen without scrolling, down to an iPhone SE**, because the photograph is
 /// the part that gives way (`PaywallPlansLayout`): the headline and the plans hang under it, the

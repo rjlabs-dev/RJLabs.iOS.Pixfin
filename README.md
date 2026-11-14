@@ -121,7 +121,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   plus complications (SharedUI `TankAccessory`), synced over WatchConnectivity,
   re-projected onto each timeline entry's date. Haptics from snapshot transitions.
 - **§3.5 iCloud sync:** CloudKit, automatic, included.
-- **§3.6 Push:** only the user's own walk reminders. The tank-completion push was
+- **§3.6 Push:** only the user's own walk reminders, and the one trial reminder the
+  paywall's reminder page asks for (§3.16). The tank-completion push was
   removed (could not be delivered reliably); don't re-add it without a different
   mechanism (a pre-scheduled local notification).
 - **§3.7.3 Today's walk:** under the steps bar. Goal = 7-day average (recorded days) +
@@ -201,7 +202,11 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   {name}": a ~30 s narrated reel opening on the grown companion; each scene cuts in under
   rising bubbles, its sentence a word at a time across the top with one accent hero word,
   over its picture already playing; story segments, tap to skip; the walk page was folded
-  in, `walk` step retired) → P2 prices (park photo, two plan cards,
+  in, `walk` step retired) → P1b reminder ("When should we remind you before your trial
+  ends?": 2 or 3 days before, 2 preselected; "Try 14 days for free" asks for
+  notifications if never asked, explains Settings if declined, moves on either way; a yearly
+  trial purchase queues the reminder under `pixfin.trial-reminder.`, withdrawn at launch once
+  StoreKit says it won't renew; only while the trial can be started) → P2 prices (park photo, two plan cards,
   Yearly preselected) → P2b gift → P3 special offer → P4 hand-off (purchase starts the
   chosen companion's tank). One paywall, no per-entry variants.
 - **Nothing past the gate locks anything.** Colour morphs are free.

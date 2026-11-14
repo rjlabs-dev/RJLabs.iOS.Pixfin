@@ -774,6 +774,10 @@ public struct AppFeature {
             // prompt the app sends, and the Home tab is where the day's walk is drawn.
             // Surfacing it mirrors the widget tap-through; `.analytics` records
             // `push_opened`.
+            //
+            // The trial reminder goes there too. The subscription it mentions is managed in
+            // Apple's own settings, which its copy names, and no screen in the app manages
+            // it; the tank is where the other half of its choice - keep walking - is made.
             case .notificationOpened:
                 let switched = state.selectedTab != .tank
                 state.selectedTab = .tank
@@ -1058,8 +1062,8 @@ public struct AppFeature {
             //
             // The creature context earns its place because a reminder can land at
             // any point in a tank, so "do reminders get opened when the creature
-            // is close to advancing" is a real question. `push_kind` distinguishes
-            // walk reminders from historical water reminders and unknown notifications.
+            // is close to advancing" is a real question. `push_kind` tells the walk
+            // reminders from the trial reminder, the one other kind the app queues.
             case let .notificationOpened(kind):
                 var properties = state.tank.tank.creatureContext
                 properties[.pushKind] = .string(kind.rawValue)

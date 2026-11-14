@@ -1963,9 +1963,10 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The gate's first page has nothing behind it", file: file, line: line)
     }
 
-    /// From the showcase to the prices. Its button buys nothing.
+    /// From the showcase to the prices, through the reminder page. Neither button buys anything.
     private func passShowcase(file: StaticString = #filePath, line: UInt = #line) {
         tapButton(AccessibilityID.Paywall.showcaseContinue, file: file, line: line)
+        passPaywallReminder(file: file, line: line)
         // Hittable rather than merely present: while the pages move, the next one is in the
         // tree before it is on screen.
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),

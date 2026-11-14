@@ -370,6 +370,17 @@ public enum AccessibilityID {
         public static let showcaseStage = "paywall.showcase.stage"
         /// "Try for $0.00" on the showcase page. It moves on to the prices and buys nothing.
         public static let showcaseContinue = "paywall.showcase.continue"
+        /// The reminder page, "When should we remind you before your trial ends?", between the
+        /// showcase and the prices while the free trial can be started.
+        public static let reminder = "paywall.reminder"
+        /// One of the reminder page's two days, by how many days before the trial ends it is:
+        /// `paywall.reminder.option.2` and `paywall.reminder.option.3`.
+        public static func reminderOption(daysBefore: Int) -> String {
+            "paywall.reminder.option.\(daysBefore)"
+        }
+        /// "Try 14 days for free" on the reminder page: asks for notifications where it can,
+        /// then moves on to the prices. It buys nothing.
+        public static let reminderContinue = "paywall.reminder.continue"
         /// The prices page - the park photograph, the headline, the two plan cards and the
         /// purchase button. On the page's own container, so its buttons keep
         /// their ids.

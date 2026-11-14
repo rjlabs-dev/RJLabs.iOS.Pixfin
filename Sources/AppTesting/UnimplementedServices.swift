@@ -115,6 +115,16 @@ public struct UnimplementedNotificationsService: NotificationsService {
     public func cancelAllReminders() async {
         Issue.record("NotificationsService.cancelAllReminders should not be called in this test")
     }
+    public func scheduleTrialReminder(at date: Date, title: String, body: String) async throws {
+        Issue.record("NotificationsService.scheduleTrialReminder should not be called in this test")
+    }
+    public func hasPendingTrialReminder() async -> Bool {
+        Issue.record("NotificationsService.hasPendingTrialReminder should not be called in this test")
+        return false
+    }
+    public func cancelTrialReminder() async {
+        Issue.record("NotificationsService.cancelTrialReminder should not be called in this test")
+    }
 }
 
 public struct UnimplementedReviewPromptService: ReviewPromptService {
@@ -158,6 +168,10 @@ public struct UnimplementedSubscriptionService: SubscriptionService {
     public func products() async throws -> [SubscriptionProductInfo] {
         Issue.record("SubscriptionService.products should not be called in this test")
         return []
+    }
+    public func freeTrialRenewal() async -> FreeTrialRenewal {
+        Issue.record("SubscriptionService.freeTrialRenewal should not be called in this test")
+        return .unknown
     }
     public func refreshSubscriptionEnding() async {
         Issue.record("SubscriptionService.refreshSubscriptionEnding should not be called in this test")

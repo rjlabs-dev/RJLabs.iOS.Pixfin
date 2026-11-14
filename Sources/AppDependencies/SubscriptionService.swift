@@ -22,6 +22,12 @@ public protocol SubscriptionService: Sendable {
     /// slice rather than returning a value the caller must act on.
     func reconcileAtLaunch() async
 
+    /// Where the account stands with a free trial - the yearly plan's 14 days, or the
+    /// special offer's three: in one and set to renew into the paid year, or not.
+    /// Read at launch, for the trial reminder, which is taken down once there is
+    /// nothing left for it to warn about.
+    func freeTrialRenewal() async -> FreeTrialRenewal
+
     /// Re-reads whether the running subscription will lapse rather than renew, and publishes the
     /// answer to `@Shared(.subscriptionEnding)`, which the tank's resubscribe banner draws.
     ///
@@ -33,6 +39,20 @@ public protocol SubscriptionService: Sendable {
     func refreshSubscriptionEnding() async
 }
 
+/// Whether a free trial will turn into a charge - the one thing the trial reminder
+/// exists to warn about.
+public enum FreeTrialRenewal: Sendable, Equatable {
+    /// In a free trial, and set to renew into the paid year when it ends.
+    case willRenew
+    /// Not in a free trial, or in one that will not renew: cancelled, refunded,
+    /// already over. Nothing is coming that a reminder could warn about.
+    case wontRenew
+    /// StoreKit could not say - offline, or a record that did not verify. Never
+    /// read as a "no": taking a promised reminder down on no answer would break the
+    /// promise for the reader who still needs it.
+    case unknown
+}
+
 extension SubscriptionService {
     /// Default: a single refresh. Mocks — and any service whose entitlement
     /// source is synchronous and deterministic — have no sync lag to wait out;
@@ -40,6 +60,13 @@ extension SubscriptionService {
     public func reconcileAtLaunch() async {
         _ = try? await refreshEntitlements()
         markEntitlementResolved()
+    }
+
+    /// Default: no answer, which leaves a queued trial reminder where it is. The
+    /// mocks have no StoreKit record to read; `SubscriptionServiceImpl` reads the
+    /// real one.
+    public func freeTrialRenewal() async -> FreeTrialRenewal {
+        .unknown
     }
 
     /// Default: nothing. The mocks have no renewal record to read, so the slice stays at its
@@ -362,6 +389,26 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         return infos
     }
 
+    /// Reads the subscription group's status rather than `Transaction.currentEntitlements`,
+    /// because the question is about what happens *next*, and only the renewal info says
+    /// that: a free trial cancelled in Settings is still a current entitlement until it
+    /// ends, with `willAutoRenew` false. It is also the record that still has something
+    /// to say about a refund, which `currentEntitlements` simply drops - and an empty
+    /// read there is exactly what this service's own cache exists to distrust.
+    ///
+    /// Renewing means a status that is still subscribed, whose latest transaction is the
+    /// free trial and whose renewal info says it renews. A crossgrade to monthly counts:
+    /// the free trial still ends in a charge, only a different one.
+    public func freeTrialRenewal() async -> FreeTrialRenewal {
+        // Any plan's product reads the one group, and the group holds both free trials:
+        // the yearly plan's 14 days and the special offer's three.
+        guard
+            let product = try? await Product.products(for: [SubscriptionPlan.yearly.productID]).first,
+            let statuses = try? await product.subscription?.status
+        else { return .unknown }
+        return Self.freeTrialRenewal(of: statuses.map { TrialRenewalRecord($0) })
+    }
+
     public func refreshSubscriptionEnding() async {
         await Self.publishSubscriptionEnding()
     }
@@ -400,7 +447,8 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     }
 
     /// The rule `publishSubscriptionEnding()` applies to the group's status records, on their
-    /// fields: `Status` has no public initializer, so this is what the tests drive.
+    /// fields - the same records `freeTrialRenewal(of:)` reads, and for the same reason: `Status`
+    /// has no public initializer, so this is what the tests drive.
     ///
     /// Ending means a record that is still subscribed, whose renewal info says it will not renew,
     /// and whose period has not run out. **Any record that renews means nothing is ending**: a
@@ -433,8 +481,35 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         return latest.map(SubscriptionEndingAnswer.ending) ?? .notEnding
     }
 
-    /// One record of the subscription group's status, cut down to the subscription-ending
-    /// fields. A half that did not verify is `nil`, so it is no answer rather than a "no".
+    /// The rule `freeTrialRenewal()` applies to the group's status records, on their fields:
+    /// `Product.SubscriptionInfo.Status` has no public initializer, so this is what the tests
+    /// drive. Its "no" is the one thing that takes a queued trial reminder down, and nothing
+    /// queues that reminder again.
+    static func freeTrialRenewal(of records: [TrialRenewalRecord]) -> FreeTrialRenewal {
+        // "No" only when every record that could be the free trial has said so. One that
+        // is still subscribed but does not verify could be it, and is no answer.
+        var answer = FreeTrialRenewal.wontRenew
+        for record in records where record.state == .subscribed {
+            guard let transaction = record.transaction else {
+                answer = .unknown
+                continue
+            }
+            guard
+                !transaction.isRevoked,
+                transaction.offerPaymentMode == .freeTrial
+            else { continue }
+            guard let willAutoRenew = record.willAutoRenew else {
+                answer = .unknown
+                continue
+            }
+            if willAutoRenew { return .willRenew }
+        }
+        return answer
+    }
+
+    /// One record of the subscription group's status, cut down to the fields the free-trial
+    /// and subscription-ending questions read. A half that did not verify is `nil`: it could be
+    /// the free trial, so it is no answer rather than a "no".
     struct TrialRenewalRecord: Sendable {
 
         /// The record's latest transaction: how its period was paid for, whether it was taken
@@ -597,7 +672,8 @@ public final class SubscriptionServiceImpl: SubscriptionService {
 
     /// The rule `entitlementStatus(for:)` applies, on the transaction's fields: `Transaction`
     /// has no public initializer, so this is what the tests drive. It is the one place that
-    /// decides whether a purchase started a free trial or a paid subscription period.
+    /// decides whether a purchase started a free trial, and the trial reminder is queued on
+    /// nothing else: a purchase read here as paid gets no reminder at all.
     static func entitlementStatus(
         productID: String,
         expirationDate: Date?,
