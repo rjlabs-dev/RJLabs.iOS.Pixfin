@@ -24,16 +24,25 @@ import WidgetGuideUI
 /// chosen gets "Your days with your companion", the stand-in creature, and the sentences name
 /// the stand-in by the name its tank shows.
 ///
-/// **It plays like an explainer video, words first and then the picture** (`PaywallShowcaseScene`).
-/// Each scene opens with the stage empty and one short sentence typing itself in, letter by
-/// letter, large in its middle: what the next moment means for the reader
-/// (`PaywallShowcaseCaption`), naming their companion and picking out their own number or time in
-/// the accent. It holds long enough to read; then the words fade and the phone fades in, playing
-/// exactly what the sentence said. Never both at once: a reader looks at one thing at a time.
-/// Segments over the stage fill as each scene plays, so the reader can see how long it is and
-/// where it ends, and a tap on the right or the left half of the stage skips a scene forward or
-/// back, so the reader sets the pace. It replaced, the same day, a subtitle under the playing
-/// phone, which most readers never looked down to, and before that a card of three lines.
+/// **It plays like a narrated reel: the words and the picture at once** (`PaywallShowcaseScene`).
+/// Each scene cuts in under a curtain of rising bubbles (`PaywallShowcaseBubbleWipe`) with its
+/// one short sentence large across the top of the stage and its picture already playing under
+/// it. The sentence comes in a word at a time, at a speaking pace (`PaywallShowcaseWordRenderer`):
+/// what the moment means for the reader (`PaywallShowcaseCaption`), its hero word - their own
+/// number, time or companion, in the accent - arriving larger and settling into place with one
+/// tap. Nothing waits for the reading: the scene holds only as long as its picture plays, or a
+/// beat past its last word where the words run longer. Every other scene the water behind it
+/// glows in the accent, so each cut reads as one. Segments over the stage fill as each scene
+/// plays, so the reader can see how long it is and where it ends, and a tap on the right or the
+/// left half of the stage skips a scene forward or back, so the reader sets the pace.
+///
+/// **It opens on the payoff**: the companion grown, on its completed tank, before Day 1 shows how
+/// it gets there - the reel's own order, the result before the how.
+///
+/// It replaced (2026-11-14) words typed a letter at a time on an empty stage, held to be read
+/// before the picture played, which left the stage without a picture for close to half the
+/// video; before that, a subtitle under the playing phone, which most readers never looked down
+/// to, and a card of three lines.
 ///
 /// **One loop, a day in the life of the reader's first tank** (`PaywallShowcaseBeat`): a phone
 /// rises in on the companion's tank on its first day; a walk closes today's ring and the creature
@@ -61,8 +70,8 @@ import WidgetGuideUI
 /// stands in for the stage and the loop does not start, so the goal the tank and the sentences
 /// say is never one the week is a moment from replacing.
 ///
-/// **Under Reduce Motion nothing slides or zooms**: the beats cross-fade in place, held longer,
-/// and each sentence fades in whole rather than typing. VoiceOver reads the loop as one sentence
+/// **Under Reduce Motion nothing slides or zooms**: the scenes and the beats cross-fade in place,
+/// held longer, with no bubbles, and each sentence is there whole. VoiceOver reads the loop as one sentence
 /// and every scene's sentence in turn, and the tap areas are hidden from it. The loop runs only while the scene is active. **It names
 /// no price** but the free week's zero.
 struct PaywallShowcasePage: View {
@@ -74,7 +83,7 @@ struct PaywallShowcasePage: View {
     let homeIndicatorOverlap: CGFloat
     /// The beat the loop starts on, and the one it holds on when it does not run: the snapshot
     /// suites pass each beat in turn.
-    var initialBeat: PaywallShowcaseBeat = .arrive
+    var initialBeat: PaywallShowcaseBeat = .teaserGrown
     /// Whether the loop moves on by itself. Off in the snapshot suites.
     var animates: Bool = true
     /// The device drawn, pinned by the snapshot suites; `nil` draws the reader's own.
@@ -93,12 +102,27 @@ struct PaywallShowcasePage: View {
     @State private var beat: PaywallShowcaseBeat?
     /// The scene playing, which the progress segments and the skips count from.
     @State private var sceneNumber = 0
-    /// Whether the scene in front is showing its sentence or its picture.
-    @State private var phase: PaywallShowcaseScene.Phase = .words
-    /// How many of the sentence's characters have typed in (`Typewriter`); `.max` for all.
-    @State private var typed = 0
-    /// Counts the letters that have tapped: each one plays the next tap.
-    @State private var keystrokes = 0
+    /// The scene whose sentence the stage shows: the one in front once the cut into it has
+    /// covered the stage.
+    @State private var captionNumber = 0
+    /// How many of the sentence's words have come in (`PaywallShowcaseWordRenderer`), animated
+    /// from nothing to the sentence's end as the scene plays.
+    @State private var revealed = PaywallShowcaseWordRenderer.whole
+    /// Counts the hero words that have landed: each one plays the next tap.
+    @State private var heroTaps = 0
+    /// Whether the stage's sentence and picture are drawn: off for the moment of a cut, and
+    /// until the first scene has cut in.
+    @State private var stageVisible = false
+    /// Counts the goals met in the close-up on the ring: each one plays the success.
+    @State private var goalsMet = 0
+    /// Counts the cuts: each one starts the bubbles' curtain.
+    @State private var wipes = 0
+    /// Counts the scenes swapped in, Reduce Motion's cross-fades included: each one draws the
+    /// stage afresh.
+    @State private var cuts = 0
+    /// The tank's counters climbing to the beat in front from where the beat before left them,
+    /// while they do (`PaywallShowcaseCount`).
+    @State private var counting: PaywallShowcaseCount?
     /// The posture an iPhone Duo's hinge reports, which the drawn device follows as it folds.
     @State private var duoPosture: DuoPosture?
     /// Whether the reminder the tour offered is really set, which the reminder sentence says.
@@ -184,10 +208,22 @@ struct PaywallShowcasePage: View {
         scenes.isEmpty ? 0 : min(sceneNumber, scenes.count - 1)
     }
 
-    /// What the stage shows: the scene's sentence or its picture, and in the snapshot suites,
-    /// which do not play, the first scene's sentence typed in whole.
-    private var shownPhase: PaywallShowcaseScene.Phase { animates ? phase : .words }
-    private var shownTyped: Int { animates ? typed : .max }
+    /// How far the sentence has come in: in the snapshot suites, which do not play, whole.
+    private var shownRevealed: Double { animates ? revealed : PaywallShowcaseWordRenderer.whole }
+
+    /// The scene whose sentence is drawn: in the snapshot suites, the one holding the beat they
+    /// pinned.
+    private var captionIndex: Int {
+        let scenes = scenes
+        guard !animates, let pinned = scenes.firstIndex(where: { $0.beats.contains(initialBeat) }) else {
+            return scenes.isEmpty ? 0 : min(captionNumber, scenes.count - 1)
+        }
+        return pinned
+    }
+
+    /// Whether the sentences come in a word at a time: not under Reduce Motion, which asks for
+    /// things to be there rather than to arrive, nor under VoiceOver, which reads them whole.
+    private var revealsWords: Bool { !reduceMotion && !voiceOverEnabled }
 
     var body: some View {
         // On an iPad the whole page is drawn larger, its type and the button included, as far
@@ -240,16 +276,31 @@ struct PaywallShowcasePage: View {
 
     // MARK: The stage
 
-    /// The stage: the scene's sentence or its picture, a spinner until the week is in, the
-    /// halves a tap skips by, and what the beats buzz and sound. Split out of `content` and
-    /// its pieces into functions of their own, which the type checker could not get through
-    /// as one expression.
+    /// The stage: the scene's sentence over its picture, a spinner until the week is in, the
+    /// bubbles of a cut, the halves a tap skips by, and what the beats buzz and sound. Split out
+    /// of `content` and its pieces into functions of their own, which the type checker could not
+    /// get through as one expression.
     private func stage(scale: CGFloat) -> some View {
         GeometryReader { proxy in
             stageContent(scale: scale, size: proxy.size)
         }
+        .background { sceneGlow }
         .clipped()
+        .overlay {
+            if !reduceMotion {
+                PaywallShowcaseBubbleWipe(trigger: wipes)
+            }
+        }
         .overlay { skipAreas }
+        .sensoryFeedback(.impact(weight: .heavy), trigger: heroTaps)
+        .sensoryFeedback(.success, trigger: goalsMet)
+        .task(id: counting) {
+            // The counters stop climbing once they have landed, so the stage stops redrawing.
+            guard let counting else { return }
+            let left = counting.startedAt.addingTimeInterval(PaywallShowcaseCount.duration).timeIntervalSinceNow
+            try? await Task.sleep(for: .seconds(max(0, left)))
+            if !Task.isCancelled, self.counting == counting { self.counting = nil }
+        }
         .modifier(BeatCues(
             moment: moment,
             reduceMotion: reduceMotion,
@@ -263,17 +314,45 @@ struct PaywallShowcasePage: View {
     @ViewBuilder
     private func stageContent(scale: CGFloat, size: CGSize) -> some View {
         if store.planIsReady {
-            ZStack {
-                stagePicture(size: size)
-                    .opacity(shownPhase == .picture ? 1 : 0)
-                sentence(scale: scale)
-                    .opacity(shownPhase == .words ? 1 : 0)
+            VStack(spacing: 6 * scale) {
+                if showsCaption {
+                    sentence(scale: scale)
+                }
+                GeometryReader { picture in
+                    stagePicture(size: picture.size)
+                }
+                // A zoomed phone runs past the picture's room; cut to it, so it never covers
+                // the sentence above.
+                .clipped()
             }
+            .opacity(stageVisible || !animates ? 1 : 0)
             .frame(width: size.width, height: size.height)
         } else {
             ProgressView()
                 .frame(width: size.width, height: size.height)
         }
+    }
+
+    /// Whether the scene in front has words: every scene but the end, whose picture says it, and
+    /// takes the whole stage.
+    private var showsCaption: Bool {
+        let scenes = scenes
+        return scenes.indices.contains(captionIndex) && scenes[captionIndex].caption.showsWords
+    }
+
+    /// The water glowing in the accent behind every other scene, so each cut reads as one, as
+    /// the reel's light and dark scenes take turns. Faint, so the words over it keep their
+    /// contrast.
+    private var sceneGlow: some View {
+        RadialGradient(
+            colors: [Color.accentColor.opacity(0.3), Color.accentColor.opacity(0)],
+            center: .center,
+            startRadius: 0,
+            endRadius: 340
+        )
+        .opacity(animates && store.planIsReady && captionIndex % 2 == 1 ? 1 : 0)
+        .animation(.easeInOut(duration: 0.35), value: captionIndex)
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder
@@ -284,7 +363,7 @@ struct PaywallShowcasePage: View {
                 species: store.drawnCompanion,
                 now: now,
                 reduceMotion: reduceMotion,
-                revealed: !animates || shownPhase == .picture,
+                revealed: true,
                 // The stage-up's sound on every stage the rider grows into, as every growth
                 // here plays.
                 onStageUp: { if animates { store.send(.showcaseSoundCued(.stageUp)) } }
@@ -311,20 +390,25 @@ struct PaywallShowcasePage: View {
             device: device,
             size: size,
             cue: cue,
-            notificationShown: notificationShown
+            notificationShown: notificationShown,
+            counting: animates ? counting : nil
         )
-        // A fold or an unfold redraws the device rather than morphing one into the other.
-        .id(device)
+        // A fold or an unfold redraws the device rather than morphing one into the other, and
+        // every cut draws the scene afresh, out of sight under it: the creature opens each
+        // scene at that scene's stage, rather than playing the stages between the last scene's
+        // and this one's as stage-ups in sight. Only a beat inside a scene grows it.
+        .id(StageIdentity(device: device, cut: cuts))
     }
 
     /// The reaction the creature plays: the one started in the scene in front, if any.
     private var cue: CreatureShowcaseView.Cue? { reactionCue }
 
     /// The beat as it is now, whether its picture is in sight, and whether its reaction has
-    /// started: what the haptics and the sounds follow, so one on a scene's first beat waits for
-    /// the picture to fade in, and a reaction's for the reaction.
+    /// started: what the haptics and the sounds follow, so one on a scene's first beat plays as
+    /// the cut lands on it, and a reaction's with the reaction. Nothing is in sight in the
+    /// snapshot suites, which do not play.
     private var moment: PaywallShowcaseMoment {
-        let inSight = animates && shownPhase == .picture
+        let inSight = animates
         return PaywallShowcaseMoment(beat: currentBeat, inSight: inSight, reacting: inSight && reactionCue != nil)
     }
 
@@ -370,6 +454,12 @@ struct PaywallShowcasePage: View {
         }
     }
 
+    /// The stage's identity: the device drawn, and the cut it was drawn afresh on.
+    private struct StageIdentity: Hashable {
+        let device: MockupDevice
+        let cut: Int
+    }
+
     /// What lets the loop restart when the scene comes back, once the week is read, or from the
     /// scene the reader skipped to, without restarting it on every other change.
     private struct TaskKey: Hashable {
@@ -381,8 +471,8 @@ struct PaywallShowcasePage: View {
 
     // MARK: The loop
 
-    /// Plays the scenes in turn, from the one in front, each its sentence, then its picture
-    /// (`play(_:)`), and stops on the last: the reader's outcome, held over the button, as a video
+    /// Plays the scenes in turn, from the one in front, each cutting in with its sentence over
+    /// its picture (`play(_:)`), and stops on the last: the reader's outcome, held over the button, as a video
     /// ends rather than starting again. A tap on the stage's left half plays a scene again, and
     /// on its right half from the last starts the video over.
     private func runLoop() async {
@@ -397,12 +487,14 @@ struct PaywallShowcasePage: View {
         }
     }
 
-    /// One scene: the phone fades out and the sentence types in, letter by letter, and holds
-    /// long enough to read; then the sentence fades and the phone fades in and plays the scene's
-    /// beats, each held for its own time. Longer under Reduce Motion, where the sentence fades in
-    /// whole and nothing moves to watch.
+    /// One scene: the cut - the bubbles rising through the stage as the scene before fades under
+    /// them, and this one fading in as they clear - then its sentence coming in a word at a time
+    /// over its picture, which plays its beats at once, each held for its own time, and holds a
+    /// beat past the last word where the words run longer. Longer under Reduce Motion, where the
+    /// sentence is there whole, the cut is a cross-fade and nothing moves to watch.
     private func play(_ scene: PaywallShowcaseScene) async {
         let slow = reduceMotion ? PaywallShowcaseScene.reduceMotionHold : 1
+        let index = sceneIndex
         sceneStartedAt = .now
         // The scene's arrival, for the showcase's drop-off curve.
         store.send(.showcaseSceneAppeared(PaywallShowcaseSceneArrival(
@@ -418,46 +510,61 @@ struct PaywallShowcasePage: View {
         notificationShown = false
         var still = Transaction()
         still.disablesAnimations = true
-        // Under Reduce Motion or VoiceOver the sentence is simply there, and fades in with the
-        // stage; otherwise it starts untyped, whatever the last one reached.
-        let types = !reduceMotion && !voiceOverEnabled
-        withTransaction(still) { typed = types ? 0 : .max }
-        withAnimation(.easeInOut(duration: PaywallShowcaseScene.handOver)) { phase = .words }
-        guard await pause(PaywallShowcaseScene.handOver) else { return }
-
-        // Out of sight now, so the phone can stand where the scene starts without being seen to
-        // move: below the stage for the first scene, from where it rises in.
         guard let first = scene.beats.first else { return }
-        withTransaction(still) { beat = first == .arrive ? .offstage : first }
 
-        if types, scene.caption.showsWords {
-            let characters = Array(sentence(for: scene.caption).characters)
-            let typedIn = await Typewriter.play(
-                Typewriter.beats([Typewriter.Line(characters)]),
-                land: { typed = $0.typed },
-                tap: { keystrokes += 1 }
-            )
-            guard typedIn else { return }
-            typed = .max
-        }
-        if scene.caption.showsWords {
-            guard await pause(PaywallShowcaseScene.reading * slow) else { return }
-        }
+        // The cut: the bubbles rise and the scene before fades under them.
+        if !reduceMotion { wipes += 1 }
+        withAnimation(.easeIn(duration: PaywallShowcaseScene.cut * 0.8)) { stageVisible = false }
+        guard await pause(PaywallShowcaseScene.cut) else { return }
 
-        withAnimation(.easeInOut(duration: PaywallShowcaseScene.handOver)) { phase = .picture }
-        if first == .arrive, !reduceMotion {
-            withAnimation(.smooth(duration: 0.8)) { beat = .arrive }
-        } else if first == .arrive {
-            withTransaction(still) { beat = .arrive }
+        // Covered now, so the scene can stand where it starts without being seen to move: the
+        // phone below the stage for the opening, from where it rises in, and the sentence
+        // nowhere yet.
+        let words = PaywallShowcaseWords(sentence(for: scene.caption))
+        let rises = first.risesIn && !reduceMotion
+        let from = beat
+        withTransaction(still) {
+            cuts += 1
+            captionNumber = index
+            revealed = revealsWords ? 0 : PaywallShowcaseWordRenderer.whole
+            beat = rises ? .offstage : first
+            startCount(from: from, to: first)
         }
+        withAnimation(.easeOut(duration: PaywallShowcaseScene.cut)) { stageVisible = true }
+        if revealsWords, scene.caption.showsWords {
+            withAnimation(.linear(duration: words.end * PaywallShowcaseScene.wordInterval)) {
+                revealed = words.end
+            }
+        }
+        if rises {
+            // A frame below the stage first: the stage is drawn afresh on the cut, and handed its
+            // place in the same pass it would be put there, with nothing to rise from.
+            guard await pause(1.0 / 30) else { return }
+            withAnimation(.smooth(duration: 0.8)) { beat = first }
+        }
+        // The hero word taps as it lands, while the picture plays on; stopped with the scene.
+        let revealing = revealsWords && scene.caption.showsWords
+        let heroTap = Task { await tapHero(of: words, revealing: revealing) }
+        defer { heroTap.cancel() }
+        let clock = ContinuousClock()
+        let started = clock.now
+
         for (offset, next) in scene.beats.enumerated() {
             if offset > 0 {
+                let from = beat
                 withAnimation(reduceMotion ? .easeInOut(duration: 0.5) : .smooth(duration: next.moveDuration)) {
                     beat = next
                 }
+                startCount(from: from, to: next)
             }
             let hold = next.hold * slow
-            if next == .reminder {
+            if next.meetsGoal {
+                // The count lands on the goal, the ring closes, and the success plays with it.
+                let landing = reduceMotion ? 0 : next.countDelay + PaywallShowcaseCount.duration
+                guard await pause(min(hold, landing)) else { return }
+                goalsMet += 1
+                guard await pause(max(0, hold - landing)) else { return }
+            } else if next == .reminder {
                 // The camera settles on the top of the phone, then the reminder arrives as a
                 // notification does: dropping in under the status bar with the system's tone.
                 guard await pause(PaywallShowcaseBeat.notificationDelay) else { return }
@@ -473,10 +580,10 @@ struct PaywallShowcasePage: View {
                 reactionsStarted += 1
                 reactionCue = CreatureShowcaseView.Cue(id: reactionsStarted, reaction: reaction)
                 guard await pause(max(0, hold - next.reactionDelay)) else { return }
-            } else if scene.beats.indices.contains(offset + 1), scene.beats[offset + 1].growsInSight {
+            } else if scene.beats.indices.contains(offset + 1), scene.beats[offset + 1].soundsStageUp {
                 // The stage-up's sound swells in, peaking a few tenths of a second after it
-                // starts, so it is sent ahead of the growth it belongs to: its peak lands with
-                // the rings rather than trailing them.
+                // starts, so it is sent ahead of the growth or the bloom it belongs to: its peak
+                // lands with the rings rather than trailing them.
                 let lead = min(hold, PaywallShowcaseBeat.stageUpSoundLead)
                 guard await pause(hold - lead) else { return }
                 store.send(.showcaseSoundCued(.stageUp))
@@ -485,6 +592,39 @@ struct PaywallShowcasePage: View {
                 guard await pause(hold) else { return }
             }
         }
+
+        // Words that run longer than the picture hold a beat past their last word, so they are
+        // read before the next cut.
+        let reading = PaywallShowcaseScene.readingTime(
+            words: scene.caption.showsWords ? words.count : 0,
+            reveals: revealsWords,
+            reduceMotion: reduceMotion
+        )
+        let played = started.duration(to: clock.now)
+        let seconds = Double(played.components.seconds) + Double(played.components.attoseconds) / 1e18
+        if reading > seconds {
+            guard await pause(reading - seconds) else { return }
+        }
+    }
+
+    /// Taps as the sentence's first hero word lands, if it has one and it comes in a word at a
+    /// time: a sentence that is simply there has no moment to tap on.
+    private func tapHero(of words: PaywallShowcaseWords, revealing: Bool) async {
+        guard revealing, let hero = words.firstHero else { return }
+        guard await pause((Double(hero) + 0.35) * PaywallShowcaseScene.wordInterval) else { return }
+        heroTaps += 1
+    }
+
+    /// Starts the tank's counters climbing from where `from` left them to `to`, where the two
+    /// differ by a walk or by days (`PaywallShowcaseCount.start`); otherwise leaves them still.
+    private func startCount(from: PaywallShowcaseBeat?, to: PaywallShowcaseBeat) {
+        guard !reduceMotion, let from, let species = store.drawnCompanion,
+              let start = PaywallShowcaseCount.start(from: from, to: to, goal: dailyGoal, species: species)
+        else {
+            counting = nil
+            return
+        }
+        counting = PaywallShowcaseCount(from: start, startedAt: .now.addingTimeInterval(to.countDelay))
     }
 
     /// Sleeps `seconds`, and says whether the loop should go on.
@@ -554,7 +694,11 @@ struct PaywallShowcasePage: View {
         let scenes = scenes
         let index = sceneIndex
         let duration = scenes.indices.contains(index)
-            ? scenes[index].duration(reduceMotion: reduceMotion, typing: typingTime(of: scenes[index]))
+            ? scenes[index].duration(
+                reduceMotion: reduceMotion,
+                words: PaywallShowcaseWords(sentence(for: scenes[index].caption)).count,
+                reveals: revealsWords
+            )
             : 1
         return TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animates || scenePhase != .active)) { timeline in
             let played = animates
@@ -582,39 +726,38 @@ struct PaywallShowcasePage: View {
 
     // MARK: The sentence
 
-    /// The scene's one sentence, large in the middle of the empty stage, typing itself in on the
-    /// app's typewriter (`Typewriter`, `TypedTextRenderer`), the onboarding companion page's: the
-    /// whole sentence is laid out from the start and only its letters are drawn as they arrive,
-    /// so the words never re-wrap, each with a tap.
+    /// The scene's one sentence, large across the top of the stage over its playing picture,
+    /// coming in a word at a time (`PaywallShowcaseWordRenderer`): the whole sentence is laid out
+    /// from the start and only its words are drawn as they arrive, so nothing re-wraps. It keeps
+    /// three lines' room whatever it says, so the picture under it stands still from one scene to
+    /// the next, and wraps rather than shrinks. Decorative to VoiceOver, which
+    /// reads every scene's sentence from the stage instead.
     private func sentence(scale: CGFloat) -> some View {
         let scenes = scenes
-        let caption = scenes.indices.contains(sceneIndex) ? scenes[sceneIndex].caption : nil
+        let caption = scenes.indices.contains(captionIndex) ? scenes[captionIndex].caption : nil
         let text = caption.flatMap { $0.showsWords ? sentence(for: $0) : nil }
-        return Group {
+        return ZStack {
+            // Three lines' room, whatever the sentence says.
+            Text(verbatim: "A\nA\nA")
+                .hidden()
             if let text {
+                // Wrapped rather than shrunk, so every sentence is drawn at one size.
                 Text(text)
-                    .typed(TypedTextRenderer(typed: shownTyped, count: text.characters.count))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textRenderer(PaywallShowcaseWordRenderer(revealed: shownRevealed, words: PaywallShowcaseWords(text)))
             }
         }
-        .paywallFont(.title, weight: .bold)
+        .paywallFont(.title, weight: .heavy)
         .sceneOverlayForegroundStyle()
         .multilineTextAlignment(.center)
         // The words need room to be read at a glance; past the first accessibility size they
         // would not fit the stage.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(maxWidth: 480 * scale)
-        .padding(.horizontal, 32 * scale)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .sensoryFeedback(Typewriter.keystroke, trigger: keystrokes)
-    }
-
-    /// How long `scene`'s sentence takes to type, from its first letter to its last.
-    private func typingTime(of scene: PaywallShowcaseScene) -> Double {
-        guard !reduceMotion, !voiceOverEnabled, scene.caption.showsWords,
-              let last = Typewriter.beats([Typewriter.Line(Array(sentence(for: scene.caption).characters))]).last
-        else { return 0 }
-        let parts = last.offset.components
-        return Double(parts.seconds) + Double(parts.attoseconds) / 1e18
+        .padding(.horizontal, 28 * scale)
+        .padding(.top, 4 * scale)
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
     }
 
     /// What VoiceOver reads for the stage, which it cannot watch: the loop in a sentence, then
@@ -633,12 +776,15 @@ struct PaywallShowcasePage: View {
         }
     }
 
-    /// One sentence, the reader's own number, time or count of days picked out in the accent:
-    /// localized in the locale the page is drawn in, as an attributed string, so one value gives
-    /// both the text drawn and the characters the typewriter counts.
+    /// One sentence, its hero picked out in the accent: the reader's own number or time, or
+    /// their companion's name where the sentence has neither. Localized in the locale the page
+    /// is drawn in, as an attributed string, so one value gives both the text drawn and the words
+    /// the reveal counts (`PaywallShowcaseWords`).
     private func sentence(for caption: PaywallShowcaseCaption) -> AttributedString {
-        let name = sentenceName
+        let name = highlight(sentenceName)
         switch caption {
+        case .teaser:
+            return localized("This is \(name), all grown up.")
         case let .growsWithSteps(lead):
             switch lead {
             case .plain:
@@ -816,29 +962,45 @@ struct PaywallShowcasePage: View {
 // MARK: - The scenes
 
 /// A run of beats that share one sentence: one segment of the showcase's progress, and what a
-/// tap on the stage skips over. It plays its sentence first, on the empty stage, then its beats.
+/// tap on the stage skips over. It cuts in, then plays its sentence and its beats at once.
 struct PaywallShowcaseScene: Hashable {
     let caption: PaywallShowcaseCaption
     let beats: [PaywallShowcaseBeat]
 
-    /// What the stage shows: the sentence typing in, or the picture it said.
-    enum Phase: Hashable {
-        case words, picture
-    }
-
-    /// The cross-fade between the picture and the words, either way.
-    static let handOver = 0.4
-    /// How long it holds, typed in whole, to be read before the picture comes.
-    static let reading = 1.8
+    /// The cut into a scene, up to the moment it covers the stage and the scene swaps in: the
+    /// bubbles' rise to the middle (`PaywallShowcaseBubbleWipe.cover`), a cross-fade under
+    /// Reduce Motion.
+    static let cut = PaywallShowcaseBubbleWipe.cover
+    /// The time between one word of a sentence coming in and the next: a narrator's pace, about
+    /// four and a half words a second.
+    static let wordInterval = 0.22
+    /// How long a sentence stays up past its last word where it runs longer than its picture.
+    static let readTail = 1.1
     /// How much longer everything holds under Reduce Motion, where nothing moves to watch.
     static let reduceMotionHold = 1.4
 
-    /// How long the scene plays: the words, `typing` to type in and then read, then its beats'
-    /// holds; the reading and the beats longer under Reduce Motion.
-    func duration(reduceMotion: Bool, typing: Double) -> Double {
+    /// How long a sentence of `words` words needs from the cut landing: to come in a word at a
+    /// time where it `reveals`, and to be read; longer under Reduce Motion. Nothing for a scene
+    /// with no words.
+    static func readingTime(words: Int, reveals: Bool, reduceMotion: Bool) -> Double {
+        guard words > 0 else { return 0 }
+        let slow = reduceMotion ? reduceMotionHold : 1
+        let coming = reveals ? (Double(words) + PaywallShowcaseWordRenderer.heroSettle) * wordInterval : 0
+        return coming + readTail * slow
+    }
+
+    /// How long the scene plays: the cut, then its beats' holds, or its sentence's reading time
+    /// where that is longer (`words` words, revealed a word at a time where it `reveals`); longer
+    /// under Reduce Motion.
+    func duration(reduceMotion: Bool, words: Int, reveals: Bool) -> Double {
         let slow = reduceMotion ? Self.reduceMotionHold : 1
-        let words = caption.showsWords ? Self.handOver + typing + Self.reading * slow : Self.handOver
-        return words + beats.map(\.hold).reduce(0, +) * slow
+        let pictures = beats.map(\.hold).reduce(0, +) * slow
+        let reading = Self.readingTime(
+            words: caption.showsWords ? words : 0,
+            reveals: reveals,
+            reduceMotion: reduceMotion
+        )
+        return Self.cut + max(pictures, reading)
     }
 
     /// The scenes `sequence` plays, in order: each run of consecutive beats with one sentence.
@@ -859,25 +1021,35 @@ struct PaywallShowcaseScene: Hashable {
 // MARK: - The beats
 
 /// One moment of the showcase's loop: what the stage shows, where its camera is, and how far the
-/// reader's tank has got. `offstage` is the frame before `arrive`, the phone below the stage, so
+/// reader's tank has got. `offstage` is the frame before `teaser`, the phone below the stage, so
 /// the loop can start again from below without the camera sweeping back across it.
 enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     case offstage
+    /// The opening, the payoff first: the phone rises in on the companion grown, its tank's bar
+    /// full. The reel's order - the result, then how it gets there - before Day 1 starts the
+    /// story.
+    case teaser
+    /// The opening's tank turning into its completed screen once the phone has risen, so the
+    /// celebration's aura arrives in sight, with its expanding ring and flash - drawn on the
+    /// completed screen from the start, they played while the phone was still below the stage -
+    /// and the grown creature does the tank's barrel roll once the ring has gone out.
+    case teaserGrown
     /// The phone rises in on the tank's first day, nothing walked.
     case arrive
-    /// A walk: today's ring closes and the creature takes its first stage-up, with the stage-up's
-    /// sound and heavy tap.
+    /// A walk: today's ring fills halfway and the creature takes its first stage-up, with the
+    /// stage-up's sound and heavy tap.
     case walk
-    /// Cal AI's zoom into the ring and the goal it met.
+    /// Cal AI's zoom into the ring, where today's count climbs the rest of the way to the goal
+    /// once the camera has settled, the ring closes and "Goal met" lands with the success the
+    /// app plays for a met goal.
     case zoomGoal
     /// Back out, days later, the creature a stage from grown.
     case daysLater
     /// The push into the tank's sunny sky, its sun and its dry-until readout, for a reader whose
     /// obstacle is the weather. Always the made-up sunny day, never the reader's forecast.
     case zoomSky
-    /// The phone turns to the Home Screen with the medium widget on it.
-    case widget
-    /// The zoom into the widget.
+    /// The phone on the Home Screen, the camera in on the medium widget: the scene cuts in
+    /// already zoomed, so the widget is read at once.
     case zoomWidget
     /// The large widget on the Home Screen in the medium one's place.
     case widgetLarge
@@ -889,8 +1061,8 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     /// The phone back on the tank, the walk reminder landing over it.
     case reminder
     /// The tank a moment before it completes: the bar a walk short of full, the creature a
-    /// stage short of grown, today's walk most of the way. What the last scene's picture fades in
-    /// on, so the completion that follows plays in sight rather than while the words are up.
+    /// stage short of grown, today's walk most of the way. What the last scene cuts in on, so the
+    /// completion that follows plays in sight, after the cut.
     case nearlyGrown
     /// The tank's completed screen cross-fading in, the celebration's aura arriving with its
     /// ring and flash, "Tank complete!", the days and steps, and "Start a new tank": the
@@ -924,36 +1096,38 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         obstacle: WalkObstacles.Obstacle? = nil
     ) -> [PaywallShowcaseBeat] {
         let watchFirst = placements.contains(.watch) && !placements.contains(.homeScreen)
-        let widgets: [PaywallShowcaseBeat] = [.widget, .zoomWidget, .widgetLarge]
+        let widgets: [PaywallShowcaseBeat] = [.zoomWidget, .widgetLarge]
             + (hasExtraLargeWidget ? [.widgetExtraLarge] : [])
         let glances: [PaywallShowcaseBeat] = watchFirst
             ? [.watch] + widgets
             : widgets + [.watch]
         let sky: [PaywallShowcaseBeat] = obstacle == .weather ? [.zoomSky] : []
-        return [.arrive, .walk, .zoomGoal, .daysLater] + sky + glances
+        return [.teaser, .teaserGrown, .arrive, .walk, .zoomGoal, .daysLater] + sky + glances
             + [.reminder, .nearlyGrown, .celebrating, .grownUp, .spin, .outcome]
     }
 
-    /// How long the beat stays on screen before the next, once its scene's sentence has been
-    /// read: long enough to see what the sentence said.
+    /// How long the beat stays on screen before the next, its sentence coming in over it: long
+    /// enough to see what the sentence says, and short enough that something changes about
+    /// every two seconds, as a reel's cuts do (2026-11-14; up to a second longer each before).
     var hold: Double {
         switch self {
         case .offstage:   0
-        case .arrive:     1.6
-        case .walk:       2.6
-        case .zoomGoal:   2.6
-        case .daysLater:  2.6
-        case .zoomSky:    2.6
-        case .widget:     1.2
-        case .zoomWidget: 2.0
-        case .widgetLarge: 2.0
-        case .widgetExtraLarge: 2.2
-        case .watch:      2.8
-        case .reminder:   3.0
-        case .nearlyGrown: 1.2
+        case .teaser:     0.8
+        case .teaserGrown: 2.2
+        case .arrive:     0.9
+        case .walk:       2.1
+        case .zoomGoal:   2.3
+        case .daysLater:  2.4
+        case .zoomSky:    2.2
+        case .zoomWidget: 1.5
+        case .widgetLarge: 1.4
+        case .widgetExtraLarge: 1.6
+        case .watch:      2.2
+        case .reminder:   2.4
+        case .nearlyGrown: 0.8
         case .celebrating: 0.35
-        case .grownUp:    2.2
-        case .spin:       2.8
+        case .grownUp:    1.8
+        case .spin:       2.0
         case .outcome:    PaywallShowcaseOutcome.playTime
         }
     }
@@ -961,30 +1135,45 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     /// How long the camera takes to get here.
     var moveDuration: Double {
         switch self {
-        case .zoomGoal, .zoomWidget, .zoomSky: 0.9
-        case .watch, .reminder, .widgetLarge, .widgetExtraLarge: 0.75
-        default:                     0.6
+        case .zoomGoal, .zoomWidget, .zoomSky: 0.7
+        case .watch, .reminder, .widgetLarge, .widgetExtraLarge: 0.6
+        default:                     0.5
         }
     }
+
+    /// How long into the beat its counters wait before they climb: the zoom into the ring
+    /// settling first, so the count and the ring closing are seen close up.
+    var countDelay: Double {
+        self == .zoomGoal ? 0.5 : 0
+    }
+
+    /// Whether today's goal is met as this beat's count lands: the close-up on the ring, which
+    /// plays the success the app plays for a met goal.
+    var meetsGoal: Bool { self == .zoomGoal }
+
+    /// Whether its scene opens with the phone rising in from below the stage rather than cutting
+    /// in: the opening's, once.
+    var risesIn: Bool { self == .teaser }
 
     /// Where the completed screen is in its celebration on this beat, or `nil` for the active
     /// tank.
     var completion: CompanionTankCompletion? {
         switch self {
         case .celebrating: .arriving
-        case .grownUp, .spin, .outcome: .grown
+        case .teaserGrown, .grownUp, .spin, .outcome: .grown
         default:           nil
         }
     }
 
-    /// The tank reaction the creature plays as this beat comes into sight, or `nil`: the bubble
-    /// burst (`Reaction.fart`, the one reaction that releases bubbles) on the tank days later,
-    /// under the plan's sentence, and the barrel roll (`Reaction.flip`) once the completed
-    /// screen's rings have settled. None under Reduce Motion, where a creature is never handed
-    /// a reaction.
+    /// The tank reaction the creature plays as this beat comes into sight, or `nil`: the barrel
+    /// roll (`Reaction.flip`) on the opening, once its ring has gone out; the bubble burst
+    /// (`Reaction.fart`, the one reaction that releases bubbles) on the tank days later, under
+    /// the plan's sentence; and the barrel roll again once the completed screen's rings have
+    /// settled. None under Reduce Motion, where a creature is never handed a reaction.
     func reaction(reduceMotion: Bool) -> Reaction? {
         guard !reduceMotion else { return nil }
         switch self {
+        case .teaserGrown: return .flip
         case .daysLater: return .fart
         case .spin:      return .flip
         default:         return nil
@@ -996,6 +1185,12 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     /// beat before it in the same scene is there to send its sound from.
     var growsInSight: Bool { self == .walk || self == .grownUp }
 
+    /// Whether the stage-up's sound plays as this beat arrives: every growth in sight, and the
+    /// opening's completed screen arriving, whose aura blooms with an expanding ring - the
+    /// tank's completion bloom, which plays the same flourish. Never the first beat of a scene,
+    /// so a beat before it in the same scene is there to send its sound from.
+    var soundsStageUp: Bool { growsInSight || self == .teaserGrown }
+
     /// How far ahead of a growth its stage-up sound is sent. The sound swells in, quiet for its
     /// first fifth of a second and loudest at about 0.4 s, and reaching the audio engine takes a
     /// little more, so sent with the growth it trailed the rings it belongs to (measured off a
@@ -1004,18 +1199,23 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
 
     /// How far into the reminder's beat its notification arrives: once the camera has settled on
     /// the top of the phone.
-    static let notificationDelay = 0.7
+    static let notificationDelay = 0.5
 
     /// How far into the beat its reaction starts: a second for the bubbles, so the creature is
-    /// seen at rest on the tank days later before it blows them, once, and at once for the spin,
-    /// whose wait was the completed screen's rings settling.
+    /// seen at rest on the tank days later before it blows them, once; on the opening once the
+    /// celebration's ring has gone out; and at once for the spin, whose wait was the completed screen's rings
+    /// settling.
     var reactionDelay: Double {
-        self == .daysLater ? 1.0 : 0
+        switch self {
+        case .daysLater: 1.0
+        case .teaserGrown: 0.8
+        default:         0
+        }
     }
 
     /// Which screen the phone shows.
     var showsHomeScreen: Bool {
-        self == .widget || self == .zoomWidget || self == .widgetLarge || self == .widgetExtraLarge
+        self == .zoomWidget || self == .widgetLarge || self == .widgetExtraLarge
     }
 
     /// Where the tank has got, as a share of the first tank's budget, and today's walk as a
@@ -1032,15 +1232,18 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         switch self {
         case .offstage, .arrive:
             return .init(tankSteps: 0, walkSteps: 0, walkGoal: goal, dayNumber: 1)
-        case .walk, .zoomGoal:
+        case .walk:
+            // Halfway to the goal: the ring closes in the close-up that follows.
+            return .init(tankSteps: past(1), walkSteps: goal / 2, walkGoal: goal, dayNumber: 1)
+        case .zoomGoal:
             return .init(tankSteps: past(1), walkSteps: goal, walkGoal: goal, dayNumber: 1)
-        case .daysLater, .zoomSky, .widget, .zoomWidget, .widgetLarge, .widgetExtraLarge, .watch:
+        case .daysLater, .zoomSky, .zoomWidget, .widgetLarge, .widgetExtraLarge, .watch:
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal * 3 / 4, walkGoal: goal, dayNumber: max(1, grownUp - 1))
         case .reminder:
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal / 5, walkGoal: goal, dayNumber: grownUp)
         case .nearlyGrown:
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal * 4 / 5, walkGoal: goal, dayNumber: grownUp)
-        case .celebrating, .grownUp, .spin, .outcome:
+        case .teaser, .teaserGrown, .celebrating, .grownUp, .spin, .outcome:
             return .init(tankSteps: budget, walkSteps: goal, walkGoal: goal, dayNumber: grownUp)
         }
     }
@@ -1053,6 +1256,70 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         let budget = ProgressionBudgets.stepsBudget(forTankOrdinal: 1)
         guard goal > 0 else { return 1 }
         return max(1, Int((Double(budget) / Double(goal)).rounded()))
+    }
+}
+
+// MARK: - The counters
+
+/// The tank's counters climbing, as the reel's view counter ticks up rather than standing at its
+/// number: today's walk and its ring from where the beat before left them, and the day, to the
+/// beat in front's, over `duration`, fast at first and easing in. The tank's steps and its
+/// creature's stage never count: the bar and the growth stay the beat's own, so the stage-ups
+/// land as their beats do.
+///
+/// **Only forward, and only where a walk or days pass**: the first walk's ring filling (Day 1,
+/// nothing to the goal), the days later (Day 1 to the day before it grows up, a fresh walk under
+/// way), the reminder's day, and today's walk going on before the completion. A beat that only
+/// moves the camera counts nothing, nor one that goes back, after a skip back, nor the completed
+/// screen, whose days are its own stat.
+struct PaywallShowcaseCount: Hashable {
+    /// Where the counters start.
+    let from: CompanionTankProgress
+    let startedAt: Date
+
+    /// How long a count takes.
+    static let duration = 1.1
+
+    /// Where the counters start on the way from `previous` to `next`, or `nil` where nothing
+    /// counts: the day before's, today's walk from nothing, where days pass; today's walk from
+    /// where it stood, where it goes on.
+    static func start(
+        from previous: PaywallShowcaseBeat,
+        to next: PaywallShowcaseBeat,
+        goal: Int,
+        species: Species
+    ) -> CompanionTankProgress? {
+        guard previous != .offstage, next.completion == nil, previous.completion == nil else { return nil }
+        let before = previous.progress(goal: goal, species: species)
+        let after = next.progress(goal: goal, species: species)
+        if after.dayNumber > before.dayNumber {
+            return CompanionTankProgress(tankSteps: after.tankSteps, walkSteps: 0, walkGoal: after.walkGoal, dayNumber: before.dayNumber)
+        }
+        if after.dayNumber == before.dayNumber, after.walkSteps > before.walkSteps {
+            return CompanionTankProgress(tankSteps: after.tankSteps, walkSteps: before.walkSteps, walkGoal: after.walkGoal, dayNumber: before.dayNumber)
+        }
+        return nil
+    }
+
+    /// The counters at `date`, on the way to `target`.
+    func progress(to target: CompanionTankProgress, at date: Date) -> CompanionTankProgress {
+        Self.progress(from: from, to: target, fraction: date.timeIntervalSince(startedAt) / Self.duration)
+    }
+
+    /// The counters `fraction` of the way from `from` to `to`, eased out: whole steps and days,
+    /// the tank's steps always `to`'s.
+    static func progress(from: CompanionTankProgress, to: CompanionTankProgress, fraction: Double) -> CompanionTankProgress {
+        let clamped = min(1, max(0, fraction))
+        let eased = 1 - pow(1 - clamped, 3)
+        func between(_ start: Int, _ end: Int) -> Int {
+            start + Int((Double(end - start) * eased).rounded())
+        }
+        return CompanionTankProgress(
+            tankSteps: to.tankSteps,
+            walkSteps: between(from.walkSteps, to.walkSteps),
+            walkGoal: to.walkGoal,
+            dayNumber: between(from.dayNumber, to.dayNumber)
+        )
     }
 }
 
@@ -1077,6 +1344,9 @@ struct PaywallShowcaseStage: View {
     var cue: CreatureShowcaseView.Cue? = nil
     /// Whether the walk reminder's banner is on the phone's screen.
     var notificationShown = false
+    /// The tank's counters climbing to this beat's, while they do: today's walk and its ring,
+    /// and the day, on the phone, the widget and the watch alike.
+    var counting: PaywallShowcaseCount? = nil
 
     /// What each zoom fills the stage with, in points of `device.screen`: the steps panel with
     /// today's ring, and the widget.
@@ -1107,41 +1377,51 @@ struct PaywallShowcaseStage: View {
 
     var body: some View {
         if let species {
-            let progress = beat.progress(goal: goal, species: species)
-            let snapshot = CompanionTankPhoneScreen.snapshot(
-                species: species,
-                journeyID: journeyID,
-                name: name,
-                progress: progress,
-                now: now
-            )
-            // Every widget the loop shows is drawn under a sunny sky, whatever the reader's.
-            let widget = TankWidgetEntry.illustrativeSunny(date: now, snapshot: snapshot)
-            let width = phoneWidth
-            let shot = camera(phoneWidth: width)
-            ZStack {
-                phone(species: species, progress: progress, widget: widget)
-                    .frame(width: width, height: width / aspect)
-                    .scaleEffect(shot.phoneScale)
-                    .offset(shot.phoneOffset)
-                    .opacity(shot.phoneOpacity)
-
-                if placesLargerWidgets {
-                    // On the Home Screen instead.
-                } else if beat == .widgetLarge {
-                    widgetTile(widget, family: .systemLarge, canvas: TankWidgetShowcase.largeCanvas)
-                        .transition(tileTransition)
-                } else if beat == .widgetExtraLarge, let extraLarge = Self.extraLargeWidget(on: device) {
-                    widgetTile(widget, family: extraLarge.family, canvas: extraLarge.canvas)
-                        .transition(tileTransition)
-                }
-
-                WatchGlanceMockup(snapshot: snapshot, width: watchWidth)
-                    .offset(x: shot.watchOffsetX)
-                    .opacity(shot.watchOpacity)
+            let target = beat.progress(goal: goal, species: species)
+            // One structure whether the counters climb or not, so nothing on the stage is drawn
+            // afresh - the creature least of all - as a count starts or ends.
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: counting == nil || reduceMotion)) { timeline in
+                let progress = counting.map { $0.progress(to: target, at: timeline.date) } ?? target
+                picture(species: species, progress: progress)
             }
-            .frame(width: size.width, height: size.height)
         }
+    }
+
+    @ViewBuilder
+    private func picture(species: Species, progress: CompanionTankProgress) -> some View {
+        let snapshot = CompanionTankPhoneScreen.snapshot(
+            species: species,
+            journeyID: journeyID,
+            name: name,
+            progress: progress,
+            now: now
+        )
+        // Every widget the loop shows is drawn under a sunny sky, whatever the reader's.
+        let widget = TankWidgetEntry.illustrativeSunny(date: now, snapshot: snapshot)
+        let width = phoneWidth
+        let shot = camera(phoneWidth: width)
+        ZStack {
+            phone(species: species, progress: progress, widget: widget)
+                .frame(width: width, height: width / aspect)
+                .scaleEffect(shot.phoneScale)
+                .offset(shot.phoneOffset)
+                .opacity(shot.phoneOpacity)
+
+            if placesLargerWidgets {
+                // On the Home Screen instead.
+            } else if beat == .widgetLarge {
+                widgetTile(widget, family: .systemLarge, canvas: TankWidgetShowcase.largeCanvas)
+                    .transition(tileTransition)
+            } else if beat == .widgetExtraLarge, let extraLarge = Self.extraLargeWidget(on: device) {
+                widgetTile(widget, family: extraLarge.family, canvas: extraLarge.canvas)
+                    .transition(tileTransition)
+            }
+
+            WatchGlanceMockup(snapshot: snapshot, width: watchWidth)
+                .offset(x: shot.watchOffsetX)
+                .opacity(shot.watchOpacity)
+        }
+        .frame(width: size.width, height: size.height)
     }
 
     // MARK: The pictures
@@ -1271,7 +1551,7 @@ struct PaywallShowcaseStage: View {
         switch beat {
         case .offstage:
             camera.phoneOffset = CGSize(width: 0, height: size.height / 2 + phoneHeight / 2 + 40)
-        case .arrive, .walk, .daysLater, .widget, .nearlyGrown, .celebrating, .grownUp, .spin, .outcome:
+        case .teaser, .teaserGrown, .arrive, .walk, .daysLater, .nearlyGrown, .celebrating, .grownUp, .spin, .outcome:
             break
         case .zoomGoal:
             zoom(&camera, on: goalFocus, phoneWidth: phoneWidth, toWidth: size.width * 1.05)

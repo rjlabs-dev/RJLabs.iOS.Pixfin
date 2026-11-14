@@ -2491,21 +2491,23 @@ extension PaywallFeatureTests {
     @Test("the showcase leads with the place the reader chose for their companion")
     func showcaseSequenceFollowsThePlacement() {
         let homeFirst = PaywallShowcaseBeat.sequence(placements: [.homeScreen, .watch])
-        #expect(homeFirst.firstIndex(of: .widget)! < homeFirst.firstIndex(of: .watch)!)
+        #expect(homeFirst.firstIndex(of: .zoomWidget)! < homeFirst.firstIndex(of: .watch)!)
         let watchFirst = PaywallShowcaseBeat.sequence(placements: [.watch, .lockScreen])
-        #expect(watchFirst.firstIndex(of: .watch)! < watchFirst.firstIndex(of: .widget)!)
-        #expect(PaywallShowcaseBeat.sequence(placements: []).first == .arrive)
+        #expect(watchFirst.firstIndex(of: .watch)! < watchFirst.firstIndex(of: .zoomWidget)!)
+        // The payoff first, then Day 1.
+        #expect(Array(PaywallShowcaseBeat.sequence(placements: []).prefix(3)) == [.teaser, .teaserGrown, .arrive])
         #expect(!PaywallShowcaseBeat.sequence(placements: []).contains(.offstage))
     }
 
-    /// The widgets run medium (on the Home Screen), large, extra-large, one after another, and
-    /// the extra-large one is left out where the system has none.
+    /// The widgets run medium (on the Home Screen, the camera already in on it), large,
+    /// extra-large, one after another, and the extra-large one is left out where the system has
+    /// none.
     @Test("the showcase shows the medium, large and extra-large widgets in turn")
     func showcaseRunsTheWidgetSizes() {
         for placements: Set<OnboardingProfile.Placement> in [[.homeScreen], [.watch]] {
             let beats = PaywallShowcaseBeat.sequence(placements: placements)
-            let start = beats.firstIndex(of: .widget)!
-            #expect(Array(beats[start..<start + 4]) == [.widget, .zoomWidget, .widgetLarge, .widgetExtraLarge])
+            let start = beats.firstIndex(of: .zoomWidget)!
+            #expect(Array(beats[start..<start + 3]) == [.zoomWidget, .widgetLarge, .widgetExtraLarge])
         }
         let withoutExtraLarge = PaywallShowcaseBeat.sequence(placements: [], hasExtraLargeWidget: false)
         #expect(withoutExtraLarge.contains(.widgetLarge))

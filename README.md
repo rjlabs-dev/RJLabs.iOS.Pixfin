@@ -198,9 +198,10 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   `resubscribe_banner`, `home_screen_gift`. No ✕; only purchase, restore, redeemed code
   or grace dismiss it. Decided on StoreKit's answer, never the entitlement default.
 - **Pages:** P0 creature carousel (new-tank gate only) → P1 showcase ("Your days with
-  {name}": an explainer video, each scene a sentence typed in letter by letter on an
-  empty stage, then the phone playing what it said; story segments, tap to skip; the walk
-  page was folded in, `walk` step retired) → P2 prices (park photo, two plan cards,
+  {name}": a ~30 s narrated reel opening on the grown companion; each scene cuts in under
+  rising bubbles, its sentence a word at a time across the top with one accent hero word,
+  over its picture already playing; story segments, tap to skip; the walk page was folded
+  in, `walk` step retired) → P2 prices (park photo, two plan cards,
   Yearly preselected) → P2b gift → P3 special offer → P4 hand-off (purchase starts the
   chosen companion's tank). One paywall, no per-entry variants.
 - **Nothing past the gate locks anything.** Colour morphs are free.

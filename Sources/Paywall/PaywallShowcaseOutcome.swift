@@ -38,11 +38,12 @@ struct PaywallShowcaseOutcome: View {
     var onStageUp: @MainActor () -> Void = {}
 
     /// A beat before the line starts, so the card is seen before it moves.
-    nonisolated static let lead = 0.4
-    /// The ride, from today to the plan's end.
-    nonisolated static let rideDuration = 4.2
+    nonisolated static let lead = 0.3
+    /// The ride, from today to the plan's end: brisk, as the rest of the video now is
+    /// (2026-11-14; 4.2 s before).
+    nonisolated static let rideDuration = 3.6
     /// How long the scene holds: the ride, the landing's aura, and a moment on the result.
-    nonisolated static let playTime = lead + rideDuration + 1.6
+    nonisolated static let playTime = lead + rideDuration + 1.4
 
     @Environment(\.calendar) private var calendar
     @Environment(\.paywallPageScale) private var scale

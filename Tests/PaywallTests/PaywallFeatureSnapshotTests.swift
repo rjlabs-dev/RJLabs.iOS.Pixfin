@@ -385,8 +385,9 @@ struct PaywallFeatureSnapshotTests {
     /// `valueTrialUsed` before them, for the trial timeline the two pages replaced. The walk
     /// page's six (`walk`, `walkPastTarget`, `walkNoWeek`, `walkReading`, `walkLongName`,
     /// `walkGate`) became the showcase's when the walk page was folded into it. Each showcase
-    /// case is its loop's first scene as it opens: the progress segments, all empty, over an
-    /// empty stage with its sentence, "Every step you take grows Pip.", typed in whole.
+    /// case is its loop's first scene as it opens: the progress segments, all empty, over the
+    /// opening's sentence, "This is Pip, all grown up.", drawn whole across the top of the stage
+    /// over its picture, the companion grown on its completed tank.
     ///
     /// Every tour case is seeded through the init the tour's answers reach, rather than by
     /// writing them, so no case of this suite can seed another's.
@@ -405,7 +406,7 @@ struct PaywallFeatureSnapshotTests {
         /// sentence and the progress laid out but not drawn.
         case showcaseReading
         /// The tallest the heading and the sentence get: a name at the 32-character cap, over
-        /// the viperfish.
+        /// the viperfish, the sentence wrapping within its three lines' room.
         case showcaseLongName
         /// A new-tank gate's reader one page on from the carousel, where they chose the octopus,
         /// which the tour never named: the heading uses its suggested name.
@@ -416,8 +417,9 @@ struct PaywallFeatureSnapshotTests {
         /// changes but Apple's sheet.
         case tourPlans
         /// The paywall the tour opens, on its first page: "Your days with Pip" over the
-        /// jellyfish Pip's first sentence typed in on the empty stage, and "No payment due now" over "Try
-        /// for $0.00". The loop's first scene, which is what the page shows before it moves.
+        /// jellyfish Pip grown up, "This is Pip, all grown up." across the top of the stage, and
+        /// "No payment due now" over "Try for $0.00". The loop's first scene, which is what the
+        /// page shows before it moves.
         case showcase
         /// The prices the tour's reader reaches from the showcase: the park photograph with the
         /// tour's jellyfish on its phone, and "Unlock Pixfin to reach your step goal" and the two

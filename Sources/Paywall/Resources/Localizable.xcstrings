@@ -5217,8 +5217,98 @@
         }
       }
     },
+    "This is %@, all grown up." : {
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. The opening, before the video shows how: the companion grown up on its finished tank. %@ is the name the reader gave their companion (a proper noun); no adjective or article that agrees with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So sieht %@ ausgewachsen aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is %@, all grown up."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is %@, all grown up."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is %@, all grown up."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is %@, all grown up."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is %@, all grown up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así será %@ de mayor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici %@, une fois adulte."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici %@, une fois adulte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecco %@ da grande."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きくなった%@は、こんな姿です。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assim %@ fica quando crescer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 长大后就是这个样子。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 長大後就是這個樣子。"
+          }
+        }
+      }
+    },
     "Every step you take grows %@." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5308,7 +5398,7 @@
       }
     },
     "Even a short walk grows %@." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. For a reader who said busy days stop them walking. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. For a reader who said busy days stop them walking. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5398,7 +5488,7 @@
       }
     },
     "Start easy. Every step grows %@." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. For a reader who said they don't know where to start. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. For a reader who said they don't know where to start. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5488,7 +5578,7 @@
       }
     },
     "Swap some scrolling for steps that grow %@." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. For a reader who said scrolling on their phone keeps them in. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. For a reader who said scrolling on their phone keeps them in. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5578,7 +5668,7 @@
       }
     },
     "Just walk. %@ grows with every step." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. For a reader who said other apps took too much effort: steps count on their own. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. For a reader who said other apps took too much effort: steps count on their own. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5668,7 +5758,7 @@
       }
     },
     "Your daily goal: %@ steps" : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. %@ is the reader's daily step goal, already formatted (e.g. '4,800'), drawn in the accent colour.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. %@ is the reader's daily step goal, already formatted (e.g. '4,800'), drawn in the accent colour.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5758,7 +5848,7 @@
       }
     },
     "Then up to %@ steps a day by %@" : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. Follows 'Your daily goal'. The first %@ is the plan's target ('8,000'), the second a day and month ('21 Nov').",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. Follows 'Your daily goal'. The first %@ is the plan's target ('8,000'), the second a day and month ('21 Nov').",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5848,7 +5938,7 @@
       }
     },
     "Keep up your %@ steps a day." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. For a reader already past the plan's 8,000 a day. %@ is their goal, already formatted.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. For a reader already past the plan's 8,000 a day. %@ is their goal, already formatted.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5938,7 +6028,7 @@
       }
     },
     "Your tank’s sky shows when it’s dry enough to walk." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. For a reader who said the weather stops them walking; the picture zooms into the tank's sunny sky and its 'dry until' readout.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. For a reader who said the weather stops them walking; the picture zooms into the tank's sunny sky and its 'dry until' readout.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6028,7 +6118,7 @@
       }
     },
     "%@ lives on your Home Screen." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. Under the Home Screen widget. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. Under the Home Screen widget. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6118,7 +6208,7 @@
       }
     },
     "%@ comes along on your wrist." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. Under the Apple Watch. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. Under the Apple Watch. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6208,7 +6298,7 @@
       }
     },
     "A nudge at %@, so you never forget." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. Under the walk reminder, for a reader who said they forget to walk. %@ is their reminder's time of day.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. Under the walk reminder, for a reader who said they forget to walk. %@ is their reminder's time of day.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6298,7 +6388,7 @@
       }
     },
     "A gentle nudge at %@." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. Under the walk reminder. %@ is the reminder's time of day.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. Under the walk reminder. %@ is the reminder's time of day.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6388,7 +6478,7 @@
       }
     },
     "A gentle nudge, whenever you want one." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. Under the walk reminder, for a reader who has not set one.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. Under the walk reminder, for a reader who has not set one.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6478,7 +6568,7 @@
       }
     },
     "Keep walking, and %@ grows up." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. Under the creature grown up, when the plan would take more than two weeks. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. Under the creature grown up, when the plan would take more than two weeks. %@ is the name the reader gave their companion (a proper noun); no adjective that agrees with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6568,7 +6658,7 @@
       }
     },
     "%@ grows up in about %lld days." : {
-      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence typed in large on an empty stage, read before the picture that shows it. Keep it short. Under the creature grown up. %@ is the companion's name (a proper noun; no adjective that agrees with it); the number is the days the reader's first tank takes at their daily goal, never more than 14.",
+      "comment" : "The paywall's first page, an explainer video of the reader's companion in its tank: one short sentence, large across the top of the stage, coming in a word at a time over the picture that shows it. Keep it short. Under the creature grown up. %@ is the companion's name (a proper noun; no adjective that agrees with it); the number is the days the reader's first tank takes at their daily goal, never more than 14.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6948,7 +7038,7 @@
       }
     },
     "From %@ to %@ steps a day by %@, for more energy." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, typed in before the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7038,7 +7128,7 @@
       }
     },
     "From %@ to %@ steps a day by %@, for a better mood." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, typed in before the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7128,7 +7218,7 @@
       }
     },
     "From %@ to %@ steps a day by %@, toward your weight goal." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, typed in before the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7218,7 +7308,7 @@
       }
     },
     "From %@ to %@ steps a day by %@, to get fitter." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, typed in before the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7308,7 +7398,7 @@
       }
     },
     "From %@ to %@ steps a day by %@, as a daily habit." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, typed in before the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7398,7 +7488,7 @@
       }
     },
     "From %@ to %@ steps a day by %@, with more time outside." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, typed in before the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7488,7 +7578,7 @@
       }
     },
     "From %@ to %@ steps a day by %@, without forcing it." : {
-      "comment" : "The paywall's first page, the explainer's last sentence, typed in before the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
+      "comment" : "The paywall's first page, the explainer's last sentence, read by VoiceOver for the reader's plan drawn as a line: from today's daily step goal (first %@, e.g. '4,800') to the plan's target (second, '8,000') by a day and month (third, '21 Nov'), and the goal the reader ticked in the onboarding tour. Only the plan's arithmetic and the reader's own reason: never a promise about the body.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

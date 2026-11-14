@@ -5,7 +5,7 @@ import SwiftUI
 // MARK: - The timing
 
 /// The companion page's words typing themselves in, on the app's one typewriter (`Typewriter`, in
-/// SharedUI, which the paywall's showcase plays too): once the page has landed the title appears a
+/// SharedUI): once the page has landed the title appears a
 /// letter every 60 ms, then after a beat the line under it at 50 ms a letter, each letter with a
 /// heavy tap. What is the tour's own is when it types and what it counts.
 ///

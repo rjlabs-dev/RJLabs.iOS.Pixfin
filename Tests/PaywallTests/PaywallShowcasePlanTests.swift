@@ -157,6 +157,7 @@ extension PaywallShowcasePlanTests {
         let beats = PaywallShowcaseBeat.sequence(placements: [.homeScreen], obstacle: obstacles.first)
         let scenes = PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles)
         #expect(scenes.map(\.caption) == [
+            .teaser,
             .growsWithSteps(.plain),
             .dailyGoal,
             .planTarget,
@@ -167,8 +168,9 @@ extension PaywallShowcasePlanTests {
             .grownUp,
             .outcome,
         ])
-        #expect(scenes[0].beats == [.arrive, .walk])
-        #expect(scenes[4].beats == [.widget, .zoomWidget, .widgetLarge, .widgetExtraLarge])
+        #expect(scenes[0].beats == [.teaser, .teaserGrown])
+        #expect(scenes[1].beats == [.arrive, .walk])
+        #expect(scenes[5].beats == [.zoomWidget, .widgetLarge, .widgetExtraLarge])
     }
 
     @Test("the first sentence speaks to the obstacles that have no scene of their own")
@@ -196,25 +198,57 @@ extension PaywallShowcasePlanTests {
         #expect(Caption.caption(for: .reminder, obstacles: remembers) == .reminder(forgetting: false))
     }
 
-    /// Every scene types its sentence and holds it to be read before its picture plays, and
-    /// the progress segment covers both.
-    @Test("every scene is its sentence and then its picture, longer under Reduce Motion")
-    func scenesAreWordsThenPicture() {
-        let typing: Double = 2
-        let words = PaywallShowcaseScene.handOver + typing + PaywallShowcaseScene.reading
+    /// Every scene cuts in and plays its sentence over its picture at once: it lasts as long as
+    /// its picture, or as long as its words take to come in and be read where they run longer,
+    /// and the progress segment covers the cut too. No scene holds a picture past about five
+    /// seconds without a cut, but the end and the completion's run of beats.
+    @Test("every scene plays its words over its picture, as long as the longer of the two")
+    func scenesPlayWordsOverThePicture() {
         let seeing: Double = 1.5
+        let words = 7
+        let reading = PaywallShowcaseScene.readingTime(words: words, reveals: true, reduceMotion: false)
+        #expect(abs(reading - ((Double(words) + PaywallShowcaseWordRenderer.heroSettle) * PaywallShowcaseScene.wordInterval + PaywallShowcaseScene.readTail)) < 0.001)
+        #expect(PaywallShowcaseScene.readingTime(words: 0, reveals: true, reduceMotion: false) == 0)
+        #expect(PaywallShowcaseScene.readingTime(words: words, reveals: false, reduceMotion: false) == PaywallShowcaseScene.readTail)
         for obstacle: WalkObstacles.Obstacle in [.weather, .other] {
             let obstacles = WalkObstacles(obstacles: obstacle == .weather ? [.weather] : [], prior: [])
             let beats = PaywallShowcaseBeat.sequence(placements: [.watch], obstacle: obstacle)
             for scene in PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles) {
                 let pictures = scene.beats.map(\.hold).reduce(0, +)
                 #expect(pictures >= seeing, "\(scene.caption)")
-                // The end has no words: the stage only hands over to its picture.
-                let opening = scene.caption.showsWords ? words : PaywallShowcaseScene.handOver
-                #expect(abs(scene.duration(reduceMotion: false, typing: typing) - (opening + pictures)) < 0.001, "\(scene.caption)")
-                #expect(scene.duration(reduceMotion: true, typing: 0) > scene.duration(reduceMotion: false, typing: 0))
+                let said = scene.caption.showsWords ? reading : 0
+                #expect(abs(scene.duration(reduceMotion: false, words: words, reveals: true) - (PaywallShowcaseScene.cut + max(pictures, said))) < 0.001, "\(scene.caption)")
+                #expect(scene.duration(reduceMotion: true, words: words, reveals: false) > scene.duration(reduceMotion: false, words: 0, reveals: false))
+                if scene.caption != .outcome && scene.caption != .grownUp {
+                    #expect(pictures <= 5, "\(scene.caption) holds too long without a cut")
+                }
             }
         }
+    }
+
+    /// The video opens on the payoff, the companion grown, rising in from below on its full tank
+    /// and only then turning to the completed screen, so the celebration's ring plays in sight;
+    /// then the story starts on Day 1.
+    @Test("the video opens on the companion grown, rising in, its celebration in sight, before Day 1")
+    func opensOnThePayoff() throws {
+        let obstacles = WalkObstacles(obstacles: [], prior: [])
+        let beats = PaywallShowcaseBeat.sequence(placements: [.homeScreen], obstacle: obstacles.first)
+        let scenes = PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles)
+        let first = try #require(scenes.first)
+        #expect(first.caption == .teaser)
+        #expect(first.caption.showsWords)
+        #expect(first.beats == [.teaser, .teaserGrown])
+        #expect(PaywallShowcaseBeat.teaser.completion == nil, "the completed screen, and its ring, wait for the phone to rise")
+        #expect(PaywallShowcaseBeat.teaserGrown.completion == .grown)
+        #expect(Set(PaywallShowcaseBeat.allCases.filter(\.risesIn)) == [.teaser])
+        #expect(scenes[1].beats.first == .arrive, "the story starts on Day 1")
+
+        let species = try #require(BundledSpeciesRepository().species(id: "goldfish"))
+        let goal = 4_800
+        let grown = PaywallShowcaseBeat.grownUp.progress(goal: goal, species: species)
+        #expect(PaywallShowcaseBeat.teaser.progress(goal: goal, species: species) == grown, "the bar full, the creature grown")
+        #expect(PaywallShowcaseBeat.teaserGrown.progress(goal: goal, species: species) == grown)
+        #expect(PaywallShowcaseBeat.teaser.hold >= 0.8, "it holds until the phone has risen")
     }
 
     /// The loop ends on the tank's completed screen, whose "days to complete" has to be the
@@ -283,14 +317,14 @@ extension PaywallShowcasePlanTests {
         #expect(sound(spin, spinning) == .reaction(.flip))
     }
 
-    /// The stage-up swells in, so its sound is sent from the beat before the growth: there has
-    /// to be one, in the same scene, long enough to send it from.
-    @Test("every growth has a beat before it in its scene to send its sound ahead from")
+    /// The stage-up swells in, so its sound is sent from the beat before the growth, or the
+    /// opening's bloom: there has to be one, in the same scene, long enough to send it from.
+    @Test("every growth, and the opening's bloom, has a beat before it in its scene to send its sound ahead from")
     func growthsSendTheirSoundAhead() {
         let obstacles = WalkObstacles(obstacles: [.weather], prior: [])
         let beats = PaywallShowcaseBeat.sequence(placements: [.homeScreen], obstacle: obstacles.first)
         for scene in PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles) {
-            for (index, beat) in scene.beats.enumerated() where beat.growsInSight {
+            for (index, beat) in scene.beats.enumerated() where beat.soundsStageUp {
                 #expect(index > 0, "\(beat) opens its scene")
                 if index > 0 {
                     #expect(scene.beats[index - 1].hold >= PaywallShowcaseBeat.stageUpSoundLead, "\(beat)")
@@ -298,26 +332,30 @@ extension PaywallShowcasePlanTests {
             }
         }
         #expect(Set(PaywallShowcaseBeat.allCases.filter(\.growsInSight)) == [.walk, .grownUp])
+        #expect(Set(PaywallShowcaseBeat.allCases.filter(\.soundsStageUp)) == [.walk, .grownUp, .teaserGrown])
     }
 
-    @Test("the bubbles wait a second into their beat, well inside it; the spin starts at once")
+    @Test("the bubbles wait a second into their beat, the opening's roll for its ring, both well inside their beats; the spin starts at once")
     func reactionsWaitTheirMoment() {
         let second: Double = 1
         #expect(PaywallShowcaseBeat.daysLater.reactionDelay == second)
         #expect(PaywallShowcaseBeat.daysLater.reactionDelay < PaywallShowcaseBeat.daysLater.hold)
+        #expect(PaywallShowcaseBeat.teaserGrown.reactionDelay > 0)
+        #expect(PaywallShowcaseBeat.teaserGrown.reactionDelay + 1 < PaywallShowcaseBeat.teaserGrown.hold)
         #expect(PaywallShowcaseBeat.spin.reactionDelay == 0)
     }
 
-    /// The plan's scene, "Keep up your 10,000 steps a day." or "Then up to 8,000 steps a day by
-    /// ...", shows the creature releasing the tank's bubble burst; the end its spin. Nothing else
-    /// reacts, and nothing reacts under Reduce Motion.
-    @Test("the plan's scene blows bubbles and the end spins, and nothing reacts under Reduce Motion")
+    /// The opening rolls; the plan's scene, "Keep up your 10,000 steps a day." or "Then up to
+    /// 8,000 steps a day by ...", shows the creature releasing the tank's bubble burst; the end
+    /// its spin. Nothing else reacts, and nothing reacts under Reduce Motion.
+    @Test("the opening rolls, the plan's scene blows bubbles and the end spins, and nothing reacts under Reduce Motion")
     func reactionsOnTheirBeats() {
+        #expect(PaywallShowcaseBeat.teaserGrown.reaction(reduceMotion: false) == .flip)
         #expect(PaywallShowcaseBeat.daysLater.reaction(reduceMotion: false) == .fart)
         #expect(PaywallShowcaseBeat.spin.reaction(reduceMotion: false) == .flip)
         for beat in PaywallShowcaseBeat.allCases {
             #expect(beat.reaction(reduceMotion: true) == nil, "\(beat)")
-            if beat != .daysLater && beat != .spin {
+            if beat != .teaserGrown && beat != .daysLater && beat != .spin {
                 #expect(beat.reaction(reduceMotion: false) == nil, "\(beat)")
             }
         }
@@ -344,11 +382,11 @@ extension PaywallShowcasePlanTests {
         #expect(PaywallShowcaseBeat.outcome.reaction(reduceMotion: false) == nil)
     }
 
-    /// Every other scene opens on its sentence; only the end is told by its picture alone, and it
-    /// holds long enough for the ride, the landing and a moment on the result.
+    /// Every other scene has its sentence over it; only the end is told by its picture alone, and
+    /// it holds long enough for the ride, the landing and a moment on the result.
     @Test("only the end goes without words, and it holds past its ride")
     func onlyTheEndIsWordless() {
-        for caption: PaywallShowcaseCaption in [.growsWithSteps(.plain), .dailyGoal, .planTarget, .sky, .homeScreen, .wrist, .reminder(forgetting: false), .grownUp] {
+        for caption: PaywallShowcaseCaption in [.teaser, .growsWithSteps(.plain), .dailyGoal, .planTarget, .sky, .homeScreen, .wrist, .reminder(forgetting: false), .grownUp] {
             #expect(caption.showsWords, "\(caption)")
         }
         #expect(!PaywallShowcaseCaption.outcome.showsWords)
@@ -360,20 +398,20 @@ extension PaywallShowcasePlanTests {
     @Test("every scene reports under an id of its own, the same whatever its wording")
     func sceneIDsAreFrozenAndDistinct() {
         let captions: [PaywallShowcaseCaption] = [
-            .growsWithSteps(.plain), .dailyGoal, .planTarget, .sky, .homeScreen, .wrist,
+            .teaser, .growsWithSteps(.plain), .dailyGoal, .planTarget, .sky, .homeScreen, .wrist,
             .reminder(forgetting: false), .grownUp, .outcome,
         ]
         #expect(captions.map(\.analyticsID) == [
-            "grows_with_steps", "daily_goal", "plan_target", "sky", "home_screen", "wrist",
+            "teaser", "grows_with_steps", "daily_goal", "plan_target", "sky", "home_screen", "wrist",
             "reminder", "grown_up", "outcome",
         ])
         #expect(PaywallShowcaseCaption.growsWithSteps(.busy).analyticsID == "grows_with_steps")
         #expect(PaywallShowcaseCaption.reminder(forgetting: true).analyticsID == "reminder")
     }
 
-    /// The reminder lands as a notification does, a moment after the phone has faded in on the
-    /// top of its screen - the reminder opens its scene, so the camera is already there - and
-    /// well inside its beat so it is read.
+    /// The reminder lands as a notification does, a moment after the scene has cut in on the
+    /// top of the phone's screen - the reminder opens its scene, so the camera is already there -
+    /// and well inside its beat so it is read.
     @Test("the reminder's notification lands a moment into its beat, well inside it")
     func notificationLandsInsideItsBeat() {
         let obstacles = WalkObstacles(obstacles: [], prior: [])
@@ -397,6 +435,144 @@ extension PaywallShowcasePlanTests {
 
         #expect(PaywallFeature.State(entryPoint: .homeScreenGift, presentation: .guided).planIsReady)
         #expect(PaywallFeature.State(entryPoint: .resubscribeBanner, presentation: .specialOffer).planIsReady)
+    }
+}
+
+// MARK: - The words, the counters and the cut
+
+extension PaywallShowcasePlanTests {
+
+    /// A sentence comes in a word at a time: spaces and punctuation go with the word before
+    /// them, a grouped number is one word, and a sentence with no spaces is still cut by its
+    /// language's own words rather than arriving whole.
+    @Test("a sentence is cut into its words, punctuation riding the word before")
+    func sentencesAreCutIntoWords() {
+        let goal = PaywallShowcaseWords(string: "Your daily goal: 3,500 steps")
+        #expect(goal.count == 5)
+        // "Your " is word 0, "goal: " word 2, "3,500 " word 3.
+        #expect(Array(goal.wordOfCharacter.prefix(5)) == [0, 0, 0, 0, 0])
+        #expect(goal.wordOfCharacter[15] == 2, "the colon rides 'goal'")
+        #expect(goal.wordOfCharacter[17] == 3 && goal.wordOfCharacter[21] == 3, "3,500 is one word")
+        #expect(goal.wordOfCharacter.last == 4)
+
+        let japanese = PaywallShowcaseWords(string: "一歩ごとにPipが育ちます。")
+        #expect(japanese.count > 1, "Japanese is cut into words without spaces")
+
+        #expect(PaywallShowcaseWords(string: "").count == 0)
+        #expect(PaywallShowcaseWords(string: "!").count == 1, "a sentence of no words still draws as one")
+    }
+
+    /// The hero words are the ones holding the accent: the reader's own number, time or name.
+    @Test("the hero words are the ones in the accent, the first of them the one that taps")
+    func heroWordsAreTheAccentedOnes() {
+        var number = AttributedString("8,000")
+        number.swiftUI.foregroundColor = .accentColor
+        var day = AttributedString("21 Nov")
+        day.swiftUI.foregroundColor = .accentColor
+        let sentence = AttributedString("Then up to ") + number + AttributedString(" steps a day by ") + day
+        let words = PaywallShowcaseWords(sentence)
+        // Then up to 8,000 steps a day by 21 Nov
+        #expect(words.count == 10)
+        #expect(words.heroes == [3, 8, 9])
+        #expect(words.firstHero == 3)
+        #expect(PaywallShowcaseWords(AttributedString("Plain words only.")).firstHero == nil)
+        #expect(words.end == Double(words.count) + PaywallShowcaseWordRenderer.heroSettle)
+    }
+
+    /// Each word lands over one word's time, a hero word over longer, so it can settle from its
+    /// larger size; nothing of a word is drawn before its turn, and by the sentence's end every
+    /// word, a last hero word included, has landed.
+    @Test("each word comes in over its turn, a hero word over longer, and all have landed by the end")
+    func wordsLandInTurn() {
+        typealias Renderer = PaywallShowcaseWordRenderer
+        let none: Double = 0
+        let half: Double = 0.5
+        let whole: Double = 1
+        #expect(Renderer.progress(revealed: 2, word: 3, isHero: false) == none)
+        #expect(Renderer.progress(revealed: 3.5, word: 3, isHero: false) == half)
+        #expect(Renderer.progress(revealed: 4, word: 3, isHero: false) == whole)
+        #expect(Renderer.progress(revealed: 4, word: 3, isHero: true) < whole)
+        #expect(Renderer.progress(revealed: 3 + Renderer.heroSettle, word: 3, isHero: true) == whole)
+        let words = PaywallShowcaseWords(string: "Pip grows")
+        #expect(Renderer.progress(revealed: words.end, word: words.count - 1, isHero: true) == whole)
+        #expect(Renderer.heroArrivalScale > 1)
+    }
+
+    /// The counters climb only forward, where a walk or days pass, and never on the completed
+    /// screen or a beat that only moves the camera; the tank's steps, and so the creature's
+    /// stage, are always the beat's own.
+    @Test("the counters climb where a walk or days pass, and nowhere else")
+    func countersClimbWhereTimePasses() throws {
+        let species = try #require(BundledSpeciesRepository().species(id: "goldfish"))
+        let goal = 4_800
+        func start(_ from: PaywallShowcaseBeat, _ to: PaywallShowcaseBeat) -> CompanionTankProgress? {
+            PaywallShowcaseCount.start(from: from, to: to, goal: goal, species: species)
+        }
+        let walk = PaywallShowcaseBeat.walk.progress(goal: goal, species: species)
+        let zoomGoal = PaywallShowcaseBeat.zoomGoal.progress(goal: goal, species: species)
+        let firstWalk = try #require(start(.arrive, .walk))
+        #expect(firstWalk.walkSteps == 0)
+        #expect(firstWalk.dayNumber == 1)
+        #expect(firstWalk.tankSteps == walk.tankSteps, "the bar is the beat's own")
+
+        let daysLater = try #require(start(.zoomGoal, .daysLater))
+        #expect(daysLater.dayNumber == 1)
+        #expect(daysLater.walkSteps == 0, "a new day's walk starts from nothing")
+
+        let reminder = try #require(start(.watch, .reminder))
+        #expect(reminder.dayNumber == PaywallShowcaseBeat.daysLater.progress(goal: goal, species: species).dayNumber)
+        let walkOn = try #require(start(.reminder, .nearlyGrown))
+        #expect(walkOn.walkSteps == PaywallShowcaseBeat.reminder.progress(goal: goal, species: species).walkSteps)
+
+        // The walk gets halfway; the close-up on the ring counts the rest of the way to the goal.
+        #expect(walk.walkSteps == goal / 2)
+        #expect(zoomGoal.walkSteps == goal)
+        #expect(zoomGoal.tankSteps == walk.tankSteps, "the close-up grows nothing")
+        let closing = try #require(start(.walk, .zoomGoal))
+        #expect(closing.walkSteps == goal / 2)
+        #expect(PaywallShowcaseBeat.zoomGoal.meetsGoal)
+        #expect(PaywallShowcaseBeat.allCases.filter(\.meetsGoal) == [.zoomGoal])
+        #expect(PaywallShowcaseBeat.zoomGoal.countDelay + PaywallShowcaseCount.duration < PaywallShowcaseBeat.zoomGoal.hold, "the goal is met inside its beat")
+        #expect(start(.zoomSky, .zoomWidget) == nil, "a move between beats of one day counts nothing")
+        #expect(start(.daysLater, .zoomWidget) == nil)
+        #expect(start(.nearlyGrown, .celebrating) == nil, "the completed screen counts nothing")
+        #expect(start(.teaserGrown, .arrive) == nil, "the story going back to Day 1 counts nothing")
+        #expect(start(.teaser, .teaserGrown) == nil)
+        #expect(start(.grownUp, .reminder) == nil, "a skip back counts nothing")
+        #expect(start(.offstage, .teaser) == nil)
+    }
+
+    /// A count eases out from where it started to the beat's own numbers, in whole steps and
+    /// days, and stands at them once it is over.
+    @Test("a count runs from its start to the beat's numbers and stands there")
+    func countsRunToTheBeat() {
+        let from = CompanionTankProgress(tankSteps: 9_000, walkSteps: 0, walkGoal: 4_800, dayNumber: 1)
+        let to = CompanionTankProgress(tankSteps: 9_000, walkSteps: 3_600, walkGoal: 4_800, dayNumber: 8)
+        #expect(PaywallShowcaseCount.progress(from: from, to: to, fraction: 0) == from)
+        #expect(PaywallShowcaseCount.progress(from: from, to: to, fraction: 1) == to)
+        #expect(PaywallShowcaseCount.progress(from: from, to: to, fraction: 2) == to)
+        let halfway = PaywallShowcaseCount.progress(from: from, to: to, fraction: 0.5)
+        #expect(halfway.walkSteps > 1_800, "eased out: past halfway at half the time")
+        #expect(halfway.walkSteps < 3_600)
+        #expect((1...8).contains(halfway.dayNumber))
+    }
+
+    /// The bubbles start below the stage, cover it at the middle of their rise, where the page
+    /// cuts, and are gone over the top by the end.
+    @Test("the bubbles cover the stage where the cut is, and clear it either side")
+    func bubblesCoverTheCut() {
+        typealias Wipe = PaywallShowcaseBubbleWipe
+        #expect(PaywallShowcaseScene.cut == Wipe.cover)
+        let starts = Wipe.bubbles.map(\.start)
+        let lowest = starts.min() ?? 0
+        let highest = starts.max() ?? 0
+        // In stage heights from the top: below the stage at the start, above it at the end.
+        #expect(lowest - Wipe.rise(at: 0) >= 1)
+        #expect(highest - Wipe.rise(at: Wipe.duration) <= 0)
+        // At the cut the curtain spans the stage.
+        let atCut = starts.map { $0 - Wipe.rise(at: Wipe.cover) }
+        #expect(atCut.contains { $0 < 0.25 })
+        #expect(atCut.contains { $0 > 0.75 && $0 < 1 })
     }
 }
 

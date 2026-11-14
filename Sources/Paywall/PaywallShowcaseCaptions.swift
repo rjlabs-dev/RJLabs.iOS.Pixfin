@@ -67,25 +67,28 @@ struct WalkObstacles: Equatable {
 
 // MARK: - The captions
 
-/// The one sentence a scene of the showcase says before its picture: what the moment about to
-/// play means for the reader, as an explainer video would narrate it, with their own numbers and
-/// companion in it. Beats that share a sentence make one scene (`PaywallShowcaseScene`).
+/// The one sentence a scene of the showcase says over its picture: what the moment playing means
+/// for the reader, as a narrated reel would say it, with their own numbers and companion in it.
+/// Beats that share a sentence make one scene (`PaywallShowcaseScene`).
 ///
-/// - `growsWithSteps` before the phone rising in and the first walk, worded for the reader's
+/// - `teaser` over the opening: the companion grown, the payoff before the story.
+/// - `growsWithSteps` over Day 1 and the first walk, worded for the reader's
 ///   biggest obstacle where it has words of its own (`Lead`).
-/// - `dailyGoal` before the zoom into today's ring: the goal their week, or their answers, set.
-/// - `planTarget` before the tank days later: where the plan rises to, and by when.
-/// - `sky` before the push into the tank's sunny sky, for a reader whose obstacle is the weather.
-/// - `homeScreen` before the widgets, `wrist` before the watch.
-/// - `reminder` before the reminder landing, worded for forgetting where that is the reader's.
-/// - `grownUp` before the tank turning into its completed screen, where the creature grows and
+/// - `dailyGoal` over the zoom into today's ring: the goal their week, or their answers, set.
+/// - `planTarget` over the tank days later: where the plan rises to, and by when.
+/// - `sky` over the push into the tank's sunny sky, for a reader whose obstacle is the weather.
+/// - `homeScreen` over the widgets, `wrist` over the watch.
+/// - `reminder` over the reminder landing, worded for forgetting where that is the reader's.
+/// - `grownUp` over the tank turning into its completed screen, where the creature grows and
 ///   spins: how soon the plan grows the creature.
-/// - `outcome` last, before the reader's plan drawn as a line: where they will be, and what for -
+/// - `outcome` last, the reader's plan drawn as a line: where they will be, and what for -
 ///   the goal they ticked on the tour. The video ends on the reader, not on the creature.
 ///
 /// It replaced a card of three lines per beat (2026-11-14), which was too much to read while
-/// the picture moved.
+/// the picture moved; one large sentence across the top is read at a glance.
 enum PaywallShowcaseCaption: Hashable {
+    /// The opening: "This is {name}, all grown up."
+    case teaser
     case growsWithSteps(Lead)
     case dailyGoal
     case planTarget
@@ -96,18 +99,19 @@ enum PaywallShowcaseCaption: Hashable {
     case reminder(forgetting: Bool)
     case grownUp
     /// The end: the reader's outcome, from today's goal to the plan's, for the goal they ticked.
-    /// Never typed: the picture says it without words (`showsWords`). VoiceOver reads it.
+    /// Never drawn: the picture says it without words (`showsWords`). VoiceOver reads it.
     case outcome
 
-    /// Whether the scene opens on its sentence typed in. The end does not: its picture - the
-    /// plan's line, the creature riding it and growing, the numbers counting up - is clear
-    /// without reading, and words before it would only slow the moment down.
+    /// Whether the scene draws its sentence over its picture. The end does not: its picture -
+    /// the plan's line, the creature riding it and growing, the numbers counting up - is clear
+    /// without reading, and takes the whole stage.
     var showsWords: Bool { self != .outcome }
 
     /// The scene's id on `paywall_showcase_scene_viewed`. Frozen once shipped: the obstacle's
     /// wording of the first sentence and the reminder's are one scene each.
     var analyticsID: String {
         switch self {
+        case .teaser:         "teaser"
         case .growsWithSteps: "grows_with_steps"
         case .dailyGoal:      "daily_goal"
         case .planTarget:     "plan_target"
@@ -128,7 +132,9 @@ enum PaywallShowcaseCaption: Hashable {
 
     static func caption(for beat: PaywallShowcaseBeat, obstacles: WalkObstacles) -> Self {
         switch beat {
-        case .offstage, .arrive, .walk:
+        case .offstage, .teaser, .teaserGrown:
+            return .teaser
+        case .arrive, .walk:
             let lead: Lead = switch obstacles.first {
             case .busy: .busy
             case .start: .start
@@ -143,7 +149,7 @@ enum PaywallShowcaseCaption: Hashable {
             return .planTarget
         case .zoomSky:
             return .sky
-        case .widget, .zoomWidget, .widgetLarge, .widgetExtraLarge:
+        case .zoomWidget, .widgetLarge, .widgetExtraLarge:
             return .homeScreen
         case .watch:
             return .wrist
@@ -159,10 +165,10 @@ enum PaywallShowcaseCaption: Hashable {
 
 // MARK: - The sounds
 
-/// A beat of the showcase as it stands, whether its picture is in sight, and whether its
-/// reaction has started: the haptics and the sounds follow this, so one on a scene's first beat -
-/// set while the words are up - waits for the picture to fade in, and a reaction's for the
-/// reaction, which starts a moment into its beat (`PaywallShowcaseBeat.reactionDelay`).
+/// A beat of the showcase as it stands, whether its picture is in sight (not in the snapshot
+/// suites, which do not play), and whether its reaction has started: the haptics and the sounds
+/// follow this, so one on a scene's first beat plays as the cut lands on it, and a reaction's
+/// with the reaction, which starts a moment into its beat (`PaywallShowcaseBeat.reactionDelay`).
 struct PaywallShowcaseMoment: Hashable {
     let beat: PaywallShowcaseBeat
     let inSight: Bool

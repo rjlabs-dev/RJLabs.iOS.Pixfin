@@ -4,8 +4,9 @@ import SwiftUI
 
 /// Words typing themselves in, a letter at a time, each letter whole the moment it appears and,
 /// by default, with a heavy tap: Brainrot's second page, measured off its recording. The one
-/// typewriter the app has, which the onboarding tour's companion page and the paywall's showcase
-/// both play, so the two type with the same hand.
+/// typewriter the app has, which the onboarding tour plays. The paywall's showcase typed its
+/// sentences on it too until it moved to words arriving at a speaking pace over its playing
+/// picture (2026-11-14).
 ///
 /// **Measured, not guessed.** The reference drew a title letter about every 60 ms and a letter
 /// of the line under it every 50, started that line between half and nine tenths of a second
