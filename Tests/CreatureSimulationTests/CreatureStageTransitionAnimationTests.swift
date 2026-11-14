@@ -2,6 +2,7 @@
 import AppDependencies
 import CoreGraphics
 import Models
+import SpriteKit
 import Testing
 
 @testable import CreatureSimulation
@@ -58,10 +59,33 @@ struct CreatureStageTransitionAnimationTests {
         let center = CGPoint(x: 0, y: 40)
         let radius: CGFloat = 100
         let scale = CreatureStageTransitionAnimation.ringEndScale(radius: radius, center: center, bounds: bounds)
-        // The top edge is nearest: 160 pt above the centre in a y-up scene.
-        let expected = (160 - CreatureStageTransitionAnimation.ringOverhang) / radius
+        // The top edge is nearest: 160 pt above the centre in a y-up scene, and the glow
+        // swells with the ring.
+        let expected = 160 / (radius + CreatureStageTransitionAnimation.ringOverhang(radius: radius))
         #expect(abs(scale - expected) < 0.000_1)
         #expect(scale < CreatureStageTransitionAnimation.tankRingEndScale)
+    }
+
+    /// The halo is the same at every size: its stroke and glow are shares of its radius, so
+    /// a tank creature's is the paywall rider's drawn larger, and it only swells a little.
+    @Test("the ring's stroke, glow and bubbles grow with it, and it swells only a little")
+    func haloScalesWithTheRing() {
+        typealias Ring = CreatureStageTransitionAnimation
+        let rider: CGFloat = 35
+        let tank: CGFloat = 70
+        #expect(abs(Ring.ringLineWidth(radius: tank) / Ring.ringLineWidth(radius: rider) - 2) < 0.000_1)
+        #expect(abs(Ring.ringGlowWidth(radius: tank) / Ring.ringGlowWidth(radius: rider) - 2) < 0.000_1)
+        #expect(Ring.ringGlowWidth(radius: 1_000) <= 40, "the glow is held to what a shape node draws cheaply")
+        #expect(Ring.tankRingEndScale < 2, "a halo, not a wide pale circle")
+        #expect(Ring.tankRingEndScale > 1)
+
+        let riderBurst = Ring.bubbleBurst(ringRadius: rider)
+        let tankBurst = Ring.bubbleBurst(ringRadius: tank)
+        #expect(abs(riderBurst.particlePositionRange.dx - 70) < 0.000_1, "the rider's burst is the one it was tuned at")
+        #expect(abs(tankBurst.particlePositionRange.dx - 2 * riderBurst.particlePositionRange.dx) < 0.000_1)
+        #expect(riderBurst.numParticlesToEmit == 28)
+        #expect(tankBurst.numParticlesToEmit > riderBurst.numParticlesToEmit)
+        #expect(tankBurst.particleScale > riderBurst.particleScale)
     }
 
     /// Shrinking a ring that is already clipped would read as the flourish collapsing.
@@ -107,6 +131,17 @@ struct CreatureStageTransitionAnimationTests {
         #expect(changes.count == 1)
         #expect(changes.first?.stage == after[0].stage)
         #expect(changes.first?.step == .back)
+    }
+
+    /// The paywall showcase cuts from one scene to the next out of sight, and the creature has to
+    /// open the next scene at its stage rather than play the stages between as stage-ups: a later
+    /// stage handed with `growsInPlace: false` swaps in at once, as an earlier one always does.
+    @Test("a later stage plays the stage-up only where the creature grows in place")
+    func laterStageSwapsWhereItDoesNotGrowInPlace() {
+        #expect(CreatureShowcaseScene.playsStageUp(.forward, growsInPlace: true))
+        #expect(!CreatureShowcaseScene.playsStageUp(.forward, growsInPlace: false))
+        #expect(!CreatureShowcaseScene.playsStageUp(.back, growsInPlace: true))
+        #expect(!CreatureShowcaseScene.playsStageUp(.back, growsInPlace: false))
     }
 
     /// Forward was the only way a stage moved before the scene could go back, so a stage the

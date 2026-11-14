@@ -33,7 +33,9 @@ import UIKit
 /// rebuilds the scene, and a creature built at a stage simply appears at it.
 ///
 /// **Handed an earlier stage, it swaps at once**, with no ring, no bubbles and no fade:
-/// growing down is not an event. Onboarding's meet page is where that happens, as the
+/// growing down is not an event. A caller that moves on to a later stage out of sight - the
+/// paywall showcase cutting from one scene to the next - asks for the same with
+/// `growsInPlace: false`, so the stages between are not played as stage-ups in sight. Onboarding's meet page is where that happens, as the
 /// reader drags its bar back. A stage-up still playing gives way, so its later stage
 /// never lands after the earlier one.
 ///
@@ -118,6 +120,7 @@ public struct CreatureShowcaseView: View {
     private let contentInsets: EdgeInsets
     private let reduceMotion: Bool
     private let stageTransitionTimeScale: Double
+    private let growsInPlace: Bool
     private let cue: Cue?
     private let emitsBubbles: Bool
     private let clip: SceneClip?
@@ -139,6 +142,8 @@ public struct CreatureShowcaseView: View {
     ///     crackle of a creature that carries one.
     ///   - stageTransitionTimeScale: How long a stage-up takes, as a share of the
     ///     tank's. 1 plays it at the tank's pace.
+    ///   - growsInPlace: Whether a later stage plays the tank's stage-up, as it does by
+    ///     default, or swaps in at once like an earlier one. Read when the stages change.
     ///   - cue: A reaction to play once on every creature, again whenever its id
     ///     changes. `nil` plays nothing. Ignored on the snapshot path, which draws the
     ///     creatures at rest.
@@ -159,6 +164,7 @@ public struct CreatureShowcaseView: View {
         contentInsets: EdgeInsets = EdgeInsets(),
         reduceMotion: Bool,
         stageTransitionTimeScale: Double = 1,
+        growsInPlace: Bool = true,
         cue: Cue? = nil,
         emitsBubbles: Bool = false,
         clip: SceneClip? = nil,
@@ -169,6 +175,7 @@ public struct CreatureShowcaseView: View {
         self.contentInsets = contentInsets
         self.reduceMotion = reduceMotion
         self.stageTransitionTimeScale = stageTransitionTimeScale
+        self.growsInPlace = growsInPlace
         self.cue = cue
         self.emitsBubbles = emitsBubbles
         self.clip = clip
@@ -214,6 +221,7 @@ public struct CreatureShowcaseView: View {
             contentInsets: contentInsets,
             reduceMotion: reduceMotion,
             stageTransitionTimeScale: stageTransitionTimeScale,
+            growsInPlace: growsInPlace,
             cue: cue,
             onReady: onReady
         ) { index, gesture in
@@ -244,8 +252,8 @@ public struct CreatureShowcaseView: View {
     /// `size`. What a caller sizes `contentInsets` against, since the scene clips at its
     /// edges and the ring blooms only as far as they leave room for.
     public static func stageUpReach(forCreatureSize size: CGSize, bloom: CGFloat) -> CGFloat {
-        CreatureStageTransitionAnimation.ringRadius(for: size) * bloom
-            + CreatureStageTransitionAnimation.ringOverhang
+        let radius = CreatureStageTransitionAnimation.ringRadius(for: size)
+        return (radius + CreatureStageTransitionAnimation.ringOverhang(radius: radius)) * bloom
     }
 
     /// The longest edge the tank draws its creature at on a screen `size` big, for a surface
@@ -451,6 +459,13 @@ final class CreatureShowcaseScene: SKScene {
     private static let cutShortGlowFade: TimeInterval = 0.15
 
     /// Which way a creature's stage moved from one configuration to the next.
+    /// Whether a stage change plays the tank's stage-up, or swaps the new stage in at once: only
+    /// a later stage plays it, and only where the caller lets it grow in place - not where it
+    /// moved on to that stage out of sight, as the paywall showcase does on a cut.
+    static func playsStageUp(_ step: StageStep, growsInPlace: Bool) -> Bool {
+        step == .forward && growsInPlace
+    }
+
     enum StageStep: Equatable, Sendable {
         /// On to a later stage, which plays the tank's stage-up.
         case forward
@@ -463,6 +478,7 @@ final class CreatureShowcaseScene: SKScene {
         contentInsets: EdgeInsets,
         reduceMotion: Bool,
         stageTransitionTimeScale: Double,
+        growsInPlace: Bool = true,
         cue: CreatureShowcaseView.Cue?,
         onReady: @escaping @MainActor () -> Void,
         onGesture: @escaping GestureHandler
@@ -492,9 +508,10 @@ final class CreatureShowcaseScene: SKScene {
            let changes = Self.stageChanges(from: self.creatures, to: creatures) {
             self.creatures = creatures
             for change in changes {
-                switch change.step {
-                case .forward: grow(creatureAt: change.index, to: change.stage)
-                case .back: swapBack(creatureAt: change.index, to: change.stage)
+                if Self.playsStageUp(change.step, growsInPlace: growsInPlace) {
+                    grow(creatureAt: change.index, to: change.stage)
+                } else {
+                    swapBack(creatureAt: change.index, to: change.stage)
                 }
             }
             return

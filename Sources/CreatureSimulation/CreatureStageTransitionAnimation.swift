@@ -15,12 +15,21 @@ import UIKit
 /// another in the tank would teach the wrong reward: the point of showing it first is
 /// that the reader recognises it days later, when their own creature grows.
 ///
+/// **A halo, the same at every size** (2026-11-14). The ring hugs the creature, thick and
+/// glowing, swells a little (`tankRingEndScale`, 1.45) as it fades, and its bubbles burst
+/// within it; the stroke, the glow and the bubbles' spread are all sized from the ring's
+/// radius, so a tank creature and a rider on the paywall's plan line wear the same halo.
+/// Until then the stroke and glow were fixed points and the ring bloomed to 2.4 times its
+/// radius in the tank, where it thinned into a wide pale circle; only the paywall's rider,
+/// too small for the fixed widths and with no room to bloom, showed it as a halo - the look
+/// it was reworked to.
+///
 /// **Two knobs, both for the showcase.** `timeScale` multiplies every beat, for a
 /// surface that cannot wait the tank's second. Every caller plays it at 1 today:
 /// onboarding's first page ran it at 0.45 while its betta's growth had about a second,
-/// and played the tank's own pace once it had several. `ringEndScale` is how far the ring blooms: a tank's
-/// scene is the whole screen, where the tank's 2.4 fits, and a showcase's is the room
-/// around a picture, which `ringEndScale(radius:center:bounds:)` works out.
+/// and played the tank's own pace once it had several. `ringEndScale` is how far the ring
+/// swells: as far as the tank's in a tank-sized scene, and in a showcase's, the room around
+/// a picture, as far as `ringEndScale(radius:center:bounds:)` works out.
 ///
 /// The creature's part animates alpha and scale only, never position, so a caller
 /// is free to keep moving the creature while it plays - the tank glides it to a new
@@ -32,14 +41,29 @@ enum CreatureStageTransitionAnimation {
     /// one rather than running beside it.
     static let actionKey = "stageTransition"
 
-    /// How far the ring blooms in the tank, as a multiple of its starting radius.
-    static let tankRingEndScale: CGFloat = 2.4
+    /// How far the ring swells in the tank, as a multiple of its starting radius: a little,
+    /// so it stays a halo round the creature rather than spreading into a wide pale circle.
+    static let tankRingEndScale: CGFloat = 1.45
 
-    static let ringLineWidth: CGFloat = 5
-    static let ringGlowWidth: CGFloat = 14
+    /// The ring's stroke at `radius`: thick against the creature, as the rider's is.
+    static func ringLineWidth(radius: CGFloat) -> CGFloat {
+        max(3, radius * 0.14)
+    }
 
-    /// How far the ring's stroke and glow reach past its radius.
-    static var ringOverhang: CGFloat { ringLineWidth / 2 + ringGlowWidth }
+    /// The ring's glow at `radius`, held to 40 pt, past which a shape node's glow costs more
+    /// than it shows.
+    static func ringGlowWidth(radius: CGFloat) -> CGFloat {
+        min(40, max(10, radius * 0.4))
+    }
+
+    /// How far the ring's stroke and glow reach past `radius`, before it swells.
+    static func ringOverhang(radius: CGFloat) -> CGFloat {
+        ringLineWidth(radius: radius) / 2 + ringGlowWidth(radius: radius)
+    }
+
+    /// The ring radius the bubble burst was tuned at: the paywall rider's, whose 70 pt spread
+    /// is the ring's width there.
+    static let burstReferenceRadius: CGFloat = 35
 
     /// The ring's starting radius around a creature drawn at `displaySize`: just clear
     /// of its longest edge.
@@ -53,8 +77,8 @@ enum CreatureStageTransitionAnimation {
         StageTransition.Beat.total * timeScale
     }
 
-    /// The furthest, up to `maximum`, a ring of `radius` centred at `center` can bloom
-    /// and stay inside `bounds` with its glow.
+    /// The furthest, up to `maximum`, a ring of `radius` centred at `center` can swell
+    /// and stay inside `bounds` with its glow, which swells with it.
     ///
     /// A `SpriteView` clips to its bounds, so a ring that met the edge would be cut off
     /// square while it is still bright. **Never below 1**: a ring too big to fit even
@@ -72,8 +96,8 @@ enum CreatureStageTransitionAnimation {
             bounds.maxX - center.x,
             center.y - bounds.minY,
             bounds.maxY - center.y
-        ) - ringOverhang
-        return max(1, min(maximum, room / radius))
+        )
+        return max(1, min(maximum, room / (radius + ringOverhang(radius: radius))))
     }
 
     /// Plays the flourish on `node`, a child of `scene`, and returns the ring and the
@@ -95,13 +119,13 @@ enum CreatureStageTransitionAnimation {
         let center = node.position
         let beats = StageTransition.Beat.self
 
-        // Beat 1 - soft glow ring (expands + fades) behind the creature.
+        // Beat 1 - the glowing halo (swells a little and fades) behind the creature.
         let glow = SKShapeNode(circleOfRadius: ringRadius)
         glow.position = center
         glow.zPosition = node.zPosition - 1
         glow.strokeColor = tint
-        glow.lineWidth = ringLineWidth
-        glow.glowWidth = ringGlowWidth
+        glow.lineWidth = ringLineWidth(radius: ringRadius)
+        glow.glowWidth = ringGlowWidth(radius: ringRadius)
         glow.fillColor = .clear
         glow.blendMode = .add
         glow.alpha = 0
@@ -120,7 +144,7 @@ enum CreatureStageTransitionAnimation {
         // Beat 1 (cont.) - one-shot bubble burst rising past the creature. The
         // bubbles rise at their own pace whatever the time scale: they are water, not
         // part of the beat.
-        let burst = bubbleBurst()
+        let burst = bubbleBurst(ringRadius: ringRadius)
         burst.position = center
         burst.zPosition = node.zPosition - 1
         // Each bubble is handed to scene space as it is born, so the ones already
@@ -154,13 +178,21 @@ enum CreatureStageTransitionAnimation {
     }
 
     /// One-shot bubble emitter for the burst - the shared `.bubbles` configuration,
-    /// with its spawn area tightened around the creature and a finite count emitted
-    /// fast, rather than the continuous ambient stream the journey layer uses.
-    static func bubbleBurst() -> SKEmitterNode {
+    /// spawned within the ring and emitted fast as a finite count, rather than the
+    /// continuous ambient stream the journey layer uses. Its spread, its count and its
+    /// bubbles' size grow with the ring from the rider's (`burstReferenceRadius`), so a
+    /// tank creature's halo is as full of bubbles as the rider's: at the fixed 70 pt it was
+    /// a small cluster lost in the middle of a big ring.
+    static func bubbleBurst(ringRadius: CGFloat = burstReferenceRadius) -> SKEmitterNode {
         let emitter = ParticleEmitterFactory.make(kind: .bubbles)
-        emitter.particlePositionRange = CGVector(dx: 70, dy: 70)
-        emitter.numParticlesToEmit = 28
+        let growth = max(1, ringRadius / burstReferenceRadius)
+        let spread = ringRadius * 2
+        emitter.particlePositionRange = CGVector(dx: spread, dy: spread)
+        emitter.numParticlesToEmit = min(70, Int((28 * growth).rounded()))
         emitter.particleBirthRate = 240
+        let size = min(2, growth)
+        emitter.particleScale *= size
+        emitter.particleScaleRange *= size
         return emitter
     }
 

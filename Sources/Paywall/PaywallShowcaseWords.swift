@@ -82,7 +82,7 @@ struct PaywallShowcaseWords: Equatable {
 // MARK: - The drawing
 
 /// Draws a showcase sentence as far as `revealed` words have come in, each word popping in whole
-/// - a fade, a short rise and a blur clearing as it lands - and each hero word arriving larger
+/// - a fade and a short rise as it lands - and each hero word arriving larger
 /// and settling to its size, drawn over the others while it does. The whole sentence is laid out
 /// from the start, so nothing re-wraps or moves as the words arrive.
 ///
@@ -143,7 +143,7 @@ struct PaywallShowcaseWordRenderer: TextRenderer {
     }
 
     /// Sets `context` up to draw a word `progress` of the way in: fading in fast, a plain word
-    /// rising a little out of a blur, a hero word shrinking from `heroArrivalScale` about its own
+    /// rising a little, a hero word shrinking from `heroArrivalScale` about its own
     /// middle.
     static func pop(_ context: inout GraphicsContext, progress: Double, isHero: Bool, wordBounds: CGRect) {
         let eased = 1 - pow(1 - progress, 3)
@@ -156,9 +156,7 @@ struct PaywallShowcaseWordRenderer: TextRenderer {
         } else {
             context.translateBy(x: 0, y: (1 - eased) * wordBounds.height * 0.4)
         }
-        let blur = (1 - eased) * 6
-        if blur > 0.1 {
-            context.addFilter(.blur(radius: blur))
-        }
+        // No blur: a filter on a glyph's context is an offscreen pass for every glyph drawn, every
+        // frame, which the cut's busy frames could not spare.
     }
 }

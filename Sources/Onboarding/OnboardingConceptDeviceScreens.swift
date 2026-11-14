@@ -40,6 +40,8 @@ struct OnboardingConceptTankScreen: View {
     let completion: CompanionTankCompletion?
     /// A tank reaction for the creature to play, once each time its id changes.
     let cue: CreatureShowcaseView.Cue?
+    /// Whether a later stage plays the tank's stage-up (`CreatureShowcaseView.growsInPlace`).
+    let growsInPlace: Bool
 
     private var completed: Bool { completion != nil }
 
@@ -60,8 +62,10 @@ struct OnboardingConceptTankScreen: View {
         chrome: OnboardingConceptChrome,
         weather: CompanionTankWeather? = nil,
         completion: CompanionTankCompletion? = nil,
-        cue: CreatureShowcaseView.Cue? = nil
+        cue: CreatureShowcaseView.Cue? = nil,
+        growsInPlace: Bool = true
     ) {
+        self.growsInPlace = growsInPlace
         self.sample = sample
         self.reduceMotion = reduceMotion
         self.chrome = chrome
@@ -203,6 +207,7 @@ struct OnboardingConceptTankScreen: View {
                     ),
                 ],
                 reduceMotion: reduceMotion,
+                growsInPlace: growsInPlace,
                 cue: cue
             )
         }

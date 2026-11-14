@@ -25,6 +25,7 @@ public struct CompanionTankPhoneScreen: View {
     let device: MockupDevice
     let completion: CompanionTankCompletion?
     let cue: CreatureShowcaseView.Cue?
+    let growsInPlace: Bool
 
     /// - Parameters:
     ///   - species: The creature in the tank.
@@ -41,6 +42,8 @@ public struct CompanionTankPhoneScreen: View {
     ///     No sky on it, as the app draws none there.
     ///   - cue: A tank reaction for the creature to play, once each time its id changes, or
     ///     `nil`. The caller plays its sound and its tap, and hands none under Reduce Motion.
+    ///   - growsInPlace: Whether a later stage plays the tank's stage-up, as by default, or
+    ///     swaps in at once, for a caller that moved on to it out of sight.
     public init(
         species: Species,
         journeyID: Journey.ID?,
@@ -51,8 +54,10 @@ public struct CompanionTankPhoneScreen: View {
         progress: CompanionTankProgress? = nil,
         device: MockupDevice = .iPhone,
         completion: CompanionTankCompletion? = nil,
-        cue: CreatureShowcaseView.Cue? = nil
+        cue: CreatureShowcaseView.Cue? = nil,
+        growsInPlace: Bool = true
     ) {
+        self.growsInPlace = growsInPlace
         self.species = species
         self.journeyID = journeyID
         self.name = name
@@ -140,7 +145,8 @@ public struct CompanionTankPhoneScreen: View {
                 chrome: chrome,
                 weather: weather,
                 completion: completion,
-                cue: cue
+                cue: cue,
+                growsInPlace: growsInPlace
             )
             .frame(width: screen.width, height: screen.height)
             // Never turned, so the glass can be real and blur the particles under the panel.

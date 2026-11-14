@@ -117,9 +117,12 @@ struct PaywallShowcasePage: View {
     @State private var goalsMet = 0
     /// Counts the cuts: each one starts the bubbles' curtain.
     @State private var wipes = 0
-    /// Counts the scenes swapped in, Reduce Motion's cross-fades included: each one draws the
-    /// stage afresh.
-    @State private var cuts = 0
+    /// Whether a later stage plays the tank's stage-up: not for the frame a cut swaps the next
+    /// scene in, out of sight, so the creature opens each scene at that scene's stage rather than
+    /// playing the stages between as stage-ups in sight. Only a beat inside a scene grows it.
+    /// The phone is not drawn afresh for it: rebuilding its water, particles and creature at
+    /// every cut stalled the frames right after it.
+    @State private var stageGrowsInPlace = true
     /// The tank's counters climbing to the beat in front from where the beat before left them,
     /// while they do (`PaywallShowcaseCount`).
     @State private var counting: PaywallShowcaseCount?
@@ -391,13 +394,11 @@ struct PaywallShowcasePage: View {
             size: size,
             cue: cue,
             notificationShown: notificationShown,
-            counting: animates ? counting : nil
+            counting: animates ? counting : nil,
+            growsInPlace: stageGrowsInPlace
         )
-        // A fold or an unfold redraws the device rather than morphing one into the other, and
-        // every cut draws the scene afresh, out of sight under it: the creature opens each
-        // scene at that scene's stage, rather than playing the stages between the last scene's
-        // and this one's as stage-ups in sight. Only a beat inside a scene grows it.
-        .id(StageIdentity(device: device, cut: cuts))
+        // A fold or an unfold redraws the device rather than morphing one into the other.
+        .id(device)
     }
 
     /// The reaction the creature plays: the one started in the scene in front, if any.
@@ -452,12 +453,6 @@ struct PaywallShowcasePage: View {
         private static func reacts(_ old: PaywallShowcaseMoment, _ new: PaywallShowcaseMoment) -> Bool {
             new.reacting && !old.reacting
         }
-    }
-
-    /// The stage's identity: the device drawn, and the cut it was drawn afresh on.
-    private struct StageIdentity: Hashable {
-        let device: MockupDevice
-        let cut: Int
     }
 
     /// What lets the loop restart when the scene comes back, once the week is read, or from the
@@ -524,7 +519,7 @@ struct PaywallShowcasePage: View {
         let rises = first.risesIn && !reduceMotion
         let from = beat
         withTransaction(still) {
-            cuts += 1
+            stageGrowsInPlace = false
             captionNumber = index
             revealed = revealsWords ? 0 : PaywallShowcaseWordRenderer.whole
             beat = rises ? .offstage : first
@@ -536,10 +531,11 @@ struct PaywallShowcasePage: View {
                 revealed = words.end
             }
         }
+        // A frame for the swap to land - the creature at the scene's stage, the phone below the
+        // stage for the opening - before the scene's own growths may play and the phone rises.
+        guard await pause(1.0 / 30) else { return }
+        stageGrowsInPlace = true
         if rises {
-            // A frame below the stage first: the stage is drawn afresh on the cut, and handed its
-            // place in the same pass it would be put there, with nothing to rise from.
-            guard await pause(1.0 / 30) else { return }
             withAnimation(.smooth(duration: 0.8)) { beat = first }
         }
         // The hero word taps as it lands, while the picture plays on; stopped with the scene.
@@ -1347,6 +1343,8 @@ struct PaywallShowcaseStage: View {
     /// The tank's counters climbing to this beat's, while they do: today's walk and its ring,
     /// and the day, on the phone, the widget and the watch alike.
     var counting: PaywallShowcaseCount? = nil
+    /// Whether a later stage plays the tank's stage-up, or swaps in at once on a cut.
+    var growsInPlace = true
 
     /// What each zoom fills the stage with, in points of `device.screen`: the steps panel with
     /// today's ring, and the widget.
@@ -1441,7 +1439,8 @@ struct PaywallShowcaseStage: View {
                     // The loop ends on the tank's own celebration: the completed screen,
                     // where the creature grows once and then spins.
                     completion: beat.completion,
-                    cue: cue
+                    cue: cue,
+                    growsInPlace: growsInPlace
                 )
                 .opacity(beat.showsHomeScreen ? 0 : 1)
 
