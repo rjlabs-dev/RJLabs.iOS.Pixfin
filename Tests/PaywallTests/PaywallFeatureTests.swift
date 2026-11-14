@@ -2495,7 +2495,7 @@ extension PaywallFeatureTests {
         let watchFirst = PaywallShowcaseBeat.sequence(placements: [.watch, .lockScreen])
         #expect(watchFirst.firstIndex(of: .watch)! < watchFirst.firstIndex(of: .zoomWidget)!)
         // The payoff first, then Day 1.
-        #expect(Array(PaywallShowcaseBeat.sequence(placements: []).prefix(3)) == [.teaser, .teaserGrown, .arrive])
+        #expect(Array(PaywallShowcaseBeat.sequence(placements: []).prefix(4)) == [.teaser, .teaserArriving, .teaserGrown, .arrive])
         #expect(!PaywallShowcaseBeat.sequence(placements: []).contains(.offstage))
     }
 

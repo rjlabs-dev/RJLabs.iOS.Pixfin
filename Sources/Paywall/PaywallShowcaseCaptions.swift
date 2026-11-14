@@ -132,7 +132,7 @@ enum PaywallShowcaseCaption: Hashable {
 
     static func caption(for beat: PaywallShowcaseBeat, obstacles: WalkObstacles) -> Self {
         switch beat {
-        case .offstage, .teaser, .teaserGrown:
+        case .offstage, .teaser, .teaserArriving, .teaserGrown:
             return .teaser
         case .arrive, .walk:
             let lead: Lead = switch obstacles.first {

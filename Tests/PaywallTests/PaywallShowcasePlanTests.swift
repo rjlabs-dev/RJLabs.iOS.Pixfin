@@ -168,7 +168,7 @@ extension PaywallShowcasePlanTests {
             .grownUp,
             .outcome,
         ])
-        #expect(scenes[0].beats == [.teaser, .teaserGrown])
+        #expect(scenes[0].beats == [.teaser, .teaserArriving, .teaserGrown])
         #expect(scenes[1].beats == [.arrive, .walk])
         #expect(scenes[5].beats == [.zoomWidget, .widgetLarge, .widgetExtraLarge])
     }
@@ -237,16 +237,18 @@ extension PaywallShowcasePlanTests {
         let first = try #require(scenes.first)
         #expect(first.caption == .teaser)
         #expect(first.caption.showsWords)
-        #expect(first.beats == [.teaser, .teaserGrown])
-        #expect(PaywallShowcaseBeat.teaser.completion == nil, "the completed screen, and its ring, wait for the phone to rise")
-        #expect(PaywallShowcaseBeat.teaserGrown.completion == .grown)
+        #expect(first.beats == [.teaser, .teaserArriving, .teaserGrown])
+        #expect(first.beats.map(\.completion) == [nil, .arriving, .grown], "the completed screen, and its ring, wait for the phone to rise")
+        #expect(PaywallShowcaseBeat.teaserGrown.growsInSight, "the creature grows on it, with the stage-up's halo")
+        #expect(PaywallShowcaseBeat.teaserGrown.completesTank)
         #expect(Set(PaywallShowcaseBeat.allCases.filter(\.risesIn)) == [.teaser])
         #expect(scenes[1].beats.first == .arrive, "the story starts on Day 1")
 
         let species = try #require(BundledSpeciesRepository().species(id: "goldfish"))
         let goal = 4_800
         let grown = PaywallShowcaseBeat.grownUp.progress(goal: goal, species: species)
-        #expect(PaywallShowcaseBeat.teaser.progress(goal: goal, species: species) == grown, "the bar full, the creature grown")
+        #expect(PaywallShowcaseBeat.teaser.progress(goal: goal, species: species) == PaywallShowcaseBeat.nearlyGrown.progress(goal: goal, species: species), "a walk short, the creature a stage short")
+        #expect(PaywallShowcaseBeat.teaserArriving.progress(goal: goal, species: species) == grown)
         #expect(PaywallShowcaseBeat.teaserGrown.progress(goal: goal, species: species) == grown)
         #expect(PaywallShowcaseBeat.teaser.hold >= 0.8, "it holds until the phone has risen")
     }
@@ -331,8 +333,9 @@ extension PaywallShowcasePlanTests {
                 }
             }
         }
-        #expect(Set(PaywallShowcaseBeat.allCases.filter(\.growsInSight)) == [.walk, .grownUp])
+        #expect(Set(PaywallShowcaseBeat.allCases.filter(\.growsInSight)) == [.walk, .grownUp, .teaserGrown])
         #expect(Set(PaywallShowcaseBeat.allCases.filter(\.soundsStageUp)) == [.walk, .grownUp, .teaserGrown])
+        #expect(Set(PaywallShowcaseBeat.allCases.filter(\.completesTank)) == [.grownUp, .teaserGrown])
     }
 
     @Test("the bubbles wait a second into their beat, the opening's roll for its ring, both well inside their beats; the spin starts at once")
@@ -537,7 +540,8 @@ extension PaywallShowcasePlanTests {
         #expect(start(.daysLater, .zoomWidget) == nil)
         #expect(start(.nearlyGrown, .celebrating) == nil, "the completed screen counts nothing")
         #expect(start(.teaserGrown, .arrive) == nil, "the story going back to Day 1 counts nothing")
-        #expect(start(.teaser, .teaserGrown) == nil)
+        #expect(start(.teaser, .teaserArriving) == nil)
+        #expect(start(.teaserArriving, .teaserGrown) == nil)
         #expect(start(.grownUp, .reminder) == nil, "a skip back counts nothing")
         #expect(start(.offstage, .teaser) == nil)
     }

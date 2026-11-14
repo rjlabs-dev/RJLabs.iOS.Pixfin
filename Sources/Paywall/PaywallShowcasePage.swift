@@ -443,11 +443,11 @@ struct PaywallShowcasePage: View {
         }
 
         private static func grows(_ old: PaywallShowcaseMoment, _ new: PaywallShowcaseMoment) -> Bool {
-            new.inSight && new.beat != old.beat && (new.beat == .walk || new.beat == .grownUp)
+            new.inSight && new.beat != old.beat && new.beat.growsInSight
         }
 
         private static func completes(_ old: PaywallShowcaseMoment, _ new: PaywallShowcaseMoment) -> Bool {
-            new.inSight && new.beat != old.beat && new.beat == .grownUp
+            new.inSight && new.beat != old.beat && new.beat.completesTank
         }
 
         private static func reacts(_ old: PaywallShowcaseMoment, _ new: PaywallShowcaseMoment) -> Bool {
@@ -534,10 +534,13 @@ struct PaywallShowcasePage: View {
         // A frame for the swap to land - the creature at the scene's stage, the phone below the
         // stage for the opening - before the scene's own growths may play and the phone rises.
         guard await pause(1.0 / 30) else { return }
-        stageGrowsInPlace = true
         if rises {
+            // Still swapping stages at once: the phone below the stage draws Day 1's tank, and
+            // the rise hands it the opening's, which must not grow through the stages between.
             withAnimation(.smooth(duration: 0.8)) { beat = first }
+            guard await pause(1.0 / 30) else { return }
         }
+        stageGrowsInPlace = true
         // The hero word taps as it lands, while the picture plays on; stopped with the scene.
         let revealing = revealsWords && scene.caption.showsWords
         let heroTap = Task { await tapHero(of: words, revealing: revealing) }
@@ -1021,14 +1024,19 @@ struct PaywallShowcaseScene: Hashable {
 /// the loop can start again from below without the camera sweeping back across it.
 enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     case offstage
-    /// The opening, the payoff first: the phone rises in on the companion grown, its tank's bar
-    /// full. The reel's order - the result, then how it gets there - before Day 1 starts the
-    /// story.
+    /// The opening, the payoff first: the phone rises in on the companion's tank a walk short of
+    /// full, the creature a stage short of grown. The reel's order - the result, then how it gets
+    /// there - before Day 1 starts the story.
     case teaser
     /// The opening's tank turning into its completed screen once the phone has risen, so the
     /// celebration's aura arrives in sight, with its expanding ring and flash - drawn on the
-    /// completed screen from the start, they played while the phone was still below the stage -
-    /// and the grown creature does the tank's barrel roll once the ring has gone out.
+    /// completed screen from the start, they played while the phone was still below the stage.
+    /// The creature still a stage short.
+    case teaserArriving
+    /// The creature grows on the opening's completed screen, as the tank's last segment grows it
+    /// and completes the tank at once: the stage-up's halo and bubbles, its sound and the
+    /// completion's payoff haptic; then, once the halo has gone, the tank's barrel roll. Drawn
+    /// grown from the start, the opening showed no stage-up at all.
     case teaserGrown
     /// The phone rises in on the tank's first day, nothing walked.
     case arrive
@@ -1098,7 +1106,7 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
             ? [.watch] + widgets
             : widgets + [.watch]
         let sky: [PaywallShowcaseBeat] = obstacle == .weather ? [.zoomSky] : []
-        return [.teaser, .teaserGrown, .arrive, .walk, .zoomGoal, .daysLater] + sky + glances
+        return [.teaser, .teaserArriving, .teaserGrown, .arrive, .walk, .zoomGoal, .daysLater] + sky + glances
             + [.reminder, .nearlyGrown, .celebrating, .grownUp, .spin, .outcome]
     }
 
@@ -1109,7 +1117,8 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         switch self {
         case .offstage:   0
         case .teaser:     0.8
-        case .teaserGrown: 2.2
+        case .teaserArriving: 0.35
+        case .teaserGrown: 2.6
         case .arrive:     0.9
         case .walk:       2.1
         case .zoomGoal:   2.3
@@ -1155,14 +1164,14 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     /// tank.
     var completion: CompanionTankCompletion? {
         switch self {
-        case .celebrating: .arriving
+        case .celebrating, .teaserArriving: .arriving
         case .teaserGrown, .grownUp, .spin, .outcome: .grown
         default:           nil
         }
     }
 
     /// The tank reaction the creature plays as this beat comes into sight, or `nil`: the barrel
-    /// roll (`Reaction.flip`) on the opening, once its ring has gone out; the bubble burst
+    /// roll (`Reaction.flip`) on the opening, once its growth's halo has gone; the bubble burst
     /// (`Reaction.fart`, the one reaction that releases bubbles) on the tank days later, under
     /// the plan's sentence; and the barrel roll again once the completed screen's rings have
     /// settled. None under Reduce Motion, where a creature is never handed a reaction.
@@ -1179,13 +1188,16 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     /// Whether the creature grows as this beat arrives, in sight: its first stage-up on the
     /// first walk, and its last on the completed screen. Never the first beat of a scene, so a
     /// beat before it in the same scene is there to send its sound from.
-    var growsInSight: Bool { self == .walk || self == .grownUp }
+    var growsInSight: Bool { self == .walk || self == .grownUp || self == .teaserGrown }
 
-    /// Whether the stage-up's sound plays as this beat arrives: every growth in sight, and the
-    /// opening's completed screen arriving, whose aura blooms with an expanding ring - the
-    /// tank's completion bloom, which plays the same flourish. Never the first beat of a scene,
-    /// so a beat before it in the same scene is there to send its sound from.
-    var soundsStageUp: Bool { growsInSight || self == .teaserGrown }
+    /// Whether the creature's growth on this beat also completes its tank, the final segment
+    /// being both: the opening's and the end's, which play the completion's payoff haptic.
+    var completesTank: Bool { self == .grownUp || self == .teaserGrown }
+
+    /// Whether the stage-up's sound plays as this beat arrives: every growth in sight. Never the
+    /// first beat of a scene, so a beat before it in the same scene is there to send its sound
+    /// from.
+    var soundsStageUp: Bool { growsInSight }
 
     /// How far ahead of a growth its stage-up sound is sent. The sound swells in, quiet for its
     /// first fifth of a second and loudest at about 0.4 s, and reaching the audio engine takes a
@@ -1198,13 +1210,13 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     static let notificationDelay = 0.5
 
     /// How far into the beat its reaction starts: a second for the bubbles, so the creature is
-    /// seen at rest on the tank days later before it blows them, once; on the opening once the
-    /// celebration's ring has gone out; and at once for the spin, whose wait was the completed screen's rings
+    /// seen at rest on the tank days later before it blows them, once; on the opening once its
+    /// growth's halo has gone; and at once for the spin, whose wait was the completed screen's rings
     /// settling.
     var reactionDelay: Double {
         switch self {
         case .daysLater: 1.0
-        case .teaserGrown: 0.8
+        case .teaserGrown: 1.4
         default:         0
         }
     }
@@ -1239,7 +1251,10 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal / 5, walkGoal: goal, dayNumber: grownUp)
         case .nearlyGrown:
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal * 4 / 5, walkGoal: goal, dayNumber: grownUp)
-        case .teaser, .teaserGrown, .celebrating, .grownUp, .spin, .outcome:
+        case .teaser:
+            // As the end's tank stands before it completes: the opening is that moment.
+            return PaywallShowcaseBeat.nearlyGrown.progress(goal: goal, species: species)
+        case .teaserArriving, .teaserGrown, .celebrating, .grownUp, .spin, .outcome:
             return .init(tankSteps: budget, walkSteps: goal, walkGoal: goal, dayNumber: grownUp)
         }
     }
@@ -1550,7 +1565,7 @@ struct PaywallShowcaseStage: View {
         switch beat {
         case .offstage:
             camera.phoneOffset = CGSize(width: 0, height: size.height / 2 + phoneHeight / 2 + 40)
-        case .teaser, .teaserGrown, .arrive, .walk, .daysLater, .nearlyGrown, .celebrating, .grownUp, .spin, .outcome:
+        case .teaser, .teaserArriving, .teaserGrown, .arrive, .walk, .daysLater, .nearlyGrown, .celebrating, .grownUp, .spin, .outcome:
             break
         case .zoomGoal:
             zoom(&camera, on: goalFocus, phoneWidth: phoneWidth, toWidth: size.width * 1.05)
