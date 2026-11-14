@@ -80,6 +80,8 @@ struct WalkObstacles: Equatable {
 /// - `reminder` before the reminder landing, worded for forgetting where that is the reader's.
 /// - `grownUp` before the tank turning into its completed screen, where the creature grows and
 ///   spins: how soon the plan grows the creature.
+/// - `outcome` last, before the reader's plan drawn as a line: where they will be, and what for -
+///   the goal they ticked on the tour. The video ends on the reader, not on the creature.
 ///
 /// It replaced a card of three lines per beat (2026-11-14), which was too much to read while
 /// the picture moved.
@@ -93,6 +95,14 @@ enum PaywallShowcaseCaption: Hashable {
     /// `forgetting` is whether forgetting is one of the reader's reasons, which the line answers.
     case reminder(forgetting: Bool)
     case grownUp
+    /// The end: the reader's outcome, from today's goal to the plan's, for the goal they ticked.
+    /// Never typed: the picture says it without words (`showsWords`). VoiceOver reads it.
+    case outcome
+
+    /// Whether the scene opens on its sentence typed in. The end does not: its picture - the
+    /// plan's line, the creature riding it and growing, the numbers counting up - is clear
+    /// without reading, and words before it would only slow the moment down.
+    var showsWords: Bool { self != .outcome }
 
     /// How the first line is worded: for the reader's obstacle where it has a wording of its
     /// own, and plainly otherwise. The weather and forgetting have whole beats of their own.
@@ -125,6 +135,8 @@ enum PaywallShowcaseCaption: Hashable {
             return .reminder(forgetting: obstacles.forgets)
         case .nearlyGrown, .celebrating, .grownUp, .spin:
             return .grownUp
+        case .outcome:
+            return .outcome
         }
     }
 }

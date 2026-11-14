@@ -270,7 +270,30 @@ struct PaywallShowcasePage: View {
         }
     }
 
+    @ViewBuilder
     private func stagePicture(size: CGSize) -> some View {
+        if currentBeat == .outcome {
+            PaywallShowcaseOutcome(
+                goal: dailyGoal,
+                species: store.drawnCompanion,
+                now: now,
+                reduceMotion: reduceMotion,
+                revealed: !animates || shownPhase == .picture,
+                // The stage-up's sound on every stage the rider grows into, as every growth
+                // here plays.
+                onStageUp: { if animates { store.send(.showcaseSoundCued(.stageUp)) } }
+            )
+            .frame(width: size.width, height: size.height)
+            // VoiceOver hears what the picture shows: the plan, from today to its end, for the
+            // reader's goal.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(outcomeSentence))
+        } else {
+            showcaseStage(size: size)
+        }
+    }
+
+    private func showcaseStage(size: CGSize) -> some View {
         PaywallShowcaseStage(
             beat: currentBeat,
             species: store.drawnCompanion,
@@ -350,16 +373,18 @@ struct PaywallShowcasePage: View {
 
     // MARK: The loop
 
-    /// Plays the scenes in turn for as long as the page is up and the scene active, from the one
-    /// in front: each its sentence, then its picture (`play(_:)`).
+    /// Plays the scenes in turn, from the one in front, each its sentence, then its picture
+    /// (`play(_:)`), and stops on the last: the reader's outcome, held over the button, as a video
+    /// ends rather than starting again. A tap on the stage's left half plays a scene again, and
+    /// on its right half from the last starts the video over.
     private func runLoop() async {
         let scenes = scenes
         guard !scenes.isEmpty else { return }
         var index = sceneIndex
         while !Task.isCancelled {
             await play(scenes[index])
-            guard !Task.isCancelled else { return }
-            index = (index + 1) % scenes.count
+            guard !Task.isCancelled, index + 1 < scenes.count else { return }
+            index += 1
             sceneNumber = index
         }
     }
@@ -387,7 +412,7 @@ struct PaywallShowcasePage: View {
         guard let first = scene.beats.first else { return }
         withTransaction(still) { beat = first == .arrive ? .offstage : first }
 
-        if types {
+        if types, scene.caption.showsWords {
             let characters = Array(sentence(for: scene.caption).characters)
             let typedIn = await Typewriter.play(
                 Typewriter.beats([Typewriter.Line(characters)]),
@@ -397,7 +422,9 @@ struct PaywallShowcasePage: View {
             guard typedIn else { return }
             typed = .max
         }
-        guard await pause(PaywallShowcaseScene.reading * slow) else { return }
+        if scene.caption.showsWords {
+            guard await pause(PaywallShowcaseScene.reading * slow) else { return }
+        }
 
         withAnimation(.easeInOut(duration: PaywallShowcaseScene.handOver)) { phase = .picture }
         if first == .arrive, !reduceMotion {
@@ -526,7 +553,7 @@ struct PaywallShowcasePage: View {
     private func sentence(scale: CGFloat) -> some View {
         let scenes = scenes
         let caption = scenes.indices.contains(sceneIndex) ? scenes[sceneIndex].caption : nil
-        let text = caption.map { sentence(for: $0) }
+        let text = caption.flatMap { $0.showsWords ? sentence(for: $0) : nil }
         return Group {
             if let text {
                 Text(text)
@@ -547,7 +574,7 @@ struct PaywallShowcasePage: View {
 
     /// How long `scene`'s sentence takes to type, from its first letter to its last.
     private func typingTime(of scene: PaywallShowcaseScene) -> Double {
-        guard !reduceMotion, !voiceOverEnabled,
+        guard !reduceMotion, !voiceOverEnabled, scene.caption.showsWords,
               let last = Typewriter.beats([Typewriter.Line(Array(sentence(for: scene.caption).characters))]).last
         else { return 0 }
         let parts = last.offset.components
@@ -612,11 +639,43 @@ struct PaywallShowcasePage: View {
                     : localized("A gentle nudge at \(time).")
             }
             return localized("A gentle nudge, whenever you want one.")
+        case .outcome:
+            return outcomeSentence
         case .grownUp:
             if let days = daysToGrowUp {
                 return localized("\(name) grows up in about \(days) days.")
             }
             return localized("Keep walking, and \(name) grows up.")
+        }
+    }
+
+    /// The end, in the reader's words: from today's goal to 8,000 a day by the plan's date, for the
+    /// goal they ticked first on the tour (the goal page's order), or "without forcing it" with
+    /// none; and for a reader already there, their own number kept up with no streak to break.
+    /// Only the plan's arithmetic and the reader's own reason: nothing promised about the body.
+    private var outcomeSentence: AttributedString {
+        let from = highlight(dailyGoal.formatted(.number.locale(locale)))
+        guard let arrival = planArrival else {
+            return localized("\(from) steps a day, kept up without a streak to break.")
+        }
+        let to = highlight(WalkPlanProjection.targetSteps.formatted(.number.locale(locale)))
+        let day = highlight(arrival.formatted(.dateTime.month(.abbreviated).day().locale(locale)))
+        let goals = profile.goals ?? []
+        switch OnboardingProfile.Goal.allCases.first(where: goals.contains) {
+        case .energy:
+            return localized("From \(from) to \(to) steps a day by \(day), for more energy.")
+        case .mood:
+            return localized("From \(from) to \(to) steps a day by \(day), for a better mood.")
+        case .weight:
+            return localized("From \(from) to \(to) steps a day by \(day), toward your weight goal.")
+        case .fitness:
+            return localized("From \(from) to \(to) steps a day by \(day), to get fitter.")
+        case .habit:
+            return localized("From \(from) to \(to) steps a day by \(day), as a daily habit.")
+        case .outside:
+            return localized("From \(from) to \(to) steps a day by \(day), with more time outside.")
+        case nil:
+            return localized("From \(from) to \(to) steps a day by \(day), without forcing it.")
         }
     }
 
@@ -742,7 +801,7 @@ struct PaywallShowcaseScene: Hashable {
     /// holds; the reading and the beats longer under Reduce Motion.
     func duration(reduceMotion: Bool, typing: Double) -> Double {
         let slow = reduceMotion ? Self.reduceMotionHold : 1
-        let words = Self.handOver + typing + Self.reading * slow
+        let words = caption.showsWords ? Self.handOver + typing + Self.reading * slow : Self.handOver
         return words + beats.map(\.hold).reduce(0, +) * slow
     }
 
@@ -811,6 +870,12 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     /// Under Reduce Motion it holds still, as a reaction handed to a creature is never played
     /// there.
     case spin
+    /// The end: not the tank but the reader, without words. Their plan as a line rising from
+    /// today's goal to 8,000 a day on its date, with their creature riding it and growing at
+    /// every stage, the numbers and the days counting up, and the grown creature landing at the
+    /// end in the completion's aura (`PaywallShowcaseOutcome`). The loop stops here, over the
+    /// button.
+    case outcome
 
     /// The loop, in order. The watch leads the widget for a reader who put the companion on
     /// their wrist and not on their Home Screen, so the place they chose is the first they see.
@@ -830,7 +895,7 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
             : widgets + [.watch]
         let sky: [PaywallShowcaseBeat] = obstacle == .weather ? [.zoomSky] : []
         return [.arrive, .walk, .zoomGoal, .daysLater] + sky + glances
-            + [.reminder, .nearlyGrown, .celebrating, .grownUp, .spin]
+            + [.reminder, .nearlyGrown, .celebrating, .grownUp, .spin, .outcome]
     }
 
     /// How long the beat stays on screen before the next, once its scene's sentence has been
@@ -853,6 +918,7 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         case .celebrating: 0.6
         case .grownUp:    2.2
         case .spin:       2.8
+        case .outcome:    PaywallShowcaseOutcome.playTime
         }
     }
 
@@ -870,7 +936,7 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
     var completion: CompanionTankCompletion? {
         switch self {
         case .celebrating: .arriving
-        case .grownUp, .spin: .grown
+        case .grownUp, .spin, .outcome: .grown
         default:           nil
         }
     }
@@ -923,7 +989,7 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal / 5, walkGoal: goal, dayNumber: grownUp)
         case .nearlyGrown:
             return .init(tankSteps: past(max(1, segments - 1)), walkSteps: goal * 4 / 5, walkGoal: goal, dayNumber: grownUp)
-        case .celebrating, .grownUp, .spin:
+        case .celebrating, .grownUp, .spin, .outcome:
             return .init(tankSteps: budget, walkSteps: goal, walkGoal: goal, dayNumber: grownUp)
         }
     }
@@ -1139,7 +1205,7 @@ struct PaywallShowcaseStage: View {
         switch beat {
         case .offstage:
             camera.phoneOffset = CGSize(width: 0, height: size.height / 2 + phoneHeight / 2 + 40)
-        case .arrive, .walk, .daysLater, .widget, .nearlyGrown, .celebrating, .grownUp, .spin:
+        case .arrive, .walk, .daysLater, .widget, .nearlyGrown, .celebrating, .grownUp, .spin, .outcome:
             break
         case .zoomGoal:
             zoom(&camera, on: goalFocus, phoneWidth: phoneWidth, toWidth: size.width * 1.05)

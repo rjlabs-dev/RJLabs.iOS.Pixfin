@@ -165,6 +165,7 @@ extension PaywallShowcasePlanTests {
             .wrist,
             .reminder(forgetting: false),
             .grownUp,
+            .outcome,
         ])
         #expect(scenes[0].beats == [.arrive, .walk])
         #expect(scenes[4].beats == [.widget, .zoomWidget, .widgetLarge, .widgetExtraLarge])
@@ -208,7 +209,9 @@ extension PaywallShowcasePlanTests {
             for scene in PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles) {
                 let pictures = scene.beats.map(\.hold).reduce(0, +)
                 #expect(pictures >= seeing, "\(scene.caption)")
-                #expect(abs(scene.duration(reduceMotion: false, typing: typing) - (words + pictures)) < 0.001, "\(scene.caption)")
+                // The end has no words: the stage only hands over to its picture.
+                let opening = scene.caption.showsWords ? words : PaywallShowcaseScene.handOver
+                #expect(abs(scene.duration(reduceMotion: false, typing: typing) - (opening + pictures)) < 0.001, "\(scene.caption)")
                 #expect(scene.duration(reduceMotion: true, typing: 0) > scene.duration(reduceMotion: false, typing: 0))
             }
         }
@@ -238,8 +241,7 @@ extension PaywallShowcasePlanTests {
     func lastScenePlaysTheCompletion() throws {
         let obstacles = WalkObstacles(obstacles: [], prior: [])
         let beats = PaywallShowcaseBeat.sequence(placements: [.homeScreen], obstacle: obstacles.first)
-        let last = try #require(PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles).last)
-        #expect(last.caption == .grownUp)
+        let last = try #require(PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles).first { $0.caption == .grownUp })
         #expect(last.beats == [.nearlyGrown, .celebrating, .grownUp, .spin])
         #expect(last.beats.map(\.completion) == [nil, .arriving, .grown, .grown])
         #expect(last.beats.map { $0.reaction(reduceMotion: false) } == [nil, nil, nil, .flip])
@@ -311,6 +313,34 @@ extension PaywallShowcasePlanTests {
         let beats = PaywallShowcaseBeat.sequence(placements: [.homeScreen], obstacle: obstacles.first)
         let plan = PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles).first { $0.caption == .planTarget }
         #expect(plan?.beats.first == .daysLater, "the bubbles open the plan's picture")
+    }
+
+    /// The video ends on the reader, not the creature: the last scene is their outcome, after the
+    /// creature's, and alone in its scene, so the loop stops on it over the button.
+    @Test("the last scene is the reader's outcome, wordless, after the creature has grown")
+    func endsOnTheOutcome() throws {
+        for placements: Set<OnboardingProfile.Placement> in [[.homeScreen], [.watch]] {
+            let obstacles = WalkObstacles(obstacles: [.weather], prior: [])
+            let beats = PaywallShowcaseBeat.sequence(placements: placements, obstacle: obstacles.first)
+            let scenes = PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles)
+            let last = try #require(scenes.last)
+            #expect(last.caption == .outcome)
+            #expect(last.beats == [.outcome])
+            #expect(!last.caption.showsWords, "the end is told by its picture, not typed")
+            #expect(scenes.dropLast().last?.caption == .grownUp)
+        }
+        #expect(PaywallShowcaseBeat.outcome.reaction(reduceMotion: false) == nil)
+    }
+
+    /// Every other scene opens on its sentence; only the end is told by its picture alone, and it
+    /// holds long enough for the ride, the landing and a moment on the result.
+    @Test("only the end goes without words, and it holds past its ride")
+    func onlyTheEndIsWordless() {
+        for caption: PaywallShowcaseCaption in [.growsWithSteps(.plain), .dailyGoal, .planTarget, .sky, .homeScreen, .wrist, .reminder(forgetting: false), .grownUp] {
+            #expect(caption.showsWords, "\(caption)")
+        }
+        #expect(!PaywallShowcaseCaption.outcome.showsWords)
+        #expect(PaywallShowcaseBeat.outcome.hold > PaywallShowcaseOutcome.lead + PaywallShowcaseOutcome.rideDuration)
     }
 
     // MARK: Waiting for the week
