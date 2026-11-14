@@ -81,6 +81,13 @@
     {
       "target": {
         "containerPath": "container:",
+        "identifier": "AudioServicesTests",
+        "name": "AudioServicesTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
         "identifier": "SharedUITests",
         "name": "SharedUITests"
       }

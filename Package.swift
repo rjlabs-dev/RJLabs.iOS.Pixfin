@@ -656,6 +656,7 @@ let package = Package(
         // MARK: Tests
 
         .testTarget(name: "ModelsTests",       dependencies: ["Models"]),
+        .testTarget(name: "AudioServicesTests", dependencies: ["AudioServices"]),
         .testTarget(
             name: "SharedUITests",
             dependencies: [

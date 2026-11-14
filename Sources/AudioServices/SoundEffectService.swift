@@ -2,6 +2,9 @@ import AVFoundation
 import AudioToolbox
 import Dependencies
 import Foundation
+#if os(iOS)
+import UIKit
+#endif
 
 /// Plays short, fire-and-forget sound effects — the creature's reaction blips —
 /// layered over whatever ambient loop is already playing.
@@ -113,6 +116,30 @@ private func configureSoundEffectSession() {
     #endif
 }
 
+/// Whether the effect engine may render, from the two things that take its audio away:
+/// the app leaving the foreground, and an audio-session interruption (a call, Siri).
+///
+/// Either one suspends the session's I/O while `AVAudioEngine.isRunning` keeps
+/// answering `true`, and `AVAudioPlayerNode.play()` on an engine in that state raises
+/// an Objective-C exception ("player did not see an IO cycle") that Swift can't catch,
+/// which killed the app a few seconds after it was backgrounded. Each condition is
+/// tracked apart, so an interruption ending while the app is still in the background
+/// doesn't reopen playback.
+struct SoundEffectPlaybackGate: Equatable {
+    private(set) var isBackgrounded = false
+    private(set) var isInterrupted = false
+
+    var allowsPlayback: Bool { !isBackgrounded && !isInterrupted }
+
+    mutating func backgroundChanged(_ backgrounded: Bool) {
+        isBackgrounded = backgrounded
+    }
+
+    mutating func interruptionChanged(_ interrupted: Bool) {
+        isInterrupted = interrupted
+    }
+}
+
 public actor SoundEffectServiceImpl: SoundEffectService {
 
     /// A few voices so a new reaction can start while a previous cue's tail is
@@ -124,6 +151,8 @@ public actor SoundEffectServiceImpl: SoundEffectService {
     private let voices: [AVAudioPlayerNode]
     private var connected = false
     private var sessionConfigured = false
+    private var observingLifecycle = false
+    private var gate = SoundEffectPlaybackGate()
     private var nextVoice = 0
     private var cache: [String: AVAudioPCMBuffer] = [:]
 
@@ -137,12 +166,73 @@ public actor SoundEffectServiceImpl: SoundEffectService {
             playNotificationAlert()
             return
         }
+        await observeLifecycleIfNeeded()
+        // The caller's foreground check is taken when the cue is queued; a cue that
+        // arrives after the app has left (the thunder schedule, a reaction already in
+        // flight) is dropped here, where the engine's real state is known.
+        guard gate.allowsPlayback else { return }
         guard let buffer = buffer(for: name) else { return }
         configureSession()
         connect(format: buffer.format)
         guard startIfNeeded() else { return }
 
         scheduleAndPlay(buffer)
+    }
+
+    /// Follows the app's background state and the session's interruptions from the
+    /// first cue on, stopping the engine as either begins. A stopped engine reports
+    /// `isRunning == false`, so the next cue in the foreground starts it again through
+    /// `startIfNeeded()` instead of playing on a suspended one.
+    private func observeLifecycleIfNeeded() async {
+        guard !observingLifecycle else { return }
+        observingLifecycle = true
+        #if os(iOS)
+        let center = NotificationCenter.default
+        center.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
+        ) { [weak self] _ in
+            guard let self else { return }
+            Task { await self.backgroundChanged(true) }
+        }
+        center.addObserver(
+            forName: UIApplication.willEnterForegroundNotification, object: nil, queue: nil
+        ) { [weak self] _ in
+            guard let self else { return }
+            Task { await self.backgroundChanged(false) }
+        }
+        center.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: nil
+        ) { [weak self] notification in
+            guard
+                let self,
+                let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                let type = AVAudioSession.InterruptionType(rawValue: raw)
+            else { return }
+            let interrupted = type == .began
+            Task { await self.interruptionChanged(interrupted) }
+        }
+        // The first cue can come from a process HealthKit launched in the background.
+        let backgrounded = await MainActor.run {
+            UIApplication.shared.applicationState == .background
+        }
+        gate.backgroundChanged(backgrounded)
+        #endif
+    }
+
+    private func backgroundChanged(_ backgrounded: Bool) {
+        gate.backgroundChanged(backgrounded)
+        suspendIfClosed()
+    }
+
+    private func interruptionChanged(_ interrupted: Bool) {
+        gate.interruptionChanged(interrupted)
+        suspendIfClosed()
+    }
+
+    private func suspendIfClosed() {
+        guard !gate.allowsPlayback else { return }
+        for voice in voices { voice.stop() }
+        engine.stop()
     }
 
     /// Schedules `buffer` on the next round-robin voice and starts it.
