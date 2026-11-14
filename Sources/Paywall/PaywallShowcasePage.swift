@@ -388,7 +388,7 @@ struct PaywallShowcasePage: View {
                 // The stage-up's sound on every stage the rider grows into, as every growth
                 // here plays.
                 onStageUp: { if animates { store.send(.showcaseSoundCued(.stageUp)) } },
-                // The bed hands over to the celebration, in the same key, as the creature lands.
+                // The bed hands over to the celebration, in its relative key, as the creature lands.
                 onLanded: { if animates { musicBed.fadeOut(over: Self.musicHandOver) } }
             )
             .frame(width: size.width, height: size.height)
