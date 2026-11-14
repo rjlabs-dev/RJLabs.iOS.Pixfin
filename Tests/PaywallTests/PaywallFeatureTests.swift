@@ -2441,10 +2441,12 @@ extension PaywallFeatureTests {
         await store.send(.showcaseSoundCued(.stageUp))
         await store.send(.showcaseSoundCued(.reaction(.fart)))
         await store.send(.showcaseSoundCued(.reaction(.flip)))
+        await store.send(.showcaseSoundCued(.notification))
 
         await store.finish()
         #expect(await sounds.calls == [
             .play(name: "stage-up"), .play(name: "reaction-fart"), .play(name: "reaction-flip"),
+            .play(name: "notification-alert"),
         ])
         #expect(await recorder.commands == [])
     }
@@ -2473,7 +2475,11 @@ extension PaywallFeatureTests {
         let widgets = [HomeScreenWidgetPicture.Size.medium, .large, .extraLarge].map {
             HomeScreenWidgetPicture.widgetFrame(on: device, size: $0)
         }
-        let tank = [CompanionTankPhoneScreen.walkPanelFrame(on: device), CompanionTankPhoneScreen.skyFrame(on: device)]
+        let tank = [
+            CompanionTankPhoneScreen.walkPanelFrame(on: device),
+            CompanionTankPhoneScreen.skyFrame(on: device),
+            CompanionTankPhoneScreen.notificationBannerFrame(on: device),
+        ]
         for target in tank + widgets {
             #expect(screen.contains(target), "\(device) \(target)")
             #expect(target.width > 100 && target.height > 50, "\(device) \(target)")

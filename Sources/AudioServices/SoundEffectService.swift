@@ -1,4 +1,5 @@
 import AVFoundation
+import AudioToolbox
 import Dependencies
 import Foundation
 
@@ -33,6 +34,10 @@ public enum SoundEffectID {
     /// reuses the same transition.
     public static let stageUp = "stage-up"
     public static let bubbleStream = "bubble-stream"
+    /// A notification arriving: the system's own alert sound (the standard tri-tone), not a
+    /// bundled file, played as an alert so the system adds the vibration a real notification
+    /// would - on silent the buzz alone. For the paywall showcase's walk reminder landing.
+    public static let notificationAlert = "notification-alert"
 }
 
 /// Follows a view interaction while keeping audio setup and playback off the main thread.
@@ -128,6 +133,10 @@ public actor SoundEffectServiceImpl: SoundEffectService {
     }
 
     public func play(_ name: String) async {
+        if name == SoundEffectID.notificationAlert {
+            playNotificationAlert()
+            return
+        }
         guard let buffer = buffer(for: name) else { return }
         configureSession()
         connect(format: buffer.format)
@@ -153,6 +162,18 @@ public actor SoundEffectServiceImpl: SoundEffectService {
         voice.scheduleBuffer(buffer, at: nil, completionHandler: nil)
         voice.play()
     }
+
+    /// The system's standard notification tone, as an alert: the system plays the vibration
+    /// with it as it would for a real notification, and keeps to the silent switch.
+    private func playNotificationAlert() {
+        #if os(iOS)
+        AudioServicesPlayAlertSound(Self.notificationTone)
+        #endif
+    }
+
+    /// The system's standard notification tone, the tri-tone. There is no public way to play
+    /// the sound a reader has chosen for notifications.
+    private static let notificationTone: SystemSoundID = 1007
 
     /// Wires every voice into the mixer once, using the first effect's format.
     /// All reaction cues share one format (48 kHz stereo), so a single

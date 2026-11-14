@@ -1271,6 +1271,7 @@ public struct PaywallFeature {
                 let name = switch sound {
                 case .stageUp: SoundEffectID.stageUp
                 case let .reaction(reaction): reaction.soundEffectName
+                case .notification: SoundEffectID.notificationAlert
                 }
                 return .run { [soundEffectService] _ in await soundEffectService.play(name) }
 

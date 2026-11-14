@@ -79,6 +79,21 @@ public struct CompanionTankPhoneScreen: View {
         )
     }
 
+    /// Where a notification banner lands on `device`'s screen, in points of `device.screen`:
+    /// under the status bar, as wide as the screen allows up to a banner's width on an iPad, and
+    /// about a two-line reminder tall. What the paywall's showcase drops the walk reminder into,
+    /// and zooms in on.
+    public static func notificationBannerFrame(on device: MockupDevice) -> CGRect {
+        let chrome = device.conceptChrome
+        let width = min(chrome.screen.width - 16, 420)
+        return CGRect(
+            x: (chrome.screen.width - width) / 2,
+            y: max(chrome.safeAreaTop, 12) + 2,
+            width: width,
+            height: 96
+        )
+    }
+
     /// Where the sky sits on `device`'s screen, in points of `device.screen`: the band across the
     /// top with the sun and the weather readout, down to the waterline. What the paywall's
     /// showcase zooms in on for a reader whose obstacle is the weather.

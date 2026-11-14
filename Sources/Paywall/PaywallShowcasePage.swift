@@ -113,6 +113,9 @@ struct PaywallShowcasePage: View {
     /// - a scene changing, the words coming up, a skip - can make it look new and play it again.
     @State private var reactionCue: CreatureShowcaseView.Cue?
     @State private var reactionsStarted = 0
+    /// Whether the walk reminder has landed on the phone, a moment into its beat, as a
+    /// notification arrives.
+    @State private var notificationShown = false
     /// How the reader reached the scene about to start, for its report: the video playing on,
     /// unless a tap on the stage skipped to it.
     @State private var pendingMove: (direction: PaywallShowcaseSceneArrival.Direction, trigger: PaywallShowcaseSceneArrival.Trigger) = (.forward, .autoplay)
@@ -307,7 +310,8 @@ struct PaywallShowcasePage: View {
             now: now,
             device: device,
             size: size,
-            cue: cue
+            cue: cue,
+            notificationShown: notificationShown
         )
         // A fold or an unfold redraws the device rather than morphing one into the other.
         .id(device)
@@ -407,8 +411,10 @@ struct PaywallShowcasePage: View {
             trigger: pendingMove.trigger
         )))
         pendingMove = (.forward, .autoplay)
-        // The last scene's reaction is over: nothing reacts until this scene starts its own.
+        // The last scene's reaction is over: nothing reacts until this scene starts its own, and
+        // the reminder's banner has gone.
         reactionCue = nil
+        notificationShown = false
         var still = Transaction()
         still.disablesAnimations = true
         // Under Reduce Motion or VoiceOver the sentence is simply there, and fades in with the
@@ -450,7 +456,16 @@ struct PaywallShowcasePage: View {
                 }
             }
             let hold = next.hold * slow
-            if let reaction = next.reaction(reduceMotion: reduceMotion) {
+            if next == .reminder {
+                // The camera settles on the top of the phone, then the reminder arrives as a
+                // notification does: dropping in under the status bar with the system's tone.
+                guard await pause(PaywallShowcaseBeat.notificationDelay) else { return }
+                withAnimation(reduceMotion ? .easeIn(duration: 0.3) : .spring(response: 0.42, dampingFraction: 0.72)) {
+                    notificationShown = true
+                }
+                store.send(.showcaseSoundCued(.notification))
+                guard await pause(max(0, hold - PaywallShowcaseBeat.notificationDelay)) else { return }
+            } else if let reaction = next.reaction(reduceMotion: reduceMotion) {
                 // The creature reacts a moment into the beat, once it has been seen at rest, and
                 // once: a cue with an id the tank has not had yet.
                 guard await pause(next.reactionDelay) else { return }
@@ -967,6 +982,10 @@ enum PaywallShowcaseBeat: Hashable, CaseIterable, Sendable {
         }
     }
 
+    /// How far into the reminder's beat its notification arrives: once the camera has settled on
+    /// the top of the phone.
+    static let notificationDelay = 0.7
+
     /// How far into the beat its reaction starts: a second for the bubbles, so the creature is
     /// seen at rest on the tank days later before it blows them, once, and at once for the spin,
     /// whose wait was the completed screen's rings settling.
@@ -1036,6 +1055,8 @@ struct PaywallShowcaseStage: View {
     let size: CGSize
     /// The reaction the creature plays on this beat, handed on to the tank (`reaction(reduceMotion:)`).
     var cue: CreatureShowcaseView.Cue? = nil
+    /// Whether the walk reminder's banner is on the phone's screen.
+    var notificationShown = false
 
     /// What each zoom fills the stage with, in points of `device.screen`: the steps panel with
     /// today's ring, and the widget.
@@ -1043,6 +1064,8 @@ struct PaywallShowcaseStage: View {
     /// The tank's sky with its sun and its readout, which the weather reader's zoom fills the
     /// stage with.
     private var skyFocus: CGRect { CompanionTankPhoneScreen.skyFrame(on: device) }
+    /// Where the walk reminder lands, which its beat's camera eases in on.
+    private var notificationFocus: CGRect { CompanionTankPhoneScreen.notificationBannerFrame(on: device) }
     private var widgetFocus: CGRect {
         HomeScreenWidgetPicture.widgetFrame(on: device, size: homeScreenWidgetSize)
     }
@@ -1096,12 +1119,6 @@ struct PaywallShowcaseStage: View {
                 WatchGlanceMockup(snapshot: snapshot, width: watchWidth)
                     .offset(x: shot.watchOffsetX)
                     .opacity(shot.watchOpacity)
-
-                OnboardingReminderPreview(species: species, name: name.isEmpty ? nil : name, goal: goal)
-                    .frame(maxWidth: min(size.width - 32, 420))
-                    .offset(y: shot.reminderOffsetY)
-                    .opacity(shot.reminderOpacity)
-                    .environment(\.dynamicTypeSize, .large)
             }
             .frame(width: size.width, height: size.height)
         }
@@ -1134,9 +1151,29 @@ struct PaywallShowcaseStage: View {
                         .id(homeScreenWidgetSize)
                         .transition(.opacity)
                 }
+
+                notificationBanner(species: species)
             }
             .frame(width: device.screen.width, height: device.screen.height)
         }
+    }
+
+    /// The walk reminder as a notification on the phone's screen: under the status bar at the
+    /// banner's place, dropping in from behind the Dynamic Island with a little spring and
+    /// growing to its size as iOS draws one arriving; fading in place under Reduce Motion. Drawn
+    /// at the phone's own text size, as the screen's content is.
+    private func notificationBanner(species: Species) -> some View {
+        let frame = notificationFocus
+        return OnboardingReminderPreview(species: species, name: name.isEmpty ? nil : name, goal: goal)
+            .frame(width: frame.width)
+            .environment(\.dynamicTypeSize, .large)
+            .scaleEffect(notificationShown || reduceMotion ? 1 : 0.92, anchor: .top)
+            .offset(y: notificationShown || reduceMotion ? 0 : -(frame.maxY + 24))
+            .opacity(notificationShown ? 1 : 0)
+            .padding(.top, frame.minY)
+            .frame(width: device.screen.width, height: device.screen.height, alignment: .top)
+            .clipped()
+            .allowsHitTesting(false)
     }
 
     /// The extra-large tile `device` has, with its canvas: iOS 27's portrait tile on an
@@ -1201,8 +1238,6 @@ struct PaywallShowcaseStage: View {
         var phoneOpacity: Double = 1
         var watchOffsetX: CGFloat = 0
         var watchOpacity: Double = 0
-        var reminderOffsetY: CGFloat = 0
-        var reminderOpacity: Double = 0
     }
 
     /// Where everything stands on this beat. Under Reduce Motion the phone never moves or
@@ -1212,7 +1247,6 @@ struct PaywallShowcaseStage: View {
         let phoneHeight = phoneWidth / aspect
         let offstageX = size.width / 2 + phoneWidth
         camera.watchOffsetX = reduceMotion ? 0 : offstageX
-        camera.reminderOffsetY = reduceMotion ? -size.height * 0.28 : -size.height / 2 - 120
 
         switch beat {
         case .offstage:
@@ -1245,8 +1279,8 @@ struct PaywallShowcaseStage: View {
             camera.watchOffsetX = 0
             camera.watchOpacity = 1
         case .reminder:
-            camera.reminderOffsetY = -size.height * 0.28
-            camera.reminderOpacity = 1
+            // In on the top of the phone, where the notification lands, near enough to read.
+            zoom(&camera, on: notificationFocus.insetBy(dx: -8, dy: -12), phoneWidth: phoneWidth, toWidth: size.width * 0.98)
         }
         if reduceMotion {
             camera.phoneScale = 1

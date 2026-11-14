@@ -178,6 +178,8 @@ struct PaywallShowcaseMoment: Hashable {
 public enum PaywallShowcaseSound: Hashable, Sendable {
     case stageUp
     case reaction(Reaction)
+    /// The walk reminder landing on the phone, as a notification arrives.
+    case notification
 
     /// The sound the showcase plays as it goes from `old` to `new`, or `nil`: the stage-up's as a
     /// growth beat comes into sight, a reaction's as its reaction starts.

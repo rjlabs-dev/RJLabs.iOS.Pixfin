@@ -359,6 +359,19 @@ extension PaywallShowcasePlanTests {
         #expect(PaywallShowcaseCaption.reminder(forgetting: true).analyticsID == "reminder")
     }
 
+    /// The reminder lands as a notification does, a moment after the phone has faded in on the
+    /// top of its screen - the reminder opens its scene, so the camera is already there - and
+    /// well inside its beat so it is read.
+    @Test("the reminder's notification lands a moment into its beat, well inside it")
+    func notificationLandsInsideItsBeat() {
+        let obstacles = WalkObstacles(obstacles: [], prior: [])
+        let beats = PaywallShowcaseBeat.sequence(placements: [.homeScreen], obstacle: obstacles.first)
+        let scene = PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles).first { $0.beats.contains(.reminder) }
+        #expect(scene?.beats.first == .reminder)
+        #expect(PaywallShowcaseBeat.notificationDelay > 0)
+        #expect(PaywallShowcaseBeat.notificationDelay + 1.5 < PaywallShowcaseBeat.reminder.hold)
+    }
+
     // MARK: Waiting for the week
 
     /// The guided flow draws the plan only once Health has answered, with a week or without.
