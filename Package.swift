@@ -223,6 +223,12 @@ let package = Package(
                 "Widgets",
                 "WidgetGuideUI",
                 "GlanceShowcase",
+                // The showcase's last scene plays the tank's own sounds - the stage-up's
+                // flourish and the barrel roll's - through the app's sound-effect service,
+                // the file named by the reaction itself. Both leaves; Onboarding links them
+                // already.
+                "AudioServices",
+                "CreatureSimulation",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -751,6 +757,10 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "AppTesting",
+                // The showcase's sounds, recorded through the sound-effect service, and
+                // the reactions that name them.
+                "AudioServices",
+                "CreatureSimulation",
                 .product(name: "Sharing",         package: "swift-sharing"),
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]

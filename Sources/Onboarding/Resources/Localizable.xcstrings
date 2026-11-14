@@ -6971,6 +6971,186 @@
         }
       }
     },
+    "Onboarding.Concept.Phone.Weather.ClearUntil %@" : {
+      "comment" : "Paywall decorative tank preview: a fixed clear-night example forecast for the Christmas photograph. %@ is tomorrow at noon in the reader’s day and clock format. Matches the Tank clear-night condition, dry-until outlook and summary.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klar · trocken bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear · dry until %@"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear · dry until %@"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear · dry until %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear · dry until %@"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear · dry until %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despejado · sin lluvia hasta las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciel dégagé · sans pluie jusqu’à %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciel dégagé · sans pluie jusqu’à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sereno · senza pioggia fino alle %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快晴・%@まで雨なし"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Céu limpo · sem chuva até as %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "晴朗 · %@前无雨"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "晴朗 · %@前無雨"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Phone.Weather.SunnyUntil %@" : {
+      "comment" : "Onboarding and paywall decorative tank previews: a fixed sunny example forecast. %@ is noon for daytime or 20:00 for dusk, in the reader’s clock format. Matches the Tank weather condition, dry-until outlook and summary.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonnig · trocken bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunny · dry until %@"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunny · dry until %@"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunny · dry until %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunny · dry until %@"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunny · dry until %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soleado · sin lluvia hasta las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensoleillé · sans pluie jusqu’à %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensoleillé · sans pluie jusqu’à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soleggiato · senza pioggia fino alle %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "晴れ・%@まで雨なし"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol · sem chuva até as %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "晴 · %@前无雨"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "晴 · %@前無雨"
+          }
+        }
+      }
+    },
     "Onboarding.Concept.Phone.YourPlan" : {
       "comment" : "Onboarding screen 1 - on the drawn iPhone, which shows the app's own screens. The title of the plan card on the Progress screen. Keep identical to the app's own, Progress.Plan.Title.",
       "extractionState" : "manual",
@@ -7327,186 +7507,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本週"
-          }
-        }
-      }
-    },
-    "Onboarding.Concept.Phone.Weather.ClearUntil %@" : {
-      "comment" : "Paywall decorative tank preview: a fixed clear-night example forecast for the Christmas photograph. %@ is tomorrow at noon in the reader’s day and clock format. Matches the Tank clear-night condition, dry-until outlook and summary.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klar · trocken bis %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear · dry until %@"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear · dry until %@"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear · dry until %@"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear · dry until %@"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear · dry until %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Despejado · sin lluvia hasta las %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ciel dégagé · sans pluie jusqu’à %@"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ciel dégagé · sans pluie jusqu’à %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sereno · senza pioggia fino alle %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快晴・%@まで雨なし"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Céu limpo · sem chuva até as %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "晴朗 · %@前无雨"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "晴朗 · %@前無雨"
-          }
-        }
-      }
-    },
-    "Onboarding.Concept.Phone.Weather.SunnyUntil %@" : {
-      "comment" : "Onboarding and paywall decorative tank previews: a fixed sunny example forecast. %@ is noon for daytime or 20:00 for dusk, in the reader’s clock format. Matches the Tank weather condition, dry-until outlook and summary.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonnig · trocken bis %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunny · dry until %@"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunny · dry until %@"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunny · dry until %@"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunny · dry until %@"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunny · dry until %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Soleado · sin lluvia hasta las %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ensoleillé · sans pluie jusqu’à %@"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ensoleillé · sans pluie jusqu’à %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Soleggiato · senza pioggia fino alle %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "晴れ・%@まで雨なし"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sol · sem chuva até as %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "晴 · %@前无雨"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "晴 · %@前無雨"
           }
         }
       }
@@ -21946,6 +21946,18 @@
           }
         }
       }
+    },
+    "Tank.Completion.CTA.StartNew" : {
+
+    },
+    "Tank.Completion.Hero" : {
+
+    },
+    "Tank.Completion.Stat.Days" : {
+
+    },
+    "Tank.Completion.Stat.Steps" : {
+
     }
   },
   "version" : "1.0"

@@ -14,7 +14,7 @@ import Testing
 /// plans, 123 for the rest - since the arrangement is arithmetic on whatever they measure.
 ///
 /// And the page drawn larger on an iPad (`PaywallPlansPage.pageScale`), never on a phone, at about
-/// the walk page's scale.
+/// the showcase's scale.
 ///
 /// Every expected value is a typed `CGFloat` local, compared to within a thousandth of a point:
 /// `#expect` type-checks its two sides apart, so a bare integer literal beside a `CGFloat`
@@ -267,10 +267,10 @@ struct PaywallPlansLayoutTests {
         let byWidth: CGFloat = 834.0 / 600.0
         #expect(Self.isClose(eleven, byWidth))
 
-        // Upright, the prices are drawn about as large as the walk page, so the words do not jump.
+        // Upright, the prices are drawn about as large as the showcase, so the words do not jump.
         let near: CGFloat = 0.02
-        #expect(abs(eleven - PaywallWalkPage.pageScale(width: 834, room: 1076, textGrowth: 1)) < near)
-        #expect(Self.isClose(thirteen, PaywallWalkPage.pageScale(width: 1032, room: 1240, textGrowth: 1)))
+        #expect(abs(eleven - PaywallShowcasePage.pageScale(width: 834, room: 1076, textGrowth: 1)) < near)
+        #expect(Self.isClose(thirteen, PaywallShowcasePage.pageScale(width: 1032, room: 1240, textGrowth: 1)))
     }
 
     @Test("an iPad on its side draws it as large as its height allows")

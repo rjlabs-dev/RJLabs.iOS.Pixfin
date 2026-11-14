@@ -15,11 +15,12 @@ import XCTest
 /// sheet is still drawn by `PaywallView` and covered by the reducer suite, but no
 /// entry point constructs it.
 ///
-/// **The paywall is two pages.** The launch gate opens on the walk page, and its
-/// Continue leads to the prices: a wall of every creature, the headline, the two
-/// plan cards with Yearly preselected under "Most popular", "Cancel anytime", the
-/// purchase button, what it costs, and the small print - Terms, Privacy and a code. Restore is at the navigation bar's trailing end, and there is no way
-/// back from the prices. **Nothing on the prices scrolls on a
+/// **The paywall is two pages.** The launch gate opens on the showcase, the reader's
+/// plan told over their companion's tank, and its "Try for $0.00" leads to the prices:
+/// the park photograph, the headline, the two plan cards with Yearly preselected under
+/// "Most popular", "Cancel anytime", the purchase button, what it costs, and the small
+/// print - Terms, Privacy and a code. Restore is at the navigation bar's trailing end,
+/// beside the back arrow to the showcase. **Nothing on the prices scrolls on a
 /// phone**, so every control is hittable the moment the page arrives. The carousel
 /// is the new-tank gate's alone, which `TankCompletionUITests` reaches.
 final class PaywallUITests: PixfinUITestCase {
@@ -279,59 +280,52 @@ final class PaywallUITests: PixfinUITestCase {
             back.tap()
             XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.showcaseContinue]),
                           "Back should return to the showcase")
-            back.tap()
-            XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
-                          "Back again should return to the walk page")
             XCTAssertTrue(back.waitForNonExistence(timeout: 5), "The first page has nothing behind it")
         }
     }
 
-    /// The gate opens on the reader's walk: their week, or the plan the tour's answers set when
-    /// Health has none - the development build's Health mock holds no steps - rising to where the
-    /// plan goes, and the story cards. It names no price, and its button buys nothing: it leads
-    /// on through the showcase to the prices. No carousel: the reader chose
-    /// their creature on the tour, and only the new-tank gate asks again. No back arrow either:
-    /// it is the first page.
-    func testTheGateOpensOnTheWalkPage() {
+    /// The gate opens on the reader's plan, told over their companion's tank: the goal their
+    /// week sets, or the one the tour's answers set when Health has none - the development
+    /// build's Health mock holds no steps - in the sentences the loop types in. It names no price
+    /// but the free week's zero, and its button buys nothing: it leads on to the prices. No
+    /// carousel: the reader chose their creature on the tour, and only the new-tank gate asks
+    /// again. No back arrow either: it is the first page.
+    func testTheGateOpensOnTheShowcase() {
         launch(onboardingSeen: true, freeTierSubscription: true)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "The gate did not shut")
 
-        let walkContinue = app.buttons[AccessibilityID.Paywall.walkContinue]
-        XCTAssertTrue(waitUntilHittable(walkContinue), "The gate should open on the walk page")
+        let showcaseContinue = app.buttons[AccessibilityID.Paywall.showcaseContinue]
+        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The gate should open on the showcase")
         XCTAssertFalse(app.buttons[AccessibilityID.Paywall.guidedValueNext].exists,
                        "The launch gate draws no carousel")
         XCTAssertFalse(app.buttons[AccessibilityID.Paywall.back].exists, "The first page has nothing behind it")
-        XCTAssertTrue(element(AccessibilityID.Paywall.walk).exists, "The walk page should be up")
-        let comparison = element(AccessibilityID.Paywall.walkComparison)
-        XCTAssertTrue(comparison.waitForExistence(timeout: 5), "The walk page should draw the reader's plan")
+        let captions = element(AccessibilityID.Paywall.showcaseStage)
+        XCTAssertTrue(captions.waitForExistence(timeout: 5), "The showcase should tell the reader's plan")
         let saysItsNumbers = NSPredicate(format: "label MATCHES %@", ".*[0-9].*")
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: saysItsNumbers, object: comparison)],
-                                      timeout: 5),
-                       .completed, "The card should say its numbers once Health has answered")
+        // Any element: VoiceOver's copy of every scene's sentence, whatever type the tree gives it.
+        let plan = captions.descendants(matching: .any).matching(saysItsNumbers).firstMatch
+        XCTAssertTrue(plan.waitForExistence(timeout: 5), "The plan should say its numbers once Health has answered")
         // Queried by existence first: the prices page is not in the tree at all yet.
         let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
-        XCTAssertFalse(subscribe.exists && subscribe.isHittable, "The walk page names no price")
+        XCTAssertFalse(subscribe.exists && subscribe.isHittable, "The showcase names no price")
 
-        walkContinue.tap()
-        let showcaseContinue = app.buttons[AccessibilityID.Paywall.showcaseContinue]
-        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The walk page should lead to the showcase")
         showcaseContinue.tap()
         XCTAssertTrue(waitUntilHittable(subscribe), "The showcase should lead to the prices")
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
                       "Continue buys nothing: the gate is still up")
     }
 
-    /// The walk page carries no small print: Terms, Privacy and Restore are under the prices'
+    /// The showcase carries no small print: Terms, Privacy and Restore are under the prices'
     /// button, where money is asked for.
-    func testTheWalkPageHasNoSmallPrint() {
+    func testTheShowcaseHasNoSmallPrint() {
         launch(onboardingSeen: true, freeTierSubscription: true)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "The gate did not shut")
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]))
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.showcaseContinue]))
 
         for id in [AccessibilityID.Paywall.terms, AccessibilityID.Paywall.privacy, AccessibilityID.Paywall.restore] {
-            XCTAssertFalse(app.buttons[id].exists, "\(id) is the prices page's, not the walk page's")
+            XCTAssertFalse(app.buttons[id].exists, "\(id) is the prices page's, not the showcase's")
         }
     }
 
@@ -536,7 +530,7 @@ final class PaywallUITests: PixfinUITestCase {
                failingProductLoad: scenario == .failingProductLoad)
     }
 
-    /// Use the real entry point and walk past the guided flow's walk page before querying
+    /// Use the real entry point and walk past the guided flow's showcase before querying
     /// plans; those controls are not on it.
     @discardableResult
     private func presentPaywall(_ presentation: Presentation,
@@ -546,12 +540,8 @@ final class PaywallUITests: PixfinUITestCase {
         // reconcile answers, which is the whole reason a subscriber is never
         // shown it by mistake.
         XCTAssertTrue(paywall.waitForExistence(timeout: 10), "The gate did not shut", file: file, line: line)
-        let walkContinue = app.buttons[AccessibilityID.Paywall.walkContinue]
-        XCTAssertTrue(waitUntilHittable(walkContinue), "The gate should open on the walk page",
-                      file: file, line: line)
-        walkContinue.tap()
         let showcaseContinue = app.buttons[AccessibilityID.Paywall.showcaseContinue]
-        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The walk page should lead to the showcase",
+        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The gate should open on the showcase",
                       file: file, line: line)
         showcaseContinue.tap()
         // Hittable rather than merely present: while the pages move, the prices page is in

@@ -34,7 +34,7 @@ import TankBackground
 /// The photograph is decorative to VoiceOver; the caption to its right remains readable.
 struct PaywallParkScene: View {
 
-    /// The creature on the phone's screen: the one chosen, or the walk page's stand-in
+    /// The creature on the phone's screen: the one chosen, or the showcase's stand-in
     /// (`State.drawnCompanion`). `nil` draws the photograph over an empty screen of Still Water.
     let companion: Species?
     /// The water it swims in: its carousel tank's, or `nil` for its theme's default scene.

@@ -118,6 +118,26 @@ extension Species {
         Text(LocalizedStringKey(displayNameKey), bundle: .module)
     }
 
+    /// "Your goldfish has fully matured.": the line under "Tank complete!" on the completed tank,
+    /// and on the paywall showcase's drawing of it, with the species named as that sentence
+    /// wants it (`Tank.Species.<id>`, which carries its own article or possessive in German,
+    /// Italian and Portuguese, unlike `displayNameText`).
+    ///
+    /// Two traps shape it. The key is built at runtime, so it reaches `LocalizedStringKey` as a
+    /// `String` variable: written inline, `LocalizedStringKey("Tank.Species.\(id)")` picks the
+    /// interpolation overload, asks for `Tank.Species.%@` and draws the formatted key. And the
+    /// name stays a `Text` interpolated into the sentence rather than a resolved `String`, since
+    /// `String(localized:)` reads the process language and once put the English "goldfish"
+    /// inside a German sentence. The eager lookup below only probes whether the species has an
+    /// entry at all, and draws its raw id where it has none, as the gallery cell does.
+    public var maturedLineText: Text {
+        let key = "Tank.Species.\(id)"
+        let name: Text = String(localized: String.LocalizationValue(key), bundle: .module) != key
+            ? Text(LocalizedStringKey(key), bundle: .module)
+            : Text(verbatim: id)
+        return Text("Tank.Completion.Subtitle \(name)", bundle: .module)
+    }
+
     /// The species' display name as an already-resolved `String`.
     ///
     /// Resolves against the **process** language, not the environment locale, so

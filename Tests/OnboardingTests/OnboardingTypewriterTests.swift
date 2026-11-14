@@ -1,12 +1,14 @@
 import Foundation
+import SharedUI
 import Testing
 
 @testable import Onboarding
 
-/// The companion page's words typing in (`OnboardingTypewriter`): the title a letter every 60 ms
-/// once the page has landed, a beat, then the line under it at 50 ms a letter, a tap for every
-/// letter but a space, and only as many glyphs drawn as characters typed. Only on the way forward,
-/// and never under Reduce Motion or VoiceOver.
+/// The companion page's words typing in (`OnboardingTypewriter`, on the shared `Typewriter`): the
+/// title a letter every 60 ms once the page has landed, a beat, then the line under it at 50 ms a
+/// letter, a tap for every letter but a space. Only on the way forward, and never under Reduce
+/// Motion or VoiceOver. The typewriter's own rules - catching up, drawing glyphs by share - are
+/// `TypewriterTests`'.
 ///
 /// The typing itself runs on the page's view against the clock, and what the page looks like
 /// whole is the snapshot suite's, which draws it under Reduce Motion. What neither can say is when
@@ -22,7 +24,7 @@ struct OnboardingTypewriterTests {
     @Test("the title types a letter every 60 ms from the lead-in, and the line under it a 0.6 s beat after the title's last letter, at 50 ms a letter")
     func beatsKeepTheReferencesPace() {
         let beats = OnboardingTypewriter.beats(title: Array("Hi you"), subtitle: Array("Go"))
-        #expect(beats.map(\.typed) == [
+        #expect(beats.map { OnboardingTypewriter.typed(after: $0, titleCount: 6) } == [
             .init(title: 1, subtitle: 0),
             .init(title: 2, subtitle: 0),
             .init(title: 3, subtitle: 0),
@@ -58,7 +60,7 @@ struct OnboardingTypewriterTests {
     func titleAloneEndsOnItsLastLetter() {
         let beats = OnboardingTypewriter.beats(title: Array("Hey"), subtitle: [])
         #expect(beats.count == 3)
-        #expect(beats.last?.typed == OnboardingTypewriter.Typed(title: 3, subtitle: 0))
+        #expect(beats.last.map { OnboardingTypewriter.typed(after: $0, titleCount: 3) } == OnboardingTypewriter.Typed(title: 3, subtitle: 0))
         #expect(beats.last?.offset == OnboardingTypewriter.leadIn + .milliseconds(120))
     }
 
@@ -69,27 +71,14 @@ struct OnboardingTypewriterTests {
         let beats = OnboardingTypewriter.beats(title: title, subtitle: subtitle)
         #expect(beats.count == title.count + subtitle.count)
         let last = try #require(beats.last)
-        #expect(last.typed == .init(title: title.count, subtitle: subtitle.count))
+        #expect(OnboardingTypewriter.typed(after: last, titleCount: title.count) == .init(title: title.count, subtitle: subtitle.count))
         // Never a beat that goes back.
         for (earlier, later) in zip(beats, beats.dropFirst()) {
+            let before = OnboardingTypewriter.typed(after: earlier, titleCount: title.count)
+            let after = OnboardingTypewriter.typed(after: later, titleCount: title.count)
             #expect(later.offset > earlier.offset)
-            #expect(later.typed.title >= earlier.typed.title && later.typed.subtitle >= earlier.typed.subtitle)
+            #expect(after.title >= before.title && after.subtitle >= before.subtitle)
         }
-    }
-
-    @Test("typing that fell behind lands every beat that has come due at once, and never goes back")
-    func lateTypingCatchesUpInOneStep() {
-        let beats = OnboardingTypewriter.beats(title: Array("Hello"), subtitle: Array("You"))
-        let leadIn = OnboardingTypewriter.leadIn
-        // On time, each beat lands by itself.
-        #expect(OnboardingTypewriter.lastDue(in: beats, from: 0, after: leadIn) == 0)
-        #expect(OnboardingTypewriter.lastDue(in: beats, from: 1, after: leadIn + .milliseconds(61)) == 1)
-        // Behind, every beat already due lands with the one being played.
-        #expect(OnboardingTypewriter.lastDue(in: beats, from: 1, after: leadIn + .milliseconds(185)) == 3)
-        // Back from the background, the rest of the words at once.
-        #expect(OnboardingTypewriter.lastDue(in: beats, from: 2, after: .seconds(600)) == beats.count - 1)
-        // Never a beat before the one being played, however early the clock reads.
-        #expect(OnboardingTypewriter.lastDue(in: beats, from: 4, after: .zero) == 4)
     }
 
     // MARK: When the words type
@@ -100,28 +89,6 @@ struct OnboardingTypewriterTests {
         #expect(!OnboardingTypewriter.typesOnArrival(direction: .back, reduceMotion: false, voiceOverEnabled: false))
         #expect(!OnboardingTypewriter.typesOnArrival(direction: .forward, reduceMotion: true, voiceOverEnabled: false))
         #expect(!OnboardingTypewriter.typesOnArrival(direction: .forward, reduceMotion: false, voiceOverEnabled: true))
-    }
-
-    // MARK: The drawing
-
-    @Test("a glyph is drawn for each character typed, none before the first and every one after the last")
-    func glyphsFollowTheCharactersTyped() {
-        #expect(OnboardingTypedTextRenderer.glyphsDrawn(typed: 0, of: 23, glyphs: 23) == 0)
-        #expect(OnboardingTypedTextRenderer.glyphsDrawn(typed: 1, of: 23, glyphs: 23) == 1)
-        #expect(OnboardingTypedTextRenderer.glyphsDrawn(typed: 22, of: 23, glyphs: 23) == 22)
-        #expect(OnboardingTypedTextRenderer.glyphsDrawn(typed: 23, of: 23, glyphs: 23) == 23)
-        // The words simply there.
-        #expect(OnboardingTypedTextRenderer.glyphsDrawn(typed: OnboardingTypewriter.Typed.whole.title, of: 23, glyphs: 23) == 23)
-    }
-
-    @Test("where glyphs and characters part, the glyphs drawn follow the share typed, and the last character draws them all")
-    func glyphsFollowTheShareWhereTheyPart() {
-        #expect(OnboardingTypedTextRenderer.glyphsDrawn(typed: 10, of: 20, glyphs: 19) == 10)
-        #expect(OnboardingTypedTextRenderer.glyphsDrawn(typed: 19, of: 20, glyphs: 19) == 18)
-        #expect(OnboardingTypedTextRenderer.glyphsDrawn(typed: 20, of: 20, glyphs: 19) == 19)
-        #expect(OnboardingTypedTextRenderer.glyphsDrawn(typed: 10, of: 20, glyphs: 24) == 12)
-        // Nothing to type draws nothing.
-        #expect(OnboardingTypedTextRenderer.glyphsDrawn(typed: 3, of: 0, glyphs: 5) == 0)
     }
 
     // MARK: The words

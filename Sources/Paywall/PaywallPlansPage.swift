@@ -24,7 +24,7 @@ import SwiftUI
 /// - today full access, in 5 days a reminder, in 7 days the price - where Brainrot quotes a
 /// review. Both went to give the photograph the room.
 ///
-/// **Drawn larger on an iPad** (`pageScale`), as the walk page before it is: the headline, the
+/// **Drawn larger on an iPad** (`pageScale`), as the showcase before it is: the headline, the
 /// plan cards, "Cancel anytime" and the button, with the gaps between them, up to half as large
 /// again.
 ///
@@ -77,7 +77,7 @@ struct PaywallPlansPage: View {
         /// off the screen's edge: an iPhone SE's.
         static let bottomPadding: CGFloat = 16
         /// The room under the status bar the page wants at its phone size, on an iPad's width.
-        /// Against it the page's scale is close to the walk page's on an upright iPad, so the
+        /// Against it the page's scale is close to the showcase's on an upright iPad, so the
         /// words do not jump in size from one page to the next.
         static let scaleReferenceHeight: CGFloat = 800
     }

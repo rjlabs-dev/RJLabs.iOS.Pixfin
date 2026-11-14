@@ -4,9 +4,9 @@ import SwiftUI
 // MARK: - Drawn larger on an iPad
 
 /// How much larger than its phone size a paywall page is drawn: 1 on every phone, and on an iPad
-/// as large as both its width and its height allow, up to half as large again. The walk page and
+/// as large as both its width and its height allow, up to half as large again. The showcase and
 /// the prices page are both drawn at it, each against the room it wants at its phone size
-/// (`PaywallWalkPage.pageScale`, `PaywallPlansPage.pageScale`).
+/// (`PaywallShowcasePage.pageScale`, `PaywallPlansPage.pageScale`).
 ///
 /// **Every size on a page grows** - the type, the pictures and the gaps between them - rather than
 /// the phone's page spreading out, so it is the same page, nearer the reader. A 13-inch iPad drew

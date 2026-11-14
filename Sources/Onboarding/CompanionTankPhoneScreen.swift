@@ -1,3 +1,4 @@
+import CreatureSimulation
 import Models
 import SharedUI
 import SwiftUI
@@ -22,6 +23,8 @@ public struct CompanionTankPhoneScreen: View {
     let weather: CompanionTankWeather
     let progress: CompanionTankProgress?
     let device: MockupDevice
+    let completion: CompanionTankCompletion?
+    let cue: CreatureShowcaseView.Cue?
 
     /// - Parameters:
     ///   - species: The creature in the tank.
@@ -32,6 +35,12 @@ public struct CompanionTankPhoneScreen: View {
     ///   - progress: A point in the reader's own first tank, or `nil` for page one's example tank.
     ///   - device: The device whose screen this is, whose layout the tank takes. An iPhone by
     ///     default: the prices page's photograph is always of one.
+    ///   - completion: Where in its celebration to draw the tank's completed screen - its
+    ///     creature under the celebration's aura over "Tank complete!", its stats and "Start a
+    ///     new tank" - as the paywall's showcase ends its loop, or `nil` for the active tank.
+    ///     No sky on it, as the app draws none there.
+    ///   - cue: A tank reaction for the creature to play, once each time its id changes, or
+    ///     `nil`. The caller plays its sound and its tap, and hands none under Reduce Motion.
     public init(
         species: Species,
         journeyID: Journey.ID?,
@@ -40,7 +49,9 @@ public struct CompanionTankPhoneScreen: View {
         now: Date,
         weather: CompanionTankWeather = .clearDay,
         progress: CompanionTankProgress? = nil,
-        device: MockupDevice = .iPhone
+        device: MockupDevice = .iPhone,
+        completion: CompanionTankCompletion? = nil,
+        cue: CreatureShowcaseView.Cue? = nil
     ) {
         self.species = species
         self.journeyID = journeyID
@@ -50,6 +61,8 @@ public struct CompanionTankPhoneScreen: View {
         self.weather = weather
         self.progress = progress
         self.device = device
+        self.completion = completion
+        self.cue = cue
     }
 
     /// Where the steps panel, with today's walk under the bar, sits on `device`'s screen, in
@@ -63,6 +76,19 @@ public struct CompanionTankPhoneScreen: View {
             y: tank.panelTop(in: chrome),
             width: chrome.contentWidth - 2 * chrome.margin,
             height: tank.panelHeight
+        )
+    }
+
+    /// Where the sky sits on `device`'s screen, in points of `device.screen`: the band across the
+    /// top with the sun and the weather readout, down to the waterline. What the paywall's
+    /// showcase zooms in on for a reader whose obstacle is the weather.
+    public static func skyFrame(on device: MockupDevice) -> CGRect {
+        let chrome = device.conceptChrome
+        return CGRect(
+            x: 0,
+            y: 0,
+            width: chrome.contentWidth,
+            height: OnboardingConceptWeatherSky.skyHeight(in: chrome)
         )
     }
 
@@ -97,7 +123,9 @@ public struct CompanionTankPhoneScreen: View {
                 tank: Self.snapshot(species: species, journeyID: journeyID, name: name, progress: progress, now: now),
                 reduceMotion: reduceMotion,
                 chrome: chrome,
-                weather: weather
+                weather: weather,
+                completion: completion,
+                cue: cue
             )
             .frame(width: screen.width, height: screen.height)
             // Never turned, so the glass can be real and blur the particles under the panel.
@@ -109,6 +137,16 @@ public struct CompanionTankPhoneScreen: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
+}
+
+/// Where the completed screen is in its celebration, as the paywall's showcase plays it: it
+/// arrives with its creature still a stage short of grown, and the creature grows on it once -
+/// the tank's stage-up, its rings and bubbles. What it does after, a spin say, is a cue.
+public enum CompanionTankCompletion: Hashable, Sendable {
+    /// The screen just up, the aura arriving, its creature a stage short of its last.
+    case arriving
+    /// The creature at its last stage: handed after `arriving`, it plays the stage-up.
+    case grown
 }
 
 /// A point in the reader's own first tank, for the paywall's showcase to draw it at: how many of

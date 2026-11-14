@@ -1,0 +1,165 @@
+import CreatureSimulation
+import Foundation
+import Models
+import Progression
+
+// MARK: - The week
+
+/// The reader's last week of steps, as the showcase's plan reads it: each day's steps, and what
+/// they add up to - the plan they set, and how soon that plan grows a companion (`StepPace`).
+///
+/// **Only a week with something honest to say.** A read with too few recorded days makes none, and
+/// the showcase starts the plan from the tour's answers instead, as the tour's plan page does.
+///
+/// **Never reported.** Every number here is a HealthKit-derived measurement of the reader.
+public struct PaywallWeek: Hashable, Sendable {
+
+    /// The days read, oldest first: the seven before today.
+    public let counts: [Int]
+    /// The plan the days set, and what it means for the next companion.
+    public let pace: StepPace
+
+    public init(counts: [Int], pace: StepPace) {
+        self.counts = counts
+        self.pace = pace
+    }
+
+    /// The week `dailyCounts` makes, projected onto a tank of `stepsBudget` steps, or `nil` when
+    /// there is nothing honest to say.
+    public init?(dailyCounts: [DayCount], stepsBudget: Int) {
+        guard let pace = StepPace(dailyCounts: dailyCounts, stepsBudget: stepsBudget) else { return nil }
+        self.init(counts: dailyCounts.suffix(StepPace.windowDays).map(\.count), pace: pace)
+    }
+}
+
+// MARK: - The obstacles
+
+/// What the showcase's sentences answer from the tour's answers: the reader's biggest obstacle
+/// to walking, and whether forgetting is among their reasons. Multi-select answers carry no
+/// rank, so the first is picked in a fixed order, the most specific current barriers first:
+/// weather, busy days, where to start, forgetting (an obstacle, or why another app stopped
+/// working), scrolling, effort (why another app stopped working).
+///
+/// It ordered five story cards on the walk page until the walk page was folded into the
+/// showcase (2026-11-14); the sentences keep only the obstacle.
+struct WalkObstacles: Equatable {
+    enum Obstacle: Hashable {
+        case weather, busy, start, forgetting, scrolling, effort, other
+    }
+
+    let first: Obstacle
+    let forgets: Bool
+
+    init(
+        obstacles: Set<OnboardingProfile.Obstacle>,
+        prior: Set<OnboardingProfile.OtherAppsReason>
+    ) {
+        forgets = obstacles.contains(.forget) || prior.contains(.forgot)
+        first = if obstacles.contains(.weather) { .weather }
+        else if obstacles.contains(.busy) { .busy }
+        else if obstacles.contains(.start) { .start }
+        else if forgets { .forgetting }
+        else if obstacles.contains(.scrolling) { .scrolling }
+        else if prior.contains(.effort) { .effort }
+        else { .other }
+    }
+}
+
+// MARK: - The captions
+
+/// The one sentence a scene of the showcase says before its picture: what the moment about to
+/// play means for the reader, as an explainer video would narrate it, with their own numbers and
+/// companion in it. Beats that share a sentence make one scene (`PaywallShowcaseScene`).
+///
+/// - `growsWithSteps` before the phone rising in and the first walk, worded for the reader's
+///   biggest obstacle where it has words of its own (`Lead`).
+/// - `dailyGoal` before the zoom into today's ring: the goal their week, or their answers, set.
+/// - `planTarget` before the tank days later: where the plan rises to, and by when.
+/// - `sky` before the push into the tank's sunny sky, for a reader whose obstacle is the weather.
+/// - `homeScreen` before the widgets, `wrist` before the watch.
+/// - `reminder` before the reminder landing, worded for forgetting where that is the reader's.
+/// - `grownUp` before the tank turning into its completed screen, where the creature grows and
+///   spins: how soon the plan grows the creature.
+///
+/// It replaced a card of three lines per beat (2026-11-14), which was too much to read while
+/// the picture moved.
+enum PaywallShowcaseCaption: Hashable {
+    case growsWithSteps(Lead)
+    case dailyGoal
+    case planTarget
+    case sky
+    case homeScreen
+    case wrist
+    /// `forgetting` is whether forgetting is one of the reader's reasons, which the line answers.
+    case reminder(forgetting: Bool)
+    case grownUp
+
+    /// How the first line is worded: for the reader's obstacle where it has a wording of its
+    /// own, and plainly otherwise. The weather and forgetting have whole beats of their own.
+    enum Lead: Hashable {
+        case plain, busy, start, scrolling, effort
+    }
+
+    static func caption(for beat: PaywallShowcaseBeat, obstacles: WalkObstacles) -> Self {
+        switch beat {
+        case .offstage, .arrive, .walk:
+            let lead: Lead = switch obstacles.first {
+            case .busy: .busy
+            case .start: .start
+            case .scrolling: .scrolling
+            case .effort: .effort
+            default: .plain
+            }
+            return .growsWithSteps(lead)
+        case .zoomGoal:
+            return .dailyGoal
+        case .daysLater:
+            return .planTarget
+        case .zoomSky:
+            return .sky
+        case .widget, .zoomWidget, .widgetLarge, .widgetExtraLarge:
+            return .homeScreen
+        case .watch:
+            return .wrist
+        case .reminder:
+            return .reminder(forgetting: obstacles.forgets)
+        case .nearlyGrown, .celebrating, .grownUp, .spin:
+            return .grownUp
+        }
+    }
+}
+
+// MARK: - The sounds
+
+/// A beat of the showcase as it stands, whether its picture is in sight, and whether its
+/// reaction has started: the haptics and the sounds follow this, so one on a scene's first beat -
+/// set while the words are up - waits for the picture to fade in, and a reaction's for the
+/// reaction, which starts a moment into its beat (`PaywallShowcaseBeat.reactionDelay`).
+struct PaywallShowcaseMoment: Hashable {
+    let beat: PaywallShowcaseBeat
+    let inSight: Bool
+    let reacting: Bool
+}
+
+/// The showcase's sounds, the tank's own: the stage-up's flourish whenever the creature grows in
+/// sight - its first stage-up on the first walk, and its last on the completed screen - and each
+/// reaction's as the creature plays it: the bubbles on the tank days later, the spin after the
+/// completed screen's rings settle (none under Reduce Motion, where no reaction plays). Played by
+/// `PaywallFeature` through the app's sound-effect service, which keeps to the device's silent
+/// switch.
+public enum PaywallShowcaseSound: Hashable, Sendable {
+    case stageUp
+    case reaction(Reaction)
+
+    /// The sound the showcase plays as it goes from `old` to `new`, or `nil`: the stage-up's as a
+    /// growth beat comes into sight, a reaction's as its reaction starts.
+    init?(from old: PaywallShowcaseMoment, to new: PaywallShowcaseMoment, reduceMotion: Bool) {
+        if new.reacting, !old.reacting, let reaction = new.beat.reaction(reduceMotion: reduceMotion) {
+            self = .reaction(reaction)
+        } else if new.inSight, new.beat != old.beat, new.beat == .walk || new.beat == .grownUp {
+            self = .stageUp
+        } else {
+            return nil
+        }
+    }
+}

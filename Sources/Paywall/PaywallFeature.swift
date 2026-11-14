@@ -1,7 +1,9 @@
 import Analytics
 import AppDependencies
+import AudioServices
 import ComposableArchitecture
 import CreatureCarousel
+import CreatureSimulation
 import Foundation
 import Models
 import Progression
@@ -28,8 +30,8 @@ import UIKit
 /// through the change rather than restarting.
 public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// A fresh install has finished the tour. The paywall is the last thing it
-    /// hands over to, and the app is not reachable past it. It opens on the walk
-    /// page, with the companion the tour chose.
+    /// hands over to, and the app is not reachable past it. It opens on the showcase,
+    /// with the companion the tour chose.
     case onboardingCompleted  = "onboarding_completed"
     /// The app opened and the gate said no: an existing user with no tank still
     /// running, or a subscription that has lapsed since the last launch.
@@ -38,7 +40,7 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// launching the app now does when nobody is paying - so its conversion rate
     /// is the closest thing to a cold measurement the funnel has.
     ///
-    /// It opens on the walk page: with the companion the tour chose while no tank
+    /// It opens on the showcase: with the companion the tour chose while no tank
     /// has been started on the install, which is a reader who left on the tour's
     /// paywall and came back, and with nobody chosen once one has.
     case launchGate           = "launch_gate"
@@ -52,7 +54,7 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// would hide that behind a much colder denominator.
     ///
     /// The one gate that opens on the carousel: this reader has raised the creature
-    /// the tour chose, and picks the next one there before the walk page draws it.
+    /// the tour chose, and picks the next one there before the showcase draws it.
     case newTankGate          = "new_tank_gate"
     /// The resubscribe banner on the tank was tapped: a subscriber who has switched renewal off,
     /// on a free trial or a paid plan, still inside the period they have, asked for the 80% off
@@ -183,8 +185,8 @@ public struct PaywallFeature {
     /// showed what that left: the one event that could be split by presentation
     /// was the depth profile, while the impression, the plan pick, the purchase
     /// and the dismissal it would be compared against could not. The two shapes
-    /// are different sales - the guided flow walks a reader past the walk page
-    /// before any price, the standard sheet opens on the
+    /// are different sales - the guided flow walks a reader past the plan
+    /// and the showcase before any price, the standard sheet opens on the
     /// prices - so their conversion rates are different quantities, and summing
     /// them hides whichever is the weaker. The entry point separates them
     /// perfectly today, but only through which call site passes `.guided`,
@@ -262,31 +264,32 @@ public struct PaywallFeature {
         case specialOffer = "special_offer"
     }
 
-    /// The pages of the guided flow, in order: the carousel, the walk page, the showcase, then
-    /// the prices.
+    /// The pages of the guided flow, in order: the carousel, the showcase, then the prices.
     /// Raw values are the analytics `step` property. A presentation shows the ones in
-    /// `State.guidedSteps`, which draws the carousel on the new-tank gate alone. The walk page
+    /// `State.guidedSteps`, which draws the carousel on the new-tank gate alone. The showcase
     /// is on every guided presentation: the first page, and the second on the new-tank gate,
     /// after the carousel. The prices are always last, with a way back to the showcase.
     ///
-    /// **`value` stays the carousel's, and the walk page has a name of its own.** The walk
-    /// page is the value pitch Brainrot opens its paywall on, so `value` would have been the
-    /// obvious name for it, but the rows recorded before it name the carousel `value`, and a
-    /// frozen name moved to another page would make one series mean two things.
+    /// **`value` stays the carousel's.** The plan is the value pitch Brainrot opens its paywall
+    /// on, so `value` would have been the obvious name for it, but the rows recorded before
+    /// name the carousel `value`, and a frozen name moved to another page would make one
+    /// series mean two things.
     ///
-    /// **Three ids are retired and never reused**: `trial`, a Today / Days 1-6 / Day 7
-    /// timeline of the free week, and `trial_offer` and `trial_reminder`, the free week's
-    /// offer and the promise of a reminder before it ends, which sat between the walk page
-    /// and the prices in the 3.0.0 TestFlight builds. The paywall is two pages now,
-    /// Brainrot's shape, and the reminder's promise was one stop of the prices page's timeline
-    /// until the park photograph took its place. Rows recorded before keep the old values.
+    /// **Four ids are retired and never reused**: `trial`, a Today / Days 1-6 / Day 7
+    /// timeline of the free week; `trial_offer` and `trial_reminder`, the free week's offer
+    /// and the promise of a reminder before it ends, which sat between the walk page and the
+    /// prices in the 3.0.0 TestFlight builds; and `walk`, the walk page itself, "Your plan
+    /// with {name}" over the plan's chart and five story cards, which was folded into the
+    /// showcase on 2026-11-14. Rows recorded before keep the old values: in them `walk` is the
+    /// first page and `showcase` the second, so a drop-off read across the change starts a
+    /// new series at the showcase.
     ///
-    /// **`showcase` follows the walk page on every guided presentation**: Brainrot's and Cal AI's
-    /// "Try for free" page, the reader's own companion growing in its tank, on the home-screen
-    /// widget and on the wrist, before the prices.
+    /// **`showcase` is Brainrot's and Cal AI's "Try for free" page with the plan told over it**:
+    /// the reader's own companion growing in its tank, on the home-screen widget and on the
+    /// wrist, with the plan and the cards built from the tour's answers captioned under the
+    /// beats, before the prices.
     public enum GuidedStep: String, Hashable, CaseIterable, Sendable {
         case value
-        case walk
         case showcase
         case plans
     }
@@ -336,7 +339,7 @@ public struct PaywallFeature {
 
         /// Whether this presentation's guided flow opens on the carousel: the new-tank
         /// gate's alone. The paywall follows the tour, which asked who the reader will walk
-        /// with on its own companion page, so every other gate opens on the walk page with
+        /// with on its own companion page, so every other gate opens on the showcase with
         /// that answer (`PaywallFeature.tourCompanion`). The new-tank gate is the exception
         /// because its reader is choosing the next creature: they have raised the tour's
         /// already. Fixed at presentation, like the entry point. Meaningless under
@@ -369,7 +372,7 @@ public struct PaywallFeature {
         /// creature chosen here, on the carousel, which nobody has named yet: its tank
         /// starts under the pet name its species suggests (`Species.defaultCompanionName`).
         ///
-        /// The walk page's headline says it. Never reported - it is the reader's own text.
+        /// The showcase's headline says it. Never reported - it is the reader's own text.
         var chosenName: String?
         /// Where the tour's reader said they want their companion to live, on its placement
         /// page, handed back in `Outcome` so the tank the purchase starts can open the widget
@@ -377,20 +380,26 @@ public struct PaywallFeature {
         /// so it is `nil` wherever that is: the new-tank gate, a launch gate after a tank has
         /// been started, and a tour that never asked.
         ///
-        /// These are the reader’s choices from the tour. The walk page can preview them.
+        /// These are the reader’s choices from the tour. The showcase's loop follows them.
         var tourPlacements: Set<OnboardingProfile.Placement>?
         /// The reader's own last week of steps, read from Health on `.onLoad`: `nil` until
         /// that read lands, and for good when there is nothing honest to say
-        /// (`PaywallWeek`). The walk page draws it beside the plan it sets.
+        /// (`PaywallWeek`). The showcase's plan starts from the goal it sets.
         var week: PaywallWeek?
-        /// Whether Health has answered the week's read, with a week or without one. The walk
-        /// page draws a spinner in place of its plan until it has, so its first frame is never
-        /// a plan the reader's week is a moment from replacing.
+        /// Whether Health has answered the week's read, with a week or without one.
         var hasReadWeek = false
+        /// Whether the showcase can draw the plan: once Health has answered the week's read
+        /// (`hasReadWeek`), so its first frame is never a plan the reader's week is a moment
+        /// from replacing. Until then a spinner stands in for its stage. A presentation that
+        /// reads no week - the Home Screen gift and the special offer, which never draw the
+        /// showcase - is never kept waiting on one.
+        var planIsReady: Bool {
+            hasReadWeek || presentation == .specialOffer || entryPoint == .homeScreenGift
+        }
         /// The plan the week sets and what it would mean for the next companion: `week`'s, when
         /// there is one.
         var stepPace: StepPace? { week?.pace }
-        /// The daily goal the tour's answers set, which the walk page starts the plan from when
+        /// The daily goal the tour's answers set, which the showcase starts the plan from when
         /// Health has no week to give: how active the reader said their days are
         /// (`DailyWalkGoal.starterSteps`), or 5,000 for a reader the tour never asked. Read once,
         /// at presentation. Never reported - it is an answer about the reader's body.
@@ -457,7 +466,7 @@ public struct PaywallFeature {
         /// tap made on it is pushed there, where it can be seen, and never also on the stack
         /// underneath, where it would be found waiting once the offer closed.
         var offerLegalDocument: LegalDocument?
-        /// The creature the walk page draws for the reader's companion: the one chosen - on the
+        /// The creature the showcase draws for the reader's companion: the one chosen - on the
         /// tour's companion page or on the new-tank gate's carousel - or page one's betta when
         /// nobody has been (`PaywallFeature.standInSpeciesID`). `nil` only for a catalog that
         /// has lost both, which draws no tank.
@@ -468,7 +477,7 @@ public struct PaywallFeature {
         }
 
         /// The water `drawnCompanion` swims in on the prices page's photographed phone: the
-        /// chosen tank's, or the stand-in's carousel tank's, the water the walk page draws it in.
+        /// chosen tank's, or the stand-in's carousel tank's, the water the showcase draws it in.
         var drawnCompanionJourneyID: Journey.ID? {
             chosenJourneyID ?? drawnCompanion.flatMap { CreatureCarouselRoster.journeyID(of: $0.id) }
         }
@@ -526,14 +535,14 @@ public struct PaywallFeature {
         }
 
         /// The flow's pages for this presentation, in order: the carousel on the new-tank
-        /// gate, the walk page, the showcase, then the prices. The standard sheet, which opens
+        /// gate, the showcase, then the prices. The standard sheet, which opens
         /// straight on the prices, has them alone.
         public var guidedSteps: [GuidedStep] {
             guard presentation == .guided else { return [.plans] }
             return GuidedStep.allCases.filter { page in
                 switch page {
                 case .value:    showsCarousel
-                case .walk, .showcase, .plans: true
+                case .showcase, .plans: true
                 }
             }
         }
@@ -566,7 +575,7 @@ public struct PaywallFeature {
 
         /// The page before the current one on this presentation, which the back arrow
         /// returns to, or `nil` on the first page, where there is nothing behind it and the
-        /// gate has no way out but a purchase. The prices have one too, back to the walk page:
+        /// gate has no way out but a purchase. The prices have one too, back to the showcase:
         /// they ended the flow as Brainrot's do, with no way back, until 2026-11-02.
         var previousGuidedStep: GuidedStep? {
             guard let index = guidedSteps.firstIndex(of: step),
@@ -579,7 +588,7 @@ public struct PaywallFeature {
         /// the tour opens (`PaywallFeature.tourCompanion`), so every way the gate
         /// seats a paywall gets it without any presenter having to know about it.
         /// So is the goal the tour's answers set (`PaywallFeature.starterGoal()`),
-        /// for the walk page of a reader Health has no week for.
+        /// for the showcase of a reader Health has no week for.
         public init(
             entryPoint: PaywallEntryPoint,
             presentation: Presentation = .standard
@@ -593,7 +602,7 @@ public struct PaywallFeature {
         }
 
         /// Seeded with a creature already chosen, which is what a tour that chose one
-        /// hands over: the presentation opens on the walk page with the choice in its
+        /// hands over: the presentation opens on the showcase with the choice in its
         /// tank, on the purchase button, on every funnel event from `paywall_viewed` on,
         /// and in the `Outcome` that starts its tank.
         ///
@@ -797,14 +806,14 @@ public struct PaywallFeature {
     /// Whether nobody has started a tank on this install. True on a fresh install; a reader
     /// stopped at the launch or new-tank gate has usually raised creatures before, which is
     /// what decides whether the launch gate follows the tour (`tourCompanion`). Read from the
-    /// counter the walk page's plan projects its budget from, which is nought on a reinstall
+    /// counter the showcase's plan projects its budget from, which is nought on a reinstall
     /// until CloudKit has brought it back - the gap the tour's plan page shares.
     static func startsFirstTank() -> Bool {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         return lifetimeTanksStarted == 0
     }
 
-    /// The daily goal the tour's answers set (`DailyWalkGoal.starterSteps`), which the walk page
+    /// The daily goal the tour's answers set (`DailyWalkGoal.starterSteps`), which the showcase
     /// starts the plan from for a reader Health has no week for - the tour's plan page's rule, so
     /// the two cannot show that reader different plans. Read from the tour's answers, as the
     /// companion is; a reader the tour never asked how active their days are - a returning
@@ -878,7 +887,7 @@ public struct PaywallFeature {
         case entitlementResolved(Entitlement)
         /// Health answered the read of the reader's last week: the week, when it had enough
         /// in it to say something (`PaywallWeek`), and `nil` when it had not - no access, no
-        /// steps, a failed read, or too few recorded days. Always sent, so the walk page knows
+        /// steps, a failed read, or too few recorded days. Always sent, so the showcase knows
         /// the read is over and can draw the plan from the tour's answers instead.
         case weekRead(PaywallWeek?)
         case productsResponse(Result<[SubscriptionProductInfo], Error>)
@@ -908,17 +917,20 @@ public struct PaywallFeature {
         case termsTapped
         case privacyTapped
         /// Guided flow only: the button that moves a page on - Continue on the
-        /// carousel and the walk page, neither of which buys anything. The only way
+        /// carousel and the showcase, neither of which buys anything. The only way
         /// forward: there is no swipe.
         case nextTapped
-        /// Guided flow only: the back arrow, in the navigation bar on the walk page when
-        /// the carousel came before it, to the page before this one. Untracked, since the
-        /// arrival reports itself through `stepAppeared` with its direction.
+        /// Guided flow only: the back arrow, in the navigation bar on the showcase when the
+        /// carousel came before it, and on the prices, to the page before this one. Untracked,
+        /// since the arrival reports itself through `stepAppeared` with its direction.
         case backTapped
         /// Guided flow only: a page came on screen, by its button or by the back
         /// arrow. Sent from the view's `onChange(of: step)` so both routes report,
         /// the way onboarding's step arrival does. Analytics only.
         case stepAppeared(GuidedStep)
+        /// Guided flow only: the showcase reached a beat with a sound of its own - a stage-up,
+        /// or a reaction the creature plays. Untracked: a sound is not a step of the funnel.
+        case showcaseSoundCued(PaywallShowcaseSound)
         /// The new-tank gate only: a tank on its carousel was tapped, or activated
         /// under VoiceOver, choosing its creature. Tapping another changes the
         /// choice; tapping the chosen one again changes nothing.
@@ -982,6 +994,7 @@ public struct PaywallFeature {
 
     @Dependency(\.subscriptionService) var subscriptionService
     @Dependency(\.healthKitService) var healthKitService
+    @Dependency(\.soundEffectService) var soundEffectService
     @Dependency(\.continuousClock) var clock
     @Dependency(\.date.now) var now
 
@@ -1055,7 +1068,7 @@ public struct PaywallFeature {
                 let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: lifetimeTanksStarted + 1)
                 let window = StepPace.window(endingBefore: now, calendar: .current)
                 // The reader's own week first, then the localized prices and the entitlement. The week is the first thing the guided
-                // flow draws, on its walk page, and Health answers it from the device in
+                // flow draws, on its showcase, and Health answers it from the device in
                 // moments, where the prices are a StoreKit round trip a page away. It
                 // used to come last, behind the prices, when the prices were the first thing
                 // on screen and the week only a line under their headline. One sequential
@@ -1247,6 +1260,13 @@ public struct PaywallFeature {
 
             case .stepAppeared:
                 return .none
+
+            case let .showcaseSoundCued(sound):
+                let name = switch sound {
+                case .stageUp: SoundEffectID.stageUp
+                case let .reaction(reaction): reaction.soundEffectName
+                }
+                return .run { [soundEffectService] _ in await soundEffectService.play(name) }
 
             case let .creatureChosen(species):
                 // Only the new-tank gate draws the carousel. The creature already
@@ -1676,7 +1696,7 @@ public struct PaywallFeature {
             // Never reported, and spelled out so nobody adds it by accident: the week
             // is a HealthKit-derived measurement of the user's walking, and one must
             // not reach a third party - not as a number, not bucketed into which
-            // variant the walk page drew, and not as whether there was a week at all.
+            // variant the showcase drew, and not as whether there was a week at all.
             case .weekRead:
                 return []
 
@@ -1817,7 +1837,7 @@ public struct PaywallView: View {
     /// The paywall's pages, on its own navigation stack.
     private func pages(insets: (top: CGFloat, bottom: CGFloat)) -> some View {
         NavigationStack {
-            // Both presentations draw their pages here: the guided flow's carousel, walk page
+            // Both presentations draw their pages here: the guided flow's carousel, showcase
             // and prices, and the standard sheet's prices alone (`State.guidedSteps`).
             PaywallGuidedContent(
                 store: store,
@@ -1983,7 +2003,7 @@ struct PaywallGuidedContent: View {
         }
         // **The bar is kept visible explicitly, because SwiftUI will not show it again on its
         // own.** When a pushed screen pops back to a root with nothing in its bar, SwiftUI hides
-        // the bar, and an item added after that goes into a bar that stays hidden. The walk page
+        // the bar, and an item added after that goes into a bar that stays hidden. The showcase
         // is that root on the onboarding and launch gates, where it is the first page and has no
         // back arrow: after a trip to Terms or Privacy from its small print, the prices page's
         // toolbar items were neither drawn nor tappable. Visible is what the bar already is
@@ -2032,14 +2052,6 @@ struct PaywallGuidedContent: View {
                 focusedStep: $focusedStep,
                 reduceMotion: reduceMotion,
                 screenHeight: screenHeight
-            )
-        case .walk:
-            PaywallWalkPage(
-                store: store,
-                focusedStep: $focusedStep,
-                reduceMotion: reduceMotion,
-                statusBarBottom: statusBarBottom,
-                homeIndicatorOverlap: homeIndicatorOverlap
             )
         case .showcase:
             PaywallShowcasePage(
@@ -2136,7 +2148,7 @@ struct PaywallSmallPrint: View {
     var restoreIdentifier: String = AccessibilityID.Paywall.restore
 
     /// The page's scale where it is drawn larger (`paywallPageScale`): the standard sheet's
-    /// prices on an iPad. The walk page's pinned bar is outside its page's scale, and keeps its
+    /// prices on an iPad. The showcase's pinned bar is outside its page's scale, and keeps its
     /// phone size.
     @Environment(\.paywallPageScale) private var pageScale
 
@@ -2196,8 +2208,8 @@ struct PaywallSmallPrint: View {
 ///
 /// **The new-tank gate's page, and only its** (`State.showsCarousel`). A reader who has
 /// raised a creature and asks for another without a subscription chooses who it will be
-/// here, before the walk page draws it. Every other paywall follows the tour, which asked
-/// this question on its own companion page, and opens on the walk page with the answer.
+/// here, before the showcase draws it. Every other paywall follows the tour, which asked
+/// this question on its own companion page, and opens on the showcase with the answer.
 ///
 /// **The headline asks about walking, not about the creatures.** It read "Look
 /// who's waiting for you", which made the choice about the pet alone - a reader
@@ -2314,7 +2326,7 @@ private struct PaywallGuidedValuePage: View {
 
 /// Calm Open Water behind the whole paywall: pale aqua-blue in Light mode, deep navy in
 /// Dark, and a soft bubble field concentrated near the edges. The center stays quiet for
-/// the walk page's content and the plan cards. No fish silhouettes, light rays or depth
+/// the showcase's stage and the plan cards. No fish silhouettes, light rays or depth
 /// blobs. Applied at the `PaywallView` level, behind every page, so the same scene stays
 /// put while the pages push.
 /// Marked `internal` rather than `private` so the guided flow's snapshot suite

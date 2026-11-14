@@ -197,10 +197,12 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 - **Gate entry points:** `onboarding_completed`, `launch_gate`, `new_tank_gate`; offers
   `resubscribe_banner`, `home_screen_gift`. No ✕; only purchase, restore, redeemed code
   or grace dismiss it. Decided on StoreKit's answer, never the entitlement default.
-- **Pages:** P0 creature carousel (new-tank gate only) → P1 walk page (plan) → P1b
-  showcase loop → P2 prices (park photo, two plan cards, Yearly preselected) → P2b gift
-  → P3 special offer → P4 hand-off (purchase starts the chosen companion's tank).
-  One paywall, no per-entry variants.
+- **Pages:** P0 creature carousel (new-tank gate only) → P1 showcase ("Your days with
+  {name}": an explainer video, each scene a sentence typed in letter by letter on an
+  empty stage, then the phone playing what it said; story segments, tap to skip; the walk
+  page was folded in, `walk` step retired) → P2 prices (park photo, two plan cards,
+  Yearly preselected) → P2b gift → P3 special offer → P4 hand-off (purchase starts the
+  chosen companion's tank). One paywall, no per-entry variants.
 - **Nothing past the gate locks anything.** Colour morphs are free.
 - **Never:** ads of any kind, tracking SDKs, ATT, a weekly tier, rarity tiers / gacha,
   progression boosts, standing between a subscriber and cancelling.

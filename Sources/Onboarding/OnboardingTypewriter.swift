@@ -1,20 +1,13 @@
 import Foundation
+import SharedUI
 import SwiftUI
 
 // MARK: - The timing
 
-/// The companion page's words typing themselves in, Brainrot's second page measured off its
-/// recording: once the page has landed the title appears a letter every 60 ms, then after a beat
-/// the line under it at 50 ms a letter, each letter with a heavy tap.
-///
-/// **Measured, not guessed.** Across its first two pages the reference drew a title letter about
-/// every 60 ms and a letter of the line under it every 50, started that line between half and nine
-/// tenths of a second after the title's last letter, and began typing a little over a third of a
-/// second after the page before had gone. No letter faded in: each was whole in the first frame it
-/// was in, and no line moved as it filled, since the words were laid out where they would finish.
-///
-/// **A space types in its beat and taps nothing**, as it did there: a tap is a letter arriving, and
-/// a space is not one. Nor is the non-breaking space French sets before a question mark.
+/// The companion page's words typing themselves in, on the app's one typewriter (`Typewriter`, in
+/// SharedUI, which the paywall's showcase plays too): once the page has landed the title appears a
+/// letter every 60 ms, then after a beat the line under it at 50 ms a letter, each letter with a
+/// heavy tap. What is the tour's own is when it types and what it counts.
 ///
 /// **Only on the way forward, and never under Reduce Motion or VoiceOver** (`typesOnArrival`). A
 /// reader back from the naming page has read the words already, Reduce Motion asks for things to
@@ -27,19 +20,6 @@ enum OnboardingTypewriter {
     /// beat, so the words type on a page that has landed rather than on one still sliding in.
     static let leadIn: Duration = .seconds(OnboardingScreenContent.moveDuration) + .milliseconds(100)
 
-    /// The title's pace: a letter every 60 ms.
-    static let titleInterval: Duration = .milliseconds(60)
-
-    /// The beat between the title's last letter and the first of the line under it.
-    static let pause: Duration = .milliseconds(600)
-
-    /// The line under the title's pace: a letter every 50 ms, a little quicker than the title's.
-    static let subtitleInterval: Duration = .milliseconds(50)
-
-    /// The tap a letter plays as it appears: a heavy impact at full strength, by product call. It
-    /// was the lightest at 0.7; up to twenty a second of these is a firm buzz under the words.
-    static let keystroke: SensoryFeedback = .impact(weight: .heavy)
-
     /// How many characters of each line have typed in.
     struct Typed: Equatable, Sendable {
         var title: Int
@@ -51,46 +31,26 @@ enum OnboardingTypewriter {
         static let whole = Typed(title: .max, subtitle: .max)
     }
 
-    /// One character typing in: when, counted from the page's arrival, how much has typed once it
-    /// has, and whether it taps.
-    struct Beat: Equatable, Sendable {
-        let offset: Duration
-        let typed: Typed
-        let taps: Bool
+    /// The beats that type `title` in and then `subtitle`, a character each, in order: the title
+    /// at the typewriter's title pace from the lead-in, the line under it at its own pace a beat
+    /// after.
+    static func beats(title: [Character], subtitle: [Character]) -> [Typewriter.Beat] {
+        Typewriter.beats(
+            [
+                Typewriter.Line(title, interval: Typewriter.titleInterval),
+                Typewriter.Line(subtitle, interval: Typewriter.subtitleInterval, pause: Typewriter.pause),
+            ],
+            leadIn: leadIn
+        )
     }
 
-    /// The beats that type `title` in and then `subtitle`, a character each, in order.
-    static func beats(title: [Character], subtitle: [Character]) -> [Beat] {
-        var beats: [Beat] = []
-        var offset = leadIn
-        for (index, character) in title.enumerated() {
-            if index > 0 { offset += titleInterval }
-            beats.append(Beat(
-                offset: offset,
-                typed: Typed(title: index + 1, subtitle: 0),
-                taps: !character.isWhitespace
-            ))
-        }
-        if !beats.isEmpty, !subtitle.isEmpty { offset += pause }
-        for (index, character) in subtitle.enumerated() {
-            if index > 0 { offset += subtitleInterval }
-            beats.append(Beat(
-                offset: offset,
-                typed: Typed(title: title.count, subtitle: index + 1),
-                taps: !character.isWhitespace
-            ))
-        }
-        return beats
-    }
-
-    /// The last of `beats` from `next` on that has come due `elapsed` after typing started, and
-    /// never one before `next`. Every beat that has come due lands at once, so typing that fell
-    /// behind - the app back from the background, or a busy frame - catches up in one step with one
-    /// tap rather than in a burst of them.
-    static func lastDue(in beats: [Beat], from next: Int, after elapsed: Duration) -> Int {
-        var last = next
-        while last + 1 < beats.count, beats[last + 1].offset <= elapsed { last += 1 }
-        return last
+    /// How much of a title of `titleCount` characters and the line under it has typed once
+    /// `beat` has landed.
+    static func typed(after beat: Typewriter.Beat, titleCount: Int) -> Typed {
+        Typed(
+            title: beat.line == 0 ? beat.typed : titleCount,
+            subtitle: beat.count(ofLine: 1)
+        )
     }
 
     /// Whether the words type in on this arrival at the page, or are simply there.
@@ -115,62 +75,12 @@ enum OnboardingTypewriter {
     }
 }
 
-// MARK: - The drawing
-
-/// Draws a text's first `typed` characters and lays the rest out without drawing it, so the words
-/// type in where they will finish: nothing re-centres or re-wraps as they appear. A letter drawn is
-/// drawn whole, the reference's pop rather than a fade.
-///
-/// **A layout hands over glyphs, and they are matched to the characters by share**, which is one
-/// for one in every line the tour types, since each of its characters is a glyph. A ligature, or a
-/// character drawn as two glyphs, would only shift where one lands by a beat, and the last beat
-/// still draws the whole text.
-struct OnboardingTypedTextRenderer: TextRenderer, Equatable {
-
-    /// The characters typed, which may run past `count`: the whole text.
-    let typed: Int
-    /// The characters the text has.
-    let count: Int
-
-    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        guard typed < count else {
-            for line in layout { context.draw(line) }
-            return
-        }
-        let glyphs: [Text.Layout.RunSlice] = layout.flatMap { line in line.flatMap { run in run } }
-        for glyph in glyphs.prefix(Self.glyphsDrawn(typed: typed, of: count, glyphs: glyphs.count)) {
-            context.draw(glyph)
-        }
-    }
-
-    /// How many of a text's `glyphs` to draw once `typed` of its `count` characters have typed in.
-    static func glyphsDrawn(typed: Int, of count: Int, glyphs: Int) -> Int {
-        guard typed > 0, count > 0 else { return 0 }
-        guard typed < count else { return glyphs }
-        return min(glyphs, Int((Double(typed) * Double(glyphs) / Double(count)).rounded()))
-    }
-}
-
-extension View {
-
-    /// The text in this view drawn as far as `renderer` has typed it, or drawn whole with none:
-    /// every page header but a typing one's.
-    @ViewBuilder
-    func onboardingTyped(_ renderer: OnboardingTypedTextRenderer?) -> some View {
-        if let renderer {
-            textRenderer(renderer)
-        } else {
-            self
-        }
-    }
-}
-
 // MARK: - The header
 
 /// `OnboardingPageHeader` with its title and the line under it typing themselves in as the page
-/// arrives (`OnboardingTypewriter`), a letter at a time with a tap for each. Laid out exactly as
-/// the plain header from its first frame - the words are there, only not drawn yet - so nothing on
-/// the page moves as they fill.
+/// arrives (`OnboardingTypewriter`, on the shared `Typewriter`), a letter at a time with a tap
+/// for each. Laid out exactly as the plain header from its first frame - the words are there,
+/// only not drawn yet - so nothing on the page moves as they fill.
 ///
 /// **Keys rather than texts**, since the beats count the characters the page draws: the header
 /// resolves each key in the locale it is drawn in (`OnboardingTypewriter.characters`) as well as
@@ -243,12 +153,12 @@ struct OnboardingTypedPageHeader: View {
                 ? OnboardingPageHeader.Typing(typed: typed, titleCount: title.count, subtitleCount: subtitle.count)
                 : nil
         )
-        .sensoryFeedback(OnboardingTypewriter.keystroke, trigger: keystrokes)
+        .sensoryFeedback(Typewriter.keystroke, trigger: keystrokes)
         .task(id: types) {
             // Once per arrival: a page that finished at once when VoiceOver came on does not start
             // over when it goes off again.
             guard types, typed == .start else { return }
-            await typeIn(OnboardingTypewriter.beats(title: title, subtitle: subtitle))
+            await typeIn(OnboardingTypewriter.beats(title: title, subtitle: subtitle), titleCount: title.count)
         }
         .onChange(of: types) { _, types in
             guard !types else { return }
@@ -257,25 +167,14 @@ struct OnboardingTypedPageHeader: View {
         }
     }
 
-    /// Plays `beats` against the clock from the moment typing starts rather than from each other,
-    /// so a late beat does not put every one after it late, and whatever has come due by the time
-    /// one lands lands with it (`OnboardingTypewriter.lastDue`), then tells the page. Leaving the
-    /// page stops it where it is.
-    private func typeIn(_ beats: [OnboardingTypewriter.Beat]) async {
-        let clock = ContinuousClock()
-        let start = clock.now
-        var next = beats.startIndex
-        while next < beats.endIndex {
-            do {
-                try await clock.sleep(until: start.advanced(by: beats[next].offset))
-            } catch {
-                return
-            }
-            let last = OnboardingTypewriter.lastDue(in: beats, from: next, after: start.duration(to: clock.now))
-            typed = beats[last].typed
-            if beats[next...last].contains(where: \.taps) { keystrokes += 1 }
-            next = last + 1
-        }
-        onTyped()
+    /// Plays `beats` on the typewriter (`Typewriter.play`), a tap for each landing that brings a
+    /// letter, then tells the page. Leaving the page stops it where it is.
+    private func typeIn(_ beats: [Typewriter.Beat], titleCount: Int) async {
+        let finished = await Typewriter.play(
+            beats,
+            land: { typed = OnboardingTypewriter.typed(after: $0, titleCount: titleCount) },
+            tap: { keystrokes += 1 }
+        )
+        if finished { onTyped() }
     }
 }

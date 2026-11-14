@@ -392,7 +392,7 @@ struct OnboardingPageHeader: View {
                 .font(.largeTitle.bold())
                 .sceneOverlayForegroundStyle()
                 .fixedSize(horizontal: false, vertical: true)
-                .onboardingTyped(typing.map { OnboardingTypedTextRenderer(typed: $0.typed.title, count: $0.titleCount) })
+                .typed(typing.map { TypedTextRenderer(typed: $0.typed.title, count: $0.titleCount) })
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused(focusedStep, equals: step)
 
@@ -401,8 +401,8 @@ struct OnboardingPageHeader: View {
                     .font(subtitleFont)
                     .sceneOverlayForegroundStyle(secondary: true)
                     .fixedSize(horizontal: false, vertical: true)
-                    .onboardingTyped(typing.map {
-                        OnboardingTypedTextRenderer(typed: $0.typed.subtitle, count: $0.subtitleCount)
+                    .typed(typing.map {
+                        TypedTextRenderer(typed: $0.typed.subtitle, count: $0.subtitleCount)
                     })
                     .accessibilityHidden(hidesSubtitleFromVoiceOver)
             }

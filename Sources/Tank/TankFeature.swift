@@ -4609,38 +4609,6 @@ struct CompletedTankScreenContent<Scene: View>: View {
         self.scene = scene()
     }
 
-    /// Localized common name for the matured creature's species, as a `Text`
-    /// so the lookup is deferred to render time.
-    ///
-    /// Two separate traps shape this, and the obvious spelling hits both. The
-    /// key is built at runtime, so it **must** reach `LocalizedStringKey` as a
-    /// `String` variable: writing `LocalizedStringKey("Tank.Species.\(id)")`
-    /// inline picks the `StringInterpolation` overload, which asks for
-    /// `Tank.Species.%@` and renders the formatted key. And the result has to
-    /// stay a `Text` rather than a resolved `String`, because
-    /// `String(localized:)` reads the *process* language — interpolating one
-    /// here put the English "goldfish" inside an otherwise-German sentence
-    /// ("goldfish ist jetzt ausgewachsen." where the catalog has "Dein
-    /// Goldfisch"). Interpolating a `Text` into the surrounding format leaves
-    /// both halves to follow the environment locale.
-    ///
-    /// The eager lookup below is a presence probe only and is never rendered:
-    /// it preserves the raw-id fallback for a future species that ships
-    /// without a `Tank.Species.<id>` entry (matching the gallery cell's
-    /// id-display precedent). A key that exists but lacks one translation
-    /// still resolves through the base localization, so the probe fires only
-    /// when the entry is absent everywhere.
-    private var speciesDisplayName: Text {
-        let id = tank.companionSpecies.id
-        let key = "Tank.Species.\(id)"
-        let hasCatalogEntry = String(
-            localized: String.LocalizationValue(key),
-            bundle: .module
-        ) != key
-        guard hasCatalogEntry else { return Text(verbatim: id) }
-        return Text(LocalizedStringKey(key), bundle: .module)
-    }
-
     var body: some View {
         ZStack {
             // Full-bleed slot for the celebration scene. The matured creature
@@ -4725,7 +4693,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
 
     private var header: some View {
         VStack(spacing: 6) {
-            Text("Tank.Completion.Hero", bundle: .module)
+            Text("Tank.Completion.Hero", bundle: .sharedUI)
                 .font(.title.bold())
                 // White over the live glass/water, adaptive over the opaque
                 // snapshot / Reduce-Transparency fallback.
@@ -4750,7 +4718,8 @@ struct CompletedTankScreenContent<Scene: View>: View {
             .buttonStyle(.plain)
             .accessibilityHint(Text("Tank.CreatureName.Hint", bundle: .module))
             .accessibilityIdentifier(AccessibilityID.Tank.creatureName)
-            Text("Tank.Completion.Subtitle \(speciesDisplayName)", bundle: .module)
+            // Shared with the paywall showcase's drawing of this screen.
+            tank.companionSpecies.maturedLineText
                 .font(.subheadline)
                 .sceneOverlayForegroundStyle(secondary: true)
                 .multilineTextAlignment(.center)
@@ -4814,7 +4783,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
         Button {
             store.send(.startNewTankTapped)
         } label: {
-            Text("Tank.Completion.CTA.StartNew", bundle: .module)
+            Text("Tank.Completion.CTA.StartNew", bundle: .sharedUI)
         }
         // Accent-tinted, like every other control that moves a screen forward. A clear
         // capsule takes its colour from what is behind it, and behind this is the
@@ -4839,7 +4808,7 @@ private struct CompletionStatCell: View {
                 .font(.title2.bold())
                 .monospacedDigit()
                 .sceneOverlayForegroundStyle()
-            Text(labelKey, bundle: .module)
+            Text(labelKey, bundle: .sharedUI)
                 .font(.caption)
                 .sceneOverlayForegroundStyle(secondary: true)
                 .multilineTextAlignment(.center)

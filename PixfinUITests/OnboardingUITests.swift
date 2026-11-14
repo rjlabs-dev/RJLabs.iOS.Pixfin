@@ -1007,18 +1007,20 @@ final class OnboardingUITests: PixfinUITestCase {
         completeByProceeding(name: "Pip")
         assertHardGatePresented()
 
-        // The reader's own text, so the same in any language. Scoped to the walk page, so the
-        // name is found there rather than anywhere in the gate: "Your plan with Pip".
-        let walkHeadline = element(AccessibilityID.Paywall.walk).staticTexts
+        // The reader's own text, so the same in any language. Scoped to the gate, so the name is
+        // found on the paywall rather than anywhere behind it: "Your days with Pip". Not to the
+        // showcase's own id: a page container that is the only child of the gate's merges into
+        // it, and the outer id wins.
+        let planHeadline = element(AccessibilityID.Paywall.guided).staticTexts
             .matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
-        XCTAssertTrue(walkHeadline.waitForExistence(timeout: 5),
-                      "The walk page should be the companion's, by the name the tour gave it")
-        passWalkPage()
+        XCTAssertTrue(planHeadline.waitForExistence(timeout: 5),
+                      "The showcase should be the companion's, by the name the tour gave it")
+        passShowcase()
 
         // The prices open on their headline, the same for every reader: "Unlock Pixfin to reach
         // your step goal". The app's name is in it in every language.
         let headline = element(AccessibilityID.Paywall.plansHeadline)
-        XCTAssertTrue(headline.waitForExistence(timeout: 5), "The walk page should lead on to the prices")
+        XCTAssertTrue(headline.waitForExistence(timeout: 5), "The showcase should lead on to the prices")
         assertLabel(headline, contains: "Pixfin")
 
         tapButton(AccessibilityID.Paywall.subscribe)
@@ -1951,9 +1953,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "Fresh-install onboarding must hand over to the hard gate", file: file, line: line)
         // The tour chose a companion on its own carousel, so the gate skips its creatures and
-        // opens on the reader's walk. The prices follow it.
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.walkContinue]),
-                      "After a tour that chose a companion the gate must open on the reader's walk",
+        // opens on the reader's plan. The prices follow it.
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.showcaseContinue]),
+                      "After a tour that chose a companion the gate must open on the reader's plan",
                       file: file, line: line)
         XCTAssertFalse(app.buttons[AccessibilityID.Paywall.guidedValueNext].exists,
                        "The gate must not ask for a companion the tour already chose", file: file, line: line)
@@ -1961,9 +1963,8 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The gate's first page has nothing behind it", file: file, line: line)
     }
 
-    /// From the walk page through the showcase to the prices. Neither button buys anything.
-    private func passWalkPage(file: StaticString = #filePath, line: UInt = #line) {
-        tapButton(AccessibilityID.Paywall.walkContinue, file: file, line: line)
+    /// From the showcase to the prices. Its button buys nothing.
+    private func passShowcase(file: StaticString = #filePath, line: UInt = #line) {
         tapButton(AccessibilityID.Paywall.showcaseContinue, file: file, line: line)
         // Hittable rather than merely present: while the pages move, the next one is in the
         // tree before it is on screen.

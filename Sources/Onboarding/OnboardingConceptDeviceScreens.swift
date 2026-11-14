@@ -32,8 +32,16 @@ struct OnboardingConceptTankScreen: View {
 
     let reduceMotion: Bool
     let chrome: OnboardingConceptChrome
-    /// Page one's sunny example or the paywall photograph's time of day.
+    /// Page one's sunny example or the paywall photograph's time of day. None on a completed
+    /// tank, which the app draws without its sky.
     let weather: CompanionTankWeather?
+    /// Where the tank's completed screen is in its celebration, or `nil` for the active tank
+    /// (`completedChrome`).
+    let completion: CompanionTankCompletion?
+    /// A tank reaction for the creature to play, once each time its id changes.
+    let cue: CreatureShowcaseView.Cue?
+
+    private var completed: Bool { completion != nil }
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -50,44 +58,71 @@ struct OnboardingConceptTankScreen: View {
         tank: WatchTankSnapshot? = nil,
         reduceMotion: Bool,
         chrome: OnboardingConceptChrome,
-        weather: CompanionTankWeather? = nil
+        weather: CompanionTankWeather? = nil,
+        completion: CompanionTankCompletion? = nil,
+        cue: CreatureShowcaseView.Cue? = nil
     ) {
         self.sample = sample
         self.reduceMotion = reduceMotion
         self.chrome = chrome
-        self.weather = weather
+        self.weather = completion == nil ? weather : nil
+        self.completion = completion
+        self.cue = cue
         self.snapshot = tank ?? sample.tank
     }
 
     var body: some View {
         OnboardingConceptScreenFrame(chrome: chrome, tab: .tank, now: sample.now) {
-            ZStack(alignment: .top) {
-                if let weather {
-                    ZStack {
-                        water
-                        if isNight {
-                            OnboardingConceptMoonbeam(skyHeight: OnboardingConceptWeatherSky.skyHeight(in: chrome))
-                        } else {
-                            OnboardingConceptSunRays()
-                        }
-                    }
-                    .frame(height: chrome.screen.height - OnboardingConceptWeatherSky.waterTop(in: chrome))
-                    .clipped()
-                    .offset(y: OnboardingConceptWeatherSky.waterTop(in: chrome))
-
-                    OnboardingConceptWeatherSky(weather: weather, reduceMotion: reduceMotion)
-                        .frame(height: OnboardingConceptWeatherSky.height(in: chrome))
-                } else {
+            if completed {
+                // The grown creature in its water, under the celebration's aura, as the
+                // completed tank holds it.
+                ZStack {
                     water
+                    creature
+                    TankAuraView(
+                        palette: species?.theme.galleryGradientColors ?? [],
+                        reduceMotion: reduceMotion
+                    )
                 }
-                creature
+                .clipped()
+            } else {
+                activeScene
             }
-            .clipped()
         } content: {
-            tankChrome
+            if completed {
+                completedChrome
+            } else {
+                tankChrome
+            }
         }
         .environment(\.pixfinTankIsNight, isNight)
         .environment(\.colorScheme, isNight ? .dark : colorScheme)
+    }
+
+    /// The water with the sky over it where there is weather, and the creature in it.
+    private var activeScene: some View {
+        ZStack(alignment: .top) {
+            if let weather {
+                ZStack {
+                    water
+                    if isNight {
+                        OnboardingConceptMoonbeam(skyHeight: OnboardingConceptWeatherSky.skyHeight(in: chrome))
+                    } else {
+                        OnboardingConceptSunRays()
+                    }
+                }
+                .frame(height: chrome.screen.height - OnboardingConceptWeatherSky.waterTop(in: chrome))
+                .clipped()
+                .offset(y: OnboardingConceptWeatherSky.waterTop(in: chrome))
+
+                OnboardingConceptWeatherSky(weather: weather, reduceMotion: reduceMotion)
+                    .frame(height: OnboardingConceptWeatherSky.height(in: chrome))
+            } else {
+                water
+            }
+            creature
+        }
+        .clipped()
     }
 
     // MARK: The tank
@@ -153,33 +188,58 @@ struct OnboardingConceptTankScreen: View {
     }
 
     /// The betta, swimming where the tank rests it. Nothing on the page touches it: the wheel
-    /// takes no taps.
+    /// takes no taps. On the completed screen arriving it is still a stage short of grown, so
+    /// handed `grown` after it the same creature plays the tank's stage-up there, once. Handed
+    /// a cue, it plays the reaction.
     @ViewBuilder
     private var creature: some View {
-        if let species, let stage {
+        if let species, let stage = drawnStage {
             CreatureShowcaseView(
                 creatures: [
                     CreatureShowcaseView.Creature(
                         species: species,
                         stage: stage,
-                        frame: Self.creatureFrame(in: chrome, showsWeather: showsWeather)
+                        frame: Self.creatureFrame(in: chrome, showsWeather: showsWeather, completed: completed)
                     ),
                 ],
-                reduceMotion: reduceMotion
+                reduceMotion: reduceMotion,
+                cue: cue
             )
         }
+    }
+
+    /// The stage the creature is drawn at: the tank's, but a stage short of its last while the
+    /// completed screen is arriving.
+    private var drawnStage: GrowthStage? {
+        guard completion == .arriving, let species else { return stage }
+        return Self.stageBeforeLast(of: species) ?? stage
+    }
+
+    /// The stage before `species`' last: what the completed screen arrives with, to grow from.
+    static func stageBeforeLast(of species: Species) -> GrowthStage? {
+        let stages = species.growthStages
+        return stages.count > 1 ? stages[stages.count - 2] : stages.last
     }
 
     /// Where the tank rests its creature on `chrome`'s screen, as unit coordinates of it: centred
     /// across it and halfway down the open water, in a square of the longest edge the tank draws
     /// a creature at on a screen that big. Weather bounds that band with the pills above and the
-    /// companion labels below; without weather it runs from the top row to the steps panel.
-    static func creatureFrame(in chrome: OnboardingConceptChrome, showsWeather: Bool = false) -> CGRect {
+    /// companion labels below; without weather it runs from the top row to the steps panel. A
+    /// completed tank holds its creature at the middle of the screen, between its header and its
+    /// stats, as the app's completed screen does.
+    static func creatureFrame(
+        in chrome: OnboardingConceptChrome,
+        showsWeather: Bool = false,
+        completed: Bool = false
+    ) -> CGRect {
         let screen = chrome.screen
         let side = CreatureShowcaseView.tankCreatureLongestEdge(onScreenOfSize: screen)
         let top: CGFloat
         let bottom: CGFloat
-        if showsWeather {
+        if completed {
+            top = screen.height / 2
+            bottom = screen.height / 2
+        } else if showsWeather {
             top = chrome.safeAreaTop + TankChrome.topPadding + TankChrome.weatherReadoutHeight(in: chrome)
                 + 12 + OnboardingConceptTankPills.height + 12
             bottom = TankChrome.panelTop(in: chrome) - TankChrome.topRowHeight - 24 - 12
@@ -265,6 +325,83 @@ struct OnboardingConceptTankScreen: View {
         .padding(.top, TankChrome.topPadding)
         .padding(.bottom, TankChrome.bottomPadding)
     }
+
+    // MARK: The completed tank
+
+    /// The completed tank's chrome, drawn to its measurements (`CompletedTankScreenContent` in the
+    /// Tank module): the sound and share pills at the top right over "Tank complete!", the
+    /// creature's name and "Your goldfish has fully matured.", then the water with the grown
+    /// creature, then the days it took and the steps walked over "Start a new tank". The words
+    /// are the tank's own, from SharedUI's catalog, which both read.
+    private var completedChrome: some View {
+        VStack(spacing: 16) {
+            VStack(spacing: 16) {
+                HStack {
+                    Spacer(minLength: 0)
+                    OnboardingConceptTankPills(showsReminders: false)
+                }
+                completedHeader
+            }
+            .sceneOverlayBackdrop(journeyID: journeyID)
+            Spacer(minLength: 8)
+            VStack(spacing: 16) {
+                HStack(spacing: 12) {
+                    completedStat(Text(snapshot.dayNumber, format: .number), label: "Tank.Completion.Stat.Days")
+                    completedStat(Text(steps, format: .number), label: "Tank.Completion.Stat.Steps")
+                }
+                Button {} label: {
+                    Text("Tank.Completion.CTA.StartNew", bundle: .sharedUI)
+                }
+                .glassButtonStyle(tint: .accentColor)
+            }
+            // White over the foot of the water, which is dark on every journey, as the tank's is.
+            .sceneOverlayBackdrop(brightInLightMode: false)
+        }
+        .padding(.top, TankChrome.topPadding)
+        .padding(.bottom, TankChrome.bottomPadding)
+    }
+
+    private var completedHeader: some View {
+        VStack(spacing: 6) {
+            Text("Tank.Completion.Hero", bundle: .sharedUI)
+                .font(.title.bold())
+                .sceneOverlayForegroundStyle()
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            creatureName
+                .font(.title2.weight(.semibold))
+                .sceneOverlayForegroundStyle()
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+            if let species {
+                species.maturedLineText
+                    .font(.subheadline)
+                    .sceneOverlayForegroundStyle(secondary: true)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// One cell of the completed tank's stats: the number over what it counts, in clear glass.
+    private func completedStat(_ value: Text, label: LocalizedStringKey) -> some View {
+        VStack(spacing: 4) {
+            value
+                .font(.title2.bold())
+                .monospacedDigit()
+                .sceneOverlayForegroundStyle()
+            Text(label, bundle: .sharedUI)
+                .font(.caption)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+        .onboardingConceptGlass(in: RoundedRectangle(cornerRadius: 12, style: .continuous), .clear)
+    }
+
+    // MARK: The active tank's chrome
 
     /// The creature's name with its chevron and the three pills on one line, the day under them:
     /// the tank's single-row arrangement, which every phone and iPad draws at the default text
@@ -427,6 +564,10 @@ struct OnboardingConceptTankScreen: View {
 /// padding, a count pill 52 pt wide, the others circles, 10 pt apart, each in clear glass.
 private struct OnboardingConceptTankPills: View {
 
+    /// Whether the row leads with Reminders, as the active tank's does. The completed tank's row
+    /// is Sound and Share alone: a finished tank has nothing to remind anyone of.
+    var showsReminders = true
+
     static var height: CGFloat { Metrics.height }
 
     private enum Metrics {
@@ -441,7 +582,9 @@ private struct OnboardingConceptTankPills: View {
 
     var body: some View {
         HStack(spacing: Metrics.spacing) {
-            pill(icon: "bell.fill", tint: .teal, count: 1)
+            if showsReminders {
+                pill(icon: "bell.fill", tint: .teal, count: 1)
+            }
             pill(icon: "speaker.wave.2.fill", tint: .indigo, count: nil)
             pill(icon: "square.and.arrow.up", tint: .accentColor, count: nil)
         }
