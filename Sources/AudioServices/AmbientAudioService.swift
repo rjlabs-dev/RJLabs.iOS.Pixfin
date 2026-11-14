@@ -67,6 +67,13 @@ public enum AmbientAudioID {
     /// shown. Not a journey id.
     public static let tankComplete = "tank-complete"
 
+    /// The paywall showcase's music bed (`paywall-showcase.m4a`): a light 33 s piece in
+    /// F major at 120 BPM - the celebration's key, and a bar to each of the reel's two-second
+    /// cuts - mastered to -30 LUFS so it sits under the reel's effects. Played once from the
+    /// video's start by the page's own player, and faded out under `tankComplete` as the
+    /// creature lands on the plan. Not a journey id.
+    public static let paywallShowcase = "paywall-showcase"
+
     /// Rain on water, with no thunder or music (`weather-rain.m4a`): the layer
     /// `setWeather` plays while the tank's sky shows rain. Not a journey id.
     public static let weatherRain = "weather-rain"

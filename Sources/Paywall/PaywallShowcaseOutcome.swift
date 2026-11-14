@@ -49,6 +49,8 @@ struct PaywallShowcaseOutcome: View {
     /// Told on every stage the rider grows into, so the page plays the stage-up's sound. The
     /// haptics are this view's own.
     var onStageUp: @MainActor () -> Void = {}
+    /// Told as the creature lands, where the celebration starts: the page fades its music bed.
+    var onLanded: @MainActor () -> Void = {}
 
     /// A beat before the line starts, so the card is seen before it moves.
     nonisolated static let lead = 0.3
@@ -120,7 +122,12 @@ struct PaywallShowcaseOutcome: View {
         .sensoryFeedback(.success, trigger: landed) { _, landed in landed }
         .task(id: revealed) { await ride() }
         .onChange(of: landed) { _, landed in
-            if landed { celebration.start() } else { celebration.stop() }
+            if landed {
+                onLanded()
+                celebration.start()
+            } else {
+                celebration.stop()
+            }
         }
         .onDisappear { celebration.stop() }
     }

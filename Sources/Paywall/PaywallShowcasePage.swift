@@ -1,4 +1,5 @@
 import AppDependencies
+import AudioServices
 import ComposableArchitecture
 import CreatureCarousel
 import CreatureSimulation
@@ -126,6 +127,11 @@ struct PaywallShowcasePage: View {
     /// The tank's counters climbing to the beat in front from where the beat before left them,
     /// while they do (`PaywallShowcaseCount`).
     @State private var counting: PaywallShowcaseCount?
+    /// The video's music bed (`AmbientAudioID.paywallShowcase`): played once from the first
+    /// scene, faded out under the celebration as the creature lands on the plan, and stopped
+    /// when the page goes or the app does. The page's own player, on the sound effects'
+    /// session, so it keeps to the silent switch and mixes with whatever else is playing.
+    @State private var musicBed = SustainedSoundEffectPlayer(AmbientAudioID.paywallShowcase)
     /// The posture an iPhone Duo's hinge reports, which the drawn device follows as it folds.
     @State private var duoPosture: DuoPosture?
     /// Whether the reminder the tour offered is really set, which the reminder sentence says.
@@ -150,6 +156,9 @@ struct PaywallShowcasePage: View {
     /// The height under the status bar the page wants at its phone size, which an iPad's height
     /// is measured against to draw it larger (`PaywallPageScale`).
     static let scaleReferenceRoom: CGFloat = 780
+
+    /// How long the music bed takes to fade out under the celebration as the creature lands.
+    static let musicHandOver = 0.8
 
     /// How much larger than its phone size the page is drawn: the paywall's rule
     /// (`PaywallPageScale`), against the room this page wants (`scaleReferenceRoom`).
@@ -248,6 +257,12 @@ struct PaywallShowcasePage: View {
             guard animates, scenePhase == .active, store.planIsReady else { return }
             await runLoop()
         }
+        // The music bed stops with the scene and with the page: the reel picks up again where
+        // it was when the app comes back, the music only when the video starts over.
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { musicBed.stop() }
+        }
+        .onDisappear { musicBed.stop() }
         .task(id: scenePhase) {
             reminderScheduled = false
             // Every loop has the reminder's scene, so its sentence is always said.
@@ -372,7 +387,9 @@ struct PaywallShowcasePage: View {
                 showsOffer: currentBeat == .offer && store.showcaseOffersTrial,
                 // The stage-up's sound on every stage the rider grows into, as every growth
                 // here plays.
-                onStageUp: { if animates { store.send(.showcaseSoundCued(.stageUp)) } }
+                onStageUp: { if animates { store.send(.showcaseSoundCued(.stageUp)) } },
+                // The bed hands over to the celebration, in the same key, as the creature lands.
+                onLanded: { if animates { musicBed.fadeOut(over: Self.musicHandOver) } }
             )
             .frame(width: size.width, height: size.height)
             // VoiceOver hears what the picture shows: the plan, from today to its end, for the
@@ -477,6 +494,13 @@ struct PaywallShowcasePage: View {
         let scenes = scenes
         guard !scenes.isEmpty else { return }
         var index = sceneIndex
+        // The music bed plays from the video's start: the first time, and whenever the reader
+        // starts it over from its end. A run that picks up mid-video, back from the background or
+        // after a skip, leaves it as it is.
+        if index == 0 {
+            musicBed.stop()
+            musicBed.start()
+        }
         while !Task.isCancelled {
             await play(scenes[index])
             guard !Task.isCancelled, index + 1 < scenes.count else { return }

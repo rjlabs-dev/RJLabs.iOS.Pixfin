@@ -61,17 +61,29 @@ public final class SustainedSoundEffectPlayer {
         setPlaying(false)
     }
 
+    /// Fades the sound out over `seconds`, then stops it, so a `start()` after it plays from
+    /// the beginning again. A command sent before the fade ends stops it at once and runs.
+    public func fadeOut(over seconds: Double) {
+        send { playback in await playback.fadeOut(over: seconds) }
+    }
+
     private func setPlaying(_ isPlaying: Bool) {
-        let previous = pendingCommand
-        previous?.cancel()
-        pendingCommand = Task { [playback] in
-            // Keep commands in input order so a release cannot stop the next press.
-            await previous?.value
+        send { playback in
             if isPlaying {
                 await playback.start()
             } else {
                 await playback.stop()
             }
+        }
+    }
+
+    private func send(_ command: @escaping @Sendable (Playback) async -> Void) {
+        let previous = pendingCommand
+        previous?.cancel()
+        pendingCommand = Task { [playback] in
+            // Keep commands in input order so a release cannot stop the next press.
+            await previous?.value
+            await command(playback)
         }
     }
 
@@ -87,7 +99,7 @@ public final class SustainedSoundEffectPlayer {
 
         func start() {
             guard !Task.isCancelled, player == nil,
-                  let url = Bundle.module.url(forResource: name, withExtension: "m4a"),
+                  let url = bundledSoundURL(named: name),
                   let player = try? AVAudioPlayer(contentsOf: url),
                   !Task.isCancelled
             else { return }
@@ -102,7 +114,22 @@ public final class SustainedSoundEffectPlayer {
             player?.stop()
             player = nil
         }
+
+        /// Fades the playing sound to silence over `seconds` and stops it. Cancelled by the
+        /// next command, it stops at once rather than leave a silent player in that command's
+        /// way: `start()` only plays when nothing is.
+        func fadeOut(over seconds: Double) async {
+            guard let fading = player else { return }
+            fading.setVolume(0, fadeDuration: seconds)
+            try? await Task.sleep(for: .seconds(seconds))
+            if player === fading { stop() }
+        }
     }
+}
+
+/// A sound bundled in this target, `<name>.m4a` under `Resources/Audio/`, or `nil`.
+func bundledSoundURL(named name: String) -> URL? {
+    Bundle.module.url(forResource: name, withExtension: "m4a")
 }
 
 /// Effects sit a little under unity so they read clearly over the ambient bed.
