@@ -91,6 +91,11 @@ struct OnboardingScreenContent: View {
             && scenePhase == .active && commitWater.motion == .rising
     }
 
+    private var particleCurrent: AmbientParticleCurrent {
+        guard store.step == .commit, !store.commitHold.isFull else { return .disabled }
+        return isCommitHolding ? .accelerating(over: OnboardingCommitWater.fillSeconds) : .idle
+    }
+
     /// How long a move between pages takes: the push, or the cross-fade under Reduce Motion.
     /// What the companion page waits out before its words type in (`OnboardingTypewriter.leadIn`).
     /// `nonisolated` because a view's statics are on the main actor and the typewriter's timing,
@@ -171,6 +176,7 @@ struct OnboardingScreenContent: View {
         }
         .background {
             OnboardingBackdrop(journeyID: store.backdropJourneyID, reduceMotion: reduceMotion)
+                .environment(\.ambientParticleCurrent, particleCurrent)
                 .ignoresSafeArea()
         }
         // Declares the water's brightness so the over-water text on every page and in both

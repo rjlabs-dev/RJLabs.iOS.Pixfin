@@ -38,9 +38,10 @@ final class TankParticleDriver {
     /// between them so the colour count never changes the density.
     private var particleEmitters: [SKEmitterNode] = []
     private var lastParticleKind: ParticleKind?
+    private var hasCurrentReserve = false
 
-    /// Set when the emitters are (re)built, cleared once they have been run
-    /// forward to steady state. See `preRollIfNeeded`.
+    /// Set when emitters are built or the current widens the spawn area.
+    /// Cleared once the simulation reaches steady state in `preRollIfNeeded`.
     private var needsPreRoll = false
 
     /// The spawn box the field was last run forward at, and the one seen on the
@@ -238,7 +239,7 @@ final class TankParticleDriver {
 
     /// Swaps the emitter when `kind` changes (one alloc per kind, not per
     /// tick), and lands the standard density and pace on it for this scene's
-    /// size. Takes no progress: nothing about the layer changes as a tank fills.
+    /// size. An optional current widens the spawn area on the right.
     ///
     /// Reduce Motion thins the field to a fraction of the standard, so a dense
     /// full-field shimmer can never read as optical flow - only sparse ambient
@@ -247,6 +248,7 @@ final class TankParticleDriver {
     func apply(
         _ config: ParticleConfig?,
         reduceMotion: Bool,
+        current: (target: SKNode, speedLimit: CGFloat)? = nil,
         in scene: SKScene
     ) {
         guard let config else {
@@ -312,6 +314,7 @@ final class TankParticleDriver {
             }
             lastParticleKind = config.kind
             needsPreRoll = true
+            hasCurrentReserve = false
         }
 
         // The sideways carry is the kind's own drift and nothing else. There
@@ -379,8 +382,19 @@ final class TankParticleDriver {
             yAcceleration: particleBaseYAcceleration * scale,
             lifetime: life
         )
-        let positionRange = Self.spawnRange(for: scene.size, drift: drift)
-        particleEmitters.forEach { $0.particlePositionRange = positionRange }
+        var positionRange = Self.spawnRange(for: scene.size, drift: drift)
+
+        // Seed enough water beyond the right edge to replace particles carried
+        // off to the left, even at full speed for their entire lifetime.
+        let currentReserve = (current?.speedLimit ?? 0) * life
+        positionRange.dx += currentReserve
+        if let current, !hasCurrentReserve {
+            for emitter in particleEmitters {
+                emitter.targetNode = current.target
+            }
+            needsPreRoll = true
+        }
+        hasCurrentReserve = current != nil
 
         // The standard density. Solved backwards from how much of the screen the
         // layer should ink over, rather than set as a birth rate, because a
@@ -401,6 +415,8 @@ final class TankParticleDriver {
             / Self.visibleShare(of: scene.size, spawnRange: positionRange)
 
         for emitter in particleEmitters {
+            emitter.particlePositionRange = positionRange
+            emitter.particlePosition.x = currentReserve / 2
             emitter.particleBirthRate = birthRate
             emitter.particleSpeed = particleBaseSpeed * scale
             emitter.particleSpeedRange = particleBaseSpeed * scale * Self.speedVarianceFraction
@@ -497,6 +513,7 @@ final class TankParticleDriver {
         particleEmitters.forEach { $0.removeFromParent() }
         particleEmitters = []
         lastParticleKind = nil
+        hasCurrentReserve = false
         needsPreRoll = false
         preRolledSize = .zero
         lastSeenSize = .zero

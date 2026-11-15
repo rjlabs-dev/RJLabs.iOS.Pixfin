@@ -103,9 +103,9 @@ enum CreatureStageTransitionAnimation {
     /// Plays the flourish on `node`, a child of `scene`, and returns the ring and the
     /// burst so a caller whose creature keeps moving can keep them on it.
     ///
-    /// `swap` runs at the trough of the fade, where the old sprite is nearly gone: it
-    /// is where the caller puts the next stage's texture and resting size. The pop
-    /// that follows settles back to scale 1 - a flourish, never a stage size change.
+    /// When supplied, `swap` runs at the trough of the fade so the caller can put in
+    /// the next stage's texture and resting size. The pop settles back to scale 1.
+    /// Onboarding's completed hold plays the halo and bubbles around its adult sprite.
     @discardableResult
     static func play(
         on node: SKSpriteNode,
@@ -114,20 +114,10 @@ enum CreatureStageTransitionAnimation {
         tint: UIColor,
         timeScale: Double = 1,
         ringEndScale: CGFloat = tankRingEndScale,
-        swap: SKAction
+        swap: SKAction? = nil
     ) -> (glow: SKShapeNode, burst: SKEmitterNode) {
-        let center = node.position
-        let beats = StageTransition.Beat.self
-
         // Beat 1 - the glowing halo (swells a little and fades) behind the creature.
-        let glow = SKShapeNode(circleOfRadius: ringRadius)
-        glow.position = center
-        glow.zPosition = node.zPosition - 1
-        glow.strokeColor = tint
-        glow.lineWidth = ringLineWidth(radius: ringRadius)
-        glow.glowWidth = ringGlowWidth(radius: ringRadius)
-        glow.fillColor = .clear
-        glow.blendMode = .add
+        let glow = makeHalo(around: node, radius: ringRadius, tint: tint)
         glow.alpha = 0
         scene.addChild(glow)
         glow.run(.sequence([
@@ -145,7 +135,7 @@ enum CreatureStageTransitionAnimation {
         // bubbles rise at their own pace whatever the time scale: they are water, not
         // part of the beat.
         let burst = bubbleBurst(ringRadius: ringRadius)
-        burst.position = center
+        burst.position = node.position
         burst.zPosition = node.zPosition - 1
         // Each bubble is handed to scene space as it is born, so the ones already
         // released keep rising through the water instead of being dragged along as
@@ -155,12 +145,15 @@ enum CreatureStageTransitionAnimation {
         let burstLife = Double(burst.particleLifetime + burst.particleLifetimeRange) + 0.3
         burst.run(.sequence([.wait(forDuration: burstLife), .removeFromParent()]))
 
+        guard let swap else { return (glow, burst) }
+
         // Beats 2 to 3 - the old sprite fades behind the glow; at the trough the next
         // stage swaps in and fades back with a brief pop that settles to the resting
         // scale. The lengths are `StageTransition.Beat`'s, because the tank's reducer
         // sizes its freeze window from the same numbers: held apart, the window was
         // half a second longer than the animation and every morph ended on a frozen
         // creature.
+        let beats = StageTransition.Beat.self
         node.removeAction(forKey: actionKey)
         node.run(.sequence([
             .fadeAlpha(to: 0.15, duration: beats.fadeOut * timeScale),
@@ -175,6 +168,18 @@ enum CreatureStageTransitionAnimation {
         ]), withKey: actionKey)
 
         return (glow, burst)
+    }
+
+    static func makeHalo(around node: SKSpriteNode, radius: CGFloat, tint: UIColor) -> SKShapeNode {
+        let glow = SKShapeNode(circleOfRadius: radius)
+        glow.position = node.position
+        glow.zPosition = node.zPosition - 1
+        glow.strokeColor = tint
+        glow.lineWidth = ringLineWidth(radius: radius)
+        glow.glowWidth = ringGlowWidth(radius: radius)
+        glow.fillColor = .clear
+        glow.blendMode = .add
+        return glow
     }
 
     /// One-shot bubble emitter for the burst - the shared `.bubbles` configuration,

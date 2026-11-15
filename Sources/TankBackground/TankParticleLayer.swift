@@ -11,12 +11,10 @@ import SwiftUI
 /// blobs that read behind the creature on the live tank).
 ///
 /// One-way data flow mirrors the creature scene: the SwiftUI props
-/// (`config` / `progress` / `reduceMotion` / `showsDepthLayer`) are pushed into
-/// the scene on appear and whenever they change; the scene reads them each
-/// `update(_:)` tick and drives the emitter through `TankParticleDriver` (the
-/// particle standard, which reads no progress) plus the far-plane slide, which
-/// is the one thing `progress` still moves. The one prop that does not wait for a
-/// tick is `clip`, which goes onto the view's layer as it changes.
+/// are pushed into the scene on appear and whenever they change. The scene uses
+/// them each `update(_:)` tick to move the ambient field and the far plane.
+/// `progress` only moves the far plane. `clip` goes onto the view's layer as
+/// it changes.
 ///
 /// Metal doesn't render through the offscreen snapshot path, so this layer is
 /// intentionally absent from snapshot baselines — the gradient (`TankWaterGradient`)
@@ -40,6 +38,8 @@ struct TankParticleLayer: View {
     /// path that moves, and a part-full tank's water moves every frame.
     let clip: SceneClip?
 
+    @Environment(\.ambientParticleCurrent) private var current
+
     /// `@State` holds the scene across redraws so we don't recreate the
     /// SpriteKit world on every SwiftUI update — `SpriteView(scene:)` receives
     /// the same instance each render and the scene's render loop stays
@@ -61,6 +61,7 @@ struct TankParticleLayer: View {
         .onChange(of: progress) { _, _ in push() }
         .onChange(of: reduceMotion) { _, _ in push() }
         .onChange(of: showsDepthLayer) { _, _ in push() }
+        .onChange(of: current) { _, current in scene.particleCurrent = current }
         // Straight onto the scene's view, in the pass that moved it, so the particles are cut
         // off where the SwiftUI water beside them is on the same frame.
         .onChange(of: clip) { _, clip in scene.clip = clip }
@@ -78,6 +79,7 @@ struct TankParticleLayer: View {
         scene.reduceMotion = reduceMotion
         scene.showsDepthLayer = showsDepthLayer
         scene.clip = clip
+        scene.particleCurrent = current
     }
 }
 
@@ -90,6 +92,7 @@ final class TankParticleScene: SKScene {
     var config: ParticleConfig?
     var stepsFraction: Double = 0
     var reduceMotion: Bool = false
+    var particleCurrent: AmbientParticleCurrent = .disabled
     /// Built lazily on the first tick it's `true`, torn down when it flips
     /// back to `false` (see `updateFarPlane`).
     var showsDepthLayer: Bool = false
@@ -107,6 +110,13 @@ final class TankParticleScene: SKScene {
     private var clipBounds: CGRect?
 
     private let driver = TankParticleDriver()
+
+    private let currentSpace = SKNode()
+    /// Speed in scene widths per second.
+    private var currentSpeed: CGFloat = 0
+    private var lastUpdateTime: TimeInterval?
+    private static let currentTopSpeed: CGFloat = 0.45
+    private static let currentCoastDuration: CGFloat = 0.35
 
     /// The procedural far-plane container (a **faithful copy** of the creature
     /// scene's far-plane — same blob layout, alpha, additive blend, and drift —
@@ -140,12 +150,15 @@ final class TankParticleScene: SKScene {
         // SpriteView options (set above), not here.
         backgroundColor = .clear
         physicsWorld.gravity = .zero
+        lastUpdateTime = nil
         applyClip(on: view)
     }
 
     override func update(_ currentTime: TimeInterval) {
         if startTime == nil { startTime = currentTime }
         let elapsed = currentTime - (startTime ?? currentTime)
+        let delta = min(1.0 / 20.0, max(0, currentTime - (lastUpdateTime ?? currentTime)))
+        lastUpdateTime = currentTime
         // Defensive resize: keep the scene's coordinate space synced to the
         // view's bounds. SwiftUI's `SpriteView` doesn't reliably propagate
         // bounds changes into the scene's `size` even with `.resizeFill`, so
@@ -158,7 +171,35 @@ final class TankParticleScene: SKScene {
             applyClip(on: view)
         }
         updateFarPlane(elapsed: elapsed)
-        driver.apply(config, reduceMotion: reduceMotion, in: self)
+        let current = updateCurrent(delta: CGFloat(delta))
+        driver.apply(config, reduceMotion: reduceMotion, current: current, in: self)
+    }
+
+    private func updateCurrent(delta: CGFloat) -> (target: SKNode, speedLimit: CGFloat)? {
+        guard !reduceMotion else {
+            currentSpeed = 0
+            return nil
+        }
+
+        let previousSpeed = currentSpeed
+        switch particleCurrent {
+        case let .accelerating(duration):
+            let acceleration = Self.currentTopSpeed / CGFloat(duration)
+            currentSpeed = min(Self.currentTopSpeed, currentSpeed + acceleration * delta)
+        case .idle, .disabled:
+            let deceleration = Self.currentTopSpeed / Self.currentCoastDuration
+            currentSpeed = max(0, currentSpeed - deceleration * delta)
+        }
+        guard particleCurrent != .disabled || previousSpeed > 0 else { return nil }
+
+        // Move particles already in the scene by moving their render target.
+        // The emitters keep spawning in the same scene coordinates as it moves.
+        if currentSpace.parent == nil {
+            currentSpace.zPosition = -1
+            addChild(currentSpace)
+        }
+        currentSpace.position.x -= (previousSpeed + currentSpeed) / 2 * delta * size.width
+        return (target: currentSpace, speedLimit: Self.currentTopSpeed * size.width)
     }
 
     /// Sizes the scene to `view`, filled as the view resizes. A no-op when nothing has changed.

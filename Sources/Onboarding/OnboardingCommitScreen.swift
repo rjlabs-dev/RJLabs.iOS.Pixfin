@@ -3,7 +3,6 @@ import CreatureSimulation
 import Models
 import SharedUI
 import SwiftUI
-import TankBackground
 
 // MARK: - The hold
 
@@ -210,11 +209,6 @@ struct OnboardingCommitScreen: View {
     /// The middle seven tenths of the square, leaving room for the bubbles to drift.
     static let creatureFrame = CGRect(x: 0.15, y: 0.15, width: 0.7, height: 0.7)
 
-    /// How large the celebration aura is drawn as the hold completes, as a share of the
-    /// companion's square's side: half as large again, so its halo rings the companion with room
-    /// to spare, centred on the square rather than on the page.
-    static let auraScale: CGFloat = 1.5
-
     /// The companion grown up, with room for its bubbles to drift past the square's edges.
     /// The layout always needs a view here because it places its two children by position.
     @ViewBuilder
@@ -233,29 +227,9 @@ struct OnboardingCommitScreen: View {
                         room: OnboardingMeetLayout.motionRoom(forCreature: proxy.size),
                         reduceMotion: reduceMotion,
                         emitsBubbles: emitsBubbles && !reduceMotion,
+                        celebratesCompletion: isFull,
                         onGesture: { _, _ in }
                     )
-                    .overlay {
-                        // The tank's completion aura round the companion as the hold completes:
-                        // its rim halo and its one-shot burst ring, with the rays, bubbles and
-                        // glints, in a square half as large again as the companion's, centred on
-                        // it. Not over the whole page, which would draw a dark box: no wash and no
-                        // vignette (`fillsScreen: false`). Mounted when the hold completes, so its
-                        // burst plays then; under Reduce Motion it is there, still.
-                        if isFull {
-                            TankAuraView(
-                                palette: companion.theme.galleryGradientColors,
-                                reduceMotion: reduceMotion,
-                                fillsScreen: false
-                            )
-                            .frame(
-                                width: Self.auraScale * proxy.size.width,
-                                height: Self.auraScale * proxy.size.width
-                            )
-                            .transition(.opacity)
-                        }
-                    }
-                    .animation(.easeOut(duration: 0.3), value: isFull)
                 }
             }
             // Decorative to VoiceOver: the title names the companion, and the hold button says

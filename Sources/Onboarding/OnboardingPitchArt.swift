@@ -402,6 +402,7 @@ struct OnboardingCreatureCanvas: View {
     var room: EdgeInsets = OnboardingPitchArt.Metrics.motionRoom
     let reduceMotion: Bool
     var emitsBubbles = false
+    var celebratesCompletion = false
     let onGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
 
     var body: some View {
@@ -412,6 +413,7 @@ struct OnboardingCreatureCanvas: View {
                     contentInsets: room,
                     reduceMotion: reduceMotion,
                     emitsBubbles: emitsBubbles,
+                    celebratesCompletion: celebratesCompletion,
                     onGesture: onGesture
                 )
                 .padding(EdgeInsets(top: -room.top, leading: -room.leading, bottom: -room.bottom, trailing: -room.trailing))

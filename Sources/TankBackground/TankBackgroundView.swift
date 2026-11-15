@@ -4,6 +4,18 @@ import Models
 import SharedUI
 import SwiftUI
 
+/// An optional leftward current over the particle field's usual drift.
+package enum AmbientParticleCurrent: Equatable, Sendable {
+    case disabled
+    /// Keeps particles ready beyond the right edge for the next hold.
+    case idle
+    case accelerating(over: TimeInterval)
+}
+
+extension EnvironmentValues {
+    @Entry package var ambientParticleCurrent: AmbientParticleCurrent = .disabled
+}
+
 /// The reusable water background for every tank-adjacent screen: a themed
 /// gradient with an optional ambient particle field layered on top.
 ///

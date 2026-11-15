@@ -123,6 +123,7 @@ public struct CreatureShowcaseView: View {
     private let growsInPlace: Bool
     private let cue: Cue?
     private let emitsBubbles: Bool
+    private let celebratesCompletion: Bool
     private let clip: SceneClip?
     private let onReady: @MainActor () -> Void
     private let onGesture: @MainActor (Creature, Gesture) -> Void
@@ -148,6 +149,8 @@ public struct CreatureShowcaseView: View {
     ///     changes. `nil` plays nothing. Ignored on the snapshot path, which draws the
     ///     creatures at rest.
     ///   - emitsBubbles: Whether every creature is releasing a continuous stream of bubbles.
+    ///   - celebratesCompletion: Plays the stage-up halo and bubbles once around each creature.
+    ///     Reduce Motion shows the halo still.
     ///   - clip: Where the view is cut off (`SceneClip`), in unit coordinates of the
     ///     whole view, insets included. `nil` cuts nothing off. For a clip that moves,
     ///     hand it here rather than putting a `clipShape` round this view.
@@ -167,6 +170,7 @@ public struct CreatureShowcaseView: View {
         growsInPlace: Bool = true,
         cue: Cue? = nil,
         emitsBubbles: Bool = false,
+        celebratesCompletion: Bool = false,
         clip: SceneClip? = nil,
         onReady: @escaping @MainActor () -> Void = {},
         onGesture: @escaping @MainActor (Creature, Gesture) -> Void = { _, _ in }
@@ -178,6 +182,7 @@ public struct CreatureShowcaseView: View {
         self.growsInPlace = growsInPlace
         self.cue = cue
         self.emitsBubbles = emitsBubbles
+        self.celebratesCompletion = celebratesCompletion
         self.clip = clip
         self.onReady = onReady
         self.onGesture = onGesture
@@ -196,6 +201,7 @@ public struct CreatureShowcaseView: View {
                 configureScene()
                 scene.clip = clip
                 scene.emitsBubbles = emitsBubbles
+                scene.celebratesCompletion = celebratesCompletion
             }
             .onChange(of: creatures) { configureScene() }
             // A caller can size the room from its own layout, as onboarding's growth
@@ -204,6 +210,7 @@ public struct CreatureShowcaseView: View {
             .onChange(of: reduceMotion) { configureScene() }
             .onChange(of: cue) { configureScene() }
             .onChange(of: emitsBubbles) { scene.emitsBubbles = emitsBubbles }
+            .onChange(of: celebratesCompletion) { scene.celebratesCompletion = celebratesCompletion }
             // Straight onto the scene's view, in the pass that moved it, so the creature
             // is cut off where the SwiftUI drawing beside it is on the same frame.
             .onChange(of: clip) { scene.clip = clip }
@@ -385,6 +392,8 @@ final class CreatureShowcaseScene: SKScene {
     private var swimmers: [Swimmer] = []
     private var needsRebuild = false
     var emitsBubbles = false
+    var celebratesCompletion = false
+    private var didCelebrateCompletion = false
 
     /// The scene size the creatures were last laid out for, so a resize re-lays them
     /// and an ordinary frame does not.
@@ -427,6 +436,7 @@ final class CreatureShowcaseScene: SKScene {
         /// The last stage-up's glow ring, so a swap back to an earlier stage can fade it
         /// rather than leave it blooming around a creature that did not grow.
         var stageUpGlow: SKShapeNode?
+        var completionHalo: SKShapeNode?
         var wasFrozen = false
         var residual = TankScene.SwimPose(position: .zero, rotation: 0, scale: 0)
 
@@ -614,6 +624,7 @@ final class CreatureShowcaseScene: SKScene {
             pinElectricAura(of: swimmer)
             updateBubbleStream(for: swimmer)
         }
+        updateCompletionFlourish()
         // After the layout and the swim, so a cue plays from where each creature is this frame:
         // a creature built this frame has no position until its first swim frame places it, and
         // a reaction freezes the swim, so a cue played before that would loop from the scene's
@@ -643,6 +654,7 @@ final class CreatureShowcaseScene: SKScene {
         needsRebuild = false
         for swimmer in swimmers {
             swimmer.node.removeFromParent()
+            swimmer.completionHalo?.removeFromParent()
             // Sparks already shed live in the scene rather than on the emitter, so
             // they finish their short lives instead of vanishing mid-arc.
             swimmer.aura?.removeFromParent()
@@ -715,6 +727,10 @@ final class CreatureShowcaseScene: SKScene {
         for swimmer in swimmers {
             let slot = CreatureShowcaseLayout.slot(for: swimmer.frame, in: content)
             swimmer.node.size = CreatureShowcaseLayout.restingSize(for: swimmer.imageSize, in: slot.size)
+            if reduceMotion {
+                swimmer.completionHalo?.removeFromParent()
+                swimmer.completionHalo = nil
+            }
             // Layout is top-left and y-down; the scene is centre-anchored and y-up.
             swimmer.rest = CGPoint(x: slot.midX - size.width / 2, y: size.height / 2 - slot.midY)
         }
@@ -837,14 +853,47 @@ final class CreatureShowcaseScene: SKScene {
             node?.texture = texture
             node?.size = restingSize
         }
-        let radius = CreatureStageTransitionAnimation.ringRadius(for: restingSize)
+        swimmer.stageUpGlow = playStageFlourish(around: swimmer, displaySize: restingSize, swap: swap)
+        swimmer.growthEndsAt = sceneClock
+            + CreatureStageTransitionAnimation.duration(timeScale: stageTransitionTimeScale)
+    }
+
+    private func updateCompletionFlourish() {
+        guard celebratesCompletion, size.width > 0, size.height > 0, !swimmers.isEmpty else { return }
+        let isNewCompletion = !didCelebrateCompletion
+        didCelebrateCompletion = true
+
+        for swimmer in swimmers {
+            if reduceMotion {
+                if swimmer.completionHalo == nil {
+                    let halo = CreatureStageTransitionAnimation.makeHalo(
+                        around: swimmer.node,
+                        radius: CreatureStageTransitionAnimation.ringRadius(for: swimmer.node.size),
+                        tint: CreatureStageTransitionAnimation.tint(for: creatures[swimmer.index].species.theme)
+                    )
+                    halo.alpha = 0.65
+                    addChild(halo)
+                    swimmer.completionHalo = halo
+                }
+            } else if isNewCompletion {
+                swimmer.completionHalo = playStageFlourish(around: swimmer, displaySize: swimmer.node.size)
+            }
+            if let halo = swimmer.completionHalo, halo.parent != nil {
+                halo.position = swimmer.node.position
+            }
+        }
+    }
+
+    private func playStageFlourish(around swimmer: Swimmer, displaySize: CGSize, swap: SKAction? = nil) -> SKShapeNode {
+        let node = swimmer.node
+        let radius = CreatureStageTransitionAnimation.ringRadius(for: displaySize)
         // The scene is centre-anchored.
         let bounds = CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height)
-        let (glow, _) = CreatureStageTransitionAnimation.play(
+        return CreatureStageTransitionAnimation.play(
             on: node,
             in: self,
             ringRadius: radius,
-            tint: CreatureStageTransitionAnimation.tint(for: species.theme),
+            tint: CreatureStageTransitionAnimation.tint(for: creatures[swimmer.index].species.theme),
             timeScale: stageTransitionTimeScale,
             ringEndScale: CreatureStageTransitionAnimation.ringEndScale(
                 radius: radius,
@@ -852,10 +901,7 @@ final class CreatureShowcaseScene: SKScene {
                 bounds: bounds
             ),
             swap: swap
-        )
-        swimmer.stageUpGlow = glow
-        swimmer.growthEndsAt = sceneClock
-            + CreatureStageTransitionAnimation.duration(timeScale: stageTransitionTimeScale)
+        ).glow
     }
 
     /// Draws the creature at `index` at an earlier `stage` straight away: no glow ring,
