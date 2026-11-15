@@ -192,14 +192,12 @@ public enum AccessibilityID {
         /// stay frozen.
         ///
         /// `planAverage` is the line under the plan quoting the reader's usual steps, present
-        /// only when a week of steps came back - its value says average, which is what that page
-        /// showed before it led with a plan. `planContinue` leads on from the page when it has a
-        /// plan and Health can see steps - to the commit page (`page("commit")`), or out of the
-        /// Settings replay; its value still says done, the pace
-        /// page's button. `planOpenHealth` / `planNotNow` are the pair offered when no steps came
-        /// back.
+        /// only when a week of steps came back. `planContinue` advances to the commit page
+        /// (`page("commit")`) or closes the Settings replay. Its value is the original pace
+        /// page button's ID.
         public static let planAverage = "onboarding.pace.average"
         public static let planContinue = "onboarding.pace.done"
+        /// Former plan controls. UI tests use these IDs to check that the buttons are absent.
         public static let planOpenHealth = "onboarding.pace.open-health"
         public static let planNotNow = "onboarding.pace.not-now"
 

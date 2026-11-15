@@ -977,7 +977,7 @@ struct OnboardingFeatureSnapshotTests {
     }
 
     /// The plan page's other states. No steps at all: the plan a sitting reader's answers set,
-    /// over the ask for Steps with Open Health and Not now, the iPad's words on the iPad, over the
+    /// with the steps notice and Continue, using the iPad wording on the iPad, over the
     /// rosy bitterling's Snow Viewing, bright in Light. The Settings replay of an install whose
     /// tour never asked, with no tank running: a week that plans past 8,000 a day, so "Already past
     /// the target" over the plan's scale, "Your plan: 10,300" pointed at past "Target: 8,000", the

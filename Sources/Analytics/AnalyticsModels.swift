@@ -120,24 +120,17 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingHealthKitPrompted       = "onboarding_health_kit_prompted"
     case onboardingHealthKitResolved       = "onboarding_health_kit_resolved"
     case onboardingHealthKitFailed         = "onboarding_health_kit_failed"
-    /// "Not now" on a screen offering the Health app: the Health page once Health has answered
-    /// (access decided before the tour, or by the reader's own request earlier in this run and
-    /// met again on the way back), or the plan page after it (`step: plan`, and `pace` on rows
-    /// from 3.0.0's development builds, when it was the pace page). `step` says which, and has
-    /// from the first row - neither had fired in production when the pace page arrived.
+    /// "Not now" on the blocked Health page. Historical rows may carry `step: plan` or `pace`.
     case onboardingHealthKitSkipped        = "onboarding_health_kit_skipped"
-    /// "Open Health" on the same two screens, carrying `step` for the same reason.
+    /// "Open Health" on the blocked Health page. Historical rows may carry `step: plan` or `pace`.
     case onboardingHealthKitSettingsOpened = "onboarding_health_kit_settings_opened"
     /// Go to Settings in the Health access guide that "Open Health" puts up, carrying `step`.
     /// "Open Health" opened the Health app until the guide arrived, so rows of
     /// `onboarding_health_kit_settings_opened` before it are trips to Health, and rows after it
     /// are opens of the guide; this is what counts a trip to Settings.
     case onboardingHealthGuideSettingsTapped = "onboarding_health_guide_settings_tapped"
-    /// Steps became readable on a return to the tour, after it had offered the Health
-    /// app: the reader went, turned Steps on and came back. The number the plan page's
-    /// ask exists to raise - against `settings_opened` it says whether the route works,
-    /// and against `resolved { granted: false }` how many who declined changed their
-    /// mind. Carries `step`, the screen they came back to.
+    /// Steps became readable when the reader returned to the tour. Carries `step`, the screen
+    /// they came back to.
     case onboardingHealthKitRecovered      = "onboarding_health_kit_recovered"
     /// Continue on one of the tour's question pages, in place of `onboarding_next_tapped`.
     ///

@@ -1249,7 +1249,15 @@ struct OnboardingStepControls: View {
             // take the reader away from the read its last row waits for.
             EmptyView()
         case .plan:
-            planControls
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.planContinue,
+                species: store.forwardButtonCompanion,
+                reduceMotion: reduceMotion
+            ) {
+                forwardTaps += 1
+                store.send(.continueTapped)
+            }
         case .commit:
             // The hold button until the hold is complete, and Let's go in its place once it is,
             // which finishes the tour. The hold reports its press, release, and completion.
@@ -1413,24 +1421,14 @@ struct OnboardingStepControls: View {
                 }
             )
         } else if store.healthKitAccessBlocked {
-            // Access was decided earlier and steps aren't readable, so the system sheet
-            // won't reappear - a request would silently no-op. Explain and route to the
-            // Health app; the foreground refresh updates this page on return. (This recovery
-            // state is post-request, so a "Not now" here is fine - it isn't a pre-request
-            // message, which is what Guideline 5.1.1(iv) governs.)
+            // The permission sheet won't reappear. Offer the Health access guide and
+            // refresh the page when the reader returns from Settings.
             Text("Onboarding.HealthKit.Disabled", bundle: .module)
                 .font(.subheadline)
                 .sceneOverlayForegroundStyle(secondary: true)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            // Tinted, like the plan page's own Open Health. It was kept clear on the
-            // argument that of two equally valid choices the accent is pressure, with tint
-            // to follow only on evidence the route was being missed. The evidence came: 22
-            // of the first 60 real users finished the tour without readable steps, and 5 of
-            // them ever fixed it. The choices are not equal for this app - nothing grows
-            // without steps - and "Not now" stays beside it, so this is emphasis rather than
-            // a lock.
             OnboardingForwardButton(
                 titleKey: "Onboarding.HealthKit.OpenHealth",
                 accessibilityID: AccessibilityID.Onboarding.healthKitOpenHealth,
@@ -1454,8 +1452,7 @@ struct OnboardingStepControls: View {
             // sheet ("Don't Allow") - and the tour moves on from every outcome, so Health
             // stays optional without an in-app skip. Do NOT add a "Not now" here: it was the
             // exact thing App Review rejected. The sheet resolving leads on, through the
-            // walk-time page (and after a time the reminders page) and the loader to the plan
-            // page, which carries the post-request "Not now".
+            // walk-time page (and after a time the reminders page) and the loader to the plan.
             //
             // "Every outcome" includes a throw, and that half is load-bearing rather than
             // incidental: this is the one page with no skip, so a failure that left the
@@ -1477,49 +1474,6 @@ struct OnboardingStepControls: View {
             ) {
                 forwardTaps += 1
                 store.send(.connectHealthTapped)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var planControls: some View {
-        switch store.planContent {
-        case .week, .noWeek:
-            // "Continue", the reference's results page's own step on: to the commit page for a
-            // new reader, or closing a replay, whose last page this is. It was "Done" on the pace
-            // page, and keeps that button's id, as shipped ids do.
-            OnboardingForwardButton(
-                titleKey: "Onboarding.Common.Continue",
-                accessibilityID: AccessibilityID.Onboarding.planContinue,
-                species: store.forwardButtonCompanion,
-                reduceMotion: reduceMotion
-            ) {
-                forwardTaps += 1
-                store.send(.continueTapped)
-            }
-        case .noSteps:
-            // The page's whole job when no steps came back, so it takes the accent like
-            // every forward control in the tour. Health cannot be asked again - its sheet
-            // shows once - so the Health app is the only route, and the foreground re-read
-            // (`refreshPermissionStatus`) is what brings the week's plan in when the reader
-            // comes back with Steps on.
-            OnboardingForwardButton(
-                titleKey: "Onboarding.HealthKit.OpenHealth",
-                accessibilityID: AccessibilityID.Onboarding.planOpenHealth,
-                species: store.forwardButtonCompanion,
-                reduceMotion: reduceMotion
-            ) {
-                store.send(.openHealthSettingsTapped)
-            }
-
-            // The way past. Quieter than Open Health, never hidden: it is what keeps this
-            // page an ask rather than a lock (see `OnboardingPlanScreen`). It leads where the
-            // page's Continue does.
-            OnboardingQuietButton(
-                titleKey: "Onboarding.Common.NotNow",
-                accessibilityID: AccessibilityID.Onboarding.planNotNow
-            ) {
-                store.send(.skipTapped)
             }
         }
     }

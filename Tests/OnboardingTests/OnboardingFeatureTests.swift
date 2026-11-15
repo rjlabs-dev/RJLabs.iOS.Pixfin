@@ -782,10 +782,9 @@ struct OnboardingFeatureTests {
     /// Declining is a valid choice and still never blocks the tour - but it does not go
     /// straight to the paywall either. It leads on to the walk-time page, which needs nothing
     /// from Health, and from there through the loader - with no Health row, since nothing is
-    /// read - to the plan page, which shows the plan the reader would get, says what they are
-    /// missing and offers the Health app, with "Not now" beside it.
-    @Test("connectHealthTapped → declined: leads on to the walk-time page marked blocked, and through a loader with no Health row to the plan page's Open Health ask with nothing read; tracks prompted, resolved(false)")
-    func connectHealthDeclinedLandsOnTheAsk() async {
+    /// read - to the starting plan with a notice about steps.
+    @Test("declining Health leads to the walk-time page and then the starting plan without reading steps; tracks prompted and resolved(false)")
+    func connectHealthDeclinedLandsOnTheStartingPlan() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         // `dailySteps` would answer, but a declined read has nothing to read: the stub
@@ -1003,11 +1002,8 @@ struct OnboardingFeatureTests {
         await Self.walkThePlanLoader(store, on: clock)
         #expect(store.state.planContent == .noSteps)
 
-        // The plan page's Not now is the rest of the way out, and it needs nothing Health
-        // can refuse: this is the path App Review's managed devices take, where Health is
-        // restricted and Open Health cannot help. It leads on to the commit page, whose hold
-        // asks for nothing Health can refuse either.
-        await Self.leaveThePlanThroughTheLastPages(store, on: clock, by: .skipTapped)
+        // Continue leads to the commit page even when Health access is restricted.
+        await Self.leaveThePlanThroughTheLastPages(store, on: clock)
         await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false, locationGranted: true))
 
         await store.finish()
@@ -1027,7 +1023,7 @@ struct OnboardingFeatureTests {
                 .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
-            .track(.init(id: .onboardingHealthKitSkipped, properties: [
+            .track(.init(id: .onboardingNextTapped, properties: [
                 .step: .string("plan"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
@@ -1039,12 +1035,9 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// "Not now" beside Open Health on the plan page leads where the page's Continue does. In the
-    /// Settings replay the plan is the last page, so it closes the replay, asking for no rating;
-    /// `step` says which of the two screens offering the pair the reader turned the Health app
-    /// down from. For a new reader it leads on to the commit page (`planControlsOpenTheCommitPage`).
-    @Test("skipTapped on the plan page in the Settings replay: completes without calling the service or asking for a rating; tracks skipped with the step, then completed")
-    func skipOnThePlanPageCompletesTheReplay() async {
+    /// Continue closes the Settings replay even when steps are unreadable.
+    @Test("Continue on the plan without readable steps closes the replay and tracks only completion")
+    func continuingWithoutStepsCompletesTheReplay() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(showsCloseButton: true)
         initial.step = .plan
@@ -1053,18 +1046,22 @@ struct OnboardingFeatureTests {
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.reviewPromptService = UnimplementedReviewPromptService()
+            $0.openURL = OpenURLEffect { _ in
+                Issue.record("The plan page should not open Settings")
+                return false
+            }
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.skipTapped)
+        await store.send(.openHealthSettingsTapped)
+        await store.send(.healthAccessGuideGoToSettingsTapped)
+        await store.send(.continueTapped)
         await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingHealthKitSkipped, properties: [
-                .step: .string("plan"), .isReplay: .bool(true),
-            ])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(false), .isReplay: .bool(true),
             ])),
@@ -1834,10 +1831,8 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// The plan page's reason for asking: the reader went to the Health app, turned Steps
-    /// on and came back. The page reads their week then and there, trading its ask - and the
-    /// plan from their answers - for the plan their week sets, and stays put, since the reader
-    /// is already on it.
+    /// When steps become readable while the tour is on the plan page, the page reads the week
+    /// and updates its plan in place.
     @Test("refreshPermissionStatus on the plan page: steps readable now reads the week into the page; counts a recovery")
     func recoveryOnThePlanPageReadsTheWeek() async {
         let recorder = RecordingAnalyticsProvider()
@@ -1862,8 +1857,7 @@ struct OnboardingFeatureTests {
             $0.healthKitAccessBlocked = false
             $0.isLoadingPace = true
         }
-        // Mid-read, the page keeps its ask rather than trading it for Continue for the moment
-        // before the week's plan replaces it.
+        // Keep the notice visible while the week is being read.
         #expect(store.state.planContent == .noSteps)
         let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         await store.receive(\.paceLoaded) {
@@ -1903,12 +1897,11 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    @Test("openHealthSettingsTapped puts up the Health access guide, opens nothing yet and tracks the event with the step",
-          arguments: [OnboardingFeature.Step.healthKit, .plan])
-    func openHealthSettingsPutsUpTheGuide(step: OnboardingFeature.Step) async {
+    @Test("Open Health shows the guide, opens nothing yet, and tracks the event on the Health page")
+    func openHealthSettingsPutsUpTheGuide() async {
         let recorder = RecordingAnalyticsProvider()
         let captured = LockIsolated<[URL]>([])
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: step)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.openURL = OpenURLEffect { url in
@@ -1918,24 +1911,21 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.openHealthSettingsTapped) {
-            $0.showsHealthAccessGuide = true
-        }
+        await store.send(.openHealthSettingsTapped) { $0.showsHealthAccessGuide = true }
 
         await store.finish()
         #expect(captured.value == [])
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(id: .onboardingHealthKitSettingsOpened, properties: [
-            .step: .string(step.analyticsName), .isReplay: .bool(false),
+            .step: .string("health_kit"), .isReplay: .bool(false),
         ]))])
     }
 
-    @Test("the guide's Go to Settings takes it down, opens Pixfin's page in Settings and tracks the step; does not complete the tour",
-          arguments: [OnboardingFeature.Step.healthKit, .plan])
-    func healthAccessGuideGoToSettingsOpensSettings(step: OnboardingFeature.Step) async {
+    @Test("the guide opens Pixfin's page in Settings and tracks the event on the Health page")
+    func healthAccessGuideGoToSettingsOpensSettings() async {
         let recorder = RecordingAnalyticsProvider()
         let captured = LockIsolated<[URL]>([])
-        var initial = OnboardingFeature.State(startingOn: step)
+        var initial = OnboardingFeature.State(startingOn: .healthKit)
         initial.showsHealthAccessGuide = true
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -1956,7 +1946,7 @@ struct OnboardingFeatureTests {
         #expect(!captured.value.isEmpty)
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(id: .onboardingHealthGuideSettingsTapped, properties: [
-            .step: .string(step.analyticsName), .isReplay: .bool(false),
+            .step: .string("health_kit"), .isReplay: .bool(false),
         ]))])
     }
 
@@ -5995,10 +5985,10 @@ struct OnboardingFeatureTests {
 
     /// With nothing readable - Health declined, or never answered - the page's Continue asks
     /// nothing of Health: after "It changes day to day" the loader it opens has no Health row and
-    /// reads nothing, and leads on to the plan page's ask, whose Not now is the rest of the way
-    /// out. After a time the reminders page comes first, and leaving it reads nothing either
+    /// reads nothing, and leads to the starting plan. When the reader picks a time, the reminders
+    /// page comes first and leaving it also needs no Health read
     /// (`remindersLeaveWithoutStepsReadsNothing`).
-    @Test("with nothing readable, Continue opens a loader with no Health row, which reads nothing and leads on to the plan page's ask")
+    @Test("with nothing readable, Continue opens a loader with no Health row and leads to the starting plan")
     func walkTimeContinueWithoutStepsReadsNothing() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -7109,9 +7099,8 @@ struct OnboardingFeatureTests {
     }
 
     /// With nothing readable - Health declined - leaving the page asks nothing of Health either:
-    /// the loader it opens has no Health row and reads nothing, and the plan page it leads to is
-    /// the ask, whose Not now is the rest of the way out.
-    @Test("with nothing readable, leaving the reminders page opens a loader with no Health row, which reads nothing and leads on to the plan page's ask")
+    /// the loader it opens has no Health row and reads nothing on the way to the starting plan.
+    @Test("with nothing readable, leaving reminders opens a loader with no Health row and leads to the starting plan")
     func remindersLeaveWithoutStepsReadsNothing() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -7363,18 +7352,14 @@ struct OnboardingFeatureTests {
         await store.receive(\.planLoaderFinished) { $0.step = .plan }
     }
 
-    /// Takes a new reader on `store` off the plan page by `action` - its Continue, or the Not now
-    /// beside Open Health - onto the commit page, where one hold completes (`fillTheTank`), Apple's
-    /// rating dialog is asked for a second later on `clock`, and Let's go finishes the tour as the
-    /// reader's last page. The caller receives the completion. The store's review prompt service
-    /// must return, as `RecordingReviewPromptService` does, and so must its haptics service, as
-    /// `RecordingHapticsService` does.
+    /// Uses Continue on the plan page, completes the commit hold, waits for the rating request,
+    /// and taps Let's go. The caller receives the completion. The store needs review prompt and
+    /// haptics services that return.
     fileprivate static func leaveThePlanThroughTheLastPages(
         _ store: TestStoreOf<OnboardingFeature>,
-        on clock: TestClock<Duration>,
-        by action: OnboardingFeature.Action = .continueTapped
+        on clock: TestClock<Duration>
     ) async {
-        await store.send(action) { $0.step = .commit }
+        await store.send(.continueTapped) { $0.step = .commit }
         await Self.fillTheTank(store)
         await clock.advance(by: OnboardingFeature.reviewPromptDelay)
         await store.receive(\.reviewPromptRequested) { $0.reviewPromptRequested = true }
@@ -7800,16 +7785,19 @@ struct OnboardingFeatureTests {
         return state
     }
 
-    /// The plan is no longer a new reader's last page: its Continue, and the Not now beside Open
-    /// Health, both lead on to the commit page, its hold not begun. Nothing is asked for on the
-    /// way: the rating waits for the hold. Continue reports its move as the pages showing
-    /// something do; Not now keeps its own event.
-    @Test("the plan's Continue and Not now move a new reader on to the commit page, its hold not begun, asking for no rating; tracks the way off the plan",
+    /// Continue advances to the commit page regardless of step access. The rating waits for
+    /// the hold.
+    @Test("Continue on the plan moves to the commit page with or without steps and tracks the advance",
           arguments: [false, true])
-    func planControlsOpenTheCommitPage(byNotNow: Bool) async {
+    func planControlsOpenTheCommitPage(stepsReadable: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
-        let store = TestStore(initialState: Self.planPage()) {
+        var initial = Self.planPage()
+        if !stepsReadable {
+            initial.healthKitConnected = false
+            initial.stepPace = nil
+        }
+        let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
@@ -7819,15 +7807,16 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(byNotNow ? .skipTapped : .continueTapped) { $0.step = .commit }
+        await store.send(.continueTapped) { $0.step = .commit }
         #expect(store.state.commitHold == OnboardingFeature.CommitHold())
         await clock.advance(by: .seconds(5))
 
         await store.finish()
-        let wayOff: AnalyticsCommand = byNotNow
-            ? .track(.init(id: .onboardingHealthKitSkipped, properties: [.step: .string("plan"), .isReplay: .bool(false)]))
-            : .track(.init(id: .onboardingNextTapped, properties: [.step: .string("plan"), .isReplay: .bool(false)]))
-        #expect(await recorder.commands == [wayOff])
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingNextTapped, properties: [
+                .step: .string("plan"), .isReplay: .bool(false),
+            ])),
+        ])
     }
 
     /// The rating dialog lands on the peak the reader has just made: a second after the hold

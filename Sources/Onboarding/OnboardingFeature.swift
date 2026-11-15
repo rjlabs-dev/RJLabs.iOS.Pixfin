@@ -215,10 +215,7 @@ public struct OnboardingFeature {
         /// the appear/foreground probe (Apple hides read-auth, so it can't be read directly —
         /// `requestStatusForAuthorization` reports whether the sheet would appear).
         var healthKitAccessBlocked: Bool
-        /// Whether the Health access guide (`HealthAccessGuideSheet`) is up, over the blocked
-        /// Health page or the plan page's no-steps ask: how to turn on Steps for Pixfin in iOS
-        /// Settings. Put up by "Open Health", taken down by its Go to Settings, its close button
-        /// or a swipe. The foreground re-read on the way back is what moves the page on.
+        /// Whether the blocked Health page is showing the guide to enabling Steps in iOS Settings.
         var showsHealthAccessGuide = false
         var isRequestingPermission: Bool
         /// The reader's last week of walking, once read. `nil` until then, and after a
@@ -596,13 +593,7 @@ public struct OnboardingFeature {
         /// reader on to the commit page, and completes the Settings replay, whose last page it
         /// is.
         case continueTapped
-        /// "Not now" beside Open Health - on the Health screen when access was decided
-        /// before the tour, and on the plan page when no steps came back - and beside Open
-        /// Settings on the reminders page when notifications were declined before it. It is
-        /// the way past that keeps each from being a lock: on the Health screen and the
-        /// reminders page it leads on, as every way off those pages does, and on the plan
-        /// page it leads on as that page's Continue does - to the commit page, or out of the
-        /// Settings replay.
+        /// "Not now" on the Health, weather, or reminders page after permission has been decided.
         case skipTapped
         case closeTapped
         case connectHealthTapped
@@ -622,8 +613,7 @@ public struct OnboardingFeature {
         case planLoaderFinished
         /// Health access was previously decided, so `requestAuthorization()` can't re-prompt -
         /// "Open Health" puts up the guide to the switch in iOS Settings (Pixfin's own page there
-        /// carries a Health row). Sent from the blocked Health screen and from the plan page when
-        /// no steps came back.
+        /// carries a Health row). Sent from the blocked Health screen.
         case openHealthSettingsTapped
         /// The Health access guide's Go to Settings: takes the guide down and opens Pixfin's page
         /// in iOS Settings.
@@ -840,9 +830,7 @@ public struct OnboardingFeature {
                 let wasConnected = state.healthKitConnected
                 state.healthKitConnected = state.healthKitConnected || healthKitConnected
                 state.healthKitAccessBlocked = state.healthKitConnected ? false : healthBlocked
-                // Back from the Health app with Steps on while the plan page is up: read
-                // the week, so the page trades its Open Health ask for the plan the week sets.
-                // The page stays where it is - the reader is already on it.
+                // If Steps become readable while the plan page is up, refresh the plan in place.
                 //
                 // On the loader too, which read nothing with nothing readable: a reader who left
                 // the app while it ran and turned Steps on meanwhile would otherwise reach the
@@ -1293,12 +1281,6 @@ public struct OnboardingFeature {
                 }
 
             case .skipTapped:
-                // "Not now" beside Open Health: on the Health screen in its blocked state,
-                // and on the plan page when no steps came back; and beside Open Settings on
-                // the reminders page when notifications were declined before it. None is the
-                // pre-request skip Guideline 5.1.1(iv) forbids - the permission is already
-                // decided by the time any renders - and a way past is what keeps each ask from
-                // being a lock.
                 switch state.step {
                 case .healthKit:
                     // Leads on, as every way off the Health page does, rather than finishing
@@ -1325,12 +1307,8 @@ public struct OnboardingFeature {
                     // front of Apple's prompt, and not while a read is out.
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return .none }
                     return leaveRemindersPage(&state, granted: false)
-                case .plan:
-                    // Leads on as the page's Continue does: to the commit page for a new reader,
-                    // out of the Settings replay, whose last page the plan is.
-                    return finishOrMoveOn(&state)
                 case .concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .commit:
+                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .plan, .commit:
                     return .none
                 }
 
@@ -1449,11 +1427,7 @@ public struct OnboardingFeature {
                 // request that never happened. The rest of the tour is still the reader's,
                 // though: the walk-time page, which needs nothing from Health, the loader, which
                 // reads nothing with nothing readable, and then the plan page, which sets the
-                // plan from the reader's answers and whose own "Not now" is the way past its ask
-                // where Open Health cannot help - Health restricted on the device, the usual
-                // cause, and the path App Review's managed devices take (18 of their 23 passes
-                // on record). So they reach the paywall they are there to review a few taps
-                // later, with nothing in the way that cannot be passed.
+                // plan from the reader's answers and offers Continue.
                 //
                 // This does not weaken the review rule the missing skip exists to satisfy.
                 // That rule governs the *pre-request* message - the app must put the user in
@@ -1486,12 +1460,14 @@ public struct OnboardingFeature {
                 return leaveHealthKitPage(&state, readable: state.healthKitConnected)
 
             case .openHealthSettingsTapped:
+                guard state.step == .healthKit else { return .none }
                 // Access is already decided, so Health's sheet won't reappear - explain the
                 // switch in iOS Settings before sending the reader there.
                 state.showsHealthAccessGuide = true
                 return .none
 
             case .healthAccessGuideGoToSettingsTapped:
+                guard state.step == .healthKit else { return .none }
                 // The foreground refresh re-checks readability and clears the blocked state if
                 // they turn Steps on and return.
                 state.showsHealthAccessGuide = false
@@ -1815,12 +1791,8 @@ public struct OnboardingFeature {
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
-                // A recovery: steps readable on a return, after the tour had offered the
-                // Health app - which is what `healthKitAccessBlocked` records, whether the
-                // blocked Health page offered it or the plan page did. Read pre-base, where
-                // the flags still describe the screen the reader left for the Health app.
-                // The first probe on load is not one: it has offered nothing yet, so a
-                // replay that finds access already on reports no change of mind.
+                // Count steps becoming readable after access was blocked. Read the previous
+                // flags so a replay that finds steps on its first probe records no recovery.
                 guard
                     healthKitConnected,
                     state.healthKitAccessBlocked,
@@ -1949,10 +1921,6 @@ public struct OnboardingFeature {
                 ])]
 
             case .skipTapped:
-                // `step` because two screens offer this pair now. Neither had fired in
-                // production when the pace page arrived, so the property is on every row. The
-                // plan page offers it where the pace page did, and reports `step: plan`.
-                //
                 // On the Health page, guarded like the reducer: a Not now refused while the
                 // request or the week's read is under way moved nobody.
                 //
@@ -1962,7 +1930,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .healthKit where state.isBusy:
                     return []
-                case .healthKit, .plan:
+                case .healthKit:
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
@@ -1973,16 +1941,18 @@ public struct OnboardingFeature {
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return [] }
                     return [Self.event(.onboardingRemindersSkipped, state: state)]
                 case .concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .commit:
+                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .plan, .commit:
                     return []
                 }
 
             case .openHealthSettingsTapped:
+                guard state.step == .healthKit else { return [] }
                 return [Self.event(.onboardingHealthKitSettingsOpened, state: state, [
                     .step: .string(state.step.analyticsName),
                 ])]
 
             case .healthAccessGuideGoToSettingsTapped:
+                guard state.step == .healthKit else { return [] }
                 return [Self.event(.onboardingHealthGuideSettingsTapped, state: state, [
                     .step: .string(state.step.analyticsName),
                 ])]
@@ -2242,8 +2212,8 @@ public struct OnboardingFeature {
     }
 
     /// Forward from a page that may be the last on the reader's path: finishes the tour there,
-    /// and moves on otherwise (`moveOn`). The plan page's Continue and its Not now, and the commit
-    /// page's Let's go.
+    /// and moves on otherwise (`moveOn`). Used by the plan page's Continue and the commit page's
+    /// Let's go.
     ///
     /// **The path decides, never the page.** The plan is the Settings replay's last page and a
     /// new reader's page before the commit page, and the commit page is a new reader's last - so the replay still ends on the plan, and a new

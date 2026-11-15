@@ -3462,7 +3462,7 @@
       }
     },
     "Onboarding.Common.NotNow" : {
-      "comment" : "The quiet way past beside 'Open Health' - on the Health screen when access was already decided, and on the plan page when no steps came back - and beside 'Open Settings' on the reminders page when notifications were turned off before it. Moves on without turning anything on: from the Health screen and the reminders page to the page after each, and from the plan page out of the tour. Use Apple's own wording for \"Not Now\" in the language.",
+      "comment" : "The secondary action on the blocked Health page and on the weather and reminders pages after permission is declined. It moves on without changing the permission. Use Apple's own wording for \"Not Now\" in the language.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -18168,7 +18168,7 @@
       }
     },
     "Onboarding.Plan.NoSteps.Subtitle" : {
-      "comment" : "The plan page on iPhone, under 'Pixfin can't see your steps yet'. First why it matters - the creature grows only with steps - then that Steps has to be turned on for Pixfin, then the reward: the page will show how fast their creature would grow at the pace they walk. No path: the 'Open Health' button under it puts up a step-by-step guide. Use the companion word from Onboarding.Naming.Title. An 'Open Health' button and a quiet 'Not now' follow.",
+      "comment" : "The plan page on iPhone, under 'Pixfin can't see your steps yet'. Explain that the creature grows with steps and that enabling Steps for Pixfin lets the app estimate growth at the reader's walking pace. Use the companion word from Onboarding.Naming.Title.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

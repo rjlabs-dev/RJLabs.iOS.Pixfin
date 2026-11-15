@@ -11,9 +11,7 @@ import UIKit
 /// The page after the loader, and the thing the reader is about to pay for: "Your plan: 4,800
 /// steps a day", then where the plan goes if they walk it, what it buys the companion, the
 /// answers it was built from, and how it is set. A new reader goes on from it to the rating
-/// page; in the Settings replay it follows the Health page and is the last page. Its controls -
-/// Continue, or Open Health with "Not now" beside it - are in the shell's pinned bar below the
-/// page (`OnboardingStepControls`).
+/// page; in the Settings replay it is the last page. Continue is in the shell's pinned bar.
 ///
 /// **A plan for every reader.** With a week of steps the plan is the tank's own goal, the
 /// week's average plus about five minutes of walking (`StepPace`); with too little of the week
@@ -27,12 +25,8 @@ import UIKit
 /// `StepPace`'s rule; the first three creatures are the first three tanks' budgets at the
 /// rising plan. The 8,000 a day it rises toward is cited, under "How we set it".
 ///
-/// **Not a lock when no steps come back**, and that is deliberate: Health does not tell an app
-/// whether read access was granted, so a page that let nobody past without steps would also
-/// trap people who allowed access but have none to give - an iPad, a phone with Fitness
-/// Tracking off - and App Review, whose devices have never returned a step. The page shows the
-/// plan the reader would get, asks for Steps with the Health app as the way there, and keeps
-/// "Not now" beside it.
+/// **With no steps**, the page shows the starting plan and explains how steps affect companion
+/// growth. Continue advances the tour regardless of Health access.
 ///
 /// **Nothing on it leaves the device**: the plan, the reader's usual steps and the days are
 /// all HealthKit-derived or read from answers about their body.
@@ -45,7 +39,7 @@ import UIKit
 struct OnboardingPlanScreen: View {
 
     /// Which of the three plans the page draws: the week's, the answers' with Health readable,
-    /// or the answers' with no steps and the ask for them.
+    /// or the answers' with no steps and a notice about them.
     let content: OnboardingFeature.State.PlanContent
     let plan: OnboardingFeature.Plan
     /// The day the plan starts, which the day it reaches its target is counted from: today,
@@ -59,7 +53,7 @@ struct OnboardingPlanScreen: View {
     /// Whether "How we set it" is open.
     @Binding var showsHowWeSetIt: Bool
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
-    /// Forces the iPad wording of the ask in snapshots. `nil` reads the real device, which is
+    /// Forces the iPad wording of the notice in snapshots. `nil` reads the real device, which is
     /// what ships.
     var forcedIsPad: Bool?
     /// Opens the page scrolled to this point of its content in snapshots, so a capture can show
@@ -109,13 +103,12 @@ struct OnboardingPlanScreen: View {
                 header
 
                 if content == .noSteps {
-                    ask
+                    stepsNotice
                 }
 
                 whereItGoes
 
-                // Without steps nothing grows, so a number of days would be a promise the tank
-                // cannot keep: the ask above says what the companion is waiting for instead.
+                // Show growth estimates only when steps are readable.
                 if content != .noSteps {
                     companion
                 }
@@ -186,19 +179,18 @@ struct OnboardingPlanScreen: View {
         }
     }
 
-    // MARK: The ask
+    // MARK: Steps notice
 
     /// No steps came back: the reader either declined or allowed access on a device with none to
-    /// give, and the page cannot tell which, so it says only what is true of both. Its Open
-    /// Health and Not now are in the pinned bar.
-    private var ask: some View {
+    /// give. Both cases use the same notice.
+    private var stepsNotice: some View {
         OnboardingPlanCard {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Onboarding.Plan.NoSteps.Title", bundle: .module)
                     .font(.headline)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                askDetail
+                stepsNoticeDetail
                     .font(.subheadline)
                     .sceneOverlayForegroundStyle(secondary: true)
                     .fixedSize(horizontal: false, vertical: true)
@@ -210,7 +202,7 @@ struct OnboardingPlanScreen: View {
     /// through Health - the phone's "turn on Steps" would send the reader to a switch that cannot
     /// help. Read here rather than threaded through state because it is a device constant, not an
     /// input that changes. The tank's own notice makes the same split (`StepsAccessNoticeView`).
-    private var askDetail: Text {
+    private var stepsNoticeDetail: Text {
         isPad
             ? Text("Onboarding.Plan.NoSteps.Pad", bundle: .module)
             : Text("Onboarding.Plan.NoSteps.Subtitle", bundle: .module)
@@ -741,14 +733,11 @@ extension OnboardingFeature.State {
         /// phone that stayed on a desk, or a new one: the plan from the reader's answers.
         case noWeek
         /// No steps came back: declined, or granted on a device with none to give. The page
-        /// cannot tell those apart. It shows the plan from the reader's answers, as what they
-        /// would get, and asks for Steps.
+        /// shows the starting plan from the reader's answers and a notice about steps.
         case noSteps
     }
 
-    /// Mid-read after a return from the Health app, the page keeps its Open Health ask rather
-    /// than trading it for Continue for the moment before the week's plan replaces it - one
-    /// change, not two.
+    /// The steps notice stays visible while a foreground refresh reads the week.
     var planContent: PlanContent {
         if let stepPace { return .week(stepPace) }
         return healthKitConnected && !isLoadingPace ? .noWeek : .noSteps
