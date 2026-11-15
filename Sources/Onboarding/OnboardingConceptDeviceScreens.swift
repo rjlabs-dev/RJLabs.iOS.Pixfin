@@ -513,7 +513,7 @@ struct OnboardingConceptTankScreen: View {
             .sceneOverlayForegroundStyle(secondary: !walk.isMet)
     }
 
-    /// "Keep it up and Ember finishes growing tomorrow.", under the name the tank's top row draws.
+    /// "Keep it up and Lucky finishes growing tomorrow.", under the name the tank's top row draws.
     private func projectionText(_ projection: DailyWalkProjection) -> Text {
         let name = creatureName
         let when = whenText(daysFromToday: projection.daysFromToday)

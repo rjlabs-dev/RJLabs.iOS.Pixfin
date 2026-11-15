@@ -3007,9 +3007,9 @@ struct OnboardingFeatureTests {
         $profile.withLock {
             $0.companionSpeciesID = "betta"
             $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
-            $0.companionName = "Ember"
+            $0.companionName = "Lucky"
         }
-        #expect(OnboardingFeature.State().companionName == "Ember")
+        #expect(OnboardingFeature.State().companionName == "Lucky")
 
         $profile.withLock { $0.companionName = nil }
         #expect(OnboardingFeature.State().companionName == "")

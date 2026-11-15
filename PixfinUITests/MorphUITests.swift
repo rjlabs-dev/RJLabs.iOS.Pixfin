@@ -26,7 +26,7 @@ final class MorphUITests: PixfinUITestCase {
     func testMorphRowOpensTheSheetAndDecliningReturnsToNaming() {
         launch(onboardingSeen: true)
         walkToNaming(speciesID: "betta")
-        typeName("Ember")
+        typeName("Lucky")
 
         tapAny(AccessibilityID.CreateTank.morphRow)
         let sheet = element(AccessibilityID.Morph.root)
@@ -51,7 +51,7 @@ final class MorphUITests: PixfinUITestCase {
     func testChoosingAMorphAtTheNamingStepStartsTheTank() {
         launch(onboardingSeen: true)
         walkToNaming(speciesID: "betta")
-        typeName("Ember")
+        typeName("Lucky")
 
         tapAny(AccessibilityID.CreateTank.morphRow)
         XCTAssertTrue(element(AccessibilityID.Morph.root).waitForExistence(timeout: 5))
@@ -83,7 +83,7 @@ final class MorphUITests: PixfinUITestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
                       "The keyboard should come back up to answer the line")
 
-        app.textFields[AccessibilityID.CreateTank.nameField].typeText("Ember")
+        app.textFields[AccessibilityID.CreateTank.nameField].typeText("Lucky")
         tapButton(AccessibilityID.CreateTank.nameConfirm)
         assertTankCreated()
     }

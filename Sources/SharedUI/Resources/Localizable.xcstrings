@@ -25603,91 +25603,91 @@
       }
     },
     "Species.betta.SuggestedName": {
-      "comment": "Pet name the naming field suggests for the betta: shown greyed out in the empty field, and the name a betta nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Ember, for its fiery red fins.",
+      "comment": "Pet name the naming field suggests for the betta: shown greyed out in the empty field, and the name a betta nobody named starts its tank under. Use Lucky in every localization.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flämmchen"
+            "value": "Lucky"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ember"
+            "value": "Lucky"
           }
         },
         "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ember"
+            "value": "Lucky"
           }
         },
         "en-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ember"
+            "value": "Lucky"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ember"
+            "value": "Lucky"
           }
         },
         "en-NZ": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ember"
+            "value": "Lucky"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fueguito"
+            "value": "Lucky"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Braise"
+            "value": "Lucky"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Braise"
+            "value": "Lucky"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fiammetta"
+            "value": "Lucky"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アカネ"
+            "value": "Lucky"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foguinho"
+            "value": "Lucky"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "火火"
+            "value": "Lucky"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "火火"
+            "value": "Lucky"
           }
         }
       }
@@ -28303,61 +28303,61 @@
       }
     },
     "Species.koi.SuggestedName": {
-      "comment": "Pet name the naming field suggests for the koi: shown greyed out in the empty field, and the name a koi nobody named starts its tank under. Adapt rather than translate - a short pet name that sounds natural in your language, never this animal's own name, and not another creature's suggestion. English: Lucky, since koi stand for good fortune.",
+      "comment": "Pet name the naming field suggests for the koi: shown greyed out in the empty field, and the name a koi nobody named starts its tank under. English: Kohaku.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lucky"
+            "value": "Kohaku"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lucky"
+            "value": "Kohaku"
           }
         },
         "en-AU": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lucky"
+            "value": "Kohaku"
           }
         },
         "en-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lucky"
+            "value": "Kohaku"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lucky"
+            "value": "Kohaku"
           }
         },
         "en-NZ": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lucky"
+            "value": "Kohaku"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lucky"
+            "value": "Kohaku"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lucky"
+            "value": "Kohaku"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lucky"
+            "value": "Kohaku"
           }
         },
         "it": {
@@ -28375,7 +28375,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lucky"
+            "value": "Kohaku"
           }
         },
         "zh-Hans": {

@@ -494,7 +494,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             ordinal: 2,
             // A distinct name keeps this betta separate from the goldfish and clownfish
             // when their roster entries appear together in the Gallery.
-            name: "Ember",
+            name: "Lucky",
             speciesID: "betta",
             theme: .freshwater,
             completedDaysAgo: 247,

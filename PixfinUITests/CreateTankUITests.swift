@@ -91,7 +91,7 @@ final class CreateTankUITests: PixfinUITestCase {
 
         // Typing a name answers it.
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The keyboard should be up to answer it")
-        app.textFields[AccessibilityID.CreateTank.nameField].typeText("Ember")
+        app.textFields[AccessibilityID.CreateTank.nameField].typeText("Lucky")
         XCTAssertTrue(element(AccessibilityID.CreateTank.nameValidation).waitForNonExistence(timeout: 5),
                       "Typing a name should clear the line")
         tapButton(AccessibilityID.CreateTank.nameConfirm)
@@ -164,7 +164,7 @@ final class CreateTankUITests: PixfinUITestCase {
     func testTankCreationPresentsNoPaywall() {
         launch(onboardingSeen: true)
         walkToNaming(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
-        typeName("Ember")
+        typeName("Lucky")
         tapButton(AccessibilityID.CreateTank.nameConfirm)
 
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5))
