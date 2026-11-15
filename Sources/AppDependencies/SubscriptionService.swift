@@ -277,7 +277,13 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     }
 
     public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
-        guard let product = try await Product.products(for: [plan.productID]).first else {
+        let products: [Product]
+        do {
+            products = try await Product.products(for: [plan.productID])
+        } catch {
+            throw Self.classified(error)
+        }
+        guard let product = products.first else {
             throw SubscriptionError.productNotFound
         }
 
@@ -292,6 +298,8 @@ public final class SubscriptionServiceImpl: SubscriptionService {
             // "cancel" arriving 51 to 685 ms after the tap, faster than the sheet
             // can appear, and nothing in the funnel could say so.
             throw SubscriptionError.storeKitCancelled
+        } catch {
+            throw Self.classified(error)
         }
 
         switch result {
@@ -299,7 +307,7 @@ public final class SubscriptionServiceImpl: SubscriptionService {
             // Failed Apple's on-device cryptographic check — treat as not
             // purchased rather than granting unverifiable premium.
             guard case .verified(let transaction) = verification else {
-                throw SubscriptionError.unknown
+                throw SubscriptionError.storeKitFailed(.unverifiedTransaction)
             }
             await transaction.finish()
             // A purchase made from the resubscribe banner switches renewal back on, and the
@@ -331,6 +339,26 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         }
     }
 
+    /// A StoreKit error as `SubscriptionError.storeKitFailed`, so analytics records
+    /// which refusal it was; anything else passes through and reports `unknown`.
+    ///
+    /// The paywall only ever matches `.cancelled` and `.pending`, so wrapping
+    /// changes nothing the buyer sees: every one of these still takes the generic
+    /// failure message.
+    ///
+    /// A thrown `StoreKitError.userCancelled` becomes `storeKitCancelled`, the
+    /// purchase path's name for StoreKit refusing the request. That path catches
+    /// it first anyway; this is for any StoreKit call that doesn't, so a sheet
+    /// that never opened still reads as `storekit_cancelled` rather than hiding in
+    /// `storekit_unknown`. Restore turns it into `.cancelled` before calling this,
+    /// on purpose, and is unaffected.
+    static func classified(_ error: any Error) -> any Error {
+        if let storeKitError = error as? StoreKitError, case .userCancelled = storeKitError {
+            return SubscriptionError.storeKitCancelled
+        }
+        return StoreKitFailure(error).map { SubscriptionError.storeKitFailed($0) } ?? error
+    }
+
     public func restorePurchases() async throws -> Entitlement {
         // Explicit user-initiated re-sync with the App Store (may prompt for
         // sign-in). `currentEntitlements` alone usually suffices, but this is
@@ -353,7 +381,7 @@ public final class SubscriptionServiceImpl: SubscriptionService {
             let entitlement = await publishedEntitlement()
             await Self.publishSubscriptionEnding()
             if entitlement.isPremium { return entitlement }
-            throw error
+            throw Self.classified(error)
         }
         await Self.publishSubscriptionEnding()
         return await publishedEntitlement()
@@ -1045,5 +1073,48 @@ public struct MockSubscriptionServiceFailingProductLoad: SubscriptionService {
 
     public func products() async throws -> [SubscriptionProductInfo] {
         throw SubscriptionError.productNotFound
+    }
+}
+
+extension StoreKitFailure {
+
+    /// The failure a StoreKit error stands for, or nil when the error is not
+    /// StoreKit's or is a thrown `userCancelled`. Lives here rather than in `Models` because only this target
+    /// imports StoreKit. A case StoreKit adds later lands in its type's own
+    /// `…Unknown` bucket rather than in the app-wide `unknown`.
+    init?(_ error: any Error) {
+        if let error = error as? StoreKitError {
+            switch error {
+            case .networkError:             self = .networkError
+            case .systemError:              self = .systemError
+            case .notAvailableInStorefront: self = .notAvailableInStorefront
+            case .notEntitled:              self = .notEntitled
+            case .unsupported:              self = .unsupported
+            case .invalidPresentationContext: self = .invalidPresentationContext
+            case .unknown:                  self = .storeKitUnknown
+            // Not a failure of this kind: it has its own `SubscriptionError`,
+            // `storeKitCancelled`, which `classified(_:)` produces.
+            case .userCancelled:            return nil
+            @unknown default:               self = .storeKitUnknown
+            }
+            return
+        }
+        if let error = error as? Product.PurchaseError {
+            switch error {
+            case .invalidQuantity:          self = .invalidQuantity
+            case .productUnavailable:       self = .productUnavailable
+            case .purchaseNotAllowed:       self = .purchaseNotAllowed
+            case .ineligibleForOffer:       self = .ineligibleForOffer
+            case .invalidOfferIdentifier:   self = .invalidOfferIdentifier
+            case .invalidOfferPrice:        self = .invalidOfferPrice
+            case .invalidOfferSignature:    self = .invalidOfferSignature
+            case .missingOfferParameters:   self = .missingOfferParameters
+            case .paymentMethodBindingConfigurationRequired:
+                self = .paymentMethodBindingConfigurationRequired
+            @unknown default:               self = .purchaseUnknown
+            }
+            return
+        }
+        return nil
     }
 }

@@ -9,9 +9,9 @@ import Testing
 /// stable, closed set that actually groups).
 struct SubscriptionErrorTests {
 
-    private static let allCases: [SubscriptionError] = [
-        .productNotFound, .cancelled, .storeKitCancelled, .pending, .unknown,
-    ]
+    private static let allCases: [SubscriptionError] =
+        [.productNotFound, .cancelled, .storeKitCancelled, .pending, .unknown]
+            + StoreKitFailure.allCases.map { .storeKitFailed($0) }
 
     @Test("every case has a non-empty errorDescription")
     func everyCaseHasDescription() {
@@ -41,6 +41,36 @@ struct SubscriptionErrorTests {
 
         let codes = Set(Self.allCases.map(\.analyticsCode))
         #expect(codes.count == Self.allCases.count)
+    }
+
+    @Test("a StoreKit refusal reports its own code, pinned literally")
+    func storeKitFailureCodesAreStable() {
+        let expected: [StoreKitFailure: String] = [
+            .networkError:             "storekit_network_error",
+            .systemError:              "storekit_system_error",
+            .notAvailableInStorefront: "storekit_not_available_in_storefront",
+            .notEntitled:              "storekit_not_entitled",
+            .unsupported:              "storekit_unsupported",
+            .invalidPresentationContext: "storekit_invalid_presentation_context",
+            .storeKitUnknown:          "storekit_unknown",
+            .invalidQuantity:          "purchase_invalid_quantity",
+            .productUnavailable:       "purchase_product_unavailable",
+            .purchaseNotAllowed:       "purchase_not_allowed",
+            .ineligibleForOffer:       "purchase_ineligible_for_offer",
+            .invalidOfferIdentifier:   "purchase_invalid_offer_identifier",
+            .invalidOfferPrice:        "purchase_invalid_offer_price",
+            .invalidOfferSignature:    "purchase_invalid_offer_signature",
+            .missingOfferParameters:   "purchase_missing_offer_parameters",
+            .paymentMethodBindingConfigurationRequired:
+                "purchase_payment_method_binding_configuration_required",
+            .purchaseUnknown:          "purchase_unknown",
+            .unverifiedTransaction:    "unverified_transaction",
+        ]
+        #expect(Set(expected.keys) == Set(StoreKitFailure.allCases))
+        for (failure, code) in expected {
+            #expect(SubscriptionError.storeKitFailed(failure).analyticsCode == code)
+            #expect(SubscriptionError.analyticsCode(for: SubscriptionError.storeKitFailed(failure)) == code)
+        }
     }
 
     @Test("an error from outside our domain collapses to `unknown`, never to its own text")
