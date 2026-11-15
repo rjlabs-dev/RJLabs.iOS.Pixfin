@@ -148,12 +148,12 @@ enum OnboardingConceptCarousel {
 // MARK: - What the screens show
 
 /// The numbers the three screens in the device draw, in one place so the screens tell one story:
-/// an example reader five weeks into their plan, on the ninth day of raising a betta, today, with
+/// an example reader five weeks into their plan, on the ninth day of raising a jellyfish, today, with
 /// every species in the catalog raised before it.
 ///
 /// **Only the steps are written down** (`dailySteps`), and every figure on the screens is the
 /// app's own arithmetic on them, which is the rule for any number the tour shows. The tank's
-/// count and its day, the days its betta reached each stage, today's walk and its goal, the goal
+/// count and its day, the days its jellyfish reached each stage, today's walk and its goal, the goal
 /// the plan started at and every one since, how far it has come and the day it reaches 8,000 are
 /// all worked out by the code the tank and the Progress tab run (`WalkPlanHistory`,
 /// `WalkPlanProjection`, `StageDays`, `DailyWalkProjection`), so the screens agree with each other
@@ -162,8 +162,8 @@ enum OnboardingConceptCarousel {
 /// from those and the steps (`daysActive(creaturesRaised:)`).
 ///
 /// **Dated from the moment the device is drawn** (`now`), so the days on its screens are the
-/// reader's own - the plan started five weeks before today, the betta became a sub-adult
-/// yesterday, and the plan reaches 8,000 on a day still to come - rather than a fixed calendar
+/// reader's own - the plan started five weeks before today, the jellyfish becomes a sub-adult
+/// today, and the plan reaches 8,000 on a day still to come - rather than a fixed calendar
 /// that ages with the build. The steps are kept by how many days ago they were walked, so the
 /// numbers are the same on every day and only the dates move. Snapshots pin the moment
 /// (`OnboardingScreenContent.forcedToday`).
@@ -172,7 +172,7 @@ enum OnboardingConceptCarousel {
 /// round number to round number reads as a demo: a short day or two every week and a long walk
 /// most weeks, two quiet days in a row that pull the goal back for a week and a long walk that
 /// lifts it again, and a morning's steps by the device's 9:41. So the goal climbs unevenly from
-/// 4,900 a day to 6,300, 45% of the way to 8,000, and the betta is a stage short of grown on day
+/// 4,900 a day to 6,300, 45% of the way to 8,000, and the jellyfish is a stage short of grown on day
 /// 9, with a day's walk to go.
 struct OnboardingConceptSample: Sendable {
 
@@ -186,7 +186,7 @@ struct OnboardingConceptSample: Sendable {
         5_710, 3_240, 5_880, 5_390, 6_620, 2_480, 5_510,
         6_090, 3_380, 6_170, 5_820, 6_790, 2_760, 5_870,
         6_240, 3_810, 6_460, 5_930, 7_020, 3_050, 3_870, // The last two: two quiet days in a row.
-        6_330, 3_920, 6_540, 6_020, 7_310, 3_410, 6_940, // The last: a long walk, the betta's first day.
+        6_330, 3_920, 6_540, 6_020, 7_310, 3_410, 6_940, // The last: a long walk, the tank's first day.
         6_610, 3_870, 6_720, 6_280, 7_390, 3_260, 6_560,
         3_120, // Today, so far.
     ]
@@ -230,11 +230,11 @@ struct OnboardingConceptSample: Sendable {
 
     // MARK: The tank
 
-    /// The betta's tank is the one after the 38 creatures the Gallery counts, so it asks for the
+    /// The jellyfish's tank is the one after the 38 creatures the Gallery counts, so it asks for the
     /// 60,000 steps every tank from the third on does.
     static var tankOrdinal: Int { gallery.creaturesRaised + 1 }
 
-    /// How many days ago the betta's tank started: eight, the morning of a long walk, so today is
+    /// How many days ago the tank started: eight, the morning of a long walk, so today is
     /// its day 9.
     static let tankAgeDays = 8
 
@@ -254,12 +254,21 @@ struct OnboardingConceptSample: Sendable {
         return dailyCounts.filter { $0.day >= first }
     }
 
-    /// The first slide's tank: page one's betta in Still Water's teal, carrying the steps it has
-    /// seen - 50,750 of 60,000, a stage short of grown - and today's walk. Unnamed, so the screen
-    /// draws it under the name its species suggests, as a creature nobody named carries.
+    /// The first slide's tank after today's steps: a sub-adult jellyfish at 50,750 of 60,000 steps.
+    /// The screen uses the species' suggested name.
     var tank: WatchTankSnapshot {
         guard let species = OnboardingShowcase.pageOneSpecies else { return .empty }
         return tank(of: species, journeyID: BundledJourneyRepository.JourneyID.stillWater)
+    }
+
+    /// Before today's walk is credited, the jellyfish is still a young medusa at 47,630 steps.
+    var tankBeforeStageUp: WatchTankSnapshot {
+        var snapshot = tank
+        if let walk = snapshot.dailyWalk {
+            snapshot.currentLifetimeSteps -= walk.steps
+            snapshot.dailyWalk = DailyWalk(day: walk.day, steps: 0, goal: walk.goal)
+        }
+        return snapshot
     }
 
     /// The same tank with another creature in it, in `journeyID`'s water (its theme's default
@@ -324,8 +333,7 @@ struct OnboardingConceptSample: Sendable {
         )
     }
 
-    /// What keeping today's walk up buys the betta, which the tank writes under the walk: the
-    /// tank's own `DailyWalkProjection`, for this tank and this walk. The betta grows up tomorrow.
+    /// What keeping today's walk up buys the jellyfish, which grows up tomorrow.
     var projection: DailyWalkProjection? {
         Self.projection(for: tank)
     }
@@ -409,7 +417,7 @@ struct OnboardingConceptSample: Sendable {
         )
     }
 
-    /// Your companion, worked out as the Progress tab works it out (`ProgressCompanion`): the betta
+    /// Your companion, worked out as the Progress tab works it out (`ProgressCompanion`): the jellyfish
     /// at every stage of its ladder, each one reached with the day it was reached, and the next with
     /// the day walking the plan gets it there.
     struct Companion: Equatable, Sendable {
@@ -438,7 +446,7 @@ struct OnboardingConceptSample: Sendable {
         }
 
         let species: Species
-        /// The name the reader gave it; empty for the unnamed betta, which carries its species'.
+        /// The name the reader gave it, empty for the unnamed jellyfish.
         let name: String
         let currentIndex: Int
         let stages: [Stage]
@@ -446,8 +454,8 @@ struct OnboardingConceptSample: Sendable {
         var currentStage: GrowthStage { species.growthStage(at: currentIndex) }
     }
 
-    /// The betta's ladder: a hatchling on the tank's first day, then a stage every two or three
-    /// days, a sub-adult yesterday, and grown up tomorrow.
+    /// The jellyfish's ladder runs from a polyp on the tank's first day to a sub-adult today,
+    /// with its final stage due tomorrow.
     var companion: Companion? {
         let snapshot = tank
         guard let running = snapshot.tank else { return nil }
@@ -562,10 +570,10 @@ struct OnboardingConceptSample: Sendable {
     /// counts as every day a tank was running, and the reader's have run back to back.
     ///
     /// **Worked out from the steps, like every other number here.** Every day of `dailySteps`
-    /// counts, since the betta's tank and the tanks before it were walked through all of them. Before
+    /// counts, since the current tank and the tanks before it were walked through all of them. Before
     /// those days, the rest of the steps the creatures took, at the pace of the week before the plan:
     /// 38 creatures' 2,250,000 steps on the tanks' own budgets, less the 172,420 the history walked
-    /// before the betta's tank, is 473 days at 4,400 a day, so 516 in all. That is about 4,500 steps
+    /// before the current tank, is 473 days at 4,400 a day, so 516 in all. That is about 4,500 steps
     /// a day over the whole of it, which is how the reader walks.
     static func daysActive(creaturesRaised: Int) -> Int {
         let stepsToRaise = (0..<max(0, creaturesRaised)).reduce(0) {

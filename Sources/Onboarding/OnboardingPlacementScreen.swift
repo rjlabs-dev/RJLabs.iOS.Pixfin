@@ -10,7 +10,7 @@ import SwiftUI
 ///
 /// **It replaced the widget page, and draws that page's picture**: the shipped widget view
 /// (extra-large on an iPad), four days into a tank, at a stage short of grown - now with the
-/// companion the reader chose and named rather than page one's betta. People passed the widget
+/// companion the reader chose and named. People passed the widget
 /// page's pitch in under two seconds; a question cannot be skimmed.
 ///
 /// **Laid out like a question page, with the picture above the rows**: the title at the top

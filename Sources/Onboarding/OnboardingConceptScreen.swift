@@ -417,7 +417,8 @@ struct OnboardingConceptWheel: View {
                         slide: OnboardingConceptSlide(turns: turn),
                         sample: sample,
                         reduceMotion: reduceMotion,
-                        chrome: device.conceptChrome
+                        chrome: device.conceptChrome,
+                        isCurrent: turn == turns
                     )
                 }
                 .rotationEffect(OnboardingConceptCarousel.angle(ofTurn: turn, at: turns), anchor: anchor)
@@ -437,7 +438,8 @@ struct OnboardingConceptWheel: View {
                     slide: slide,
                     sample: sample,
                     reduceMotion: reduceMotion,
-                    chrome: device.conceptChrome
+                    chrome: device.conceptChrome,
+                    isCurrent: true
                 )
                 .id(slide)
                 .transition(.opacity)

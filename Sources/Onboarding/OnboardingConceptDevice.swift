@@ -256,9 +256,9 @@ extension MockupDevice {
 ///
 /// **The tank and the Gallery move as the app's do, the Progress tab is still.** The tank is the
 /// app's front door and the thing the reader will open every day, so it moves as it will: its water
-/// drifts and its betta swims (`OnboardingConceptTankScreen`). The Gallery's bubbles rise through
-/// its water as they do in the app (`OnboardingConceptGalleryWater`). The Progress tab is still, as
-/// it is between a reader's taps.
+/// drifts and its jellyfish swims and grows (`OnboardingConceptTankScreen`). The Gallery's bubbles
+/// rise through its water as they do in the app (`OnboardingConceptGalleryWater`). The Progress tab
+/// is still, as it is between a reader's taps.
 ///
 /// **Its glass is drawn, not real** (`OnboardingConceptGlass`), since real Liquid Glass does not
 /// turn with the wheel. It falls back where the app's glass does, so under Reduce Transparency and
@@ -273,16 +273,40 @@ struct OnboardingConceptDeviceScreen: View {
     /// as the app's do.
     let reduceMotion: Bool
     let chrome: OnboardingConceptChrome
+    /// Only the device at the front of the wheel plays the stage-up.
+    let isCurrent: Bool
+
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var tankSceneIsReady = false
+    @State private var hasGrown = false
+
+    private var canShowGrowth: Bool {
+        isCurrent && scenePhase == .active && tankSceneIsReady
+    }
 
     var body: some View {
         switch slide {
         case .tank:
             OnboardingConceptTankScreen(
                 sample: sample,
+                tank: hasGrown ? sample.tank : sample.tankBeforeStageUp,
                 reduceMotion: reduceMotion,
                 chrome: chrome,
-                weather: .clearDay
+                weather: .clearDay,
+                growsInPlace: !reduceMotion,
+                onCreatureReady: { tankSceneIsReady = true }
             )
+            .task(id: canShowGrowth) {
+                guard canShowGrowth else { return }
+                hasGrown = false
+                do {
+                    try await Task.sleep(for: .seconds(1))
+                    try Task.checkCancellation()
+                    hasGrown = true
+                } catch {
+                    // Leaving the slide or the foreground cancels the stage-up.
+                }
+            }
         case .plan:
             OnboardingConceptProgressScreen(sample: sample, chrome: chrome)
         case .collection:

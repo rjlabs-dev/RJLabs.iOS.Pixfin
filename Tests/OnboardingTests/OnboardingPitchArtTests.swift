@@ -95,8 +95,7 @@ struct OnboardingPitchArtTests {
         #expect(none.journeyID == fallback.id)
     }
 
-    /// The tour always keeps a companion before the placement page, so this is a fallback: the
-    /// betta page one's phone shows, rather than an empty tile.
+    /// The tour keeps a companion before the placement page. The betta provides a fallback.
     @Test("with no companion kept, the placement tank is page one's betta")
     func placementTankFallsBackToTheBetta() throws {
         let snapshot = OnboardingShowcase.placementSnapshot(
@@ -106,8 +105,7 @@ struct OnboardingPitchArtTests {
             now: Date(timeIntervalSince1970: 1_800_000_000)
         )
         let tank = try #require(snapshot.tank)
-        #expect(tank.companionSpecies.id == OnboardingShowcase.pageOneSpeciesID)
-        #expect(OnboardingShowcase.pageOneSpeciesID == "betta")
+        #expect(tank.companionSpecies.id == "betta")
     }
 
     /// The watch shrinks to the room the page has, so both ends of its range are held

@@ -9,15 +9,15 @@ import TankBackground
 
 // MARK: - The tank
 
-/// The tank tab with page one's betta in it, as the app draws it: the tank's water with its
-/// silhouettes drifting and the betta swimming in it, and over them the tank's chrome - the
+/// The tank tab as the app draws it: the tank's water with its
+/// silhouettes drifting and the creature swimming in it, and over them the tank's chrome - the
 /// clear sky and forecast above the reminders, sound and share pills, the creature's name and
 /// day beside the morph button above the steps panel. The paywall's sky follows its seasonal
 /// photograph. Nine days into its tank and a stage short of grown, with the sound on and the
 /// tour's reminder set.
 ///
 /// **The water and the creature are the tank's own views.** `TankBackgroundView` draws the
-/// journey's water, particles and far-plane blobs, and `CreatureShowcaseView` swims the betta on
+/// journey's water, particles and far-plane blobs, and `CreatureShowcaseView` swims the creature on
 /// the tank's own motion, at the tank's own size for a screen that big, so what the reader sees
 /// here is what their tank will do.
 ///
@@ -42,6 +42,7 @@ struct OnboardingConceptTankScreen: View {
     let cue: CreatureShowcaseView.Cue?
     /// Whether a later stage plays the tank's stage-up (`CreatureShowcaseView.growsInPlace`).
     let growsInPlace: Bool
+    private let onCreatureReady: @MainActor () -> Void
 
     private var completed: Bool { completion != nil }
 
@@ -53,17 +54,16 @@ struct OnboardingConceptTankScreen: View {
     private let sample: OnboardingConceptSample
     private let snapshot: WatchTankSnapshot
 
-    /// Page one's betta, or `tank` - the sample's tank with another creature in it
-    /// (`OnboardingConceptSample.tank(of:journeyID:name:)`), as the paywall's prices page draws it.
     init(
         sample: OnboardingConceptSample,
-        tank: WatchTankSnapshot? = nil,
+        tank: WatchTankSnapshot,
         reduceMotion: Bool,
         chrome: OnboardingConceptChrome,
         weather: CompanionTankWeather? = nil,
         completion: CompanionTankCompletion? = nil,
         cue: CreatureShowcaseView.Cue? = nil,
-        growsInPlace: Bool = true
+        growsInPlace: Bool = true,
+        onCreatureReady: @escaping @MainActor () -> Void = {}
     ) {
         self.growsInPlace = growsInPlace
         self.sample = sample
@@ -72,7 +72,8 @@ struct OnboardingConceptTankScreen: View {
         self.weather = completion == nil ? weather : nil
         self.completion = completion
         self.cue = cue
-        self.snapshot = tank ?? sample.tank
+        self.snapshot = tank
+        self.onCreatureReady = onCreatureReady
     }
 
     var body: some View {
@@ -191,7 +192,7 @@ struct OnboardingConceptTankScreen: View {
         return scene.keyframe
     }
 
-    /// The betta, swimming where the tank rests it. Nothing on the page touches it: the wheel
+    /// The creature, swimming where the tank rests it. Nothing on the page touches it: the wheel
     /// takes no taps. On the completed screen arriving it is still a stage short of grown, so
     /// handed `grown` after it the same creature plays the tank's stage-up there, once. Handed
     /// a cue, it plays the reaction.
@@ -208,7 +209,8 @@ struct OnboardingConceptTankScreen: View {
                 ],
                 reduceMotion: reduceMotion,
                 growsInPlace: growsInPlace,
-                cue: cue
+                cue: cue,
+                onReady: onCreatureReady
             )
         }
     }
@@ -498,7 +500,7 @@ struct OnboardingConceptTankScreen: View {
     }
 
     /// Today's walk as the tank writes it: the ring, "Today 3,120 / 6,300" and the time left,
-    /// and under them what keeping it up buys the betta.
+    /// and under them what keeping it up buys the creature.
     private var walkRow: some View {
         let walk = snapshot.dailyWalk ?? sample.walk
         return HStack(alignment: .top, spacing: 10) {

@@ -258,18 +258,19 @@ struct OnboardingConceptCarouselTests {
         #expect(chosen.tank?.companionName == "")
     }
 
-    /// The first screen is page one's betta, nine days into its tank and a stage short of grown, and
+    /// The first screen is page one's jellyfish, nine days into its tank and a stage short of grown, and
     /// its walk is the plan's goal for today on the second: one reader on both screens.
-    @Test("page one's screens tell one story: the betta's tank, its walk as today's goal")
+    @Test("page one's screens tell one story: the jellyfish's tank, its walk as today's goal")
     func sampleTellsOneStory() throws {
         let sample = Self.sample
         let snapshot = sample.tank
         let tank = try #require(snapshot.tank)
         let species = tank.companionSpecies
-        #expect(species.id == OnboardingShowcase.pageOneSpeciesID)
+        #expect(species.id == "jellyfish")
         #expect(tank.journeyID == BundledJourneyRepository.JourneyID.stillWater)
         #expect(!tank.isCompleted)
-        #expect(snapshot.stageIndex == species.stageCount - 2, "the betta is drawn at stage \(snapshot.stageIndex)")
+        #expect(snapshot.stageIndex == species.stageCount - 2)
+        #expect(snapshot.creature?.stage.id == "sub-adult-medusa")
         #expect(snapshot.dayNumber == OnboardingConceptSample.tankAgeDays + 1)
         #expect(snapshot.dayNumber == 9)
 
@@ -294,6 +295,12 @@ struct OnboardingConceptCarouselTests {
         #expect(!walk.isMet)
         #expect(sample.plan.walk == walk)
         #expect(sample.plan.todayGoal == walk.goal)
+
+        let beforeStageUp = sample.tankBeforeStageUp
+        #expect(beforeStageUp.tank?.id == tank.id)
+        #expect(beforeStageUp.creature?.stage.id == "young-medusa")
+        #expect(beforeStageUp.tankStepDelta + walk.steps == snapshot.tankStepDelta)
+        #expect(beforeStageUp.dailyWalk?.steps == 0)
     }
 
     /// Today's walk is what a reader has walked by 9:41 in the morning, the phone's time: under
@@ -356,9 +363,8 @@ struct OnboardingConceptCarouselTests {
         #expect(steps.allSatisfy { $0 % 100 == 0 })
     }
 
-    /// Your companion dates each stage by the tank's own steps: a hatchling on the tank's first
-    /// day, a fry two days later, a juvenile two after that, a sub-adult yesterday, and grown up
-    /// tomorrow, the day the tank's line under its walk names.
+    /// Your companion dates each stage by the tank's own steps: a polyp on the tank's first
+    /// day, a sub-adult today, and grown up tomorrow, the day the tank's line under its walk names.
     @Test("the companion on page one's phone reached its stages on the days its steps did")
     func sampleCompanionIsDatedByItsSteps() throws {
         let sample = Self.sample
@@ -370,9 +376,10 @@ struct OnboardingConceptCarouselTests {
         #expect(companion.currentIndex == companion.species.stageCount - 2)
         #expect(companion.stages.map(\.status) == [
             .reached(daysAgo(8)),
-            .reached(daysAgo(6)),
-            .reached(daysAgo(4)),
-            .reached(daysAgo(1)),
+            .reached(daysAgo(7)),
+            .reached(daysAgo(5)),
+            .reached(daysAgo(3)),
+            .reached(sample.today),
             .next(daysFromToday: 1),
         ])
         #expect(companion.stages.filter(\.isCurrent).map(\.index) == [companion.currentIndex])
@@ -381,8 +388,8 @@ struct OnboardingConceptCarouselTests {
     }
 
     /// The phone's dates are the day it is drawn on, counted the way the app counts them: today is
-    /// that day, the plan started five weeks before it, the betta's tank eight days before it, and
-    /// its last stage was reached the day before - across a month's end, a year's end and a leap
+    /// that day, the plan started five weeks before it, the tank eight days before it, and the
+    /// jellyfish reaches sub-adult today, across a month's end, a year's end and a leap
     /// day alike. The numbers are the same on every one of those days.
     @Test(
         "page one's phone is dated from the moment it is drawn",
@@ -408,7 +415,7 @@ struct OnboardingConceptCarouselTests {
         #expect(DayKey(sample.tankStartedAt, calendar: calendar) == daysAgo(OnboardingConceptSample.tankAgeDays))
         #expect(sample.tank.dayNumber == OnboardingConceptSample.tankAgeDays + 1)
         let companion = try #require(sample.companion)
-        #expect(companion.stages[companion.currentIndex].status == .reached(daysAgo(1)))
+        #expect(companion.stages[companion.currentIndex].status == .reached(today))
 
         // The numbers do not move with the day.
         let pinned = Self.sample
@@ -636,18 +643,18 @@ struct OnboardingConceptCarouselTests {
     }
 
     /// The line under the tank's walk is the tank's own projection for this tank and walk: the
-    /// betta is 9,250 steps short of grown, finishing today's walk leaves 6,070 of them, and
+    /// jellyfish is 9,250 steps short of grown, finishing today's walk leaves 6,070 of them, and
     /// tomorrow's goal is 6,300.
-    @Test("the tank on page one's phone promises what the tank would: the betta grows up tomorrow")
+    @Test("the tank on page one's phone promises what the tank would: the jellyfish grows up tomorrow")
     func sampleProjectionGrowsUpTomorrow() throws {
         let projection = try #require(Self.sample.projection)
         #expect(projection == DailyWalkProjection(milestone: .growsUp, daysFromToday: 1))
     }
 
-    /// The betta rests where the tank would rest it on this screen: halfway down the water
+    /// The creature rests where the tank would rest it on this screen: halfway down the water
     /// between the top row and the steps panel, at the tank's own size for a screen that big,
     /// centred across.
-    @Test("the betta on page one's device rests in the tank's band, at the tank's size", arguments: MockupDevice.allCases)
+    @Test("the creature on page one's device rests in the tank's band, at the tank's size", arguments: MockupDevice.allCases)
     func tankCreatureRestsInTheBand(device: MockupDevice) {
         let chrome = device.conceptChrome
         let screen = chrome.screen

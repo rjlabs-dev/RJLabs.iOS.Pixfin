@@ -192,7 +192,7 @@ extension OnboardingPitchArt {
 
 // MARK: - Which creatures
 
-/// The creatures the naming and meet pages draw, where each one floats, page one's betta,
+/// The creatures the naming and meet pages draw, where each one floats, page one's jellyfish,
 /// and the tank on the placement page's tile and watch.
 ///
 /// Frames are unit rects of each picture's canvas, origin top-left.
@@ -202,12 +202,8 @@ enum OnboardingShowcase {
 
     // MARK: Page one
 
-    /// Page one's creature: the betta, in the tank its phone shows first (`OnboardingConceptSample`),
-    /// because its last stages change the most at a glance - a pale, barred juvenile colours up
-    /// blue and red, then grows the long fins it is known for - and because it is the creature
-    /// real users pick most often. It is the tour's own creature, so it stands in for a companion
-    /// nobody has chosen: on the placement page, and on the paywall's pages.
-    static let pageOneSpeciesID = "betta"
+    /// The jellyfish growing in the first slide's tank (`OnboardingConceptSample`).
+    static let pageOneSpeciesID = "jellyfish"
 
     static var pageOneSpecies: Species? { catalog.species(id: pageOneSpeciesID) }
 
@@ -251,7 +247,7 @@ enum OnboardingShowcase {
     /// The tank on the placement page, which its tile and its watch both show: the reader's
     /// own companion, four days into a first tank, a stage short of grown.
     ///
-    /// **The widget page drew page one's betta here**, unnamed, because it came before the
+    /// **The widget page drew a betta here**, unnamed, because it came before the
     /// reader had a creature of their own. The placement page comes after they chose one and
     /// named it, so the home screen and the wrist it pictures are theirs: "Where should Pip
     /// live?" over Pip.
@@ -285,9 +281,8 @@ enum OnboardingShowcase {
     /// home screen and the wrist show one creature: `species` in `journeyID`'s water under
     /// `name`.
     ///
-    /// **Without a companion it draws page one's betta**, which is what the widget page
-    /// drew and what page one's phone shows. The tour always keeps a companion before this
-    /// page, so that is a fallback.
+    /// **Without a companion it draws a betta**, as the original widget page did. The tour keeps
+    /// a companion before this page, so that is a fallback.
     /// **Without a name** the tile and the glance draw the species' localized name, as they
     /// do for any unnamed creature.
     static func placementSnapshot(
@@ -296,7 +291,7 @@ enum OnboardingShowcase {
         journeyID: Journey.ID?,
         now: Date
     ) -> WatchTankSnapshot {
-        guard let species = species ?? pageOneSpecies else { return .empty }
+        guard let species = species ?? catalog.species(id: "betta") else { return .empty }
         let repository = BundledJourneyRepository()
         let journey = journeyID.flatMap { repository.journey(id: $0) } ?? repository.defaultJourney(for: species.theme)
         let startedAt = Calendar.current
