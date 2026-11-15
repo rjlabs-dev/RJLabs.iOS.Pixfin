@@ -192,7 +192,7 @@ extension OnboardingPitchArt {
 
 // MARK: - Which creatures
 
-/// The creatures the naming and meet pages draw, where each one floats, page one's jellyfish,
+/// The creatures the naming and meet pages draw, where each one floats, page one's Shubunkin,
 /// and the tank on the placement page's tile and watch.
 ///
 /// Frames are unit rects of each picture's canvas, origin top-left.
@@ -202,8 +202,9 @@ enum OnboardingShowcase {
 
     // MARK: Page one
 
-    /// The jellyfish growing in the first slide's tank (`OnboardingConceptSample`).
-    static let pageOneSpeciesID = "jellyfish"
+    /// The Shubunkin goldfish growing in the first slide's tank (`OnboardingConceptSample`).
+    static let pageOneSpeciesID = "goldfish"
+    static let pageOneVariantID = "shubunkin"
 
     static var pageOneSpecies: Species? { catalog.species(id: pageOneSpeciesID) }
 

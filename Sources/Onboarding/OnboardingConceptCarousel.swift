@@ -148,12 +148,12 @@ enum OnboardingConceptCarousel {
 // MARK: - What the screens show
 
 /// The numbers the three screens in the device draw, in one place so the screens tell one story:
-/// an example reader five weeks into their plan, on the ninth day of raising a jellyfish, today, with
+/// an example reader five weeks into their plan, on the ninth day of raising a Shubunkin, with
 /// every species in the catalog raised before it.
 ///
 /// **Only the steps are written down** (`dailySteps`), and every figure on the screens is the
 /// app's own arithmetic on them, which is the rule for any number the tour shows. The tank's
-/// count and its day, the days its jellyfish reached each stage, today's walk and its goal, the goal
+/// count and its day, the days its companion reached each stage, today's walk and its goal, the goal
 /// the plan started at and every one since, how far it has come and the day it reaches 8,000 are
 /// all worked out by the code the tank and the Progress tab run (`WalkPlanHistory`,
 /// `WalkPlanProjection`, `StageDays`, `DailyWalkProjection`), so the screens agree with each other
@@ -162,8 +162,8 @@ enum OnboardingConceptCarousel {
 /// from those and the steps (`daysActive(creaturesRaised:)`).
 ///
 /// **Dated from the moment the device is drawn** (`now`), so the days on its screens are the
-/// reader's own - the plan started five weeks before today, the jellyfish becomes a sub-adult
-/// today, and the plan reaches 8,000 on a day still to come - rather than a fixed calendar
+/// reader's own - the plan started five weeks before today, the goldfish became a sub-adult
+/// yesterday, and the plan reaches 8,000 on a day still to come - rather than a fixed calendar
 /// that ages with the build. The steps are kept by how many days ago they were walked, so the
 /// numbers are the same on every day and only the dates move. Snapshots pin the moment
 /// (`OnboardingScreenContent.forcedToday`).
@@ -172,7 +172,7 @@ enum OnboardingConceptCarousel {
 /// round number to round number reads as a demo: a short day or two every week and a long walk
 /// most weeks, two quiet days in a row that pull the goal back for a week and a long walk that
 /// lifts it again, and a morning's steps by the device's 9:41. So the goal climbs unevenly from
-/// 4,900 a day to 6,300, 45% of the way to 8,000, and the jellyfish is a stage short of grown on day
+/// 4,900 a day to 6,300, 45% of the way to 8,000, and the goldfish is a stage short of grown on day
 /// 9, with a day's walk to go.
 struct OnboardingConceptSample: Sendable {
 
@@ -230,7 +230,7 @@ struct OnboardingConceptSample: Sendable {
 
     // MARK: The tank
 
-    /// The jellyfish's tank is the one after the 38 creatures the Gallery counts, so it asks for the
+    /// The goldfish's tank is the one after the 38 creatures the Gallery counts, so it asks for the
     /// 60,000 steps every tank from the third on does.
     static var tankOrdinal: Int { gallery.creaturesRaised + 1 }
 
@@ -254,20 +254,24 @@ struct OnboardingConceptSample: Sendable {
         return dailyCounts.filter { $0.day >= first }
     }
 
-    /// The first slide's tank after today's steps: a sub-adult jellyfish at 50,750 of 60,000 steps.
+    /// The first slide's tank after today's steps: a sub-adult Shubunkin at 50,750 of 60,000 steps.
     /// The screen uses the species' suggested name.
     var tank: WatchTankSnapshot {
         guard let species = OnboardingShowcase.pageOneSpecies else { return .empty }
-        return tank(of: species, journeyID: BundledJourneyRepository.JourneyID.stillWater)
+        return tank(
+            of: species,
+            journeyID: BundledJourneyRepository.JourneyID.stillWater,
+            variantID: OnboardingShowcase.pageOneVariantID
+        )
     }
 
-    /// Before today's walk is credited, the jellyfish is still a young medusa at 47,630 steps.
+    /// Start the growth preview on day 8, when the goldfish was still a juvenile before its walk.
     var tankBeforeStageUp: WatchTankSnapshot {
         var snapshot = tank
-        if let walk = snapshot.dailyWalk {
-            snapshot.currentLifetimeSteps -= walk.steps
-            snapshot.dailyWalk = DailyWalk(day: walk.day, steps: 0, goal: walk.goal)
-        }
+        guard let walk = snapshot.dailyWalk, let previous = tankDays.dropLast().last else { return snapshot }
+        snapshot.currentLifetimeSteps -= walk.steps + previous.count
+        snapshot.dayNumber -= 1
+        snapshot.dailyWalk = DailyWalk(day: previous.day, steps: 0, goal: history.goal(on: previous.day))
         return snapshot
     }
 
@@ -275,7 +279,12 @@ struct OnboardingConceptSample: Sendable {
     /// scene for one the catalog lacks) and under `name` (its species' suggestion for an empty
     /// one). 50,750 of 60,000 steps is the stage before the last on every ladder the catalog
     /// has, from three stages to seven.
-    func tank(of species: Species, journeyID: Journey.ID?, name: String = "") -> WatchTankSnapshot {
+    func tank(
+        of species: Species,
+        journeyID: Journey.ID?,
+        name: String = "",
+        variantID: String? = nil
+    ) -> WatchTankSnapshot {
         let journeys = BundledJourneyRepository()
         let journey = journeyID.flatMap { journeys.journey(id: $0) }
             ?? journeys.defaultJourney(for: species.theme)
@@ -288,7 +297,8 @@ struct OnboardingConceptSample: Sendable {
             journeyID: journey.id,
             growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
-            companionName: name
+            companionName: name,
+            variantID: variantID
         )
         return .make(
             tank: tank,
@@ -332,7 +342,7 @@ struct OnboardingConceptSample: Sendable {
         )
     }
 
-    /// What keeping today's walk up buys the jellyfish, which grows up tomorrow.
+    /// What keeping today's walk up buys the goldfish, which grows up tomorrow.
     var projection: DailyWalkProjection? {
         Self.projection(for: tank)
     }
@@ -416,7 +426,7 @@ struct OnboardingConceptSample: Sendable {
         )
     }
 
-    /// Your companion, worked out as the Progress tab works it out (`ProgressCompanion`): the jellyfish
+    /// Your companion, worked out as the Progress tab works it out (`ProgressCompanion`): the goldfish
     /// at every stage of its ladder, each one reached with the day it was reached, and the next with
     /// the day walking the plan gets it there.
     struct Companion: Equatable, Sendable {
@@ -445,7 +455,8 @@ struct OnboardingConceptSample: Sendable {
         }
 
         let species: Species
-        /// The name the reader gave it, empty for the unnamed jellyfish.
+        let variantID: String?
+        /// The name the reader gave it, empty for the sample companion.
         let name: String
         let currentIndex: Int
         let stages: [Stage]
@@ -453,7 +464,7 @@ struct OnboardingConceptSample: Sendable {
         var currentStage: GrowthStage { species.growthStage(at: currentIndex) }
     }
 
-    /// The jellyfish's ladder runs from a polyp on the tank's first day to a sub-adult today,
+    /// The goldfish's ladder runs from a hatchling on the tank's first day to a sub-adult yesterday,
     /// with its final stage due tomorrow.
     var companion: Companion? {
         let snapshot = tank
@@ -479,6 +490,7 @@ struct OnboardingConceptSample: Sendable {
         }
         return Companion(
             species: running.companionSpecies,
+            variantID: running.variantID,
             name: running.companionName,
             currentIndex: growth.currentIndex,
             stages: stages
@@ -535,10 +547,8 @@ struct OnboardingConceptSample: Sendable {
     /// to. Every other species once, which is what makes the Gallery read 32 of 32.
     static let timesRaised: [String: Int] = ["goldfish": 3, "betta": 3, "guppy": 2, "angelfish": 2]
 
-    /// The colours the latest of a species wore, where it wore any: a Shubunkin goldfish and a
-    /// Marble betta, which the Gallery draws those two in. Every other species' latest wore its own,
-    /// the guppy's included.
-    static let latestColours: [String: String] = ["goldfish": "shubunkin", "betta": "marble"]
+    /// The Gallery shows a Marble betta and every other species in its standard colours.
+    static let latestColours: [String: String] = ["betta": "marble"]
 
     /// The reader's Gallery: 32 of 32 species and 5 of 5 habitats, 38 creatures raised over 516 days
     /// active. The same whenever the device is drawn: nothing in it counts from today.

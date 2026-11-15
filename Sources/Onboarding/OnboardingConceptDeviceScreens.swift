@@ -175,7 +175,8 @@ struct OnboardingConceptTankScreen: View {
                     CreatureShowcaseView.Creature(
                         species: species,
                         stage: stage,
-                        frame: Self.creatureFrame(in: chrome, showsWeather: showsWeather, completed: completed)
+                        frame: Self.creatureFrame(in: chrome, showsWeather: showsWeather, completed: completed),
+                        variantID: tank?.variantID
                     ),
                 ],
                 reduceMotion: reduceMotion,
@@ -435,7 +436,7 @@ struct OnboardingConceptTankScreen: View {
     /// The creature's hero in a clear glass circle, the button that changes its colours.
     private var morphButton: some View {
         Group {
-            if let species, let hero = species.image(.hero) {
+            if let species, let hero = species.image(.hero, variant: tank?.variantID) {
                 hero
                     .resizable()
                     .scaledToFit()
@@ -1225,7 +1226,7 @@ private struct OnboardingConceptPlanChart: View {
 /// Your companion, drawn as the tab draws it (`CompanionCard`): the card's title, the creature's name
 /// large, its species and today's stage, and its ladder - every stage in a disc, those reached in
 /// colour with the day under them, today's ringed, and the next faded with the day walking the plan
-/// gets it there. The betta's five stages spread across the card, as they do on every device.
+/// gets it there. The goldfish's five stages spread across the card, as they do on every device.
 private struct OnboardingConceptCompanionCard: View {
 
     let companion: OnboardingConceptSample.Companion
@@ -1316,7 +1317,7 @@ private struct OnboardingConceptCompanionCard: View {
 
     private func sprite(_ stage: GrowthStage) -> some View {
         Group {
-            if let art = companion.species.image(.stage(stage)) {
+            if let art = companion.species.image(.stage(stage), variant: companion.variantID) {
                 art.resizable().scaledToFit()
             } else {
                 Image(systemName: companion.species.symbolPlaceholder)
@@ -1327,15 +1328,10 @@ private struct OnboardingConceptCompanionCard: View {
         }
     }
 
-    /// Under a stage: today under the stage the creature is at, the day it was reached under an
-    /// earlier one, the day walking the plan reaches the next, or nothing. The ringed stage reads
-    /// today's date, whatever day the device is drawn on, so the slide always reads as the reader's
-    /// own today rather than as the day the sample's line was crossed.
+    /// Reached stages show the day they were reached. The next shows its projected day.
     @ViewBuilder
     private func caption(_ stage: OnboardingConceptSample.Companion.Stage) -> some View {
         switch stage.status {
-        case .reached where stage.isCurrent:
-            Text(sample.today.start(in: counting) ?? sample.now, format: .dateTime.month(.abbreviated).day())
         case let .reached(day?):
             Text(day.start(in: counting) ?? sample.now, format: .dateTime.month(.abbreviated).day())
         case let .next(days?):
@@ -1840,7 +1836,7 @@ struct OnboardingConceptGalleryPage: View {
         .onboardingConceptGlass(in: RoundedRectangle(cornerRadius: 14, style: .continuous), .clear)
     }
 
-    /// The grown creature in the colours its latest raising wore: a Shubunkin, a Marble, or its own.
+    /// The grown creature in the colours it last wore.
     @ViewBuilder
     private func sprite(_ cell: OnboardingConceptSample.Gallery.Cell) -> some View {
         if let mature = cell.species.growthStages.last,

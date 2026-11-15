@@ -86,11 +86,17 @@ public struct CreatureShowcaseView: View {
         /// top-left, y down). It is drawn aspect-fit into this rect and swims around
         /// its centre.
         public let frame: CGRect
+        public let variantID: String?
 
-        public init(species: Species, stage: GrowthStage, frame: CGRect) {
+        public init(species: Species, stage: GrowthStage, frame: CGRect, variantID: String? = nil) {
             self.species = species
             self.stage = stage
             self.frame = frame
+            self.variantID = variantID
+        }
+
+        fileprivate var spriteImage: UIImage? {
+            CreatureSpriteAtlas.spriteImage(for: species, stage: stage, variantID: variantID)
         }
     }
 
@@ -257,7 +263,7 @@ public struct CreatureShowcaseView: View {
             let content = CreatureShowcaseLayout.contentRect(in: geometry.size, insets: contentInsets)
             ForEach(creatures.indices, id: \.self) { index in
                 let creature = creatures[index]
-                if let sprite = CreatureSpriteAtlas.spriteImage(for: creature.species, stage: creature.stage) {
+                if let sprite = creature.spriteImage {
                     let rest = CreatureShowcaseLayout.restingRect(for: sprite.size, frame: creature.frame, in: content)
                     Image(uiImage: sprite)
                         .resizable()
@@ -309,7 +315,7 @@ public struct CreatureShowcaseView: View {
     public static func restingBounds(of creatures: [Creature], in size: CGSize) -> CGRect {
         let content = CGRect(origin: .zero, size: size)
         return creatures.reduce(CGRect.null) { bounds, creature in
-            guard let sprite = CreatureSpriteAtlas.spriteImage(for: creature.species, stage: creature.stage) else {
+            guard let sprite = creature.spriteImage else {
                 return bounds
             }
             return bounds.union(CreatureShowcaseLayout.restingRect(for: sprite.size, frame: creature.frame, in: content))
@@ -583,7 +589,7 @@ final class CreatureShowcaseScene: SKScene {
 
     /// The creatures whose stage moved between `old` and `new`, and which way, or nil
     /// when anything else moved - a creature added, removed, reordered, swapped for
-    /// another species or given another frame - which the scene answers by rebuilding.
+    /// another species, recoloured or given another frame - which the scene answers by rebuilding.
     /// An empty list means nothing changed at all.
     ///
     /// **Back is an earlier place in the species' own ladder.** A stage the ladder does
@@ -595,7 +601,11 @@ final class CreatureShowcaseScene: SKScene {
         guard old.count == new.count else { return nil }
         var changes: [(index: Int, stage: GrowthStage, step: StageStep)] = []
         for (index, (before, after)) in zip(old, new).enumerated() {
-            guard before.species.id == after.species.id, before.frame == after.frame else { return nil }
+            guard
+                before.species.id == after.species.id,
+                before.variantID == after.variantID,
+                before.frame == after.frame
+            else { return nil }
             if before.stage != after.stage {
                 let ladder = after.species.growthStages
                 let step: StageStep
@@ -710,7 +720,7 @@ final class CreatureShowcaseScene: SKScene {
             stopPlumeStream(for: swimmer)
         }
         swimmers = creatures.enumerated().compactMap { index, creature in
-            guard let sprite = CreatureSpriteAtlas.spriteImage(for: creature.species, stage: creature.stage) else {
+            guard let sprite = creature.spriteImage else {
                 return nil
             }
             let texture = SKTexture(image: sprite)
@@ -896,13 +906,13 @@ final class CreatureShowcaseScene: SKScene {
             creatures.indices.contains(index),
             let swimmer = swimmers.first(where: { $0.index == index })
         else { return }
-        let species = creatures[index].species
-        guard let sprite = CreatureSpriteAtlas.spriteImage(for: species, stage: stage) else { return }
+        let creature = creatures[index]
+        guard let sprite = creature.spriteImage else { return }
 
         swimmer.node.removeAction(forKey: CreatureReactionAnimation.actionKey)
         swimmer.reaction = nil
         swimmer.imageSize = sprite.size
-        swimmer.vent = TankScene.fartVent(species: species, stage: stage)
+        swimmer.vent = TankScene.fartVent(species: creature.species, stage: stage)
 
         let texture = SKTexture(image: sprite)
         texture.filteringMode = .linear
@@ -984,8 +994,8 @@ final class CreatureShowcaseScene: SKScene {
             creatures.indices.contains(index),
             let swimmer = swimmers.first(where: { $0.index == index })
         else { return }
-        let species = creatures[index].species
-        guard let sprite = CreatureSpriteAtlas.spriteImage(for: species, stage: stage) else { return }
+        let creature = creatures[index]
+        guard let sprite = creature.spriteImage else { return }
 
         swimmer.node.removeAction(forKey: CreatureStageTransitionAnimation.actionKey)
         swimmer.node.alpha = 1
@@ -997,7 +1007,7 @@ final class CreatureShowcaseScene: SKScene {
         swimmer.growthEndsAt = min(swimmer.growthEndsAt, sceneClock)
 
         swimmer.imageSize = sprite.size
-        swimmer.vent = TankScene.fartVent(species: species, stage: stage)
+        swimmer.vent = TankScene.fartVent(species: creature.species, stage: stage)
         let texture = SKTexture(image: sprite)
         texture.filteringMode = .linear
         swimmer.node.texture = texture

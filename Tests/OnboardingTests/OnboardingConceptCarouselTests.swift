@@ -258,19 +258,20 @@ struct OnboardingConceptCarouselTests {
         #expect(chosen.tank?.companionName == "")
     }
 
-    /// The first screen is page one's jellyfish, nine days into its tank and a stage short of grown, and
+    /// The first screen is page one's Shubunkin, nine days into its tank and a stage short of grown, and
     /// its walk is the plan's goal for today on the second: one reader on both screens.
-    @Test("page one's screens tell one story: the jellyfish's tank, its walk as today's goal")
+    @Test("page one's screens tell one story: the Shubunkin's tank, its walk as today's goal")
     func sampleTellsOneStory() throws {
         let sample = Self.sample
         let snapshot = sample.tank
         let tank = try #require(snapshot.tank)
         let species = tank.companionSpecies
-        #expect(species.id == "jellyfish")
+        #expect(species.id == "goldfish")
+        #expect(snapshot.creature?.variantID == "shubunkin")
         #expect(tank.journeyID == BundledJourneyRepository.JourneyID.stillWater)
         #expect(!tank.isCompleted)
         #expect(snapshot.stageIndex == species.stageCount - 2)
-        #expect(snapshot.creature?.stage.id == "sub-adult-medusa")
+        #expect(snapshot.creature?.stage.id == "sub-adult")
         #expect(snapshot.dayNumber == OnboardingConceptSample.tankAgeDays + 1)
         #expect(snapshot.dayNumber == 9)
 
@@ -298,8 +299,12 @@ struct OnboardingConceptCarouselTests {
 
         let beforeStageUp = sample.tankBeforeStageUp
         #expect(beforeStageUp.tank?.id == tank.id)
-        #expect(beforeStageUp.creature?.stage.id == "young-medusa")
-        #expect(beforeStageUp.tankStepDelta + walk.steps == snapshot.tankStepDelta)
+        #expect(beforeStageUp.creature?.variantID == "shubunkin")
+        #expect(beforeStageUp.creature?.stage.id == "juvenile")
+        #expect(beforeStageUp.dayNumber == snapshot.dayNumber - 1)
+        let previousDay = try #require(sample.today.adding(days: -1, in: sample.calendar))
+        #expect(beforeStageUp.dailyWalk?.day == previousDay)
+        #expect(beforeStageUp.tankStepDelta + sample.history.steps(on: previousDay) + walk.steps == snapshot.tankStepDelta)
         #expect(beforeStageUp.dailyWalk?.steps == 0)
     }
 
@@ -363,8 +368,8 @@ struct OnboardingConceptCarouselTests {
         #expect(steps.allSatisfy { $0 % 100 == 0 })
     }
 
-    /// Your companion dates each stage by the tank's own steps: a polyp on the tank's first
-    /// day, a sub-adult today, and grown up tomorrow, the day the tank's line under its walk names.
+    /// Your companion dates each stage by the tank's own steps: a hatchling on the tank's first
+    /// day, a sub-adult yesterday, and grown up tomorrow, the day the tank's walk projects.
     @Test("the companion on page one's phone reached its stages on the days its steps did")
     func sampleCompanionIsDatedByItsSteps() throws {
         let sample = Self.sample
@@ -372,14 +377,14 @@ struct OnboardingConceptCarouselTests {
         func daysAgo(_ days: Int) -> DayKey? { sample.today.adding(days: -days, in: sample.calendar) }
 
         #expect(companion.species.id == OnboardingShowcase.pageOneSpeciesID)
+        #expect(companion.variantID == "shubunkin")
         #expect(companion.name.isEmpty)
         #expect(companion.currentIndex == companion.species.stageCount - 2)
         #expect(companion.stages.map(\.status) == [
             .reached(daysAgo(8)),
             .reached(daysAgo(7)),
-            .reached(daysAgo(5)),
-            .reached(daysAgo(3)),
-            .reached(sample.today),
+            .reached(daysAgo(4)),
+            .reached(daysAgo(1)),
             .next(daysFromToday: 1),
         ])
         #expect(companion.stages.filter(\.isCurrent).map(\.index) == [companion.currentIndex])
@@ -389,7 +394,7 @@ struct OnboardingConceptCarouselTests {
 
     /// The phone's dates are the day it is drawn on, counted the way the app counts them: today is
     /// that day, the plan started five weeks before it, the tank eight days before it, and the
-    /// jellyfish reaches sub-adult today, across a month's end, a year's end and a leap
+    /// goldfish reaches sub-adult the day before today, across a month's end, a year's end and a leap
     /// day alike. The numbers are the same on every one of those days.
     @Test(
         "page one's phone is dated from the moment it is drawn",
@@ -415,7 +420,7 @@ struct OnboardingConceptCarouselTests {
         #expect(DayKey(sample.tankStartedAt, calendar: calendar) == daysAgo(OnboardingConceptSample.tankAgeDays))
         #expect(sample.tank.dayNumber == OnboardingConceptSample.tankAgeDays + 1)
         let companion = try #require(sample.companion)
-        #expect(companion.stages[companion.currentIndex].status == .reached(today))
+        #expect(companion.stages[companion.currentIndex].status == .reached(daysAgo(1)))
 
         // The numbers do not move with the day.
         let pinned = Self.sample
@@ -447,10 +452,8 @@ struct OnboardingConceptCarouselTests {
     }
 
     /// The reader came back to a few species - the three Freshwater fish and the angelfish - and the
-    /// Gallery draws each species in the colours its latest raising wore: a Shubunkin goldfish, a
-    /// Marble betta, and every other in its own, the guppy included. Each colour is a morph its
-    /// species really has, drawn for every stage, so the tile shows the morph rather than falling
-    /// back to the species' own art.
+    /// Gallery shows a Marble betta and every other species in its standard colours, including
+    /// the goldfish and guppy. The Marble betta has artwork for every stage.
     @Test("the Gallery on page one's phone counts 38 creatures, each species in its latest one's colours")
     func sampleGalleryCountsAndColours() throws {
         let gallery = OnboardingConceptSample.gallery
@@ -468,7 +471,7 @@ struct OnboardingConceptCarouselTests {
         #expect(gallery.creaturesRaised == cells.reduce(0) { $0 + $1.timesRaised })
         #expect(gallery.creaturesRaised == 38)
 
-        #expect(try cell("goldfish").variantID == "shubunkin")
+        #expect(try cell("goldfish").variantID == nil)
         #expect(try cell("betta").variantID == "marble")
         #expect(try cell("guppy").variantID == nil)
         #expect(cells.filter { $0.variantID != nil }.count == OnboardingConceptSample.latestColours.count)
@@ -643,9 +646,9 @@ struct OnboardingConceptCarouselTests {
     }
 
     /// The line under the tank's walk is the tank's own projection for this tank and walk: the
-    /// jellyfish is 9,250 steps short of grown, finishing today's walk leaves 6,070 of them, and
+    /// goldfish is 9,250 steps short of grown, finishing today's walk leaves 6,070 of them, and
     /// tomorrow's goal is 6,300.
-    @Test("the tank on page one's phone promises what the tank would: the jellyfish grows up tomorrow")
+    @Test("the tank on page one's phone promises what the tank would: the Shubunkin grows up tomorrow")
     func sampleProjectionGrowsUpTomorrow() throws {
         let projection = try #require(Self.sample.projection)
         #expect(projection == DailyWalkProjection(milestone: .growsUp, daysFromToday: 1))

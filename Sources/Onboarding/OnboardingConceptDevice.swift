@@ -256,7 +256,7 @@ extension MockupDevice {
 ///
 /// **The tank and the Gallery move as the app's do, the Progress tab is still.** The tank is the
 /// app's front door and the thing the reader will open every day, so it moves as it will: its water
-/// drifts and its jellyfish swims and grows (`OnboardingConceptTankScreen`). The Gallery's bubbles
+/// drifts and its Shubunkin swims and grows (`OnboardingConceptTankScreen`). The Gallery's bubbles
 /// rise through its water as they do in the app (`OnboardingConceptGalleryWater`). The Progress tab
 /// is still, as it is between a reader's taps.
 ///

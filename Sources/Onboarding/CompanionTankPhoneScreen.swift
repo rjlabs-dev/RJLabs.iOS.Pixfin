@@ -4,7 +4,7 @@ import SharedUI
 import SwiftUI
 
 /// A phone's screen showing the reader's companion on the Tank tab, as onboarding page one draws
-/// its betta (`OnboardingConceptTankScreen`), with a sunny sky and the tank's weather layout.
+/// its Shubunkin (`OnboardingConceptTankScreen`), with a sunny sky and the tank's weather layout.
 /// The paywall's showcase uses it to show the companion's progress.
 ///
 /// **Laid out at a phone's size and scaled to the space it is given**, filling it and centred, so
