@@ -8,7 +8,7 @@ import Models
 ///
 /// **Only the yearly plan's 14 free days get one, and only when the reader picked a day.** The
 /// page is what promises it, and it is drawn only while the trial can be started; the special
-/// offer's three free days come after a cancel and pass no such page, so nothing promises them a
+/// offer's trial comes after a cancel and passes no such page, so nothing promises it a
 /// reminder.
 ///
 /// **Why this push can keep its promise when the tank-completion push could not.** That one had

@@ -1494,7 +1494,7 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + the tank
 |---|---|
 | Framework | StoreKit 2 |
 | Wrapper | `StoreKitClient` TCA dependency |
-| Products | `pixfin.subscription.yearly` (auto-renewing, $44.99), `pixfin.subscription.monthly` (auto-renewing, $9.99), and `pixfin.subscription.yearly.discount` (auto-renewing, $22.99, 3 days free), sold only on the special offer (Features §3.16). `pixfin.lifetime` (non-consumable) is off sale but still restored. *(A fourth, `pixfin.morph`, was the $0.99 colour-morph consumable; retired - see below.)* |
+| Products | `pixfin.subscription.yearly` (auto-renewing, $44.99), `pixfin.subscription.monthly` (auto-renewing, $9.99), and `pixfin.subscription.yearly.discount` (auto-renewing, $22.99, 14 days free), sold only on the special offer (Features §3.16). `pixfin.lifetime` (non-consumable) is off sale but still restored. *(A fourth, `pixfin.morph`, was the $0.99 colour-morph consumable; retired - see below.)* |
 | Free trial | 14-day intro offer on the yearly subscription (7-day until 2026-11-14) |
 | Receipt validation | On-device (StoreKit 2) — no server |
 | Purchase presentation | `Product.purchase(confirmIn:)` with the active `UIWindowScene`, never the scene-less `purchase()`. `SubscriptionService` goes through `Product.purchaseConfirmingInActiveScene()`; see *Presenting the payment sheet* below for why. |

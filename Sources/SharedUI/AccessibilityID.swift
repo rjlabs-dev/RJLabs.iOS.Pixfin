@@ -330,6 +330,8 @@ public enum AccessibilityID {
         public static let specialOfferPrivacyLink = "paywall.special-offer.privacy-link"
         /// The offer's Restore link, beside Terms and Privacy under its terms.
         public static let specialOfferRestore = "paywall.special-offer.restore"
+        /// Redeem next to Restore on the special offer.
+        public static let specialOfferRedeemCode = "paywall.special-offer.redeem-code"
         /// "🐠 Cancel anytime" over the offer's button.
         public static let specialOfferCancelAnytime = "paywall.special-offer.cancel-anytime"
         /// The close button at the offer's top trailing corner, back to the prices.
@@ -395,14 +397,9 @@ public enum AccessibilityID {
         /// can be started, "🐠 Cancel anytime" otherwise. The error and restore messages take
         /// its place when there is one.
         public static let cancelAnytime = "paywall.plans.cancel-anytime"
-        /// "Restore" at the navigation bar's trailing end on the prices page. Assert it is
-        /// hittable on arrival: a returning subscriber should not have to read a pitch to find
-        /// the way out.
+        /// "Restore" in the prices page's footer.
         public static let restore = "paywall.restore"
-        /// "Redeem a code" in the prices page's small print, under its button and the terms -
-        /// opens Apple's offer-code sheet. Presence
-        /// only in UI tests: the sheet is Apple's and can't be driven deterministically on the
-        /// simulator.
+        /// "Redeem" next to Restore in the prices page's footer. Opens Apple's offer-code sheet.
         public static let redeemCode = "paywall.redeem-code"
         /// The error text shown when a purchase / restore fails (paywall stays presented).
         public static let errorMessage = "paywall.error-message"

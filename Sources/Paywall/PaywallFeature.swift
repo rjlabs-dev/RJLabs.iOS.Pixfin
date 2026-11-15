@@ -730,6 +730,10 @@ public struct PaywallFeature {
             }
         }
 
+        var canStartStoreKitAction: Bool {
+            !isLoading && !isRestoring && !isPresentingRedeemCode
+        }
+
         /// The line beside the prices page's purchase button saying what the tap costs and
         /// when, for the plan picked: the free trial and the year's price, or what the plan
         /// renews at where no free trial is left. `nil` until StoreKit has priced the plan.
@@ -957,8 +961,7 @@ public struct PaywallFeature {
         /// The gift's close button, at its top trailing corner: back to the prices.
         case giftCloseTapped
         case restoreTapped
-        /// "Have a code? Redeem it" under Continue on the guided flow's carousel, and "Redeem a
-        /// code" in the small print under the prices page's button.
+        /// "Redeem" next to Restore in the paywall footer.
         case redeemCodeTapped
         /// Apple's offer-code sheet closed, whether or not a code went through. Sent by
         /// the view's bridge, the only thing that sees the sheet go.
@@ -1284,7 +1287,7 @@ public struct PaywallFeature {
                 return .none
 
             case .subscribeTapped:
-                guard !state.isLoading, !state.isRestoring else { return .none }
+                guard state.canStartStoreKitAction else { return .none }
                 state.isLoading = true
                 state.errorMessage = nil
                 state.restoreMessage = nil
@@ -1293,7 +1296,7 @@ public struct PaywallFeature {
             case .specialOfferClaimTapped:
                 // Only while the offer is up: its button is the only way here, and a tap
                 // racing the close must not buy anything.
-                guard state.showsSpecialOffer, !state.isLoading, !state.isRestoring else { return .none }
+                guard state.showsSpecialOffer, state.canStartStoreKitAction else { return .none }
                 state.isLoading = true
                 state.isPurchasingSpecialOffer = true
                 state.errorMessage = nil
@@ -1315,8 +1318,8 @@ public struct PaywallFeature {
                 return .none
 
             case .specialOfferCloseTapped:
-                // Not while its purchase is under way: Apple's sheet is over it then anyway.
-                guard state.showsSpecialOffer, !state.isLoading else { return .none }
+                // Keep the offer in place while its purchase or redemption sheet is opening.
+                guard state.showsSpecialOffer, !state.isLoading, !state.isPresentingRedeemCode else { return .none }
                 // Opened on its own, from the resubscribe banner, there are no prices under the
                 // offer to go back to: the close is the presentation's, and the presenter takes
                 // it down. The offer stays drawn while it goes.
@@ -1333,7 +1336,7 @@ public struct PaywallFeature {
                 return .none
 
             case .restoreTapped:
-                guard !state.isLoading, !state.isRestoring else { return .none }
+                guard state.canStartStoreKitAction else { return .none }
                 state.isRestoring = true
                 state.errorMessage = nil
                 state.restoreMessage = nil
@@ -1344,11 +1347,7 @@ public struct PaywallFeature {
                 }
 
             case .redeemCodeTapped:
-                // Same guard as Restore: Apple's sheet over a purchase or a restore in
-                // flight would put two StoreKit flows on screen at once.
-                guard !state.isLoading, !state.isRestoring, !state.isPresentingRedeemCode else {
-                    return .none
-                }
+                guard state.canStartStoreKitAction else { return .none }
                 state.isPresentingRedeemCode = true
                 state.errorMessage = nil
                 state.restoreMessage = nil
@@ -1702,7 +1701,7 @@ public struct PaywallFeature {
                 ))]
 
             case .subscribeTapped:
-                guard !state.isLoading, !state.isRestoring else { return [] }
+                guard state.canStartStoreKitAction else { return [] }
                 return [.track(.init(
                     id: .paywallSubscribeTapped,
                     properties: attributed([.plan: .string(state.selectedPlan.rawValue)])
@@ -1712,7 +1711,7 @@ public struct PaywallFeature {
             // buys: the offer's conversion is its taps and purchases against the times it
             // went up (`paywall_special_offer_shown`). Guarded like the reducer.
             case .specialOfferClaimTapped:
-                guard state.showsSpecialOffer, !state.isLoading, !state.isRestoring else { return [] }
+                guard state.showsSpecialOffer, state.canStartStoreKitAction else { return [] }
                 return [.track(.init(
                     id: .paywallSubscribeTapped,
                     properties: attributed([.plan: .string(SubscriptionPlan.yearlyDiscount.rawValue)])
@@ -1746,7 +1745,7 @@ public struct PaywallFeature {
             // shown offer is weighed against beside its purchase, and the prices are on screen
             // again after it, which `$screen` has to say before anything else is reported.
             case .specialOfferCloseTapped:
-                guard state.showsSpecialOffer, !state.isLoading else { return [] }
+                guard state.showsSpecialOffer, !state.isLoading, !state.isPresentingRedeemCode else { return [] }
                 // Opened on its own there are no prices to reveal: the screen it closes onto is
                 // the presenter's to announce.
                 guard state.presentation != .specialOffer, state.entryPoint != .homeScreenGift else {
@@ -1945,7 +1944,7 @@ public struct PaywallFeature {
             // This family is the paywall's alone; onboarding and Settings no longer offer
             // Restore. The entry point separates paywall presentations from each other.
             case .restoreTapped:
-                guard !state.isLoading, !state.isRestoring else { return [] }
+                guard state.canStartStoreKitAction else { return [] }
                 return [.track(.init(
                     id: .paywallRestoreTapped,
                     properties: funnel
@@ -1977,16 +1976,9 @@ public struct PaywallFeature {
                     ])
                 ))]
 
-            // A code is the third way a session on this sheet can end with the person
-            // premium, beside a purchase and a restore, so it carries the funnel like
-            // both. `step` says which of the guided flow's links was used - the carousel's or
-            // the one in the prices page's small print (rows from before 2026-11-02 also carry
-            // the walk page's) - and is absent on the standard sheet, which has no pages.
-            // Guarded like the reducer, so a tap that changes nothing is not counted.
+            // The guided flow records the current step. The standard sheet has no step.
             case .redeemCodeTapped:
-                guard !state.isLoading, !state.isRestoring, !state.isPresentingRedeemCode else {
-                    return []
-                }
+                guard state.canStartStoreKitAction else { return [] }
                 let page: [AnalyticsParameterId: AnalyticsValue] = state.presentation == .guided
                     ? [.step: .string(state.step.rawValue)]
                     : [:]
@@ -2089,13 +2081,18 @@ public struct PaywallView: View {
     }
 
     public var body: some View {
-        if store.presentation == .specialOffer {
-            // Opened from the tank's resubscribe banner: the offer alone, with nothing under it.
-            PaywallSpecialOfferScreen(store: store, reduceMotion: reduceMotion)
-                .onLoad { store.send(.onLoad) }
-        } else {
-            gatedBody
+        Group {
+            if store.presentation == .specialOffer {
+                // Opened from the tank's resubscribe banner: the offer alone.
+                PaywallSpecialOfferScreen(store: store, reduceMotion: reduceMotion)
+            } else {
+                gatedBody
+            }
         }
+        .offerCodeRedemptionSheet(isRequested: store.isPresentingRedeemCode) {
+            store.send(.redeemCodeDismissed)
+        }
+        .onLoad { store.send(.onLoad) }
     }
 
     private var gatedBody: some View {
@@ -2133,12 +2130,6 @@ public struct PaywallView: View {
         // which sizes via detents. Applied here (once) so all paywall entry points
         // inherit it.
         .presentationSizing(.page)
-        // Keep redemption handling available, though its links are hidden while no codes
-        // are being offered.
-        .offerCodeRedemptionSheet(isRequested: store.isPresentingRedeemCode) {
-            store.send(.redeemCodeDismissed)
-        }
-        .onLoad { store.send(.onLoad) }
     }
 
     /// The paywall's pages, on its own navigation stack.
@@ -2448,11 +2439,8 @@ struct PaywallLegalLink: View {
     }
 }
 
-/// The paywall's small print: underlined, full-contrast Terms, Privacy and Restore links,
-/// on one line where they fit and two where they do not. **Under the prices page's purchase
-/// button**, below what the tap costs, where App Store Guideline 3.1.2 and California's
-/// automatic renewal law want the links, and under the special offer's (2026-11-05). The walk
-/// page carried it until 2026-11-02.
+/// The paywall's underlined footer links, below the purchase terms on the prices and special
+/// offer pages.
 struct PaywallSmallPrint: View {
 
     let store: StoreOf<PaywallFeature>
@@ -2461,6 +2449,7 @@ struct PaywallSmallPrint: View {
     var termsIdentifier: String = AccessibilityID.Paywall.terms
     var privacyIdentifier: String = AccessibilityID.Paywall.privacy
     var restoreIdentifier: String = AccessibilityID.Paywall.restore
+    var redeemIdentifier: String = AccessibilityID.Paywall.redeemCode
 
     /// The page's scale where it is drawn larger (`paywallPageScale`): the standard sheet's
     /// prices on an iPad. The showcase's pinned bar is outside its page's scale, and keeps its
@@ -2470,24 +2459,41 @@ struct PaywallSmallPrint: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8 * pageScale) {
-                termsLink
+                legalLinks
                 separator
-                privacyLink
-                separator
-                restoreLink
+                subscriptionLinks
             }
             VStack(spacing: 6 * pageScale) {
                 HStack(spacing: 8 * pageScale) {
-                    termsLink
-                    separator
-                    privacyLink
+                    legalLinks
                 }
+                HStack(spacing: 8 * pageScale) {
+                    subscriptionLinks
+                }
+            }
+            VStack(spacing: 6 * pageScale) {
+                termsLink
+                privacyLink
                 restoreLink
+                redeemLink
             }
         }
         .paywallFont(.footnote, weight: .medium)
         .sceneOverlayForegroundStyle()
-        .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private var legalLinks: some View {
+        termsLink
+        separator
+        privacyLink
+    }
+
+    @ViewBuilder
+    private var subscriptionLinks: some View {
+        restoreLink
+        separator
+        redeemLink
     }
 
     /// The catalog's, so each language gets its own mark: Japanese writes its own middle dot.
@@ -2512,8 +2518,20 @@ struct PaywallSmallPrint: View {
                 .underline()
         }
         .buttonStyle(.plain)
-        .disabled(store.isLoading || store.isRestoring)
+        .disabled(!store.canStartStoreKitAction)
         .accessibilityIdentifier(restoreIdentifier)
+    }
+
+    private var redeemLink: some View {
+        Button {
+            store.send(.redeemCodeTapped)
+        } label: {
+            Text("Paywall.Footer.RedeemCode", bundle: .module)
+                .underline()
+        }
+        .buttonStyle(.plain)
+        .disabled(!store.canStartStoreKitAction)
+        .accessibilityIdentifier(redeemIdentifier)
     }
 }
 

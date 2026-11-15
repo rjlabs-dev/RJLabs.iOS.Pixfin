@@ -271,8 +271,8 @@ struct PaywallFeatureSnapshotTests {
     enum SpecialOfferVariant: String, CaseIterable, Sendable {
         /// The tour's reader, who can still start a free trial: the coral "80% off" card, $119.88
         /// struck beside $22.99/year over "80% less than monthly rate!", "Cancel anytime"
-        /// over the button with the tour's jellyfish on it, and "3 days free, then $22.99 a
-        /// year" over Terms · Privacy · Restore under it.
+        /// over the button with the tour's jellyfish on it, and "14 days free, then $22.99 a
+        /// year" over Terms · Privacy · Restore · Redeem under it.
         case trial
         /// An Apple ID that has had a free trial already, and no creature chosen: the terms say
         /// how the year renews, and the button carries no disc.
@@ -304,7 +304,7 @@ struct PaywallFeatureSnapshotTests {
             case .trial:
                 break
             case .noTrial:
-                state.productInfos[.yearlyDiscount] = SubscriptionProductInfo.mocksByPlan[.yearlyDiscount]?.withTrialAvailable(false)
+                state.productInfos[.yearlyDiscount] = SubscriptionProductInfo.mocksByPlan[.yearlyDiscount]?.withoutFreeTrial()
             case .cancelled:
                 state.errorMessage = .purchaseCancelled
             }
@@ -491,7 +491,7 @@ struct PaywallFeatureSnapshotTests {
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             if self == .tourPlans {
                 // The trial used up changes what the prices say, and nothing about the pages.
-                state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
+                state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withoutFreeTrial()
                 state.step = .plans
             }
             state.priceLoadState = .loaded

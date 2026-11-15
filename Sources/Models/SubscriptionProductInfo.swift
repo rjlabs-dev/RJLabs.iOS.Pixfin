@@ -51,15 +51,10 @@ public struct SubscriptionProductInfo: Hashable, Sendable, Identifiable {
     /// service passes the real thing.
     public let priceFormatStyle: Decimal.FormatStyle.Currency
 
-    /// Whether this plan carries a free trial the *current* Apple ID can start:
-    /// the product is configured with a free-trial introductory offer AND
-    /// StoreKit reports the account still eligible for it. Both halves matter.
-    /// An introductory offer is consumed once per subscription group, so a
-    /// lapsed subscriber gets the same product back with the same offer
-    /// attached and is not eligible - which is exactly the case the paywall's
-    /// copy has to stop promising a trial for. Defaults to `false` so a caller
-    /// that forgets it under-promises rather than over-promises.
-    public let isTrialAvailable: Bool
+    /// The duration of the StoreKit introductory free trial the current Apple ID can start.
+    public let freeTrialDuration: DateComponents?
+
+    public var isTrialAvailable: Bool { freeTrialDuration != nil }
 
     public var id: SubscriptionPlan { plan }
 
@@ -68,28 +63,26 @@ public struct SubscriptionProductInfo: Hashable, Sendable, Identifiable {
         displayPrice: String,
         price: Decimal,
         currencyCode: String,
-        isTrialAvailable: Bool = false,
+        freeTrialDuration: DateComponents? = nil,
         priceFormatStyle: Decimal.FormatStyle.Currency? = nil
     ) {
         self.plan = plan
         self.displayPrice = displayPrice
         self.price = price
         self.currencyCode = currencyCode
-        self.isTrialAvailable = isTrialAvailable
+        self.freeTrialDuration = freeTrialDuration
         // Resolved in the body rather than as a parameter default, which cannot
         // reference another parameter.
         self.priceFormatStyle = priceFormatStyle ?? Decimal.FormatStyle.Currency(code: currencyCode)
     }
 
-    /// A copy with the trial flag replaced, for tests and previews that need
-    /// the "already used the trial" shape without re-typing a price fixture.
-    public func withTrialAvailable(_ isTrialAvailable: Bool) -> SubscriptionProductInfo {
+    /// A copy for tests and previews that need the "already used the trial" shape.
+    public func withoutFreeTrial() -> SubscriptionProductInfo {
         SubscriptionProductInfo(
             plan: plan,
             displayPrice: displayPrice,
             price: price,
             currencyCode: currencyCode,
-            isTrialAvailable: isTrialAvailable,
             priceFormatStyle: priceFormatStyle
         )
     }
@@ -118,11 +111,9 @@ extension SubscriptionProductInfo {
     /// and preview unable to show the offer at all.
     public static let mocks: [SubscriptionProductInfo] = [
         .init(plan: .monthly, displayPrice: "$9.99",  price: 9.99,  currencyCode: "USD"),
-        // The two yearly products carry an introductory offer - the plan's free
-        // week, and the special offer's three days - and the fixture models a
-        // first-time buyer who is eligible for it.
-        .init(plan: .yearly,  displayPrice: "$44.99", price: 44.99, currencyCode: "USD", isTrialAvailable: true),
-        .init(plan: .yearlyDiscount, displayPrice: "$22.99", price: 22.99, currencyCode: "USD", isTrialAvailable: true),
+        // Model a first-time buyer eligible for either yearly product's free trial.
+        .init(plan: .yearly,  displayPrice: "$44.99", price: 44.99, currencyCode: "USD", freeTrialDuration: .init(day: 14)),
+        .init(plan: .yearlyDiscount, displayPrice: "$22.99", price: 22.99, currencyCode: "USD", freeTrialDuration: .init(day: 14)),
     ]
 
     /// `mocks` indexed by plan — the shape the paywall stores in state.

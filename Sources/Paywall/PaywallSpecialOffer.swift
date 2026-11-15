@@ -36,15 +36,13 @@ struct PaywallSpecialOffer: Equatable {
     /// the storefront's currency and the storefront's way of writing it. Never parsed back out
     /// of `displayPrice`.
     let monthlyForAYear: String
-    /// Whether this Apple ID can start the offer's free days. An introductory offer is spent
-    /// once per subscription group, and the offer shares its group with the yearly plan, so a
-    /// reader who has had the free trial, or the offer's three days, has none left.
-    let isTrialAvailable: Bool
+    /// The trial duration for an eligible Apple ID, as reported by StoreKit.
+    let freeTrialDuration: DateComponents?
 
     init(offer: SubscriptionProductInfo, monthly: SubscriptionProductInfo) {
         self.yearlyPrice = offer.displayPrice
         self.monthlyForAYear = (monthly.price * 12).formatted(monthly.priceFormatStyle)
-        self.isTrialAvailable = offer.isTrialAvailable
+        self.freeTrialDuration = offer.freeTrialDuration
     }
 }
 
@@ -68,8 +66,8 @@ struct PaywallSpecialOffer: Equatable {
 ///   or a restore's answer takes the line's place. Brainrot's second button, "I'd rather pay full
 ///   price", is the one thing deliberately not copied: the way back is the close button at the
 ///   top trailing corner, which says nothing about the reader.
-/// - **The terms under it**: the three free days and the year's price, or how it renews for an
-///   Apple ID with no free trial left, and under that Terms · Privacy · Restore
+/// - **The terms under it**: the free trial duration and the year's price, or how it renews for
+///   an Apple ID with no free trial left, and under that Terms · Privacy · Restore · Redeem
 ///   (`PaywallSmallPrint`), as under the prices page's button.
 ///
 /// **Over the paywall's own Open Water** (`PaywallBackdrop`), as the gift in front of it is: pale
@@ -146,7 +144,7 @@ struct PaywallSpecialOfferScreen: View {
                     Button(role: .close) {
                         store.send(.specialOfferCloseTapped)
                     }
-                    .disabled(store.isLoading)
+                    .disabled(store.isLoading || store.isPresentingRedeemCode)
                     .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferClose)
                 }
             }
@@ -205,6 +203,7 @@ struct PaywallSpecialOfferContent: View {
     let reduceMotion: Bool
 
     @Environment(\.paywallPageScale) private var pageScale
+    @Environment(\.locale) private var locale
     @AccessibilityFocusState private var isTitleFocused: Bool
 
     /// The card's line at the default text size. It grows with the reader's text and shrinks to
@@ -244,7 +243,8 @@ struct PaywallSpecialOfferContent: View {
                     store: store,
                     termsIdentifier: AccessibilityID.Paywall.specialOfferTermsLink,
                     privacyIdentifier: AccessibilityID.Paywall.specialOfferPrivacyLink,
-                    restoreIdentifier: AccessibilityID.Paywall.specialOfferRestore
+                    restoreIdentifier: AccessibilityID.Paywall.specialOfferRestore,
+                    redeemIdentifier: AccessibilityID.Paywall.specialOfferRedeemCode
                 )
                 .padding(.top, 6 * pageScale)
             }
@@ -293,7 +293,7 @@ struct PaywallSpecialOfferContent: View {
 
     // MARK: The button
 
-    /// The offer's one button: Apple's sheet for the discounted yearly plan. The companion rides
+    /// The offer's purchase button: Apple's sheet for the discounted yearly plan. The companion rides
     /// it, as it rides the prices page's (`ChosenCreatureLabel`), and it grows with the screen
     /// on an iPad.
     private var claimButton: some View {
@@ -309,7 +309,7 @@ struct PaywallSpecialOfferContent: View {
             .paywallButtonLabel()
         }
         .buttonStyle(PaywallPrimaryButtonStyle())
-        .disabled(store.isLoading || store.isRestoring)
+        .disabled(!store.canStartStoreKitAction)
         // The creature the button carries, in words, for VoiceOver: the sprite is decorative.
         .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
         .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferClaim)
@@ -317,22 +317,31 @@ struct PaywallSpecialOfferContent: View {
 
     // MARK: The terms
 
-    /// "3 days free, then $22.99 a year", or how the plan renews for an Apple ID whose free trial
-    /// is spent - StoreKit's answer, which the offer always has by the time it is up. What the
-    /// tap costs and when, right under the button, with Terms · Privacy · Restore under it: the
-    /// resubscribe banner opens the offer on its own, so for that reader no other page of the
-    /// paywall carries them, and App Store Guideline 3.1.2 and California's renewal law want
-    /// them beside the consent.
+    /// "14 days free, then $22.99 a year" for the two-week trial, or the renewal price for
+    /// an Apple ID with no trial available.
     private func terms(_ offer: PaywallSpecialOffer) -> some View {
-        (offer.isTrialAvailable
-            ? Text("Paywall.SpecialOffer.Trial \(offer.yearlyPrice)", bundle: .module)
-            : Text("Paywall.SpecialOffer.Renews \(offer.yearlyPrice)", bundle: .module))
-            // As the prices page's terms line: full-strength ink, so it reads beside the button.
+        let text: Text
+        if let duration = offer.freeTrialDuration, let formattedDuration = formatTrialDuration(duration) {
+            text = Text("Paywall.SpecialOffer.Trial \(formattedDuration) \(offer.yearlyPrice)", bundle: .module)
+        } else {
+            text = Text("Paywall.SpecialOffer.Renews \(offer.yearlyPrice)", bundle: .module)
+        }
+        return text
             .paywallFont(.footnote, weight: .medium)
             .sceneOverlayForegroundStyle()
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferTerms)
+    }
+
+    private func formatTrialDuration(_ duration: DateComponents) -> String? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        let formatter = DateComponentsFormatter()
+        formatter.calendar = calendar
+        formatter.allowedUnits = [.day, .month, .year]
+        formatter.unitsStyle = .full
+        return formatter.string(from: duration)
     }
 
     // MARK: Cancel anytime

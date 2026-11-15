@@ -1527,12 +1527,12 @@ struct PaywallFeatureTests {
         #expect(state.renewalTerms == nil)
 
         state.productInfos = [
-            .yearly: SubscriptionProductInfo(plan: .yearly, displayPrice: "34,99 €", price: 34.99, currencyCode: "EUR", isTrialAvailable: true),
+            .yearly: SubscriptionProductInfo(plan: .yearly, displayPrice: "34,99 €", price: 34.99, currencyCode: "EUR", freeTrialDuration: .init(day: 14)),
             .monthly: SubscriptionProductInfo(plan: .monthly, displayPrice: "5,99 €", price: 5.99, currencyCode: "EUR"),
         ]
         #expect(state.renewalTerms == .yearlyTrial("34,99 €"))
 
-        state.productInfos[.yearly] = state.productInfos[.yearly]?.withTrialAvailable(false)
+        state.productInfos[.yearly] = state.productInfos[.yearly]?.withoutFreeTrial()
         #expect(state.renewalTerms == .yearly("34,99 €"))
 
         state.selectedPlan = .monthly
@@ -1621,7 +1621,7 @@ extension PaywallFeatureTests {
         var state = PaywallFeature.State(entryPoint: entryPoint, presentation: .guided)
         state.productInfos = SubscriptionProductInfo.mocksByPlan
         if !trialAvailable {
-            state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
+            state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withoutFreeTrial()
         }
         state.priceLoadState = .loaded
         return state
@@ -1709,7 +1709,7 @@ extension PaywallFeatureTests {
         #expect(state.nextGuidedStep == nil, "the prices are the last page")
 
         state.step = .value
-        state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
+        state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withoutFreeTrial()
         #expect(state.guidedSteps == [.value, .showcase, .plans])
         // A reader already on the reminder when StoreKit says there is no trial left is not
         // stranded there: the page stays in the flow while it is in front.
@@ -1735,7 +1735,7 @@ extension PaywallFeatureTests {
         initial.step = .plans
 
         let recorder = RecordingAnalyticsProvider()
-        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
+        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withoutFreeTrial() }
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
@@ -1764,7 +1764,7 @@ extension PaywallFeatureTests {
     /// the showcase still follows the carousel.
     @Test("a used-up trial reported while the reader is on the carousel leaves them there")
     func usedTrialOnTheCarouselLeavesTheReaderThere() async {
-        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
+        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withoutFreeTrial() }
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)) {
             PaywallFeature()
         } withDependencies: {
@@ -2495,7 +2495,7 @@ extension PaywallFeatureTests {
         #expect(state.trialStartPrice == Decimal.zero.formatted(yearly.priceFormatStyle))
         #expect(state.showcaseOffersTrial == yearly.isTrialAvailable)
 
-        state.productInfos[.yearly] = yearly.withTrialAvailable(false)
+        state.productInfos[.yearly] = yearly.withoutFreeTrial()
         #expect(!state.showcaseOffersTrial)
     }
 
@@ -2754,9 +2754,9 @@ extension PaywallFeatureTests {
         return state
     }
 
-    /// The special offer's three free days, from the suite's fixed moment.
-    private static let threeDayTrial = Entitlement(
-        status: .trialActive(until: fixedNow.addingTimeInterval(3 * 24 * 60 * 60))
+    /// The special offer's 14 free days, from the suite's fixed moment.
+    private static let specialOfferTrial = Entitlement(
+        status: .trialActive(until: fixedNow.addingTimeInterval(14 * 24 * 60 * 60))
     )
 
     /// The repository, three levels above this file, which sits in `Tests/PaywallTests/`.
@@ -3022,7 +3022,7 @@ extension PaywallFeatureTests {
             PaywallFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.subscriptionService = StubSubscriptionService(purchase: .success(Self.threeDayTrial))
+            $0.subscriptionService = StubSubscriptionService(purchase: .success(Self.specialOfferTrial))
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -3033,9 +3033,9 @@ extension PaywallFeatureTests {
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
             $0.isPurchasingSpecialOffer = false
-            $0.entitlement = Self.threeDayTrial
+            $0.entitlement = Self.specialOfferTrial
         }
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.threeDayTrial))
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.specialOfferTrial))
 
         await store.finish()
         #expect(store.state.selectedPlan == .yearly, "the picked card is left as it was")
@@ -3173,7 +3173,7 @@ extension PaywallFeatureTests {
 
         var state = Self.pricedState()
         state.productInfos[.yearlyDiscount] = SubscriptionProductInfo(
-            plan: .yearlyDiscount, displayPrice: "$22.99", price: 22, currencyCode: "USD", isTrialAvailable: true
+            plan: .yearlyDiscount, displayPrice: "$22.99", price: 22, currencyCode: "USD", freeTrialDuration: .init(day: 14)
         )
         state.productInfos[.monthly] = SubscriptionProductInfo(
             plan: .monthly, displayPrice: "$9.99", price: 9, currencyCode: "USD"
@@ -3204,10 +3204,10 @@ extension PaywallFeatureTests {
         let monthly = try #require(SubscriptionProductInfo.mocksByPlan[.monthly])
         #expect(offer.yearlyPrice == "$22.99")
         #expect(offer.monthlyForAYear == (monthly.price * 12).formatted(monthly.priceFormatStyle))
-        #expect(offer.isTrialAvailable)
+        #expect(offer.freeTrialDuration == DateComponents(day: 14))
 
-        state.productInfos[.yearlyDiscount] = discounted.withTrialAvailable(false)
-        #expect(state.specialOffer?.isTrialAvailable == false)
+        state.productInfos[.yearlyDiscount] = discounted.withoutFreeTrial()
+        #expect(state.specialOffer?.freeTrialDuration == nil)
 
         state.productInfos[.monthly] = nil
         #expect(state.specialOffer == nil, "with no monthly price there is nothing to strike through")
@@ -3227,7 +3227,7 @@ extension PaywallFeatureTests {
     @Test("a used-up trial reaches state through the products fetch")
     func usedTrialArrivesThroughProductsFetch() async {
         let recorder = RecordingAnalyticsProvider()
-        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
+        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withoutFreeTrial() }
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
@@ -3559,7 +3559,7 @@ extension PaywallFeatureTests {
         state.productInfos[.yearly] = SubscriptionProductInfo(plan: .yearly, displayPrice: "$44.99", price: Decimal(string: "44.99")!, currencyCode: "USD")
         #expect(!state.isYearlyTrialAvailable)
 
-        state.productInfos[.yearly] = SubscriptionProductInfo(plan: .yearly, displayPrice: "$44.99", price: Decimal(string: "44.99")!, currencyCode: "USD", isTrialAvailable: true)
+        state.productInfos[.yearly] = SubscriptionProductInfo(plan: .yearly, displayPrice: "$44.99", price: Decimal(string: "44.99")!, currencyCode: "USD", freeTrialDuration: .init(day: 14))
         #expect(state.isYearlyTrialAvailable)
     }
 }

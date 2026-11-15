@@ -9,7 +9,7 @@ import SwiftUI
 /// the reader's companion swimming on its screen (`PaywallParkScene`), the headline "Unlock
 /// Pixfin to reach your step goal" and the two plan cards under it, and "Cancel anytime" and the
 /// purchase button on the page's floor, clear of the home indicator, with what the tap costs
-/// under it and Terms, Privacy and Restore under that (`PaywallSmallPrint`). The photograph's
+/// under it and Terms, Privacy, Restore and Redeem under that (`PaywallSmallPrint`). The photograph's
 /// right side carries a walking-motivation caption, and the back arrow in the navigation bar
 /// returns to the page before: the reminder, or the showcase where it is not drawn
 /// (`State.previousGuidedStep`).
@@ -167,7 +167,7 @@ struct PaywallPlansPage: View {
 
     /// "Cancel anytime" and the purchase button, on the page's floor, the button clear of the
     /// home indicator; under it what the tap costs - "14 days free, then $44.99 a year. Cancel
-    /// anytime." - and under that the small print, Terms · Privacy · Restore.
+    /// anytime." - and under that the small print, Terms · Privacy · Restore · Redeem.
     ///
     /// **The terms are where Brainrot has nothing**, and that is the one place this page parts
     /// from it: App Store Guideline 3.1.2 and California's automatic renewal law both want what a
@@ -184,7 +184,7 @@ struct PaywallPlansPage: View {
                 .padding(.top, 10 * pageScale)
 
             PaywallSmallPrint(store: store)
-            .padding(.top, 6 * pageScale)
+                .padding(.top, 6 * pageScale)
         }
         .modifier(PaywallPlansColumn())
         .padding(.bottom, max(Metrics.bottomPadding * pageScale, homeIndicatorOverlap))
@@ -322,7 +322,7 @@ struct PaywallPlansPage: View {
 
     // MARK: The purchase button
 
-    /// **"Start my free trial" while the tap charges nothing today** - the yearly plan with its
+    /// **"Start my free 14-day trial" while the tap charges nothing today** - the yearly plan with its
     /// free trial still to start, the same answer that draws "No payments due now" above it - and
     /// **"Continue"** for any other plan or state, since a trial the tap cannot start must never be
     /// promised. The plan cards say what the tap costs, and Apple's sheet confirms it. The
@@ -344,7 +344,7 @@ struct PaywallPlansPage: View {
             .paywallButtonLabel()
         }
         .buttonStyle(PaywallPrimaryButtonStyle())
-        .disabled(store.isLoading || store.isRestoring)
+        .disabled(!store.canStartStoreKitAction)
         // The creature the button carries, in words, for VoiceOver: the sprite is decorative.
         // Empty, and so silent, when nothing was chosen.
         .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))

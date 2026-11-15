@@ -406,7 +406,7 @@ public final class SubscriptionServiceImpl: SubscriptionService {
                 // from StoreKit rather than parsed back out of `displayPrice`.
                 price: product.price,
                 currencyCode: product.priceFormatStyle.currencyCode,
-                isTrialAvailable: await Self.isTrialAvailable(for: product),
+                freeTrialDuration: await Self.freeTrialDuration(for: product),
                 // StoreKit's own style, so a figure the paywall composes itself
                 // (the yearly row's struck monthly-equivalent) is formatted by the
                 // storefront's locale rather than the device's - same separator,
@@ -558,17 +558,28 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     /// configured with a free-trial introductory offer, and StoreKit says this
     /// Apple ID is still eligible for one. Eligibility is per subscription
     /// group and consumed once, so a lapsed subscriber gets the same product
-    /// back with the same offer attached and `false` here - the case the
+    /// back with the same offer attached and `nil` here - the case the
     /// paywall's copy has to stop promising a trial for. The offer check comes
     /// first because `isEligibleForIntroOffer` answers "could this account take
     /// an intro offer", not "is one configured"; a product with no offer can
     /// still report an eligible account.
-    private static func isTrialAvailable(for product: Product) async -> Bool {
+    private static func freeTrialDuration(for product: Product) async -> DateComponents? {
         guard
             let subscription = product.subscription,
-            subscription.introductoryOffer?.paymentMode == .freeTrial
-        else { return false }
-        return await subscription.isEligibleForIntroOffer
+            let offer = subscription.introductoryOffer,
+            offer.paymentMode == .freeTrial,
+            await subscription.isEligibleForIntroOffer
+        else { return nil }
+
+        // Present two weeks as 14 days. Months and years retain their calendar units.
+        let period = offer.period
+        switch period.unit {
+        case .day: return DateComponents(day: period.value)
+        case .week: return DateComponents(day: period.value * 7)
+        case .month: return DateComponents(month: period.value)
+        case .year: return DateComponents(year: period.value)
+        @unknown default: return nil
+        }
     }
 
     /// Derives the current entitlement and publishes it to the app-wide
@@ -798,10 +809,10 @@ public struct MockSubscriptionServiceFreeTier: SubscriptionService {
     public func restorePurchases() async throws -> Entitlement { published(.notSubscribed) }
 }
 
-/// The special offer's three free days, from now: what a mock hands back for a purchase of
+/// The special offer's free trial, from now: what a mock hands back for a purchase of
 /// the discounted yearly plan.
 private func specialOfferTrial() -> Entitlement {
-    Entitlement(status: .trialActive(until: Date().addingTimeInterval(3 * 24 * 60 * 60)))
+    Entitlement(status: .trialActive(until: Date().addingTimeInterval(14 * 24 * 60 * 60)))
 }
 
 public struct MockSubscriptionServicePaidLifetimeTier: SubscriptionService {
