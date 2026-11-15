@@ -16,9 +16,7 @@ import SwiftUI
 /// **Neutral symbols, never the brands' logos.** The logos are trademarks, and SF Symbols
 /// carries none of them.
 ///
-/// **The four platforms are named verbatim**, the different page's rule for Pixfin's own name:
-/// X, Facebook, Instagram and TikTok are the same words in every language the app speaks, so
-/// there is nothing for a translator to do with them. The other rows are catalog strings,
+/// **TikTok, Instagram and X are named verbatim.** The other rows are catalog strings,
 /// with Google as an example of web search and ChatGPT and Gemini as examples of AI.
 extension OnboardingProfile.Source: OnboardingQuestion {
 
@@ -30,11 +28,10 @@ extension OnboardingProfile.Source: OnboardingQuestion {
         switch self {
         case .appStore:  "magnifyingglass"
         case .webSearch: "globe"
-        case .x:         "at"
-        case .facebook:  "person.3.fill"
-        case .instagram: "camera.fill"
-        case .tiktok:    "music.note"
         case .ai:        "wand.and.sparkles"
+        case .tiktok:    "music.note"
+        case .instagram: "camera.fill"
+        case .x:         "at"
         case .friend:    "person.2.fill"
         case .other:     "ellipsis.circle.fill"
         }
@@ -44,11 +41,10 @@ extension OnboardingProfile.Source: OnboardingQuestion {
         switch self {
         case .appStore:  Text("Onboarding.Source.Option.AppStore", bundle: .module)
         case .webSearch: Text("Onboarding.Source.Option.WebSearch", bundle: .module)
-        case .x:         Text(verbatim: "X")
-        case .facebook:  Text(verbatim: "Facebook")
-        case .instagram: Text(verbatim: "Instagram")
-        case .tiktok:    Text(verbatim: "TikTok")
         case .ai:        Text("Onboarding.Source.Option.AI", bundle: .module)
+        case .tiktok:    Text(verbatim: "TikTok")
+        case .instagram: Text(verbatim: "Instagram")
+        case .x:         Text(verbatim: "X")
         case .friend:    Text("Onboarding.Source.Option.Friend", bundle: .module)
         case .other:     Text("Onboarding.Source.Option.Other", bundle: .module)
         }

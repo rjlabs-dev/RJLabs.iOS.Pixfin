@@ -56,6 +56,15 @@ struct OnboardingProfileTests {
         #expect(named == OnboardingProfile(companionName: "Squirt", activity: .onFeet))
     }
 
+    @Test("a profile with a retired source keeps its other answers")
+    func retiredSourceReadsAsUnanswered() throws {
+        let profile = try JSONDecoder().decode(
+            OnboardingProfile.self,
+            from: Data(#"{"companionName":"Squirt","source":"retired_source"}"#.utf8)
+        )
+        #expect(profile == OnboardingProfile(companionName: "Squirt"))
+    }
+
     /// Whether the reader has tried other apps is stored as the option id the tour reports and
     /// names its row with, `yes` or `no`, as every other answer is - not as a Bool, which would
     /// spell the same answer a second way.
@@ -115,7 +124,7 @@ struct OnboardingProfileTests {
         #expect(OnboardingProfile.OtherAppsReason.allCases.map(\.rawValue)
             == ["streak", "meaning", "forgot", "effort", "boring"])
         #expect(OnboardingProfile.Source.allCases.map(\.rawValue)
-            == ["app_store", "web_search", "x", "facebook", "instagram", "tiktok", "ai", "friend", "other"])
+            == ["app_store", "web_search", "ai", "tiktok", "instagram", "x", "friend", "other"])
         #expect(OnboardingProfile.Placement.allCases.map(\.rawValue)
             == ["home_screen", "lock_screen", "watch", "app_only"])
         #expect(OnboardingProfile.WalkTime.Option.allCases.map(\.rawValue)

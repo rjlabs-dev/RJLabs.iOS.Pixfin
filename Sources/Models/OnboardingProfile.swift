@@ -97,9 +97,8 @@ public struct OnboardingProfile: Codable, Hashable, Sendable {
         case source, placements, walkTime
     }
 
-    /// Written out for the reasons alone, which were one answer before the page took several:
-    /// a saved single reason reads back as a set of it, where the synthesized decoder would
-    /// fail on it and lose the whole profile. Every other field decodes as it always has.
+    /// A saved single reason reads back as a set of one. A retired source reads as unanswered
+    /// so the rest of the profile can still load.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         companionSpeciesID = try container.decodeIfPresent(String.self, forKey: .companionSpeciesID)
@@ -114,7 +113,8 @@ public struct OnboardingProfile: Codable, Hashable, Sendable {
         } else {
             otherAppsReasons = try container.decodeIfPresent(OtherAppsReason.self, forKey: .otherAppsReasons).map { [$0] }
         }
-        source = try container.decodeIfPresent(Source.self, forKey: .source)
+        let sourceID = try container.decodeIfPresent(String.self, forKey: .source)
+        source = sourceID.flatMap(Source.init(rawValue:))
         placements = try container.decodeIfPresent(Set<Placement>.self, forKey: .placements)
         walkTime = try container.decodeIfPresent(WalkTime.self, forKey: .walkTime)
     }
@@ -186,11 +186,10 @@ extension OnboardingProfile {
     public enum Source: String, Codable, CaseIterable, Hashable, Sendable {
         case appStore = "app_store"
         case webSearch = "web_search"
-        case x
-        case facebook
-        case instagram
-        case tiktok
         case ai
+        case tiktok
+        case instagram
+        case x
         case friend
         case other
     }
