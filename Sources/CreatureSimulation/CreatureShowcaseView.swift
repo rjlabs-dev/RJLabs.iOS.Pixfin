@@ -148,7 +148,7 @@ public struct CreatureShowcaseView: View {
     ///     changes. `nil` plays nothing. Ignored on the snapshot path, which draws the
     ///     creatures at rest.
     ///   - emitsPlume: Whether each creature is releasing its continuous plume.
-    ///   - celebratesCompletion: Plays the stage-up halo and the creature's plume once.
+    ///   - celebratesCompletion: Plays the stage-up halo and bubble burst once.
     ///     Reduce Motion shows the halo still.
     ///   - clip: Where the view is cut off (`SceneClip`), in unit coordinates of the
     ///     whole view, insets included. `nil` cuts nothing off. For a clip that moves,
@@ -881,11 +881,7 @@ final class CreatureShowcaseScene: SKScene {
                     swimmer.completionHalo = halo
                 }
             } else if isNewCompletion {
-                swimmer.completionHalo = playStageFlourish(
-                    around: swimmer,
-                    displaySize: swimmer.node.size,
-                    releasesInk: swimmer.plume == .ink
-                )
+                swimmer.completionHalo = playStageFlourish(around: swimmer, displaySize: swimmer.node.size)
             }
             if let halo = swimmer.completionHalo, halo.parent != nil {
                 halo.position = swimmer.node.position
@@ -896,7 +892,6 @@ final class CreatureShowcaseScene: SKScene {
     private func playStageFlourish(
         around swimmer: Swimmer,
         displaySize: CGSize,
-        releasesInk: Bool = false,
         swap: SKAction? = nil
     ) -> SKShapeNode {
         let node = swimmer.node
@@ -914,7 +909,6 @@ final class CreatureShowcaseScene: SKScene {
                 center: node.position,
                 bounds: bounds
             ),
-            releasesInk: releasesInk,
             swap: swap
         ).glow
     }

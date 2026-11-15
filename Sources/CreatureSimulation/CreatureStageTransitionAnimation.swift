@@ -105,7 +105,7 @@ enum CreatureStageTransitionAnimation {
     ///
     /// When supplied, `swap` runs at the trough of the fade so the caller can put in
     /// the next stage's texture and resting size. The pop settles back to scale 1.
-    /// Onboarding's completed hold plays the halo and its adult creature's plume.
+    /// Onboarding's completed hold plays the halo and bubble burst around its adult sprite.
     @discardableResult
     static func play(
         on node: SKSpriteNode,
@@ -114,7 +114,6 @@ enum CreatureStageTransitionAnimation {
         tint: UIColor,
         timeScale: Double = 1,
         ringEndScale: CGFloat = tankRingEndScale,
-        releasesInk: Bool = false,
         swap: SKAction? = nil
     ) -> (glow: SKShapeNode, burst: SKEmitterNode) {
         // Beat 1 - the glowing halo (swells a little and fades) behind the creature.
@@ -132,18 +131,13 @@ enum CreatureStageTransitionAnimation {
             .removeFromParent(),
         ]))
 
-        let burst: SKEmitterNode
-        if releasesInk {
-            burst = CreatureReactionAnimation.releaseBurst(.ink, from: node, in: scene)
-        } else {
-            burst = bubbleBurst(ringRadius: ringRadius)
-            burst.position = node.position
-            burst.zPosition = node.zPosition - 1
-            // Bubbles already released rise in scene space as the emitter follows the creature.
-            burst.targetNode = scene
-            scene.addChild(burst)
-            CreatureReactionAnimation.retireEmitter(burst)
-        }
+        let burst = bubbleBurst(ringRadius: ringRadius)
+        burst.position = node.position
+        burst.zPosition = node.zPosition - 1
+        // Bubbles already released rise in scene space as the emitter follows the creature.
+        burst.targetNode = scene
+        scene.addChild(burst)
+        CreatureReactionAnimation.retireEmitter(burst)
 
         guard let swap else { return (glow, burst) }
 
