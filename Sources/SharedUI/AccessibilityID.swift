@@ -35,8 +35,7 @@ public enum AccessibilityID {
         public static let settings = "tab.settings"
     }
 
-    /// `HealthAccessGuideSheet` - how to turn on Steps for Pixfin in iOS Settings, presented
-    /// by every Open Health prompt: onboarding's, the tank's and the Progress tab's.
+    /// `HealthAccessGuideSheet` explains how to turn on Steps for Pixfin in iOS Settings.
     public enum HealthAccessGuide {
         public static let root = "health-access-guide"
         public static let goToSettings = "health-access-guide.go-to-settings"
@@ -147,13 +146,12 @@ public enum AccessibilityID {
         /// finger. Drawn only with a creature, so not at accessibility text sizes.
         public static let meetGrowthBar = "onboarding.meet.growth-bar"
 
-        /// HealthKit permission screen. `healthKitContinue` is the forward button shown
-        /// instead of Connect when Health access is already granted (a replayed tour);
-        /// `healthKitOpenHealth` replaces Connect when access was already decided and the
-        /// system sheet won't reappear (routes to the Health app).
+        /// HealthKit permission screen. The first Continue presents Apple's permission sheet.
         public static let healthKitConnect = "onboarding.health-kit.connect"
-        public static let healthKitSkip = "onboarding.health-kit.skip"
+        /// Continue advances in Pixfin after Health access has been decided.
         public static let healthKitContinue = "onboarding.health-kit.continue"
+        /// Former Health controls. UI tests use these IDs to check that the buttons are absent.
+        public static let healthKitSkip = "onboarding.health-kit.skip"
         public static let healthKitOpenHealth = "onboarding.health-kit.open-health"
 
         /// The walk-time page's time picker, drawn in the chosen row's caption place once a row

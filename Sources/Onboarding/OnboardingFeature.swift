@@ -209,14 +209,10 @@ public struct OnboardingFeature {
         /// the optional introduction page on this run's path; it never stores walking progress.
         var companionIntroduction: CompanionIntroductionShareData?
         var healthKitConnected: Bool
-        /// True when Health access is already decided but steps still aren't readable (i.e. the
-        /// Connect sheet won't show — denied, or the rare granted-but-no-data case). Drives the
-        /// "Open Health" CTA instead of a Connect button that would silently no-op. Detected on
-        /// the appear/foreground probe (Apple hides read-auth, so it can't be read directly —
-        /// `requestStatusForAuthorization` reports whether the sheet would appear).
+        /// True when steps are unreadable and the Health permission sheet won't appear again.
+        /// The foreground probe uses HealthKit's request status to distinguish this from a
+        /// request that still needs to be made.
         var healthKitAccessBlocked: Bool
-        /// Whether the blocked Health page is showing the guide to enabling Steps in iOS Settings.
-        var showsHealthAccessGuide = false
         var isRequestingPermission: Bool
         /// The reader's last week of walking, once read. `nil` until then, and after a
         /// read with nothing honest to say (see `StepPace`), when the plan page sets the plan
@@ -585,15 +581,14 @@ public struct OnboardingFeature {
         /// blank; on a question page it keeps the answer, refused while there is none - and
         /// on the walk-time page reads whether notifications are allowed first, for the
         /// reminders page after a time, or after "It changes day to day" opens the loader,
-        /// which reads the reader's week itself. On the Health screen, when
-        /// access is already granted, it leads on with no system sheet and without the "skip"
-        /// connotation, or on the returning subscriber's path finishes the tour. On the
-        /// reminders page it presents Apple's notification prompt, or with notifications
+        /// which reads the reader's week itself. On the Health screen, when access has been
+        /// decided, it leads on without another request, or finishes the returning subscriber's
+        /// tour. On the reminders page it presents Apple's notification prompt, or with notifications
         /// already allowed sets the reminder and leads on; on the plan page it moves a new
         /// reader on to the commit page, and completes the Settings replay, whose last page it
         /// is.
         case continueTapped
-        /// "Not now" on the Health, weather, or reminders page after permission has been decided.
+        /// "Not now" on the weather or reminders page after permission has been declined.
         case skipTapped
         case closeTapped
         case connectHealthTapped
@@ -611,13 +606,6 @@ public struct OnboardingFeature {
         /// The building page has held at 100% for `PlanLoader.finishHold`, every row ticked:
         /// the tour moves on to the plan page.
         case planLoaderFinished
-        /// Health access was previously decided, so `requestAuthorization()` can't re-prompt -
-        /// "Open Health" puts up the guide to the switch in iOS Settings (Pixfin's own page there
-        /// carries a Health row). Sent from the blocked Health screen.
-        case openHealthSettingsTapped
-        /// The Health access guide's Go to Settings: takes the guide down and opens Pixfin's page
-        /// in iOS Settings.
-        case healthAccessGuideGoToSettingsTapped
         /// Whether notifications are allowed has been read, on the way to the reminders page
         /// from the walk-time page's Continue. The tour moves when it lands, so the page arrives
         /// offering what it can do.
@@ -1087,9 +1075,8 @@ public struct OnboardingFeature {
                 // Settings replay, the plan page - and a reader taken back in the middle of it
                 // would have the answer land behind them. The view disables the arrow then as well.
                 //
-                // Going back never undoes a system answer. The Health page a reader comes
-                // back to draws what Health said - connected, or the way to the Health app
-                // - rather than asking again.
+                // Going back keeps the previous Health answer, so Continue can advance without
+                // another request.
                 guard OnboardingFlow.showsTopChrome(on: state.step), !state.isBusy else { return .none }
                 // The meet page's companion stops growing when the reader leaves it, by this
                 // arrow as by its Let's go.
@@ -1100,15 +1087,10 @@ public struct OnboardingFeature {
             case .continueTapped:
                 switch state.step {
                 case .healthKit:
-                    // Reached only when access is already granted - a Settings replay, or
-                    // a reinstall that kept its grant - so there is no sheet to show and
-                    // no request to make. Not while a read or the request is already under
-                    // way: either one leads on by itself.
-                    //
-                    // On the returning subscriber's path this finishes the tour. It is
-                    // reached there when the page's steps probe answered after the reader
-                    // had already left page one.
-                    guard !state.isBusy else { return .none }
+                    // The first request has its own action. Once access is decided, use the
+                    // existing answer and wait for any permission work still in progress.
+                    guard state.healthKitConnected || state.healthKitAccessBlocked,
+                          !state.isBusy else { return .none }
                     return leaveHealthKitPage(&state, readable: state.healthKitConnected)
                 case .plan:
                     // On to the commit page for a new reader. In the Settings replay the plan is
@@ -1282,18 +1264,6 @@ public struct OnboardingFeature {
 
             case .skipTapped:
                 switch state.step {
-                case .healthKit:
-                    // Leads on, as every way off the Health page does, rather than finishing
-                    // the tour: turning the Health app down leaves the rest of the tour the
-                    // reader's, and the pages after this one have their own way past. On the
-                    // returning subscriber's path it still finishes, since Health is their
-                    // last page.
-                    //
-                    // Not while the request or the week's read is under way, the rule
-                    // Continue keeps: either one leads on by itself, and a second way off
-                    // would start a second read.
-                    guard !state.isBusy else { return .none }
-                    return leaveHealthKitPage(&state, readable: state.healthKitConnected)
                 case .weather:
                     // Leads on with location off. Only beside Open Settings, drawn once iOS has
                     // declined for the reader, never in front of the system prompt, and not while
@@ -1308,7 +1278,7 @@ public struct OnboardingFeature {
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return .none }
                     return leaveRemindersPage(&state, granted: false)
                 case .concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .plan, .commit:
+                     .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .building, .plan, .commit:
                     return .none
                 }
 
@@ -1432,9 +1402,7 @@ public struct OnboardingFeature {
                 // This does not weaken the review rule the missing skip exists to satisfy.
                 // That rule governs the *pre-request* message - the app must put the user in
                 // front of Apple's own sheet instead of gating access behind its own copy -
-                // and by the time this branch runs the request has already been made. It is
-                // the same post-request reasoning the access-blocked recovery state below
-                // uses to justify its "Not now".
+                // and by the time this branch runs the request has already been made.
                 //
                 // Health stays reachable afterwards: `healthKitConnected` is left false so
                 // the result reports it ungranted, Settings surfaces the Apple Health row,
@@ -1458,23 +1426,6 @@ public struct OnboardingFeature {
                 guard state.advancesAfterErrorAlert else { return .none }
                 state.advancesAfterErrorAlert = false
                 return leaveHealthKitPage(&state, readable: state.healthKitConnected)
-
-            case .openHealthSettingsTapped:
-                guard state.step == .healthKit else { return .none }
-                // Access is already decided, so Health's sheet won't reappear - explain the
-                // switch in iOS Settings before sending the reader there.
-                state.showsHealthAccessGuide = true
-                return .none
-
-            case .healthAccessGuideGoToSettingsTapped:
-                guard state.step == .healthKit else { return .none }
-                // The foreground refresh re-checks readability and clears the blocked state if
-                // they turn Steps on and return.
-                state.showsHealthAccessGuide = false
-                return .run { [openURL] _ in
-                    guard let url = await HealthAccessGuideSheet.settingsURL else { return }
-                    _ = await openURL(url)
-                }
 
             case let .remindersLoaded(authorization, todaySteps):
                 state.isLoadingNotifications = false
@@ -1659,10 +1610,8 @@ public struct OnboardingFeature {
                 ])]
 
             case .continueTapped:
-                // Advancing past a permission screen that was already granted. Mirrors the
-                // skip cases below: with connect and skip, these are every way off a
-                // permission step, and without this one a returning user passes the Health
-                // page leaving no trace.
+                // Continue on the Health page reports an advance with an existing answer.
+                // A first request has its own action and events.
                 //
                 // Continue on the plan page moves a new reader on to the commit page, and reports
                 // that as the pages showing something report theirs: `onboarding_next_tapped {
@@ -1737,7 +1686,9 @@ public struct OnboardingFeature {
                 // arrival is all it reports. Nor does the commit page, whose hold reports itself
                 // and whose Let's go is `nextTapped`.
                 switch state.step {
-                case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
+                case .healthKit:
+                    guard state.healthKitConnected || state.healthKitAccessBlocked else { return [] }
+                    return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .plan:
                     guard OnboardingFlow.page(after: .plan, on: state.path) != nil else { return [] }
                     return [Self.event(.onboardingNextTapped, state: state, [
@@ -1921,19 +1872,7 @@ public struct OnboardingFeature {
                 ])]
 
             case .skipTapped:
-                // On the Health page, guarded like the reducer: a Not now refused while the
-                // request or the week's read is under way moved nobody.
-                //
-                // On the reminders page it has an event of its own, since what is turned down
-                // there is notifications: guarded like the reducer, so only the Not now the page
-                // draws, beside Open Settings, and never while a read is out.
                 switch state.step {
-                case .healthKit where state.isBusy:
-                    return []
-                case .healthKit:
-                    return [Self.event(.onboardingHealthKitSkipped, state: state, [
-                        .step: .string(state.step.analyticsName),
-                    ])]
                 case .weather:
                     guard state.locationAuthorization?.isDeclined == true, !state.isBusy else { return [] }
                     return [Self.event(.onboardingLocationSkipped, state: state)]
@@ -1941,21 +1880,9 @@ public struct OnboardingFeature {
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return [] }
                     return [Self.event(.onboardingRemindersSkipped, state: state)]
                 case .concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .plan, .commit:
+                     .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .building, .plan, .commit:
                     return []
                 }
-
-            case .openHealthSettingsTapped:
-                guard state.step == .healthKit else { return [] }
-                return [Self.event(.onboardingHealthKitSettingsOpened, state: state, [
-                    .step: .string(state.step.analyticsName),
-                ])]
-
-            case .healthAccessGuideGoToSettingsTapped:
-                guard state.step == .healthKit else { return [] }
-                return [Self.event(.onboardingHealthGuideSettingsTapped, state: state, [
-                    .step: .string(state.step.analyticsName),
-                ])]
 
             case let .remindersAuthResponse(.success(granted)):
                 return [Self.event(.onboardingRemindersResolved, state: state, [
@@ -2142,11 +2069,8 @@ public struct OnboardingFeature {
         }
     }
 
-    /// Leaves the Health page forward, which is where every way off it leads: Apple's sheet
-    /// answering either way, Continue on a page already connected, the blocked state's Not
-    /// now, and OK on the alert a failed request raised. The page asks for the one permission
-    /// the plan cannot do without, and whatever Health says, the tour goes on. `readable` is
-    /// what Health has said about steps.
+    /// Leaves the Health page after Apple's sheet answers, Continue with an existing answer,
+    /// or OK on the alert for a failed request. `readable` records whether steps are available.
     ///
     /// **On the returning subscriber's path Health is the last page**, so leaving it finishes
     /// the tour, with whatever Health answered (`healthKitEndsTheTour`).
@@ -2161,8 +2085,7 @@ public struct OnboardingFeature {
     ///
     /// **For a new reader the walk-time page is next**, which needs nothing read, so the tour
     /// moves at once, and what Health said is noted in the same update: this page never swaps
-    /// its buttons in front of the reader before it slides away, and a step back to it finds it
-    /// answered - connected, or the way to the Health app - rather than asking again.
+    /// its buttons in front of the reader before it slides away. A step back preserves the answer.
     private func leaveHealthKitPage(_ state: inout State, readable: Bool) -> Effect<Action> {
         guard !state.healthKitEndsTheTour else {
             state.isRequestingPermission = false
@@ -2783,9 +2706,8 @@ extension OnboardingFeature.State {
     }
 
     /// Notes what Health has said about steps, in the update that moves the tour off the Health
-    /// page or onto the plan page: readable is a connection, and anything else, once Health has
-    /// been asked, is the blocked state - so a return to the Health page offers the Health app
-    /// rather than a request that would come straight back without a sheet.
+    /// page or onto the plan page. Readable steps mark a connection. With no readable steps
+    /// after the request, Continue can advance from Health without requesting access again.
     ///
     /// **A connection is never undone here.** A grant the reader made in this session stays
     /// made, whatever a later answer says.
@@ -3081,10 +3003,8 @@ public struct OnboardingView: View {
 // MARK: - Step subviews
 
 /// The Health page: a glyph, and what the steps are for - "Let Pip see your steps", in the
-/// companion's name. Its controls - the request, or the confirmation, or the way to the
-/// Health app - are in the shell's pinned bar below the page (`OnboardingStepControls`),
-/// where they draw whatever Health has already answered, so a reader who comes back to this
-/// page never meets a second request.
+/// companion's name. Continue is in the pinned bar below the page (`OnboardingStepControls`).
+/// It requests permission the first time and advances directly once Health has answered.
 ///
 /// **The name is the reader's companion's** (`State.readersCompanionName`), and without one
 /// the page says what it said before the tour had a companion to name: "Connect Health", and

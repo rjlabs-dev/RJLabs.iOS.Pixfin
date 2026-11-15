@@ -709,12 +709,11 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilSelected(evening, timeout: 5), "The evening row tapped should be chosen")
         XCTAssertTrue(walkTimePicker.waitForExistence(timeout: 5), "The evening row should draw its picker")
 
-        // Back to Health, which keeps its answer: the unseeded mock has no steps to give, so the
-        // page offers the Health app and Not now, and Not now leads on again.
+        // Back to Health, which keeps its answer. Continue returns to the walk-time page.
         backArrow.tap()
         XCTAssertTrue(healthKitPage.waitForExistence(timeout: 5), "The back arrow should return to the Health page")
         XCTAssertTrue(walkTimePage.waitForNonExistence(timeout: 5), "The walk-time page did not leave")
-        tapButton(AccessibilityID.Onboarding.healthKitSkip)
+        tapButton(AccessibilityID.Onboarding.healthKitContinue)
         XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5), "Health's way on should return to the walk-time page")
         XCTAssertTrue(waitUntilSelected(walkTimeRow(.evening), timeout: 5), "The row chosen should still be chosen")
 
@@ -757,7 +756,7 @@ final class OnboardingUITests: PixfinUITestCase {
     func testWeatherDeclinedOffersSettingsWithAWayPast() {
         launch(onboardingSeen: false, denyPermissions: true)
         walkPitchScreens()
-        tapButton(AccessibilityID.Onboarding.healthKitSkip)
+        tapButton(AccessibilityID.Onboarding.healthKitContinue)
         answerWalkTime(passingWeather: false)
         waitForWeatherPage()
 
@@ -813,11 +812,11 @@ final class OnboardingUITests: PixfinUITestCase {
     /// it, which leads on through the loader - with no reminder row, since none was set - to the
     /// plan page. (Open Settings isn't tapped: it would background the app to Settings.)
     /// `denyPermissions` makes the mocks report notifications declined, and Health too, which the
-    /// Health page's own Not now answers.
+    /// Health page's Continue advances from that state.
     func testRemindersDeclinedOffersSettingsWithAWayPast() {
         launch(onboardingSeen: false, denyPermissions: true)
         walkPitchScreens()
-        tapButton(AccessibilityID.Onboarding.healthKitSkip)
+        tapButton(AccessibilityID.Onboarding.healthKitContinue)
         answerWalkTime()
         waitForRemindersPage()
 
@@ -1106,28 +1105,24 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists)
     }
 
-    /// When Health access was previously denied, the system sheet won't reappear — so the
-    /// HealthKit screen replaces "Connect" with "Open Health" (the Health app is the only place
-    /// to re-enable). `denyPermissions` makes the mock report `.unnecessary` + not-readable.
-    /// (Its guide is `testOpenHealthShowsTheHealthAccessGuide`'s.) The "Not now"
-    /// beside it leads on rather than ending the tour, as every way off the Health page does - to
-    /// the walk-time page, and past it, after "It changes day to day", which sets no reminder,
-    /// through the loader to the plan page. Continue leads to the commit page.
-    func testHealthDeniedShowsOpenHealth() {
+    /// After Health access was denied, Continue advances directly in Pixfin. The mock reports
+    /// that access was already decided and no steps are readable.
+    func testHealthDeniedContinuesInPixfin() {
         launch(onboardingSeen: false, denyPermissions: true)
         walkPitchScreens()
 
-        let openHealth = app.buttons[AccessibilityID.Onboarding.healthKitOpenHealth]
-        XCTAssertTrue(openHealth.waitForExistence(timeout: 5),
-                      "Denied Health should show the 'Open Health' CTA")
-        XCTAssertFalse(healthKitConnect.exists,
-                       "The Connect CTA must not show when access was denied (it would silently no-op)")
+        let healthKitContinue = app.buttons[AccessibilityID.Onboarding.healthKitContinue]
+        XCTAssertTrue(healthKitContinue.waitForExistence(timeout: 5),
+                      "Previously denied Health should offer Continue")
+        XCTAssertFalse(healthKitConnect.exists, "Continue should not request permission again")
+        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.healthKitOpenHealth].exists)
+        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.healthKitSkip].exists)
 
-        tapButton(AccessibilityID.Onboarding.healthKitSkip)
+        healthKitContinue.tap()
         XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5),
-                      "Not now on the Health page should lead on to the walk-time page")
+                      "Continue should lead directly to the walk-time page")
         XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists,
-                      "Not now on the Health page must not end the tour")
+                      "Continue on the Health page should keep first-run onboarding open")
         answerWalkTime(.varies)
         XCTAssertTrue(buildingPage.waitForExistence(timeout: 5),
                       "After \"It changes day to day\" the walk-time page should lead straight on to the loader")
@@ -1142,25 +1137,6 @@ final class OnboardingUITests: PixfinUITestCase {
         assertOnboardingDismissed()
     }
 
-    /// "Open Health" puts up the guide to the switch in iOS Settings, over the page, and its
-    /// close button takes it down onto the same page. (Go to Settings isn't tapped: it would
-    /// background the app to Settings.)
-    func testOpenHealthShowsTheHealthAccessGuide() {
-        launch(onboardingSeen: false, denyPermissions: true)
-        walkPitchScreens()
-
-        tapButton(AccessibilityID.Onboarding.healthKitOpenHealth)
-        let guide = element(AccessibilityID.HealthAccessGuide.root)
-        XCTAssertTrue(guide.waitForExistence(timeout: 5), "Open Health should put up the Health access guide")
-        XCTAssertTrue(app.buttons[AccessibilityID.HealthAccessGuide.goToSettings].exists,
-                      "The guide should offer Go to Settings")
-
-        app.buttons[AccessibilityID.HealthAccessGuide.close].tap()
-        XCTAssertTrue(guide.waitForNonExistence(timeout: 5), "The guide's close button should take it down")
-        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.healthKitOpenHealth].exists,
-                      "Closing the guide should leave the reader on the Health page")
-    }
-
     /// A Health request that **throws** must not strand the user: the tour still moves on.
     ///
     /// This is the regression for the trap App Review found. It belongs at this layer rather
@@ -1171,9 +1147,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// meant tapping Continue forever. A reviewer did exactly that, six times, and never
     /// reached the app.
     ///
-    /// Distinct from `testHealthDeniedShowsOpenHealth`: that covers a decision already made
-    /// (the sheet won't reappear, so the screen offers Open Health + Not now). Here the request
-    /// itself fails, so there is no sheet and no decision - only the forward path matters.
+    /// This covers a failure during the first request. `testHealthDeniedContinuesInPixfin`
+    /// covers access that had already been decided.
     func testHealthRequestFailureDoesNotTrapTheUser() {
         launch(onboardingSeen: false, healthRequestFails: true)
         walkPitchScreens()
@@ -1218,7 +1193,7 @@ final class OnboardingUITests: PixfinUITestCase {
         launch(onboardingSeen: false, seedNearCompleteTank: true)
         walkPitchScreens()
 
-        // HealthKit already connected → Continue, not Connect / Not now. The walk-time page
+        // Continue uses the existing HealthKit connection. The walk-time page
         // follows it, then the reminders page, where the notifications mock reports them already
         // allowed, then the loader and the plan page, and that page's Continue ends the tour.
         let healthKitContinue = app.buttons[AccessibilityID.Onboarding.healthKitContinue]

@@ -20,26 +20,8 @@ public enum AnalyticsEventId: String, Sendable {
     /// swipe could cross a page without a control. The tour moves on controls alone now,
     /// so the property is retired, and rows recorded before then keep it.
     case onboardingStepViewed = "onboarding_step_viewed"
-    /// Advanced past a permission screen that was *already* granted, so no system sheet was
-    /// shown. The third way to leave a permission step, alongside prompted/resolved and
-    /// skipped - without it a returning user passes both screens invisibly.
-    ///
-    /// These fire whenever the launch probe finds the permission already held. That is the
-    /// replayed tour, and it is also any first run whose permission outlived the app's own
-    /// state.
-    ///
-    /// An earlier version of this note claimed the second case could not happen, reasoning
-    /// that a first install is never `granted` because the probe runs before anything has
-    /// been asked for. A device log on 2026-09-05 disproves it: a first run - `is_replay`
-    /// false, no prompt, no resolve - emitted `onboarding_notifications_continued` and
-    /// completed `notifications_granted: true`. iOS keeps notification authorization across a
-    /// delete-and-reinstall inside its grace window, and a restored backup does the same, so
-    /// a returning user arrives with `hasSeenOnboarding` false and the permission in hand.
-    /// Those are exactly the people the old reading would have filed as replays.
-    ///
-    /// A step meaning "left this screen forwards" is still the union of `continued` and
-    /// `resolved`. But do not read `continued` alone as a replay count: `is_replay` is what
-    /// separates the two populations, and it rides on every onboarding event.
+    /// Continue on the Health page when access was already decided. Older versions used
+    /// `onboarding_health_kit_skipped` when access was decided and steps were unreadable.
     case onboardingHealthKitContinued = "onboarding_health_kit_continued"
     /// Forward on a page that shows something rather than asking for an answer, carrying
     /// `step`: Get started on the first page, Let's go on the meet page (which greets the
@@ -120,11 +102,11 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingHealthKitPrompted       = "onboarding_health_kit_prompted"
     case onboardingHealthKitResolved       = "onboarding_health_kit_resolved"
     case onboardingHealthKitFailed         = "onboarding_health_kit_failed"
-    /// "Not now" on the blocked Health page. Historical rows may carry `step: plan` or `pace`.
+    /// Historical "Not now" event. Rows may carry `step: health_kit`, `plan`, or `pace`.
     case onboardingHealthKitSkipped        = "onboarding_health_kit_skipped"
-    /// "Open Health" on the blocked Health page. Historical rows may carry `step: plan` or `pace`.
+    /// Historical "Open Health" event. Rows may carry `step: health_kit`, `plan`, or `pace`.
     case onboardingHealthKitSettingsOpened = "onboarding_health_kit_settings_opened"
-    /// Go to Settings in the Health access guide that "Open Health" puts up, carrying `step`.
+    /// Historical Go to Settings event from the onboarding Health access guide, carrying `step`.
     /// "Open Health" opened the Health app until the guide arrived, so rows of
     /// `onboarding_health_kit_settings_opened` before it are trips to Health, and rows after it
     /// are opens of the guide; this is what counts a trip to Settings.

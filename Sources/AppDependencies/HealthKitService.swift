@@ -156,7 +156,7 @@ public extension HealthKitService {
 
     /// Default for conformances that don't model the request status (most test stubs):
     /// `.shouldRequest`, i.e. the fresh-prompt path. The live impl and the DEBUG mock
-    /// override this; the onboarding "blocked → Open Health" route only triggers on
+    /// override this. Onboarding advances without a prompt for unreadable steps only on
     /// `.unnecessary`, so unaware stubs keep the original request behavior.
     func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus {
         .shouldRequest
@@ -543,8 +543,8 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     }
 
     /// `.unnecessary` when the UI-test `denyPermissions` flag is set — simulates "already
-    /// decided", so onboarding's Connect tap reaches the blocked → Open Health route rather
-    /// than a fresh prompt. `.shouldRequest` otherwise (the normal prompt path). Raw key
+    /// decided", so Continue advances through onboarding without another request.
+    /// `.shouldRequest` otherwise (the normal prompt path). Raw key
     /// mirrors `UITestLaunchArgument.denyPermissions` (this target can't import `SharedUI`).
     public func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus {
         UserDefaults.standard.bool(forKey: "uitest-deny-permissions") ? .unnecessary : .shouldRequest

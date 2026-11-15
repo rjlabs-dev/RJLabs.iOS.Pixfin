@@ -82,11 +82,9 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
-    /// The non-default Health states: already connected (a confirmation + Continue, now
-    /// that the plan page follows), blocked (the "Open Health" route, tinted since the plan
-    /// page arrived), and a request that threw - still on the Health step, with the failure
-    /// alert over it. Inert services keep `.onLoad`'s probe suspended, so the
-    /// seeded `healthKitConnected` / `healthKitAccessBlocked` drive the view. No name is
+    /// The non-default Health states: connected and blocked each show a status and Continue.
+    /// A failed request shows an alert over the Health page. Inert services keep `.onLoad`'s
+    /// probe suspended, so the seeded permission state drives the view. No name is
     /// kept, so the page draws its no-name copy, "Connect Health", over Still Water.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotPermissionStates(language: SnapshotLanguage) {
@@ -715,9 +713,9 @@ struct OnboardingFeatureSnapshotTests {
     }
 
     /// The Health page's other state worth a baseline: a name at the 32-character cap - the
-    /// longest title and line the page can have - under the tallest bar it draws, the blocked
-    /// state's explanation with Open Health and Not now, over the goldfish's Freshwater Drift,
-    /// bright in Light mode. On the smallest phone the page's copy can outgrow the room that
+    /// longest title and line the page can have - with the blocked state's status and Continue,
+    /// over the goldfish's Freshwater Drift, bright in Light mode. On the smallest phone the
+    /// page's copy can outgrow the room that
     /// bar leaves, and then it scrolls. The step-by-step test draws the page as the tour opens
     /// it, under "Pip" in the jellyfish's water, and the permission states its no-name copy.
     @Test(arguments: SnapshotLanguage.allCases)
@@ -1808,7 +1806,7 @@ private enum HealthKitVariant: CaseIterable, Sendable {
     /// the step-by-step test rather than here.
     case opening
     /// A name at the 32-character cap, with Health decided before the tour, so the bar draws the
-    /// blocked state's explanation, Open Health and Not now. Over the goldfish's Freshwater Drift,
+    /// blocked state's status and Continue. Over the goldfish's Freshwater Drift,
     /// bright in Light mode, which no other onboarding baseline draws.
     case longNameBlocked
 

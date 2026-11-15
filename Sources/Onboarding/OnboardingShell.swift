@@ -80,8 +80,7 @@ struct OnboardingScreenContent: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     /// Re-probe permission status when the app returns to the foreground, so a reader who
-    /// allowed access in the Health app (from the blocked Health page, or the plan page)
-    /// sees the page update - on the plan page, into the plan their week sets - and a reader
+    /// allowed access outside Pixfin sees the page update, and a reader
     /// back from the notification settings the reminders page sent them to is led on, as is a
     /// reader back from Settings with location turned on for the weather page.
     @Environment(\.scenePhase) private var scenePhase
@@ -217,12 +216,6 @@ struct OnboardingScreenContent: View {
             if newPhase == .active { store.send(.refreshPermissionStatus) }
         }
         .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
-        // How to turn on Steps in iOS Settings, from "Open Health".
-        .sheet(isPresented: $store.showsHealthAccessGuide) {
-            HealthAccessGuideSheet {
-                store.send(.healthAccessGuideGoToSettingsTapped)
-            }
-        }
         .onHingePostureChange { duoPosture = $0 }
         .onLoad { store.send(.onLoad) }
     }
@@ -921,7 +914,7 @@ extension OnboardingForwardButton where Label == Text {
     }
 }
 
-/// A quiet control in the pinned bar: the way past beside Open Health, and page one's link
+/// A quiet control in the pinned bar: the way past beside Open Settings, and page one's link
 /// for somebody who already pays. Small type, never hidden, and a full-height target despite
 /// it, so it is as easy to hit as to read.
 struct OnboardingQuietButton: View {
@@ -1296,9 +1289,7 @@ struct OnboardingStepControls: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            // Tinted, as the Health page's Open Health is: the forecast cannot reach the reader
-            // without it, and Not now stays beside it, so this is emphasis rather than a lock. A
-            // return with location on leads on by itself.
+            // A return with location on leads on by itself.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Weather.OpenSettings",
                 accessibilityID: AccessibilityID.Onboarding.weatherOpenSettings,
@@ -1350,11 +1341,8 @@ struct OnboardingStepControls: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            // Tinted, as the Health page's Open Health is, and for its reason: the choices are
-            // not equal - the reminder the reader has just set cannot reach them without it - and
-            // Not now stays beside it, so this is emphasis rather than a lock. Both lead on: the
-            // reader's return from Settings moves the tour, with the reminder set if they turned
-            // notifications on.
+            // Returning from Settings advances the tour and sets the reminder if notifications
+            // are now allowed.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Reminders.OpenSettings",
                 accessibilityID: AccessibilityID.Onboarding.remindersOpenSettings,
@@ -1427,8 +1415,6 @@ struct OnboardingStepControls: View {
                 }
             )
         } else if store.healthKitAccessBlocked {
-            // The permission sheet won't reappear. Offer the Health access guide and
-            // refresh the page when the reader returns from Settings.
             Text("Onboarding.HealthKit.Disabled", bundle: .module)
                 .font(.subheadline)
                 .sceneOverlayForegroundStyle(secondary: true)
@@ -1436,19 +1422,14 @@ struct OnboardingStepControls: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             OnboardingForwardButton(
-                titleKey: "Onboarding.HealthKit.OpenHealth",
-                accessibilityID: AccessibilityID.Onboarding.healthKitOpenHealth,
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.healthKitContinue,
                 species: store.forwardButtonCompanion,
-                reduceMotion: reduceMotion
+                reduceMotion: reduceMotion,
+                isBusy: store.isBusy
             ) {
-                store.send(.openHealthSettingsTapped)
-            }
-
-            OnboardingQuietButton(
-                titleKey: "Onboarding.Common.NotNow",
-                accessibilityID: AccessibilityID.Onboarding.healthKitSkip
-            ) {
-                store.send(.skipTapped)
+                forwardTaps += 1
+                store.send(.continueTapped)
             }
         } else {
             // A single neutral "Continue" that ALWAYS leads to Apple's Health permission

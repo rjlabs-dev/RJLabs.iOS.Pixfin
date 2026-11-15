@@ -3462,7 +3462,7 @@
       }
     },
     "Onboarding.Common.NotNow" : {
-      "comment" : "The secondary action on the blocked Health page and on the weather and reminders pages after permission is declined. It moves on without changing the permission. Use Apple's own wording for \"Not Now\" in the language.",
+      "comment" : "The secondary action on the weather and reminders pages after permission is declined. It moves on without changing the permission. Use Apple's own wording for \"Not Now\" in the language.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -10302,181 +10302,91 @@
       }
     },
     "Onboarding.HealthKit.Disabled" : {
-      "comment" : "Explanation shown on the HealthKit screen when access was already decided and the system sheet won't reappear. The Open Health button under it (Onboarding.HealthKit.OpenHealth) puts up a step-by-step guide to the switch in iOS Settings, so this names the button rather than a path",
+      "comment" : "Status above Continue when steps are unreadable and the Health permission sheet will not reappear.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Zugriff auf Apple Health ist deaktiviert. Tippe auf „Health öffnen“, um zu sehen, wie du Schritte für Pixfin aktivierst."
+            "value" : "Der Zugriff auf Apple Health ist deaktiviert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health access is off. Tap Open Health to see how to turn on Steps for Pixfin."
+            "value" : "Apple Health access is off."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health access is off. Tap Open Health to see how to turn on Steps for Pixfin."
+            "value" : "Apple Health access is off."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health access is off. Tap Open Health to see how to turn on Steps for Pixfin."
+            "value" : "Apple Health access is off."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health access is off. Tap Open Health to see how to turn on Steps for Pixfin."
+            "value" : "Apple Health access is off."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health access is off. Tap Open Health to see how to turn on Steps for Pixfin."
+            "value" : "Apple Health access is off."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El acceso a la app Salud está desactivado. Toca «Abrir Salud» para ver cómo activar los pasos para Pixfin."
+            "value" : "El acceso a la app Salud está desactivado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accès à Apple Santé est désactivé. Touchez « Ouvrir Santé » pour voir comment activer les pas pour Pixfin."
+            "value" : "L’accès à Apple Santé est désactivé."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accès à Apple Santé est désactivé. Touchez « Ouvrir Santé » pour voir comment activer les pas pour Pixfin."
+            "value" : "L’accès à Apple Santé est désactivé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accesso a Salute è disattivato. Tocca «Apri Salute» per vedere come attivare i passi per Pixfin."
+            "value" : "L’accesso a Salute è disattivato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ヘルスケアへのアクセスがオフです。「ヘルスケアを開く」をタップすると、Pixfin の歩数をオンにする方法が表示されます。"
+            "value" : "ヘルスケアへのアクセスがオフです。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O acesso ao Apple Saúde está desativado. Toque em Abrir o Saúde para ver como ativar os passos para o Pixfin."
+            "value" : "O acesso ao Apple Saúde está desativado."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 健康的访问权限已关闭。轻点「打开『健康』」，看看如何为 Pixfin 打开步数。"
+            "value" : "Apple 健康的访问权限已关闭。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 健康的存取權限已關閉。點一下下方按鈕，看看如何為 Pixfin 開啟步數。"
-          }
-        }
-      }
-    },
-    "Onboarding.HealthKit.OpenHealth" : {
-      "comment" : "Opens the Health app so the user can turn on Pixfin's access to Steps - on the Health screen when access was already decided, and on the plan page when no steps came back.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Health öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Health"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Health"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Health"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Health"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Health"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir Salud"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir Santé"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir Santé"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri Salute"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ヘルスケアを開く"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir o Saúde"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开「健康」"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打開「健康」"
+            "value" : "Apple 健康的存取權限已關閉。"
           }
         }
       }

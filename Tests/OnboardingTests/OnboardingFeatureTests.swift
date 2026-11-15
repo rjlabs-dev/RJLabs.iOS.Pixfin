@@ -808,8 +808,7 @@ struct OnboardingFeatureTests {
         }
         await store.receive(\.healthAuthResponse.success) {
             $0.isRequestingPermission = false
-            // Decided and not readable: a step back to the Health page finds the Open
-            // Health route rather than a request that would return without a sheet.
+            // Continue can use the existing answer if the reader returns to the Health page.
             $0.healthKitAccessBlocked = true
             $0.step = .walkTime
         }
@@ -1046,16 +1045,10 @@ struct OnboardingFeatureTests {
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.reviewPromptService = UnimplementedReviewPromptService()
-            $0.openURL = OpenURLEffect { _ in
-                Issue.record("The plan page should not open Settings")
-                return false
-            }
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.skipTapped)
-        await store.send(.openHealthSettingsTapped)
-        await store.send(.healthAccessGuideGoToSettingsTapped)
         await store.send(.continueTapped)
         await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
 
@@ -1068,12 +1061,8 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// "Not now" beside Open Health on the Health page, whose access was decided before the
-    /// tour. It used to finish the tour; it leads on now, as every way off the page does, to
-    /// the walk-time page, which needs nothing from Health - and from there to the plan page,
-    /// which reads nothing, since nothing is readable, and asks with a way past of its own.
-    @Test("skipTapped on the blocked Health page leads on to the walk-time page without reading the week; tracks skipped with the page, and nothing completes")
-    func skipOnTheHealthPageLeadsOn() async {
+    @Test("Continue on the blocked Health page opens walk time without another request or opening Settings")
+    func continueOnTheBlockedHealthPageLeadsOn() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(startingOn: .healthKit)
         initial.healthKitAccessBlocked = true
@@ -1082,37 +1071,29 @@ struct OnboardingFeatureTests {
         } withDependencies: {
             // Nothing is readable, so nothing is asked of Health: any call fails the test.
             $0.healthKitService = UnimplementedHealthKitService()
+            $0.openURL = OpenURLEffect { _ in
+                Issue.record("Continue on the Health page should keep Pixfin open")
+                return false
+            }
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.skipTapped) {
+        await store.send(.skipTapped)
+        await store.send(.continueTapped) {
             $0.step = .walkTime
         }
         #expect(store.state.healthKitAccessBlocked)
 
         await store.finish()
         #expect(await recorder.commands == [
-            .track(.init(id: .onboardingHealthKitSkipped, properties: [
-                .step: .string("health_kit"), .isReplay: .bool(false),
-            ])),
+            .track(.init(id: .onboardingHealthKitContinued, properties: [.isReplay: .bool(false)])),
         ])
     }
 
-    /// The Health page's Not now waits out the request and the week's read, the rule its
-    /// Continue keeps: either one leads on by itself, and a second way off would start a second
-    /// read. A refused tap moved nobody, so it is not counted either.
-    @Test("skipTapped on the Health page while the request or the week's read is under way changes nothing and reports nothing",
-          arguments: [false, true])
-    func skipWhileBusyDoesNothing(readingTheWeek: Bool) async {
+    @Test("Only the permission request can advance a Health page with no existing answer")
+    func continueWithNoHealthAnswerDoesNothing() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = OnboardingFeature.State(startingOn: .healthKit)
-        initial.healthKitAccessBlocked = true
-        if readingTheWeek {
-            initial.isLoadingPace = true
-        } else {
-            initial.isRequestingPermission = true
-        }
-        let store = TestStore(initialState: initial) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
@@ -1120,6 +1101,7 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.skipTapped)
+        await store.send(.continueTapped)
 
         await store.finish()
         #expect(await recorder.commands == [])
@@ -1185,11 +1167,9 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// Health is the returning subscriber's last page, so the ways off it that now lead on for
-    /// everyone else - the blocked state's Not now, and OK on a failed request's alert - still
-    /// finish the tour there, as Apple's answer and Continue do.
-    @Test("on the returning subscriber's path, Not now on the blocked Health page still finishes the tour")
-    func skipOnTheReturningPathFinishes() async {
+    /// Health is the returning subscriber's last page.
+    @Test("on the returning subscriber's path, Continue on the blocked Health page finishes the tour")
+    func continueOnTheBlockedReturningPathFinishes() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(startingOn: .healthKit)
         initial.isReturningSubscriber = true
@@ -1202,14 +1182,12 @@ struct OnboardingFeatureTests {
         }
         #expect(store.state.healthKitEndsTheTour)
 
-        await store.send(.skipTapped)
+        await store.send(.continueTapped)
         await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
 
         await store.finish()
         #expect(await recorder.commands == [
-            .track(.init(id: .onboardingHealthKitSkipped, properties: [
-                .step: .string("health_kit"), .isReplay: .bool(false),
-            ])),
+            .track(.init(id: .onboardingHealthKitContinued, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(false), .isReplay: .bool(false),
             ])),
@@ -1769,14 +1747,13 @@ struct OnboardingFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("onLoad with Health decided-but-not-readable seeds healthKitAccessBlocked (drives the Open Health CTA)")
+    @Test("onLoad with Health decided-but-not-readable seeds the blocked state")
     func onLoadSeedsBlockedHealth() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
         } withDependencies: {
-            // Decided (.unnecessary) + no readable steps → the Connect sheet won't show, so the
-            // screen must offer "Open Health" instead of a no-op Connect.
+            // With access decided and no readable steps, Continue can proceed directly.
             $0.healthKitService = StubHealthKitService(result: .success(true), cumulativeStepsValue: 0, requestStatus: .unnecessary)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -1895,59 +1872,6 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         #expect(await recorder.commands == [])
-    }
-
-    @Test("Open Health shows the guide, opens nothing yet, and tracks the event on the Health page")
-    func openHealthSettingsPutsUpTheGuide() async {
-        let recorder = RecordingAnalyticsProvider()
-        let captured = LockIsolated<[URL]>([])
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
-            OnboardingFeature()
-        } withDependencies: {
-            $0.openURL = OpenURLEffect { url in
-                captured.withValue { $0.append(url) }
-                return true
-            }
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.openHealthSettingsTapped) { $0.showsHealthAccessGuide = true }
-
-        await store.finish()
-        #expect(captured.value == [])
-        let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .onboardingHealthKitSettingsOpened, properties: [
-            .step: .string("health_kit"), .isReplay: .bool(false),
-        ]))])
-    }
-
-    @Test("the guide opens Pixfin's page in Settings and tracks the event on the Health page")
-    func healthAccessGuideGoToSettingsOpensSettings() async {
-        let recorder = RecordingAnalyticsProvider()
-        let captured = LockIsolated<[URL]>([])
-        var initial = OnboardingFeature.State(startingOn: .healthKit)
-        initial.showsHealthAccessGuide = true
-        let store = TestStore(initialState: initial) {
-            OnboardingFeature()
-        } withDependencies: {
-            $0.openURL = OpenURLEffect { url in
-                captured.withValue { $0.append(url) }
-                return true
-            }
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.healthAccessGuideGoToSettingsTapped) {
-            $0.showsHealthAccessGuide = false
-        }
-
-        await store.finish()
-        #expect(captured.value == [HealthAccessGuideSheet.settingsURL].compactMap { $0 })
-        #expect(!captured.value.isEmpty)
-        let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .onboardingHealthGuideSettingsTapped, properties: [
-            .step: .string("health_kit"), .isReplay: .bool(false),
-        ]))])
     }
 
     /// The first probe on load is not a recovery, even when it finds steps readable: the
@@ -6063,10 +5987,8 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// Back from the page is the Health page, and it keeps what Health answered: connected, whose
-    /// Continue leads on with no second sheet, or blocked, whose Not now does. Either way the
-    /// reader comes back to the walk-time page with the answer they chose still chosen, at the
-    /// time they set.
+    /// Going back preserves the Health answer. Continue returns to walk time with the previous
+    /// choice and time.
     @Test("back from the walk-time page is the Health page, still answered, and its way on returns to the page with the answer still chosen",
           arguments: [true, false])
     func walkTimeBackToHealthAndOnAgain(connected: Bool) async {
@@ -6086,21 +6008,16 @@ struct OnboardingFeatureTests {
         }
         #expect(store.state.healthKitConnected == connected)
         #expect(store.state.healthKitAccessBlocked == !connected)
-        let wayOn: OnboardingFeature.Action = connected ? .continueTapped : .skipTapped
-        await store.send(wayOn) {
+        await store.send(.continueTapped) {
             $0.step = .walkTime
             $0.moveDirection = .forward
         }
         #expect(store.state.walkTime == chosen)
 
         await store.finish()
-        // Health's own way on reports itself, as it does on the way forward the first time.
-        let reported: AnalyticsCommand = connected
-            ? .track(.init(id: .onboardingHealthKitContinued, properties: [.isReplay: .bool(false)]))
-            : .track(.init(id: .onboardingHealthKitSkipped, properties: [
-                .step: .string("health_kit"), .isReplay: .bool(false),
-            ]))
-        #expect(await recorder.commands == [reported])
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingHealthKitContinued, properties: [.isReplay: .bool(false)])),
+        ])
     }
 
     /// Only the walk-time page draws its rows and its picker, so a tap or a time arriving anywhere
@@ -8282,7 +8199,7 @@ private struct StubHealthKitService: HealthKitService {
     /// makes `healthKitConnected` true.
     var cumulativeStepsValue: Int = 0
     /// Drives `requestStatusForAuthorization()` — `.unnecessary` (with no readable steps)
-    /// is what trips the onboarding "blocked → Open Health" path. Defaults `.shouldRequest`
+    /// is what lets onboarding continue without another request. Defaults `.shouldRequest`
     /// so existing call sites keep the fresh-prompt behavior.
     var requestStatus: HealthAuthorizationRequestStatus = .shouldRequest
     /// Takes precedence over `result` when set, so a test can throw an error of
