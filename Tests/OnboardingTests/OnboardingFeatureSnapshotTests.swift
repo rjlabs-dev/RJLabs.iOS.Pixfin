@@ -184,7 +184,7 @@ struct OnboardingFeatureSnapshotTests {
     /// the Continue button, which is enabled now, and the creature's own water behind the page,
     /// which follows the tap. The step-by-step test above draws the page as it opens, with
     /// nothing chosen, Continue dimmed and Still Water behind it. The row is at rest under the
-    /// suite's Reduce Motion, so the jellyfish's tank - the loop's first - is the one in view.
+    /// suite's Reduce Motion, so the giant squid's tank opens the loop in view.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotCompanionStates(language: SnapshotLanguage) {
         for theme in language.themes {
@@ -2239,7 +2239,7 @@ private enum CompanionVariant: CaseIterable, Sendable {
 
     func apply(to state: inout OnboardingFeature.State) {
         switch self {
-        case .chosen: state.companion = CreatureCarouselRoster.species(id: "jellyfish")
+        case .chosen: state.companion = CreatureCarouselRoster.species(id: "giant-squid")
         }
     }
 

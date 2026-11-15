@@ -2510,7 +2510,7 @@ struct OnboardingFeatureTests {
                 .step: .string("concept"), .slidesSeen: .int(1), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingCompanionChosen, properties: [
-                .chosenSpeciesId: .string("jellyfish"), .position: .int(1), .isReplay: .bool(false),
+                .chosenSpeciesId: .string("jellyfish"), .position: .int(17), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingCompanionNamed, properties: [.usedSuggestion: .bool(false), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("meet"), .isReplay: .bool(false)])),
@@ -2625,7 +2625,7 @@ struct OnboardingFeatureTests {
         #expect(store.state.profile.companionSpeciesID == nil)
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingCompanionChosen, properties: [
-                .chosenSpeciesId: .string("jellyfish"), .position: .int(1), .isReplay: .bool(false),
+                .chosenSpeciesId: .string("jellyfish"), .position: .int(17), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingCompanionChosen, properties: [
                 .chosenSpeciesId: .string("betta"), .position: .int(2), .isReplay: .bool(false),

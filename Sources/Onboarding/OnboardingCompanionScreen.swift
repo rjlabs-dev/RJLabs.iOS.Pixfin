@@ -107,6 +107,7 @@ struct OnboardingCompanionScreen: View {
                         isActive: isActive,
                         waitsToDrift: !wordsTyped,
                         chosenSpeciesID: chosenSpeciesID,
+                        order: .onboarding,
                         accessibilityID: AccessibilityID.Onboarding.companionCarousel,
                         onChoose: onChoose
                     )

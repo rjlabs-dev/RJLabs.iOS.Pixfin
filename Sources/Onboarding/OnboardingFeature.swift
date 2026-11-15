@@ -1844,7 +1844,7 @@ public struct OnboardingFeature {
             case let .companionChosen(species):
                 guard state.step == .companion, state.companion?.id != species.id else { return [] }
                 var properties: [AnalyticsParameterId: AnalyticsValue] = [.chosenSpeciesId: .string(species.id)]
-                if let position = CreatureCarouselRoster.position(of: species.id) {
+                if let position = CreatureCarouselRoster.position(of: species.id, order: .onboarding) {
                     properties[.position] = .int(position)
                 }
                 return [Self.event(.onboardingCompanionChosen, state: state, properties)]

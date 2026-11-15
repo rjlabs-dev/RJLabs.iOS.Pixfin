@@ -461,9 +461,13 @@ struct CreatureCarouselTests {
     @Test("a creature's place in the loop is 1-based, and a creature it does not carry has none")
     func positionInTheLoop() {
         #expect(CreatureCarouselRoster.position(of: "jellyfish") == 1)
+        #expect(CreatureCarouselRoster.position(of: "giant-squid") == 17)
         #expect(CreatureCarouselRoster.position(of: "betta") == 2)
         #expect(CreatureCarouselRoster.position(of: "angelfish") == CreatureCarouselRoster.roster.count)
         #expect(CreatureCarouselRoster.position(of: "not-a-creature") == nil)
+        #expect(CreatureCarouselRoster.position(of: "giant-squid", order: .onboarding) == 1)
+        #expect(CreatureCarouselRoster.position(of: "jellyfish", order: .onboarding) == 17)
+        #expect(CreatureCarouselRoster.position(of: "betta", order: .onboarding) == 2)
     }
 
     /// Handed back with a choice so the tank a purchase starts is the tank the reader tapped,

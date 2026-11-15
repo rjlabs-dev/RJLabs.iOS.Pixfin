@@ -77,6 +77,18 @@ struct CreatureCarouselEntry: Identifiable, Sendable {
 /// it without linking the paywall.
 public enum CreatureCarouselRoster {
 
+    public enum Order {
+        case standard
+        case onboarding
+
+        fileprivate var entryIndices: [Int] {
+            switch self {
+            case .standard: CreatureCarouselRoster.standardEntryIndices
+            case .onboarding: CreatureCarouselRoster.onboardingEntryIndices
+            }
+        }
+    }
+
     /// The loop, in order, each creature paired with the journey it swims in.
     ///
     /// **The first nineteen are a product call.** The rest interleave the biomes so
@@ -226,8 +238,8 @@ public enum CreatureCarouselRoster {
     /// Reported beside a choice, so which creatures get picked can be read against
     /// how soon each drifts past: the first few are on screen before anyone
     /// touches the row, and a pick there says less than one scrolled to.
-    public static func position(of speciesID: Species.ID) -> Int? {
-        entries.firstIndex { $0.species.id == speciesID }.map { $0 + 1 }
+    public static func position(of speciesID: Species.ID, order: Order = .standard) -> Int? {
+        order.entryIndices.firstIndex { entries[$0].species.id == speciesID }.map { $0 + 1 }
     }
 
     /// The journey a creature's tank swims in on the loop, or `nil` for one it
@@ -295,6 +307,17 @@ public enum CreatureCarouselRoster {
                 morphLead: lead
             )
         }
+    }()
+
+    private static let standardEntryIndices = Array(entries.indices)
+
+    private static let onboardingEntryIndices: [Int] = {
+        var indices = standardEntryIndices
+        if let jellyfish = entries.firstIndex(where: { $0.species.id == "jellyfish" }),
+           let squid = entries.firstIndex(where: { $0.species.id == "giant-squid" }) {
+            indices.swapAt(jellyfish, squid)
+        }
+        return indices
     }()
 
     /// `value` modulo `count`, always in `0..<count` - `%` keeps the sign of a
@@ -726,6 +749,7 @@ public struct CreatureCarouselView: View {
     let accessibilityID: String
     /// A tank was tapped, or activated under VoiceOver, choosing its creature.
     let onChoose: @MainActor (Species) -> Void
+    private let entryIndices: [Int]
 
     @Environment(\.scenePhase) private var scenePhase
     /// What a cell's side is rounded to - see `CreatureCarouselGeometry.side`.
@@ -753,6 +777,7 @@ public struct CreatureCarouselView: View {
         isActive: Bool,
         waitsToDrift: Bool = false,
         chosenSpeciesID: Species.ID? = nil,
+        order: CreatureCarouselRoster.Order = .standard,
         accessibilityID: String,
         onChoose: @escaping @MainActor (Species) -> Void = { _ in }
     ) {
@@ -763,7 +788,8 @@ public struct CreatureCarouselView: View {
         self.chosenSpeciesID = chosenSpeciesID
         self.accessibilityID = accessibilityID
         self.onChoose = onChoose
-        let chosenPosition = chosenSpeciesID.flatMap { CreatureCarouselRoster.position(of: $0) }
+        entryIndices = order.entryIndices
+        let chosenPosition = chosenSpeciesID.flatMap { CreatureCarouselRoster.position(of: $0, order: order) }
         _accessibilityIndex = State(initialValue: chosenPosition.map { $0 - 1 } ?? 0)
     }
 
@@ -781,9 +807,9 @@ public struct CreatureCarouselView: View {
     /// The creature VoiceOver is on, or `nil` for an empty loop, which the
     /// catalog tests fail on first.
     private var accessibilityEntry: CreatureCarouselEntry? {
-        let entries = CreatureCarouselRoster.entries
-        guard !entries.isEmpty else { return nil }
-        return entries[CreatureCarouselRoster.wrap(accessibilityIndex, entries.count)]
+        guard !entryIndices.isEmpty else { return nil }
+        let position = CreatureCarouselRoster.wrap(accessibilityIndex, entryIndices.count)
+        return CreatureCarouselRoster.entries[entryIndices[position]]
     }
 
     /// Whether the creature VoiceOver is on is the one chosen, so it reads as
@@ -818,7 +844,7 @@ public struct CreatureCarouselView: View {
         .accessibilityHint(Text("CreatureCarousel.Accessibility.Hint", bundle: .module))
         .accessibilityAddTraits(accessibilityEntryIsChosen ? .isSelected : [])
         .accessibilityAdjustableAction { direction in
-            let count = CreatureCarouselRoster.entries.count
+            let count = entryIndices.count
             switch direction {
             case .increment: accessibilityIndex = CreatureCarouselRoster.wrap(accessibilityIndex + 1, count)
             case .decrement: accessibilityIndex = CreatureCarouselRoster.wrap(accessibilityIndex - 1, count)
@@ -836,21 +862,20 @@ public struct CreatureCarouselView: View {
     }
 
     private func strip(_ geometry: CreatureCarouselGeometry, position: Double) -> some View {
-        let entries = CreatureCarouselRoster.entries
-        return ZStack(alignment: .topLeading) {
-            if !entries.isEmpty {
+        ZStack(alignment: .topLeading) {
+            if !entryIndices.isEmpty {
                 // Identified by slot, not by creature: see `poolSize`. A slot's
                 // cell keeps its particle scene and is handed a new creature and
                 // new water when its old one leaves the row.
                 ForEach(0..<geometry.poolSize, id: \.self) { slot in
                     let index = geometry.index(slot: slot, position: position)
-                    let entryIndex = CreatureCarouselRoster.wrap(index, entries.count)
+                    let entryIndex = entryIndices[CreatureCarouselRoster.wrap(index, entryIndices.count)]
                     CreatureCarouselCell(
                         entryIndex: entryIndex,
                         side: geometry.side,
                         reduceMotion: reduceMotion,
                         morphEpoch: morphEpoch,
-                        isChosen: entries[entryIndex].species.id == chosenSpeciesID
+                        isChosen: CreatureCarouselRoster.entries[entryIndex].species.id == chosenSpeciesID
                     )
                     .offset(x: geometry.x(of: index, position: position))
                 }
@@ -869,15 +894,14 @@ public struct CreatureCarouselView: View {
     /// the one the finger landed on rather than one that drifted there a frame
     /// later. A tap in the gap between two tanks chooses nothing.
     private func chooseTank(atX x: CGFloat, geometry: CreatureCarouselGeometry) {
-        let entries = CreatureCarouselRoster.entries
-        guard !entries.isEmpty,
+        guard !entryIndices.isEmpty,
               let index = geometry.index(atX: x, position: motion.position(at: .now, pitch: geometry.pitch))
         else { return }
-        let entryIndex = CreatureCarouselRoster.wrap(index, entries.count)
+        let position = CreatureCarouselRoster.wrap(index, entryIndices.count)
         // VoiceOver, if it is turned on later, picks up at the creature last
         // chosen rather than back at the start of the loop.
-        accessibilityIndex = entryIndex
-        onChoose(entries[entryIndex].species)
+        accessibilityIndex = position
+        onChoose(CreatureCarouselRoster.entries[entryIndices[position]].species)
     }
 
     private func scrollEngine(_ geometry: CreatureCarouselGeometry) -> some View {
