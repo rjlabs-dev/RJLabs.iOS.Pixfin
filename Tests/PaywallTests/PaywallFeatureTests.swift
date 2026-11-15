@@ -2474,11 +2474,12 @@ extension PaywallFeatureTests {
         await store.send(.showcaseSoundCued(.reaction(.fart)))
         await store.send(.showcaseSoundCued(.reaction(.flip)))
         await store.send(.showcaseSoundCued(.notification))
+        await store.send(.showcaseSoundCued(.bubbleCurtain))
 
         await store.finish()
         #expect(await sounds.calls == [
             .play(name: "stage-up"), .play(name: "reaction-fart"), .play(name: "reaction-flip"),
-            .play(name: "notification-alert"),
+            .play(name: "notification-alert"), .play(name: "bubble-curtain"),
         ])
         #expect(await recorder.commands == [])
     }

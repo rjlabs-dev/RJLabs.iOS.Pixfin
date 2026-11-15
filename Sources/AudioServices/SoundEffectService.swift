@@ -41,6 +41,9 @@ public enum SoundEffectID {
     /// bundled file, played as an alert so the system adds the vibration a real notification
     /// would - on silent the buzz alone. For the paywall showcase's walk reminder landing.
     public static let notificationAlert = "notification-alert"
+    /// A rush of bubbles swelling to the middle and clearing, timed to the paywall showcase's
+    /// cut: loudest as the curtain covers the stage, gone as it clears over the top.
+    public static let bubbleCurtain = "bubble-curtain"
 }
 
 /// Follows a view interaction while keeping audio setup and playback off the main thread.

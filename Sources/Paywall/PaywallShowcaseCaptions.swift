@@ -186,6 +186,9 @@ public enum PaywallShowcaseSound: Hashable, Sendable {
     case reaction(Reaction)
     /// The walk reminder landing on the phone, as a notification arrives.
     case notification
+    /// The cut between scenes: the curtain of bubbles rising through the stage. None under
+    /// Reduce Motion, where the cut is a cross-fade with no bubbles to hear.
+    case bubbleCurtain
 
     /// The reaction sound the showcase plays as it goes from `old` to `new`, or `nil`: a
     /// reaction's as its reaction starts. The stage-up's is not here: the scene player sends it

@@ -535,7 +535,10 @@ struct PaywallShowcasePage: View {
         guard let first = scene.beats.first else { return }
 
         // The cut: the bubbles rise and the scene before fades under them.
-        if !reduceMotion { wipes += 1 }
+        if !reduceMotion {
+            wipes += 1
+            store.send(.showcaseSoundCued(.bubbleCurtain))
+        }
         withAnimation(.easeIn(duration: PaywallShowcaseScene.cut * 0.8)) { stageVisible = false }
         guard await pause(PaywallShowcaseScene.cut) else { return }
 
