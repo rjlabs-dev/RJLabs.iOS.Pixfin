@@ -401,7 +401,7 @@ struct OnboardingCreatureCanvas: View {
     let creatures: [CreatureShowcaseView.Creature]
     var room: EdgeInsets = OnboardingPitchArt.Metrics.motionRoom
     let reduceMotion: Bool
-    var emitsBubbles = false
+    var emitsPlume = false
     var celebratesCompletion = false
     let onGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
 
@@ -412,7 +412,7 @@ struct OnboardingCreatureCanvas: View {
                     creatures: creatures,
                     contentInsets: room,
                     reduceMotion: reduceMotion,
-                    emitsBubbles: emitsBubbles,
+                    emitsPlume: emitsPlume,
                     celebratesCompletion: celebratesCompletion,
                     onGesture: onGesture
                 )

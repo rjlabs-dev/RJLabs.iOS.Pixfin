@@ -53,7 +53,7 @@ struct OnboardingScreenContent: View {
     let forcedPlanScrollAnchor: UnitPoint?
 
     /// The commit page's hold: how far the ring round its button has filled, and which way it is
-    /// going. The button moves it, and the companion's bubbles follow the hold.
+    /// going. The button moves it, and the companion's plume follows the hold.
     ///
     /// Opened still at `forcedFillFraction` in snapshots, as the plan page pins its day, and
     /// not begun otherwise.
@@ -523,12 +523,12 @@ struct OnboardingScreenContent: View {
         case .commit:
             // The companion and its name as the tour kept them, grown up in the tank the
             // paywall's free trial opens on, at that page's size: a third of the whole screen at
-            // most, as the carousel's tanks are. The bubbles follow the hold button, and the
+            // most, as the carousel's tanks are. The plume follows the hold button, and the
             // reducer says when the hold is complete.
             OnboardingCommitScreen(
                 companion: store.keptCompanion,
                 name: store.keptCompanionName,
-                emitsBubbles: isCommitHolding,
+                emitsPlume: isCommitHolding,
                 isFull: store.commitHold.isFull,
                 reduceMotion: reduceMotion,
                 screenHeight: fullScreenHeight,

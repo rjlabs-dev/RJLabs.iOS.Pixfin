@@ -446,14 +446,14 @@ final class TankScene: SKScene {
             reduceMotion: state.reduceMotion
         )
         let vent = currentFartVent(state)
-        applyReaction(state.activeReaction, vent: vent)
+        applyReaction(state.activeReaction, vent: vent, speciesID: state.currentTank?.companionSpecies.id)
         updateBubbleStream(isHolding: state.isHoldingForBubbles && !state.reduceMotion, vent: vent)
         lastTransformOwner = owner
 
         // The gradient backdrop and the journey's ambient particle field are
         // rendered by `TankBackgroundView`, composited behind this creature scene
         // by the Tank feature. This scene renders only the far-plane depth layer,
-        // the central creature, its bubble effects, and its electric aura.
+        // the central creature and its effects.
     }
 
     // MARK: - Apply helpers
@@ -1197,9 +1197,8 @@ final class TankScene: SKScene {
     /// `state.activeReaction`. Keyed so the action doesn't restart per
     /// frame; cleared once the reducer dispatches `.reactionFinished`.
     ///
-    /// `vent` is read only by the `.fart` case — where the plume leaves the
-    /// creature, and therefore which way it recoils.
-    private func applyReaction(_ reaction: Reaction?, vent: FartVent) {
+    /// The double-tap reaction uses `vent` for recoil and `speciesID` for plume selection.
+    private func applyReaction(_ reaction: Reaction?, vent: FartVent, speciesID: String?) {
         guard let reaction else {
             // Reducer cleared the flag — drop the run key so the next tap
             // can schedule a fresh action, and remove any leftover keyed
@@ -1221,9 +1220,9 @@ final class TankScene: SKScene {
         // The plume is a scene child released before the recoil starts, so it
         // stays where it left the creature. The animations themselves live in
         // `CreatureReactionAnimation`, shared with `CreatureShowcaseScene`.
-        if reaction == .fart {
-            CreatureReactionAnimation.releaseFartBurst(from: creatureNode, vent: vent, in: self)
-        }
+        CreatureReactionAnimation.releasePlume(
+            for: reaction, from: creatureNode, vent: vent, speciesID: speciesID, in: self
+        )
         creatureNode.run(
             CreatureReactionAnimation.action(for: reaction, vent: vent),
             withKey: CreatureReactionAnimation.actionKey
@@ -1273,13 +1272,13 @@ final class TankScene: SKScene {
     private func updateBubbleStream(isHolding: Bool, vent: FartVent) {
         if let stream = bubbleStream, !isHolding || stream.vent != vent {
             stream.emitter.particleBirthRate = 0
-            CreatureReactionAnimation.retireBubbleEmitter(stream.emitter)
+            CreatureReactionAnimation.retireEmitter(stream.emitter)
             bubbleStream = nil
         }
         guard isHolding else { return }
 
         if bubbleStream == nil {
-            let emitter = CreatureReactionAnimation.makeBubbleStream(vent: vent)
+            let emitter = CreatureReactionAnimation.makePlumeStream(for: .bubbles(vent))
             emitter.targetNode = self
             addChild(emitter)
             bubbleStream = (vent, emitter)

@@ -306,9 +306,8 @@ public struct CreatureSimulationFeature {
         /// (the same pool for every creature) and runs the duration timer.
         case creatureTapped
 
-        /// Dispatched by the SKScene's double-tap recognizer. Sets
-        /// `activeReaction = .fart` (species-agnostic) and runs the duration
-        /// timer — the creature farts a bubble burst.
+        /// Dispatched by the SKScene's double-tap recognizer. Starts the timed
+        /// `.fart` reaction, whose plume is chosen by the renderer.
         case creatureDoubleTapped
 
         /// The scene recognized a long press on the creature. Start the bubble hold.
@@ -478,9 +477,6 @@ public struct CreatureSimulationFeature {
             case .creatureDoubleTapped:
                 // Same drop-while-busy rule as `.creatureTapped`: don't
                 // interrupt an in-flight reaction or a stage transition.
-                // The fart is species-agnostic (not the archetype pick),
-                // and reuses the reaction lifecycle so the scene gets it
-                // through the same `activeReaction` channel.
                 guard state.activeReaction == nil,
                       state.activeStageTransition == nil
                 else { return .none }

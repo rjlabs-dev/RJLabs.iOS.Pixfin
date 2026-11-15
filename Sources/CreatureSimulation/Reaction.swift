@@ -3,10 +3,8 @@ import Foundation
 /// A short visual flourish the creature plays in response to a touch.
 ///
 /// **Single tap** picks one of `tapReactions` at random — the same pool
-/// for every creature, no per-species mapping. **Double tap** is always
-/// `fart`
-/// (a bubble burst from the rear); `fart` is the *only* reaction that
-/// emits bubbles and is never in the tap pool. The reaction lifecycle is
+/// for every creature. **Double tap** plays `fart`, which releases a plume
+/// of bubbles or, for the giant squid, ink. The reaction lifecycle is
 /// reducer-canonical — the reducer sets `state.activeReaction` on the
 /// gesture, runs an effect that sleeps for `duration`, then dispatches
 /// `.reactionFinished` to clear the flag. The SKScene observes the flag
@@ -16,11 +14,10 @@ import Foundation
 ///
 /// All single-tap reactions are pure node transforms (move / rotate /
 /// scale / path) so they work with the single static per-stage sprite —
-/// no frame or skeletal animation, no particles (bubbles belong to
-/// `fart`).
+/// no frame or skeletal animation. The plume belongs to `fart`.
 ///
 /// Showcases and decorative button creatures play these same reactions without a reducer,
-/// holding each one for `duration` themselves. Buttons scale the travel and bubble plume
+/// holding each one for `duration` themselves. Buttons scale the travel and plume
 /// to their small space and play a shuffled deck automatically, without touch handling.
 public enum Reaction: String, Hashable, Sendable, CaseIterable {
 
@@ -56,20 +53,12 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     /// A small circular loop-the-loop returning to the start position.
     case loop
 
-    /// Double-tap easter egg — the creature "farts" a bubble burst from
-    /// its rear with a small recoil nudge. Chosen species-agnostically (every
-    /// creature farts) and **never in the tap pool** — it is the only
-    /// bubble-emitting reaction. Which *way* the plume leaves is not
-    /// species-agnostic: the rear is wherever the sprite happens to have drawn
-    /// it, so the scene resolves a direction per species and growth stage (see
-    /// `TankScene.fartVent(species:stage:)`). Plays the `reaction-fart` cue like
-    /// every other case (see `soundEffectName`).
+    /// Double-tap plume with a small recoil. The renderer chooses the plume
+    /// and where it leaves the sprite. Plays the `reaction-fart` cue.
     case fart
 
-    /// The single-tap random pool — every reaction except `fart` (which
-    /// is double-tap-only and the sole bubble effect). The same pool for
-    /// every creature; the reducer picks from it with an injected RNG so
-    /// tests stay deterministic.
+    /// The single-tap random pool includes every reaction except `fart`.
+    /// The reducer picks from the same pool for every creature using an injected RNG.
     public static var tapReactions: [Reaction] {
         allCases.filter { $0 != .fart }
     }

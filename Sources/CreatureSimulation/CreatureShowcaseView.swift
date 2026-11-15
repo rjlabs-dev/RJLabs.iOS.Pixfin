@@ -12,11 +12,10 @@ import UIKit
 /// **The motion and the reactions are the tank's, not a copy of them.** Each creature
 /// idles on `TankScene.swimPose` with its species' `SwimParams`; a tap plays a random
 /// `Reaction.tapReactions` entry through the same `CreatureReactionAnimation` the tank
-/// runs; a double tap plays the tank's fart, vented the way `TankScene.fartVent` says
-/// that sprite is drawn. A reaction freezes that creature's swim for
-/// `reaction.duration` and hands control back through `TankScene.decayed`, as the tank
-/// does, so it resumes from the pose it paused in. A tap on a creature that is already
-/// reacting is dropped, which is the tank reducer's rule too.
+/// runs. A double tap releases the tank's species-specific plume. A reaction freezes
+/// that creature's swim for `reaction.duration` and hands control back through
+/// `TankScene.decayed`, so it resumes from the pose it paused in. A tap on a creature
+/// that is already reacting is dropped, which is the tank reducer's rule too.
 ///
 /// **The eel carries its crackle.** A species the tank wraps in an electric aura is
 /// wrapped here in the same one, mounted and sized by the tank's own
@@ -44,7 +43,7 @@ import UIKit
 /// `CreatureReactionAnimation` a tap runs, and reports no gesture: nobody touched it. It
 /// waits for creatures laid out to play on, so a cue handed in before the scene's first
 /// frame plays on it, and one arriving while a creature reacts or grows is dropped for that
-/// creature, as a tap would be. The commit page uses a continuous bubble emitter for its hold.
+/// creature, as a tap would be. The commit page uses a continuous plume for its hold.
 ///
 /// **What the tank has that this does not.** No reducer: the reaction lifecycle is
 /// scene-local, because nothing here is state anything else reads - the stage it is
@@ -122,7 +121,7 @@ public struct CreatureShowcaseView: View {
     private let stageTransitionTimeScale: Double
     private let growsInPlace: Bool
     private let cue: Cue?
-    private let emitsBubbles: Bool
+    private let emitsPlume: Bool
     private let celebratesCompletion: Bool
     private let clip: SceneClip?
     private let onReady: @MainActor () -> Void
@@ -148,8 +147,8 @@ public struct CreatureShowcaseView: View {
     ///   - cue: A reaction to play once on every creature, again whenever its id
     ///     changes. `nil` plays nothing. Ignored on the snapshot path, which draws the
     ///     creatures at rest.
-    ///   - emitsBubbles: Whether every creature is releasing a continuous stream of bubbles.
-    ///   - celebratesCompletion: Plays the stage-up halo and bubbles once around each creature.
+    ///   - emitsPlume: Whether each creature is releasing its continuous plume.
+    ///   - celebratesCompletion: Plays the stage-up halo and the creature's plume once.
     ///     Reduce Motion shows the halo still.
     ///   - clip: Where the view is cut off (`SceneClip`), in unit coordinates of the
     ///     whole view, insets included. `nil` cuts nothing off. For a clip that moves,
@@ -169,7 +168,7 @@ public struct CreatureShowcaseView: View {
         stageTransitionTimeScale: Double = 1,
         growsInPlace: Bool = true,
         cue: Cue? = nil,
-        emitsBubbles: Bool = false,
+        emitsPlume: Bool = false,
         celebratesCompletion: Bool = false,
         clip: SceneClip? = nil,
         onReady: @escaping @MainActor () -> Void = {},
@@ -181,7 +180,7 @@ public struct CreatureShowcaseView: View {
         self.stageTransitionTimeScale = stageTransitionTimeScale
         self.growsInPlace = growsInPlace
         self.cue = cue
-        self.emitsBubbles = emitsBubbles
+        self.emitsPlume = emitsPlume
         self.celebratesCompletion = celebratesCompletion
         self.clip = clip
         self.onReady = onReady
@@ -200,7 +199,7 @@ public struct CreatureShowcaseView: View {
             .onAppear {
                 configureScene()
                 scene.clip = clip
-                scene.emitsBubbles = emitsBubbles
+                scene.emitsPlume = emitsPlume
                 scene.celebratesCompletion = celebratesCompletion
             }
             .onChange(of: creatures) { configureScene() }
@@ -209,7 +208,7 @@ public struct CreatureShowcaseView: View {
             .onChange(of: contentInsets) { configureScene() }
             .onChange(of: reduceMotion) { configureScene() }
             .onChange(of: cue) { configureScene() }
-            .onChange(of: emitsBubbles) { scene.emitsBubbles = emitsBubbles }
+            .onChange(of: emitsPlume) { scene.emitsPlume = emitsPlume }
             .onChange(of: celebratesCompletion) { scene.celebratesCompletion = celebratesCompletion }
             // Straight onto the scene's view, in the pass that moved it, so the creature
             // is cut off where the SwiftUI drawing beside it is on the same frame.
@@ -391,7 +390,7 @@ final class CreatureShowcaseScene: SKScene {
 
     private var swimmers: [Swimmer] = []
     private var needsRebuild = false
-    var emitsBubbles = false
+    var emitsPlume = false
     var celebratesCompletion = false
     private var didCelebrateCompletion = false
 
@@ -411,18 +410,20 @@ final class CreatureShowcaseScene: SKScene {
     private final class Swimmer {
         /// Position in `creatures`, which is how a gesture is reported back.
         let index: Int
+        let speciesID: String
         let node: SKSpriteNode
         /// The creature's electric crackle, for the one species that carries one.
         /// A scene child rather than the node's, as in the tank, so it never takes on
         /// the swim's rotation or its scale pulse.
         let aura: SKEmitterNode?
-        var bubbleStream: SKEmitterNode?
+        var plumeStream: SKEmitterNode?
         /// The current stage's sprite size, and where that sprite vents its plume.
         /// Both change when the creature grows.
         var imageSize: CGSize
         let frame: CGRect
         let swim: SwimParams
         var vent: TankScene.FartVent
+        var plume: CreatureReactionAnimation.Plume { .init(speciesID: speciesID, vent: vent) }
         /// An offset into the swim cycle, so neighbours do not bob in lockstep.
         let phase: TimeInterval
 
@@ -442,6 +443,7 @@ final class CreatureShowcaseScene: SKScene {
 
         init(
             index: Int,
+            speciesID: String,
             node: SKSpriteNode,
             aura: SKEmitterNode?,
             imageSize: CGSize,
@@ -451,6 +453,7 @@ final class CreatureShowcaseScene: SKScene {
             phase: TimeInterval
         ) {
             self.index = index
+            self.speciesID = speciesID
             self.node = node
             self.aura = aura
             self.imageSize = imageSize
@@ -622,7 +625,7 @@ final class CreatureShowcaseScene: SKScene {
             // frame's position, and keeps tracking through a reaction, while an
             // `SKAction` moves the creature and the swim math is frozen.
             pinElectricAura(of: swimmer)
-            updateBubbleStream(for: swimmer)
+            updatePlumeStream(for: swimmer)
         }
         updateCompletionFlourish()
         // After the layout and the swim, so a cue plays from where each creature is this frame:
@@ -658,7 +661,7 @@ final class CreatureShowcaseScene: SKScene {
             // Sparks already shed live in the scene rather than on the emitter, so
             // they finish their short lives instead of vanishing mid-arc.
             swimmer.aura?.removeFromParent()
-            stopBubbleStream(for: swimmer)
+            stopPlumeStream(for: swimmer)
         }
         swimmers = creatures.enumerated().compactMap { index, creature in
             guard let sprite = CreatureSpriteAtlas.spriteImage(for: creature.species, stage: creature.stage) else {
@@ -674,6 +677,7 @@ final class CreatureShowcaseScene: SKScene {
                 : nil
             return Swimmer(
                 index: index,
+                speciesID: creature.species.id,
                 node: node,
                 aura: aura,
                 imageSize: sprite.size,
@@ -686,28 +690,29 @@ final class CreatureShowcaseScene: SKScene {
         laidOutSize = .zero
     }
 
-    private func updateBubbleStream(for swimmer: Swimmer) {
-        guard emitsBubbles, !reduceMotion else {
-            stopBubbleStream(for: swimmer)
+    private func updatePlumeStream(for swimmer: Swimmer) {
+        guard emitsPlume, !reduceMotion else {
+            stopPlumeStream(for: swimmer)
             return
         }
+        let plume = swimmer.plume
         let stream: SKEmitterNode
-        if let existingStream = swimmer.bubbleStream {
+        if let existingStream = swimmer.plumeStream {
             stream = existingStream
         } else {
-            stream = CreatureReactionAnimation.makeBubbleStream(vent: swimmer.vent)
-            swimmer.bubbleStream = stream
+            stream = CreatureReactionAnimation.makePlumeStream(for: plume)
+            swimmer.plumeStream = stream
             stream.targetNode = self
             addChild(stream)
         }
-        CreatureReactionAnimation.positionBubbleEmitter(stream, beside: swimmer.node, vent: swimmer.vent)
+        CreatureReactionAnimation.positionEmitter(stream, beside: swimmer.node, in: self, plume: plume)
     }
 
-    private func stopBubbleStream(for swimmer: Swimmer) {
-        guard let stream = swimmer.bubbleStream else { return }
+    private func stopPlumeStream(for swimmer: Swimmer) {
+        guard let stream = swimmer.plumeStream else { return }
         stream.particleBirthRate = 0
-        CreatureReactionAnimation.retireBubbleEmitter(stream)
-        swimmer.bubbleStream = nil
+        CreatureReactionAnimation.retireEmitter(stream)
+        swimmer.plumeStream = nil
     }
 
     /// A creature's swim: the tank's idle for its species. `CreatureShowcaseView.floatReach`
@@ -811,9 +816,9 @@ final class CreatureShowcaseScene: SKScene {
         swimmer.reaction = reaction
         swimmer.reactionEndsAt = sceneClock + reaction.duration.timeInterval
         swimmer.node.removeAction(forKey: CreatureReactionAnimation.actionKey)
-        if reaction == .fart {
-            CreatureReactionAnimation.releaseFartBurst(from: swimmer.node, vent: swimmer.vent, in: self)
-        }
+        CreatureReactionAnimation.releasePlume(
+            for: reaction, from: swimmer.node, vent: swimmer.vent, speciesID: swimmer.speciesID, in: self
+        )
         swimmer.node.run(
             CreatureReactionAnimation.action(for: reaction, vent: swimmer.vent),
             withKey: CreatureReactionAnimation.actionKey
@@ -876,7 +881,11 @@ final class CreatureShowcaseScene: SKScene {
                     swimmer.completionHalo = halo
                 }
             } else if isNewCompletion {
-                swimmer.completionHalo = playStageFlourish(around: swimmer, displaySize: swimmer.node.size)
+                swimmer.completionHalo = playStageFlourish(
+                    around: swimmer,
+                    displaySize: swimmer.node.size,
+                    releasesInk: swimmer.plume == .ink
+                )
             }
             if let halo = swimmer.completionHalo, halo.parent != nil {
                 halo.position = swimmer.node.position
@@ -884,7 +893,12 @@ final class CreatureShowcaseScene: SKScene {
         }
     }
 
-    private func playStageFlourish(around swimmer: Swimmer, displaySize: CGSize, swap: SKAction? = nil) -> SKShapeNode {
+    private func playStageFlourish(
+        around swimmer: Swimmer,
+        displaySize: CGSize,
+        releasesInk: Bool = false,
+        swap: SKAction? = nil
+    ) -> SKShapeNode {
         let node = swimmer.node
         let radius = CreatureStageTransitionAnimation.ringRadius(for: displaySize)
         // The scene is centre-anchored.
@@ -900,6 +914,7 @@ final class CreatureShowcaseScene: SKScene {
                 center: node.position,
                 bounds: bounds
             ),
+            releasesInk: releasesInk,
             swap: swap
         ).glow
     }
@@ -943,7 +958,7 @@ final class CreatureShowcaseScene: SKScene {
     // MARK: Touch
 
     /// The tank's two tap gestures, wired the tank's way: a double tap suppresses the
-    /// single tap, so a double tap only farts.
+    /// single tap, so a double tap plays only the plume reaction.
     private func installRecognizers(on view: SKView) {
         for recognizer in recognizers {
             recognizer.view?.removeGestureRecognizer(recognizer)

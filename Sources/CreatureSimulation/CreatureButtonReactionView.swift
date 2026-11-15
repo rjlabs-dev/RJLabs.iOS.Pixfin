@@ -9,7 +9,7 @@ import UIKit
 /// between each. There is no idle swim and no gesture recognizer: the surrounding button
 /// owns every tap. Reduce Motion, disabled controls and an inactive scene hold the creature at
 /// rest in the same scene; snapshots draw the resting sprite as an image.
-/// Its render surface extends beyond the creature's layout slot so bubbles can fade naturally.
+/// Its render surface extends beyond the creature's layout slot so the plume can fade naturally.
 public struct CreatureButtonReactionView: View {
 
     let species: Species
@@ -52,7 +52,8 @@ public struct CreatureButtonReactionView: View {
                         .onAppear {
                             scene.configure(
                                 image: image,
-                                vent: TankScene.fartVent(species: species, stage: stage),
+                                species: species,
+                                stage: stage,
                                 contentInset: inset
                             )
                             scene.isAnimating = shouldAnimate
@@ -60,14 +61,16 @@ public struct CreatureButtonReactionView: View {
                         .onChange(of: species) { _, _ in
                             scene.configure(
                                 image: image,
-                                vent: TankScene.fartVent(species: species, stage: stage),
+                                species: species,
+                                stage: stage,
                                 contentInset: inset
                             )
                         }
                         .onChange(of: inset) { _, newInset in
                             scene.configure(
                                 image: image,
-                                vent: TankScene.fartVent(species: species, stage: stage),
+                                species: species,
+                                stage: stage,
                                 contentInset: newInset
                             )
                         }
@@ -101,7 +104,7 @@ public struct CreatureButtonReactionView: View {
 
 private enum CreatureButtonReactionLayout {
 
-    /// Leave enough transparent drawing space for the scaled bubble plume to fade out
+    /// Leave enough transparent drawing space for the scaled plume to fade out
     /// naturally, including species whose bubbles vent above or below their sprite.
     static func drawingInset(for slot: CGSize) -> CGFloat {
         max(0, min(slot.width, slot.height)) * 1.2
@@ -126,12 +129,13 @@ private enum CreatureButtonReactionLayout {
 }
 
 /// A small transparent scene with one creature and no touch handling, water or idle motion.
-/// The actions and the bubble plume come from the tank's shared animation definitions.
+/// The actions and the plume come from the tank's shared animation definitions.
 private final class CreatureButtonReactionScene: SKScene {
 
     private let creature = SKSpriteNode()
     private let effects = SKNode()
     private var imageSize: CGSize = .zero
+    private var speciesID: String?
     private var vent: TankScene.FartVent = .rear
     private var contentInset: CGFloat = 0
     private var laidOutSize: CGSize = .zero
@@ -153,10 +157,11 @@ private final class CreatureButtonReactionScene: SKScene {
         }
     }
 
-    func configure(image: UIImage, vent: TankScene.FartVent, contentInset: CGFloat) {
+    func configure(image: UIImage, species: Species, stage: GrowthStage, contentInset: CGFloat) {
         stop()
         imageSize = image.size
-        self.vent = vent
+        speciesID = species.id
+        vent = TankScene.fartVent(species: species, stage: stage)
         self.contentInset = contentInset
         let texture = SKTexture(image: image)
         texture.filteringMode = .linear
@@ -234,7 +239,7 @@ private final class CreatureButtonReactionScene: SKScene {
 
     private func playNextReaction() {
         // Shuffle a complete deck, so all nine single-tap reactions and the double-tap
-        // bubbles appear over time. Avoid repeating a reaction across deck boundaries.
+        // plume appear over time. Avoid repeating a reaction across deck boundaries.
         if reactions.isEmpty {
             reactions = Reaction.allCases.shuffled()
             if reactions.last == lastReaction, reactions.count > 1 {
@@ -244,14 +249,9 @@ private final class CreatureButtonReactionScene: SKScene {
         guard let reaction = reactions.popLast() else { return }
         lastReaction = reaction
         let side = min(contentSize.width, contentSize.height)
-        if reaction == .fart {
-            CreatureReactionAnimation.releaseFartBurst(
-                from: creature,
-                vent: vent,
-                in: effects,
-                scale: side / 250
-            )
-        }
+        CreatureReactionAnimation.releasePlume(
+            for: reaction, from: creature, vent: vent, speciesID: speciesID, in: effects, scale: side / 250
+        )
         creature.run(
             // An 80 pt tank dart becomes 3.2 pt inside a 50 pt button slot.
             CreatureReactionAnimation.action(for: reaction, vent: vent, movementScale: side / 1_250),

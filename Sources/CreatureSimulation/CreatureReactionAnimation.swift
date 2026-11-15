@@ -1,9 +1,10 @@
 #if canImport(SpriteKit)
 import SharedUI
 import SpriteKit
+import UIKit
 
 /// The SpriteKit side of a `Reaction`: the action a creature node runs for it, and the
-/// bubble plume the double-tap `fart` releases.
+/// plume the double-tap reaction releases.
 ///
 /// Lifted out of `TankScene` so the tank, showcases and button creatures play the same
 /// animations from one definition. A creature that reacted one way in the tank and
@@ -16,6 +17,15 @@ import SpriteKit
 /// `CreatureReactionAnimationTests` holds the margin.
 @MainActor
 enum CreatureReactionAnimation {
+
+    enum Plume: Equatable {
+        case bubbles(TankScene.FartVent)
+        case ink
+
+        init(speciesID: String?, vent: TankScene.FartVent) {
+            self = speciesID == "giant-squid" ? .ink : .bubbles(vent)
+        }
+    }
 
     /// The key a reaction's action runs under on the creature node, so a new reaction
     /// or an elapsed one can remove it by name.
@@ -123,9 +133,7 @@ enum CreatureReactionAnimation {
                 duration: 0.6
             )
         case .fart:
-            // The recoil is position-only (like leap/dart) so it composes with
-            // the per-frame swim reassignment the same proven way. The plume
-            // itself is not a creature action - see `releaseFartBurst`.
+            // The position-only recoil composes with the per-frame swim reassignment.
             let recoil = fartRecoil(vent: vent)
             return .sequence([
                 .moveBy(x: recoil.dx * movementScale, y: recoil.dy * movementScale, duration: 0.10),
@@ -134,38 +142,65 @@ enum CreatureReactionAnimation {
         }
     }
 
-    /// Releases the double-tap plume beside `creature`, as a child of `parent`, and
-    /// schedules its removal once its last bubble has faded.
-    ///
-    /// A one-shot bubble puff from the creature's rear, added imperatively as a scene
-    /// child (like the stage-transition burst - not a creature action), so it stays
-    /// where it was released while the creature recoils away from it. Callers release
-    /// it exactly once per double tap.
-    ///
-    /// Origin is pushed just past the sprite's edge on whichever side the rear is (see
-    /// `FartVent`) so the puff clears the body and reads as a distinct trail rather
-    /// than bubbles rising through the artwork.
-    ///
-    /// No SFX here: the tank plays the fart cue from its reducer's
-    /// `simulation.activeReaction` onChange hook via SoundEffectService, keeping the
-    /// scene free of audio / AppDependencies.
-    static func releaseFartBurst(
+    /// Releases the double-tap plume into `parent` so it stays in the water as the
+    /// creature recoils. The giant squid vents ink from under its mantle.
+    static func releasePlume(
+        for reaction: Reaction,
         from creature: SKSpriteNode,
         vent: TankScene.FartVent,
+        speciesID: String?,
         in parent: SKNode,
         scale: CGFloat = 1
     ) {
-        let burst = makeFartBurst(vent: vent, scale: scale)
-        positionBubbleEmitter(burst, beside: creature, vent: vent)
-        parent.addChild(burst)
-        retireBubbleEmitter(burst)
+        guard reaction == .fart else { return }
+        releaseBurst(Plume(speciesID: speciesID, vent: vent), from: creature, in: parent, scale: scale)
     }
 
-    static func makeBubbleStream(vent: TankScene.FartVent) -> SKEmitterNode {
-        let stream = makeFartBurst(vent: vent, scale: 1)
-        stream.numParticlesToEmit = 0
-        stream.particleBirthRate = 20
-        return stream
+    @discardableResult
+    static func releaseBurst(
+        _ plume: Plume,
+        from creature: SKSpriteNode,
+        in parent: SKNode,
+        scale: CGFloat = 1
+    ) -> SKEmitterNode {
+        let burst = switch plume {
+        case .ink: makeInkBurst()
+        case .bubbles(let vent): makeFartBurst(vent: vent)
+        }
+        positionEmitter(burst, beside: creature, in: parent, plume: plume)
+        scalePlume(burst, by: scale)
+        parent.addChild(burst)
+        retireEmitter(burst)
+        return burst
+    }
+
+    static func makePlumeStream(for plume: Plume) -> SKEmitterNode {
+        switch plume {
+        case .ink:
+            return makeInkStream()
+        case .bubbles(let vent):
+            let stream = makeFartBurst(vent: vent)
+            stream.numParticlesToEmit = 0
+            stream.particleBirthRate = 20
+            return stream
+        }
+    }
+
+    static func positionEmitter(
+        _ emitter: SKEmitterNode,
+        beside creature: SKSpriteNode,
+        in parent: SKNode,
+        plume: Plume
+    ) {
+        switch plume {
+        case .ink:
+            let siphon = CGPoint(x: creature.size.width * 0.05, y: creature.size.height * 0.03)
+            emitter.position = creature.convert(siphon, to: parent)
+            emitter.emissionAngle = .pi * 1.18 + creature.zRotation
+            emitter.zPosition = creature.zPosition - 1
+        case .bubbles(let vent):
+            positionBubbleEmitter(emitter, beside: creature, vent: vent)
+        }
     }
 
     static func positionBubbleEmitter(_ emitter: SKEmitterNode, beside creature: SKSpriteNode, vent: TankScene.FartVent) {
@@ -186,8 +221,8 @@ enum CreatureReactionAnimation {
         emitter.zPosition = creature.zPosition - 1
     }
 
-    /// Lets the bubbles already in the water finish drifting before removing the emitter.
-    static func retireBubbleEmitter(_ emitter: SKEmitterNode) {
+    /// Lets the particles in the water finish drifting before removing the emitter.
+    static func retireEmitter(_ emitter: SKEmitterNode) {
         let life = Double(emitter.particleLifetime + emitter.particleLifetimeRange) + 0.3
         emitter.run(.sequence([.wait(forDuration: life), .removeFromParent()]))
     }
@@ -210,7 +245,7 @@ enum CreatureReactionAnimation {
     /// comedic variety. The 16 particles release over ~0.5s from a wide spawn
     /// box (not an instantaneous pop) and fan out as they travel, so the plume
     /// disperses instead of clumping into one blob.
-    private static func makeFartBurst(vent: TankScene.FartVent, scale: CGFloat) -> SKEmitterNode {
+    private static func makeFartBurst(vent: TankScene.FartVent) -> SKEmitterNode {
         let e = ParticleEmitterFactory.make(kind: .bubbles)
         // Wide spawn box + low birth rate so the 16 particles emit over
         // ~0.5s and scatter along the rise rather than overlapping into a
@@ -248,19 +283,82 @@ enum CreatureReactionAnimation {
             // over the 4s lifetime - so the puff still plainly goes down.
             e.emissionAngle = -.pi / 2
         }
-        // Scale the plume's space for compact surfaces, preserving its timing and direction.
-        e.particlePositionRange = CGVector(
-            dx: e.particlePositionRange.dx * scale,
-            dy: e.particlePositionRange.dy * scale
-        )
-        e.particleScale *= scale
-        e.particleScaleRange *= scale
-        e.particleScaleSpeed *= scale
-        e.particleSpeed *= scale
-        e.particleSpeedRange *= scale
-        e.xAcceleration *= scale
-        e.yAcceleration *= scale
         return e
+    }
+
+    private static func makeInkBurst() -> SKEmitterNode {
+        let burst = makeInkStream()
+        // Pack the denser cloud into the original 0.24-second release.
+        burst.numParticlesToEmit = 48
+        burst.particleBirthRate = 200
+        return burst
+    }
+
+    private static func makeInkStream() -> SKEmitterNode {
+        let stream = SKEmitterNode()
+        stream.particleTexture = inkTexture
+        stream.particleColorBlendFactor = 0
+        stream.particleBlendMode = .alpha
+        stream.numParticlesToEmit = 0
+        stream.particleBirthRate = 58
+        stream.particleLifetime = 1.6
+        stream.particleLifetimeRange = 0.5
+        stream.particlePositionRange = CGVector(dx: 6, dy: 6)
+        // Triple the travel speed and its range to lengthen the cloud within the same fade.
+        stream.particleSpeed = 135
+        stream.particleSpeedRange = 126
+        stream.emissionAngleRange = .pi / 3
+        stream.particleRotationRange = 2 * .pi
+        stream.particleScale = 0.48
+        stream.particleScaleRange = 0.25
+        stream.particleScaleSpeed = 0.56
+        stream.particleAlphaSequence = SKKeyframeSequence(
+            keyframeValues: [0.75, 0.9, 0.48, 0.0],
+            times: [0, 0.12, 0.55, 1]
+        )
+        return stream
+    }
+
+    /// Soft, off-centre pigment lets the expanding particles overlap into one cloud.
+    private static let inkTexture: SKTexture = {
+        let size = CGSize(width: 56, height: 56)
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            let colors = [
+                UIColor(red: 0.06, green: 0.025, blue: 0.10, alpha: 1).cgColor,
+                UIColor(red: 0.13, green: 0.07, blue: 0.20, alpha: 0.82).cgColor,
+                UIColor(red: 0.13, green: 0.07, blue: 0.20, alpha: 0).cgColor,
+            ] as CFArray
+            guard let gradient = CGGradient(
+                colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                colors: colors,
+                locations: [0, 0.48, 1]
+            ) else { return }
+            context.cgContext.drawRadialGradient(
+                gradient,
+                startCenter: CGPoint(x: center.x - 5, y: center.y + 3), startRadius: 0,
+                endCenter: center, endRadius: size.width / 2,
+                options: []
+            )
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// Fits the plume to compact surfaces while preserving its timing and direction.
+    private static func scalePlume(_ emitter: SKEmitterNode, by scale: CGFloat) {
+        emitter.particlePositionRange = CGVector(
+            dx: emitter.particlePositionRange.dx * scale,
+            dy: emitter.particlePositionRange.dy * scale
+        )
+        emitter.particleScale *= scale
+        emitter.particleScaleRange *= scale
+        emitter.particleScaleSpeed *= scale
+        emitter.particleSpeed *= scale
+        emitter.particleSpeedRange *= scale
+        emitter.xAcceleration *= scale
+        emitter.yAcceleration *= scale
     }
 }
 #endif

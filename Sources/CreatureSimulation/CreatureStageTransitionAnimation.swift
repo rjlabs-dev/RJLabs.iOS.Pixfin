@@ -105,7 +105,7 @@ enum CreatureStageTransitionAnimation {
     ///
     /// When supplied, `swap` runs at the trough of the fade so the caller can put in
     /// the next stage's texture and resting size. The pop settles back to scale 1.
-    /// Onboarding's completed hold plays the halo and bubbles around its adult sprite.
+    /// Onboarding's completed hold plays the halo and its adult creature's plume.
     @discardableResult
     static func play(
         on node: SKSpriteNode,
@@ -114,6 +114,7 @@ enum CreatureStageTransitionAnimation {
         tint: UIColor,
         timeScale: Double = 1,
         ringEndScale: CGFloat = tankRingEndScale,
+        releasesInk: Bool = false,
         swap: SKAction? = nil
     ) -> (glow: SKShapeNode, burst: SKEmitterNode) {
         // Beat 1 - the glowing halo (swells a little and fades) behind the creature.
@@ -131,19 +132,18 @@ enum CreatureStageTransitionAnimation {
             .removeFromParent(),
         ]))
 
-        // Beat 1 (cont.) - one-shot bubble burst rising past the creature. The
-        // bubbles rise at their own pace whatever the time scale: they are water, not
-        // part of the beat.
-        let burst = bubbleBurst(ringRadius: ringRadius)
-        burst.position = node.position
-        burst.zPosition = node.zPosition - 1
-        // Each bubble is handed to scene space as it is born, so the ones already
-        // released keep rising through the water instead of being dragged along as
-        // the emitter follows the creature.
-        burst.targetNode = scene
-        scene.addChild(burst)
-        let burstLife = Double(burst.particleLifetime + burst.particleLifetimeRange) + 0.3
-        burst.run(.sequence([.wait(forDuration: burstLife), .removeFromParent()]))
+        let burst: SKEmitterNode
+        if releasesInk {
+            burst = CreatureReactionAnimation.releaseBurst(.ink, from: node, in: scene)
+        } else {
+            burst = bubbleBurst(ringRadius: ringRadius)
+            burst.position = node.position
+            burst.zPosition = node.zPosition - 1
+            // Bubbles already released rise in scene space as the emitter follows the creature.
+            burst.targetNode = scene
+            scene.addChild(burst)
+            CreatureReactionAnimation.retireEmitter(burst)
+        }
 
         guard let swap else { return (glow, burst) }
 

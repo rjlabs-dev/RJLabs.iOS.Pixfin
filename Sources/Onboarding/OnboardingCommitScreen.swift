@@ -8,7 +8,7 @@ import SwiftUI
 
 /// How far the commit page's hold has got, and which way it is going: 0 a hold not begun, 1 a
 /// hold complete. Named for the water the page's tank used to fill with; the page draws no tank
-/// now, and the hold fills only the ring around its button while the companion releases bubbles.
+/// now, and the hold fills only the ring around its button while the companion releases its plume.
 ///
 /// **A line through time rather than an animation.** It keeps the level it had when it last
 /// changed course, the moment it did, and how it is moving since. The ring reads its current
@@ -127,8 +127,8 @@ extension OnboardingCommitWater {
 // MARK: - The page
 
 /// The tour's last page for a new reader: "Ready to walk with Pip?" under the companion grown up,
-/// floating in the page's water, with a round button the reader holds down to release a stream
-/// of bubbles. Held to the end, the phone plays the tank's completion
+/// floating in the page's water, with a round button the reader holds down to release the
+/// companion's plume. Held to the end, the phone plays the tank's completion
 /// haptic, the page says "Pip loves walking with you", and a second later Apple's own rating
 /// dialog is asked for. Let's go then takes the button's place and finishes the tour - into the
 /// paywall, whose walk page carries the companion in its tank on its card.
@@ -140,7 +140,7 @@ extension OnboardingCommitWater {
 ///
 /// **No tank around it.** The companion floats in the page's water, which is the water of its
 /// carousel tank, in the square the carousel's tank would take (`CreatureCarouselTankLayout`),
-/// resting in the middle of it (`creatureFrame`), and its bubbles spill past the square by the room
+/// resting in the middle of it (`creatureFrame`), and its plume spills past the square by the room
 /// they need (`OnboardingMeetLayout.motionRoom`), as the meet page's do. The page drew the carousel's tank
 /// round it at first, which boxed the companion in and cut its leaps and flips off at the glass.
 /// The companion is grown up because the meet page has already shown it growing.
@@ -159,8 +159,8 @@ struct OnboardingCommitScreen: View {
     let companion: Species?
     /// The name the tour kept, or `nil` for the page's no-name copy.
     let name: String?
-    /// Whether the companion is releasing bubbles during the hold.
-    let emitsBubbles: Bool
+    /// Whether the companion is releasing its plume during the hold.
+    let emitsPlume: Bool
     /// Whether the hold is complete, the reducer's word: the page says "Pip loves walking with
     /// you".
     let isFull: Bool
@@ -180,7 +180,7 @@ struct OnboardingCommitScreen: View {
         GeometryReader { viewport in
             // A scroll view for the largest text sizes, where the copy alone outgrows the page,
             // and everywhere else a layout that reports exactly the page's height, so nothing
-            // scrolls. The companion's bubbles can drift past its square.
+            // scrolls. The companion's plume can drift past its square.
             ScrollView {
                 CreatureCarouselTankLayout(
                     pageHeight: viewport.size.height,
@@ -206,10 +206,10 @@ struct OnboardingCommitScreen: View {
 
     // MARK: The picture
 
-    /// The middle seven tenths of the square, leaving room for the bubbles to drift.
+    /// The middle seven tenths of the square, leaving room for the plume to drift.
     static let creatureFrame = CGRect(x: 0.15, y: 0.15, width: 0.7, height: 0.7)
 
-    /// The companion grown up, with room for its bubbles to drift past the square's edges.
+    /// The companion grown up, with room for its plume to drift past the square's edges.
     /// The layout always needs a view here because it places its two children by position.
     @ViewBuilder
     private var picture: some View {
@@ -226,7 +226,7 @@ struct OnboardingCommitScreen: View {
                         ],
                         room: OnboardingMeetLayout.motionRoom(forCreature: proxy.size),
                         reduceMotion: reduceMotion,
-                        emitsBubbles: emitsBubbles && !reduceMotion,
+                        emitsPlume: emitsPlume && !reduceMotion,
                         celebratesCompletion: isFull,
                         onGesture: { _, _ in }
                     )
@@ -391,7 +391,7 @@ struct OnboardingCommitControls: View {
 
 /// The commit page's hold button: a 64 pt glass circle, accent-tinted like every forward control
 /// in the tour, with the chosen creature on it and a ring that fills as the hold goes on. Held
-/// down, the ring fills and the companion releases bubbles. Let go and the ring
+/// down, the ring fills and the companion releases its plume. Let go and the ring
 /// runs back, twice as fast; held again, it fills from wherever it got to. When the ring is full
 /// the hold is complete, and the page's Let's go takes the button's place.
 ///
