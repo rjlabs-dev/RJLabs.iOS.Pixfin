@@ -2,23 +2,7 @@ import Foundation
 import SharedUI
 import SwiftUI
 
-/// Fixed clear-weather examples for onboarding and the paywall's seasonal photographs.
-/// They don't request location or change with the reader's current hour.
-public enum CompanionTankWeather: Equatable, Sendable {
-    case clearDay
-    case clearDusk
-    case clearNight
-
-    var palettePrefix: String {
-        switch self {
-        case .clearDay: "Day"
-        case .clearDusk: "Dusk"
-        case .clearNight: "Night"
-        }
-    }
-}
-
-/// The sample sky, drawn to the tank's weather measurements.
+/// The sunny sample sky, drawn to the tank's weather measurements.
 struct OnboardingConceptWeatherSky: View {
     // Pure geometry shared with layout helpers outside the view's main-actor context.
     nonisolated static let skyHeight: CGFloat = 150
@@ -44,7 +28,6 @@ struct OnboardingConceptWeatherSky: View {
         waterTop(in: chrome) + OnboardingConceptWaterline.height
     }
 
-    let weather: CompanionTankWeather
     let reduceMotion: Bool
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
@@ -53,7 +36,7 @@ struct OnboardingConceptWeatherSky: View {
         !reduceMotion && particlesEnabled && scenePhase == .active
     }
 
-    nonisolated static func orbFrame(in size: CGSize) -> CGRect {
+    private nonisolated static func orbFrame(in size: CGSize) -> CGRect {
         CGRect(x: 40, y: max(42, size.height * 0.43), width: 46, height: 46)
     }
 
@@ -62,52 +45,23 @@ struct OnboardingConceptWeatherSky: View {
             let phase = animates ? -WeatherClock.elapsed(at: context.date) * .pi * 2 / 4 : 0
             ZStack {
                 LinearGradient(
-                    colors: [color("\(weather.palettePrefix)Top"), color("\(weather.palettePrefix)Bottom")],
+                    colors: [color("DayTop"), color("DayBottom")],
                     startPoint: .top,
                     endPoint: .bottom
                 )
                 Canvas { context, size in
                     let orb = Self.orbFrame(in: size)
-                    if weather == .clearNight {
-                        context.fill(
-                            Path(ellipseIn: orb.insetBy(dx: -22, dy: -22)),
-                            with: .radialGradient(
-                                Gradient(stops: [
-                                    .init(color: .white.opacity(0.12), location: 0),
-                                    .init(color: .white.opacity(0.04), location: 0.55),
-                                    .init(color: .clear, location: 1),
-                                ]),
-                                center: CGPoint(x: orb.midX, y: orb.midY), startRadius: 0, endRadius: 45
-                            )
-                        )
-                        context.drawLayer { moon in
-                            moon.clip(to: Path(ellipseIn: orb))
-                            var crescent = Path(ellipseIn: orb)
-                            crescent.addEllipse(in: orb.offsetBy(dx: 14, dy: -9))
-                            moon.fill(crescent, with: .color(.white.opacity(0.92)), style: FillStyle(eoFill: true))
-                        }
-                        for index in 0..<18 {
-                            let x = CGFloat((index * 71 + 14) % 307) / 307 * size.width
-                            let y = CGFloat((index * 43 + 9) % 101) / 101 * size.height
-                            context.fill(
-                                Path(ellipseIn: CGRect(x: x, y: y, width: 1.6, height: 1.6)),
-                                with: .color(.white.opacity(0.55))
-                            )
-                        }
-                    } else {
-                        context.fill(
-                            Path(ellipseIn: orb.insetBy(dx: -16, dy: -16)),
-                            with: .color(color("Sun").opacity(0.18))
-                        )
-                        context.fill(Path(ellipseIn: orb), with: .color(color("Sun")))
-                    }
+                    context.fill(
+                        Path(ellipseIn: orb.insetBy(dx: -16, dy: -16)),
+                        with: .color(color("Sun").opacity(0.18))
+                    )
+                    context.fill(Path(ellipseIn: orb), with: .color(color("Sun")))
                 }
             }
             .mask(OnboardingConceptSkyClip(phase: phase))
             .overlay(alignment: .bottom) {
                 OnboardingConceptWaterline(phase: phase)
-                    .stroke(.white.opacity(weather == .clearNight ? 0.28 : 0.65),
-                            lineWidth: weather == .clearNight ? 1 : 2)
+                    .stroke(.white.opacity(0.65), lineWidth: 2)
                     .frame(height: OnboardingConceptWaterline.height)
             }
         }
@@ -158,7 +112,6 @@ private struct OnboardingConceptSkyClip: Shape {
 
 /// A sample forecast, localized and formatted like the tank's readout.
 struct OnboardingConceptWeatherReadout: View {
-    let weather: CompanionTankWeather
     let now: Date
     let calendar: Calendar
 
@@ -168,7 +121,7 @@ struct OnboardingConceptWeatherReadout: View {
                 Text(verbatim: temperature)
                     .font(.system(size: 34, weight: .medium, design: .rounded))
                     .monospacedDigit()
-                summary
+                Text("Onboarding.Concept.Phone.Weather.SunnyUntil \(dryUntil)", bundle: .module)
                     .font(.subheadline.weight(.medium))
                     .lineLimit(1)
             }
@@ -179,16 +132,9 @@ struct OnboardingConceptWeatherReadout: View {
             }
             .font(.system(size: 10))
         }
-        .foregroundStyle(weather == .clearNight ? .white : Color("Onboarding.Concept.Sky.Ink", bundle: .module))
+        .foregroundStyle(Color("Onboarding.Concept.Sky.Ink", bundle: .module))
         .accessibilityHidden(true)
         .allowsHitTesting(false)
-    }
-
-    private var summary: Text {
-        if weather == .clearNight {
-            return Text("Onboarding.Concept.Phone.Weather.ClearUntil \(dryUntil)", bundle: .module)
-        }
-        return Text("Onboarding.Concept.Phone.Weather.SunnyUntil \(dryUntil)", bundle: .module)
     }
 
     private var temperature: String {
@@ -203,15 +149,10 @@ struct OnboardingConceptWeatherReadout: View {
     }
 
     private var dryUntil: String {
-        let day = weather == .clearNight ? calendar.date(byAdding: .day, value: 1, to: now) ?? now : now
-        let hour = weather == .clearDusk ? 20 : 12
-        let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
+        let date = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: now) ?? now
         var format = Date.FormatStyle().hour().minute()
         format.calendar = calendar
         format.timeZone = calendar.timeZone
-        if weather == .clearNight {
-            format = format.weekday(.abbreviated)
-        }
         return date.formatted(format)
     }
 }
@@ -251,46 +192,6 @@ struct OnboardingConceptSunRays: View {
             }
         }
         .blur(radius: 3)
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
-    }
-}
-
-/// The tank's soft moonbeam, aligned with the moon above the surface.
-struct OnboardingConceptMoonbeam: View {
-    /// How tall the sky above it is, so the beam leaves the moon wherever it hangs.
-    var skyHeight: CGFloat = OnboardingConceptWeatherSky.skyHeight
-
-    var body: some View {
-        Canvas { context, size in
-            let orb = OnboardingConceptWeatherSky.orbFrame(
-                in: CGSize(width: size.width, height: skyHeight)
-            )
-            let slant: CGFloat = 0.32
-            let entryX = orb.midX + (skyHeight - 6 - orb.midY) * slant
-            let depth = size.height * 0.52
-            let endX = entryX + depth * slant
-            let lowerHalfWidth = min(60, size.width * 0.12)
-            let tint = Color("Onboarding.Concept.Sky.Moonbeam", bundle: .module)
-            let opacity = 0.14
-            var shaft = Path()
-            shaft.move(to: CGPoint(x: entryX - 12, y: 0))
-            shaft.addLine(to: CGPoint(x: entryX + 12, y: 0))
-            shaft.addLine(to: CGPoint(x: endX + lowerHalfWidth, y: depth))
-            shaft.addLine(to: CGPoint(x: endX - lowerHalfWidth, y: depth))
-            shaft.closeSubpath()
-            context.fill(shaft, with: .linearGradient(
-                Gradient(stops: [
-                    .init(color: tint.opacity(opacity), location: 0),
-                    .init(color: tint.opacity(opacity * 0.65), location: 0.28),
-                    .init(color: tint.opacity(opacity * 0.18), location: 0.65),
-                    .init(color: .clear, location: 1),
-                ]),
-                startPoint: CGPoint(x: entryX, y: 0),
-                endPoint: CGPoint(x: endX, y: depth)
-            ))
-        }
-        .blur(radius: 8)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }

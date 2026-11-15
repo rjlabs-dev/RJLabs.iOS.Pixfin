@@ -292,7 +292,7 @@ struct OnboardingConceptDeviceScreen: View {
                 tank: hasGrown ? sample.tank : sample.tankBeforeStageUp,
                 reduceMotion: reduceMotion,
                 chrome: chrome,
-                weather: .clearDay,
+                showsWeather: true,
                 growsInPlace: !reduceMotion,
                 onCreatureReady: { tankSceneIsReady = true }
             )

@@ -123,8 +123,10 @@ public struct CreatureShowcaseView: View {
     private let cue: Cue?
     private let emitsPlume: Bool
     private let celebratesCompletion: Bool
+    private let swimsOffscreen: Bool
     private let clip: SceneClip?
     private let onReady: @MainActor () -> Void
+    private let onSwamOffscreen: @MainActor () -> Void
     private let onGesture: @MainActor (Creature, Gesture) -> Void
 
     /// Held across redraws so the SpriteKit world is not rebuilt on every SwiftUI
@@ -150,6 +152,7 @@ public struct CreatureShowcaseView: View {
     ///   - emitsPlume: Whether each creature is releasing its continuous plume.
     ///   - celebratesCompletion: Plays the stage-up halo and bubble burst once.
     ///     Reduce Motion shows the halo still.
+    ///   - swimsOffscreen: Sends the creatures to the right with bubbles drifting behind them.
     ///   - clip: Where the view is cut off (`SceneClip`), in unit coordinates of the
     ///     whole view, insets included. `nil` cuts nothing off. For a clip that moves,
     ///     hand it here rather than putting a `clipShape` round this view.
@@ -158,6 +161,7 @@ public struct CreatureShowcaseView: View {
     ///     screen rather than when the view was built. A cold launch can put a few
     ///     hundred milliseconds between the two. Never called on the snapshot path,
     ///     which has no scene.
+    ///   - onSwamOffscreen: Called when the creatures and their bubbles have cleared the scene.
     ///   - onGesture: Told about every tap and double tap that lands on a creature,
     ///     including one dropped because that creature was already reacting or
     ///     growing.
@@ -170,8 +174,10 @@ public struct CreatureShowcaseView: View {
         cue: Cue? = nil,
         emitsPlume: Bool = false,
         celebratesCompletion: Bool = false,
+        swimsOffscreen: Bool = false,
         clip: SceneClip? = nil,
         onReady: @escaping @MainActor () -> Void = {},
+        onSwamOffscreen: @escaping @MainActor () -> Void = {},
         onGesture: @escaping @MainActor (Creature, Gesture) -> Void = { _, _ in }
     ) {
         self.creatures = creatures
@@ -182,8 +188,10 @@ public struct CreatureShowcaseView: View {
         self.cue = cue
         self.emitsPlume = emitsPlume
         self.celebratesCompletion = celebratesCompletion
+        self.swimsOffscreen = swimsOffscreen
         self.clip = clip
         self.onReady = onReady
+        self.onSwamOffscreen = onSwamOffscreen
         self.onGesture = onGesture
     }
 
@@ -201,6 +209,8 @@ public struct CreatureShowcaseView: View {
                 scene.clip = clip
                 scene.emitsPlume = emitsPlume
                 scene.celebratesCompletion = celebratesCompletion
+                scene.onSwamOffscreen = onSwamOffscreen
+                scene.swimsOffscreen = swimsOffscreen
             }
             .onChange(of: creatures) { configureScene() }
             // A caller can size the room from its own layout, as onboarding's growth
@@ -210,12 +220,17 @@ public struct CreatureShowcaseView: View {
             .onChange(of: cue) { configureScene() }
             .onChange(of: emitsPlume) { scene.emitsPlume = emitsPlume }
             .onChange(of: celebratesCompletion) { scene.celebratesCompletion = celebratesCompletion }
+            .onChange(of: swimsOffscreen) { scene.swimsOffscreen = swimsOffscreen }
             // Straight onto the scene's view, in the pass that moved it, so the creature
             // is cut off where the SwiftUI drawing beside it is on the same frame.
             .onChange(of: clip) { scene.clip = clip }
         } else {
             restingPose
                 .clipped(to: clip)
+                .opacity(swimsOffscreen ? 0 : 1)
+                .onChange(of: swimsOffscreen, initial: true) {
+                    if swimsOffscreen { onSwamOffscreen() }
+                }
         }
     }
 
@@ -393,6 +408,21 @@ final class CreatureShowcaseScene: SKScene {
     var emitsPlume = false
     var celebratesCompletion = false
     private var didCelebrateCompletion = false
+    var swimsOffscreen = false {
+        didSet {
+            guard swimsOffscreen != oldValue else { return }
+            departureStartedAt = nil
+            didFinishDeparture = false
+            for swimmer in swimmers { stopPlumeStream(for: swimmer) }
+        }
+    }
+    var onSwamOffscreen: (@MainActor () -> Void)?
+    private var departureStartedAt: TimeInterval?
+    private var didFinishDeparture = false
+    private static let departureDuration: TimeInterval = 1.15
+    private static let bubbleEmissionDuration: TimeInterval = 0.9
+    private static let bubbleLifetime: CGFloat = 0.55
+    private static let bubbleLifetimeRange: CGFloat = 0.15
 
     /// The scene size the creatures were last laid out for, so a resize re-lays them
     /// and an ordinary frame does not.
@@ -619,13 +649,16 @@ final class CreatureShowcaseScene: SKScene {
         if laidOutSize != size {
             layoutSwimmers()
         }
+        let departureTime = timeSinceDepartureStarted()
+        let progress = min(1, (departureTime ?? 0) / Self.departureDuration)
+        let departureOffset = size.width * CGFloat(progress * progress)
         for swimmer in swimmers {
-            advance(swimmer, by: delta)
+            advance(swimmer, by: delta, departureOffset: departureOffset)
             // After `advance` and outside it, the tank's order: the aura pins to this
             // frame's position, and keeps tracking through a reaction, while an
             // `SKAction` moves the creature and the swim math is frozen.
             pinElectricAura(of: swimmer)
-            updatePlumeStream(for: swimmer)
+            updatePlumeStream(for: swimmer, departureTime: departureTime)
         }
         updateCompletionFlourish()
         // After the layout and the swim, so a cue plays from where each creature is this frame:
@@ -643,6 +676,19 @@ final class CreatureShowcaseScene: SKScene {
             didReportReady = true
             onReady?()
         }
+        let lastBubble = Self.bubbleEmissionDuration + Double(Self.bubbleLifetime + Self.bubbleLifetimeRange)
+        if let departureTime, !didFinishDeparture,
+           reduceMotion || departureTime >= max(Self.departureDuration, lastBubble) {
+            didFinishDeparture = true
+            onSwamOffscreen?()
+        }
+    }
+
+    private func timeSinceDepartureStarted() -> TimeInterval? {
+        guard swimsOffscreen, size.width > 0, size.height > 0 else { return nil }
+        let startedAt = departureStartedAt ?? sceneClock
+        departureStartedAt = startedAt
+        return sceneClock - startedAt
     }
 
     /// Puts `clip` on the view's layer at its bounds, or takes it off.
@@ -690,17 +736,28 @@ final class CreatureShowcaseScene: SKScene {
         laidOutSize = .zero
     }
 
-    private func updatePlumeStream(for swimmer: Swimmer) {
-        guard emitsPlume, !reduceMotion else {
+    private func updatePlumeStream(for swimmer: Swimmer, departureTime: TimeInterval?) {
+        let isEmitting = departureTime.map { $0 < Self.bubbleEmissionDuration } ?? emitsPlume
+        guard isEmitting, !reduceMotion else {
             stopPlumeStream(for: swimmer)
             return
         }
-        let plume = swimmer.plume
+        let plume: CreatureReactionAnimation.Plume = departureTime == nil ? swimmer.plume : .bubbles(.rear)
         let stream: SKEmitterNode
         if let existingStream = swimmer.plumeStream {
             stream = existingStream
         } else {
             stream = CreatureReactionAnimation.makePlumeStream(for: plume)
+            if departureTime != nil {
+                stream.particleBirthRate = 32
+                stream.particlePositionRange = CGVector(dx: 10, dy: 22)
+                stream.particleLifetime = Self.bubbleLifetime
+                stream.particleLifetimeRange = Self.bubbleLifetimeRange
+                stream.particleScale = 1.1
+                stream.particleScaleRange = 0.55
+                stream.particleAlpha = 0.85
+                stream.particleAlphaSpeed = -1.2
+            }
             swimmer.plumeStream = stream
             stream.targetNode = self
             addChild(stream)
@@ -745,7 +802,7 @@ final class CreatureShowcaseScene: SKScene {
 
     /// One creature's frame: the tank's swim, frozen while a reaction or a stage-up
     /// owns the node and eased back onto its path afterwards.
-    private func advance(_ swimmer: Swimmer, by delta: TimeInterval) {
+    private func advance(_ swimmer: Swimmer, by delta: TimeInterval, departureOffset: CGFloat) {
         // The tank's reducer clears its reaction after `reaction.duration`; this is that,
         // with the leftover action removed for the same reason the tank removes it.
         if swimmer.reaction != nil, sceneClock >= swimmer.reactionEndsAt {
@@ -768,7 +825,7 @@ final class CreatureShowcaseScene: SKScene {
             time: swimmer.swimClock + swimmer.phase,
             verticalOffset: 0
         )
-        let target = CGPoint(x: swimmer.rest.x + pose.position.x, y: swimmer.rest.y + pose.position.y)
+        let target = CGPoint(x: swimmer.rest.x + pose.position.x + departureOffset, y: swimmer.rest.y + pose.position.y)
 
         // Edge-triggered, as in the tank: measure the gap between where the reaction
         // left the creature and where its swim says it should be, then glide it out.

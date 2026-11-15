@@ -379,12 +379,9 @@ public enum AccessibilityID {
         /// "Try 14 days for free" on the reminder page: asks for notifications where it can,
         /// then moves on to the prices. It buys nothing.
         public static let reminderContinue = "paywall.reminder.continue"
-        /// The prices page - the park photograph, the headline, the two plan cards and the
-        /// purchase button. On the page's own container, so its buttons keep
-        /// their ids.
+        /// The prices page container. Its buttons keep their own ids.
         public static let plans = "paywall.plans"
-        /// The prices page's headline, "Choose your Pixfin Plan", the plan in the accent: the
-        /// same for every reader. The app's name is in it in every language.
+        /// The companion's dialogue or the price page's general heading.
         public static let plansHeadline = "paywall.plans.headline"
         /// "MOST POPULAR" across the top of the yearly plan's card. Drawn over the card's
         /// button rather than inside it, so it is an element of its own.

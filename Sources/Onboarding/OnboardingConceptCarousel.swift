@@ -273,9 +273,8 @@ struct OnboardingConceptSample: Sendable {
 
     /// The same tank with another creature in it, in `journeyID`'s water (its theme's default
     /// scene for one the catalog lacks) and under `name` (its species' suggestion for an empty
-    /// one): the paywall's prices page, whose photographed phone shows the reader's companion.
-    /// 50,750 of 60,000 steps is the stage before the last on every ladder the catalog has, from
-    /// three stages to seven.
+    /// one). 50,750 of 60,000 steps is the stage before the last on every ladder the catalog
+    /// has, from three stages to seven.
     func tank(of species: Species, journeyID: Journey.ID?, name: String = "") -> WatchTankSnapshot {
         let journeys = BundledJourneyRepository()
         let journey = journeyID.flatMap { journeys.journey(id: $0) }

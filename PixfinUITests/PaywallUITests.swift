@@ -17,7 +17,7 @@ import XCTest
 ///
 /// **The paywall is two pages.** The launch gate opens on the showcase, the reader's
 /// plan told over their companion's tank, and its "Try for $0.00" leads to the prices:
-/// the park photograph, the headline, the two plan cards with Yearly preselected under
+/// the headline, the two plan cards with Yearly preselected under
 /// "Most popular", "Cancel anytime", the purchase button, what it costs, and the small
 /// print - Terms, Privacy and a code. Restore is at the navigation bar's trailing end,
 /// beside the back arrow to the showcase. **Nothing on the prices scrolls on a

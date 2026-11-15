@@ -1014,11 +1014,10 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The showcase should be the companion's, by the name the tour gave it")
         passShowcase()
 
-        // The prices open on their headline, the same for every reader: "Unlock Pixfin to reach
-        // your step goal". The app's name is in it in every language.
+        // The final page opens with the creature's greeting in the name the reader chose.
         let headline = element(AccessibilityID.Paywall.plansHeadline)
         XCTAssertTrue(headline.waitForExistence(timeout: 5), "The showcase should lead on to the prices")
-        assertLabel(headline, contains: "Pixfin")
+        assertLabel(headline, contains: "Pip")
 
         tapButton(AccessibilityID.Paywall.subscribe)
 

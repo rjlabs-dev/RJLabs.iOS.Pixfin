@@ -209,11 +209,7 @@ let package = Package(
                 // The first page's carousel, and the chosen creature's disc on the
                 // flow's buttons. A leaf like `Progression`, presenting nothing.
                 "CreatureCarousel",
-                // The prices page's photographed phone shows the reader's companion on
-                // the Tank tab as onboarding page one draws its betta
-                // (`CompanionTankPhoneScreen`), the tank's chrome to its measurements.
-                // Onboarding links nothing that presents the paywall, so this edge makes
-                // no cycle; nothing it links may ever start to.
+                // The showcase reuses onboarding's Tank mockup and walk reminder preview.
                 "Onboarding",
                 // The showcase page draws the reader's companion in the home-screen
                 // widget, on a resting Home Screen (`HomeScreenWidgetPicture`), and on

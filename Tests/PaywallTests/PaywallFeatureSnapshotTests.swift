@@ -17,15 +17,11 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct PaywallFeatureSnapshotTests {
 
-    /// The moment the prices page's photograph shows: Thursday, 24 September 2026, at noon UTC, an
-    /// autumn day in the north, so the baselines do not change with the season they are recorded in.
-    static let parkNow = Date(timeIntervalSince1970: 1_790_251_200)
+    /// A fixed date for the showcase and trial reminder.
+    static let snapshotDate = Date(timeIntervalSince1970: 1_790_251_200)
 
     /// The prices page, the standard sheet's only page and the guided flow's last. It is laid out
-    /// to fit the screen - the park photograph takes whatever the words leave - so it renders
-    /// through a hosting controller at the device's own size, as the guided pages below do,
-    /// rather than at the height of its content. The iPhone the axis models is the 12 mini, the
-    /// phone the page is built to fit without scrolling.
+    /// to fit the screen, so the hosting controller renders it at the device's own size.
     ///
     /// **The navigation bar is not in these captures**, Restore included: it belongs to the
     /// navigation stack `PaywallView` builds, which is not here. The UI tests cover it. The
@@ -33,7 +29,7 @@ struct PaywallFeatureSnapshotTests {
     /// bottom one, standing in for the window's that `PaywallView` reads, so the headline never
     /// runs up under the status bar, and the purchase button stands clear of the home indicator.
     ///
-    /// reduceMotion: true holds the photograph's screen still. Injected as a value because the
+    /// Reduce Motion is injected as a value because the
     /// accessibilityReduceMotion environment key is read-only.
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: Variant, language: SnapshotLanguage) {
@@ -60,8 +56,6 @@ struct PaywallFeatureSnapshotTests {
                     .snapshotGlassDisabled()
                     .snapshotTankParticlesDisabled()
                     .snapshotCreatureScenesDisabled()
-                    // The park in autumn, whatever the season the suite runs in.
-                    .environment(\.paywallParkNow, Self.parkNow)
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -79,8 +73,7 @@ struct PaywallFeatureSnapshotTests {
     }
 
     /// The prices page's states, on the standard sheet's state, which opens straight on them:
-    /// the launch gate with nobody chosen, so the photograph's phone shows the showcase's
-    /// stand-in betta.
+    /// the launch gate with nobody chosen uses the general heading.
     ///
     /// `lifetimeSelected` is gone with the Lifetime card, and `stepPace` / `stepPaceUnhurried`
     /// with the plan the old hero said under its headline: the showcase draws the reader's
@@ -113,8 +106,7 @@ struct PaywallFeatureSnapshotTests {
                 // "$9.99/month".
                 break
             case .monthlySelected:
-                // The monthly card in the accent and the yearly one in grey. The button
-                // says Continue either way.
+                // The monthly card in the accent and the yearly one in grey.
                 state.selectedPlan = .monthly
             case .withError:
                 // In the reassurance line's place, over the button.
@@ -126,13 +118,11 @@ struct PaywallFeatureSnapshotTests {
                 state.productInfos = [:]
                 state.priceLoadState = .loading
             case .pricesFailed:
-                // Fetch failed: the skeleton plus the tap-to-retry control, which
-                // takes its height from the photograph.
+                // Fetch failed: the skeleton plus the tap-to-retry control.
                 state.productInfos = [:]
                 state.priceLoadState = .failed
             case .creatureChosen:
-                // A creature chosen on the new-tank gate's carousel: it swims on the
-                // photograph's phone, and the purchase button carries it.
+                // A creature chosen on the new-tank gate's carousel greets the reader.
                 // Seated on this standard-shaped state because only the guided flow can
                 // make the choice, which is why the reducer is not asked to.
                 state.chosenSpecies = BundledSpeciesRepository().species(id: "jellyfish")
@@ -182,8 +172,6 @@ struct PaywallFeatureSnapshotTests {
                         .snapshotGlassDisabled()
                         .snapshotTankParticlesDisabled()
                         .snapshotCreatureScenesDisabled()
-                    // The park in autumn, whatever the season the suite runs in.
-                    .environment(\.paywallParkNow, Self.parkNow)
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -339,7 +327,7 @@ struct PaywallFeatureSnapshotTests {
                 let (store, snapshotDependencies) = withDependencies {
                     $0.subscriptionService = InertSubscriptionService()
                     $0.analyticsService = InertAnalyticsService()
-                    $0.date = .constant(Self.parkNow)
+                    $0.date = .constant(Self.snapshotDate)
                 } operation: {
                     @Dependency(\.self) var dependencies
                     return (Store(initialState: variant.state, reducer: { PaywallFeature() }), dependencies)
@@ -361,8 +349,6 @@ struct PaywallFeatureSnapshotTests {
                     .snapshotCreatureScenesDisabled()
                     // Pass the configured values so SwiftUI can install them during rendering.
                     .environment(\.dependencies, snapshotDependencies)
-                    // The park in autumn, whatever the season the suite runs in.
-                    .environment(\.paywallParkNow, Self.parkNow)
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -411,20 +397,14 @@ struct PaywallFeatureSnapshotTests {
         /// A new-tank gate's reader one page on from the carousel, where they chose the octopus,
         /// which the tour never named: the heading uses its suggested name.
         case showcaseGate
-        /// The paywall the tour opens once its companion page has chosen, for an account
-        /// that has used its trial: the prices, and the tour's
-        /// creature on the purchase button. With no free trial to offer, nothing on the page
-        /// changes but Apple's sheet.
+        /// The tour's companion greeting and prices for an account that has used its trial.
         case tourPlans
         /// The paywall the tour opens, on its first page: "Your days with Pip" over the
         /// jellyfish Pip grown up, "This is Pip, all grown up." across the top of the stage, and
         /// "No payment due now" over "Try for $0.00". The loop's first scene, which is what the
         /// page shows before it moves.
         case showcase
-        /// The prices the tour's reader reaches from the showcase: the park photograph with the
-        /// tour's jellyfish on its phone, and "Unlock Pixfin to reach your step goal" and the two
-        /// plans hanging under it with the badge on the yearly one. At the device's own size, which is the point: on the 12 mini
-        /// the axis models, the whole page fits with no scrolling.
+        /// The first-stage jellyfish and its greeting above the plans, with the trial available.
         case plans
         /// The reminder page the showcase leads to while the trial can be started: "When should
         /// we remind you before your trial ends?" over the jellyfish with its bell, the two days
@@ -484,7 +464,7 @@ struct PaywallFeatureSnapshotTests {
                 // Fourteen days on from the suite's fixed day, so the rows' dates do not move
                 // with the day the suite runs.
                 state.reminderTrialEnd = Calendar.current.date(
-                    byAdding: .day, value: PaywallFeature.freeTrialDays, to: PaywallFeatureSnapshotTests.parkNow
+                    byAdding: .day, value: PaywallFeature.freeTrialDays, to: PaywallFeatureSnapshotTests.snapshotDate
                 )
                 state.reminderLead = self == .reminderThreeDays ? .threeDays : .twoDays
             }

@@ -4,13 +4,11 @@ import SharedUI
 import SwiftUI
 
 /// A phone's screen showing the reader's companion on the Tank tab, as onboarding page one draws
-/// its betta (`OnboardingConceptTankScreen`): the tank's water, the creature swimming in it at
-/// the stage before its last, a clear sky matching the photograph's time of day, and the tank's
-/// weather layout. For the paywall's prices page, whose photographed phone shows it.
+/// its betta (`OnboardingConceptTankScreen`), with a sunny sky and the tank's weather layout.
+/// The paywall's showcase uses it to show the companion's progress.
 ///
 /// **Laid out at a phone's size and scaled to the space it is given**, filling it and centred, so
-/// the chrome keeps the tank's measurements however small the photograph draws the phone. The
-/// space is a phone screen's shape, near enough; what runs over is cut off.
+/// the chrome keeps the tank's measurements as the showcase scales the device.
 ///
 /// Decorative to VoiceOver, and nothing on it takes a tap.
 public struct CompanionTankPhoneScreen: View {
@@ -20,7 +18,6 @@ public struct CompanionTankPhoneScreen: View {
     let name: String
     let reduceMotion: Bool
     let now: Date
-    let weather: CompanionTankWeather
     let progress: CompanionTankProgress?
     let device: MockupDevice
     let completion: CompanionTankCompletion?
@@ -32,10 +29,8 @@ public struct CompanionTankPhoneScreen: View {
     ///   - journeyID: The water it swims in, or `nil` for its theme's default scene.
     ///   - name: What the tank calls it, or empty for its species' suggested name.
     ///   - now: The moment the screen is dated from: its day count and today's walk.
-    ///   - weather: The example sky's time of day, independent of the reader's clock.
     ///   - progress: A point in the reader's own first tank, or `nil` for page one's example tank.
-    ///   - device: The device whose screen this is, whose layout the tank takes. An iPhone by
-    ///     default: the prices page's photograph is always of one.
+    ///   - device: The device whose screen and layout the tank uses.
     ///   - completion: Where in its celebration to draw the tank's completed screen - its
     ///     creature under the celebration's aura over "Tank complete!", its stats and "Start a
     ///     new tank" - as the paywall's showcase ends its loop, or `nil` for the active tank.
@@ -50,7 +45,6 @@ public struct CompanionTankPhoneScreen: View {
         name: String,
         reduceMotion: Bool,
         now: Date,
-        weather: CompanionTankWeather = .clearDay,
         progress: CompanionTankProgress? = nil,
         device: MockupDevice = .iPhone,
         completion: CompanionTankCompletion? = nil,
@@ -63,7 +57,6 @@ public struct CompanionTankPhoneScreen: View {
         self.name = name
         self.reduceMotion = reduceMotion
         self.now = now
-        self.weather = weather
         self.progress = progress
         self.device = device
         self.completion = completion
@@ -143,7 +136,7 @@ public struct CompanionTankPhoneScreen: View {
                 tank: Self.snapshot(species: species, journeyID: journeyID, name: name, progress: progress, now: now),
                 reduceMotion: reduceMotion,
                 chrome: chrome,
-                weather: weather,
+                showsWeather: true,
                 completion: completion,
                 cue: cue,
                 growsInPlace: growsInPlace

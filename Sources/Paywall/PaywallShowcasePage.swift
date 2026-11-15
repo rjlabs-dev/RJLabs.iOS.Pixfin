@@ -61,7 +61,7 @@ import WidgetGuideUI
 /// widgets never show the reader's forecast, so the page fetches none.
 ///
 /// **Every picture is one the app already draws**, from one snapshot of one tank: the tank tab
-/// as page one and the prices page's phone draw it (`CompanionTankPhoneScreen`), the widget as
+/// as onboarding page one draws it (`CompanionTankPhoneScreen`), the widget as
 /// the widget how-to draws it on its Home Screen (`HomeScreenWidgetPicture`), the watch as the
 /// placement page draws it (`WatchGlanceMockup`), and the reminder as the tour's reminders page
 /// draws it (`OnboardingReminderPreview`). The stage-ups are the tank's own flourish, which the

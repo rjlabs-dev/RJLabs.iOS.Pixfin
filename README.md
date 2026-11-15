@@ -206,8 +206,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   ends?": 2 or 3 days before, 2 preselected; "Try 14 days for free" asks for
   notifications if never asked, explains Settings if declined, moves on either way; a yearly
   trial purchase queues the reminder under `pixfin.trial-reminder.`, withdrawn at launch once
-  StoreKit says it won't renew; only while the trial can be started) → P2 prices (park photo, two plan cards,
-  Yearly preselected) → P2b gift → P3 special offer → P4 hand-off (purchase starts the
+  StoreKit says it won't renew; only while the trial can be started) → P2 prices (chosen companion's farewell above
+  two plan cards, Yearly preselected) → P2b gift → P3 special offer → P4 hand-off (purchase starts the
   chosen companion's tank). One paywall, no per-entry variants.
 - **Nothing past the gate locks anything.** Colour morphs are free.
 - **Never:** ads of any kind, tracking SDKs, ATT, a weekly tier, rarity tiers / gacha,

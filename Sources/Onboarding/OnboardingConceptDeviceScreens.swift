@@ -12,9 +12,7 @@ import TankBackground
 /// The tank tab as the app draws it: the tank's water with its
 /// silhouettes drifting and the creature swimming in it, and over them the tank's chrome - the
 /// clear sky and forecast above the reminders, sound and share pills, the creature's name and
-/// day beside the morph button above the steps panel. The paywall's sky follows its seasonal
-/// photograph. Nine days into its tank and a stage short of grown, with the sound on and the
-/// tour's reminder set.
+/// day beside the morph button above the steps panel.
 ///
 /// **The water and the creature are the tank's own views.** `TankBackgroundView` draws the
 /// journey's water, particles and far-plane blobs, and `CreatureShowcaseView` swims the creature on
@@ -32,9 +30,8 @@ struct OnboardingConceptTankScreen: View {
 
     let reduceMotion: Bool
     let chrome: OnboardingConceptChrome
-    /// Page one's sunny example or the paywall photograph's time of day. None on a completed
-    /// tank, which the app draws without its sky.
-    let weather: CompanionTankWeather?
+    /// Whether the active tank shows the sample sky and forecast.
+    let showsWeather: Bool
     /// Where the tank's completed screen is in its celebration, or `nil` for the active tank
     /// (`completedChrome`).
     let completion: CompanionTankCompletion?
@@ -46,11 +43,6 @@ struct OnboardingConceptTankScreen: View {
 
     private var completed: Bool { completion != nil }
 
-    @Environment(\.colorScheme) private var colorScheme
-
-    private var showsWeather: Bool { weather != nil }
-    private var isNight: Bool { weather == .clearNight }
-
     private let sample: OnboardingConceptSample
     private let snapshot: WatchTankSnapshot
 
@@ -59,7 +51,7 @@ struct OnboardingConceptTankScreen: View {
         tank: WatchTankSnapshot,
         reduceMotion: Bool,
         chrome: OnboardingConceptChrome,
-        weather: CompanionTankWeather? = nil,
+        showsWeather: Bool = false,
         completion: CompanionTankCompletion? = nil,
         cue: CreatureShowcaseView.Cue? = nil,
         growsInPlace: Bool = true,
@@ -69,7 +61,7 @@ struct OnboardingConceptTankScreen: View {
         self.sample = sample
         self.reduceMotion = reduceMotion
         self.chrome = chrome
-        self.weather = completion == nil ? weather : nil
+        self.showsWeather = completion == nil && showsWeather
         self.completion = completion
         self.cue = cue
         self.snapshot = tank
@@ -100,27 +92,21 @@ struct OnboardingConceptTankScreen: View {
                 tankChrome
             }
         }
-        .environment(\.pixfinTankIsNight, isNight)
-        .environment(\.colorScheme, isNight ? .dark : colorScheme)
     }
 
     /// The water with the sky over it where there is weather, and the creature in it.
     private var activeScene: some View {
         ZStack(alignment: .top) {
-            if let weather {
+            if showsWeather {
                 ZStack {
                     water
-                    if isNight {
-                        OnboardingConceptMoonbeam(skyHeight: OnboardingConceptWeatherSky.skyHeight(in: chrome))
-                    } else {
-                        OnboardingConceptSunRays()
-                    }
+                    OnboardingConceptSunRays()
                 }
                 .frame(height: chrome.screen.height - OnboardingConceptWeatherSky.waterTop(in: chrome))
                 .clipped()
                 .offset(y: OnboardingConceptWeatherSky.waterTop(in: chrome))
 
-                OnboardingConceptWeatherSky(weather: weather, reduceMotion: reduceMotion)
+                OnboardingConceptWeatherSky(reduceMotion: reduceMotion)
                     .frame(height: OnboardingConceptWeatherSky.height(in: chrome))
             } else {
                 water
@@ -156,7 +142,7 @@ struct OnboardingConceptTankScreen: View {
 
     /// Whether the water is bright in Light mode, which the steps bar's empty track and the
     /// walk's ring read, as the tank's do.
-    private var backdropIsBright: Bool { !isNight && SceneOverlay.isBrightInLightMode(journeyID: journeyID) }
+    private var backdropIsBright: Bool { SceneOverlay.isBrightInLightMode(journeyID: journeyID) }
 
     // MARK: Water and creature
 
@@ -168,23 +154,8 @@ struct OnboardingConceptTankScreen: View {
             progress: budget > 0 ? Double(steps) / Double(budget) : 0,
             reduceMotion: reduceMotion,
             showsDepthLayer: true,
-            showsLightRays: !showsWeather,
-            particleOpacity: isNight ? 0.45 : 1
+            showsLightRays: !showsWeather
         )
-        .saturation(isNight ? 0.7 : 1)
-        .overlay {
-            if isNight {
-                LinearGradient(
-                    colors: [
-                        Color("Onboarding.Concept.Sky.NightTop", bundle: .module).opacity(0.18),
-                        Color("Onboarding.Concept.Sky.NightTop", bundle: .module).opacity(0.32),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .allowsHitTesting(false)
-            }
-        }
     }
 
     private var keyframe: Keyframe? {
@@ -295,8 +266,8 @@ struct OnboardingConceptTankScreen: View {
     /// steps panel below it. Without weather the labels stay in the top row.
     private var tankChrome: some View {
         VStack(spacing: 12) {
-            if let weather {
-                OnboardingConceptWeatherReadout(weather: weather, now: sample.now, calendar: sample.calendar)
+            if showsWeather {
+                OnboardingConceptWeatherReadout(now: sample.now, calendar: sample.calendar)
                     .padding(.leading, 100)
                     .padding(.bottom, 12)
                     .frame(height: TankChrome.weatherReadoutHeight(in: chrome), alignment: .bottomTrailing)

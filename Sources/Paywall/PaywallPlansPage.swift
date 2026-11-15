@@ -1,49 +1,17 @@
 import ComposableArchitecture
-import CreatureCarousel
 import Models
 import SharedUI
 import SwiftUI
 
-/// The prices: Brainrot's main paywall page, the guided flow's last and the standard sheet's
-/// only one. A photograph of a hand holding an iPhone on a park path from the screen's top edge,
-/// the reader's companion swimming on its screen (`PaywallParkScene`), the headline "Unlock
-/// Pixfin to reach your step goal" and the two plan cards under it, and "Cancel anytime" and the
-/// purchase button on the page's floor, clear of the home indicator, with what the tap costs
-/// under it and Terms, Privacy, Restore and Redeem under that (`PaywallSmallPrint`). The photograph's
-/// right side carries a walking-motivation caption, and the back arrow in the navigation bar
-/// returns to the page before: the reminder, or the showcase where it is not drawn
-/// (`State.previousGuidedStep`).
-///
-/// **It fits on the screen without scrolling, down to an iPhone SE**, because the photograph is
-/// the part that gives way (`PaywallPlansLayout`): the headline and the plans hang under it, the
-/// rest stands on the page's floor, and the photograph takes what is left above them. Only at
-/// the accessibility text sizes, where the words alone outgrow the screen, does the page scroll,
-/// without the photograph: a no-scroll page there would clip its own words.
-///
-/// **It stood under a wall of every creature until 3.1.1**, which sold the catalog where the
-/// photograph sells the walk; and a timeline sat midway between the plans and "Cancel anytime"
-/// - today full access, in 5 days a reminder, in 7 days the price - where Brainrot quotes a
-/// review. Both went to give the photograph the room.
-///
-/// **Drawn larger on an iPad** (`pageScale`), as the showcase before it is: the headline, the
-/// plan cards, "Cancel anytime" and the button, with the gaps between them, up to half as large
-/// again.
-///
-/// **The plan cards are radio rows** (`PaywallPlanCard`): a radio, the plan's name over a line
-/// on what it costs, and the billed price over its period, with an orange badge on the
-/// preselected yearly card's top edge. A cancel at Apple's sheet opens the special offer over
-/// the whole page (`PaywallSpecialOfferScreen`) rather than changing anything on it.
+/// The final guided page. The chosen companion speaks above the plans while the purchase
+/// button and its terms sit at the bottom. A general Pixfin headline introduces the plans
+/// for readers who have yet to choose a companion.
 struct PaywallPlansPage: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
     var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
     let reduceMotion: Bool
-    /// Where the screen's top edge is, measured down from the page's top: where the photograph
-    /// starts. 0 where the page is laid out from the screen's top edge, as the guided flow lays
-    /// it out (`PaywallGuidedContent`).
-    let screenTop: CGFloat
-    /// Where the status bar ends, measured down from the page's top: the headline never runs up
-    /// under it, with or without the photograph (`PaywallGuidedContent.statusBarBottom`).
+    /// Where the status bar ends, measured down from the page's top.
     let statusBarBottom: CGFloat
     /// How much of the home indicator's strip the page runs over at its bottom
     /// (`PaywallGuidedContent.homeIndicatorOverlap`): the purchase button, the last thing on the
@@ -65,15 +33,8 @@ struct PaywallPlansPage: View {
         static let maxContentWidth: CGFloat = 520
         /// The least between the plans and "Cancel anytime".
         static let plansGap: CGFloat = 24
-        /// The least between the status bar and the headline, where there is no photograph.
+        /// The least between the status bar and the heading.
         static let minTopGap: CGFloat = 16
-        /// The least of the photograph that shows under the status bar: less than this is a strip
-        /// of foliage with no phone in it, so the page draws none, and the headline moves up.
-        static let minPhotoHeight: CGFloat = 140
-        /// The tallest the photograph is drawn, against its width: the tallest photograph's own
-        /// shape (`PaywallParkPhoto.tall`). Past it the room goes between the plans and "Cancel
-        /// anytime" instead, rather than cropping the park off the photograph's sides.
-        static let maxPhotoHeightToWidth: CGFloat = 1402.0 / 1122.0
         /// The least under the last thing on the page, where no home indicator's strip keeps it
         /// off the screen's edge: an iPhone SE's.
         static let bottomPadding: CGFloat = 16
@@ -90,42 +51,43 @@ struct PaywallPlansPage: View {
                 room: proxy.size.height - statusBarBottom,
                 textGrowth: bodySize / 17
             )
+            let companion = store.chosenSpecies
             // **One layout in one scroll view, never a `ViewThatFits` of the page and a
             // scrolling copy.** That pair crashed onboarding's building page (Sentry PIXFIN-A):
             // SwiftUI measured the scrolling copy on a background thread while the page was
             // animating, built its views there, and Swift 6's main-actor check stopped the app.
             // The layout is at least the screen's height, so wherever the words fit it is the
-            // page it always was and does not scroll; at the accessibility text sizes, where
-            // they do not, it is as tall as they need (`leastHeight`), the photograph has no
-            // room left, and the page scrolls.
+            // page fits without scrolling. Larger text can expand the page as needed.
             ScrollView {
                 PaywallPlansLayout(
-                    photoTop: screenTop,
-                    statusBarBottom: statusBarBottom,
+                    topInset: max(0, statusBarBottom) + Metrics.minTopGap * pageScale,
                     plansGap: Metrics.plansGap * pageScale,
-                    minTopGap: Metrics.minTopGap * pageScale,
-                    minPhotoHeight: Metrics.minPhotoHeight * pageScale
+                    showsCompanion: companion != nil
                 ) {
-                    PaywallParkScene(
-                        companion: store.drawnCompanion,
-                        journeyID: store.drawnCompanionJourneyID,
-                        name: store.chosenSpecies == nil ? "" : store.chosenName ?? "",
-                        reduceMotion: reduceMotion,
-                        captionTopInset: max(0, statusBarBottom - screenTop)
-                    )
-                    upperContent(pageScale: pageScale)
+                    if let companion {
+                        PaywallCompanionFarewell(
+                            species: companion,
+                            name: store.chosenName,
+                            reduceMotion: reduceMotion,
+                            pageWidth: proxy.size.width,
+                            compact: proxy.size.height < 740 || proxy.size.width < 360,
+                            isVisible: isFarewellVisible,
+                            focusedStep: focusedStep,
+                            playSound: { store.send(.showcaseSoundCued($0)) }
+                        )
+                        .id(companion.id)
+                    } else {
+                        headline.modifier(PaywallPlansColumn())
+                    }
+                    plans(pageScale: pageScale)
+                        .modifier(PaywallPlansColumn())
+                        .padding(.top, 14 * pageScale)
                     lowerContent(pageScale: pageScale)
                 }
                 .frame(minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
-            // No soft edge under the navigation bar: it blurred the photograph's top into a
-            // smear, and the page only scrolls at the largest text sizes, where the photograph is
-            // gone anyway.
             .scrollEdgeEffectHidden(true, for: .top)
-            // The photograph reaches up past the layout's top when the page starts under the
-            // navigation bar: a scroll view's clipping would cut it.
-            .scrollClipDisabled()
             // Every view on the page draws its own sizes at the page's scale.
             .environment(\.paywallPageScale, pageScale)
             // A container of its own, so the page's root id stays on it: an identifier on a plain
@@ -154,15 +116,10 @@ struct PaywallPlansPage: View {
         )
     }
 
-    /// The headline and the plans, which hang under the photograph.
-    private func upperContent(pageScale: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            headline
-
-            plans(pageScale: pageScale)
-                .padding(.top, 14 * pageScale)
-        }
-        .modifier(PaywallPlansColumn())
+    private var isFarewellVisible: Bool {
+        store.step == .plans && !store.isLoading && !store.isRestoring
+            && !store.showsGift && !store.showsSpecialOffer
+            && store.legalDocument == nil && !store.isPresentingRedeemCode
     }
 
     /// "Cancel anytime" and the purchase button, on the page's floor, the button clear of the
@@ -171,13 +128,12 @@ struct PaywallPlansPage: View {
     ///
     /// **The terms are where Brainrot has nothing**, and that is the one place this page parts
     /// from it: App Store Guideline 3.1.2 and California's automatic renewal law both want what a
-    /// subscription costs, and the legal links, beside the button that buys it. They cost the
-    /// photograph two or three lines of height.
+    /// subscription costs, and the legal links, beside the button that buys it.
     private func lowerContent(pageScale: CGFloat) -> some View {
         VStack(spacing: 0) {
             reassurance(pageScale: pageScale)
 
-            purchaseButton(pageScale: pageScale)
+            purchaseButton
                 .padding(.top, 16 * pageScale)
 
             renewalTerms
@@ -194,8 +150,7 @@ struct PaywallPlansPage: View {
 
     /// "Unlock Pixfin" over "to reach your step goal", after Cal AI's "Unlock Cal AI to reach
     /// your goals faster", the first line in the accent. No "faster": nothing on the page backs
-    /// it. The same for every reader: the companion rides the button, and swims on the
-    /// photograph's phone.
+    /// it. The general headline is used when the reader has yet to choose a companion.
     /// The page's title, so it takes VoiceOver's focus when the page arrives.
     private var headline: some View {
         let unlock = Text("Paywall.Plans.Hero.UnlockPixfin", bundle: .module).foregroundStyle(.tint)
@@ -230,8 +185,7 @@ struct PaywallPlansPage: View {
     }
 
     /// Only while the price fetch has failed: a fetch that never lands would otherwise strand the
-    /// cards on their skeletons until relaunch. It costs the photograph a little height in that
-    /// case alone.
+    /// cards on their skeletons until relaunch.
     @ViewBuilder
     private var priceLoadRetry: some View {
         if store.priceLoadState == .failed {
@@ -291,7 +245,7 @@ struct PaywallPlansPage: View {
             .paywallFont(.body, weight: .medium)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(AccessibilityID.Paywall.cancelAnytime)
-            // Keep the yearly message's dimensions so the photograph and cards do not move.
+            // Keep the yearly message's dimensions so the plans do not move.
             .opacity(store.selectedPlan == .monthly ? 0 : 1)
             .accessibilityHidden(store.selectedPlan == .monthly)
         }
@@ -322,74 +276,42 @@ struct PaywallPlansPage: View {
 
     // MARK: The purchase button
 
-    /// **"Start my free 14-day trial" while the tap charges nothing today** - the yearly plan with its
-    /// free trial still to start, the same answer that draws "No payments due now" above it - and
-    /// **"Continue"** for any other plan or state, since a trial the tap cannot start must never be
-    /// promised. The plan cards say what the tap costs, and Apple's sheet confirms it. The
-    /// companion rides it as a picture (`ChosenCreatureLabel`). It does not pulse.
-    ///
-    /// **It grows with the page on an iPad**, its words, its height and the creature with them
-    /// (`paywallButtonLabel`), so it keeps the weight it has beside the cards on a phone. The walk
-    /// page's Continue, pinned in a bar under that page, keeps its phone size.
-    private func purchaseButton(pageScale: CGFloat) -> some View {
+    /// The button names the action for the selected plan, with the billed price shown below.
+    private var purchaseButton: some View {
         Button {
             store.send(.subscribeTapped)
         } label: {
-            ChosenCreatureLabel(
-                species: store.chosenSpecies,
-                title: Text(isPaymentDueNow ? "Paywall.Guided.Continue" : "Paywall.Plans.StartTrial", bundle: .module),
-                reduceMotion: reduceMotion,
-                scale: pageScale
-            )
-            .paywallButtonLabel()
+            Text(isPaymentDueNow ? "Subscribe" : "Paywall.Plans.StartTrial", bundle: .module)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .paywallButtonLabel()
         }
         .buttonStyle(PaywallPrimaryButtonStyle())
         .disabled(!store.canStartStoreKitAction)
-        // The creature the button carries, in words, for VoiceOver: the sprite is decorative.
-        // Empty, and so silent, when nothing was chosen.
-        .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
         .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)
     }
 }
 
 // MARK: - The layout
 
-/// The prices page's arrangement: the photograph from the screen's top edge, the headline and the
-/// plans hanging under it, and "Cancel anytime" and the button standing on the page's floor. The
-/// navigation bar and the status bar sit over the photograph's top.
-///
-/// **The room goes to the photograph.** The words take their own heights and the least gap
-/// between the plans and "Cancel anytime", and the photograph takes what is left above them, up to
-/// its tallest shape (`maxPhotoHeightToWidth`); past that the gap above "Cancel anytime" widens.
-/// Where less than `minPhotoHeight` of it would show under the status bar the page draws none,
-/// and the headline stands on the plans' gap as the words did before.
-///
-/// **The height asked for is the words' own**, with the least gaps between them, so the page
-/// reads as fitting exactly when the words do, and scrolls only then.
+/// The companion scene expands into the space above the plans and footer. With a plain heading,
+/// the plans and purchase controls sit together in the middle of the available space.
 struct PaywallPlansLayout: Layout {
-
-    /// Where the photograph, the first subview, starts, measured down from the layout's top: the
-    /// screen's top edge. Negative when the layout starts lower than the screen's top.
-    let photoTop: CGFloat
-    /// Where the status bar ends, measured down from the layout's top: the headline never starts
-    /// above it, and the photograph counts only what shows below it.
-    let statusBarBottom: CGFloat
-    /// The least between the plans, the second subview, and "Cancel anytime", the third.
+    let topInset: CGFloat
     let plansGap: CGFloat
-    /// The least between the status bar and the headline, with no photograph.
-    let minTopGap: CGFloat
-    /// The least of the photograph that has to show under the status bar for it to be drawn.
-    let minPhotoHeight: CGFloat
+    let showsCompanion: Bool
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard subviews.count == 3 else { return .zero }
-        // Each subview by its own index: `subviews[1...]` picks `LayoutSubviews`'
-        // `subscript(indices:)`, which takes the open range as a sequence with no end, reads past
-        // the last subview and traps.
         let ownHeight = ProposedViewSize(width: proposal.width, height: nil)
-        let words = [subviews[1], subviews[2]].map { $0.sizeThatFits(ownHeight) }
-        let height = leastHeight(upperHeight: words[0].height, lowerHeight: words[1].height)
-        let width = proposal.width ?? words.map(\.width).max() ?? 0
+        let sizes = subviews.map { $0.sizeThatFits(ownHeight) }
+        let height = leastHeight(
+            headerHeight: sizes[0].height,
+            plansHeight: sizes[1].height,
+            footerHeight: sizes[2].height
+        )
+        let width = proposal.width ?? sizes.map(\.width).max() ?? 0
         guard let proposed = proposal.height, proposed.isFinite else {
             return CGSize(width: width, height: height)
         }
@@ -399,22 +321,17 @@ struct PaywallPlansLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard subviews.count == 3 else { return }
         let ownHeight = ProposedViewSize(width: bounds.width, height: nil)
-        let upper = subviews[1].sizeThatFits(ownHeight)
-        let lower = subviews[2].sizeThatFits(ownHeight)
+        let sizes = subviews.map { $0.sizeThatFits(ownHeight) }
         let parts = arrangement(
             height: bounds.height,
-            width: bounds.width,
-            upperHeight: upper.height,
-            lowerHeight: lower.height
-        )
-        subviews[0].place(
-            at: CGPoint(x: bounds.minX, y: bounds.minY + photoTop),
-            anchor: .topLeading,
-            proposal: ProposedViewSize(width: bounds.width, height: parts.photoHeight)
+            headerHeight: sizes[0].height,
+            plansHeight: sizes[1].height,
+            footerHeight: sizes[2].height
         )
         for (subview, top, height) in [
-            (subviews[1], parts.upperTop, upper.height),
-            (subviews[2], parts.lowerTop, lower.height),
+            (subviews[0], parts.headerTop, parts.headerHeight),
+            (subviews[1], parts.plansTop, sizes[1].height),
+            (subviews[2], parts.footerTop, sizes[2].height),
         ] {
             subview.place(
                 at: CGPoint(x: bounds.minX, y: bounds.minY + top),
@@ -424,47 +341,40 @@ struct PaywallPlansLayout: Layout {
         }
     }
 
-    /// The least the page can be, around words of the given heights: the headline the least gap
-    /// under the status bar, and the least gap between the plans and "Cancel anytime". The page
-    /// scrolls past the screen when it needs more than that, and then has no photograph.
-    func leastHeight(upperHeight: CGFloat, lowerHeight: CGFloat) -> CGFloat {
-        max(0, statusBarBottom) + minTopGap + upperHeight + plansGap + lowerHeight
+    /// The height the page needs when it scrolls.
+    func leastHeight(headerHeight: CGFloat, plansHeight: CGFloat, footerHeight: CGFloat) -> CGFloat {
+        topInset + headerHeight + plansHeight + plansGap + footerHeight
     }
 
-    /// Where the parts go, measured down from the layout's top.
     struct Arrangement: Equatable {
-        /// How tall the photograph is drawn, from `photoTop`: 0 for none.
-        let photoHeight: CGFloat
-        /// Where the headline starts: where the photograph ends, or, with none, as low as the
-        /// least gap over "Cancel anytime" allows.
-        let upperTop: CGFloat
-        /// Where "Cancel anytime" starts, on the floor.
-        let lowerTop: CGFloat
+        let headerTop: CGFloat
+        let headerHeight: CGFloat
+        let plansTop: CGFloat
+        let footerTop: CGFloat
     }
 
-    /// The arrangement for a layout `height` tall and `width` wide, around words of the given
-    /// heights.
     func arrangement(
         height: CGFloat,
-        width: CGFloat,
-        upperHeight: CGFloat,
-        lowerHeight: CGFloat
+        headerHeight: CGFloat,
+        plansHeight: CGFloat,
+        footerHeight: CGFloat
     ) -> Arrangement {
-        let lowerTop = height - lowerHeight
-        // The lowest the headline can start: the plans the least gap over "Cancel anytime".
-        let lowestUpperTop = lowerTop - plansGap - upperHeight
-        let photoHeight = min(lowestUpperTop - photoTop, width * PaywallPlansPage.Metrics.maxPhotoHeightToWidth)
-        guard photoTop + photoHeight - max(0, statusBarBottom) >= minPhotoHeight else {
-            return Arrangement(photoHeight: 0, upperTop: lowestUpperTop, lowerTop: lowerTop)
-        }
-        // The headline starts where the photograph ends, on its faded foot.
-        return Arrangement(photoHeight: photoHeight, upperTop: photoTop + photoHeight, lowerTop: lowerTop)
+        let required = leastHeight(headerHeight: headerHeight, plansHeight: plansHeight, footerHeight: footerHeight)
+        let extra = max(0, height - required)
+        let headerTop = topInset + (showsCompanion ? 0 : extra / 2)
+        let drawnHeaderHeight = headerHeight + (showsCompanion ? extra : 0)
+        let plansTop = headerTop + drawnHeaderHeight
+        return Arrangement(
+            headerTop: headerTop,
+            headerHeight: drawnHeaderHeight,
+            plansTop: plansTop,
+            footerTop: plansTop + plansHeight + plansGap
+        )
     }
 }
 
 /// The prices page's column: the screen's width less its margins, and no wider than
-/// `Metrics.maxContentWidth` on an iPad, centred - both at the page's scale. The headline and the
-/// plans take it under the photograph, and the rest takes it on the floor.
+/// `Metrics.maxContentWidth` on an iPad, centred at the page's scale.
 private struct PaywallPlansColumn: ViewModifier {
 
     @Environment(\.paywallPageScale) private var pageScale
@@ -488,8 +398,7 @@ private struct PaywallPlansColumn: ViewModifier {
 ///
 /// **A solid card with a thicker bottom edge**, the border's own colour, so the card reads as
 /// something to press: the selected one in the accent over a pale accent fill, the other in grey
-/// over the page's background. Solid rather than glass, since the radio and the words want a
-/// steady ground over the park photograph's water.
+/// over the page's background. The solid fill keeps the radio and text readable over the water.
 ///
 /// **Every size is the page's scale times its own** (`paywallPageScale`), its type included: 1 on
 /// a phone, and up to half as large again on an iPad.

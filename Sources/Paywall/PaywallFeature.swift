@@ -501,14 +501,11 @@ public struct PaywallFeature {
         /// tour's companion page or on the new-tank gate's carousel - or page one's betta when
         /// nobody has been (`PaywallFeature.standInSpeciesID`). `nil` only for a catalog that
         /// has lost both, which draws no tank.
-        ///
-        /// The prices page's photograph draws it too, on its phone's screen (`PaywallParkScene`).
         var drawnCompanion: Species? {
             chosenSpecies ?? CreatureCarouselRoster.species(id: PaywallFeature.standInSpeciesID)
         }
 
-        /// The water `drawnCompanion` swims in on the prices page's photographed phone: the
-        /// chosen tank's, or the stand-in's carousel tank's, the water the showcase draws it in.
+        /// The water the showcase draws the chosen creature or its stand-in swimming in.
         var drawnCompanionJourneyID: Journey.ID? {
             chosenJourneyID ?? drawnCompanion.flatMap { CreatureCarouselRoster.journeyID(of: $0.id) }
         }
@@ -983,8 +980,7 @@ public struct PaywallFeature {
         /// arrow. Sent from the view's `onChange(of: step)` so both routes report,
         /// the way onboarding's step arrival does. Analytics only.
         case stepAppeared(GuidedStep)
-        /// Guided flow only: the showcase reached a beat with a sound of its own - a stage-up,
-        /// or a reaction the creature plays. Untracked: a sound is not a step of the funnel.
+        /// Plays a sound for the showcase or the companion's farewell.
         case showcaseSoundCued(PaywallShowcaseSound)
         /// Guided flow only: a scene of the showcase started, by itself or on the reader's
         /// tap. Analytics only: where in the video readers leave.
@@ -2144,7 +2140,7 @@ public struct PaywallView: View {
                 statusBarHeight: insets.top,
                 homeIndicatorHeight: insets.bottom
             )
-                // Its bar holds the back arrow over the water or photograph.
+                // Its bar holds the back arrow over the water.
                 .sceneOverlayNavigationBarStyle()
                 .background(PaywallBackdrop())
                 // Open Water is bright in Light mode: text over the scene flips to dark,
@@ -2253,7 +2249,6 @@ struct PaywallGuidedContent: View {
                 page(
                     store.step,
                     screenHeight: proxy.size.height,
-                    screenTop: -proxy.safeAreaInsets.top,
                     statusBarBottom: statusBarBottom(in: proxy),
                     homeIndicatorOverlap: homeIndicatorOverlap(in: proxy)
                 )
@@ -2340,7 +2335,6 @@ struct PaywallGuidedContent: View {
     private func page(
         _ step: PaywallFeature.GuidedStep,
         screenHeight: CGFloat,
-        screenTop: CGFloat,
         statusBarBottom: CGFloat,
         homeIndicatorOverlap: CGFloat
     ) -> some View {
@@ -2373,7 +2367,6 @@ struct PaywallGuidedContent: View {
                 store: store,
                 focusedStep: $focusedStep,
                 reduceMotion: reduceMotion,
-                screenTop: screenTop,
                 statusBarBottom: statusBarBottom,
                 homeIndicatorOverlap: homeIndicatorOverlap
             )
