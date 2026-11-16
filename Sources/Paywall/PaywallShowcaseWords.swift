@@ -138,8 +138,11 @@ struct PaywallShowcaseWordRenderer: TextRenderer {
 
     /// How far word `word` has come in, from 0 (not yet) to 1 (landed).
     static func progress(revealed: Double, word: Int, isHero: Bool) -> Double {
+        let start = Double(word)
         let length = isHero ? heroSettle : 1
-        return min(1, max(0, (revealed - Double(word)) / length))
+        // Check the endpoint directly so floating-point rounding cannot leave the word unfinished.
+        if revealed >= start + length { return 1 }
+        return min(1, max(0, (revealed - start) / length))
     }
 
     /// Sets `context` up to draw a word `progress` of the way in: fading in fast, a plain word

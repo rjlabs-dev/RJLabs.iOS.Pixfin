@@ -18,7 +18,7 @@ import UIKit
 struct PaywallFeatureSnapshotTests {
 
     /// A fixed date for the showcase and trial reminder.
-    static let snapshotDate = Date(timeIntervalSince1970: 1_790_251_200)
+    nonisolated static let snapshotDate = Date(timeIntervalSince1970: 1_790_251_200)
 
     /// The prices page, the standard sheet's only page and the guided flow's last. It is laid out
     /// to fit the screen, so the hosting controller renders it at the device's own size.
@@ -320,6 +320,7 @@ struct PaywallFeatureSnapshotTests {
     ///
     /// The showcase's companion swims in a `CreatureShowcaseView`, whose `SpriteView` renders
     /// nothing offscreen, so the creature is drawn at rest (`snapshotCreatureScenesDisabled`).
+    /// The inactive scene phase keeps the showcase on its opening frame with empty progress segments.
     @Test(arguments: GuidedVariant.allCases, SnapshotLanguage.allCases)
     func snapshotGuided(variant: GuidedVariant, language: SnapshotLanguage) {
         for theme in language.themes {
@@ -343,6 +344,7 @@ struct PaywallFeatureSnapshotTests {
                     .sceneOverlayBackdrop(brightInLightMode: true)
                     .snapshotLanguage(language)
                     .environment(\.displayScale, device.displayScale)
+                    .environment(\.scenePhase, .inactive)
                     .preferredColorScheme(theme.colorScheme)
                     .snapshotGlassDisabled()
                     .snapshotTankParticlesDisabled()

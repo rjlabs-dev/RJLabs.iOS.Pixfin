@@ -137,7 +137,7 @@ struct PaywallShowcasePage: View {
     /// Whether the reminder the tour offered is really set, which the reminder sentence says.
     @State private var reminderScheduled = false
     /// When the scene in front began, which its progress segment fills from.
-    @State private var sceneStartedAt = Date.now
+    @State private var sceneStartedAt: Date?
     /// Counts the reader's skips, so the loop starts again from the scene they skipped to.
     @State private var skips = 0
     /// The reaction the creature is playing in the scene in front, handed to the tank the moment
@@ -730,9 +730,11 @@ struct PaywallShowcasePage: View {
             )
             : 1
         return TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animates || scenePhase != .active)) { timeline in
-            let played = animates
-                ? min(1, max(0, timeline.date.timeIntervalSince(sceneStartedAt) / max(0.1, duration)))
-                : 0
+            let played: Double = if animates, let sceneStartedAt {
+                min(1, max(0, timeline.date.timeIntervalSince(sceneStartedAt) / max(0.1, duration)))
+            } else {
+                0
+            }
             HStack(spacing: 4 * scale) {
                 ForEach(scenes.indices, id: \.self) { segment in
                     let fill = segment < index ? 1 : segment == index ? played : 0

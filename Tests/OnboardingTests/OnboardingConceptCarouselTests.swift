@@ -382,7 +382,7 @@ struct OnboardingConceptCarouselTests {
         #expect(companion.currentIndex == companion.species.stageCount - 2)
         #expect(companion.stages.map(\.status) == [
             .reached(daysAgo(8)),
-            .reached(daysAgo(7)),
+            .reached(daysAgo(6)), // Day 3 crosses the 15,000-step fry threshold.
             .reached(daysAgo(4)),
             .reached(daysAgo(1)),
             .next(daysFromToday: 1),

@@ -3,6 +3,7 @@ import CoreGraphics
 import CreatureSimulation
 import Foundation
 import Models
+import Onboarding
 import Progression
 import Sharing
 import Testing
@@ -283,7 +284,8 @@ extension PaywallShowcasePlanTests {
         let last = try #require(PaywallShowcaseScene.scenes(along: beats, obstacles: obstacles).last)
         #expect(last.caption == .outcome)
         #expect(last.beats == [.outcome, .release, .wiggle, .offer])
-        #expect(last.beats.allSatisfy(\.isEnd), "the plan's card draws the whole scene")
+        let allBeatsDrawOnPlanCard = last.beats.allSatisfy(\.isEnd)
+        #expect(allBeatsDrawOnPlanCard, "the plan's card draws the whole scene")
         #expect(last.beats.map { $0.reaction(reduceMotion: false) } == [nil, nil, .wiggle, nil])
         #expect(Array(beats.suffix(5)) == [.reminder, .outcome, .release, .wiggle, .offer], "the plan follows the reminder")
         // The completed screen is the opening's alone.

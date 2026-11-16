@@ -44,17 +44,31 @@ struct WidgetReloadThrottleTests {
     @Test("in the background, more steps reload once per half hour")
     func backgroundStepsAreThrottled() {
         var throttle = WidgetReloadThrottle()
-        #expect(throttle.shouldReload(Self.snapshot(steps: 100), isBackground: true, now: Self.start))
-        #expect(!throttle.shouldReload(Self.snapshot(steps: 200), isBackground: true, now: Self.start.addingTimeInterval(60)))
-        #expect(!throttle.shouldReload(Self.snapshot(steps: 300), isBackground: true, now: Self.start.addingTimeInterval(29 * 60)))
-        #expect(throttle.shouldReload(Self.snapshot(steps: 400), isBackground: true, now: Self.start.addingTimeInterval(30 * 60)))
+        let initialReload = throttle.shouldReload(Self.snapshot(steps: 100), isBackground: true, now: Self.start)
+        #expect(initialReload)
+        let reloadAfterOneMinute = throttle.shouldReload(
+            Self.snapshot(steps: 200), isBackground: true, now: Self.start.addingTimeInterval(60)
+        )
+        #expect(!reloadAfterOneMinute)
+        let reloadAfterTwentyNineMinutes = throttle.shouldReload(
+            Self.snapshot(steps: 300), isBackground: true, now: Self.start.addingTimeInterval(29 * 60)
+        )
+        #expect(!reloadAfterTwentyNineMinutes)
+        let reloadAfterThirtyMinutes = throttle.shouldReload(
+            Self.snapshot(steps: 400), isBackground: true, now: Self.start.addingTimeInterval(30 * 60)
+        )
+        #expect(reloadAfterThirtyMinutes)
     }
 
     @Test("in the foreground every distribution reloads, and does not count as a background reload")
     func foregroundAlwaysReloads() {
         var throttle = WidgetReloadThrottle()
-        #expect(throttle.shouldReload(Self.snapshot(steps: 100), isBackground: false, now: Self.start))
-        #expect(throttle.shouldReload(Self.snapshot(steps: 200), isBackground: false, now: Self.start.addingTimeInterval(1)))
+        let initialReload = throttle.shouldReload(Self.snapshot(steps: 100), isBackground: false, now: Self.start)
+        #expect(initialReload)
+        let nextReload = throttle.shouldReload(
+            Self.snapshot(steps: 200), isBackground: false, now: Self.start.addingTimeInterval(1)
+        )
+        #expect(nextReload)
         #expect(throttle.lastBackgroundReload == nil)
     }
 
@@ -62,16 +76,27 @@ struct WidgetReloadThrottleTests {
     func lookChangesReload() {
         var throttle = WidgetReloadThrottle()
         let walk = DailyWalk(day: DayKey(Self.start), steps: 900, goal: 1_000)
-        #expect(throttle.shouldReload(Self.snapshot(steps: 900, walk: walk), isBackground: true, now: Self.start))
+        let initialReload = throttle.shouldReload(Self.snapshot(steps: 900, walk: walk), isBackground: true, now: Self.start)
+        #expect(initialReload)
         let met = DailyWalk(day: DayKey(Self.start), steps: 1_000, goal: 1_000)
-        #expect(throttle.shouldReload(Self.snapshot(steps: 1_000, walk: met), isBackground: true, now: Self.start.addingTimeInterval(60)))
-        #expect(throttle.shouldReload(Self.snapshot(steps: 1_000, walk: met, tank: nil), isBackground: true, now: Self.start.addingTimeInterval(120)))
+        let reloadOnGoalMet = throttle.shouldReload(
+            Self.snapshot(steps: 1_000, walk: met), isBackground: true, now: Self.start.addingTimeInterval(60)
+        )
+        #expect(reloadOnGoalMet)
+        let reloadOnTankRemoval = throttle.shouldReload(
+            Self.snapshot(steps: 1_000, walk: met, tank: nil), isBackground: true, now: Self.start.addingTimeInterval(120)
+        )
+        #expect(reloadOnTankRemoval)
     }
 
     @Test("a clock turned back does not hold the widget until it catches up")
     func clockTurnedBack() {
         var throttle = WidgetReloadThrottle()
-        #expect(throttle.shouldReload(Self.snapshot(steps: 100), isBackground: true, now: Self.start))
-        #expect(throttle.shouldReload(Self.snapshot(steps: 200), isBackground: true, now: Self.start.addingTimeInterval(-60)))
+        let initialReload = throttle.shouldReload(Self.snapshot(steps: 100), isBackground: true, now: Self.start)
+        #expect(initialReload)
+        let reloadAfterClockChange = throttle.shouldReload(
+            Self.snapshot(steps: 200), isBackground: true, now: Self.start.addingTimeInterval(-60)
+        )
+        #expect(reloadAfterClockChange)
     }
 }
