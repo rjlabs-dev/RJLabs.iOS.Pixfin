@@ -61,7 +61,7 @@ public struct TankForecast: Equatable, Sendable {
 
     public static let cacheLifetime: TimeInterval = 30 * 60
     public static let lookaheadHours = 24
-    /// A chance below 30% is the sole definition of a dry forecast hour.
+    /// A dry forecast hour must have a chance below 30% and a dry condition.
     public static let dryThreshold = 0.30
 
     public func isStale(at now: Date, calendar: Calendar = .current) -> Bool {
@@ -115,7 +115,7 @@ public struct TankForecast: Equatable, Sendable {
         for hour in upcomingHours(at: now, calendar: calendar) {
             let end = min(hour.date.addingTimeInterval(3600), horizon)
             let start = max(hour.date, now)
-            guard start < end, hour.precipitationChance.isFinite,
+            guard start < end, !hour.condition.hasPrecipitation, hour.precipitationChance.isFinite,
                   (0..<Self.dryThreshold).contains(hour.precipitationChance) else { continue }
             if let last = windows.last, last.end == start {
                 windows[windows.count - 1] = DateInterval(start: last.start, end: end)
@@ -149,6 +149,13 @@ public struct TankForecast: Equatable, Sendable {
 
 public enum SkyCondition: String, CaseIterable, Sendable {
     case clear, partlyCloudy, cloudy, rain, snow, thunderstorm, fog
+
+    package var hasPrecipitation: Bool {
+        switch self {
+        case .rain, .snow, .thunderstorm: true
+        case .clear, .partlyCloudy, .cloudy, .fog: false
+        }
+    }
 
     public var symbol: String {
         switch self {

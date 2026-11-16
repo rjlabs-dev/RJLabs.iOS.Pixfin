@@ -3970,11 +3970,21 @@ private struct TankSceneLayer: View {
                 .clipped()
                 .offset(y: inset)
                 if store.showsSky {
+                    let forecast = store.loadedForecast
                     // No forecast after a failed fetch: the band keeps its place and draws
                     // a neutral sky, so nothing below it moves.
-                    WeatherSkyBand(forecast: store.loadedForecast, reduceMotion: store.reduceMotion,
+                    WeatherSkyBand(forecast: forecast, reduceMotion: store.reduceMotion,
                                    isActive: store.canAnimateScene)
                         .frame(height: skyMetrics.bandHeight)
+                        .overlay {
+                            if forecast != nil {
+                                // The readout remains the accessible forecast button above this layer.
+                                Color.clear
+                                    .contentShape(Rectangle())
+                                    .onTapGesture { store.send(.forecastTapped) }
+                                    .accessibilityHidden(true)
+                            }
+                        }
                 }
             }
         }

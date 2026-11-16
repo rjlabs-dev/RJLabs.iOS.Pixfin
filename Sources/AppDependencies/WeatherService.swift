@@ -94,7 +94,7 @@ public struct MockWeatherService: WeatherService {
             isDaylight: daylight != .night,
             hours: (0..<48).map { offset in
                 let hour = offset % 24
-                let wet = [.rain, .snow, .thunderstorm].contains(condition) && hour < 17
+                let wet = condition.hasPrecipitation && hour < 17
                 return .init(date: calendar.date(byAdding: .hour, value: offset, to: start)!,
                              condition: wet ? condition : .clear,
                              temperature: .init(value: Double(18 - abs(14 - hour) / 2), unit: .celsius),

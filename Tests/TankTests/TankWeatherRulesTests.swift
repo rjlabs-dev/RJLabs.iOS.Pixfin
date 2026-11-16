@@ -61,6 +61,18 @@ struct TankWeatherRulesTests {
         #expect(forecast.bestWalkingWindow(at: Self.at(12.5), calendar: Self.calendar) == DateInterval(start: Self.at(12.5), end: Self.at(14)))
     }
 
+    @Test("A wet condition ends the dry window even below the chance threshold",
+          arguments: [SkyCondition.rain, .snow, .thunderstorm])
+    func lowChancePrecipitationEndsDryWindow(condition: SkyCondition) {
+        var forecast = Self.forecast(chances: [(19, 0.1), (20, 0.1), (21, 0.1), (22, 0.1)])
+        forecast.hours[2].condition = condition
+        let now = Self.at(19.5)
+        let wetHour = Self.at(21)
+
+        #expect(forecast.dryOutlook(at: now, calendar: Self.calendar) == .until(wetHour))
+        #expect(forecast.bestWalkingWindow(at: now, calendar: Self.calendar) == DateInterval(start: now, end: wetHour))
+    }
+
     @Test("Dry from chooses the longest upcoming run, earliest on a tie")
     func dryFrom() {
         let forecast = Self.forecast(chances: [(12, 0.9), (13, 0.1), (14, 0.1), (15, 0.9), (16, 0.1), (17, 0.1)])

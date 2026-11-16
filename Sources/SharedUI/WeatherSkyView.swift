@@ -180,7 +180,7 @@ public enum WeatherPrecipitation {
     static let rainSpeed: Double = 105
 
     public static func falls(_ condition: SkyCondition) -> Bool {
-        [.rain, .thunderstorm, .snow].contains(condition)
+        condition.hasPrecipitation
     }
 
     static func x(_ index: Int, width: CGFloat) -> CGFloat {
