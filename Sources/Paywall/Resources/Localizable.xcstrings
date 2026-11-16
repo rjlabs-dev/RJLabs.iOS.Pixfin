@@ -2919,7 +2919,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gracias por ponerme el nombre de %@. Me gusta cómo suena."
+            "value" : "Gracias por llamarme %@. Me gusta cómo suena."
           }
         },
         "fr" : {
@@ -3014,19 +3014,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merci de m’avoir choisi. Ça me fait plaisir de te rencontrer."
+            "value" : "Merci d’avoir choisi de faire équipe avec moi. Ça me fait plaisir de te rencontrer."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merci de m’avoir choisi. Ça me fait plaisir de te rencontrer."
+            "value" : "Merci d’avoir choisi de faire équipe avec moi. Ça me fait plaisir de te rencontrer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grazie per avermi scelto. Che bello conoscerti."
+            "value" : "Grazie per aver scelto proprio me. Che bello conoscerti!"
           }
         },
         "ja" : {
@@ -3061,7 +3061,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei jedem %1$@ %2$@ ich ein bisschen."
+            "value" : "Mit jedem gemeinsamen %1$@ %2$@ ich ein bisschen."
           }
         },
         "en" : {
@@ -3103,13 +3103,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque %1$@ ensemble m’aide à %2$@."
+            "value" : "Chaque %1$@ qu’on fait ensemble m’aide à %2$@."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque %1$@ ensemble m’aide à %2$@."
+            "value" : "Chaque %1$@ qu’on fait ensemble m’aide à %2$@."
           }
         },
         "it" : {
@@ -3121,13 +3121,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@するたびに、少しずつ%2$@よ。"
+            "value" : "一緒に%1$@するたびに、少しずつ%2$@よ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada %1$@ juntos me ajuda a %2$@."
+            "value" : "Cada %1$@ que a gente faz me ajuda a %2$@."
           }
         },
         "zh-Hans" : {
@@ -3340,25 +3340,25 @@
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I’ve got a few tricks to show you along the way. Here’s my favorite!"
+            "value" : "I’ve got a few tricks to show you along the way. Here’s my favourite!"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I’ve got a few tricks to show you along the way. Here’s my favorite!"
+            "value" : "I’ve got a few tricks to show you along the way. Here’s my favourite!"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I’ve got a few tricks to show you along the way. Here’s my favorite!"
+            "value" : "I’ve got a few tricks to show you along the way. Here’s my favourite!"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I’ve got a few tricks to show you along the way. Here’s my favorite!"
+            "value" : "I’ve got a few tricks to show you along the way. Here’s my favourite!"
           }
         },
         "es" : {
@@ -3376,7 +3376,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "J’ai quelques tours à te montrer en chemin. Voici mon préféré !"
+            "value" : "J’ai quelques tours à te montrer en chemin. Voici mon préféré!"
           }
         },
         "it" : {
@@ -3417,7 +3417,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir sehen uns in unserem Aquarium."
+            "value" : "Wir sehen uns in unserem Becken."
           }
         },
         "en" : {
@@ -3489,13 +3489,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们在自己的水族箱里见吧。"
+            "value" : "我们的鱼缸里见！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我們在自己的水族箱裡見吧。"
+            "value" : "我們的魚缸裡見！"
           }
         }
       }
@@ -3566,7 +3566,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "登録する"
+            "value" : "有料プランに申し込む"
           }
         },
         "pt" : {
