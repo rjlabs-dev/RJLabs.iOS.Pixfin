@@ -904,6 +904,186 @@
         }
       }
     },
+    "Changelog.continuous-bubble-haptics.Description" : {
+      "comment" : "Changelog entry description: bubble hold vibrations last until the user lets go",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte dein Tier gedrückt, damit es Blasen pustet. Die Vibrationen halten jetzt an, bis du loslässt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press and hold your creature to blow bubbles. The vibrations now last until you let go."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press and hold your creature to blow bubbles. The vibrations now last until you let go."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press and hold your creature to blow bubbles. The vibrations now last until you let go."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press and hold your creature to blow bubbles. The vibrations now last until you let go."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press and hold your creature to blow bubbles. The vibrations now last until you let go."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada tu criatura para que suelte burbujas. Ahora las vibraciones duran hasta que sueltes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez le doigt sur votre créature pour la voir faire des bulles. Les vibrations continuent désormais jusqu’à ce que vous leviez le doigt."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez le doigt sur votre créature pour la voir faire des bulles. Les vibrations continuent désormais jusqu’à ce que vous leviez le doigt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuta la tua creatura per farle fare le bolle. Ora le vibrazioni durano fino a quando sollevi il dito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物を長押しすると泡を吹きます。指を離すまで振動が続くようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque e segure sua criatura para ela soltar bolhas. Agora as vibrações duram até você soltar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住伙伴，它就会吐泡泡。现在震动会持续到你松手。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住夥伴，牠就會吐泡泡。現在震動會持續到你放手。"
+          }
+        }
+      }
+    },
+    "Changelog.continuous-bubble-haptics.Title" : {
+      "comment" : "Changelog entry title: bubble hold vibrations last until the user lets go",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrationen bis zum Loslassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrations until you let go"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrations until you let go"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrations until you let go"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrations until you let go"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrations until you let go"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibraciones hasta que sueltes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des vibrations tant que vous appuyez"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des vibrations tant que vous appuyez"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrazioni finché tieni premuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指を離すまで振動が続く"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrações até você soltar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "震动持续到松手"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "震動持續到放手"
+          }
+        }
+      }
+    },
     "Changelog.creature-centered.Description" : {
       "comment" : "Changelog entry description: the creature was resting slightly below the centre of the water band",
       "extractionState" : "manual",
@@ -2880,6 +3060,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每個物種的打開方式都一樣"
+          }
+        }
+      }
+    },
+    "Changelog.giant-squid-ink.Description" : {
+      "comment" : "Changelog entry description: the giant squid releases ink when double-tapped",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe zweimal auf deinen Riesenkalmar und sieh zu, wie er eine Tintenwolke ausstößt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap your giant squid to watch it release a cloud of ink."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap your giant squid to watch it release a cloud of ink."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap your giant squid to watch it release a cloud of ink."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap your giant squid to watch it release a cloud of ink."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap your giant squid to watch it release a cloud of ink."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca dos veces a tu calamar gigante y verás cómo suelta una nube de tinta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez deux fois votre calmar géant pour le voir libérer un nuage d’encre."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez deux fois votre calmar géant pour le voir libérer un nuage d’encre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca due volte il tuo calamaro gigante per vederlo liberare una nuvola d’inchiostro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイオウイカをダブルタップすると、吐き出した墨が水の中で雲のように広がります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque duas vezes na sua lula-gigante para vê-la soltar uma nuvem de tinta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点两下你的大王乌贼，就能看到它喷出一团墨汁。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點兩下你的大王烏賊，就能看到牠噴出一團墨汁。"
+          }
+        }
+      }
+    },
+    "Changelog.giant-squid-ink.Title" : {
+      "comment" : "Changelog entry title: the giant squid releases ink when double-tapped",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Wolke aus Tinte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud of squid ink"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud of squid ink"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud of squid ink"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud of squid ink"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud of squid ink"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nube de tinta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nuage d’encre"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nuage d’encre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nuvola d’inchiostro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイオウイカの墨"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma nuvem de tinta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大王乌贼会喷墨了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大王烏賊會噴墨了"
           }
         }
       }
@@ -8194,6 +8554,186 @@
         }
       }
     },
+    "Changelog.tap-tank-sky.Description" : {
+      "comment" : "Changelog entry description: tapping the tank sky opens the forecast, and dry times skip rain and snow",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf den Himmel über deinem Becken, um die Wettervorhersage für deinen Standort zu öffnen. Für deinen Spaziergang empfiehlt Pixfin jetzt nur Zeiten, für die weder Regen noch Schnee vorhergesagt ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the sky above your tank to open the local forecast. Suggested times for a dry walk now skip hours with rain or snow."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the sky above your tank to open the local forecast. Suggested times for a dry walk now skip hours with rain or snow."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the sky above your tank to open the local forecast. Suggested times for a dry walk now skip hours with rain or snow."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the sky above your tank to open the local forecast. Suggested times for a dry walk now skip hours with rain or snow."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the sky above your tank to open the local forecast. Suggested times for a dry walk now skip hours with rain or snow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el cielo sobre tu acuario para abrir la previsión del tiempo de tu zona. Al sugerirte cuándo salir a caminar, Pixfin ahora descarta las horas con lluvia o nieve en la previsión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez le ciel au-dessus de votre aquarium pour ouvrir les prévisions météo locales. Pour vos promenades, Pixfin écarte désormais les heures où il devrait pleuvoir ou neiger."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez le ciel au-dessus de votre aquarium pour ouvrir les prévisions météo locales. Pour vos promenades, Pixfin écarte désormais les heures où il devrait pleuvoir ou neiger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca il cielo sopra il tuo acquario per vedere le previsioni del tempo della tua zona. Quando ti suggerisce un orario per passeggiare, Pixfin ora esclude le fasce in cui è prevista pioggia o neve."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽の上の空をタップすると、今いる場所の天気予報が開きます。散歩におすすめの時間帯から、雨や雪が予想される時間を除くようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no céu acima do seu aquário para abrir a previsão do tempo da sua região. Os horários sugeridos para caminhar sem se molhar agora excluem as horas com previsão de chuva ou neve."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点鱼缸上方的天空，就能查看当地的天气预报。Pixfin 现在会避开预报有雨或雪的时段，推荐适合散步的时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下魚缸上方的天空，就能查看當地的天氣預報。Pixfin 現在會避開預報有雨或雪的時段，建議適合散步的時間。"
+          }
+        }
+      }
+    },
+    "Changelog.tap-tank-sky.Title" : {
+      "comment" : "Changelog entry title: tapping the tank sky opens the forecast, and dry times skip rain and snow",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf den Himmel für die Vorhersage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the sky for the forecast"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the sky for the forecast"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the sky for the forecast"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the sky for the forecast"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the sky for the forecast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el cielo para ver la previsión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez le ciel pour voir les prévisions"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez le ciel pour voir les prévisions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca il cielo per vedere le previsioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空をタップして天気予報を確認"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no céu para ver a previsão"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点天空查看天气预报"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下天空查看天氣預報"
+          }
+        }
+      }
+    },
     "Changelog.walk-reminders.Description" : {
       "comment" : "Changelog entry description: water reminders became walk reminders: they invite the reader on a walk with their creature, state today's step goal and skip a day whose goal is already met, and reminder times set before the update carry over",
       "extractionState" : "manual",
@@ -8550,6 +9090,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新歷史"
+          }
+        }
+      }
+    },
+    "Changelog.widget-forecast-refresh.Description" : {
+      "comment" : "Changelog entry description: weather widgets reuse saved forecasts when a refresh fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt die Wetteraktualisierung fehl, können die Widgets auf dem Home-Bildschirm weiterhin die gespeicherte Vorhersage für die aktuelle Stunde anzeigen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a weather update fails, Home Screen widgets can still show the forecast they already have for that hour."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a weather update fails, Home Screen widgets can still show the forecast they already have for that hour."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a weather update fails, Home Screen widgets can still show the forecast they already have for that hour."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a weather update fails, Home Screen widgets can still show the forecast they already have for that hour."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a weather update fails, Home Screen widgets can still show the forecast they already have for that hour."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si falla la actualización del tiempo, los widgets de la pantalla de inicio pueden seguir mostrando la previsión guardada para esa hora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la mise à jour de la météo échoue, les widgets de l’écran d’accueil peuvent encore afficher les prévisions enregistrées pour l’heure en cours."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la mise à jour de la météo échoue, les widgets de l’écran d’accueil peuvent encore afficher les prévisions enregistrées pour l’heure en cours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se un aggiornamento del meteo non riesce, i widget della schermata Home possono continuare a mostrare le previsioni già salvate per quell’ora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天気の更新に失敗しても、その時間帯の予報が保存されていれば、ホーム画面のウィジェットに引き続き表示できます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a atualização da previsão do tempo falhar, os widgets da tela de início ainda podem mostrar os dados já salvos para aquela hora."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果天气预报更新失败，主屏幕上的小组件仍可使用已保存的预报，显示这一小时的天气。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果天氣預報更新失敗，主畫面上的小工具仍可使用已儲存的預報，顯示這一小時的天氣。"
+          }
+        }
+      }
+    },
+    "Changelog.widget-forecast-refresh.Title" : {
+      "comment" : "Changelog entry title: weather widgets reuse saved forecasts when a refresh fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuverlässigere Wetteranzeige in Widgets"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More reliable widget weather"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More reliable widget weather"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More reliable widget weather"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More reliable widget weather"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More reliable widget weather"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previsión más fiable en los widgets"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une météo plus fiable dans les widgets"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une météo plus fiable dans les widgets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meteo più affidabile nei widget"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウィジェットの天気表示がより安定"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os widgets mantêm a previsão salva"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小组件的天气显示更稳定"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小工具的天氣顯示更穩定"
           }
         }
       }

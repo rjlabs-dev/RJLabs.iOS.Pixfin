@@ -1,7 +1,7 @@
-Avec Pixfin 3.3, votre créature fait des bulles et le ciel arrive sur vos widgets.
+Touchez deux fois votre calmar géant pour le voir libérer un nuage d’encre.
 
-Maintenez le doigt sur votre créature et elle fait des bulles tant que vous appuyez, avec des vibrations de plus en plus fortes. Ses détails s’ouvrent désormais en touchant son nom.
+Touchez le ciel au-dessus de votre aquarium pour ouvrir les prévisions météo locales. Pour vos promenades, Pixfin écarte désormais les heures où il devrait pleuvoir ou neiger.
 
-Sous iOS 27, un nouveau très grand widget pour l’iPhone montre votre aquarium avec le ciel au-dessus : la météo de chez vous, du lever du soleil à la nuit. Quand la météo est activée, le grand widget affiche aussi la température et le temps qu’il fait chez vous, à côté de votre aquarium.
+Si la mise à jour de la météo échoue, les widgets de l’écran d’accueil peuvent encore afficher les prévisions enregistrées pour l’heure en cours.
 
-Si Pixfin ne vous a jamais demandé l’accès à vos pas, il le demande maintenant dès que vous touchez la ligne Apple Santé dans les Réglages.
+Maintenez le doigt sur votre créature pour la voir faire des bulles. Les vibrations continuent désormais jusqu’à ce que vous leviez le doigt.

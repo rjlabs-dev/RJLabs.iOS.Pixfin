@@ -1,7 +1,7 @@
-No Pixfin 3.3, sua criatura solta bolhas e o céu chega aos seus widgets.
+Toque duas vezes na sua lula-gigante para vê-la soltar uma nuvem de tinta.
 
-Toque e segure sua criatura e ela solta bolhas enquanto você segurar, com vibrações cada vez mais fortes. Os detalhes dela agora abrem ao tocar no nome.
+Toque no céu acima do seu aquário para abrir a previsão do tempo da sua região. Os horários sugeridos para caminhar sem se molhar agora excluem as horas com previsão de chuva ou neve.
 
-No iOS 27, um novo widget extragrande para iPhone mostra seu aquário com o céu acima: o clima da sua região, do nascer do sol à noite. Com o clima ativado, o widget grande agora também mostra a temperatura e o tempo da sua região ao lado do seu aquário.
+Se a atualização da previsão do tempo falhar, os widgets da tela de início ainda podem mostrar os dados já salvos para aquela hora.
 
-Se o Pixfin nunca pediu acesso aos seus passos, ele agora pede assim que você toca na linha Apple Saúde nos Ajustes.
+Toque e segure sua criatura para ela soltar bolhas. Agora as vibrações duram até você soltar.

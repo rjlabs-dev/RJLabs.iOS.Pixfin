@@ -1,7 +1,7 @@
-Mit Pixfin 3.3 pustet dein Tier Blasen, und der Himmel kommt auf deine Widgets.
+Tippe zweimal auf deinen Riesenkalmar und sieh zu, wie er eine Tintenwolke ausstößt.
 
-Halte dein Tier gedrückt, und es pustet Blasen, solange du hältst, mit Vibrationen, die immer stärker werden. Seine Details öffnest du jetzt mit einem Tippen auf seinen Namen.
+Tippe auf den Himmel über deinem Becken, um die Wettervorhersage für deinen Standort zu öffnen. Für deinen Spaziergang empfiehlt Pixfin jetzt nur Zeiten, für die weder Regen noch Schnee vorhergesagt ist.
 
-Unter iOS 27 zeigt ein neues extragroßes iPhone-Widget dein Becken mit dem Himmel darüber: das Wetter bei dir, vom Sonnenaufgang bis in die Nacht. Ist das Wetter eingeschaltet, zeigt auch das große Widget jetzt neben deinem Becken die Temperatur und das Wetter bei dir.
+Schlägt die Wetteraktualisierung fehl, können die Widgets auf dem Home-Bildschirm weiterhin die gespeicherte Vorhersage für die aktuelle Stunde anzeigen.
 
-Hat Pixfin noch nie um Zugriff auf deine Schritte gebeten, fragt es jetzt direkt, wenn du in den Einstellungen auf die Zeile „Apple Health“ tippst.
+Halte dein Tier gedrückt, damit es Blasen pustet. Die Vibrationen halten jetzt an, bis du loslässt.

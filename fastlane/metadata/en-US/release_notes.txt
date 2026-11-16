@@ -1,7 +1,7 @@
-Pixfin 3.3 lets your creature blow bubbles and brings the sky to your widgets.
+Double-tap your giant squid to watch it release a cloud of ink.
 
-Press and hold your creature and it blows bubbles for as long as you keep holding, with vibrations that grow stronger. Its details now open when you tap its name.
+Tap the sky above your tank to open the local forecast. Suggested times for a dry walk now skip hours with rain or snow.
 
-On iOS 27, a new extra-large iPhone widget shows your tank with the sky above it: the weather where you are, from sunrise to night. With weather turned on, the large widget now shows the temperature and conditions beside your tank too.
+If a weather update fails, Home Screen widgets can still show the forecast they already have for that hour.
 
-If Pixfin has never asked to read your steps, tapping the Apple Health row in Settings now asks right away.
+Press and hold your creature to blow bubbles. The vibrations now last until you let go.

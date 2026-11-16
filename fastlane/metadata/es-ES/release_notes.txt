@@ -1,7 +1,7 @@
-Con Pixfin 3.3, tu criatura suelta burbujas y el cielo llega a tus widgets.
+Toca dos veces a tu calamar gigante y verás cómo suelta una nube de tinta.
 
-Mantén pulsada tu criatura y soltará burbujas mientras sigas pulsando, con una vibración cada vez más fuerte. Sus detalles se abren ahora al tocar su nombre.
+Toca el cielo sobre tu acuario para abrir la previsión del tiempo de tu zona. Al sugerirte cuándo salir a caminar, Pixfin ahora descarta las horas con lluvia o nieve en la previsión.
 
-En iOS 27, un nuevo widget extragrande para el iPhone muestra tu acuario con el cielo encima: el tiempo de tu zona, del amanecer a la noche. Con la información del tiempo activada, el widget grande también muestra ahora junto a tu acuario la temperatura y el tiempo de tu zona.
+Si falla la actualización del tiempo, los widgets de la pantalla de inicio pueden seguir mostrando la previsión guardada para esa hora.
 
-Si Pixfin nunca te ha pedido acceso a tus pasos, ahora te lo pide en cuanto tocas la fila Salud en Ajustes.
+Mantén pulsada tu criatura para que suelte burbujas. Ahora las vibraciones duran hasta que sueltes.

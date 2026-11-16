@@ -1,7 +1,7 @@
-Con Pixfin 3.3 la tua creatura fa le bolle e il cielo arriva sui tuoi widget.
+Tocca due volte il tuo calamaro gigante per vederlo liberare una nuvola d’inchiostro.
 
-Tieni premuta la tua creatura e farà le bolle finché continui a premere, con vibrazioni sempre più forti. Ora i suoi dettagli si aprono toccando il suo nome.
+Tocca il cielo sopra il tuo acquario per vedere le previsioni del tempo della tua zona. Quando ti suggerisce un orario per passeggiare, Pixfin ora esclude le fasce in cui è prevista pioggia o neve.
 
-Su iOS 27, un nuovo widget extra large per iPhone mostra il tuo acquario con il cielo sopra: il meteo dove ti trovi, dall’alba alla notte. Con il meteo attivo, anche il widget grande ora mostra accanto al tuo acquario la temperatura e il tempo dove ti trovi.
+Se un aggiornamento del meteo non riesce, i widget della schermata Home possono continuare a mostrare le previsioni già salvate per quell’ora.
 
-Se Pixfin non ti ha mai chiesto l’accesso ai tuoi passi, ora te lo chiede subito quando tocchi la riga App Salute in Impostazioni.
+Tieni premuta la tua creatura per farle fare le bolle. Ora le vibrazioni durano fino a quando sollevi il dito.
