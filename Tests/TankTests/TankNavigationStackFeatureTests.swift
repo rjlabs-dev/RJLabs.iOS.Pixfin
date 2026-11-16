@@ -445,10 +445,13 @@ struct TankNavigationStackFeatureTests {
     func paywallChoiceStartsItsTank() async throws {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
-        initial.tank.$currentTank.withLock { $0 = nil }
+        initial.tank = TankFeature.State(
+            currentTank: Shared(value: nil),
+            lifetimeTanksStarted: Shared(value: 0),
+            // The service publishes the fresh entitlement before the paywall reports success.
+            entitlement: Shared(value: .lifetime)
+        )
         initial.tank.paywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
-        // The service publishes the fresh entitlement before the paywall reports success.
-        initial.tank.$entitlement.withLock { $0 = .lifetime }
         let store = Self.makeStore(initial, recorder: recorder)
 
         await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
@@ -467,6 +470,8 @@ struct TankNavigationStackFeatureTests {
         #expect(store.state.path.isEmpty, "no picker: the creature was chosen, so the tank is started, not offered")
         #expect(store.state.pendingPreferredSpecies == nil)
         let tank = try #require(store.state.tank.currentTank, "the tank is running when the cover comes down")
+        #expect(store.state.tank.firstTankGreeting == TankFeature.FirstTankGreeting(tankID: tank.id))
+        #expect(store.state.tank.visibleFirstTankGreeting == nil, "the greeting waits for a visible tank")
         #expect(tank.companionSpecies == Self.octopus)
         #expect(tank.journeyID == Self.moonlitReef, "the water its tank swam in on the carousel, not the theme's default")
         #expect(tank.companionName == Self.octopus.defaultCompanionName, "the name the naming step suggests, since there is no naming step")

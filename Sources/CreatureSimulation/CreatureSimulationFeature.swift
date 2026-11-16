@@ -46,6 +46,7 @@ public struct CreatureSimulationFeature {
         public var stepsSegment: Int
         public var journey: Journey?
         public var reduceMotion: Bool
+        var greetsOnTap = false
 
         /// Vertical offset (points, up-positive) applied to the creature's
         /// resting/swim center so it sits centered in the visible water band
@@ -253,7 +254,8 @@ public struct CreatureSimulationFeature {
             growthSegment: Int,
             stepsSegment: Int,
             journey: Journey?,
-            reduceMotion: Bool
+            reduceMotion: Bool,
+            greetsOnTap: Bool = false
         ) {
             if currentTank?.id != tank?.id { bubbleHoldStartedAt = nil }
             self.currentTank = tank
@@ -261,6 +263,7 @@ public struct CreatureSimulationFeature {
             self.stepsSegment = stepsSegment
             self.journey = journey
             self.reduceMotion = reduceMotion
+            self.greetsOnTap = greetsOnTap
             self.recomputeTargets()
         }
 
@@ -301,9 +304,8 @@ public struct CreatureSimulationFeature {
     // MARK: Action
 
     public enum Action: Sendable {
-        /// Dispatched by the SKScene's single-tap recognizer. Sets
-        /// `activeReaction` to a random reaction from `Reaction.tapReactions`
-        /// (the same pool for every creature) and runs the duration timer.
+        /// The scene's single tap or the greeting button. Plays the welcome while
+        /// the greeting prompt is visible, otherwise a random reaction from the tap pool.
         case creatureTapped
 
         /// Dispatched by the SKScene's double-tap recognizer. Starts the timed
@@ -456,13 +458,16 @@ public struct CreatureSimulationFeature {
                 guard state.activeReaction == nil,
                       state.activeStageTransition == nil
                 else { return .none }
-                // Random reaction from the universal tap pool — the same
-                // set for every creature. RNG is injected so reducer tests
-                // stay deterministic; the pool never contains `.fart`
-                // (double-tap only) and is never empty, so `?? .wiggle`
-                // can't actually trigger.
-                let reaction = withRandomNumberGenerator {
-                    Reaction.tapReactions.randomElement(using: &$0) ?? .wiggle
+                let reaction: Reaction
+                if state.greetsOnTap {
+                    guard state.currentTank?.isCompleted == false, state.isVisible, !state.reduceMotion else {
+                        return .none
+                    }
+                    reaction = .welcome
+                } else {
+                    reaction = withRandomNumberGenerator {
+                        Reaction.tapReactions.randomElement(using: &$0) ?? .wiggle
+                    }
                 }
                 state.activeReaction = reaction
                 return .run { [duration = reaction.duration, clock] send in

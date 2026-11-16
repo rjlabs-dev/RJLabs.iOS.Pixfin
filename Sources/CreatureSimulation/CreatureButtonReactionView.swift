@@ -241,7 +241,7 @@ private final class CreatureButtonReactionScene: SKScene {
         // Shuffle a complete deck, so all nine single-tap reactions and the double-tap
         // plume appear over time. Avoid repeating a reaction across deck boundaries.
         if reactions.isEmpty {
-            reactions = Reaction.allCases.shuffled()
+            reactions = (Reaction.tapReactions + [.fart]).shuffled()
             if reactions.last == lastReaction, reactions.count > 1 {
                 reactions.swapAt(0, reactions.count - 1)
             }

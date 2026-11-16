@@ -558,13 +558,16 @@ public struct TankFeature {
         /// The how-to the tour's answers asked for, waiting for the tank to be in front of
         /// somebody (`isWidgetGuideShowable`). Owed by the purchase that started the tour's
         /// companion's tank (`reduce(widgetGuideOwed:)`), and paid - moved into `widgetGuide`
-        /// - once, a beat after the tank first shows. Held in memory: it belongs to the
-        /// moment the tank first shows after the purchase, not to a later launch.
+        /// - once any first-tank greeting has played and the tank is clear. Held in memory
+        /// for the session that received the purchase outcome.
         var widgetGuideOwed: WidgetGuide?
 
         /// Whether the beat before an owed how-to goes up is under way, so asking after every
         /// action starts it once.
         var isWidgetGuideScheduled = false
+
+        /// A greeting belongs to the session that created the first tank.
+        var firstTankGreeting: FirstTankGreeting?
 
         public init(
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
@@ -868,9 +871,17 @@ public struct TankFeature {
                 && !simulation.isPresentingCreatureDetail
         }
 
+        var canShowFirstTankGreeting: Bool {
+            phase == .active && canAnimateScene && isTankUncovered
+        }
+
+        var visibleFirstTankGreeting: FirstTankGreeting.Phase? {
+            canShowFirstTankGreeting ? firstTankGreeting?.phase : nil
+        }
+
         /// Whether an owed widget how-to may go up: a tank, on screen and in front of
         /// somebody, with nothing over it and nothing playing on it - no travelling bar, no
-        /// reaction, no stage-up.
+        /// reaction, no stage-up. If this tank has a greeting, wait for it to finish.
         ///
         /// **The tank first, then the sheet.** The purchase that owes it takes the paywall's
         /// cover down onto the companion already swimming, and the reader sees that before
@@ -883,6 +894,7 @@ public struct TankFeature {
                 && stepsBarTravel == nil
                 && simulation.activeReaction == nil
                 && simulation.activeStageTransition == nil
+                && firstTankGreeting == nil
         }
 
         /// Owes the widget how-to for the places the tour's reader picked, which goes up once
@@ -898,6 +910,18 @@ public struct TankFeature {
         case empty
         case active
         case completed
+    }
+
+    struct FirstTankGreeting: Equatable {
+        enum Phase: Equatable {
+            case waiting
+            case settling
+            case prompt
+            case caption
+        }
+
+        let tankID: UUID
+        var phase: Phase = .waiting
     }
 
     // MARK: Action
@@ -1045,6 +1069,9 @@ public struct TankFeature {
         /// that is true (`isWidgetGuideShowable`).
         case widgetGuideDue
 
+        case firstTankGreetingPromptDue
+        case firstTankGreetingCaptionEnded
+
         // Effect results
         /// Today's walk came back from Health: today's steps and the day's goal, from one
         /// read of the goal's week and today.
@@ -1183,6 +1210,7 @@ public struct TankFeature {
             // that don't move any input is a no-op recomputation.
             let effect = self.core(state: &state, action: action)
             self.settleStepsBar(state: &state)
+            let greeting = self.reconcileFirstTankGreeting(state: &state)
             self.pushSimulationInputs(state: &state)
             // Last, because it reads what the two above settle: the cheer waits for the
             // bar to finish travelling and for any stage-up to play out, and asking after
@@ -1194,7 +1222,7 @@ public struct TankFeature {
             // The weather layer follows the sky, the sound switch and whether anybody is
             // looking, all of which several actions move; asked here, it needs none of them.
             let weather = self.updateWeatherAudio(state: &state)
-            return .merge(effect, cheer, widgetGuide, weather)
+            return .merge(effect, greeting, cheer, widgetGuide, weather)
         }
         .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
@@ -1388,6 +1416,9 @@ extension TankFeature {
             // re-derived before the tank screen draws one for the wrong fish.
             state.resolveMorphs(using: variantRepository)
             if let newTank = state.currentTank {
+                if newTank.tankOrdinal == 1 && state.entitlement.isPremium {
+                    state.firstTankGreeting = FirstTankGreeting(tankID: newTank.id)
+                }
                 // The tab's root switches from the flow's theme step to this
                 // tank the instant the slice is written, so `TankView` mounts
                 // fresh and its `.onLoad` fires. `tankStarted` below reports
@@ -1637,6 +1668,11 @@ extension TankFeature {
         case .simulation(.stageTransitionFinished):
             guard state.stepsBarTravel?.isHolding == true else { return .none }
             return advanceStepsBarTravel(state: &state)
+
+        case .simulation(.creatureTapped):
+            guard state.visibleFirstTankGreeting == .prompt else { return .none }
+            state.firstTankGreeting?.phase = .caption
+            return firstTankGreetingTimer(.firstTankGreetingCaptionEnded, after: .seconds(3))
 
         case .simulation:
             return .none
@@ -1970,7 +2006,17 @@ extension TankFeature {
             state.queuedWalkReminderSignature = signature
             return requeueWalkReminders(state: state)
 
-        // MARK: The widget how-to
+        // MARK: First-tank greeting and widget how-to
+
+        case .firstTankGreetingPromptDue:
+            guard state.visibleFirstTankGreeting == .settling else { return .none }
+            state.firstTankGreeting?.phase = .prompt
+            return .none
+
+        case .firstTankGreetingCaptionEnded:
+            guard state.firstTankGreeting?.phase == .caption else { return .none }
+            state.firstTankGreeting = nil
+            return .none
 
         case .widgetGuideDue:
             state.isWidgetGuideScheduled = false
@@ -2094,6 +2140,7 @@ extension TankFeature {
             state.canReadSteps,
             state.canAnimateScene,
             state.isTankUncovered,
+            state.firstTankGreeting == nil || state.firstTankGreeting?.phase == .prompt,
             state.stepsBarTravel == nil,
             state.simulation.activeReaction == nil,
             state.simulation.activeStageTransition == nil
@@ -2112,6 +2159,40 @@ extension TankFeature {
             .send(.simulation(.dailyWalkMet)),
             .run { [hapticsService] _ in await hapticsService.dailyWalkMet() }
         )
+    }
+
+    /// Start the brief delay on a clear tank. Once the prompt is shown, keep it through
+    /// tab switches and sheets for the rest of this session, until the player taps it.
+    private func reconcileFirstTankGreeting(state: inout State) -> Effect<Action> {
+        guard let greeting = state.firstTankGreeting else { return .none }
+        guard state.phase == .active, state.currentTank?.id == greeting.tankID else {
+            // Losing the greeting's tank before a tap does not release its guide.
+            if greeting.phase != .caption { state.widgetGuideOwed = nil }
+            state.firstTankGreeting = nil
+            return .cancel(id: CancelID.firstTankGreeting)
+        }
+
+        switch greeting.phase {
+        case .waiting where state.canShowFirstTankGreeting:
+            state.firstTankGreeting?.phase = .settling
+            return firstTankGreetingTimer(.firstTankGreetingPromptDue, after: .seconds(1))
+        case .settling where !state.canShowFirstTankGreeting:
+            state.firstTankGreeting?.phase = .waiting
+            return .cancel(id: CancelID.firstTankGreeting)
+        case .caption where !state.canShowFirstTankGreeting:
+            state.firstTankGreeting = nil
+            return .cancel(id: CancelID.firstTankGreeting)
+        default:
+            return .none
+        }
+    }
+
+    private func firstTankGreetingTimer(_ action: Action, after delay: Duration) -> Effect<Action> {
+        .run { [clock] send in
+            try await clock.sleep(for: delay)
+            await send(action)
+        }
+        .cancellable(id: CancelID.firstTankGreeting, cancelInFlight: true)
     }
 
     /// How long the tank shows before an owed widget how-to slides up over it: long enough
@@ -2393,6 +2474,7 @@ extension TankFeature {
             journeyRepository.journey(id: tank.journeyID)
                 ?? journeyRepository.defaultJourney(for: tank.companionSpecies.theme)
         }
+        let greetsOnTap = state.visibleFirstTankGreeting == .prompt
         state.simulation.reduce(
             tank: state.currentTank,
             // What the tank DRAWS rather than what its steps have bought: the two differ
@@ -2402,7 +2484,8 @@ extension TankFeature {
             growthSegment: state.displayedGrowthSegment,
             stepsSegment: state.displayedStepsSegment,
             journey: resolvedJourney,
-            reduceMotion: state.reduceMotion
+            reduceMotion: state.reduceMotion,
+            greetsOnTap: greetsOnTap
         )
     }
 
@@ -3371,6 +3454,7 @@ extension TankFeature {
         /// The read of today's walk in flight. Replaced by each read that follows it:
         /// every trigger asks the same question, and the newest answer is the one to keep.
         case dailyWalk
+        case firstTankGreeting
         /// The beat before an owed widget how-to goes up. Started once at a time
         /// (`State.isWidgetGuideScheduled`), and ending in `widgetGuideDue`, which checks
         /// the tank is still clear.
@@ -4056,6 +4140,54 @@ struct ActiveTankScreenContent<Scene: View>: View {
             }
         }
         .modifier(CanvasFill(fixedHeight: minContentHeight))
+        .overlay { firstTankGreetingOverlay }
+    }
+
+    private var firstTankGreetingOverlay: some View {
+        GeometryReader { geometry in
+            let waterTop = pillsBottomY + 8
+            let creatureCenter = store.simulation.bandCenterY ?? waterTop
+            let greetingTop = max(waterTop, creatureCenter - 154)
+            Group {
+                switch store.visibleFirstTankGreeting {
+                case .prompt:
+                    Button {
+                        store.send(.simulation(.creatureTapped))
+                    } label: {
+                        greetingPill(Text("Tank.FirstGreeting.Prompt \(tank.companionName)", bundle: .module))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .transition(.opacity)
+                case .caption:
+                    greetingPill(Text("Tank.FirstGreeting.Caption \(tank.companionName)", bundle: .module))
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                        .onAppear {
+                            AccessibilityNotification.Announcement(
+                                String(localized: "Tank.FirstGreeting.Caption \(tank.companionName)", bundle: .module)
+                            ).post()
+                        }
+                case .waiting, .settling, nil:
+                    EmptyView()
+                }
+            }
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity)
+            .padding(.top, max(0, greetingTop - geometry.frame(in: .global).minY))
+            .animation(.easeInOut(duration: 0.2), value: store.visibleFirstTankGreeting)
+        }
+    }
+
+    private func greetingPill(_ text: Text) -> some View {
+        text
+            .font(.subheadline.weight(.medium))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .background(.regularMaterial, in: Capsule())
     }
 
     /// Reports the visible water band so the creature can rest centred in it.

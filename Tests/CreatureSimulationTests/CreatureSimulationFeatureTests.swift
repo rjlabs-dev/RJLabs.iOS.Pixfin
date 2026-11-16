@@ -268,12 +268,49 @@ struct CreatureSimulationFeatureTests {
         ))])
     }
 
-    @Test("tapReactions is the universal pool: every reaction except .fart (incl. .flip)")
-    func tapReactionsExcludeFart() {
-        #expect(!Reaction.tapReactions.contains(.fart))
-        #expect(Reaction.tapReactions.contains(.flip))   // flip is universal
-        #expect(Reaction.tapReactions.count == Reaction.allCases.count - 1)
-        #expect(Set(Reaction.tapReactions) == Set(Reaction.allCases).subtracting([.fart]))
+    @Test("the random tap pool excludes the double-tap plume and first-tank greeting")
+    func tapReactionsExcludeSpecialReactions() {
+        #expect(Set(Reaction.tapReactions) == Set(Reaction.allCases).subtracting([.fart, .welcome]))
+    }
+
+    @Test("a tap during the first-tank prompt plays the welcome reaction")
+    func firstTankGreetingPlaysWelcome() async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            growthSegment: 0,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false,
+            greetsOnTap: true
+        )
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureTapped) {
+            $0.activeReaction = .welcome
+        }
+        await clock.advance(by: Reaction.welcome.duration)
+        await store.receive(\.reactionFinished) {
+            $0.activeReaction = nil
+        }
+        await store.finish()
+
+        #expect(await recorder.commands == [.track(.init(
+            id: .tankCreatureTapped,
+            properties: [
+                .tankId: .string(Self.tankID.uuidString),
+                .speciesId: .string("goldfish"),
+                .creatureStage: .string("hatchling"),
+                .creatureStageIndex: .int(0),
+            ]
+        ))])
     }
 
     // MARK: - .creatureDoubleTapped lifecycle

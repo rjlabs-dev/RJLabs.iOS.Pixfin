@@ -36,6 +36,9 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     /// A rapid damped left-right rotation shimmy — a playful "hi".
     case wiggle
 
+    /// The first tank's wiggle with a small trail of bubbles.
+    case welcome
+
     /// An anisotropic squash-and-stretch with a rebound — a satisfying
     /// "boop" when poked.
     case boop
@@ -57,10 +60,10 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     /// and where it leaves the sprite. Plays the `reaction-fart` cue.
     case fart
 
-    /// The single-tap random pool includes every reaction except `fart`.
+    /// The random pool leaves out the double-tap plume and the first-tank welcome.
     /// The reducer picks from the same pool for every creature using an injected RNG.
     public static var tapReactions: [Reaction] {
-        allCases.filter { $0 != .fart }
+        allCases.filter { $0 != .fart && $0 != .welcome }
     }
 
     /// Curated subset played on the periodic "celebration beat" while a tank
@@ -96,7 +99,7 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
         case .leap:          return .milliseconds(800)
         case .dart:          return .milliseconds(600)
         case .flip:          return .milliseconds(750)
-        case .wiggle:        return .milliseconds(600)
+        case .wiggle, .welcome: return .milliseconds(600)
         case .boop:          return .milliseconds(600)
         case .startleRecoil: return .milliseconds(900)
         case .curiousTilt:   return .milliseconds(1150)
@@ -118,7 +121,7 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
         case .leap:          return "reaction-leap"
         case .dart:          return "reaction-dart"
         case .flip:          return "reaction-flip"
-        case .wiggle:        return "reaction-wiggle"
+        case .wiggle, .welcome: return "reaction-wiggle"
         case .boop:          return "reaction-boop"
         case .startleRecoil: return "reaction-startle-recoil"
         case .curiousTilt:   return "reaction-curious-tilt"
