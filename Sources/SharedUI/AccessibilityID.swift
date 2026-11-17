@@ -475,6 +475,8 @@ public enum AccessibilityID {
         #endif
         /// The creature's name button opens the detail sheet.
         public static let creatureName = "tank.creature-name"
+        /// The button that invites the reader to say hi to their first companion.
+        public static let firstTankGreetingPrompt = "tank.first-tank-greeting.prompt"
 
         /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
         /// Share button (presents the system share sheet) — all shown once the steps bar fills and

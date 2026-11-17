@@ -974,6 +974,7 @@ final class OnboardingUITests: PixfinUITestCase {
 
         XCTAssertTrue(buildingPage.waitForExistence(timeout: 5), "The reminders page should lead on to the loader")
         XCTAssertTrue(remindersPage.waitForNonExistence(timeout: 5), "The reminders page did not leave")
+
         for row in ["health", "pace", "goal", "reminder", "tank"] {
             XCTAssertTrue(buildingRow(row).exists, "The loader should draw its \(row) row")
         }
@@ -996,9 +997,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// middle of the wall of creatures under Brainrot's headline. Buying opens the app,
     /// and starts the tank of the companion the tour chose, under that name: the cover comes
     /// down on that creature already swimming, rather than on the new-tank flow asking the
-    /// question again. A beat later the how-to the placement page promised slides up, for the
-    /// place ticked there. And the reminder the tour set is in the tank's schedule: its
-    /// Reminders pill counts one.
+    /// question again. Once the reader greets their companion, the how-to slides up for the
+    /// place they picked. The Reminders pill counts the reminder set during the tour.
     func testPurchaseAtTheGateStartsTheCompanionsTank() {
         launch(onboardingSeen: false, freeTierSubscription: true)
         completeByProceeding(name: "Pip")
@@ -1029,8 +1029,8 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The new-tank flow must not ask for a companion the tour already chose")
         assertLabel(app.buttons[AccessibilityID.Tank.creatureName], contains: "Pip")
 
-        // "We'll show you how": the tour ticked the Home Screen, so its how-to slides up over the
-        // tank once the tank has been seen, and explains that place and no other.
+        // The first-tank greeting plays before the Home Screen guide can open.
+        tapButton(AccessibilityID.Tank.firstTankGreetingPrompt)
         let guide = element(AccessibilityID.Settings.widgetGuideSheet)
         XCTAssertTrue(guide.waitForExistence(timeout: 10),
                       "The how-to for the place the tour asked about should slide up over the tank")
@@ -1057,7 +1057,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// started all the same, as a purchase at the gate would have started it: the tank of that
     /// companion, under the name the tour gave it, and never the new-tank flow asking for it
     /// again. It waits for the launch restore, which has no iCloud to ask in a DEBUG build and so
-    /// answers at once. A beat later the how-to the placement page promised slides up.
+    /// answers at once. The how-to the placement page promised follows the first-tank greeting.
     func testPremiumOnboardingStartsTheCompanionsTank() {
         launch(onboardingSeen: false, premium: true)
         completeByProceeding(name: "Pip")
@@ -1071,6 +1071,7 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The new-tank flow must not ask for a companion the tour already chose")
         assertLabel(app.buttons[AccessibilityID.Tank.creatureName], contains: "Pip")
 
+        tapButton(AccessibilityID.Tank.firstTankGreetingPrompt)
         let guide = element(AccessibilityID.Settings.widgetGuideSheet)
         XCTAssertTrue(guide.waitForExistence(timeout: 10),
                       "The how-to for the place the tour asked about should slide up over the tank")
@@ -1770,11 +1771,12 @@ final class OnboardingUITests: PixfinUITestCase {
     /// Passes the naming page: types `name` into its field and keeps it. The field opens empty,
     /// with the creature's suggested name only as its placeholder, so nothing is kept without one.
     private func nameCompanion(_ name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(namingField.waitForExistence(timeout: 5), "The naming page did not appear",
+        // Both pages use the same Continue identifier during the transition.
+        XCTAssertTrue(companionCarousel.waitForNonExistence(timeout: 5), "The companion page did not leave",
                       file: file, line: line)
-        // The page raises the keyboard a beat after it arrives; typing waits for it.
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
-                      "The naming page should raise the keyboard", file: file, line: line)
+        XCTAssertTrue(waitUntilHittable(namingField), "The companion name field could not be tapped",
+                      file: file, line: line)
+        namingField.tap()
         clearAndType(namingField, name)
         XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "The name should be one Continue can keep",
                       file: file, line: line)

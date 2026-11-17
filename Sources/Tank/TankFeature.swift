@@ -4168,6 +4168,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier(AccessibilityID.Tank.firstTankGreetingPrompt)
                     .transition(.opacity)
                 case .caption:
                     greetingPill(Text("Tank.FirstGreeting.Caption \(tank.companionName)", bundle: .module))
