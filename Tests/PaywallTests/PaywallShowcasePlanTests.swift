@@ -5,6 +5,7 @@ import Foundation
 import Models
 import Onboarding
 import Progression
+import SharedUI
 import Sharing
 import Testing
 
@@ -207,7 +208,7 @@ extension PaywallShowcasePlanTests {
         let seeing: Double = 1.5
         let words = 7
         let reading = PaywallShowcaseScene.readingTime(words: words, reveals: true, reduceMotion: false)
-        #expect(abs(reading - ((Double(words) + PaywallShowcaseWordRenderer.heroSettle) * PaywallShowcaseScene.wordInterval + PaywallShowcaseScene.readTail)) < 0.001)
+        #expect(abs(reading - ((Double(words) + WordRevealRenderer.heroSettle) * PaywallShowcaseScene.wordInterval + PaywallShowcaseScene.readTail)) < 0.001)
         #expect(PaywallShowcaseScene.readingTime(words: 0, reveals: true, reduceMotion: false) == 0)
         #expect(PaywallShowcaseScene.readingTime(words: words, reveals: false, reduceMotion: false) == PaywallShowcaseScene.readTail)
         for obstacle: WalkObstacles.Obstacle in [.weather, .other] {
@@ -455,65 +456,9 @@ extension PaywallShowcasePlanTests {
     }
 }
 
-// MARK: - The words, the counters and the cut
+// MARK: - The counters and the cut
 
 extension PaywallShowcasePlanTests {
-
-    /// A sentence comes in a word at a time: spaces and punctuation go with the word before
-    /// them, a grouped number is one word, and a sentence with no spaces is still cut by its
-    /// language's own words rather than arriving whole.
-    @Test("a sentence is cut into its words, punctuation riding the word before")
-    func sentencesAreCutIntoWords() {
-        let goal = PaywallShowcaseWords(string: "Your daily goal: 3,500 steps")
-        #expect(goal.count == 5)
-        // "Your " is word 0, "goal: " word 2, "3,500 " word 3.
-        #expect(Array(goal.wordOfCharacter.prefix(5)) == [0, 0, 0, 0, 0])
-        #expect(goal.wordOfCharacter[15] == 2, "the colon rides 'goal'")
-        #expect(goal.wordOfCharacter[17] == 3 && goal.wordOfCharacter[21] == 3, "3,500 is one word")
-        #expect(goal.wordOfCharacter.last == 4)
-
-        let japanese = PaywallShowcaseWords(string: "一歩ごとにPipが育ちます。")
-        #expect(japanese.count > 1, "Japanese is cut into words without spaces")
-
-        #expect(PaywallShowcaseWords(string: "").count == 0)
-        #expect(PaywallShowcaseWords(string: "!").count == 1, "a sentence of no words still draws as one")
-    }
-
-    /// The hero words are the ones holding the accent: the reader's own number, time or name.
-    @Test("the hero words are the ones in the accent, the first of them the one that taps")
-    func heroWordsAreTheAccentedOnes() {
-        var number = AttributedString("8,000")
-        number.swiftUI.foregroundColor = .accentColor
-        var day = AttributedString("21 Nov")
-        day.swiftUI.foregroundColor = .accentColor
-        let sentence = AttributedString("Then up to ") + number + AttributedString(" steps a day by ") + day
-        let words = PaywallShowcaseWords(sentence)
-        // Then up to 8,000 steps a day by 21 Nov
-        #expect(words.count == 10)
-        #expect(words.heroes == [3, 8, 9])
-        #expect(words.firstHero == 3)
-        #expect(PaywallShowcaseWords(AttributedString("Plain words only.")).firstHero == nil)
-        #expect(words.end == Double(words.count) + PaywallShowcaseWordRenderer.heroSettle)
-    }
-
-    /// Each word lands over one word's time, a hero word over longer, so it can settle from its
-    /// larger size; nothing of a word is drawn before its turn, and by the sentence's end every
-    /// word, a last hero word included, has landed.
-    @Test("each word comes in over its turn, a hero word over longer, and all have landed by the end")
-    func wordsLandInTurn() {
-        typealias Renderer = PaywallShowcaseWordRenderer
-        let none: Double = 0
-        let half: Double = 0.5
-        let whole: Double = 1
-        #expect(Renderer.progress(revealed: 2, word: 3, isHero: false) == none)
-        #expect(Renderer.progress(revealed: 3.5, word: 3, isHero: false) == half)
-        #expect(Renderer.progress(revealed: 4, word: 3, isHero: false) == whole)
-        #expect(Renderer.progress(revealed: 4, word: 3, isHero: true) < whole)
-        #expect(Renderer.progress(revealed: 3 + Renderer.heroSettle, word: 3, isHero: true) == whole)
-        let words = PaywallShowcaseWords(string: "Pip grows")
-        #expect(Renderer.progress(revealed: words.end, word: words.count - 1, isHero: true) == whole)
-        #expect(Renderer.heroArrivalScale > 1)
-    }
 
     /// The counters climb only forward, where a walk or days pass, and never on the completed
     /// screen or a beat that only moves the camera; the tank's steps, and so the creature's

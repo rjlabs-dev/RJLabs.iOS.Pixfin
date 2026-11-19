@@ -73,9 +73,9 @@ struct PaywallCompanionFarewell: View {
             }
             Text(text)
                 .fixedSize(horizontal: false, vertical: true)
-                .textRenderer(PaywallShowcaseWordRenderer(
-                    revealed: revealsWords ? revealed : PaywallShowcaseWordRenderer.whole,
-                    words: PaywallShowcaseWords(text)
+                .textRenderer(WordRevealRenderer(
+                    revealed: revealsWords ? revealed : WordRevealRenderer.whole,
+                    words: RevealedWords(text)
                 ))
                 .id(beat)
                 .transition(.opacity)
@@ -162,7 +162,7 @@ struct PaywallCompanionFarewell: View {
 
     private func play(_ playback: Playback) async {
         guard playback.isActive, departure == .waiting else { return }
-        let words = PaywallShowcaseWords(message(for: playback.beat))
+        let words = RevealedWords(message(for: playback.beat))
         let interval = PaywallShowcaseScene.wordInterval
         let startsReveal = playback.revealsWords && revealed < words.end
         // Give an incoming caption one frame at zero before animating its renderer.

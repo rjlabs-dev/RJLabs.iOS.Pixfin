@@ -1,0 +1,44 @@
+import Foundation
+import SwiftUI
+
+/// Something the diver says, beside it (`DiverLineView`).
+///
+/// Each line is resolved as an attributed string with its hero - here the companion's name -
+/// in the accent colour, so one value gives both the text drawn and the words the shared reveal
+/// counts and lands larger (`RevealedWords`). It is resolved when it is drawn, in the locale the
+/// view is drawn in, never stored resolved.
+public enum DiverLine: Hashable, Sendable {
+
+    /// The greeting on the "Meet your diving buddy" page: "Hi {name}! I'm your new diving
+    /// buddy.", `name` being the companion's.
+    case greeting(name: String)
+    /// The first line on the building page: "Let's grow {name} together. I'll be here for every
+    /// milestone.", `name` being the companion's.
+    case growTogether(name: String)
+
+    /// The line in `locale`, its hero in the accent.
+    public func text(locale: Locale) -> AttributedString {
+        switch self {
+        case let .greeting(name):
+            Self.localized("Hi \(Self.highlight(name))! I’m your new diving buddy.", locale: locale)
+        case let .growTogether(name):
+            Self.localized("Let’s grow \(Self.highlight(name)) together. I’ll be here for every milestone.", locale: locale)
+        }
+    }
+
+    /// `value` from the Diver catalog in `locale`, the lookup `Text` makes.
+    private static func localized(_ value: String.LocalizationValue, locale: Locale) -> AttributedString {
+        AttributedString(localized: LocalizedStringResource(
+            value,
+            locale: locale,
+            bundle: .atURL(Bundle.module.bundleURL)
+        ))
+    }
+
+    /// `value` as the line's hero: the accent colour, which the reveal reads as a hero word.
+    private static func highlight(_ value: String) -> AttributedString {
+        var highlighted = AttributedString(value)
+        highlighted.swiftUI.foregroundColor = Color.accentColor
+        return highlighted
+    }
+}

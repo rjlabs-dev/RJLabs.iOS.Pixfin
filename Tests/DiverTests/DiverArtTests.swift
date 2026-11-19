@@ -89,7 +89,7 @@ struct DiverArtTests {
 }
 
 /// The gap the recolouring relies on, as Rec. 601 luminance on a 0-255 scale.
-private enum Luminance {
+enum Luminance {
     /// #5F6870, the brightest the gunmetal may be.
     static let gunmetalCeiling = of(red: 0x5F, green: 0x68, blue: 0x70)
     /// #9AA3AA, the darkest the shell may be.
@@ -100,8 +100,9 @@ private enum Luminance {
     }
 }
 
-/// A sprite decoded to straight (not premultiplied) 8-bit RGBA.
-private struct Pixels {
+/// A sprite decoded to straight (not premultiplied) 8-bit RGBA. Shared by the suites that read
+/// the sprites' pixels.
+struct Pixels {
     let width: Int
     let height: Int
     let hasAlphaChannel: Bool
@@ -152,6 +153,12 @@ private struct Pixels {
 
     func isOpaque(x: Int, y: Int) -> Bool {
         alpha(x: x, y: y) >= 250
+    }
+
+    /// The pixel's straight colour, 0-255 a channel.
+    func rgb(x: Int, y: Int) -> (red: Int, green: Int, blue: Int) {
+        let index = (y * width + x) * 4
+        return (Int(bytes[index]), Int(bytes[index + 1]), Int(bytes[index + 2]))
     }
 
     func luminance(x: Int, y: Int) -> Double {

@@ -457,7 +457,9 @@ let package = Package(
         // than in any one of them. It stays out of `SharedUI` on purpose: a
         // resource bundle is copied into every product that links its target, and
         // the widget and watch, which link `SharedUI` but never show the diver,
-        // would carry its sprites for nothing. No `CreatureArt` either.
+        // would carry its sprites for nothing. No `CreatureArt` either. Its
+        // Metal shader (the suit's recolouring) is compiled into the same
+        // resource bundle, where `ShaderLibrary.bundle(.module)` finds it.
         .target(
             name: "Diver",
             dependencies: [
@@ -973,6 +975,12 @@ let package = Package(
             name: "DiverTests",
             dependencies: [
                 "Diver",
+                "Models",
+                // The shared word reveal, which the line suite counts heroes with.
+                "SharedUI",
+                // The snapshot axes and switches.
+                "AppTesting",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
         .testTarget(

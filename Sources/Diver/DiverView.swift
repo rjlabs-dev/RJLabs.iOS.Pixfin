@@ -1,0 +1,435 @@
+import Models
+import SharedUI
+import SwiftUI
+
+// MARK: - Poses and expressions
+
+/// How the diver holds its arms. Every change between two poses animates: the arms swing about
+/// their shoulders to the new pose (a short cross-fade under Reduce Motion).
+public enum DiverPose: String, CaseIterable, Hashable, Sendable {
+    /// Both arms down and out, the diver standing at ease.
+    case rest
+    /// Both arms up, cheering.
+    case raised
+    /// One arm up, swinging gently back and forth; the other at rest.
+    case wave
+    /// One arm reaching up and inward for a high five; the other at rest.
+    case highFive
+
+    /// The left arm's turn from upright about its plug, in degrees clockwise; negative turns it
+    /// outward, as the arm is the right one mirrored.
+    var leftAngle: Double {
+        switch self {
+        case .rest, .wave, .highFive: -Self.restAngle
+        case .raised: -Self.raisedAngle
+        }
+    }
+
+    /// The right arm's turn from upright about its plug, in degrees clockwise; positive turns it
+    /// outward.
+    var rightAngle: Double {
+        switch self {
+        case .rest: Self.restAngle
+        case .raised: Self.raisedAngle
+        // Up and a little out, the swing going either side of it.
+        case .wave: 20
+        // Up and across toward the helmet, as a hand held up to meet another.
+        case .highFive: -14
+        }
+    }
+
+    /// How far the right arm swings either side of its angle, in degrees: only a wave swings.
+    var rightSwing: Double {
+        self == .wave ? 14 : 0
+    }
+
+    /// Down and out: far enough from the body that the arm reads as an arm, not so far that the
+    /// diver looks startled.
+    private static let restAngle = 130.0
+    /// Up and a little out, a cheer.
+    private static let raisedAngle = 28.0
+}
+
+/// The face the diver's eyes make in its viewport. Every change animates: the old face fades out
+/// as the new one fades in (without the slight grow under Reduce Motion).
+public enum DiverExpression: String, CaseIterable, Hashable, Sendable {
+    /// Upright oval eyes and a small smile.
+    case happy
+    /// Round eyes and a small round mouth.
+    case amazed
+    /// Eyes closed in upward arcs and an open grin.
+    case cheering
+    /// Eyes closed in low, flat arcs.
+    case sleepy
+}
+
+// MARK: - The diver
+
+/// The diving buddy, drawn whole from its two sprites: the body, and the arm twice - mirrored
+/// for the left side - behind the body, each turned about its plug, which sits in its shoulder
+/// socket (`DiverGeometry`). The shell is painted in the appearance's suit colour
+/// (`diverShellPaint`); the eyes and the lamps' light are drawn in code over the sprite.
+///
+/// It keeps its own shape (`DiverGeometry.canvasAspect`) and fills the width it is given: the
+/// canvas has room around the body for the arms in every pose and for the bubbles above, so
+/// nothing it draws is cut by its frame.
+///
+/// **Idle motion:** a gentle bob, a wave's swing, and a few bubbles rising from the helmet's top
+/// valve. None of it plays under Reduce Motion, and none of it in the snapshot suites: the bob
+/// and the swing stop with the creature scenes' switch (`pixfinCreatureScenesEnabled`), the
+/// bubbles with the tank particles' (`pixfinTankParticlesEnabled`), so a baseline is still.
+///
+/// **Decorative to VoiceOver** unless the host gives it a label.
+public struct DiverView: View {
+
+    let appearance: DiverAppearance
+    let pose: DiverPose
+    let expression: DiverExpression
+    let lampBrightness: Double
+    let label: Text?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
+    @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
+
+    /// - Parameters:
+    ///   - appearance: The suit and lamp colours.
+    ///   - pose: How the arms are held.
+    ///   - expression: The face in the viewport.
+    ///   - lampBrightness: How brightly the lamps shine: 0 is off, 1 their usual glow; a host
+    ///     flashing them (on a high five) animates it above 1, up to 2.
+    ///   - accessibilityLabel: What VoiceOver reads for the diver, or `nil` to leave it out as
+    ///     decoration.
+    public init(
+        appearance: DiverAppearance = .default,
+        pose: DiverPose = .rest,
+        expression: DiverExpression = .happy,
+        lampBrightness: Double = 1,
+        accessibilityLabel: Text? = nil
+    ) {
+        self.appearance = appearance
+        self.pose = pose
+        self.expression = expression
+        self.lampBrightness = lampBrightness
+        self.label = accessibilityLabel
+    }
+
+    public var body: some View {
+        let moves = scenesEnabled && !reduceMotion
+        let bubbles = moves && particlesEnabled
+        GeometryReader { proxy in
+            let layout = DiverLayout(canvasWidth: proxy.size.width)
+            TimelineView(.animation(paused: !moves)) { timeline in
+                // Still at its first frame wherever nothing moves, so a snapshot is the same on
+                // every run.
+                let time = moves ? timeline.date.timeIntervalSinceReferenceDate : 0
+                ZStack(alignment: .topLeading) {
+                    diver(layout: layout, time: time)
+                        .offset(y: Self.bob(at: time) * layout.unit)
+                    if bubbles {
+                        DiverBubbles(time: time)
+                    }
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+            }
+        }
+        // Drawn left to right whatever the language: the sprites and the face are pictures, not
+        // a layout, and mirroring their positions without their pixels would take the diver
+        // apart. A layout around the diver still mirrors.
+        .environment(\.layoutDirection, .leftToRight)
+        .aspectRatio(DiverGeometry.canvasAspect, contentMode: .fit)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label ?? Text(verbatim: ""))
+        .accessibilityAddTraits(.isImage)
+        .accessibilityHidden(label == nil)
+    }
+
+    // MARK: The parts
+
+    private func diver(layout: DiverLayout, time: Double) -> some View {
+        let bodyFrame = layout.body
+        return ZStack(alignment: .topLeading) {
+            // Behind the body, so each plug sits inside its socket.
+            arms(layout: layout, time: time)
+            DiverArt.body
+                .resizable()
+                .diverShellPaint(appearance.suit)
+                .frame(width: bodyFrame.width, height: bodyFrame.height)
+                .position(x: bodyFrame.midX, y: bodyFrame.midY)
+            lamps(layout: layout)
+            face(layout: layout)
+        }
+    }
+
+    private func arms(layout: DiverLayout, time: Double) -> some View {
+        let phase = time.truncatingRemainder(dividingBy: Self.swingPeriod) / Self.swingPeriod * 2 * .pi
+        return ZStack {
+            ZStack(alignment: .topLeading) {
+                arm(.left, angle: pose.leftAngle, swing: 0, phase: phase, layout: layout)
+                arm(.right, angle: pose.rightAngle, swing: pose.rightSwing, phase: phase, layout: layout)
+            }
+            // Under Reduce Motion the arms do not travel to a new pose; the old pose fades into
+            // the new one instead.
+            .id(reduceMotion ? AnyHashable(pose) : AnyHashable(Self.armsIdentity))
+            .transition(.opacity)
+        }
+        .animation(
+            reduceMotion ? .easeInOut(duration: Self.crossFade) : .spring(duration: 0.6, bounce: 0.35),
+            value: pose
+        )
+    }
+
+    private func arm(
+        _ side: DiverArm.Side,
+        angle: Double,
+        swing: Double,
+        phase: Double,
+        layout: DiverLayout
+    ) -> some View {
+        let socket = layout.onBody(side == .left ? DiverGeometry.leftSocket : DiverGeometry.rightSocket).centre
+        let size = layout.armSize
+        let plug = side.plug
+        // The arm's frame stands so its plug lands on the socket's centre.
+        return DiverArm(angle: angle, swing: swing, phase: phase, side: side, suit: appearance.suit)
+            .frame(width: size.width, height: size.height)
+            .position(
+                x: socket.x - (plug.x - 0.5) * size.width,
+                y: socket.y - (plug.y - 0.5) * size.height
+            )
+    }
+
+    private func lamps(layout: DiverLayout) -> some View {
+        let light = DiverPalette.light(for: appearance.lamp).color
+        return ForEach([DiverGeometry.leftLens, DiverGeometry.rightLens], id: \.self) { lens in
+            let (centre, radius) = layout.onBody(lens)
+            DiverLampGlow(light: light, brightness: lampBrightness)
+                .frame(width: radius * DiverLampGlow.reach * 2, height: radius * DiverLampGlow.reach * 2)
+                .position(centre)
+        }
+    }
+
+    private func face(layout: DiverLayout) -> some View {
+        let (centre, radius) = layout.onBody(DiverGeometry.viewport)
+        return ZStack {
+            DiverFace(expression: expression, glow: radius * 0.06)
+                .id(expression)
+                .transition(
+                    reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(scale: 0.85))
+                )
+        }
+        .animation(.easeInOut(duration: Self.crossFade), value: expression)
+        .frame(width: radius * 2, height: radius * 2)
+        .clipShape(Circle())
+        .position(centre)
+    }
+
+    // MARK: Motion
+
+    /// How far the diver bobs at `time`, in body widths: a slow, small rise and fall.
+    static func bob(at time: Double) -> Double {
+        sin(time.truncatingRemainder(dividingBy: bobPeriod) / bobPeriod * 2 * .pi) * 0.012
+    }
+
+    private static let bobPeriod = 3.4
+    /// One swing of a wave, there and back.
+    private static let swingPeriod = 1.2
+    /// A pose's or a face's cross-fade under Reduce Motion, and a face's change at any time.
+    private static let crossFade = 0.25
+    private static let armsIdentity = "arms"
+}
+
+// MARK: - An arm
+
+/// One arm, turned `angle` plus `swing` either side of it about its plug. Both are animatable,
+/// so a new pose swings the arm there; the swing's `phase` is not, so the idle swing ticking on
+/// never cuts a pose's animation short.
+struct DiverArm: View, Animatable {
+
+    enum Side {
+        case left, right
+
+        /// The plug's centre on the arm as drawn for this side, as a unit point.
+        var plug: UnitPoint {
+            let x = self == .left ? 1 - DiverGeometry.armPlug.x : DiverGeometry.armPlug.x
+            return UnitPoint(x: x, y: DiverGeometry.armPlug.y)
+        }
+    }
+
+    var angle: Double
+    var swing: Double
+    let phase: Double
+    let side: Side
+    let suit: DiverAppearance.Suit
+
+    /// `nonisolated` because `Animatable` is not main-actor-bound and this view is. It only reads
+    /// and writes two `Double`s.
+    nonisolated var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(angle, swing) }
+        set {
+            angle = newValue.first
+            swing = newValue.second
+        }
+    }
+
+    var body: some View {
+        DiverArt.arm
+            .resizable()
+            .diverShellPaint(suit)
+            // The sprite is a right arm; the left is its mirror.
+            .scaleEffect(x: side == .left ? -1 : 1, y: 1)
+            .rotationEffect(.degrees(angle + swing * sin(phase)), anchor: side.plug)
+    }
+}
+
+// MARK: - The face
+
+/// The diver's eyes (and, for most faces, its mouth): a soft glowing cyan drawn in a square the
+/// viewport's diameter across, which the diver clips to the viewport.
+struct DiverFace: View {
+    let expression: DiverExpression
+    /// How far the glow spreads, in points.
+    let glow: CGFloat
+
+    var body: some View {
+        Canvas { context, size in
+            let radius = min(size.width, size.height) / 2
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            func at(_ x: Double, _ y: Double) -> CGPoint {
+                CGPoint(x: centre.x + x * radius, y: centre.y + y * radius)
+            }
+            let ink = GraphicsContext.Shading.color(DiverPalette.eyes.color)
+            let line = StrokeStyle(lineWidth: 0.08 * radius, lineCap: .round, lineJoin: .round)
+            let eyes = [-0.34, 0.34]
+
+            switch expression {
+            case .happy:
+                for x in eyes {
+                    let eye = at(x, -0.1)
+                    context.fill(Path(ellipseIn: CGRect(
+                        x: eye.x - 0.1 * radius, y: eye.y - 0.17 * radius,
+                        width: 0.2 * radius, height: 0.34 * radius
+                    )), with: ink)
+                }
+                var smile = Path()
+                smile.move(to: at(-0.17, 0.32))
+                smile.addQuadCurve(to: at(0.17, 0.32), control: at(0, 0.48))
+                context.stroke(smile, with: ink, style: line)
+
+            case .amazed:
+                for x in eyes {
+                    let eye = at(x, -0.1)
+                    context.fill(Path(ellipseIn: CGRect(
+                        x: eye.x - 0.14 * radius, y: eye.y - 0.14 * radius,
+                        width: 0.28 * radius, height: 0.28 * radius
+                    )), with: ink)
+                }
+                let mouth = at(0, 0.4)
+                context.stroke(Path(ellipseIn: CGRect(
+                    x: mouth.x - 0.07 * radius, y: mouth.y - 0.09 * radius,
+                    width: 0.14 * radius, height: 0.18 * radius
+                )), with: ink, style: line)
+
+            case .cheering:
+                for x in eyes {
+                    var arc = Path()
+                    arc.move(to: at(x - 0.14, -0.02))
+                    arc.addQuadCurve(to: at(x + 0.14, -0.02), control: at(x, -0.3))
+                    context.stroke(arc, with: ink, style: line)
+                }
+                var grin = Path()
+                grin.move(to: at(-0.24, 0.22))
+                grin.addLine(to: at(0.24, 0.22))
+                grin.addQuadCurve(to: at(-0.24, 0.22), control: at(0, 0.66))
+                grin.closeSubpath()
+                context.fill(grin, with: ink)
+
+            case .sleepy:
+                for x in eyes {
+                    var arc = Path()
+                    arc.move(to: at(x - 0.14, 0.06))
+                    arc.addQuadCurve(to: at(x + 0.14, 0.06), control: at(x, 0.14))
+                    context.stroke(arc, with: ink, style: line)
+                }
+            }
+        }
+        // A faint glow, as a screen behind dark glass.
+        .shadow(color: DiverPalette.eyes.color.opacity(0.7), radius: glow)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - A lamp
+
+/// A lamp's light over its lens: the lens washed in the lamp's colour, brightest in the middle,
+/// and a soft glow around it, both as strong as `brightness`.
+struct DiverLampGlow: View {
+    let light: Color
+    let brightness: Double
+
+    /// How far the glow reaches, in lens radii.
+    static let reach = 2.4
+
+    var body: some View {
+        let strength = min(2, max(0, brightness))
+        GeometryReader { proxy in
+            let lens = min(proxy.size.width, proxy.size.height) / 2 / Self.reach
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(
+                        colors: [light.opacity(0.5 * strength), light.opacity(0)],
+                        center: .center,
+                        startRadius: lens * 0.8,
+                        endRadius: lens * Self.reach
+                    ))
+                Circle()
+                    .fill(RadialGradient(
+                        colors: [.white, light],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: lens
+                    ))
+                    .frame(width: lens * 2, height: lens * 2)
+                    .opacity(min(1, 0.35 + 0.65 * strength))
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+// MARK: - The bubbles
+
+/// A few bubbles rising from the helmet's top valve and drifting a little as they go, each
+/// fading in and out over its rise, one following another. Drawn over the whole canvas.
+struct DiverBubbles: View {
+    let time: Double
+
+    private static let count = 4
+    /// How long one bubble takes to rise and fade.
+    private static let rise = 3.8
+    /// How far a bubble rises, in body widths: into the room the canvas keeps above the helmet.
+    private static let height = 0.19
+
+    var body: some View {
+        Canvas { context, size in
+            let layout = DiverLayout(canvasWidth: size.width)
+            let valve = layout.onBody(x: DiverGeometry.valveTop.x, y: DiverGeometry.valveTop.y)
+            let unit = layout.unit
+            for index in 0..<Self.count {
+                let offset = Double(index) * Self.rise / Double(Self.count)
+                let progress = (time + offset).truncatingRemainder(dividingBy: Self.rise) / Self.rise
+                let drift = sin(progress * .pi * 2.4 + Double(index) * 1.7) * 0.025
+                let x: CGFloat = valve.x + CGFloat(drift) * unit
+                let y: CGFloat = valve.y - CGFloat(progress * Self.height) * unit
+                let size = (0.013 + 0.006 * Double(index % 2)) * (0.7 + 0.5 * progress)
+                let radius: CGFloat = CGFloat(size) * unit
+                let opacity = sin(progress * .pi) * 0.85
+                let bubble = Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
+                context.fill(bubble, with: .color(.white.opacity(0.18 * opacity)))
+                context.stroke(bubble, with: .color(.white.opacity(0.75 * opacity)), lineWidth: max(1, 0.004 * unit))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}

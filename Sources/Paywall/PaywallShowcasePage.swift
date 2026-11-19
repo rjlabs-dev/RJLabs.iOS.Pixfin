@@ -28,7 +28,7 @@ import WidgetGuideUI
 /// **It plays like a narrated reel: the words and the picture at once** (`PaywallShowcaseScene`).
 /// Each scene cuts in under a curtain of rising bubbles (`PaywallShowcaseBubbleWipe`) with its
 /// one short sentence large across the top of the stage and its picture already playing under
-/// it. The sentence comes in a word at a time, at a speaking pace (`PaywallShowcaseWordRenderer`):
+/// it. The sentence comes in a word at a time, at a speaking pace (`WordRevealRenderer`):
 /// what the moment means for the reader (`PaywallShowcaseCaption`), its hero word - their own
 /// number, time or companion, in the accent - arriving larger and settling into place with one
 /// tap. Nothing waits for the reading: the scene holds only as long as its picture plays, or a
@@ -106,9 +106,9 @@ struct PaywallShowcasePage: View {
     /// The scene whose sentence the stage shows: the one in front once the cut into it has
     /// covered the stage.
     @State private var captionNumber = 0
-    /// How many of the sentence's words have come in (`PaywallShowcaseWordRenderer`), animated
+    /// How many of the sentence's words have come in (`WordRevealRenderer`), animated
     /// from nothing to the sentence's end as the scene plays.
-    @State private var revealed = PaywallShowcaseWordRenderer.whole
+    @State private var revealed = WordRevealRenderer.whole
     /// Counts the hero words that have landed: each one plays the next tap.
     @State private var heroTaps = 0
     /// Whether the stage's sentence and picture are drawn: off for the moment of a cut, and
@@ -221,7 +221,7 @@ struct PaywallShowcasePage: View {
     }
 
     /// How far the sentence has come in: in the snapshot suites, which do not play, whole.
-    private var shownRevealed: Double { animates ? revealed : PaywallShowcaseWordRenderer.whole }
+    private var shownRevealed: Double { animates ? revealed : WordRevealRenderer.whole }
 
     /// The scene whose sentence is drawn: in the snapshot suites, the one holding the beat they
     /// pinned.
@@ -545,13 +545,13 @@ struct PaywallShowcasePage: View {
         // Covered now, so the scene can stand where it starts without being seen to move: the
         // phone below the stage for the opening, from where it rises in, and the sentence
         // nowhere yet.
-        let words = PaywallShowcaseWords(sentence(for: scene.caption))
+        let words = RevealedWords(sentence(for: scene.caption))
         let rises = first.risesIn && !reduceMotion
         let from = beat
         withTransaction(still) {
             stageGrowsInPlace = false
             captionNumber = index
-            revealed = revealsWords ? 0 : PaywallShowcaseWordRenderer.whole
+            revealed = revealsWords ? 0 : WordRevealRenderer.whole
             beat = rises ? .offstage : first
             startCount(from: from, to: first)
         }
@@ -638,7 +638,7 @@ struct PaywallShowcasePage: View {
 
     /// Taps as the sentence's first hero word lands, if it has one and it comes in a word at a
     /// time: a sentence that is simply there has no moment to tap on.
-    private func tapHero(of words: PaywallShowcaseWords, revealing: Bool) async {
+    private func tapHero(of words: RevealedWords, revealing: Bool) async {
         guard revealing, let hero = words.firstHero else { return }
         guard await pause((Double(hero) + 0.35) * PaywallShowcaseScene.wordInterval) else { return }
         heroTaps += 1
@@ -725,7 +725,7 @@ struct PaywallShowcasePage: View {
         let duration = scenes.indices.contains(index)
             ? scenes[index].duration(
                 reduceMotion: reduceMotion,
-                words: PaywallShowcaseWords(sentence(for: scenes[index].caption)).count,
+                words: RevealedWords(sentence(for: scenes[index].caption)).count,
                 reveals: revealsWords
             )
             : 1
@@ -758,7 +758,7 @@ struct PaywallShowcasePage: View {
     // MARK: The sentence
 
     /// The scene's one sentence, large across the top of the stage over its playing picture,
-    /// coming in a word at a time (`PaywallShowcaseWordRenderer`): the whole sentence is laid out
+    /// coming in a word at a time (`WordRevealRenderer`): the whole sentence is laid out
     /// from the start and only its words are drawn as they arrive, so nothing re-wraps. It keeps
     /// three lines' room whatever it says, so the picture under it stands still from one scene to
     /// the next, and wraps rather than shrinks. Decorative to VoiceOver, which
@@ -775,7 +775,7 @@ struct PaywallShowcasePage: View {
                 // Wrapped rather than shrunk, so every sentence is drawn at one size.
                 Text(text)
                     .fixedSize(horizontal: false, vertical: true)
-                    .textRenderer(PaywallShowcaseWordRenderer(revealed: shownRevealed, words: PaywallShowcaseWords(text)))
+                    .textRenderer(WordRevealRenderer(revealed: shownRevealed, words: RevealedWords(text)))
             }
         }
         .paywallFont(.title, weight: .heavy)
@@ -814,7 +814,7 @@ struct PaywallShowcasePage: View {
     /// One sentence, its hero picked out in the accent: the reader's own number or time, or
     /// their companion's name where the sentence has neither. Localized in the locale the page
     /// is drawn in, as an attributed string, so one value gives both the text drawn and the words
-    /// the reveal counts (`PaywallShowcaseWords`).
+    /// the reveal counts (`RevealedWords`).
     private func sentence(for caption: PaywallShowcaseCaption) -> AttributedString {
         let name = highlight(sentenceName)
         switch caption {
@@ -994,22 +994,21 @@ struct PaywallShowcaseScene: Hashable {
     /// bubbles' rise to the middle (`PaywallShowcaseBubbleWipe.cover`), a cross-fade under
     /// Reduce Motion.
     static let cut = PaywallShowcaseBubbleWipe.cover
-    /// The time between one word of a sentence coming in and the next: a narrator's pace, about
-    /// four and a half words a second.
-    static let wordInterval = 0.22
-    /// How long a sentence stays up past its last word where it runs longer than its picture.
-    static let readTail = 1.1
-    /// How much longer everything holds under Reduce Motion, where nothing moves to watch.
-    static let reduceMotionHold = 1.4
+    /// The time between one word of a sentence coming in and the next: the shared word reveal's
+    /// narrator's pace (`WordRevealRenderer.wordInterval`).
+    static let wordInterval = WordRevealRenderer.wordInterval
+    /// How long a sentence stays up past its last word where it runs longer than its picture: the
+    /// shared reveal's read tail.
+    static let readTail = WordRevealRenderer.readTail
+    /// How much longer everything holds under Reduce Motion, where nothing moves to watch: the
+    /// shared reveal's hold, so the pictures and the words slow down together.
+    static let reduceMotionHold = WordRevealRenderer.reduceMotionHold
 
     /// How long a sentence of `words` words needs from the cut landing: to come in a word at a
     /// time where it `reveals`, and to be read; longer under Reduce Motion. Nothing for a scene
-    /// with no words.
+    /// with no words. The shared reveal's reading time (`WordRevealRenderer.readingTime`).
     static func readingTime(words: Int, reveals: Bool, reduceMotion: Bool) -> Double {
-        guard words > 0 else { return 0 }
-        let slow = reduceMotion ? reduceMotionHold : 1
-        let coming = reveals ? (Double(words) + PaywallShowcaseWordRenderer.heroSettle) * wordInterval : 0
-        return coming + readTail * slow
+        WordRevealRenderer.readingTime(words: words, reveals: reveals, reduceMotion: reduceMotion)
     }
 
     /// How long the scene plays: the cut, then its beats' holds, or its sentence's reading time

@@ -529,14 +529,20 @@ Pixfin/
 │                                    // Separate so nothing can reach it but through its product; NOT linked on watchOS
 ├── Sources/
 │   ├── Models/                      // Tank, Companion (marine creature), Journey + Keyframe + ParticleConfig, Entitlements, @Shared keys — zero internal deps
-│   ├── SharedUI/                    // DesignTokens, reusable components, colorsets + String Catalogs — depends on Models
+│   ├── SharedUI/                    // DesignTokens, reusable components, colorsets + String Catalogs - depends on Models. Holds the shared word reveal (`RevealedWords` + `WordRevealRenderer`: a line cut by the system's word boundaries, each word popping in, the accent hero word landing larger, plus its timing and reading time), which the paywall's showcase reel and farewell and the diver's line all draw through
 │   ├── AppDependencies/             // HealthKitClient, StoreKitClient, SpeciesRepository, JourneyRepository, etc. — depends on Models
 │   ├── AudioServices/               // AmbientAudioService + SoundEffectService + bundled loops — leaf, consumed only by Tank (keeps audio off watch/widget)
 │   ├── AppTesting/                  // shared test helpers (Theme, DeviceConfig, Inert*/Unimplemented* stubs, SnapshotAlertOverlay) — only test targets depend on it
 │   │
 │   ├── Paywall/                     // leaf - depends on Models, SharedUI, AppDependencies, TankBackground (Open Water paywall backdrop), Progression (the showcase's plan), CreatureCarousel (the new-tank gate's carousel and the companion's tank), Onboarding (the showcase's Tank mockup, `CompanionTankPhoneScreen`)
 │   ├── CreatureCarousel/            // the creature carousel and animated button label; drawn by onboarding and paywall; → Models, SharedUI, AppDependencies, TankBackground, CreatureSimulation
-│   ├── Diver/                       // leaf - the diving buddy's sprites (`DiverArt`); drawn by the tank, onboarding and paywall; → Models, SharedUI only
+│   ├── Diver/                       // leaf - the diving buddy; drawn by the tank, onboarding and paywall; → Models, SharedUI only. Holds its sprites (`DiverArt`);
+│   │                                //   `DiverView`, the whole diver from body + arm (mirrored for the left, behind the body, turned about its plug on its socket),
+│   │                                //   its anchors measured from the PNGs as image fractions (`DiverGeometry`, re-measured by `DiverAnchorTests`), poses and
+│   │                                //   expressions, code-drawn eyes, lamp glow, idle bob and valve bubbles (off under Reduce Motion and the snapshot switches);
+│   │                                //   `DiverShell.metal`, the suit recolouring (`diverShellPaint`: shell brighter than the brightness gap mapped through a
+│   │                                //   three-stop ramp per `Models.DiverAppearance` suit, gunmetal untouched, white skips it; paint constants in code, not assets);
+│   │                                //   and `DiverLineView` / `DiverWithLine`, its line (`DiverLine`, own String Catalog) through SharedUI's word reveal, beside it
 │   ├── Encyclopedia/                // leaf
 │   ├── CreatureSimulation/          // leaf (SpriteKit bridge state); also CreatureShowcaseView, the tank's creatures without a tank
 │   ├── Progression/                 // leaf (metric → growth rules)

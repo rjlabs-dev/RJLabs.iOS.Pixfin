@@ -2,26 +2,28 @@ import SwiftUI
 
 // MARK: - The words
 
-/// A showcase sentence cut into the words it is revealed by: which word each of its characters
-/// belongs to, how many words there are, and which of them are its hero words - the reader's own
-/// number, time or companion, picked out in the accent - which land larger and settle into place.
+/// A text cut into the words it is revealed by: which word each of its characters belongs to,
+/// how many words there are, and which of them are its hero words - the one thing the line is
+/// about, such as the reader's own number, time or companion, picked out in the accent - which
+/// land larger and settle into place.
 ///
-/// **Words, not letters**, as a narrated reel puts them up at the pace they are spoken. The cut is
+/// **Words, not letters**, as a narrated line puts them up at the pace they are spoken. The cut is
 /// the system's word boundaries (`enumerateSubstrings(options: .byWords)`), so Japanese and
 /// Chinese, which put no spaces between words, are cut by their own dictionaries rather than
 /// arriving whole. A character in no word - a space, a full stop, a comma - goes with the word
 /// before it, and any before the first word with the first.
-struct PaywallShowcaseWords: Equatable {
+public struct RevealedWords: Equatable, Sendable {
 
     /// The word each character belongs to, in the text's characters' order.
-    let wordOfCharacter: [Int]
+    public let wordOfCharacter: [Int]
     /// How many words the text has; one for a text of characters but no words.
-    let count: Int
+    public let count: Int
     /// The words that hold a highlighted character.
-    let heroes: Set<Int>
+    public let heroes: Set<Int>
 
-    /// The words of `text`, its hero words the ones holding a character in the accent colour.
-    init(_ text: AttributedString) {
+    /// The words of `text`, its hero words the ones holding a character in the accent colour
+    /// (`Color.accentColor`).
+    public init(_ text: AttributedString) {
         var heroCharacters: [Bool] = []
         for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self] {
             let isHero = color == Color.accentColor
@@ -32,7 +34,7 @@ struct PaywallShowcaseWords: Equatable {
 
     /// The words of `string`, the characters flagged in `heroCharacters` making their words
     /// heroes.
-    init(string: String, heroCharacters: [Bool] = []) {
+    public init(string: String, heroCharacters: [Bool] = []) {
         var wordOfCharacter = [Int](repeating: -1, count: string.count)
         var count = 0
         string.enumerateSubstrings(in: string.startIndex..<string.endIndex, options: .byWords) { _, range, _, _ in
@@ -70,48 +72,80 @@ struct PaywallShowcaseWords: Equatable {
         return wordOfCharacter[min(wordOfCharacter.count - 1, max(0, Int(share)))]
     }
 
-    /// The first hero word, which the reveal taps on as it lands, or `nil` for a sentence with
-    /// none.
-    var firstHero: Int? { heroes.min() }
+    /// The first hero word, which a host can tap on as it lands, or `nil` for a text with none.
+    public var firstHero: Int? { heroes.min() }
 
     /// Where the reveal ends: past the last word by the time a hero word takes to settle, so the
     /// last word, a hero or not, lands whole before the text is drawn whole.
-    var end: Double { Double(count) + PaywallShowcaseWordRenderer.heroSettle }
+    public var end: Double { Double(count) + WordRevealRenderer.heroSettle }
+
+    /// How long the reveal takes, from the first word starting to arrive to `end`, at a word
+    /// every `WordRevealRenderer.wordInterval`.
+    public var revealDuration: Double { end * WordRevealRenderer.wordInterval }
 }
 
 // MARK: - The drawing
 
-/// Draws a showcase sentence as far as `revealed` words have come in, each word popping in whole
-/// - a fade and a short rise as it lands - and each hero word arriving larger
-/// and settling to its size, drawn over the others while it does. The whole sentence is laid out
-/// from the start, so nothing re-wraps or moves as the words arrive.
+/// Draws a text as far as `revealed` words have come in, each word popping in whole - a fade and
+/// a short rise as it lands - and each hero word arriving larger and settling to its size, drawn
+/// over the others while it does. The whole text is laid out from the start, so nothing re-wraps
+/// or moves as the words arrive.
 ///
-/// `revealed` is animatable: the page animates it linearly from nothing to `words.end`, a word
-/// every `PaywallShowcaseScene.wordInterval`, and the renderer is handed every value between.
-struct PaywallShowcaseWordRenderer: TextRenderer {
+/// `revealed` is animatable: a host animates it linearly from nothing to `words.end` over
+/// `words.revealDuration`, a word every `wordInterval`, and the renderer is handed every value
+/// between. `whole` draws the text whole, for a host that does not reveal it (snapshots, Reduce
+/// Motion, VoiceOver).
+public struct WordRevealRenderer: TextRenderer {
 
     /// How many words have come in, fractionally: word `n` starts arriving at `n` and has landed
     /// at `n + 1` (a hero word at `n + heroSettle`).
-    var revealed: Double
-    let words: PaywallShowcaseWords
+    public var revealed: Double
+    public let words: RevealedWords
 
+    public init(revealed: Double, words: RevealedWords) {
+        self.revealed = revealed
+        self.words = words
+    }
+
+    // MARK: Timing
+
+    /// The time between one word coming in and the next: a narrator's pace, about four and a
+    /// half words a second.
+    public static let wordInterval = 0.22
     /// How long a hero word takes to settle, in words.
-    static let heroSettle = 1.6
-    /// What a hero word arrives at, as a share of its size.
-    static let heroArrivalScale = 1.7
-    /// A value past every sentence's end, for a sentence drawn whole.
-    static let whole = 10_000.0
+    public static let heroSettle = 1.6
+    /// How long a text stays up past its last word, so it is read before whatever follows it.
+    public static let readTail = 1.1
+    /// How much longer the read tail holds under Reduce Motion, where nothing moves to watch.
+    public static let reduceMotionHold = 1.4
 
-    var animatableData: Double {
+    /// How long a text of `words` words needs from its reveal starting: to come in a word at a
+    /// time where it `reveals`, and to be read; longer under Reduce Motion. Nothing for a text
+    /// with no words.
+    public static func readingTime(words: Int, reveals: Bool, reduceMotion: Bool) -> Double {
+        guard words > 0 else { return 0 }
+        let slow = reduceMotion ? reduceMotionHold : 1
+        let coming = reveals ? (Double(words) + heroSettle) * wordInterval : 0
+        return coming + readTail * slow
+    }
+
+    // MARK: Drawing
+
+    /// What a hero word arrives at, as a share of its size.
+    public static let heroArrivalScale = 1.7
+    /// A value past every text's end, for a text drawn whole.
+    public static let whole = 10_000.0
+
+    public var animatableData: Double {
         get { revealed }
         set { revealed = newValue }
     }
 
     // No `displayPadding`: a renderer that asks for room past the text's bounds has its whole
-    // drawing moved over by its leading inset, which ran the sentence off the stage's right edge
-    // (2026-11-14). A hero word drawn larger than its place is not clipped without it.
+    // drawing moved over by its leading inset, which ran the text off its container's trailing
+    // edge (2026-11-14). A hero word drawn larger than its place is not clipped without it.
 
-    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+    public func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         guard revealed < words.end else {
             for line in layout { context.draw(line) }
             return
@@ -160,6 +194,6 @@ struct PaywallShowcaseWordRenderer: TextRenderer {
             context.translateBy(x: 0, y: (1 - eased) * wordBounds.height * 0.4)
         }
         // No blur: a filter on a glyph's context is an offscreen pass for every glyph drawn, every
-        // frame, which the cut's busy frames could not spare.
+        // frame, which a busy screen behind the words could not spare.
     }
 }
