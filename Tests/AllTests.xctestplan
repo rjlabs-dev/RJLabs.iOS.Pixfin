@@ -172,6 +172,13 @@
     {
       "target": {
         "containerPath": "container:",
+        "identifier": "DiverTests",
+        "name": "DiverTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
         "identifier": "CreatureDetailTests",
         "name": "CreatureDetailTests"
       }

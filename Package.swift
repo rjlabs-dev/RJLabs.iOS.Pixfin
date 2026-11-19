@@ -31,6 +31,7 @@ let package = Package(
         .library(name: "Progression",         targets: ["Progression"]),
         .library(name: "CreatureSimulation",  targets: ["CreatureSimulation"]),
         .library(name: "TankBackground",      targets: ["TankBackground"]),
+        .library(name: "Diver",               targets: ["Diver"]),
         .library(name: "CreatureDetail",      targets: ["CreatureDetail"]),
         .library(name: "Tank",                targets: ["Tank"]),
         .library(name: "AppRoot",             targets: ["AppRoot"]),
@@ -449,6 +450,21 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
             ]
+        ),
+
+        // The diving buddy's art. The diver is drawn by the tank, the onboarding
+        // tour and the paywall, so it lives in a leaf all three can import rather
+        // than in any one of them. It stays out of `SharedUI` on purpose: a
+        // resource bundle is copied into every product that links its target, and
+        // the widget and watch, which link `SharedUI` but never show the diver,
+        // would carry its sprites for nothing. No `CreatureArt` either.
+        .target(
+            name: "Diver",
+            dependencies: [
+                "Models",
+                "SharedUI",
+            ],
+            resources: [.process("Resources")]
         ),
 
         .target(
@@ -951,6 +967,12 @@ let package = Package(
                 "AppDependencies",
                 "AppTesting",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "DiverTests",
+            dependencies: [
+                "Diver",
             ]
         ),
         .testTarget(
