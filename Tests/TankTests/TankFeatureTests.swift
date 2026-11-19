@@ -5151,32 +5151,30 @@ extension TankFeatureTests {
         ])
     }
 
-    @Test("a paid plan's banner says so, and a plan this build does not know is left out")
-    func paidPlanImpressionIsReported() async {
+    @Test("a cancelled paid plan draws no banner, reports nothing and opens no offer")
+    func paidPlanEndingShowsNoBanner() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            entitlement: Entitlement(status: .subscribed(renewsOn: Self.fixedNow.addingTimeInterval(9 * 86_400))),
+            entitlement: Entitlement(status: .subscribed(renewsOn: Self.fixedNow.addingTimeInterval(336 * 86_400))),
             subscriptionEnding: SubscriptionEnding(
-                endsAt: Self.fixedNow.addingTimeInterval(9 * 86_400 + 60),
+                endsAt: Self.fixedNow.addingTimeInterval(336 * 86_400),
                 isFreeTrial: false,
-                plan: nil
+                plan: .yearly
             ),
             recorder: recorder
         )
+        #expect(!store.state.showsResubscribeBanner)
         // The reducer settles what the tank draws after every action, which these cases say
-        // nothing about: what they assert is the analytics.
+        // nothing about: what they assert is the analytics and the missing offer.
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.resubscribeBannerAppeared)
+        await store.send(.resubscribeBannerTapped)
 
         await store.finish()
-        #expect(await recorder.commands == [
-            .track(.init(id: .tankResubscribeBannerViewed, properties: [
-                .isFreeTrial: .bool(false),
-                .daysLeft:    .int(9),
-            ])),
-        ])
+        #expect(store.state.resubscribeOffer == nil)
+        #expect(await recorder.commands == [])
     }
 
     @Test("tapping Resubscribe opens the special offer on its own, and reports the tap")
