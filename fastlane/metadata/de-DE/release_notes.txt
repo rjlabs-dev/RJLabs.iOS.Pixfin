@@ -1,7 +1,1 @@
-Tippe zweimal auf deinen Riesenkalmar und sieh zu, wie er eine Tintenwolke ausstößt.
-
-Tippe auf den Himmel über deinem Becken, um die Wettervorhersage für deinen Standort zu öffnen. Für deinen Spaziergang empfiehlt Pixfin jetzt nur Zeiten, für die weder Regen noch Schnee vorhergesagt ist.
-
-Schlägt die Wetteraktualisierung fehl, können die Widgets auf dem Home-Bildschirm weiterhin die gespeicherte Vorhersage für die aktuelle Stunde anzeigen.
-
-Halte dein Tier gedrückt, damit es Blasen pustet. Die Vibrationen halten jetzt an, bis du loslässt.
+Fehlerbehebungen und Verbesserungen.

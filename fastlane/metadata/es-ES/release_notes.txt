@@ -1,7 +1,1 @@
-Toca dos veces a tu calamar gigante y verás cómo suelta una nube de tinta.
-
-Toca el cielo sobre tu acuario para abrir la previsión del tiempo de tu zona. Al sugerirte cuándo salir a caminar, Pixfin ahora descarta las horas con lluvia o nieve en la previsión.
-
-Si falla la actualización del tiempo, los widgets de la pantalla de inicio pueden seguir mostrando la previsión guardada para esa hora.
-
-Mantén pulsada tu criatura para que suelte burbujas. Ahora las vibraciones duran hasta que sueltes.
+Corrección de errores y mejoras.

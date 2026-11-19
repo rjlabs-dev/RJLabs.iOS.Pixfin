@@ -1,7 +1,1 @@
-Tocca due volte il tuo calamaro gigante per vederlo liberare una nuvola d’inchiostro.
-
-Tocca il cielo sopra il tuo acquario per vedere le previsioni del tempo della tua zona. Quando ti suggerisce un orario per passeggiare, Pixfin ora esclude le fasce in cui è prevista pioggia o neve.
-
-Se un aggiornamento del meteo non riesce, i widget della schermata Home possono continuare a mostrare le previsioni già salvate per quell’ora.
-
-Tieni premuta la tua creatura per farle fare le bolle. Ora le vibrazioni durano fino a quando sollevi il dito.
+Correzioni di bug e miglioramenti.
