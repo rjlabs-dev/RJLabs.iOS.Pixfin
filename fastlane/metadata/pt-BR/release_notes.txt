@@ -1,7 +1,1 @@
-Toque duas vezes na sua lula-gigante para vê-la soltar uma nuvem de tinta.
-
-Toque no céu acima do seu aquário para abrir a previsão do tempo da sua região. Os horários sugeridos para caminhar sem se molhar agora excluem as horas com previsão de chuva ou neve.
-
-Se a atualização da previsão do tempo falhar, os widgets da tela de início ainda podem mostrar os dados já salvos para aquela hora.
-
-Toque e segure sua criatura para ela soltar bolhas. Agora as vibrações duram até você soltar.
+Correções de bugs e melhorias.

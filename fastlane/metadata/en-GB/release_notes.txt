@@ -1,7 +1,1 @@
-Double-tap your giant squid to watch it release a cloud of ink.
-
-Tap the sky above your tank to open the local forecast. Suggested times for a dry walk now skip hours with rain or snow.
-
-If a weather update fails, Home Screen widgets can still show the forecast they already have for that hour.
-
-Press and hold your creature to blow bubbles. The vibrations now last until you let go.
+Bug fixes and improvements.

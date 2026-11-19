@@ -1,7 +1,1 @@
-Touchez deux fois votre calmar géant pour le voir libérer un nuage d’encre.
-
-Touchez le ciel au-dessus de votre aquarium pour ouvrir les prévisions météo locales. Pour vos promenades, Pixfin écarte désormais les heures où il devrait pleuvoir ou neiger.
-
-Si la mise à jour de la météo échoue, les widgets de l’écran d’accueil peuvent encore afficher les prévisions enregistrées pour l’heure en cours.
-
-Maintenez le doigt sur votre créature pour la voir faire des bulles. Les vibrations continuent désormais jusqu’à ce que vous leviez le doigt.
+Corrections de bugs et améliorations.

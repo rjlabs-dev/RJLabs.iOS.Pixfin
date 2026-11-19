@@ -678,16 +678,21 @@ public struct TankFeature {
                 .filter { species.resolvesEveryStage(variant: $0.id) }
         }
 
-        /// Whether the resubscribe banner is on the tank: a subscription is ending, on a tank
+        /// Whether the resubscribe banner is on the tank: a free trial is ending, on a tank
         /// screen, and the reader holds nothing that outlasts it.
         ///
-        /// Lifetime is the one thing that does. A reader who bought it and also has a
+        /// Only a free trial. A reader who switched renewal off on a paid month or year has
+        /// already paid for that period and keeps everything until it ends; a banner counting
+        /// that paid period down, months ahead, reads as nagging someone who paid. The trial is
+        /// the moment the offer can still turn a cancellation into a first payment.
+        ///
+        /// Lifetime is the one thing that outlasts a trial. A reader who bought it and also has a
         /// subscription winding down keeps everything when that subscription ends, so asking them
         /// to resubscribe would be selling them what they own. The end date is not checked here:
         /// the banner's own clock takes it down the second it passes (`ResubscribeBanner`), and
         /// the next read of StoreKit clears the slice.
         public var showsResubscribeBanner: Bool {
-            subscriptionEnding != nil
+            subscriptionEnding?.isFreeTrial == true
                 && entitlement.status != .lifetime
                 && phase != .empty
         }
