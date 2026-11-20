@@ -95,6 +95,7 @@ struct DiverAppearanceTests {
     @Test("each line picks out the companion's name as its hero", arguments: [
         DiverLine.greeting(name: "Pip"),
         DiverLine.growTogether(name: "Pip"),
+        DiverLine.stepsAccessNeeded(name: "Pip"),
     ])
     func linesPickOutTheName(line: DiverLine) throws {
         let text = line.text(locale: Locale(identifier: "en"))
@@ -119,6 +120,8 @@ struct DiverAppearanceTests {
             == "Hi Pip! I’m your new diving buddy.")
         #expect(String(DiverLine.growTogether(name: "Pip").text(locale: english).characters)
             == "Let’s grow Pip together. I’ll be here for every milestone.")
+        #expect(String(DiverLine.stepsAccessNeeded(name: "Pip").text(locale: english).characters)
+            == "Hi Pip! Your steps aren’t reaching the tank yet. The note below shows how to fix that.")
     }
 
     // MARK: Helpers

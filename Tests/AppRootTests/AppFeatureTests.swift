@@ -2,6 +2,8 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+// The line the tank's diving buddy says when steps cannot be read.
+import Diver
 import Foundation
 import Models
 import Paywall
@@ -885,6 +887,7 @@ struct AppFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder, configure: { state in
             Self.seedActiveTank(&state)
+            Self.seedTodaysDiverHello(&state)
             // The tank tab on screen in the foreground, as it is when the launch probe lands.
             state.tank.tank.isSceneVisible = true
         })
@@ -907,6 +910,7 @@ struct AppFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder, configure: { state in
             Self.seedActiveTank(&state)
+            Self.seedTodaysDiverHello(&state)
             state.tank.tank.isSceneVisible = false
         })
 
@@ -925,6 +929,38 @@ struct AppFeatureTests {
         }
         #expect(trackedIDs == [.healthSyncAuthorizationChanged, .tankViewed, .tankConnectHealthViewed])
         #expect(commands.last == .track(.init(id: .tankConnectHealthViewed, properties: Self.seededPromptPayload)))
+    }
+
+    /// The diving buddy's hello is the tank's own business, pinned in `TankFeatureTests`. The
+    /// connect prompt's cases above say it was already said today, so a denied answer on a tank
+    /// in view - which now brings the buddy's hello about the missing steps - adds no visit of
+    /// its own to the events they count, nor a rise still waiting on this suite's test clock.
+    private static func seedTodaysDiverHello(_ state: inout AppFeature.State) {
+        let today = DayKey(tankStart.addingTimeInterval(3600)).compactValue
+        state.tank.tank.$diverHelloDay.withLock { $0 = today }
+    }
+
+    /// The access answer reaches the tank through the app root, as a push rather than a tank
+    /// action, so this is the path the buddy's hello about missing steps comes by: a denied
+    /// answer on a tank somebody is looking at brings it, saying the line that points at the
+    /// connect note under the bar.
+    @Test("a denied access answer on a tank in view brings the diving buddy's hello about the missing steps")
+    func deniedAccessAnswerBringsTheDiversStepsHello() async throws {
+        let store = Self.makeStore(configure: { state in
+            Self.seedActiveTank(&state)
+            state.tank.tank.isSceneVisible = true
+        })
+
+        await store.send(.healthSync(.delegate(.healthAccessChanged(false))))
+        await store.receive(\.tank.tank.stepsConnectPromptAppeared)
+        let visit = try #require(store.state.tank.tank.diverVisit)
+        #expect(visit.moment == .hello)
+        #expect(visit.line == .stepsAccessNeeded(name: "Goldie"))
+
+        // Out of view, the visit ends and its rise with it.
+        await store.send(.tank(.tank(.sceneVisibilityChanged(false))))
+        #expect(store.state.tank.tank.diverVisit == nil)
+        await store.finish()
     }
 
     // MARK: - Scene phase → permission re-probe

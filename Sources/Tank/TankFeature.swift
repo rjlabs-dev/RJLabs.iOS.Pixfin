@@ -3,6 +3,8 @@ import AppDependencies
 import AudioServices
 import ComposableArchitecture
 import CreatureSimulation
+// The diving buddy's lines, its picker and its drawing, for its visits to the tank.
+import Diver
 import Foundation
 import Models
 import Morph
@@ -102,6 +104,25 @@ public struct TankFeature {
         /// The day the met goal was last cheered on screen, as `DayKey.compactValue`. What
         /// keeps the cheer to once a day across relaunches.
         @Shared public var dailyWalkCheeredDay: Int
+
+        /// What the diving buddy has said on its visits, which its next line is picked against
+        /// (`DiverLinePicker`): the hello story's place, the lines each pool has used, today's
+        /// taps. Written with every line it picks, so a relaunch carries on where it was.
+        @Shared var diverLineHistory: DiverLineHistory
+
+        /// The last day the diving buddy said hello, as `DayKey.compactValue`. What keeps the
+        /// hello to the first look of each day across relaunches; a met goal's visit writes it
+        /// too, since that visit takes the hello's place.
+        @Shared var diverHelloDay: Int
+
+        /// The diving buddy's visit, while it is on screen; `nil` the rest of the time. At most
+        /// one at a time, and nothing else on the tank waits on it: the bar's travel, a stage-up,
+        /// the completion bloom, archival and every control go ahead as if it were not there.
+        var diverVisit: DiverVisit?
+
+        /// How many visits have begun in this process, which numbers the next one. A visit's
+        /// timers carry its number, so a timer left over from an earlier visit changes nothing.
+        var diverVisitCount = 0
 
         /// The reader's answers to the onboarding tour, read for one of them: how active they
         /// said their days are, which sets today's goal while Health has too little of their
@@ -592,7 +613,9 @@ public struct TankFeature {
             onboardingProfile: Shared<OnboardingProfile> = Shared(
                 wrappedValue: OnboardingProfile(),
                 .onboardingProfile
-            )
+            ),
+            diverLineHistory: Shared<DiverLineHistory> = Shared(wrappedValue: .fresh, .diverLineHistory),
+            diverHelloDay: Shared<Int> = Shared(wrappedValue: 0, .diverHelloDay)
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -607,6 +630,8 @@ public struct TankFeature {
             self._dailyWalkGoal = dailyWalkGoal
             self._dailyWalkCheeredDay = dailyWalkCheeredDay
             self._onboardingProfile = onboardingProfile
+            self._diverLineHistory = diverLineHistory
+            self._diverHelloDay = diverHelloDay
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
             //
@@ -1077,6 +1102,20 @@ public struct TankFeature {
         case firstTankGreetingPromptDue
         case firstTankGreetingCaptionEnded
 
+        // The diving buddy's visits
+        /// A visit began, or the visit on screen took on a new moment. Analytics only: sent by
+        /// the effect that starts it, since a visit begins in the check made after every action
+        /// rather than on an action of its own that analytics could see.
+        case diverVisitShown(visitID: Int)
+        /// The diver has risen into place, and its line starts coming in.
+        case diverArrived(visitID: Int)
+        /// The visit's line has been read and held: the diver ducks back down.
+        case diverDepartureDue(visitID: Int)
+        /// The diver is out of sight below the panel, and the visit is over.
+        case diverLeft(visitID: Int)
+        /// The diver was tapped (or activated with VoiceOver): it says another line.
+        case diverTapped
+
         // Effect results
         /// Today's walk came back from Health: today's steps and the day's goal, from one
         /// read of the goal's week and today.
@@ -1164,6 +1203,10 @@ public struct TankFeature {
     @Dependency(\.date)                  var date
     @Dependency(\.continuousClock)       var clock
     @Dependency(\.uuid)                  var uuid
+    // The diving buddy's lines: the one source of chance its picker takes, and the locale its
+    // line is measured in for how long it takes to read.
+    @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
+    @Dependency(\.locale)                var locale
 
     // MARK: Body
 
@@ -1222,12 +1265,15 @@ public struct TankFeature {
             // every action is what lets it go the moment they have - with no hook of its own
             // on each of the ways a travel or a flourish can end.
             let cheer = self.cheerDailyWalkIfDue(state: &state)
+            // The diving buddy, asked the cheer's way and after it: a met goal's visit rides on
+            // the cheer, and the day's hello waits for any other moment that is due.
+            let diver = self.reconcileDiverVisit(state: &state)
             // An owed widget how-to waits for the same moment, asked the same way.
             let widgetGuide = self.scheduleWidgetGuideIfDue(state: &state)
             // The weather layer follows the sky, the sound switch and whether anybody is
             // looking, all of which several actions move; asked here, it needs none of them.
             let weather = self.updateWeatherAudio(state: &state)
-            return .merge(effect, greeting, cheer, widgetGuide, weather)
+            return .merge(effect, greeting, cheer, diver, widgetGuide, weather)
         }
         .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
@@ -2023,6 +2069,11 @@ extension TankFeature {
             state.firstTankGreeting = nil
             return .none
 
+        // MARK: The diving buddy
+
+        case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped:
+            return reduceDiverVisit(state: &state, action: action)
+
         case .widgetGuideDue:
             state.isWidgetGuideScheduled = false
             // Checked again rather than trusted from when the beat began: a tab switch, a
@@ -2160,9 +2211,16 @@ extension TankFeature {
         if UITestLaunchArgument.screenshotPose.isEnabled { return .none }
         #endif
         state.$dailyWalkCheeredDay.withLock { $0 = walk.day.compactValue }
+        // The diving buddy comes in for a high five as the loop starts. Its visit is the day's
+        // hello as well, so no hello follows it today; one already on screen turns into it.
+        if state.diverHelloDay != walk.day.compactValue {
+            state.$diverHelloDay.withLock { $0 = walk.day.compactValue }
+        }
+        let diver = beginDiverVisit(.goalMet, state: &state)
         return .merge(
             .send(.simulation(.dailyWalkMet)),
-            .run { [hapticsService] _ in await hapticsService.dailyWalkMet() }
+            .run { [hapticsService] _ in await hapticsService.dailyWalkMet() },
+            diver
         )
     }
 
@@ -3354,9 +3412,33 @@ extension TankFeature {
                 ]
             ))]
 
+        // The diving buddy's visit, as it begins or takes on a new moment: which moment, and the
+        // creature it came for. Read off the visit the action names, already seated when this
+        // runs. Never the line, its key or anything it says: a line can carry the companion's
+        // name, today's steps or the days the tank took.
+        case let .diverVisitShown(visitID):
+            guard let visit = state.diverVisit, visit.id == visitID else { return [] }
+            return [.track(.init(id: .diverVisitShown, properties: Self.diverVisitProperties(visit, state: state)))]
+
+        // Guarded like the reducer, so a tap that drew no line is not counted.
+        case .diverTapped:
+            guard let visit = state.diverVisit, visit.phase != .leaving else { return [] }
+            return [.track(.init(id: .diverLineTapped, properties: Self.diverVisitProperties(visit, state: state)))]
+
         default:
             return []
         }
+    }
+
+    /// What both diving-buddy events carry: the visit's moment and the creature context the
+    /// tank's view events share, so a visit joins the `tank_viewed` it happened on.
+    static func diverVisitProperties(
+        _ visit: DiverVisit,
+        state: State
+    ) -> [AnalyticsParameterId: AnalyticsValue] {
+        var properties = state.creatureContext
+        properties[.moment] = .string(visit.moment.rawValue)
+        return properties
     }
 
     private static func pillAnalytics(state: State, action: Action) -> [AnalyticsCommand] {
@@ -3464,6 +3546,11 @@ extension TankFeature {
         /// (`State.isWidgetGuideScheduled`), and ending in `widgetGuideDue`, which checks
         /// the tank is still clear.
         case widgetGuide
+        /// The diving buddy rising into place. One visit at a time, so a new one replaces it.
+        case diverArrival
+        /// The diving buddy's stay and its ducking back down: one wait at a time, replaced by a
+        /// tap's new line, and cancelled when a stage-up keeps the visit on screen.
+        case diverDeparture
     }
 }
 
@@ -4158,6 +4245,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .overlay { firstTankGreetingOverlay }
     }
 
+    /// The morph button's width and a gap: the room the diving buddy leaves it at the panel's
+    /// trailing end.
+    static var morphButtonClearance: CGFloat { 56 + 12 }
+
     private var firstTankGreetingOverlay: some View {
         GeometryReader { geometry in
             let waterTop = pillsBottomY + 8
@@ -4303,6 +4394,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
                     } action: { barsTopY = $0; pushCreatureBand() }
                     bars
                 }
+                // The diving buddy peeks over this whole block rather than over the panel
+                // alone: with the sky up, the name row sits right on the panel, and a line
+                // beside a diver standing on the panel would cover it.
+                .overlay(alignment: .top) {
+                    TankDiverVisitAnchor(store: store, trailingInset: 0)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -4350,6 +4447,14 @@ struct ActiveTankScreenContent<Scene: View>: View {
                     .onGeometryChange(for: CGFloat.self) {
                         $0.frame(in: .global).minY
                     } action: { barsTopY = $0; pushCreatureBand() }
+                    // The diving buddy peeks over the panel, beside the morph button where
+                    // there is one rather than on it.
+                    .overlay(alignment: .top) {
+                        TankDiverVisitAnchor(
+                            store: store,
+                            trailingInset: store.showsMorphButton ? Self.morphButtonClearance : 0
+                        )
+                    }
             }
         }
         .padding(.horizontal, 20)
@@ -4805,17 +4910,25 @@ struct CompletedTankScreenContent<Scene: View>: View {
             }
             .sceneOverlayBackdrop(journeyID: tank.journeyID)
             Spacer(minLength: 8)
-            // Above the stats and the "Start a new tank" button, leaving the celebration's header
-            // to itself: starting the next tank is what a subscription that runs out would stop.
-            if store.showsResubscribeBanner, let ending = store.subscriptionEnding {
-                ResubscribeBanner(ending: ending, reduceMotion: store.reduceMotion) {
-                    store.send(.resubscribeBannerTapped)
-                }
-                .onAppear { store.send(.resubscribeBannerAppeared) }
-            }
             VStack(spacing: 16) {
-                statsGrid
-                actions
+                // Above the stats and the "Start a new tank" button, leaving the celebration's
+                // header to itself: starting the next tank is what a subscription that runs out
+                // would stop.
+                if store.showsResubscribeBanner, let ending = store.subscriptionEnding {
+                    ResubscribeBanner(ending: ending, reduceMotion: store.reduceMotion) {
+                        store.send(.resubscribeBannerTapped)
+                    }
+                    .onAppear { store.send(.resubscribeBannerAppeared) }
+                }
+                VStack(spacing: 16) {
+                    statsGrid
+                    actions
+                }
+            }
+            // The diving buddy peeks over the stats card, cheering, and stays - over the banner
+            // instead while one is up, so it never covers it.
+            .overlay(alignment: .top) {
+                TankDiverVisitAnchor(store: store, trailingInset: 0)
             }
         }
         .padding(.horizontal, 20)

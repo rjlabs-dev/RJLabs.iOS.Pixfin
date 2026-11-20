@@ -4,6 +4,7 @@ import AppDependencies
 import AppTesting
 import AudioServices
 import ComposableArchitecture
+import Diver
 import Models
 import Progression
 import SharedUI
@@ -403,6 +404,203 @@ struct TankFeatureSnapshotTests {
     }
 }
 
+// MARK: - The diving buddy's visits
+
+extension TankFeatureSnapshotTests {
+
+    /// A visit on screen for `moment`, in place and talking, saying the line a buddy that has
+    /// said nothing yet would pick for it. Picked rather than written out, since a pooled line
+    /// can only come from the picker; the seed fixes which.
+    static func diverVisit(_ moment: TankFeature.DiverVisit.Moment) -> TankFeature.DiverVisit {
+        let pick = DiverLinePicker.pick(
+            moment.lineMoment,
+            context: DiverLineContext(name: "Goldie", stageName: "Fry", stepsToday: 5_200, daysTogether: 5),
+            history: .fresh,
+            today: DayKey(fixedNow),
+            seed: 7
+        )
+        return TankFeature.DiverVisit(
+            id: 1,
+            tankID: tankID,
+            moment: moment,
+            line: pick.line,
+            phase: .talking,
+            isDepartureScheduled: moment != .completed
+        )
+    }
+
+    /// The diving buddy visiting the running tank, for each moment it visits one for: the
+    /// day's hello (waving), a met goal (the high five's raised hand) and a stage-up (amazed).
+    /// It peeks over the steps panel at the trailing side, the panel's top edge cropping it
+    /// above the shoulders, its line beside it; the name row, the pills and the panel are
+    /// untouched. Drawn in place and still, its line whole, as the creature-scene switch has it.
+    @Test(arguments: SnapshotLanguage.allCases, [
+        TankFeature.DiverVisit.Moment.hello, .goalMet, .stageUp,
+    ])
+    func snapshotActiveStateDiverVisit(language: SnapshotLanguage, moment: TankFeature.DiverVisit.Moment) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.activeTank()
+                let store = Self.store(currentTank: tank, diverVisit: Self.diverVisit(moment))
+                let view = ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: Self.fixedNow,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
+                .snapshotCreatureScenesDisabled()
+                .snapshotTankParticlesDisabled()
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "active-diver-\(moment.rawValue)-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    /// The hello beside the morph button, which keeps its place at the panel's trailing end:
+    /// the buddy stands on the panel to its leading side.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotActiveStateDiverVisitBesideMorphButton(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.activeTank()
+                let store = Self.store(
+                    currentTank: tank,
+                    availableMorphs: Self.goldfishMorphs,
+                    diverVisit: Self.diverVisit(.hello)
+                )
+                let view = ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: Self.fixedNow,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
+                .snapshotCreatureScenesDisabled()
+                .snapshotTankParticlesDisabled()
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "active-diver-morph-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    /// The hello under the weather sky, where the name row sits on the panel: the buddy peeks
+    /// over the two together, so its line never covers the name.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotActiveStateDiverVisitUnderTheSky(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.activeTank()
+                let forecast = MockWeatherService.forecast(condition: .clear, daylight: .day, now: Self.fixedNow)
+                let store = Self.store(
+                    currentTank: tank,
+                    reduceMotion: true,
+                    forecast: forecast,
+                    diverVisit: Self.diverVisit(.hello)
+                )
+                let view = ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: Self.fixedNow,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
+                .snapshotCreatureScenesDisabled()
+                .snapshotTankParticlesDisabled()
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "active-diver-sky-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    /// The completed tank with its buddy, both arms up, cheering, peeking over the stats card
+    /// and staying, its line beside it; the header, the pills, the stats and the CTA untouched.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotCompletedStateDiverVisit(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.completedTank()
+                let store = Self.store(
+                    currentTank: tank,
+                    galleryRecords: [Self.galleryRecord(for: tank)],
+                    reduceMotion: true,
+                    diverVisit: Self.diverVisit(.completed)
+                )
+                let view = CompletedTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
+                .snapshotCreatureScenesDisabled()
+                .snapshotTankParticlesDisabled()
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "completed-diver-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+}
+
 // MARK: - Fixtures
 
 /// Deterministic stand-in for the live SpriteKit scene, which doesn't render
@@ -515,7 +713,10 @@ extension TankFeatureSnapshotTests {
         /// A failed fetch: the sky layout with a neutral sky and the retry button.
         weatherUnavailable: Bool = false,
         /// A tap on that button being answered, drawn as "Updating…".
-        retryingWeather: Bool = false
+        retryingWeather: Bool = false,
+        /// The diving buddy's visit on screen. `nil` by default, so every pre-existing baseline
+        /// keeps the screen it was recorded with - the visits have their own cases.
+        diverVisit: TankFeature.DiverVisit? = nil
     ) -> StoreOf<TankFeature> {
         var state = TankFeature.State(
             currentTank: Shared(value: currentTank),
@@ -540,9 +741,14 @@ extension TankFeatureSnapshotTests {
             entitlement: Shared(value: entitlement),
             // Value-backed, like the entitlement: the walk is a persisted slice, and every
             // case of a parameterized test would otherwise share one reference to it.
-            dailyWalk: Shared(value: dailyWalk)
+            dailyWalk: Shared(value: dailyWalk),
+            // Value-backed, like the walk: both are persisted slices, and a baseline that
+            // depends on what the recording machine has on disk is not a baseline.
+            diverLineHistory: Shared(value: .fresh),
+            diverHelloDay: Shared(value: 0)
         )
         state.forecast = forecast
+        state.diverVisit = diverVisit
         state.weatherUnavailable = weatherUnavailable
         state.isRetryingWeather = retryingWeather
         state.locationAuthorization = forecast == nil && !weatherUnavailable ? .notDetermined : .allowed

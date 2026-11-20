@@ -15,6 +15,12 @@ public enum DiverLine: Hashable, Sendable {
     /// The first line on the building page: "Let's grow {name} together. I'll be here for every
     /// milestone.", `name` being the companion's.
     case growTogether(name: String)
+    /// The tank visit's hello while the tank cannot read steps: "Hi {name}! Your steps aren't
+    /// reaching the tank yet. The note below shows how to fix that.", `name` being the
+    /// companion's. It points at the connect note under the steps bar rather than naming a
+    /// place in Settings, since that note says what to do on each device (an iPad has no step
+    /// counter of its own).
+    case stepsAccessNeeded(name: String)
     /// A line from the tank visits' pool, as `DiverLinePicker` picks it.
     case pooled(DiverPooledLine)
 
@@ -25,6 +31,11 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("Hi \(Self.highlight(name))! I’m your new diving buddy.", locale: locale)
         case let .growTogether(name):
             Self.localized("Let’s grow \(Self.highlight(name)) together. I’ll be here for every milestone.", locale: locale)
+        case let .stepsAccessNeeded(name):
+            Self.localized(
+                "Hi \(Self.highlight(name))! Your steps aren’t reaching the tank yet. The note below shows how to fix that.",
+                locale: locale
+            )
         case let .pooled(line):
             line.text(locale: locale)
         }

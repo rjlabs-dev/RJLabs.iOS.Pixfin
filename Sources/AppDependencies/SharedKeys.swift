@@ -336,6 +336,35 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
     }
 }
 
+// Identical in both configs (no DEBUG/#else split): the diving buddy's bookkeeping is
+// about what this screen has shown, like the cheered day above, so neither is
+// CloudKit-mirrored. A second device's buddy tells its own story from the start.
+extension SharedReaderKey where Self == FileStorageKey<DiverLineHistory>.Default {
+
+    /// What the diving buddy has said on its tank visits: how far its hello story has got,
+    /// the lines each pool has used this round, and today's count of lines drawn by taps.
+    /// Written by the tank each time the buddy picks a line, and read back for the next
+    /// pick, so a relaunch neither restarts the story nor repeats a line early. A file
+    /// rather than app storage because it is a struct.
+    public static var diverLineHistory: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "diverLineHistory.json")),
+            default: .fresh
+        ]
+    }
+}
+
+extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
+
+    /// The last day the diving buddy said hello on the tank, as `DayKey.compactValue`
+    /// (`20261120`); `0` when it never has. Persisted so the hello is the first look of the
+    /// day's and not every relaunch's. A met goal's visit writes it too, since that visit
+    /// takes the day's hello's place.
+    public static var diverHelloDay: Self {
+        Self[.appStorage("diverHelloDay"), default: 0]
+    }
+}
+
 // Identical in both configs (no DEBUG/#else split): the tour's answers record one
 // install's run through onboarding, not the user's progress, so they are never
 // CloudKit-mirrored. A reinstall or a second device runs its own tour, and a restored

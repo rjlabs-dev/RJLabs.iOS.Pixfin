@@ -103,3 +103,35 @@ struct DiverLayout {
         CGSize(width: DiverGeometry.armSize.width * unit, height: DiverGeometry.armSize.height * unit)
     }
 }
+
+// MARK: - Peeking over an edge
+
+/// The diver peeking over something - the tank's steps panel, its stats card - with that edge
+/// cropping its body: how much of the canvas shows above the edge, and where the helmet sits in
+/// that part, for a host laying the diver and its line out around the crop.
+///
+/// The crop runs a little above the shoulder sockets, so the helmet and its lamps show whole,
+/// an arm held up shows from the elbow, and arms at rest are out of sight.
+public enum DiverPeek {
+
+    /// How far down the body the edge crops it, as a share of the body sprite's height.
+    public static let bodyShownShare = 0.62
+
+    /// The height of the canvas a diver `canvasWidth` wide shows above the edge.
+    public static func shownHeight(canvasWidth: CGFloat) -> CGFloat {
+        let unit = canvasWidth / DiverGeometry.canvasSize.width
+        return (DiverGeometry.canvasInsets.top + bodyShownShare * DiverGeometry.bodyAspect) * unit
+    }
+
+    /// How far the helmet's centre sits above the edge, for a diver `canvasWidth` wide: what a
+    /// line beside it is centred on, room allowing.
+    public static func helmetHeightAboveEdge(canvasWidth: CGFloat) -> CGFloat {
+        let unit = canvasWidth / DiverGeometry.canvasSize.width
+        return (bodyShownShare - DiverGeometry.viewport.y) * DiverGeometry.bodyAspect * unit
+    }
+
+    /// The whole canvas's height for a diver `canvasWidth` wide, which keeps its own shape.
+    public static func canvasHeight(canvasWidth: CGFloat) -> CGFloat {
+        canvasWidth / DiverGeometry.canvasAspect
+    }
+}

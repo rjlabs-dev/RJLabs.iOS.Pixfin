@@ -11791,6 +11791,96 @@
         }
       }
     },
+    "Hi %@! Your steps aren’t reaching the tank yet. The note below shows how to fix that." : {
+      "comment" : "The diving buddy's hello on the tank while Pixfin cannot read the reader's steps: a cartoon diver peeking over the steps panel says it, the words appearing one at a time beside it. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. 'The note below' is the message under the steps bar that explains how to give Pixfin access to steps (it differs on iPhone and iPad, so this line names no setting). Friendly, not alarming: nothing is lost, the tank just cannot grow until steps arrive.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hallo %@! Deine Schritte kommen noch nicht im Becken an. Der Hinweis unten zeigt dir, wie du das änderst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi %@! Your steps aren’t reaching the tank yet. The note below shows how to fix that."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi %@! Your steps aren’t reaching the tank yet. The note below shows how to fix that."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi %@! Your steps aren’t reaching the tank yet. The note below shows how to fix that."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi %@! Your steps aren’t reaching the tank yet. The note below shows how to fix that."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi %@! Your steps aren’t reaching the tank yet. The note below shows how to fix that."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Hola, %@! Tus pasos aún no llegan al acuario. La nota de abajo te explica cómo arreglarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salut %@ ! Tes pas n’arrivent pas encore jusqu’à l’aquarium. La note juste en dessous t’explique comment faire."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salut %@! Tes pas n’arrivent pas encore jusqu’à l’aquarium. La note juste en dessous t’explique comment faire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciao %@! I tuoi passi non arrivano ancora all’acquario. La nota qui sotto ti spiega come rimediare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "こんにちは、%@！まだ歩数が水槽に届いていないよ。下のメッセージに直し方が書いてあるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oi, %@! Seus passos ainda não estão chegando ao aquário. A nota aqui embaixo mostra como resolver."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你好，%@！你的步数还没有传到鱼缸里。下面的提示会告诉你怎么解决。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你好，%@！你的步數還沒有傳到魚缸裡。下面的提示會告訴你怎麼解決。"
+          }
+        }
+      }
+    },
     "Let’s grow %@ together. I’ll be here for every milestone." : {
       "comment" : "The diving buddy's first line on the onboarding page that builds the reader's tank: a cartoon diver says it, the words appearing one at a time beside it. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. 'Milestone' means each time the companion grows a stage as the reader walks.",
       "extractionState" : "manual",

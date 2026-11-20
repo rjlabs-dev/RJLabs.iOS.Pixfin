@@ -72,6 +72,9 @@ struct AnalyticsBackgroundDeliveryTests {
             .subscriptionCheckDelivered,
             // Decided per instance - see the gate-decision test below.
             .paywallGateDecision,
+            // The diving buddy visits only a tank on screen in the foreground.
+            .diverVisitShown,
+            .diverLineTapped,
         ]
     )
     func ambientEventsAreNotDeliverable(id: AnalyticsEventId) {

@@ -505,6 +505,9 @@ let package = Package(
                 "CreatureSimulation",
                 "TankBackground",
                 "WidgetGuideUI",
+                // The diving buddy visits the tank at its milestones: a hello, a goal met,
+                // a stage-up and the completed tank. A leaf that presents nothing.
+                "Diver",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -731,6 +734,8 @@ let package = Package(
                 // The tab cases assert the Progress tab's own state: its connect prompt's
                 // count, and the reads a return starts.
                 "Progress",
+                // The access-answer case asserts the line the tank's diving buddy says.
+                "Diver",
             ]
         ),
         .testTarget(
@@ -1018,6 +1023,7 @@ let package = Package(
                 "Morph",
                 "CreatureSimulation",
                 "CreatureDetail",
+                "Diver",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),

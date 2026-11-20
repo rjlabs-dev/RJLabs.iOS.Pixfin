@@ -737,6 +737,22 @@ public enum AnalyticsEventId: String, Sendable {
     /// reports. **Never the goal or the step count:** both are measurements of the user
     /// read from Health, and neither may reach a third party, not even bucketed.
     case tankDailyWalkMet                  = "tank_daily_walk_met"
+    /// The diving buddy peeked into the tank, or the buddy already there took on a new moment:
+    /// `moment` is `hello` (the first look of the day), `goal_met` (with the daily cheer),
+    /// `stage_up` (one visit through a run of stage-ups) or `completed` (the completed tank,
+    /// where it stays). Carries the creature context the tank's view events share.
+    ///
+    /// **Never the line, its key, the companion's name or any number a line states** (today's
+    /// steps, the days a tank took): the lines are the user's own story, and their numbers are
+    /// Health measurements.
+    ///
+    /// Not deliverable in the background: a visit only begins with the tank on screen in
+    /// front of somebody, so a backgrounded process has none to report.
+    case diverVisitShown                   = "diver_visit_shown"
+    /// The diving buddy was tapped, or activated with VoiceOver, and said another line. The
+    /// visit's `moment` and the creature context, and nothing of what it said. Foreground only,
+    /// like the visit it belongs to.
+    case diverLineTapped                   = "diver_line_tapped"
     /// The resubscribe banner came on screen: a subscriber who has switched renewal off - a
     /// free trial, a paid month or year, the discounted plan or an offer code's free period -
     /// is still inside the period they have. Counted per appearance of the banner, so read its
@@ -999,6 +1015,10 @@ extension AnalyticsEventId {
         // three, and they buried the dashboard in launches nobody opened. The one
         // gate diagnostic worth keeping from the background is a paywall asked for,
         // and that depends on a property - see `AnalyticsEvent.isDeliverableInBackground`.
+        //
+        // Nor are the diving buddy's two (`diver_visit_shown`, `diver_line_tapped`): a visit
+        // begins only with the tank on screen, in the foreground, so one reported from the
+        // background could only be a visit nobody saw.
         default:
             return false
         }
@@ -1192,6 +1212,9 @@ public enum AnalyticsParameterId: String, Sendable {
     case tankOrdinal           = "tank_ordinal"
     case creatureStage         = "creature_stage"
     case creatureStageIndex    = "creature_stage_index"
+    /// Which of the tank's moments a diving-buddy visit came for, on `diver_visit_shown` and
+    /// `diver_line_tapped`: `hello`, `goal_met`, `stage_up` or `completed`.
+    case moment                = "moment"
     /// Standing state on `tank_viewed`: how many of the steps bar's segments
     /// are lit, `0...tank.growthSegmentsPerBar` - one segment per growth-stage
     /// transition, so 4 for a 5-stage fish and 6 for the 7-stage moray. A

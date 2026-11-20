@@ -130,6 +130,11 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   until 3 recorded days. Time left at ~100 steps/min. Projection names only the next
   stage (≤6 days out). Met → once-a-day loop-the-loop + `.success`, only when visible
   (`dailyWalkCheeredDay`). Steps and goal never leave the device in analytics.
+- **§3.7.4 Diving buddy:** always on; one visit at a time on the cheer's conditions (readable steps
+  not needed: its hello then points at the connect note), peeking over the steps panel (stats card
+  when completed): daily hello, goal met (high five on the loop),
+  stage-up (one visit per run), completed (stays). Never delays anything; `diver_visit_shown`,
+  `diver_line_tapped` carry `moment`, never the line.
 - **§3.8 Themes:** order Freshwater · Amazon River · Tropical Reef · Satoyama · Deep Sea
   (`SpeciesTheme.allCases`, drives picker, Encyclopedia and Gallery). Nothing is
   preselected on theme, scene or species steps; Continue stays live and raises a
